@@ -408,7 +408,89 @@ Today no channel is set anywhere, so every device shares the default.
 
 The plan for these is `2026-11-18-multi-controller-test-plan.md`.
 
+## Interview answers (reported after the session, recorded 2026-12-01)
+
+Answers to the questions below, plus new issues. Nobody captured logs, console output or
+photos, so all of this is recalled.
+
+**Setup.**
+- Controllers in use: Boxes, Dials and CrowPanels, each driven from a laptop running
+  ChatBroadcast.
+
+**Device list roulette.**
+- The 12 → 2 → 5 happened during your own demo: one Dial on your laptop, using the app's
+  Rescan button.
+- Nobody else was scanning then. Other laptops had ChatBroadcast open, but none had a
+  controller connected. The room was otherwise idle.
+- You pressed Rescan both a few seconds apart and with longer gaps.
+- Later in the session everyone was scanning at once.
+- **Fit with the bench.** A single quiet Dial at 10 s gaps listed 17/17. Rescan a few
+  seconds apart from that one Dial can still cause push-back: polls 1.5 s apart gave 9
+  devices on the bench. Not explained: short lists with long gaps and nothing else polling.
+  Unknown whether wands were mid-game during the demo.
+- **New ask:** a busy / loading signal while status replies are still arriving, so a
+  partial list does not look final. (Matches "show partial results" in section 3.)
+
+**Find Me.** The game it stopped was on a player wand.
+
+**Interruptions during play.** Games were interrupted by other controllers more than by
+other games. The likely causes are Find Me and other teachers' Sends: with no
+non-disruptive way to identify a wand, teachers sent to wands that were not theirs.
+
+**Sending.**
+- Pushes to wands failed.
+- "Wrong game arrived" was most likely the game going to a different wand than the teacher
+  meant. The root cause is the same: identifying a wand today means interrupting it.
+
+**ChatBroadcast app (not followed up).**
+- Generated games were wrong. How is not yet known.
+- The UI was confusing. Where is not yet known.
+
+### Proposed direction: claim, list by owner, identify (your design)
+
+A hybrid that replaces the current "Find Me" model. It builds on cross-cutting idea A.
+
+1. **Claim by NFC tap.** Each controller has an NFC tag. Tapping a device (wand or other)
+   on it assigns that device to that controller for programming. The device stores the
+   assignment until it is tapped on a different controller's tag.
+2. **Status ping lists everything, grouped by owner.** A controller's status ping reaches
+   all nearby devices and must not disrupt running games. Every device that answers is
+   listed, under three headings:
+   - **Mine:** claimed by this controller.
+   - **Unclaimed.**
+   - **Claimed by another controller,** with a note: interacting with one unpairs it from
+     the other controller, and claiming it here requires physically tapping it on this
+     controller's tag.
+3. **Identify All, from the owning controller only.** One command. Every device claimed by
+   that controller stops what it is doing, beeps if it can, and shows its identity:
+   - **Default identity** from the last 6 MAC digits: a unique shape or letter plus a
+     colour.
+   - If there are not enough shape/colour combinations to be unique, scroll the last 6
+     MAC digits in one of 12 MAC-derived colours, so devices split into 12 colour groups
+     and the digits tell them apart.
+4. **Edit device (nice to have).** From the device list, for devices claimed by this
+   controller only: a pop-up sets a nickname, colour and shape, stored on the device and
+   overriding the MAC default.
+
+**Device config** would hold `claiming-controller`, `id-shape`, `id-color` and
+`id-nickname`, all reported in the status reply. With that much per device, the list may
+need expandable or hover-to-inspect details.
+
+**Questions a plan must answer** (not decided):
+- How a non-disruptive status reply reaches a wand mid-game (T3 in the test plan, not yet
+  run).
+- Whether the status reply fits in one ESP-NOW frame with the new fields.
+- What each device type can display or play for "identify" (wand LEDs, IconDisplay
+  matrix, Splat host, controllers).
+- Where the config is read, given the radio memory rule (nothing allocated before the
+  radio).
+- Whether the reply-scheduling fix (push-back, 4 slots in use) comes first, since the
+  grouped list still needs every device to answer.
+- Which `espnow_manager.py` copies change (it is copied per tree).
+
 ## Questions for the team
+
+Questions 1–5 are answered above.
 
 1. **Controllers.** Which teacher controllers were in use: Dials, Boxes, CrowPanels, M5Paper
    Remotes, or a mix?
