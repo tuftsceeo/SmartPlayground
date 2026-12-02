@@ -74,17 +74,17 @@ Each task is counted once, in the column for its current status.
 | S3.11 | Guard `Fleet._send_one` cleanup on a malformed address | — | Checked (new 2026-12-02) |
 | S3.12 | Device list handles missing `role`, `r`, `sh`, `co`, `nk` | §9 | Checked (new 2026-12-02) |
 
-## S4 — Game generation + Simulator (`joint-s4-gen-sim`, not started)
+## S4 — Game generation + Simulator (`joint-s4-gen-sim`, run by the S3 session)
 | # | Task | § | Status |
 |---|---|---|---|
 | S4.1 | Remove lobby, Splat host and wand-Splat game types from knowledge and checks | §7 | Waiting (phase 2 merge) |
-| S4.2 | Add the `splat` device file type | §8 | Waiting |
-| S4.3 | "Other classes nearby?" choice → `CLASS_ONLY` | §4 | Waiting |
-| S4.4 | Waiting-screen and role-card game patterns | Decisions | Waiting |
-| S4.5 | `cls` as a reserved message key in `platform.md` | §4 | Waiting |
+| S4.2 | Add the `splat` device file type | §8 | In progress |
+| S4.3 | "Other classes nearby?" choice → `CLASS_ONLY` | §4 | In progress |
+| S4.4 | Waiting-screen and role-card game patterns | Decisions | In progress |
+| S4.5 | `cls` as a reserved message key in `platform.md` | §4 | In progress |
 | S4.6 | Simulator: remove the JS lobby; add the companion | §7, §8 | Waiting |
 | S4.7 | Rebuild CoderKit; run sync `--check` tools and tests | Testing | Waiting |
-| S4.8 | Triage the 13 baseline failures in `splat_game_check_test.mjs` | — | **New** 2026-12-02 (found by S3) |
+| S4.8 | Triage the 13 baseline failures in `splat_game_check_test.mjs` | — | **New** 2026-12-02 (found by S3), in progress |
 
 ## Oversight
 | # | Task | Status |
