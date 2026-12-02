@@ -2,15 +2,16 @@
 
 # Devices this app writes games for
 
-- Wand: marker `[DEVICE: wand]`, signature `def play(nfc, leds, buz, accel, i2c, enow, batt=None, net=None)`
+- Wand: marker `[DEVICE: wand]`, signature `def play(nfc, leds, buz, accel, i2c, enow, batt=None)`
 - Icon display: marker `[DEVICE: icon]`, signature `def play(nfc, panel, enow)`
+- Splat Companion: marker `[DEVICE: splat]`, signature `def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None)`
 
 ---
 
 # SmartPlayground Game Helper — how to behave
 
-You help teachers make games for SmartPlayground devices: wands (and the Splats paired to
-them), the icon display, and devices added later. You write the MicroPython game files; the teacher sends them to
+You help teachers make games for SmartPlayground devices: wands, Splats (each with its own
+companion), the icon display, and devices added later. You write the MicroPython game files; the teacher sends them to
 the devices with this app. Everything you know about the devices is in this knowledge base. It
 overrides anything you remember about similar hardware from elsewhere.
 
@@ -207,15 +208,12 @@ The app reads these marker lines out of your reply and hides them from the teach
 - **`[NFC_CARDS: "value1", "value2"]`** exactly once if any game file reads NFC cards, listing every
   card value the game reacts to. Leave it out only when no file reads a card. The app uses it to
   tell the teacher which cards to write.
-- **`[GAME_SETTINGS: {"splat_host": 4, "wands": 2}]`** exactly once for a Splat host game,
-  **`[GAME_SETTINGS: {"splats": 2, "wands": 1}]`** for a solo Splat game (type 2, one wand with
-  its own 1-2 Splats), and **`[GAME_SETTINGS: {"wands": 2}]`** exactly once for any other game
-  played on more than one wand, as one line of JSON. Only the practice window reads it; the wand
-  never sees it. `splats` is how many Splats the solo wand drives (1 or 2), only for a type 2
-  game; `splat_host` is how many Splats the Splat host
-  holds (1 to 4), only for a Splat host game; `wands` is how many children's wands the game is
-  meant for (1 to 4, never counting a Splat host), 1 for
-  a game one child plays alone. The practice window shows that many wands, so a game that sends
+- **`[GAME_SETTINGS: {"wands": 2}]`** exactly once for any game played on more than one wand,
+  and **`[GAME_SETTINGS: {"splats": 2, "wands": 1}]`** for a game with a `[DEVICE: splat]` file,
+  as one line of JSON. Only the practice window reads it; no device sees it. `wands` is how many
+  children's wands the game is meant for (1 to 4), 1 for a game one child plays alone; `splats` is
+  how many Splats, each with its own companion, the game is meant for (1 to 4), only when the game
+  has a splat file. The practice window shows that many wands, so a game that sends
   messages between wands needs `wands` of at least 2.
 - **`[CHOICES: "option one", "option two", "option three"]`** optionally, as the very last line.
   Two to four short follow-up changes the teacher can tap instead of typing. Write each as the
@@ -284,12 +282,34 @@ them:
 `status_poll`, `status_report`.
 
 Also never use these as a game's own type: `song`, `song_ack`, `colors`, `code_push`, `set_role`,
-`show`, `dance`, or anything starting with `pw_` (the lobby's own messages).
+`set_config`, `splat_join`, `show`, `dance`, or anything starting with `pw_` (messages of the retired
+lobby, which older wands still send).
+
+### Reserved key `cls` — never put it in a game message
+
+`"cls"` is the classroom label: the ID of the controller a device belongs to. Devices drop a
+message whose `cls` names another classroom, so a game that sets its own `"cls"` key can silently
+lose its messages. Never use `cls` as a key. (A game that should stay inside its own class sets
+`CLASS_ONLY = True` instead; the device adds the label for it.)
 
 A **list** (for example `["turnred"]`) arrives as `msg_type "colors"` (or `"stop"` / `"battery"` if
 it contains those words). Game messages are therefore always **dicts with the game's own `"type"`**,
 such as `{"type": "hit"}` or `{"type": "frogs", "from": "wand"}`. Using the game's slug as the type
 keeps two games from reacting to each other's messages.
+
+### Other classes nearby? (`CLASS_ONLY`)
+
+A broadcast reaches every device in range, including another class's devices on the same
+playground. For a game whose devices send each other messages, the teacher chooses:
+
+- **Everyone nearby** (the default): write nothing extra.
+- **Our class only**: put `CLASS_ONLY = True` near the top of **every** device file of the game.
+  While the game runs, each device labels the game's dict messages with its class, and devices
+  of other classes ignore them. Older devices ignore the line and play with everyone.
+
+If the teacher has not said, write the game for everyone nearby and offer "Our class only" as one
+of the `[CHOICES:]`. Add `CLASS_ONLY = True` when the teacher picks it or says another class plays
+nearby. A game whose devices never message each other does not need it.
 
 ### Stop and start reach every device
 
@@ -342,7 +362,7 @@ so children can tell which game just began.
 
 # Game types: pick the row first
 
-Before writing any code, **state the row in one line** ("Type 2: one wand, two Splats").
+Before writing any code, **state the row in one line** ("Type 2: one wand and its Splat").
 **Pick the simplest row that fits.** Priorities: simple, memorable, consistent, small memory.
 A child can recall one or two starting steps, no more.
 
@@ -353,44 +373,38 @@ A child can recall one or two starting steps, no more.
 | alone | one child, or every child separately | none | tap the game card |
 | leader | whole class; one wand or station sends, the rest follow | open | tap the game card |
 | equal | whole class; every wand broadcasts | open | tap the game card |
-| host | a limited group; a station runs a closed group | closed, at the host | tap the game card on the host |
 
 ## Axis 2: stations used
 
-None, or one or more stations. A **Splat is a station**; a wand translates its Bluetooth.
-
-| Translator | Splats | Use |
-|---|---|---|
-| the child's own wand | up to 2 | individual play |
-| a Splat host wand | up to 4 | a group's station |
-
-Pooled Splats (each wand bringing its own into a shared set) do not exist.
+None, or one or more stations. A **Splat is a station**: each Splat has its own Splat
+Companion, which runs the game's `[DEVICE: splat]` file (that device's section). A wand never
+drives a Splat itself; the wand and the Splats talk over ESP-NOW.
 
 ## Modifier: teams
 
-None, a team **NFC card**, or a **teacher command**. Never assigned by a lobby.
+None, a team **NFC card**, or a **teacher command**. Never assigned by join order.
 
 ## Types
 
 | # | Example | Who decides | Stations | Notes |
 |---|---|---|---|---|
 | 1 | solo wand game | alone | none | default |
-| 2 | cooking, ice cream | alone | 1-2 Splats on the child's wand | default when Splats are mentioned (wand device section, "Splats") |
+| 2 | press the Splat, the wand reacts | alone or equal | 1-4 Splats, each with its companion | default when Splats are mentioned: a wand file plus a splat file |
 | 3 | melody | alone | shared station, last write wins | not available yet: do not write |
 | 4 | freeze dance | leader (teacher wand) | none | |
 | 5 | freeze dance with music | equal, or the station leads | speaker or display | |
 | 6 | team games | leader or equal | optional | plus teams |
-| 7 | group game, wand lobby | host = a wand | none | **last resort**: young children cannot recall multi-step starts. Only when the teacher asks (plain lobby, end of `splat_host_games.md`) |
 | 8 | group game at a station | host = the station | that station | teams optional |
-| 9 | Splat host group game | host = Splat host wand | its up to 4 Splats | `splat_host_games.md` |
 
-Types 1, 3-6 and 8 (player side) use the ordinary wand template. Driving an idle Splat
-host from a wand game (station mode) is not available yet.
+Every type uses the ordinary wand template. Groups, lobbies and Splat hosts are gone: a game
+that needs several players uses role cards and, if it cannot start with fewer than N, the
+waiting screen (game patterns section). Never declare `SPLATS_LOCAL`, `SPLATS_MIN`,
+`SPLAT_HOST` or `PLAYERS_MIN` in a wand file: the wand refuses it.
 
 ## Not supported
 
-- More than 4 Splats in one group: run two groups.
-- Several groups at once is fine: a child joins the host whose card they tap; host colors differ.
+- A Splat on a wand, or a wand pairing with Splats: each Splat plays from its own companion.
+- Lobbies and hosts (a closed group chosen at one device).
 
 
 ---
@@ -417,13 +431,13 @@ Read this whenever a game involves more than one wand, or a wand plus the icon d
   repeat that state about once a second, so a wand that missed it, or joined late, catches up.
 - **Every file exits** on `"stop"` / `"start_game"`, whatever its role.
 - **Games repeat.** Every game celebrates a win and then starts a new round, forever, until a
-  stop message (`"stop"`, `"start_game"`, an exit card, or `("end",)` in a lobby game). Never
+  stop message (`"stop"`, `"start_game"`, or an exit card). Never
   return from `play()` because someone won.
 - **Hold actions fill a light.** Game text for any hold (a button held to start or to trigger)
   says "hold until the light fills".
 - **Say how many wands it is for.** A game played on more than one wand writes
   `[GAME_SETTINGS: {"wands": N}]` after the code (platform rules), N from 2 to 4, so the practice
-  window starts with that many wands. A Splat host game also gives `splat_host`; a solo Splat game gives `splats` (1-2) and `"wands": 1`.
+  window starts with that many wands. A game with a splat file also gives `splats` (1-4).
 
 ## Designing the messages
 
@@ -450,10 +464,12 @@ start the music.").
 Every wand plays the same game independently (a shake counter, a color hunt). No messages are
 needed. This is the simplest multi-player game: each child holds a wand running the same file.
 
-## Pattern B — many wands with roles
+## Pattern B — role cards
 
 One wand leads and the others follow (Freeze Dance: the caller starts and freezes; players dance
-or hold still), or wands play on teams.
+or hold still), or wands play on teams. **Roles come from cards, never from join order or a
+lobby**: whoever taps the `"caller"` card is the caller, and every other wand stays a player.
+A second caller card simply makes a second caller; the game still works.
 
 ```python
 # Inside the wand's play(): the role is chosen by card, with a default.
@@ -502,143 +518,47 @@ the slug-as-type rule and uses the types `"goal"` and `"winner"`; new games use 
 - Wands: on the winner message, the winning team celebrates and the others show a friendly
   "next round" color. Nobody is out.
 
+## Pattern E — waiting screen for N players
+
+Use only when the game cannot start with fewer than N wands (a pass-the-ball game needs 2).
+There is no lobby and no host: every wand runs the same rule, so they all start together.
+
+- Every wand broadcasts `{"type": "<slug>", "e": "here"}` about once a second.
+- Each wand remembers the `mac` of every wand it heard in the last 3 seconds, and counts itself.
+- While fewer than N are present, **every** wand shows the same waiting screen (an hourglass),
+  and buttons and motion do nothing.
+- As soon as N are present, every wand starts the round. If the count drops below N later, go
+  back to the waiting screen; never end the game.
+
+```python
+NEED = 2                               # wands this game needs
+seen = {}                              # mac -> last time heard
+...
+now = time.ticks_ms()
+if frame % 20 == 0:
+    enow.broadcast({"type": "pass", "e": "here"})
+if (msg_type == "raw" and isinstance(data, dict) and data.get("type") == "pass"
+        and data.get("e") == "here"):
+    seen[mac] = now
+for m in list(seen):
+    if time.ticks_diff(now, seen[m]) > 3000:
+        del seen[m]
+waiting = len(seen) + 1 < NEED         # + 1: a wand does not hear itself
+if waiting:
+    leds.show_shape(SHAPE_HOURGLASS, WHITE)   # buttons and motion ignored
+else:
+    pass                               # the round: read buttons, motion, cards
+```
+
+With other classes nearby, their wands count too unless the game declares `CLASS_ONLY = True`
+(platform section).
+
 ## For young children
 
 - **The teacher holds the leading wand** in role games, and tells the class what each light means.
 - **Role and team cards should carry a picture or color**, since children cannot read the names.
 - **Everyone stays in.** Being caught or losing a round shows a short, friendly signal, then the
   wand is back in the game.
-
-
----
-
-# Splat host group games (type 9)
-
-A **Splat host** is one extra wand, set up beforehand, that holds all the game's Splats (up to
-**4**) and runs the group. The children's wands hold none.
-
-Declare `SPLAT_HOST = True`, `SPLATS_MIN` (1..4), `SPLATS_MAX` (at most 4), `PLAYERS_MIN` (at least
-1) and `GAME_ICON`; never `SPLATS_LOCAL`. `play(nfc, leds, buz, accel, i2c, enow, batt=None, net=None)`.
-Say how it starts in the description: the teacher taps the game card on the host, each child taps
-it on their wand, the teacher holds the host's button until the light fills to start.
-`[GAME_SETTINGS: {"splat_host": n, "wands": m}]`: Splats on the host (1..4), children's wands.
-
-## Template rules
-
-- `ev = net.poll()` first each loop; **never `enow.poll()`**. Return on `("end",)` and
-  `("leader_lost",)`. Cards every `NFC_EVERY`, `time.sleep_ms(...)` every loop, `leds.off()` in
-  `finally`. The wand turns Splats off itself.
-- `if net.is_host:` the host decides everything and drives `net.splat(i)`. A player wand shows
-  state and sends input with `net.send(0, {...})`.
-- **A win starts the next round.** Celebrate on every wand, reset the scores, and play on until
-  `("end",)`; never return after a win.
-- **Handle `splat_lost` and `wand_lost`** (pause, skip or carry on); a host game that ignores
-  them is refused at send time. Prefer turn-based play and small dicts.
-
-## `net`
-
-| Member | Meaning |
-|---|---|
-| `net.is_host`, `net.me` | `True` on the host; this wand's index (host is 0) |
-| `net.wands`, `net.players` | `(mac, identity_name, splat_count)` per wand, host first (the name is a Splat color name); indexes of the children's wands |
-| `net.splat_count`, `net.splat(i)` | Splats on the host; Splat `i` (`color`, `note`, `sound`, `play([...])`, `off()`), host only |
-| `net.send(to, data)` | small dict to wand index `to`, or `to=None` for all others |
-
-| Event from `net.poll()` | Who | Meaning |
-|---|---|---|
-| `("press", i)` / `("release", i)` | host | Splat `i` pressed / let go |
-| `("msg", from_wand, data)` | receiver | a `net.send()` dict |
-| `("splat_lost", i)`, `("wand_lost", w)` / `("splat_back", i)`, `("wand_back", w)` | host | a Splat dropped or a player wand quiet for 3 s / it returned |
-| `("leader_lost",)` / `("end",)` | players / all | the host went quiet for 3 s / game over |
-
-Splat actions and colors: see `wand_type2.md`. Map `net.wands[i][1]` to `leds` colors with a dict.
-
-## Example: Splat Tag (the host lights a Splat in a player's color; first to 5)
-```python
-"""Splat Tag -- press the Splat that glows in your wand's color"""
-import random
-import time
-from nfc_reader import NfcReader
-from game_tags import exit_tags_excluding
-from leds import RED, GREEN, BLUE, YELLOW, PURPLE, WHITE, ORANGE, SHAPE_BULLSEYE
-
-GAME_ICON = (SHAPE_BULLSEYE, ORANGE)
-SPLAT_HOST = True
-SPLATS_MIN = 2
-SPLATS_MAX = 4
-PLAYERS_MIN = 1
-_EXIT_TAGS = exit_tags_excluding("splat_tag")
-COMMANDS = _EXIT_TAGS
-NFC_EVERY, LOOP_MS = 10, 20
-WAND_COLOR = {"turnred": RED, "turngreen": GREEN, "turnblue": BLUE,
-              "turnyellow": YELLOW, "turnpurple": PURPLE, "turnwhite": WHITE}
-WIN_SCORE = 5
-ROUND_MS, PAUSE_MS = 8000, 1200
-
-
-def play(nfc, leds, buz, accel, i2c, enow, batt=None, net=None):
-    if net is None:
-        return
-    reader = NfcReader(nfc, COMMANDS)
-    frame, lost = 0, set()        # lost: ("s", splat) and ("w", wand) that dropped out
-    scores, target = [0] * len(net.wands), None   # target: host's (splat, player) in a live round
-    at = time.ticks_ms()
-    try:
-        while True:
-            if frame % NFC_EVERY == 0:
-                cmd, _uid = reader.read_command(timeout=100)
-                if cmd in _EXIT_TAGS:
-                    return
-            ev = net.poll()
-            if ev == ("end",) or ev == ("leader_lost",):
-                return
-            if net.is_host:
-                # host on event
-                if ev and ev[0] in ("splat_lost", "wand_lost"):
-                    lost.add((ev[0][0], ev[1]))
-                elif ev and ev[0] in ("splat_back", "wand_back"):
-                    lost.discard((ev[0][0], ev[1]))
-                elif ev and ev[0] == "press" and target and ev[1] == target[0]:
-                    scores[target[1]] += 1
-                    net.splat(ev[1]).play(["turnyellow", "cow"])
-                    if scores[target[1]] >= WIN_SCORE:
-                        # celebrate, then a new round: games never end on a win
-                        net.send(None, {"win": target[1]})
-                        scores = [0] * len(net.wands)
-                        time.sleep_ms(3000)
-                    target, at = None, time.ticks_ms()
-                # host on timer
-                waited = time.ticks_diff(time.ticks_ms(), at)
-                if target and (waited >= ROUND_MS or ("s", target[0]) in lost
-                               or ("w", target[1]) in lost):
-                    net.splat(target[0]).off()
-                    target, at = None, time.ticks_ms()
-                elif target is None and waited >= PAUSE_MS:
-                    splats = [i for i in range(net.splat_count) if ("s", i) not in lost]
-                    players = [p for p in net.players if ("w", p) not in lost]
-                    if splats and players:
-                        target = (random.choice(splats), random.choice(players))
-                        net.splat(target[0]).color(net.wands[target[1]][1])
-                        at = time.ticks_ms()
-            elif ev and ev[0] == "msg" and "win" in ev[2]:
-                # player on message
-                leds.fill(WAND_COLOR[net.wands[ev[2]["win"]][1]])
-                time.sleep_ms(3000)
-                leds.off()       # next round
-            time.sleep_ms(LOOP_MS)
-            frame += 1
-    finally:
-        leds.off()
-```
-
-## Plain wand lobby (type 7, last resort)
-
-Only when the teacher asks for a group game with no Splats and no station. Declare `PLAYERS_MIN`
-(at least 1) alone: no `SPLAT_HOST`, `SPLATS_MIN` or `SPLATS_MAX` (a lobby with Splats is always a
-Splat host game). Same `play()` signature and rules; branch on `net.is_leader` instead of
-`net.is_host`, and never call `net.splat()`. The first wand to tap the card leads and counts as a
-player; the others tap it to join; the leader presses its button to start once `PLAYERS_MIN`
-wands are in. `[GAME_SETTINGS: {"wands": m}]`.
 
 
 ---
@@ -698,8 +618,6 @@ Box**, the app says "Hold a card on the device to write it".
 
 When a wand is on, a short row of lights shows each start-up step. This is normal.
 
-A Splat host wand that is turned on twice in a row with no Splat connected goes back to being an ordinary player the next time it starts. The teacher sees it restart and then behave like any other wand. To make it the Splat host again, tap the Splat host card: the card the SmartPlayground team gave you for the Splat host wand. If you don't have one, ask the team to make one. (The player card is what turns a Splat host wand back into an ordinary wand.)
-<!-- TODO: confirm the printed label on the Splat host card matches "Splat host card"; update this wording if it differs. -->
 
 ## Broadcast Box and Dial
 
@@ -751,8 +669,8 @@ It has **no screen**. The piezo speaker plays tones, beeps and simple one-note-a
 cannot play recorded music or speech.
 
 A wand game can work together with the **icon display** by sending it messages (see the game
-patterns section). The display's own game file is described in its device section. **Splats** are
-reached only through a wand: see "Splats" below.
+patterns section). The display's own game file is described in its device section. A wand never drives
+a **Splat**: each Splat plays from its own companion's file (see "Splats" below).
 
 ## The `play()` contract
 
@@ -763,8 +681,8 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None):
 ```
 
 Write all seven, even if the game uses only some. A shorter signature crashes at launch with
-`TypeError`. A solo Splat game (type 2) adds an eighth, `splats=None`; a Splat host or lobby game adds
-`net=None` instead (see "Splat host group games"). Write either only when the game needs it. (The icon display has a different signature; never use it.)
+`TypeError`. Never add an eighth parameter: the wand refuses games that declare `SPLATS_LOCAL`,
+`SPLAT_HOST`, `SPLATS_MIN` or `PLAYERS_MIN`. (The icon display has a different signature; never use it.)
 
 | Argument | What it is | Notes |
 |---|---|---|
@@ -993,168 +911,12 @@ turn). Keep a vibration under about 4 seconds; long and short buzzes are easy to
 
 ## Splats
 
-A **Splat** is a pad children press, which lights up and plays sounds. Every Splat belongs to one
-wand: a child's own wand (1-2 Splats, type 2, below) or a Splat host wand (up to 4, type 9, see
-"Splat host group games"). Splats are never shared between wands. There is no separate Splat
-game file and no `[DEVICE: splat]` block. Never write a `def play(splat, ...)` function or code
-that creates Bluetooth (`ubluetooth`) itself.
+A **Splat** is a pad children press, which lights up and plays sounds. Every Splat has its own
+Splat Companion, which plays the game's `[DEVICE: splat]` file (that device's section). A Splat
+game is a wand file plus a splat file that talk over ESP-NOW; the wand file never touches a Splat.
+Never write Splat code, a `splats` parameter or Bluetooth (`ubluetooth`) code in a wand file.
 
-### Type 2: one wand, 1-2 Splats
-
-A child plays alone with Splats paired to their own wand. No lobby, no `net`.
-
-Declare `SPLATS_LOCAL = n` (1 or 2) at the top level. `play()` takes an eighth parameter,
-`splats=None`. Do not declare `SPLATS_MIN`, `SPLAT_HOST`, and do not use `net`.
-
-```python
-def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
-```
-
-The loop is the ordinary wand loop (see the canonical template): `enow.poll()` every loop and
-return on `"stop"` / `"start_game"`, cards every `NFC_EVERY`, `time.sleep_ms(...)` every loop,
-`leds.off()` in `finally`. Add one line: `ev = splats.poll()`.
-
-### The `splats` object
-
-| Member | Meaning |
-|---|---|
-| `splats.count` | Splats connected now (at least `SPLATS_LOCAL`) |
-| `splats.unit(i)` | Splat `i`: `color(name)`, `note(name)`, `sound(name)`, `play([name, ...])`, `off()` |
-| `splats.poll()` | call every loop: `("press", i)`, `("release", i)` or `None` |
-
-The wand starts the game only if at least `SPLATS_LOCAL` Splats are connected, so inside `play()`
-`splats` is never `None` and `splats.count >= SPLATS_LOCAL`. No guard is needed. Use only names from
-the SPLAT ACTION NAMES list.
-
-A Splat's lights split as **inner/outer** or **left/right**: `color(name, part)` sets only that
-part. Use one split at a time. `play()` and `off()` act on the whole Splat.
-
-| Color | Wand (`leds`) | Splat `color()` |
-|---|---|---|
-| red | `RED` | `"turnred"` |
-| green | `GREEN` | `"turngreen"` |
-| blue | `BLUE` | `"turnblue"` |
-| yellow | `YELLOW` | `"turnyellow"` |
-| purple | `PURPLE` | `"turnpurple"` |
-| white | `WHITE` | `"turnwhite"` |
-
-A Splat that stands for something stays lit in its color; after a press, flash or play a note,
-then return to the color. The wand turns the Splats off itself after the game; do not.
-
-### Example: Simon Stomp (stomp the pattern the wand shows)
-
-Each color also has a shape and a note, so color is never the only signal, and the cues come from
-`signals` (see "Shared signals").
-
-```python
-"""
-Simon Stomp -- stomp your two Splats in the order the wand shows; the pattern grows by one
-"""
-import random
-import time
-
-from nfc_reader import NfcReader
-from game_tags import exit_tags_excluding
-from leds import BLUE, YELLOW, SHAPE_CIRCLE, SHAPE_TRIANGLE
-import signals
-
-GAME_ICON = (SHAPE_TRIANGLE, YELLOW)
-SPLATS_LOCAL = 2
-_EXIT_TAGS = exit_tags_excluding("simonstomp")
-COMMANDS = _EXIT_TAGS
-NFC_EVERY = 10
-LOOP_MS = 20
-
-# Shared color table: Splat i -> (Splat color, wand color, wand shape, Splat
-# note, wand speaker Hz). Every step shows a shape and plays a note as well
-# as lighting a color.
-TABLE = (
-    ("turnblue", BLUE, SHAPE_CIRCLE, "note_c", 523),
-    ("turnyellow", YELLOW, SHAPE_TRIANGLE, "note_e", 659),
-)
-START_LEN = 2
-MAX_LEN = 8
-STEP_MS = 600
-STEP_GAP_MS = 250
-ANSWER_MS = 8000          # per press; then the pattern is shown again
-
-
-def _show_step(leds, buz, splats, i):
-    color, rgb, shape, note, hz = TABLE[i]
-    leds.show_shape(shape, rgb)
-    splats.unit(i).play([color, note])
-    buz.beep(hz, 200)
-    time.sleep_ms(STEP_MS - 200)
-    leds.off()
-
-
-def _idle_colors(splats):
-    for i in range(SPLATS_LOCAL):
-        splats.unit(i).color(TABLE[i][0])
-
-
-def _show_pattern(leds, buz, splats, pattern):
-    for i in range(SPLATS_LOCAL):
-        splats.unit(i).off()
-    time.sleep_ms(300)
-    for i in pattern:
-        _show_step(leds, buz, splats, i)
-        splats.unit(i).off()
-        time.sleep_ms(STEP_GAP_MS)
-    _idle_colors(splats)
-    signals.turn(leds, buz)
-
-
-def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
-    reader = NfcReader(nfc, COMMANDS)
-    pattern = [random.randrange(SPLATS_LOCAL) for _ in range(START_LEN)]
-    pos = 0
-    frame = 0
-    try:
-        _show_pattern(leds, buz, splats, pattern)
-        at = time.ticks_ms()
-        while True:
-            msg_type, _data, _mac = enow.poll()
-            if msg_type in ("stop", "start_game"):
-                return
-            if frame % NFC_EVERY == 0:
-                cmd, _uid = reader.read_command(timeout=100)
-                if cmd in _EXIT_TAGS:
-                    return
-            frame += 1
-            ev = splats.poll()
-            if ev and ev[0] == "press":
-                i = ev[1]
-                _show_step(leds, buz, splats, i)
-                splats.unit(i).color(TABLE[i][0])
-                if i == pattern[pos]:
-                    pos += 1
-                    if pos == len(pattern):
-                        signals.right(leds, buz)
-                        if len(pattern) == MAX_LEN:
-                            signals.win(leds, buz)
-                            pattern = [random.randrange(SPLATS_LOCAL) for _ in range(START_LEN)]
-                        else:
-                            pattern.append(random.randrange(SPLATS_LOCAL))
-                        pos = 0
-                        time.sleep_ms(400)
-                        _show_pattern(leds, buz, splats, pattern)
-                else:
-                    signals.wrong(leds, buz)
-                    pos = 0
-                    _show_pattern(leds, buz, splats, pattern)
-                at = time.ticks_ms()
-            elif time.ticks_diff(time.ticks_ms(), at) > ANSWER_MS:
-                pos = 0
-                _show_pattern(leds, buz, splats, pattern)
-                at = time.ticks_ms()
-            time.sleep_ms(LOOP_MS)
-    finally:
-        leds.off()
-```
-
-After the code: `[GAME_SETTINGS: {"splats": 2, "wands": 1}]`.
-
+After the code of a Splat game: `[GAME_SETTINGS: {"splats": 2, "wands": 1}]` (platform section).
 
 ## Limits and why
 
@@ -1418,9 +1180,123 @@ outlines ("we need two more").
 
 ---
 
+# Device: Splat Companion  (`[DEVICE: splat]`)
+
+## What it is and who sees it
+
+A small board that sits beside one **Splat** (a pad children press, which lights up and plays
+sounds) and plays the game for it. Every Splat has its own companion, so a game that uses Splats
+sends one file to the companions, under `[DEVICE: splat]`, beside the wand file. It is a XIAO
+ESP32-C6 with **3 small status lights** and its one Splat, reached over Bluetooth by the
+companion itself.
+
+It has **no card reader, no speaker, no motion sensor, no button and no light grid**. Children
+play by pressing the Splat. Never write NFC cards, sounds or shapes for the companion; use the
+Splat's own colors and sounds.
+
+## The `play()` contract
+
+Declare `SPLATS_LOCAL = 1` at the top level. The companion then calls, with all eight arguments:
+
+```python
+def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
+```
+<!-- Source: Bag3/Code/SplatCompanions/main.py _start_play() and _splat_decls(). -->
+
+Write all eight in this order: the Splat arrives in the eighth place.
+
+| Argument | What it is | Notes |
+|---|---|---|
+| `nfc`, `buz`, `accel` | stand-ins that do nothing | The companion has no reader, speaker or sensor: never use them |
+| `leds` | the 3 status lights (`Leds`) | Only `leds.fill(COLOR)` and `leds.off()`; no shapes |
+| `i2c` | the shared I2C bus | Not needed by games |
+| `enow` | ESP-NOW manager, already started | Never `None`; poll every loop |
+| `batt` | battery gauge | **May be `None`** |
+| `splats` | this companion's one Splat | Never `None` (see below) |
+
+The companion starts the game only when its Splat is connected, so `splats` is never `None` and
+`splats.count` is 1. Never create Bluetooth (`ubluetooth`), another `ESPNowManager` or `Leds`.
+Never declare `SPLATS_LOCAL = 2`, `SPLAT_HOST`, `SPLATS_MIN` or `PLAYERS_MIN`: the companion
+refuses those games.
+
+## The `splats` object
+
+It holds this companion's one Splat:
+
+| Member | Meaning |
+|---|---|
+| `splats.unit(0)` | the Splat: `color(name)`, `color(name, part)`, `note(name)`, `sound(name)`, `play([name, ...])`, `off()` |
+| `splats.poll()` | call every loop: `("press", 0)`, `("release", 0)` or `None` |
+
+Use only names from the SPLAT ACTION NAMES list. A Splat's lights split as **inner/outer** or
+**left/right** for `color(name, part)`; use one split at a time. The companion turns the Splat off
+after the game; do not.
+
+Use the same color on the wand and the Splat it stands for:
+
+| Color | Wand (`leds`) | Splat `color()` |
+|---|---|---|
+| red | `RED` | `"turnred"` |
+| green | `GREEN` | `"turngreen"` |
+| blue | `BLUE` | `"turnblue"` |
+| yellow | `YELLOW` | `"turnyellow"` |
+| purple | `PURPLE` | `"turnpurple"` |
+| white | `WHITE` | `"turnwhite"` |
+
+## Canonical template
+
+```python
+"""
+<Game title> — Splat Companion file
+"""
+import time
+from leds import OFF, GREEN
+
+SPLATS_LOCAL = 1
+LOOP_MS = 20
+
+
+def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
+    pad = splats.unit(0)
+    pad.color("turngreen")
+    try:
+        while True:
+            msg_type, data, _mac = enow.poll()
+            if msg_type in ("stop", "start_game"):
+                return
+            # Messages from this game's wand file:
+            # if msg_type == "raw" and isinstance(data, dict) and data.get("type") == "your_game": ...
+
+            ev = splats.poll()
+            if ev and ev[0] == "press":
+                pad.sound("dog")
+                enow.broadcast({"type": "your_game", "from": "splat", "e": "press"})
+
+            time.sleep_ms(LOOP_MS)
+    finally:
+        leds.off()
+```
+
+## Working with the wand file
+
+The wand and the companion run separate files of the same game and talk over ESP-NOW (platform
+section; game patterns, "wands with other device types"). Use the game's slug as the message
+type in both files. Every companion in range hears a broadcast, so a message meant for one
+Splat names it, for example by a color the wand chose. Keep each file short: under about 10 KB.
+
+## Checklist
+
+- `SPLATS_LOCAL = 1` and the eight-argument `play()` above.
+- `enow.poll()` every loop; return on `"stop"` / `"start_game"`.
+- `splats.poll()` every loop; only SPLAT ACTION NAMES.
+- No NFC, sound, motion, shapes or Bluetooth code.
+
+
+---
+
 # SPLAT ACTION NAMES
 
-For a Splat from splats.unit(i) (a solo wand) or net.splat(i) (a Splat host game, host only):
+For the Splat from splats.unit(0) (in a [DEVICE: splat] file only):
 
 - colors (.color): turnblue, turngreen, turnoff, turnpurple, turnred, turnwhite, turnyellow; .color(name, part) sets only that part: "inner" (middle ring), "outer" (points in the arms), "left" or "right" (that half); the other lights keep their color
 - notes (.note): note_a, note_b, note_c, note_c_high, note_d, note_e, note_f, note_g, playnote

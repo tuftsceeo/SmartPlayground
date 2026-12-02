@@ -17,12 +17,16 @@ The practice window runs the game in Pyodide (CPython 3.12) in the browser, not 
 ## What is simulated
 
 - **Wand `play()` arguments:** nfc (a fake reader), leds, buz, accel, i2c, enow and batt. The real
-  library code for leds, the buzzer, actions, battery, espnow_manager, lobby_game, game_tags, pairing and
-  splat_api runs unchanged.
+  library code for leds, the buzzer, actions, battery, espnow_manager and game_tags runs unchanged.
+  A wand game declaring `SPLATS_LOCAL`, `SPLAT_HOST`, `SPLATS_MIN` or `PLAYERS_MIN` is refused, as
+  on the wand.
 - **Icon Display:** runs in its own Python, with display_tags, icon_store, shapes and
   espnow_manager, on a simulated 16x16 matrix. It is called as `play(None, panel, enow)`.
 - **Not provided:** any module outside these. Importing one fails at load with
-  `ModuleNotFoundError`. That is a real problem, because the device does not have the module either.
+  `ModuleNotFoundError`.
+- **Splat Companion:** each runs the `[DEVICE: splat]` file in its own Python, called with all
+  eight arguments; `splats` is its one Splat and runs the real splat_api, and `leds` is its 3
+  status lights. `nfc`, `buz` and `accel` do nothing. That is a real problem, because the device does not have the module either.
 
 ## Inputs the teacher can give
 
@@ -41,15 +45,11 @@ speed, so heavy work that is fine here may be slow on the wand.
 
 ## Several devices
 
-`[GAME_SETTINGS]` sets the number of wands (1–4) and of Splats per wand (0–2). Extra wands start as
-"?" and boot only when clicked. All wands and the Icon Display share one simulated ESP-NOW channel.
-Lobby games run the real leader/follower code.
+`[GAME_SETTINGS]` sets the number of wands (1–4) and, for a game with a splat file, of Splats
+(1–4), each with its own companion. Extra wands start as "?" and boot only when clicked. All wands,
+the Icon Display and the companions share one simulated ESP-NOW channel.
 
-The simulator does not have:
-- Splat cards;
-- `/pairing.json`;
-- the `pw_who` checks;
-- the 30 s connect deadline.
+The simulator does not have the Splats' Bluetooth link: a companion's Splat is always connected.
 
 ## The error you receive
 
