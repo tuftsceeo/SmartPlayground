@@ -34,7 +34,6 @@ const KINDS = {
   wand: { prefix: "W", name: "Wand" },
   icon_display: { prefix: "D", name: "Icon display" },
   splat_companion: { prefix: "S", name: "Splat companion" },
-  splat_mini: { prefix: "S", name: "Splat companion" }, // MiniSplatCompanion HUB_TYPE
 };
 
 /** Headings, in order. Other controller's devices are view only. */
