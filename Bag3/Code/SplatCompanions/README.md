@@ -36,18 +36,13 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
 `splat_link`, `splat_api`, `ble_splat`, `max17048`, `memprobe`, `stdin_drain`, `leds`,
 `brightness`, `signals`, `battery`, `nfc_reader`, `pn532`.
 
-- **`lib/espnow_manager.py` is not a byte copy.** Compared with the Wand's copy on staging
-  (2026-12-02), exactly three differences remain (`diff` the two files to check):
+- **`lib/espnow_manager.py` is not a byte copy.** It is the Wand's copy on staging
+  (2026-12-02) with exactly two differences (`diff` the two files to check):
   - `EXTERNAL_ANTENNA = False`: onboard antenna; `main.py`'s prewarm sets GPIO14 = 0.
   - `poll()` returns `splat_join` (the Wand sends it, the companion acts on it).
-  - `broadcast_status_report()` applies the message-format size rule: compact JSON
-    separators, no `role` when it is `"player"`, then drop `r`, `sh`, `co`, `nk`, `role` until
-    the frame fits `REPORT_MAX` = 240 bytes (`cls`, `v`, `kind`, `battery`, `g` always stay).
-    Interim companion code: the Wand has no size rule yet; match S1's when it lands.
-  - **Copied from the Wand (S1):** the `_schedule_status_reply` timing fix; `self.cls`,
-    `self.class_only`; the `cls` receive rule (`splat_join` exempt); `CLASS_ONLY` labelling in
-    `broadcast()`; `set_config` routing. `main.py` sets `class_only` from the game's
-    `CLASS_ONLY` as the Wand's does.
+  Everything else, including the `cls` rule, `CLASS_ONLY` labelling, `set_config` routing,
+  status-reply timing and the `STATUS_MAX` size rule, is the Wand's code. `main.py` sets
+  `class_only` from the game's `CLASS_ONLY` as the Wand's does.
 - `lib/splat_api.py` is the source of truth for `ChatBroadcast/tools/sync_splat_actions.py`.
   Do not edit this copy; edit the Wand's and re-sync.
 - `nfc_reader.py` / `pn532.py` are carried only because `game_store.py` imports from
