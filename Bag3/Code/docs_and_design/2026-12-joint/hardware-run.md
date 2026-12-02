@@ -1,6 +1,8 @@
 # Hardware run — joint plan (final phase)
 
 Status: ready (2026-12-02). All off-device checks pass on `joint-claim-splat`.
+Run order, who does each part, and USB port use: [hardware-run-plan.md](hardware-run-plan.md).
+The steps below are the checks it runs (R1–R13).
 
 The one hardware session for the joint plan, on staging branch `joint-claim-splat`. Everything here
 has passed off-device tests only. Follow `Bag3/Code/HARDWARE_PROTOCOL.md` for every USB step

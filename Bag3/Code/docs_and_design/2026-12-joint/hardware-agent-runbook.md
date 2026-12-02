@@ -1,6 +1,7 @@
 # Hardware agent runbook — joint plan (final phase)
 
 For the **local** Claude Code session on the user's computer, which has USB access to the devices.
+Run order, who does each part, and USB port use: [hardware-run-plan.md](hardware-run-plan.md).
 Use it together with [hardware-run.md](hardware-run.md) (the user's 13 steps) and
 [hardware-run-companion.md](hardware-run-companion.md) (the companion steps).
 
@@ -75,7 +76,7 @@ Note anything that breaks the app's look: fonts, colours, spacing, button styles
 words per instruction.
 
 ## Failure playbook
-Work in the order of hardware-run.md. For each step: the likely failures, what to collect, and what
+Work in the order of hardware-run-plan.md; its R and C tags are the step numbers used here. For each step: the likely failures, what to collect, and what
 to do.
 
 ### Steps 1–2: flashing

@@ -260,7 +260,8 @@ Outcome:
   - `splat_join` reaches only the companion holding that Splat;
   - an old-firmware wand image (unchanged flash) still downloads, plays and answers status in the
     fake-radio test.
-- **Hardware, final phase only, with the user (after noon PST at the earliest):** flash through
+- **Hardware, final phase only, with the user (after noon PST at the earliest).** Run plan, split
+  between the user and a local agent with 3 USB ports: `2026-12-joint/hardware-run-plan.md`. Flash through
   the Flasher, following `HARDWARE_PROTOCOL.md`. The run:
   - two controllers, each with its claim tag;
   - wands claimed to each, with a rescan while a game runs;
