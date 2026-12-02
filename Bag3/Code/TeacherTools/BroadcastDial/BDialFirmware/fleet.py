@@ -6,13 +6,14 @@ Imported on the first fleet.* command, after the radio is up
 (docs_and_design/2026-09-23-ap-memory-order.md).
 
 Serial events (to the app):
-    {"type":"status_report","mac","kind","battery","rssi"[,"role","g"]}  per reply
+    {"type":"status_report","mac","kind","battery","rssi"[,"role","g","cls","nk","sh","co","r","v"]}  per reply
     {"type":"status_done","n"}                                scan window over
     {"type":"dist_progress","done","total","mac","ok","why"}  per device
     {"type":"dist_done","done","total","ok"}                  distribution over
 
 ESP-NOW messages (to devices):
-    status_poll, find_device {mac}, code_push {mac, slug, host[, replace]} (replace: str, or {mac: str} per device)
+    status_poll, find_device {mac, cls}, set_config {mac, cls, nk/sh/co},
+    start_game {name, cls}, code_push {mac, slug, host, cls[, replace]} (replace: str, or {mac: str} per device)
 
 A device answers code_push with the normal getcode pull (code_req ...
 code_done); its code_done is the completion signal, reported by
@@ -51,6 +52,7 @@ class Fleet:
         self._ok = 0
         self._total = 0
         self._hide_at = None
+        self._expect = {}         # norm mac -> True: set_config sent, reply forwarded
 
     @property
     def busy(self):
@@ -72,7 +74,21 @@ class Fleet:
 
     def find(self, mgr, mac):
         self.mgr = mgr
-        self._repeat({"type": "find_device", "mac": mac})
+        self._repeat({"type": "find_device", "mac": mac, "cls": HOST_ID})
+
+    def set(self, mgr, mac, fields):
+        """set_config one-to-one; the device answers with one status_report."""
+        self.mgr = mgr
+        msg = {"type": "set_config", "mac": mac, "cls": HOST_ID}
+        msg.update(fields)
+        self._expect[_norm(mac)] = True
+        return self._send_one(mac, msg)
+
+    def start(self, mgr, slug, macs):
+        """start_game one-to-one to each device. Returns the acked macs."""
+        self.mgr = mgr
+        msg = {"type": "start_game", "name": slug, "cls": HOST_ID}
+        return [m for m in macs if self._send_one(m, msg)]
 
     def distribute(self, mgr, slug, macs, replace=None):
         self.mgr = mgr
@@ -103,12 +119,14 @@ class Fleet:
 
     def on_msg(self, data, mac):
         """Non-code JSON from code_link: status replies during a scan."""
-        if data.get("type") != "status_report" or self._scan_until is None:
+        if data.get("type") != "status_report":
+            return
+        if self._scan_until is None and self._expect.pop(_norm(mac), None) is None:
             return
         self._seen[_norm(mac)] = True
         out = {"type": "status_report", "mac": mac, "kind": data.get("kind"),
                "battery": data.get("battery"), "rssi": data.get("rssi")}
-        for k in ("role", "g"):       # slots, from wands and displays that send them
+        for k in ("role", "g", "cls", "nk", "sh", "co", "r", "v"):  # sent by newer devices only
             if k in data:
                 out[k] = data[k]
         self.link.send(out)
@@ -150,7 +168,8 @@ class Fleet:
 
     def _push(self, mac, now):
         self._next_at = time.ticks_add(now, STAGGER_MS)
-        msg = {"type": "code_push", "mac": mac, "slug": self._slug, "host": HOST_ID}
+        msg = {"type": "code_push", "mac": mac, "slug": self._slug, "host": HOST_ID,
+               "cls": HOST_ID}
         rep = self._replace
         if isinstance(rep, dict):
             rep = rep.get(mac)
@@ -162,21 +181,29 @@ class Fleet:
                         break
         if rep:
             msg["replace"] = rep
-        # Unicast for a MAC-layer ack; peer added only for this send, and
-        # left alone if a code session already holds it.
-        temp = mac not in self.mgr._peers
-        if temp:
-            self.mgr.add_peer(mac)
-        acked = self.mgr.send_to(mac, msg)
-        if temp:
-            self.mgr.remove_peer(mac)
-        if not acked:
+        if not self._send_one(mac, msg):
             self._finish(mac, False, "no_ack")
             return
         self._inflight[_norm(mac)] = (mac, time.ticks_add(now, PUSH_TIMEOUT_MS))
         self.link.send({"type": "dist_progress", "done": self._done,
                         "total": self._total, "mac": mac, "ok": None,
                         "why": "pushed"})
+
+    def _send_one(self, mac, msg):
+        # Unicast for a MAC-layer ack; peer added only for this send, and
+        # left alone if a code session already holds it.
+        temp = mac not in self.mgr._peers
+        added = False
+        try:
+            if temp:
+                self.mgr.add_peer(mac)
+                added = True
+            acked = self.mgr.send_to(mac, msg)
+        except ValueError:      # not an AA:BB:.. address from the app
+            acked = False
+        if added:
+            self.mgr.remove_peer(mac)
+        return acked
 
     def _finish(self, mac, ok, why):
         self._inflight.pop(_norm(mac), None)

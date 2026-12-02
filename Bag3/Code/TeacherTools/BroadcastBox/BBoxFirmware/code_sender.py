@@ -70,7 +70,8 @@ BUSY_RETRY_MS = 2000
 
 # Role -> (file suffix, serves icons).
 ROLE_FILES = {"wand": ("", False), "": ("", False),
-              "icon_display": ("_icon", True)}
+              "icon_display": ("_icon", True),
+              "splat_companion": ("_splat", False)}
 MAX_ICONS = 64
 MAX_MSG = 250                # ESP-NOW payload limit
 

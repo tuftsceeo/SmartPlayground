@@ -109,7 +109,8 @@ A game's own tags come from `/flash/games/<slug>.tags.json`, written beside the
 `.py` by ChatBroadcast in the same REPL session and re-read on every boot scan.
 A game with no sidecar contributes only its two pickup tags.
 
-`UTILITY_TAGS` = `stop`, `battery`. They are always offered, including when no
+`UTILITY_TAGS` = `stop`, `battery`, `claim`. `claim` is written as
+`claim@<host_id>` (`_card_text`): a device that reads it is assigned to this Box. They are always offered, including when no
 game is loaded, so a `stop` card can be written on a bare box. With an empty
 index the first group falls back to `TAG_LIST` = `getcode`, `jumpin`.
 
@@ -266,7 +267,9 @@ Host sends `cmd`, device replies with `type`. See
 `Bag3/Code/Stations/serial_protocol_notes.md`.
 
 Commands: `identify`, `info`, `mode`, `repl`, `reboot`, `fleet.scan`,
-`fleet.find`, `fleet.distribute`, `fleet.cancel` (as on the Dial; `fleet.py`),
+`fleet.find`, `fleet.distribute`, `fleet.cancel`, `fleet.set`, `fleet.start`
+(as on the Dial, including `cls` on sends and the forwarded status keys;
+`fleet.py`; the Box has no per-device `replace` dict),
 `games.list`, `games.select`, `games.delete`, `games.clear`, `stats.get`,
 `stats.reset`
 

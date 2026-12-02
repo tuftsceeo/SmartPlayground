@@ -1,0 +1,157 @@
+# SplatCompanions (Splat companion, formerly Experiments/MiniSplatCompanion)
+
+One companion board per Splat (joint plan §8, `docs_and_design/2026-12-01-joint-plan.md`):
+a one-to-one gateway between **one Splat** (BLE) and the playground (ESP-NOW), on one
+XIAO ESP32-C6 with a battery and 3 NeoPixels. It behaves like a very small wand: it pulls
+games from the Broadcast Box/Dial, runs them with the Wand's game contract, and hands each
+game the Splat as its `splats` argument. It joins a classroom when a claimed wand taps the
+Splat's sticker (`splat_join`), and a teacher's controller can start, find and configure it.
+
+**Status: proved off-device only (`tests/test_companion.py`). Never run on hardware.**
+
+## What it is (and isn't)
+
+- **Selective fork of `Wand Module/`, not a trim of it.** `main.py` is new and slim; `lib/`
+  is byte copies of Wand libs (below). `Wand Module/` and this tree are independent —
+  divergence is expected, and a change to one is not applied to the other.
+- **Not** `Stations/SplatCompanion/` (the historical 4-Splat station with an ESP-NOW modem
+  board) and **not** the Bag2 Splat Companion.
+- Beta: not yet run on hardware or in a classroom.
+
+## Files
+
+| Path | What |
+|---|---|
+| `main.py` | Boot (radio prewarm, ESP-NOW, MAX17048, Splat), idle loop, game launch, ESP-NOW code pull, status pixels, JSON `identity`/`heartbeat`/`game_*`/`pull`/`error` lines |
+| `mini_splat.py` | `MiniSplat` (one `SplatHub`/`SplatGroup`, optional pinned MAC) and `GameSplats` (the `splats` game argument; same shape as the Wand's) |
+| `stubs.py` | `NullNfc`, `NullBuzzer`, `NullAccel` handed to games in place of missing hardware |
+| `jumpin.py` | Test game, `SPLATS_LOCAL = 1`. One Splat: random color + animal sound on press |
+| `hubtype.txt` / `lib/hubtype.py` | `splat_mini`: 3 LEDs on GPIO20, I2C 22/23 at 400 kHz. Own file, not a copy |
+| `lib/device_cfg.py` | `/device.json` (`cls`, `nk`, `sh`, `co`): load, temp-file + rename save, `set_config` checks. This tree's own copy (plan §2) |
+| `tests/` | Off-device test: `compboot.py` (harness over `tools/devtests/wandsim.py`) and `test_companion.py`. Not deployed |
+| `lib/*.py` | Byte copies from `Wand Module/lib/` (except as noted) |
+
+`lib/` copies: `espnow_manager`, `espnow_code`, `game_store`, `game_slots`, `splat_hub`,
+`splat_link`, `splat_api`, `ble_splat`, `max17048`, `memprobe`, `stdin_drain`, `leds`,
+`brightness`, `signals`, `battery`, `nfc_reader`, `pn532`.
+
+- **`lib/espnow_manager.py` is not a byte copy.** Intentional differences from the Wand's:
+  - `EXTERNAL_ANTENNA = False`: onboard antenna; `main.py`'s prewarm sets GPIO14 = 0.
+  - `self.cls` and the `cls` receive rule in `poll()`: a dict message whose `cls` differs from
+    the stored one is dropped; `splat_join` is exempt.
+  - `poll()` returns `splat_join` and (for this device's `mac`) `set_config`.
+  - `broadcast_status_report()` applies the message-format size rule: compact JSON
+    separators, no `role` when it is `"player"`, then drop `r`, `sh`, `co`, `nk`, `role` until
+    the frame fits `REPORT_MAX` = 240 bytes (`cls`, `v`, `kind`, `battery`, `g` always stay).
+    Interim companion code; replaced by S1's Wand version when that lands.
+  - **Copied from the Wand (S1, staging 2026-12-02):** the `_schedule_status_reply` timing
+    fix (keep a pending reply; slot from two address bytes plus 0–150 ms jitter), verbatim.
+  - Still to copy from S1: the `cls` rule (when it lands, replacing this tree's) and
+    `CLASS_ONLY` tagging in `broadcast()`.
+- `lib/splat_api.py` is the source of truth for `ChatBroadcast/tools/sync_splat_actions.py`.
+  Do not edit this copy; edit the Wand's and re-sync.
+- `nfc_reader.py` / `pn532.py` are carried only because `game_store.py` imports from
+  `nfc_reader`. `memprobe.py` and `signals.py` are copied but nothing in `main.py` calls them.
+
+## Behaviour
+
+- **Boot:** prewarm ESP-NOW (onboard antenna), then BLE, **before any other import**; then
+  `ESPNowManager.init()`, MAX17048 (optional), then the Splat link. BLE-first fails with
+  `WiFi Out of Memory` (see `known_issues/2026-11-12-splat-host-v129-firmware.md`).
+- **Splat link:** first Splat advertising by name, or the one in `/splat_mac.txt`
+  (`AB:42:00:00:7E:B6`, optional). Reconnects by address if dropped. Discovery scanning is
+  paused while a game runs (it starved ESP-NOW on the C6).
+- **Splat pin:** the first Splat found is saved to `/splat_mac.txt`, so the companion stays
+  tied to it; delete the file to re-pair. With several unpinned companions in range, the first
+  to connect to a Splat wins it and pins it, so power companions up one at a time near their
+  own Splat, or write `/splat_mac.txt` at flash time.
+- **Status pixels:** 0 ESP-NOW (dim green up, amber down) · 1 Splat (blue linked, amber
+  blinking while searching) · 2 battery color (blinks at ≤10 %).
+- **Idle:** answers ESP-NOW `stop`, `start_game` (by name), `battery`, `code_push`,
+  `set_config`, `find_device`, `splat_join`. A Splat press at idle flashes white.
+- **Settings (`/device.json`):** `cls` (controller `HOST_ID`), nickname, shape, colour. `cls`
+  is set only by `splat_join` (the companion has no NFC, so no claim tag). `set_config` is
+  applied only when its `cls` equals the stored one, and accepts only the shared ID lists
+  (`device_cfg.ID_COLORS`, 12 colours; `ID_SHAPES`, 16 shapes; the app's `ID_COLORS` /
+  `ID_SHAPES`); the companion then sends one `status_report`.
+- **Status report:** `kind = "splat_companion"`, plus `cls`, `nk`, `sh`, `co`, `r` (running
+  slug), `v` (`MINI_VERSION`) beside `battery`, `rssi`, `role`, `g`.
+- **Find Me (`find_device`):** flashes the ID colour on the 3 pixels for 5 s and plays a Splat
+  sound. ID colour = `co` if set, else `ID_COLORS[(b[-3] + b[-2] + (b[-1] >> 2)) % 12]` on the
+  MAC. Repeat copies are ignored while it shows. In a game, the game ends, Find Me runs, and
+  the game is relaunched from its start.
+- **`splat_join`:** only the companion holding Splat `s` acts. It takes the wand's `cls`
+  (if present); if `name` is installed it starts it (a game already running under that name
+  is left alone); if not installed it flashes red and emits an `error` line. A copy with the
+  same `cls` and `name` within 2 s is ignored.
+- **Code pull:** a Dial/Box `code_push` triggers `espnow_code.receive()`, then the game
+  launches. There is no NFC, so no `getcode` card. The pull path is the Wand's.
+- **Games:** wand contract `play(nfc, leds, buz, accel, i2c, enow, batt, net)`, tolerating
+  6/7-arg games. `nfc`, `buz`, `accel` are stubs. `SPLATS_LOCAL = 1` games get the Splat in
+  the 8th argument and are refused (amber flashes) if it is not connected.
+- **Not supported:** lobby/host games (`SPLAT_HOST`, `SPLATS_MIN`, `PLAYERS_MIN`) and
+  `SPLATS_LOCAL = 2`. They are refused with an `error` line, not run.
+
+## Pull hub and status kind
+
+- **Status kind:** `STATUS_KIND = "splat_companion"`; ChatBroadcast shows it as S.
+- **Pull hub:** `PULL_HUB = "splat_companion"`. The Box/Dial `code_sender.py` `ROLE_FILES`
+  entry `"splat_companion": ("_splat", False)` serves the game's own `<slug>_splat.py` (no
+  icons); the companion stores it as `/games/<slug>.py`.
+- `hubtype.txt` and the USB `identity` line still say `splat_mini`.
+- ChatBroadcast's direct-USB push probably refuses it (hub ≠ `wand`). Not tried.
+
+## To confirm on hardware
+
+Not confirmed by the user; defaults taken from the Bag2 board and the Wand:
+
+- **Battery = MAX17048 on I2C 22/23.** You expected an ADC divider; the Bag2 board used a
+  MAX17048, so that is what this reads. If the board has a divider instead, boot prints
+  `[WARN] Battery` and the device runs with no battery reporting (`status_poll` gives `None`).
+- **NeoPixels on GPIO20, 3 of them.**
+- **Onboard antenna** (GPIO14 = 0). Unconfirmed: Bag2's `espnow_manager.py` selects external
+  (GPIO3 = 0, GPIO14 = 1) for its Splat Companion, but that does not show a u.FL antenna is
+  fitted. Whether this enclosure carries one is not known; see "Antenna range test".
+
+## Known issues that apply (cited, not worked)
+
+- `known_issues/2026-11-12-splat-host-v129-firmware.md` — Splat BLE needs MicroPython
+  **v1.28.0**, not v1.29.
+- `known_issues/2026-11-17-splat-host-push-dropped.md` — pushes to a Splat-hosting device can
+  be dropped. This tree does not try to fix it.
+- `known_issues/2026-10-23-distribute-code.md` — pull/`status_poll` behaviour.
+- `known_issues/2026-11-17-wand-ctrlc-stdin-full.md` — why `stdin_drain` is called every loop.
+
+## Open risks (unverified)
+
+- A discovery scan runs at high duty cycle while no Splat is found; on the C6 that can starve
+  ESP-NOW (the Wand hit this). Nothing throttles it here before the first connect.
+- One radio shares BLE and ESP-NOW. The coex bench held 1–2 Splats with broadcast loss of
+  roughly 2–15 %; this is a 1-Splat build, untested here.
+- `code_push` arriving mid-game ends the game and pulls; not exercised.
+
+## Antenna range test
+
+Run at bring-up, only if a u.FL antenna is physically fitted to the board.
+
+1. **Inspect** the board for a u.FL connector and antenna. If none is fitted, keep the default
+   and skip this test.
+2. **Record** ESP-NOW reception at a fixed distance and orientation with `EXTERNAL_ANTENNA = False`
+   (`lib/espnow_manager.py`).
+3. **Set** `EXTERNAL_ANTENNA = True`, redeploy, and repeat at the same distance and orientation.
+4. **Keep** the setting with the better reception and note it here.
+
+## Off-device test
+
+`python3 Bag3/Code/SplatCompanions/tests/test_companion.py` boots the real `main.py` on a
+fake radio and fake Splat and checks boot order, status fields and size, the `cls` rule,
+`set_config`, Find Me (idle and in game), `splat_join`, the Splat pin, a lobby refusal, and a
+`code_push` pull served by the Dial's real `code_sender.py` (`_splat` file).
+
+## Deploy
+
+Read `Bag3/Code/HARDWARE_PROTOCOL.md` first. Use `mpremote ... resume` for every call.
+Needs MicroPython **v1.28.0** for the C6. Copy `main.py`, `jumpin.py`, `stubs.py`,
+`mini_splat.py`, `hubtype.txt` to the root and `lib/` to `/lib` (not `tests/`). `main.py` runs on boot
+(no `boot.py`); a 2 s Ctrl-C window opens at boot, and `stdin_drain` keeps Ctrl-C
+working in the main loop.

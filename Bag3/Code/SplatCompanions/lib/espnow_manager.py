@@ -24,6 +24,7 @@ from machine import Pin
 BROADCAST_MAC = b'\xFF\xFF\xFF\xFF\xFF\xFF'
 
 N_SLOTS = 16
+REPORT_MAX = 240             # status_report budget (message-format note)
 BASE_DELAY_MS = 400
 SLOT_MS = 180
 REPORT_GAP_MS = 120
@@ -118,6 +119,7 @@ class ESPNowManager:
         self._pending_report_mac = None
         self._pending_report_second_due = None
         self._own_mac_str = None
+        self.cls = None             # stored classroom (device_cfg); see poll()
 
     # ─── INIT / SHUTDOWN ──────────────────────
 
@@ -265,9 +267,18 @@ class ESPNowManager:
         self._pending_report_second_due = time.ticks_add(now, REPORT_GAP_MS)
 
     def _schedule_status_reply(self, hub_mac_str):
+        # Keep a reply already pending: restarting it on every poll pushed
+        # late slots past every poller's window (11-18 bench).
+        if self._pending_report_due is not None:
+            return
+        import os
         now = time.ticks_ms()
-        slot = self._get_own_mac_last_byte() % N_SLOTS
-        due = time.ticks_add(now, BASE_DELAY_MS + slot * SLOT_MS)
+        # The last MAC byte is always a multiple of 4: mix in the byte before
+        # it, and add 0-150 ms jitter so slot-sharers separate.
+        b = self._get_own_mac_last_byte()
+        b2 = int(self._own_mac_str.split(':')[-2], 16)
+        slot = ((b >> 2) ^ b2) % N_SLOTS
+        due = time.ticks_add(now, BASE_DELAY_MS + slot * SLOT_MS + os.urandom(1)[0] % 151)
         self._pending_report_due = due
         self._pending_report_mac = hub_mac_str
         self._pending_report_second_due = None
@@ -380,7 +391,18 @@ class ESPNowManager:
                 d.update(self.status_extra())
             except Exception:
                 pass
-        return self.broadcast(d)
+        # Size rule (message-format note), interim companion copy until S1's
+        # lands: compact separators, no role "player", then drop r, sh, co,
+        # nk, role until the frame fits REPORT_MAX. cls, v, kind, battery, g stay.
+        if d.get("role") == "player":
+            del d["role"]
+        msg = json.dumps(d, separators=(",", ":"))
+        for k in ("r", "sh", "co", "nk", "role"):
+            if len(msg) <= REPORT_MAX:
+                break
+            if d.pop(k, None) is not None:
+                msg = json.dumps(d, separators=(",", ":"))
+        return self.broadcast(msg)
 
     def send_score(self, mac_bytes, colors, elapsed_ms):
         msg = json.dumps({
@@ -435,6 +457,16 @@ class ESPNowManager:
 
         if isinstance(data, dict):
             mt = data.get("type")
+            # cls rule: drop another classroom's message (splat_join exempt).
+            c = data.get("cls")
+            if c and self.cls and c != self.cls and mt != "splat_join":
+                return None, None, None
+            if mt == "splat_join":
+                return "splat_join", data, mac_str
+            if mt == "set_config":
+                if not self._is_for_me(data.get("mac")):
+                    return None, None, None
+                return "set_config", data, mac_str
             if mt == "stop":
                 return "stop", data, mac_str
             if mt == "splat_config":

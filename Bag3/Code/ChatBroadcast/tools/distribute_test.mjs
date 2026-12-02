@@ -4,7 +4,8 @@
  *   node tools/distribute_test.mjs
  */
 import assert from "node:assert/strict";
-import { DistributeState, deviceLabel, signalLevel, deviceNoun, slotsText } from "../js/distribute.js";
+import { DistributeState, deviceLabel, signalLevel, deviceNoun, slotsText, displayName,
+  cleanNick, versionOld } from "../js/distribute.js";
 
 let failed = 0;
 function t(name, fn) {
@@ -15,9 +16,12 @@ function t(name, fn) {
 const A = "AA:BB:CC:DD:00:01", B = "AA:BB:CC:DD:00:02", C = "AA:BB:CC:DD:00:03";
 
 t("labels by kind", () => {
-  assert.equal(deviceLabel(A, "wand"), "W-0001");
-  assert.equal(deviceLabel(B, "icon_display"), "D-0002");
-  assert.equal(deviceLabel(C, null), "?-0003");
+  assert.equal(deviceLabel(A, "wand"), "W-DD0001");
+  assert.equal(deviceLabel(B, "icon_display"), "D-DD0002");
+  assert.equal(deviceLabel(C, "splat_companion"), "S-DD0003");
+  assert.equal(deviceLabel(C, "splat_mini"), "S-DD0003");
+  assert.equal(deviceLabel(C, null), "X-DD0003");
+  assert.equal(deviceLabel("aa:bb:cc:85:f0:6c", "something_new"), "X-85F06C");
 });
 t("signal thresholds", () => {
   assert.deepEqual([null, -50, -60, -75, -90].map(signalLevel), [-1, 3, 2, 1, 0]);
@@ -159,6 +163,115 @@ t("slots: card text", () => {
   assert.equal(slotsText([], "x"), "Games 0 of 3");
   assert.equal(slotsText([["a", "h"], ["x", "o"], ["b", "x"]], "x"),
     "Games 3 of 3: a (host game), x ✓, b (won't load)");
+});
+
+// Joint plan §9: headings by cls, merged scans, fleet.set / fleet.start.
+const H = "7a3f";
+t("headings: Mine, Not assigned, Other controller by cls vs host_id", () => {
+  const s = new DistributeState(null, "7A3F");             // host_id case ignored
+  s.upsertReport({ mac: A, kind: "wand", g: [], cls: H, v: "1" });
+  s.upsertReport({ mac: B, kind: "wand", g: [] });                 // unassigned or old
+  s.upsertReport({ mac: C, kind: "wand", g: [], cls: "beef", v: "1" });
+  assert.deepEqual(s.rows.map((r) => s.group(r)), ["mine", "free", "other"]);
+  assert.deepEqual(s.grouped().map((g) => [g.title, g.rows.length]),
+    [["Mine", 1], ["Not assigned", 1], ["Other controller", 1]]);
+  assert.equal(s.grouped()[2].note, "Tap tag to claim");
+  assert.deepEqual(s.selectedMacs(), [A, B]);                      // other: not selected
+  s.toggle(C, true, true);                                         // not even by override
+  assert.deepEqual(s.selectedMacs(), [A, B]);
+});
+t("headings: empty groups left out; unknown host_id puts claimed devices under Other", () => {
+  const s = new DistributeState(null, null);
+  s.upsertReport({ mac: A, kind: "wand", g: [], cls: H });
+  assert.deepEqual(s.grouped().map((g) => g.key), ["other"]);
+  s.hostId = H;
+  assert.deepEqual(s.grouped().map((g) => g.key), ["mine"]);
+});
+t("claimed by another controller mid-session: deselected", () => {
+  const s = new DistributeState(null, H);
+  s.upsertReport({ mac: A, kind: "wand", g: [] });
+  assert.deepEqual(s.selectedMacs(), [A]);
+  s.upsertReport({ mac: A, kind: "wand", g: [], cls: "beef" });
+  assert.deepEqual(s.selectedMacs(), []);
+});
+t("report config: nk/sh/co/r/v kept, and cleared when a later report omits them", () => {
+  const s = new DistributeState(null, H);
+  s.upsertReport({ mac: A, kind: "wand", g: [], cls: H, nk: "BLUE1", sh: "STAR", co: "BLUE", r: "tag", v: "2.0" });
+  const r = s.rows[0];
+  assert.deepEqual([r.nk, r.sh, r.co, r.r, r.v], ["BLUE1", "STAR", "BLUE", "tag", "2.0"]);
+  assert.equal(displayName(r), "BLUE1");
+  s.upsertReport({ mac: A, kind: "wand", g: [], cls: H, v: "2.0" });
+  assert.deepEqual([r.nk, r.sh, r.co, r.r], [null, null, null, null]);
+  assert.equal(displayName(r), "W-DD0001");
+});
+t("needs update: missing v or below 0.2.0", () => {
+  const s = new DistributeState();
+  s.upsertReport({ mac: A, kind: "wand", g: [] });
+  s.upsertReport({ mac: B, kind: "wand", g: [], v: "0.1.9" });
+  s.upsertReport({ mac: C, kind: "wand", g: [], v: "0.2.0" });
+  assert.deepEqual(s.rows.map((r) => s.outdated(r)), [true, true, false]);
+  assert.deepEqual(s.selectedMacs(), [A, B, C]);                  // shown only, still sendable
+  assert.equal(versionOld("0.10.0"), false);                       // numeric, not string, compare
+  assert.equal(versionOld("1.0.0"), false);
+  assert.equal(versionOld("1.2", "1.10"), true);
+  assert.equal(versionOld("1.10", "1.2"), false);
+  assert.equal(versionOld("2", "2.0"), false);
+  assert.equal(versionOld(null, "1"), true);
+});
+t("merged scans: rescan keeps rows, marks unheard ones, and counts partials", () => {
+  const s = new DistributeState();
+  s.startScan();
+  for (const m of [A, B, C]) s.upsertReport({ mac: m, kind: "wand", g: [] });
+  s.endScan();
+  assert.deepEqual(s.counts(), { heard: 3, total: 3 });
+  s.startScan();
+  assert.equal(s.rows.length, 3);                                  // not cleared
+  s.upsertReport({ mac: B, kind: "wand", g: [] });
+  s.endScan();
+  assert.deepEqual(s.counts(), { heard: 1, total: 3 });
+  assert.deepEqual(s.rows.map((r) => r.heard), [false, true, false]);
+});
+t("rescan after a run clears statuses", () => {
+  const s = new DistributeState();
+  s.upsertReport({ mac: A, kind: "wand", g: [] });
+  s.startDistribute();
+  s.applyProgress({ mac: A, ok: false, why: "timeout", done: 1, total: 1 });
+  s.finish({ done: 1 });
+  s.startScan();
+  assert.deepEqual([s.rows[0].status, s.rows[0].why], ["", null]);
+});
+t("trimmed reports: missing role, r, sh, co, nk read as unset", () => {
+  const s = new DistributeState(null, H);
+  s.upsertReport({ mac: A, kind: "wand", role: "splat_host", g: [], cls: H, nk: "BLUE1", sh: "STAR",
+    co: "BLUE", r: "tag", v: "0.2.0" });
+  s.upsertReport({ mac: A, kind: "wand", battery: 50, g: [["tag", "o"]], cls: H, v: "0.2.0" });
+  const r = s.rows[0];
+  assert.deepEqual([r.role, r.nk, r.sh, r.co, r.r], [null, null, null, null, null]);
+  assert.equal(displayName(r), "W-DD0001");
+  assert.equal(s.group(r), "mine");                                // cls, v, g still used
+  assert.equal(s.outdated(r), false);
+  s.upsertReport({ mac: B, kind: "wand", g: [], v: "0.2.0" });      // new row, no role at all
+  assert.equal(s.rows[1].role, null);
+});
+t("fleet.set: nickname cleaned; applySet updates or clears", () => {
+  assert.equal(cleanNick(" blue-1! "), "BLUE1");
+  assert.equal(cleanNick("abcdefghij"), "ABCDEFGH");
+  const s = new DistributeState(null, H);
+  s.upsertReport({ mac: A, kind: "wand", g: [], cls: H, nk: "OLD", co: "RED" });
+  s.applySet(A.toLowerCase(), { nk: "NEW", co: "" });
+  assert.deepEqual([s.rows[0].nk, s.rows[0].co], ["NEW", null]);
+});
+t("fleet.start: selected Mine rows holding the game (or just sent it)", () => {
+  const s = new DistributeState(null, H);
+  s.upsertReport({ mac: A, kind: "wand", g: [["tag", "o"]], cls: H });
+  s.upsertReport({ mac: B, kind: "wand", g: [["tag", "o"]] });           // not assigned
+  s.upsertReport({ mac: C, kind: "wand", g: [], cls: H });               // lacks it
+  assert.deepEqual(s.startMacs("tag"), [A]);
+  s.startDistribute();
+  s.applyProgress({ mac: C, ok: true, done: 1, total: 3 });
+  assert.deepEqual(s.startMacs("tag"), [A, C]);
+  s.toggle(A, false);                                                    // running: locked
+  assert.deepEqual(s.startMacs("tag"), [A, C]);
 });
 
 if (failed) { console.log(`\n${failed} failed`); process.exit(1); }

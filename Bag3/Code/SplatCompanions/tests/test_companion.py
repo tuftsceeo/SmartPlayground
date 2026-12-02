@@ -1,0 +1,309 @@
+"""Splat companion off-device test: the real main.py on a fake radio and a
+fake Splat (compboot.py over tools/devtests/wandsim.py).
+
+Run: python3 Bag3/Code/SplatCompanions/tests/test_companion.py
+"""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import compboot  # noqa: E402
+from compboot import SPLAT_A, SPLAT_B, boot  # noqa: E402
+import wandsim  # noqa: E402
+
+check = wandsim.Checker()
+
+LOBBY = "SPLATS_MIN = 2\n\ndef play(nfc, leds, buz, accel, i2c, enow, batt=None, net=None):\n    pass\n"
+
+
+# ── Boot order: radio prewarm before anything else ──
+b = boot()
+order = b.order
+radio = [n for n in ("network", "espnow", "machine", "ubluetooth") if n in order]
+first_flash = min(i for i, n in enumerate(order) if n not in ("network", "espnow", "machine", "ubluetooth"))
+check("boot: prewarm modules imported first", order[:len(radio)] == radio, str(order[:6]))
+check("boot: ubluetooth before any tree module", order.index("ubluetooth") < first_flash, str(order[:8]))
+check("boot: mini_splat imported after enow.init",
+      order.index("<enow.init>") < order.index("mini_splat"), str(order))
+
+# ── Splat link ──
+check("splat: fake Splat connected", b.m.splat.connected)
+check("identity line emitted", len(b.emitted("identity")) == 1)
+
+# ── Status reply ──
+b.bcast({"type": "status_poll"})
+b.run(4000)
+reps = b.reports()
+check("status: replies to status_poll", len(reps) >= 1, str(reps))
+check("status: battery reported", reps and reps[0].get("battery") == 80, str(reps[:1]))
+
+# ── Start a built-in game, Splat in hand ──
+b.send({"type": "start_game", "name": "jumpin"})
+b.run(500)
+check("start_game: jumpin started", [e["slug"] for e in b.emitted("game_start")] == ["jumpin"],
+      str(b.emitted("game_start")))
+b.bcast({"type": "stop"})
+b.run(500)
+check("stop: jumpin ended", len(b.emitted("game_end")) == 1)
+
+# ── A lobby game is refused, not run ──
+b = boot(games={"lobbyg": LOBBY})
+b.send({"type": "start_game", "name": "lobbyg"})
+b.run(1500)
+errs = b.emitted("error")
+check("lobby game refused cleanly", errs and errs[0]["slug"] == "lobbyg" and not b.emitted("game_start"),
+      str(errs))
+check("companion thread still alive", not b.thread.done)
+
+# ── Features (joint plan §2-§5, §8) ──
+JUMPIN = open(os.path.join(compboot.COMP_DIR, "jumpin.py")).read()
+MY = compboot.COMP_MAC
+OWN = "7a3f"
+OTHER = "b001"
+
+
+def starts(b):
+    return [e["slug"] for e in b.emitted("game_start")]
+
+
+def last_report(b):
+    r = b.reports()
+    return r[-1] if r else {}
+
+
+# kind, status fields, unassigned
+b = boot()
+b.bcast({"type": "status_poll"})
+b.run(4000)
+r = last_report(b)
+check("status: kind is splat_companion", r.get("kind") == "splat_companion", str(r))
+check("status: v reported, no cls/r when unassigned and idle",
+      r.get("v") == b.m.MINI_VERSION and "cls" not in r and "r" not in r, str(r))
+check("pin: first Splat found saved to /splat_mac.txt", compboot.read_pin() == SPLAT_A,
+      str(compboot.read_pin()))
+
+# cls rule: unassigned accepts another controller's message
+b.send({"type": "start_game", "name": "jumpin", "cls": OTHER})
+b.run(500)
+check("cls: unassigned device accepts a labelled start_game", starts(b) == ["jumpin"], str(starts(b)))
+b.run(4000)
+b.bcast({"type": "status_poll"})
+b.run(4000)
+check("status: r is the running slug", last_report(b).get("r") == "jumpin", str(last_report(b)))
+b.bcast({"type": "stop"})
+b.run(300)
+
+# cls rule on a claimed device
+b = boot(cfg={"cls": OWN, "nk": "BLUE1"})
+b.send({"type": "start_game", "name": "jumpin", "cls": OTHER})
+b.run(500)
+check("cls: claimed device drops another class's start_game", starts(b) == [], str(starts(b)))
+b.send({"type": "start_game", "name": "jumpin"})
+b.run(500)
+check("cls: claimed device accepts an unlabelled start_game", starts(b) == ["jumpin"], str(starts(b)))
+b.bcast({"type": "stop"})
+b.run(300)
+b.send({"type": "start_game", "name": "jumpin", "cls": OWN})
+b.run(500)
+check("cls: claimed device accepts its own class", starts(b) == ["jumpin", "jumpin"], str(starts(b)))
+b.bcast({"type": "status_poll"})
+b.run(4000)
+r = last_report(b)
+check("status: cls and nk reported", r.get("cls") == OWN and r.get("nk") == "BLUE1", str(r))
+b.bcast({"type": "stop"})
+b.run(300)
+
+# set_config
+n0 = len(b.reports())
+b.send({"type": "set_config", "mac": MY, "cls": OTHER, "nk": "RED9"})
+b.run(500)
+check("set_config: refused when cls differs", compboot.read_cfg().get("nk") == "BLUE1"
+      and len(b.reports()) == n0, str(compboot.read_cfg()))
+b.send({"type": "set_config", "mac": MY, "cls": OWN, "nk": "RED9", "co": "PURPLE", "sh": "STAR"})
+b.run(500)
+c = compboot.read_cfg()
+check("set_config: applied when cls matches", c == {"cls": OWN, "nk": "RED9", "co": "PURPLE",
+                                                     "sh": "STAR"} or (c.get("nk") == "RED9"
+                                                     and c.get("co") == "PURPLE"), str(c))
+check("set_config: one status_report reply", len(b.reports()) == n0 + 1
+      and b.reports()[-1].get("nk") == "RED9", str(b.reports()[n0:]))
+b.send({"type": "set_config", "mac": MY, "cls": OWN, "nk": ""})
+b.run(500)
+check("set_config: empty string clears", "nk" not in compboot.read_cfg(), str(compboot.read_cfg()))
+b.send({"type": "set_config", "mac": MY, "cls": OWN, "nk": "bad name!"})
+b.run(500)
+check("set_config: invalid nickname skipped", "nk" not in compboot.read_cfg(), str(compboot.read_cfg()))
+
+b.send({"type": "set_config", "mac": MY, "cls": OWN, "co": "GESTURE_COLOR_BRIGHT", "sh": "NOPE"})
+b.run(500)
+check("set_config: unknown colour and shape names skipped", "co" in compboot.read_cfg()
+      and compboot.read_cfg()["co"] == "PURPLE" and compboot.read_cfg()["sh"] == "STAR",
+      str(compboot.read_cfg()))
+b.send({"type": "set_config", "mac": MY, "cls": OWN, "co": "OFF"})
+b.run(500)
+check("set_config: OFF is not an ID colour", compboot.read_cfg()["co"] == "PURPLE")
+b.send({"type": "set_config", "mac": MY, "cls": OWN, "co": "SKY", "sh": "BATTERY_EMPTY"})
+b.run(500)
+check("set_config: leds names outside the ID lists refused (SKY, BATTERY_EMPTY)",
+      compboot.read_cfg()["co"] == "PURPLE" and compboot.read_cfg()["sh"] == "STAR", str(compboot.read_cfg()))
+b.send({"type": "set_config", "mac": MY, "cls": OWN, "co": "WHITE", "sh": "HAPPY_FACE"})
+b.run(500)
+check("set_config: ID list names accepted (WHITE, HAPPY_FACE)",
+      compboot.read_cfg()["co"] == "WHITE" and compboot.read_cfg()["sh"] == "HAPPY_FACE", str(compboot.read_cfg()))
+
+b = boot()
+b.send({"type": "set_config", "mac": MY, "cls": OWN, "nk": "X1"})
+b.run(500)
+check("set_config: refused when unassigned", compboot.read_cfg() is None, str(compboot.read_cfg()))
+
+# Find Me, idle: ID colour + Splat sound; 3 copies -> one Find Me
+b = boot()
+for _ in range(3):
+    b.bcast({"type": "find_device", "mac": MY})
+b.run(7000)
+check("find me idle: shown once for 3 copies", b.out().count("Find Me") == 1, str(b.out().count("Find Me")))
+sounds = [d for n, d in b.splat().cmds() if n == "playSound"]
+check("find me idle: Splat sound played", len(sounds) == 1, str(b.splat().cmds()[-5:]))
+mac_b = compboot.wandsim.mac_bytes(MY)
+want = getattr(sys.modules["leds"],
+               sys.modules["device_cfg"].ID_COLORS[(mac_b[-3] + mac_b[-2] + (mac_b[-1] >> 2)) % 12])
+check("find me idle: default ID colour from the address", b.m._id_color() == want, str(want))
+b.bcast({"type": "find_device", "mac": "AA:00:00:00:00:99"})
+b.run(500)
+check("find me: other device's find ignored", b.out().count("Find Me") == 1)
+
+# Find Me in game: relaunch the interrupted game; other classroom's find dropped
+b = boot(cfg={"cls": OWN})
+b.send({"type": "start_game", "name": "jumpin"})
+b.run(1000)
+b.bcast({"type": "find_device", "mac": MY, "cls": OTHER})
+b.run(1000)
+check("find me: another class's find dropped", b.out().count("Find Me") == 0 and starts(b) == ["jumpin"])
+for _ in range(3):
+    b.bcast({"type": "find_device", "mac": MY, "cls": OWN})
+b.run(7000)
+check("find me in game: shown once", b.out().count("Find Me") == 1, str(b.out().count("Find Me")))
+check("find me in game: game relaunched from its start", starts(b) == ["jumpin", "jumpin"]
+      and len(b.emitted("game_end")) == 1, str(starts(b)))
+b.bcast({"type": "status_poll"})
+b.run(4000)
+check("find me in game: status shows the game running again", last_report(b).get("r") == "jumpin")
+
+# splat_join
+b = boot(cfg={"cls": OTHER})
+b.bcast({"type": "splat_join", "s": SPLAT_B, "name": "jumpin", "cls": OWN})
+b.run(500)
+check("splat_join: another Splat's join ignored", starts(b) == [] and compboot.read_cfg()["cls"] == OTHER)
+for _ in range(3):
+    b.bcast({"type": "splat_join", "s": SPLAT_A.lower(), "name": "jumpin", "cls": OWN})
+b.run(1000)
+check("splat_join: my Splat -> takes the wand's cls (exempt from the cls rule)",
+      compboot.read_cfg()["cls"] == OWN and b.comp.enow.cls == OWN, str(compboot.read_cfg()))
+check("splat_join: game started once for 3 copies", starts(b) == ["jumpin"], str(starts(b)))
+b.bcast({"type": "splat_join", "s": SPLAT_A, "name": "jumpin", "cls": OWN})
+b.run(3000)
+check("splat_join: same game running is not restarted", starts(b) == ["jumpin"], str(starts(b)))
+b.bcast({"type": "stop"})
+b.run(3000)
+b.bcast({"type": "splat_join", "s": SPLAT_A, "name": "notthere", "cls": OWN})
+b.run(1500)
+errs = [e for e in b.emitted("error") if e.get("where") == "splat_join"]
+check("splat_join: game not installed -> error flash, no start", len(errs) == 1 and starts(b) == ["jumpin"],
+      str(errs))
+
+b = boot(pin=SPLAT_B, splats=(SPLAT_B,))
+b.bcast({"type": "splat_join", "s": SPLAT_B, "name": None})
+b.run(500)
+check("splat_join: pinned Splat, no name, no cls -> nothing started, stays unassigned",
+      starts(b) == [] and compboot.read_cfg() is None, str(compboot.read_cfg()))
+b.bcast({"type": "splat_join", "s": SPLAT_B, "name": None, "cls": OWN})
+b.run(2500)
+check("splat_join: no name -> cls only", starts(b) == [] and compboot.read_cfg() == {"cls": OWN})
+
+# status_report size rule (message-format note): compact separators, no
+# role "player", then drop r, sh, co, nk until the frame fits 240 bytes;
+# cls, v, kind, battery and g always stay.
+import json  # noqa: E402
+import leds as _leds  # noqa: E402  (the flash copy)
+
+
+def report(slugs, cfg, batt=100):
+    b = boot(cfg=cfg, games={sl: JUMPIN for sl in slugs}, batt=batt)
+    b.send({"type": "start_game", "name": slugs[0]})
+    b.run(1000)
+    b.bcast({"type": "status_poll"})
+    b.run(4000)
+    return last_report(b)
+
+
+def frame(r):
+    return len(json.dumps(dict(r, rssi=-100), separators=(",", ":")))
+
+
+longest_sh = max((n[6:] for n in dir(_leds) if n.startswith("SHAPE_")), key=len)
+_dc = sys.modules["device_cfg"]   # the flash copy main.py imported
+longest_co = max(_dc.ID_COLORS, key=len)
+longest_sh = max(_dc.ID_SHAPES, key=len)
+worst = {"cls": OWN, "nk": "ABCDEFGH", "sh": longest_sh, "co": longest_co}
+r = report(["abcdefghijklmno%d" % i for i in range(3)], worst)
+n = frame(r)
+check("status worst case (3 x 16-char slugs, sh %s, co %s) sent, %d <= 240 bytes"
+      % (longest_sh, longest_co, n),
+      0 < n <= 240 and all(k in r for k in ("cls", "v", "kind", "battery"))
+      and len(r.get("g", [])) == 3 and "role" not in r,
+      "dropped: %s" % [k for k in ("r", "sh", "co", "nk") if k not in r])
+r = report(["abc0"], {"cls": OWN, "nk": "ABCDEFGH", "sh": "STAR", "co": "MAGENTA"})
+check("status: one short slug keeps every field, role player omitted",
+      all(k in r for k in ("r", "co", "sh", "nk")) and "role" not in r, json.dumps(r))
+
+# Reply timing (S1's fix, copied): polls 1 s apart keep the pending reply.
+b = boot()
+for _ in range(3):
+    b.bcast({"type": "status_poll"})
+    b.run(300)
+b.run(6000)
+check("status: 3 polls -> one reply pair, not restarted", len(b.reports()) == 2, str(len(b.reports())))
+
+# Code pull from the Dial's real code_sender.py (hub "splat_companion" is
+# served <slug>_splat.py), driven by code_push from the controller.
+import importlib.util  # noqa: E402
+import tempfile  # noqa: E402
+import time  # noqa: E402
+
+DIAL = os.path.join(os.path.dirname(compboot.COMP_DIR), "TeacherTools", "BroadcastDial",
+                    "BDialFirmware", "code_sender.py")
+spec = importlib.util.spec_from_file_location("dial_code_sender", DIAL)
+code_sender = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(code_sender)
+check("pull: Dial serves hub splat_companion as _splat",
+      code_sender.ROLE_FILES.get("splat_companion") == ("_splat", False))
+
+serve_dir = tempfile.mkdtemp(prefix="dialgames-")
+with open(os.path.join(serve_dir, "splatpull_splat.py"), "w") as f:
+    f.write(JUMPIN.replace("SPLATS_LOCAL = 1", "SPLATS_LOCAL = 1\nPULLED = True", 1))
+with open(os.path.join(serve_dir, "splatpull.py"), "w") as f:
+    f.write("WAND_FILE = True\n" + JUMPIN)
+
+b = boot(cfg={"cls": OWN})
+sender = code_sender.CodeSender(b.ctl.enow, games_dir=serve_dir, verbose=False)
+
+
+def serve():
+    while True:
+        mt, data, mac = b.ctl.enow.poll()
+        sender.handle(mt, data, mac)
+        time.sleep_ms(1)
+
+
+b.sim.spawn("dial", serve, b.ctl)
+b.send({"type": "code_push", "mac": MY, "slug": "splatpull", "host": OWN, "cls": OWN})
+b.run(15000)
+pulls = b.emitted("pull")
+check("pull: companion pulled over ESP-NOW", pulls and pulls[0]["result"] == "True", str(pulls))
+got = open(os.path.join(compboot.GAMES_DIR, "splatpull.py")).read() if os.path.exists(
+    os.path.join(compboot.GAMES_DIR, "splatpull.py")) else ""
+check("pull: received the _splat file, not the wand file", "PULLED = True" in got
+      and "WAND_FILE" not in got, got[:60])
+check("pull: game launched after the pull", "splatpull" in starts(b), str(starts(b)))
+
+check.finish("companion tests passed")

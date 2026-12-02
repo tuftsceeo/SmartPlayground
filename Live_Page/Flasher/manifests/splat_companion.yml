@@ -1,0 +1,15 @@
+# Splat Companion — one XIAO ESP32-C6 per Splat toy (Bag3/Code/SplatCompanions)
+# The whole folder ships, so files S2 adds (e.g. lib/device_cfg.py) need no edit
+# here. tests/ and the README stay behind. The companion saves its own
+# /splat_mac.txt and /device.json; the upload never overwrites them.
+
+# Top-level lists go before sources:
+exclude_ext:
+  - .md
+
+exclude_dirs:
+  - tests
+
+sources:
+  - repo: Bag3/Code/SplatCompanions
+    prefix: ""

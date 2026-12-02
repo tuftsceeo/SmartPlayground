@@ -45,12 +45,14 @@ game_store.ensure_dir()
 if game_store.GAMES_DIR not in sys.path:
     sys.path.append(game_store.GAMES_DIR)
 
-MINI_VERSION = "0.1.0"
-# Pulls are keyed by hub type. The Box/Dial (code_sender.py ROLE_FILES) only
-# serve "wand"; asking as "splat_mini" is refused. So the pull request and
-# the status_poll kind both say "wand" (README "Pull hub and status kind").
-PULL_HUB = "wand"
-STATUS_KIND = "wand"
+MINI_VERSION = "0.2.0"
+# Pulls are keyed by hub type: the Box/Dial (code_sender.py ROLE_FILES) serve
+# "splat_companion" the game's <slug>_splat.py (README "Pull hub and status kind").
+PULL_HUB = "splat_companion"
+STATUS_KIND = "splat_companion"
+FIND_MS = 5000          # Find Me: show the ID colour this long
+FIND_SOUND = "duck"
+JOIN_REPEAT_MS = 2000   # splat_join copies (the wand sends 3) ignored this long
 HEARTBEAT_MS = 5000
 SOC_REFRESH_MS = 60_000
 
@@ -96,6 +98,9 @@ buz_stub = NullBuzzer()
 accel_stub = NullAccel()
 splat = None            # mini_splat.MiniSplat, built in _boot() after the radio
 _pending_push = None    # (slug, host, replace) from a Dial/Box code_push
+cfg = {}                # /device.json (device_cfg), loaded in _boot()
+_running = None         # slug of the game running now (status "r")
+_join_at = None         # ((cls, name), ticks_ms) of the last splat_join acted on
 
 
 _last_status = None     # cache for _show_status; cleared by anything that draws
@@ -128,6 +133,15 @@ class _StartGameCapture:
 
     def poll(self, timeout_ms=0):
         mt, data, mac = self._enow.poll(timeout_ms)
+        if mt == "set_config":
+            _apply_config(self._enow, data, mac)
+            return None, None, None
+        if mt == "splat_join":
+            name = _take_join(self._enow, data)
+            if not name or name == _running:
+                return None, None, None
+            self.pending_name = name
+            return "start_game", {"type": "start_game", "name": name}, mac
         if mt == "start_game":
             self.pending_name = data.get("name") if isinstance(data, dict) else None
         elif mt == "code_push":
@@ -190,7 +204,9 @@ def _splat_decls(mod):
 
 
 def _run_games(name, enow, batt):
-    """Run a game and chain start_game force-switches without going idle."""
+    """Run a game and chain start_game force-switches without going idle.
+    Find Me ends the game, shows the ID, then relaunches it from its start."""
+    global _running
     while is_game(name):
         try:
             mod = __import__(game_module(name))
@@ -220,6 +236,7 @@ def _run_games(name, enow, batt):
                 return
             net = splat.game_handle()
         _emit({"type": "game_start", "slug": name})
+        _running = name
         try:
             try:
                 _start_play(play_func, name, wrapper, batt, net)
@@ -229,6 +246,7 @@ def _run_games(name, enow, batt):
                 _game_fail(name, e)
                 return
         finally:
+            _running = None
             if net is not None:
                 net.close()
         _emit({"type": "game_end", "slug": name})
@@ -236,6 +254,11 @@ def _run_games(name, enow, batt):
         play_func = None
         wrapper = None
         _unload_game(name)
+        if next_name == "finddevice":
+            _find_me(enow)
+            if _pending_push is not None:
+                break
+            next_name = name
         if not next_name or not is_game(next_name):
             break
         name = next_name
@@ -297,8 +320,17 @@ def _check_broadcast(enow, batt):
     if mt == "battery":
         _show_battery(batt)
         return "battery"
+    if mt == "set_config":
+        _apply_config(enow, data, mac)
+        return None
+    if mt == "splat_join":
+        name = _take_join(enow, data)
+        return ("start_game", name) if name else None
     if mt == "start_game":
         name = data.get("name") if isinstance(data, dict) else None
+        if name == "finddevice":
+            _find_me(enow)
+            return None
         if is_game(name):
             return ("start_game", name)
         print("  ESP-NOW: ignoring unknown start_game name: %r" % name)
@@ -326,6 +358,100 @@ def _show_battery(batt):
     _invalidate()
     from battery import show_battery
     show_battery(batt, leds, None)
+
+
+# ── Device settings, Find Me, splat_join (message-format note) ──
+def _status_extra():
+    import game_slots
+    d = game_slots.report("")
+    d.update(cfg)
+    if _running:
+        d["r"] = _running
+    d["v"] = MINI_VERSION
+    return d
+
+
+def _apply_config(enow, data, mac):
+    """set_config: applied only when the stored cls matches; then one reply."""
+    global cfg
+    import device_cfg
+    try:
+        new = device_cfg.set_config(cfg, data)
+    except OSError as e:
+        print("  [WARN] set_config not saved: %s" % e)
+        return
+    if new is None:
+        print("  set_config refused: cls %r, stored %r" % (data.get("cls"), cfg.get("cls")))
+        return
+    cfg = new
+    enow.broadcast_status_report(enow._read_battery_for_report(), enow.get_rssi(mac))
+
+
+def _take_join(enow, data):
+    """splat_join for this companion's Splat: take the wand's cls. Returns
+    the game to start, or None (not mine, a repeat, no name, not installed)."""
+    global cfg, _join_at
+    s = data.get("s")
+    mine = splat.address()
+    if not isinstance(s, str) or not mine or s.upper() != mine.upper():
+        return None
+    now = time.ticks_ms()
+    key = (data.get("cls"), data.get("name"))
+    if (_join_at is not None and _join_at[0] == key
+            and time.ticks_diff(now, _join_at[1]) < JOIN_REPEAT_MS):
+        return None
+    _join_at = (key, now)
+    import device_cfg
+    try:
+        cfg = device_cfg.set_cls(cfg, data.get("cls"))
+    except OSError as e:
+        print("  [WARN] splat_join cls not saved: %s" % e)
+    enow.cls = cfg.get("cls")
+    name = data.get("name")
+    if not name:
+        return None
+    if is_game(name):
+        return name
+    print("  splat_join: %r is not installed" % name)
+    _emit({"type": "error", "where": "splat_join", "slug": name, "err": "not installed"})
+    _flash(RED)
+    return None
+
+
+def _id_color():
+    """co if set, else ID_COLORS[(b[-3] + b[-2] + (b[-1] >> 2)) % 12]."""
+    import leds as ledmod
+    from device_cfg import ID_COLORS
+    name = cfg.get("co")
+    if name not in ID_COLORS:
+        from espnow_manager import get_own_mac
+        b = [int(x, 16) for x in get_own_mac().split(":")]
+        name = ID_COLORS[(b[-3] + b[-2] + (b[-1] >> 2)) % 12]
+    return getattr(ledmod, name)
+
+
+def _find_me(enow):
+    """Flash the ID colour and play a Splat sound for FIND_MS. Repeat
+    find_device copies are ignored meanwhile; a code_push is kept."""
+    print("  Find Me")
+    _invalidate()
+    col = _id_color()
+    u = splat.group.unit(0)
+    if u.connected:
+        u.sound(FIND_SOUND)
+    end = time.ticks_add(time.ticks_ms(), FIND_MS)
+    k = 0
+    while time.ticks_diff(end, time.ticks_ms()) > 0:
+        leds.fill(col if k % 2 == 0 else OFF)
+        k += 1
+        t = time.ticks_add(time.ticks_ms(), 250)
+        while time.ticks_diff(t, time.ticks_ms()) > 0:
+            mt, data, mac = enow.poll()
+            if mt == "code_push":
+                _queue_push(data)
+            splat.poll()
+            time.sleep_ms(1)
+    leds.off()
 
 
 # ── Idle status on the 3 pixels ──
@@ -363,8 +489,11 @@ def _boot():
     except Exception as e:
         print("  [WARN] ESP-NOW:")
         sys.print_exception(e)
-    import game_slots    # after the radio claim
-    enow.status_extra = lambda: game_slots.report("")
+    import device_cfg    # after the radio claim
+    global cfg
+    cfg = device_cfg.load()
+    enow.cls = cfg.get("cls")
+    enow.status_extra = _status_extra
 
     batt = None
     last_soc = 100
