@@ -166,7 +166,9 @@ try {
     const text = await page.locator(".dist-details").innerText();
     for (const want of ["freeze", "tag ✓", "Playing", "0.2.1", "This one"]) assert.match(text, new RegExp(want));
     await page.locator('.dcard[data-mac="AA:BB:CC:AB:CD:EF"] .dist-more').click();
-    assert.match(await page.locator(".dist-details").nth(1).innerText(), /beef/);
+    const other = await page.locator(".dist-details").nth(1).innerText();
+    assert.match(other, /beef/);
+    assert.doesNotMatch(other, /Playing/);                         // no r: line left out
   });
   await step("Start on the Mine devices that hold the game", async () => {
     const btn = page.locator("#btn-dist-start");

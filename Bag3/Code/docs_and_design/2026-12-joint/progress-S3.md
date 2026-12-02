@@ -3,6 +3,15 @@
 Read at the start of each work block. Keep it short: done, open, decisions, lessons.
 
 ## For oversight
+**2026-12-02: trimmed status reports handled** (your note on omitted role / r / sh / co / nk).
+- `distribute.js`: a report that has `g` but no `role` clears the row's role (null = player);
+  a report without `g` (pre-slot firmware) still keeps the earlier role, as before. Missing
+  `nk`/`sh`/`co`/`r` were already read as unset; the details now leave out "Playing" when `r` is
+  missing instead of showing "Nothing".
+- Tests: new case "trimmed reports: missing role, r, sh, co, nk read as unset" in
+  `distribute_test.mjs`; `distribute_screens.mjs` checks the Playing line is absent with no `r`.
+  Both all pass.
+
 **2026-12-02: S3.6 done** (Flasher Splat Companion entry; staging merged in first).
 - `Live_Page/Flasher/js/devices.js`: entry `splat_companion` ("Splat Companion", icon `footprints`),
   `manifest: "splat_companion.yml"`, `hubTypeValue: "splat_mini"` (what `hubtype.txt` ships today),
