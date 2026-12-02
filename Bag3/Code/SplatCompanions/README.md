@@ -29,25 +29,25 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
 | `hubtype.txt` / `lib/hubtype.py` | `splat_mini`: 3 LEDs on GPIO20, I2C 22/23 at 400 kHz. Own file, not a copy |
 | `lib/device_cfg.py` | `/device.json` (`cls`, `nk`, `sh`, `co`): load, temp-file + rename save, `set_config` checks. This tree's own copy (plan §2) |
 | `tests/` | Off-device test: `compboot.py` (harness over `tools/devtests/wandsim.py`) and `test_companion.py`. Not deployed |
+| `tests/games/` | `splatping_splat.py` + `splatping.py`: hardware-run test game (step 8), copied to a controller's `/games` and pulled by the companion. Not deployed |
 | `lib/*.py` | Byte copies from `Wand Module/lib/` (except as noted) |
 
 `lib/` copies: `espnow_manager`, `espnow_code`, `game_store`, `game_slots`, `splat_hub`,
 `splat_link`, `splat_api`, `ble_splat`, `max17048`, `memprobe`, `stdin_drain`, `leds`,
 `brightness`, `signals`, `battery`, `nfc_reader`, `pn532`.
 
-- **`lib/espnow_manager.py` is not a byte copy.** Intentional differences from the Wand's:
+- **`lib/espnow_manager.py` is not a byte copy.** Compared with the Wand's copy on staging
+  (2026-12-02), exactly three differences remain (`diff` the two files to check):
   - `EXTERNAL_ANTENNA = False`: onboard antenna; `main.py`'s prewarm sets GPIO14 = 0.
-  - `self.cls` and the `cls` receive rule in `poll()`: a dict message whose `cls` differs from
-    the stored one is dropped; `splat_join` is exempt.
-  - `poll()` returns `splat_join` and (for this device's `mac`) `set_config`.
+  - `poll()` returns `splat_join` (the Wand sends it, the companion acts on it).
   - `broadcast_status_report()` applies the message-format size rule: compact JSON
     separators, no `role` when it is `"player"`, then drop `r`, `sh`, `co`, `nk`, `role` until
     the frame fits `REPORT_MAX` = 240 bytes (`cls`, `v`, `kind`, `battery`, `g` always stay).
-    Interim companion code; replaced by S1's Wand version when that lands.
-  - **Copied from the Wand (S1, staging 2026-12-02):** the `_schedule_status_reply` timing
-    fix (keep a pending reply; slot from two address bytes plus 0–150 ms jitter), verbatim.
-  - Still to copy from S1: the `cls` rule (when it lands, replacing this tree's) and
-    `CLASS_ONLY` tagging in `broadcast()`.
+    Interim companion code: the Wand has no size rule yet; match S1's when it lands.
+  - **Copied from the Wand (S1):** the `_schedule_status_reply` timing fix; `self.cls`,
+    `self.class_only`; the `cls` receive rule (`splat_join` exempt); `CLASS_ONLY` labelling in
+    `broadcast()`; `set_config` routing. `main.py` sets `class_only` from the game's
+    `CLASS_ONLY` as the Wand's does.
 - `lib/splat_api.py` is the source of truth for `ChatBroadcast/tools/sync_splat_actions.py`.
   Do not edit this copy; edit the Wand's and re-sync.
 - `nfc_reader.py` / `pn532.py` are carried only because `game_store.py` imports from
@@ -71,9 +71,9 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
   `set_config`, `find_device`, `splat_join`. A Splat press at idle flashes white.
 - **Settings (`/device.json`):** `cls` (controller `HOST_ID`), nickname, shape, colour. `cls`
   is set only by `splat_join` (the companion has no NFC, so no claim tag). `set_config` is
-  applied only when its `cls` equals the stored one, and accepts only the shared ID lists
-  (`device_cfg.ID_COLORS`, 12 colours; `ID_SHAPES`, 16 shapes; the app's `ID_COLORS` /
-  `ID_SHAPES`); the companion then sends one `status_report`.
+  applied only when its `cls` equals the stored one. `co` must be one of the 12 shared
+  `device_cfg.ID_COLORS`; `sh` may be any `SHAPE_<name>` in this tree's `lib/leds.py`. An
+  invalid field is skipped and the rest applied; the companion then sends one `status_report`.
 - **Status report:** `kind = "splat_companion"`, plus `cls`, `nk`, `sh`, `co`, `r` (running
   slug), `v` (`MINI_VERSION`) beside `battery`, `rssi`, `role`, `g`.
 - **Find Me (`find_device`):** flashes the ID colour on the 3 pixels for 5 s and plays a Splat
@@ -145,8 +145,9 @@ Run at bring-up, only if a u.FL antenna is physically fitted to the board.
 
 `python3 Bag3/Code/SplatCompanions/tests/test_companion.py` boots the real `main.py` on a
 fake radio and fake Splat and checks boot order, status fields and size, the `cls` rule,
-`set_config`, Find Me (idle and in game), `splat_join`, the Splat pin, a lobby refusal, and a
-`code_push` pull served by the Dial's real `code_sender.py` (`_splat` file).
+`set_config`, `CLASS_ONLY`, Find Me (idle and in game), `splat_join`, the Splat pin, a lobby
+refusal, and `code_push` pulls served by the Dial's real `code_sender.py` (`_splat` file),
+including the `tests/games/splatping` files.
 
 ## Deploy
 
