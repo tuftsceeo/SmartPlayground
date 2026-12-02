@@ -12,17 +12,17 @@ Kept by oversight. Updated at every review. Plan sections (§) refer to
 - **Waiting**: blocked on another task (named).
 - **New**: added after the plan was approved (marked with the date).
 
-## Summary (2026-12-02 03:20 UTC)
+## Summary (2026-12-02 03:25 UTC)
 Each task is counted once, in the column for its current status.
 
 | Session | Tasks (incl. new) | Checked by oversight | Committed, unchecked | Planned, not done | New, not done |
 |---|---|---|---|---|---|
 | S1 Wand + Icon Display | 15 | 1 | 0 | 13 | 1 |
 | S2 Splat companion | 11 | 9 | 0 | 1 | 1 |
-| S3 Controllers + device list + Flasher | 12 | 10 | 0 | 1 | 1 |
+| S3 Controllers + device list + Flasher | 12 | 12 | 0 | 0 | 0 |
 | S4 Knowledge + Simulator | 8 | 0 | 0 | 7 | 1 |
 | Oversight | 3 | 0 | 0 | 3 | 0 |
-| **Total** | **49** | **20** | **0** | **25** | **4** |
+| **Total** | **49** | **22** | **0** | **24** | **3** |
 
 ## S1 — Wand + Icon Display (`joint-s1-wand-display`)
 | # | Task | § | Status |
@@ -66,13 +66,13 @@ Each task is counted once, in the column for its current status.
 | S3.3 | `cls` on `find_device` and `code_push` | §4 | Checked |
 | S3.4 | `fleet.set` and `fleet.start` | §6, §9 | Checked |
 | S3.5 | Device list: headings, labels, details, "Needs update", edit pop-up, merged scans, nicknames retired | §9 | Checked |
-| S3.6 | Flasher Splat Companion entry | §8 | In progress (S2 tree merged; add S2's new files as they land) |
+| S3.6 | Flasher Splat Companion entry | §8 | Checked (whole folder ships minus .md/tests; `splat_mac.txt`, `device.json` preserved) |
 | S3.7 | Dial/Box serve companion pulls (`ROLE_FILES`) | §8 | Checked (new 2026-12-02, from S2) |
 | S3.8 | `MIN_DEVICE_VERSION` "0.2.0" with numeric compare | §9 | Checked (new 2026-12-02) |
 | S3.9 | Move the device-list CSS into `css/app.css` | §9 | Checked (new 2026-12-02) |
 | S3.10 | Claim note text under 5 words: "Tap tag to claim" | §9 | Checked (new 2026-12-02) |
 | S3.11 | Guard `Fleet._send_one` cleanup on a malformed address | — | Checked (new 2026-12-02) |
-| S3.12 | Device list handles missing `role`, `r`, `sh`, `co`, `nk` | §9 | **New** 2026-12-02 |
+| S3.12 | Device list handles missing `role`, `r`, `sh`, `co`, `nk` | §9 | Checked (new 2026-12-02) |
 
 ## S4 — Game generation + Simulator (`joint-s4-gen-sim`, not started)
 | # | Task | § | Status |
@@ -89,7 +89,7 @@ Each task is counted once, in the column for its current status.
 ## Oversight
 | # | Task | Status |
 |---|---|---|
-| O.1 | Hardware run script for the user (final phase) | Not started |
+| O.1 | Hardware run script for the user (final phase). Note: open the Flasher from the staging branch and set its advanced ref to `joint-claim-splat`; the hosted page lacks the companion entry until merge. | Not started |
 | O.2 | Sign-off and merge staging into `Chat_to_Tap_Doggle` | Waiting (hardware run) |
 | O.3 | Re-promote ChatBroadcast and Simulator copies into `Live_Page/` | Waiting (O.2) |
 
