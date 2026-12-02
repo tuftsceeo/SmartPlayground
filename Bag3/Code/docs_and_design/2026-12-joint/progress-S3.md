@@ -76,21 +76,22 @@ All S3 tasks (S3.1–S3.11) are now done.
 - `bdial_server.py` / `bbox_server.py` load before `prewarm()`, so their own code is allocated
   ahead of the radio; additions there are kept to a few lines, logic lives in lazy `fleet.py`.
 
-## S4 scope (taken over 2026-12-02; branch `joint-s4-gen-sim`, cut from staging f9b5e0c)
+## S4 scope (taken over 2026-12-02; pushed on `joint-s3-controllers-app`)
 
 ### For oversight
-- **Branch not pushed yet.** My session's git rules allow pushing only to
-  `joint-s3-controllers-app` without explicit user permission. Commits are local on
-  `joint-s4-gen-sim` until the user OKs that push (via you).
-- **S4.8 triage (cause, not fixed):** all 13 failures in `tools/splat_game_check_test.mjs` feed
-  the checker `SPLATS_MIN` without `SPLAT_HOST` (an older lobby shape). `js/splat/splatGameCheck.js`
-  now refuses that ("SPLATS_MIN / SPLATS_MAX need SPLAT_HOST = True…"), and two cases expect older
-  message wording. All 13 are lobby / Splat-host rules → fold into S4.1.
-- **Files outside the listed S4 set:** S4.2 needed a `splat` row in `js/roles.js` (the app drops
-  blocks under unknown `[DEVICE:]` markers). The device tabs are hard-coded in `index.html`
-  (wand, display); I did **not** add a Splat tab there. Splat code is extracted, saved and sent
-  without it, but cannot be viewed in the drawer. OK to add the tab (about 4 lines)?
-  `js/gameName.js` still lists `_splat` as a "retired" suffix; harmless duplicate, left alone.
+**2026-12-02 (resumed):** S4 commits now ride on `joint-s3-controllers-app` (as you said);
+`joint-s4-gen-sim` stays local only.
+- **S3.13 (any shape):** `ID_SHAPES` in `js/distribute.js` is now every `SHAPE_*` in
+  `js/ledicons/shapes5.js` (111; pictures first, then digits and letters); the edit pop-up shape
+  grid scrolls (`.dist-edit-shapes { max-height: 168px; overflow-y: auto }` in the "Distribute
+  code" block). 12 `ID_COLORS` unchanged. Supersedes 06157665.
+  `docs_and_design/2026-12-joint/message-format.md:17` still names the old 16; yours to update.
+- **Splat tab:** `index.html` device tabs gain "Splat code" (`data-role="splat"`); `app.js`'s
+  generic tab code enables it when Splat code exists. Not seen in a browser: the full app needs
+  the CodeMirror CDN, which the sandbox blocks.
+- **Pre-existing failures (same at 06157665^):** `check_tags.mjs` (nfc_sound has `note_c_high`),
+  `chat_ui_smoke.mjs` (marked STALE in its header). `splat_game_check_test.mjs` 13 → S4.1.
+- `js/roles.js` edit approved; `gameName.js` left alone; S4.8 accepted, fix under S4.1.
 
 ### Done
 - S4.5: `knowledge/platform.md` — reserved key `cls` section; `set_config`, `splat_join` added to
