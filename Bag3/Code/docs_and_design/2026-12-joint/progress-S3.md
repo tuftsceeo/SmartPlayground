@@ -3,21 +3,21 @@
 Read at the start of each work block. Keep it short: done, open, decisions, lessons.
 
 ## For oversight
-**2026-12-02, review follow-ups: done** (commit after 32ccbb6; staging merged in first).
-- Companion pulls: `ROLE_FILES` `splat_companion` in both `BDialFirmware/code_sender.py` and
+**2026-12-02: S3.7–S3.11 done** (S3.8–S3.11 in commit 72e5752; staging merged in first).
+- S3.7 Companion pulls: `ROLE_FILES` `splat_companion` in both `BDialFirmware/code_sender.py` and
   `BBoxFirmware/code_sender.py` (commit 32ccbb6). S2 can switch over.
-- `MIN_DEVICE_VERSION = "0.2.0"`, numeric compare per part; `splat_mini` → S restored.
-- Note under Other controller is now "Tap tag to claim".
-- `Fleet._send_one` (both trees) removes a peer only if `add_peer` succeeded; the test fake's
+- S3.8 `MIN_DEVICE_VERSION = "0.2.0"`, numeric compare per part; `splat_mini` → S restored.
+- S3.10 Note under Other controller is now "Tap tag to claim".
+- S3.11 `Fleet._send_one` (both trees) removes a peer only if `add_peer` succeeded; the test fake's
   `remove_peer` now raises on a bad address, so `test_set_nack_and_bad_mac` covers it.
-- Overlay CSS moved from `distribute.js` into `css/app.css` "Distribute code" block.
+- S3.9 Overlay CSS moved from `distribute.js` into `css/app.css` "Distribute code" block.
 - Proof: py_compile both `fleet.py`; `test_fleet.py` OK on Dial, OK (1 skipped) on Box;
   `distribute_test.mjs` and `distribute_screens.mjs` all pass; screenshot unchanged.
 
-Waiting only on: your word that S2's tree is merged, for the Flasher entry.
+Waiting only on: your word that S2's tree is merged, for S3.6 (Flasher entry).
 
 ## Done
-- **Phase 1, controllers** (commit 4c28a57). Each tree edited separately:
+- **Phase 1, controllers: S3.1–S3.4** (commit 4c28a57). Each tree edited separately:
   - `BDialFirmware/` and `BBoxFirmware/`: `UTILITY_TAGS` gains `claim`; `_card_text` writes it as
     `claim@<HOST_ID>` (Dial: card writes and the emulated tag both go through it).
   - `fleet.py` (both): `cls` on `find_device` and `code_push`; forwards `cls nk sh co r v`;
@@ -30,7 +30,7 @@ Waiting only on: your word that S2's tree is merged, for the Flasher entry.
   - Tests: `BDialFirmware/tools/test_fleet.py` 13 pass on the Dial copy; with
     `FLEET_DIR=…/BBoxFirmware` 12 pass + 1 skipped (per-device `replace` is Dial-only).
     `test_dial_station.py` 17 pass. `box_menu_check.py`: utility + claim checks pass.
-- **Phase 1, ChatBroadcast** (commit 7a6b8d5), `js/distribute.js` only:
+- **Phase 1, ChatBroadcast: S3.5** (commit 7a6b8d5), `js/distribute.js` only:
   - headings Mine / Not assigned / Other controller from `cls` vs identity `host_id`;
   - labels letter + 6 digits, S and X kinds; nickname from the device; ID shape+colour icon;
   - details row, "Needs update" (no `v`, or below `MIN_DEVICE_VERSION`), "Not heard";
@@ -40,7 +40,7 @@ Waiting only on: your word that S2's tree is merged, for the Flasher entry.
     pass; other `*_test.mjs` unchanged.
 
 ## Open
-- Phase 2: Flasher Splat Companion entry — waits for oversight to say S2's tree is merged.
+- S3.6 Flasher Splat Companion entry — waits for oversight to say S2's tree is merged.
 
 ## Decisions
 - Companion `kind` is `splat_companion` (oversight, 12-02) → S.
