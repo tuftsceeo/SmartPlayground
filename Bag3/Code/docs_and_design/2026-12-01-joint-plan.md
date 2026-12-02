@@ -211,8 +211,12 @@ Outcome:
 - **Starting them:** each session is created with `create_session` from staging, with its brief
   as the first message, its own branch as the outcome branch, and a tag `joint-plan`. Model and
   effort are inherited; they are not overridden unless the user asks.
-- **Monitoring them:** `get_session` and `list_events` for status. `send_message` for steering
-  and answers. Sessions report back with `send_message` at each phase end, or when blocked.
+- **Monitoring them:** `get_session` and `list_events` for status; `send_message` from oversight
+  for steering and answers. An hourly scheduled check covers all sessions.
+- **Reporting channel (changed 2026-12-02):** sessions do **not** call `send_message`; in a worker
+  session it waits on a permission approval nobody can give. They write reports and questions
+  under `## For oversight` at the top of their progress file, commit, push, and keep working. If
+  fully blocked, they end the turn with the question. They never wait for the user.
 - **Their limits:** they run in cloud containers with no USB, so they cannot touch hardware. That
   fits the no-hardware-until-the-end rule. Questions only the user can answer come to oversight,
   which batches them for the user.
