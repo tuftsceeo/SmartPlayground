@@ -1,3 +1,5 @@
+> **Status (2026-12-02): superseded** by [2026-12-01-joint-plan.md](2026-12-01-joint-plan.md). Kept for history; do not implement from this file.
+
 > **Status (2026-12-01): partly superseded.** After this plan was written the user set a new direction: one game = one group (every wand and Splat playing a game is in its group; no group cards by default), and SplatCompanions store and run game files as silent group members instead of relay-only bridges. An oversight session is reconciling this plan with the SplatCompanions plan into a joint plan. The shared-state core (versioned state, 1 s rebroadcast, invisible same-instant tie-breaks) and the scope boundaries still stand.
 
 # Plan: Bag3 group play — leaderless groups joined by card

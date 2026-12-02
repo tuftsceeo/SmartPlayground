@@ -1,3 +1,5 @@
+> **Status (2026-12-02): superseded** by [2026-12-01-joint-plan.md](2026-12-01-joint-plan.md). Kept for history; do not implement from this file.
+
 # Plan: Bag3 SplatCompanions — a one-to-one, relay-only Splat bridge
 
 ## Context
