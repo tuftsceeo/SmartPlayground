@@ -12,17 +12,17 @@ Kept by oversight. Updated at every review. Plan sections (§) refer to
 - **Waiting**: blocked on another task (named).
 - **New**: added after the plan was approved (marked with the date).
 
-## Summary (2026-12-02 04:30 UTC)
+## Summary (2026-12-02 04:35 UTC)
 Each task is counted once, in the column for its current status.
 
 | Session | Tasks (incl. new) | Checked by oversight | Committed, unchecked | Planned, not done | New, not done |
 |---|---|---|---|---|---|
 | S1 Wand + Icon Display | 19 | 19 | 0 | 0 | 0 |
-| S2 Splat companion | 14 | 13 | 0 | 0 | 1 |
+| S2 Splat companion | 14 | 14 | 0 | 0 | 0 |
 | S3 Controllers + device list + Flasher | 14 | 14 | 0 | 0 | 0 |
 | S4 Knowledge + Simulator | 8 | 5 | 0 | 3 | 0 |
 | Oversight | 3 | 0 | 0 | 3 | 0 |
-| **Total** | **58** | **51** | **0** | **6** | **1** |
+| **Total** | **58** | **52** | **0** | **6** | **0** |
 
 ## S1 — Wand + Icon Display (`joint-s1-wand-display`)
 | # | Task | § | Status |
@@ -63,7 +63,7 @@ Each task is counted once, in the column for its current status.
 | S2.11 | Same status size rule on the companion (copy S1's code) | §3 | Checked (new 2026-12-02; interim copy per the note, swap to S1's code under S2.7) |
 | S2.12 | Update `ID_SHAPES`: BULLSEYE and SPIRAL replace SNOWFLAKE and TRIANGLE | §2 | Checked (new 2026-12-02; any shape in `leds.py`; bad field skipped) |
 | S2.13 | Hardware-run companion section drafted | Testing | Checked (merged; user questions batched by oversight) |
-| S2.14 | Replace the interim size code with S1's `STATUS_MAX` version | §3 | **New** 2026-12-02 |
+| S2.14 | Replace the interim size code with S1's `STATUS_MAX` version | §3 | Checked (new 2026-12-02) |
 
 ## S3 — Controllers + device list + Flasher (`joint-s3-controllers-app`)
 | # | Task | § | Status |
