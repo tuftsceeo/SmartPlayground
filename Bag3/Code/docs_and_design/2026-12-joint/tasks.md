@@ -12,17 +12,17 @@ Kept by oversight. Updated at every review. Plan sections (§) refer to
 - **Waiting**: blocked on another task (named).
 - **New**: added after the plan was approved (marked with the date).
 
-## Summary (2026-12-02 03:12 UTC)
+## Summary (2026-12-02 03:15 UTC)
 Each task is counted once, in the column for its current status.
 
 | Session | Tasks (incl. new) | Checked by oversight | Committed, unchecked | Planned, not done | New, not done |
 |---|---|---|---|---|---|
-| S1 Wand + Icon Display | 14 | 1 | 0 | 13 | 0 |
-| S2 Splat companion | 10 | 3 | 0 | 7 | 0 |
-| S3 Controllers + device list + Flasher | 11 | 10 | 0 | 1 | 0 |
+| S1 Wand + Icon Display | 15 | 1 | 0 | 13 | 1 |
+| S2 Splat companion | 11 | 3 | 0 | 7 | 1 |
+| S3 Controllers + device list + Flasher | 12 | 10 | 0 | 1 | 1 |
 | S4 Knowledge + Simulator | 8 | 0 | 0 | 7 | 1 |
 | Oversight | 3 | 0 | 0 | 3 | 0 |
-| **Total** | **46** | **14** | **0** | **31** | **1** |
+| **Total** | **49** | **14** | **0** | **31** | **4** |
 
 ## S1 — Wand + Icon Display (`joint-s1-wand-display`)
 | # | Task | § | Status |
@@ -41,6 +41,7 @@ Each task is counted once, in the column for its current status.
 | S1.12 | Phase 2: refusal for games declaring lobby/Splat-host constants | §7 | Waiting (phase 1 merge) |
 | S1.13 | Phase 2: rebuild `flash_bundle/` | §7 | Waiting (S1.11) |
 | S1.14 | Off-device proofs: `cls` cases, `set_config` refusal, import order, old-firmware compatibility, `sync_game_tags --check` | Testing | Not started |
+| S1.15 | Status size rule: compact JSON, omit role "player", drop r/sh/co/nk to fit 240 bytes; validate `set_config`; worst-case devtest | §3 | **New** 2026-12-02 (found by S1) |
 
 ## S2 — Splat companion (`joint-s2-splat-companion`)
 | # | Task | § | Status |
@@ -55,6 +56,7 @@ Each task is counted once, in the column for its current status.
 | S2.8 | Find Me on the companion | §5 | Not started |
 | S2.9 | `splat_join` receive | §8 | Not started |
 | S2.10 | README: move out of "experiment", copies list, hardware-to-confirm list | §8 | Not started |
+| S2.11 | Same status size rule on the companion (copy S1's code) | §3 | **New** 2026-12-02 |
 
 ## S3 — Controllers + device list + Flasher (`joint-s3-controllers-app`)
 | # | Task | § | Status |
@@ -70,6 +72,7 @@ Each task is counted once, in the column for its current status.
 | S3.9 | Move the device-list CSS into `css/app.css` | §9 | Checked (new 2026-12-02) |
 | S3.10 | Claim note text under 5 words: "Tap tag to claim" | §9 | Checked (new 2026-12-02) |
 | S3.11 | Guard `Fleet._send_one` cleanup on a malformed address | — | Checked (new 2026-12-02) |
+| S3.12 | Device list handles missing `role`, `r`, `sh`, `co`, `nk` | §9 | **New** 2026-12-02 |
 
 ## S4 — Game generation + Simulator (`joint-s4-gen-sim`, not started)
 | # | Task | § | Status |
