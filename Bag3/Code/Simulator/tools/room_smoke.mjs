@@ -2,7 +2,8 @@
 /**
  * Browser smoke for <sim-room>: load goalrace with its display file, check
  * an icon display is added, shows the ready icon, and reacts to the wand's
- * `goal` broadcast (whale icon for blue, `winner` sent back over the bus).
+ * `goal` broadcast (whale icon for blue, `winner` sent back over the bus);
+ * then two Splat companions run a splat file and answer a Splat press.
  *
  * Run from anywhere:  node Bag3/Code/Simulator/tools/room_smoke.mjs
  *
@@ -67,8 +68,25 @@ function iconHex(path) {
 }
 
 const ICONS = join(SIM, "vendor", "display", "games", "goalrace_icons");
-const READY = iconHex(join(ICONS, "ready.py"));
+const READY = iconHex(join(ICONS, "ready_green_check.py"));
 const WHALE = iconHex(join(ICONS, "whale.py"));
+
+/** A splat file: SPLATS_LOCAL = 1, red and a broadcast on a press. */
+const COMPANION_GAME = `SPLATS_LOCAL = 1
+import time
+def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
+    pad = splats.unit(0)
+    print("comp start")
+    while True:
+        ev = splats.poll()
+        if ev == ("press", 0):
+            pad.color("turnred")
+            enow.broadcast({"type": "splat_hit"})
+        msg_type, data, _mac = enow.poll()
+        if msg_type in ("stop", "start_game"):
+            return
+        time.sleep_ms(5)
+`;
 
 const MIME = { ".js": "text/javascript", ".mjs": "text/javascript", ".wasm": "application/wasm",
   ".json": "application/json", ".zip": "application/zip" };
@@ -113,13 +131,12 @@ try {
   // 1. A display is added for the game and draws the ready icon.
   await page.waitForFunction(() => {
     const room = document.querySelector("sim-room");
-    const box = room?.shadowRoot.querySelector('[data-panel="displays"]');
-    return box && box.classList.contains("in-game") && room.panel("displays")?.displays[0]?.ready;
+    const shelf = room?.wand?.querySelector(".display-shelf");
+    return shelf && shelf.classList.contains("in-game") && room.panel("displays")?.displays[0]?.ready;
   }, null, { timeout: 120000 });
   const caps = await page.evaluate(() => document.querySelector("sim-room").capabilities);
   assert.equal(caps.has_display_file, true);
   assert.equal(caps.uses_display, true);
-  assert.equal(caps.lobby_game, false);
   await page.waitForFunction((hex) =>
     document.querySelector("sim-room").panel("displays").displays[0].lastFrameHex === hex, READY, { timeout: 30000 });
   const canvasShown = await page.evaluate(() => {
@@ -157,6 +174,28 @@ try {
   assert.ok(winner, "bus log has the display's winner broadcast");
   assert.deepEqual(JSON.parse(winner.text), { type: "winner", team: "blue" });
   console.log("ok  bus log: goal from wand, winner from display");
+
+  // 4. Two Splat companions run a splat file; a press on Splat 2 colors it
+  //    red and its companion broadcasts from its own MAC.
+  await page.evaluate((src) => {
+    const room = document.querySelector("sim-room");
+    room.settings = { splats: 2 };
+    room.splatSource = src;
+  }, COMPANION_GAME);
+  await page.waitForFunction(() => {
+    const c = document.querySelector("sim-room").panel("splats")?.companions || [];
+    return c.length === 2 && c.every((d) => d.ready && d.prints.some((l) => /comp start/.test(l)));
+  }, null, { timeout: 180000 });
+  await page.evaluate(() => document.querySelector("sim-room").panel("splats").companions[1].press(true));
+  await page.waitForFunction(() => {
+    const room = document.querySelector("sim-room");
+    const dec = new TextDecoder();
+    return room.bus.log.some((e) => e.event === "send" && e.src === "02:00:00:00:0e:02"
+      && /"splat_hit"/.test(dec.decode(e.payload)));
+  }, null, { timeout: 30000 });
+  const rgb = await page.evaluate(() => document.querySelector("sim-room").panel("splats").companions[1].splat.rgb);
+  assert.deepEqual(rgb, [255, 0, 0]);
+  console.log("ok  Splat companions: press on Splat 2 colored it and broadcast from 0e:02");
 
   assert.ok(!consoleLines.some((l) => /renderPreview unavailable/.test(l)),
     "display should draw with iconmaker's renderPreview");

@@ -1,17 +1,16 @@
 /**
- * Other wands for <sim-room>: the wands a lobby game, or any game whose
- * settings give `wands` > 1, is played with beside the simulated one.
+ * Other wands for <sim-room>: the wands a game whose settings give
+ * `wands` > 1 is played with beside the simulated one.
  * Shown in simple and advanced mode. Adding wands and displays happens only
  * in the overlay.
  *
- * The room sets a lobby game up with `wands - 1` other wands from its
+ * The room sets a game up with `wands - 1` other wands from its
  * settings (none by default), and the overlay's "+ Add a wand" adds one, up to MAX_WANDS
  * in all, or the game's `wands` when that is more. Each card is named
  * Wand 1, Wand 2, ... on a purple bar.
  *
  * Each other wand is a real <wand-sim> running the room's game, on the
- * room's bus and clock with its own MAC and Splats, so lobby_game.py on each
- * wand plays the real protocol. Each one boots its own Pyodide, so the
+ * room's bus and clock with its own MAC. Each one boots its own Pyodide, so the
  * wands the settings call for wait as slots until the dialog opens, and
  * then all start; "+ Add a wand" starts one at once.
  *
@@ -24,37 +23,22 @@
  *
  *   createWandsPanel({ mount, room })
  *     .setFor(n)         a game for n wands loaded: n - 1 slots, started when the dialog opens
- *     .setGame(caps)     the room loaded a lobby game (caps); live wands follow
  *     .pushSource()      the room's source or game changed; live wands reload
- *     .setGameSplats(n)  Splats each live wand starts the next load with
  *     .restart()         restart every live other wand
  *     .stop()            stop every live other wand
- *     .clear()           drop every other wand (a non-lobby game loaded)
+ *     .clear()           drop every other wand
  *     .redraw()          recount (the room's displays changed)
- *
- * "+ Add a Splat host" adds a wand in the Splat host role: a live <wand-sim>
- * on the bus with up to four Splats in pairing slots
- * (js/panels/splatController.js). It leads Splat host games
- * (SPLAT_HOST = True) and does not count as a player or toward MAX_WANDS.
  */
 
 import { icon } from "../icons.js";
 import { addMinimize, setMinimized } from "./minimize.js";
 import { attachWand } from "../pyboot.js";
-import { createLobbyGameHost } from "../lobby_game.js";
-import { createSplatToy, splatDev, splatCard } from "./splats.js";
-import { createHostSlots, SLOTS as HOST_SLOTS, SPLAT_CONTROLLER_STYLE } from "./splatController.js";
 
 export const MAX_WANDS = 4;
 
 /** The other wands' MACs follow the room's wand (…:0a:01), so it leads a tie. */
 function otherMac(i) {
   return `02:00:00:00:0a:${(i + 2).toString(16).padStart(2, "0")}`;
-}
-
-/** Splat host wands: …:0c:nn. */
-function hostMac(i) {
-  return `02:00:00:00:0c:${(i + 1).toString(16).padStart(2, "0")}`;
 }
 
 
@@ -104,9 +88,6 @@ dialog.all-wands::backdrop { background: rgba(35,31,46,.35); }
 .wand-card.min .display-status { display: none; }
 .wand-card.min .chips { min-height: 0; }
 .wand-card wand-sim { display: block; width: 100%; --wand-bg: transparent; --wand-shadow: none; }
-
-
-${SPLAT_CONTROLLER_STYLE}
 `;
 
 export function createWandsPanel({ mount, room }) {
@@ -121,7 +102,6 @@ export function createWandsPanel({ mount, room }) {
       <h2 data-el="title"></h2>
       <button type="button" class="wbtn" data-el="add">+ Add a wand</button>
       <button type="button" class="wbtn" data-el="add-display">+ Add a display</button>
-      <button type="button" class="wbtn" data-el="add-controller" title="A wand in the Splat host role: holds up to four Splats for Splat host games">+ Add a Splat host</button>
       <button type="button" class="wbtn sq" data-el="close" aria-label="Close">${icon("close", 18)}</button>
     </div>
     <div class="aw-grid" data-el="grid"></div>`;
@@ -137,16 +117,11 @@ export function createWandsPanel({ mount, room }) {
   addMinimize(mine, mine.firstElementChild, "Wand 1");
   grid.appendChild(mine);
 
-  /** [{ mac, card, el, link, lobbyGame, pad, toys }] in order; el null = a slot not yet started. */
+  /** [{ mac, card, el, link }] in order; el null = a slot not yet started. */
   let others = [];
-  /** Splat host wands, shaped like `others` plus { host: true, splats, slots }. */
-  let hosts = [];
-  let caps = null;
-  let gameSplats = 1;
 
   $(dialog, "add").addEventListener("click", () => add());
   $(dialog, "add-display").addEventListener("click", () => room.panel("displays")?.add());
-  $(dialog, "add-controller").addEventListener("click", () => addHost(true));
   $(bar, "open").addEventListener("click", () => open());
   $(dialog, "close").addEventListener("click", () => dialog.close());
 
@@ -179,15 +154,13 @@ export function createWandsPanel({ mount, room }) {
     bar.addEventListener("pointerup", end);
     bar.addEventListener("pointercancel", end);
   });
-  // Opening and closing the dialog each restart the game, so a lobby only
-  // ever counts the wands that are on screen.
+  // Opening and closing the dialog each restart the game on every wand.
   dialog.addEventListener("close", () => {
     padSize.disconnect();
     room.placeWand(null);
     room.panel("displays")?.placeIn(null);
     room.panel("splats")?.placeIn?.(null);
-    for (const o of [...others, ...hosts]) o.el?.stop();
-    room.lobbyGame?.retap();
+    for (const o of others) o.el?.stop();
     room.wand?.restart();
   });
 
@@ -205,15 +178,11 @@ export function createWandsPanel({ mount, room }) {
   function open() {
     room.placeWand(mine);
     setMinimized(mine, mine.classList.contains("min"));
-    room.panel("splats")?.placeIn?.(mine);
     room.panel("displays")?.placeIn(grid);
+    room.panel("splats")?.placeIn?.(grid);
     if (dialog.open) return;
     // The wands the game is set for start with the dialog.
     for (const o of others) if (!o.el) goLive(o);
-    for (const o of hosts) {
-      if (!o.el) goLive(o);
-      else o.el.restart();
-    }
     dialog.showModal();
     sizeDisplays();
     if (room.wand) padSize.observe(room.wand);
@@ -258,46 +227,6 @@ export function createWandsPanel({ mount, room }) {
     draw();
   }
 
-  /**
-   * A Splat host wand with `splats` paired. `live`: start it now ("+ Add a
-   * Splat host"); otherwise it waits, like a wand slot, for the dialog.
-   */
-  function addHost(live = true, splats = 0) {
-    const o = { mac: null, card: document.createElement("div"), el: null, host: true, splats };
-    for (let i = 0; ; i++) {
-      if (!hosts.some((h) => h.mac === hostMac(i))) { o.mac = hostMac(i); break; }
-    }
-    o.card.className = "wand-card splat-controller";
-    o.slots = createHostSlots({
-      onPair: () => setHostSplats(o, o.splats + 1),
-      onUnpair: () => setHostSplats(o, o.splats - 1),
-    });
-    hosts.push(o);
-    grid.appendChild(o.card);
-    if (live) goLive(o);
-    else drawCard(o);
-    draw();
-  }
-
-  /** Pair or unpair on a host: the wand restarts, as after a pairing reset. */
-  function setHostSplats(o, n) {
-    n = Math.max(0, Math.min(HOST_SLOTS, n));
-    if (n === o.splats || !o.lobbyGame) return;
-    o.splats = n;
-    o.el.pyodide.pyimport("runtime").set_game_splats(n);
-    o.lobbyGame.setLocalSplats(n);
-    drawToys(o);
-    // The host's lobby closes with the restart, so every wand looks again.
-    room.restart();
-  }
-
-  function removeHost(o) {
-    stopLive(o);
-    o.card.remove();
-    hosts = hosts.filter((x) => x !== o);
-    draw();
-  }
-
   function remove(o) {
     stopLive(o);
     o.card.remove();
@@ -311,31 +240,20 @@ export function createWandsPanel({ mount, room }) {
     const chips = document.createElement("div");
     chips.className = "chips";
     // Every wand card is named, as Wand 1 is; "Playing" once it runs.
-    const name = o.host ? `Splat host ${hosts.indexOf(o) + 1}` : `Wand ${others.indexOf(o) + 2}`;
-    chips.innerHTML = `<span class="chip device-name ${o.host ? "splat-name" : "wand-name"}">${name}</span>`
-      + (o.el && !o.host ? `<span class="chip playing">Playing</span>` : "");
+    const name = `Wand ${others.indexOf(o) + 2}`;
+    chips.innerHTML = `<span class="chip device-name wand-name">${name}</span>`
+      + (o.el ? `<span class="chip playing">Playing</span>` : "");
     const rm = document.createElement("button");
     rm.type = "button";
     rm.className = "wbtn small sq";
-    rm.setAttribute("aria-label", o.host ? "Take this Splat host away" : "Take this wand away");
+    rm.setAttribute("aria-label", "Take this wand away");
     rm.innerHTML = icon("close", 15);
-    rm.addEventListener("click", () => (o.host ? removeHost(o) : remove(o)));
+    rm.addEventListener("click", () => remove(o));
     chips.appendChild(rm);
     o.card.appendChild(chips);
     addMinimize(o.card, chips, name);
     if (o.el) o.card.appendChild(o.el);
-    if (o.host) {
-      o.card.appendChild(o.slots.el);
-      const note = document.createElement("div");
-      note.className = "sc-note";
-      note.textContent = "Runs only Splat host games. Its display shows the player count in the lobby.";
-      o.card.appendChild(note);
-    }
     setMinimized(o.card, o.card.classList.contains("min"));
-  }
-
-  function slug() {
-    return room.source ? "custom" : String(room.game || "").replace(/\.py$/, "");
   }
 
   function loadInto(w) {
@@ -349,75 +267,19 @@ export function createWandsPanel({ mount, room }) {
     w.autostart = true;
     if (room.profile) w.profile = room.profile;
     o.el = w;
-    o.splatCards = [];
-    o.toys = [];
     w.addEventListener("sim-ready", () => {
       if (o.el !== w) return;
-      const py = w.pyodide;
-      o.link = attachWand(py, { bus: room.bus, clock: room.clock, mac: o.mac, tx: (s, d, h) => room._tx(s, d, h) });
-      const rt = py.pyimport("runtime");
-      if (o.host) rt.set_role("splat_host");
-      rt.set_game_splats(o.host ? o.splats : gameSplats);
-      o.lobbyGame = createLobbyGameHost({ bus: room.bus, clock: room.clock, py, wandMac: o.mac });
-      let queued = false;
-      o.lobbyGame.onChange(() => {
-        if (queued) return;
-        queued = true;
-        requestAnimationFrame(() => {
-          queued = false;
-          drawToys(o);
-        });
-      });
-    });
-    w.addEventListener("sim-loaded", (e) => {
-      if (o.el !== w || !o.lobbyGame) return;
-      o.lobbyGame.setGame(slug(), e.detail?.capabilities || caps);
-      drawToys(o);
+      o.link = attachWand(w.pyodide, { bus: room.bus, clock: room.clock, mac: o.mac, tx: (s, d, h) => room._tx(s, d, h) });
     });
     loadInto(w);
     drawCard(o);
   }
 
-  function drawToys(o) {
-    // A redraw queued before the wand was taken away.
-    if (!o.el) return;
-    const splats = o.host ? (o.lobbyGame?.wandSplats || [])
-      : (o.lobbyGame?.caps?.lobby_game && o.lobbyGame.wandSplats) || [];
-    const key = splats.map((s) => s.mac).join("+");
-    if (key !== o.toysKey) {
-      o.toysKey = key;
-      for (const c of o.splatCards) c.remove();
-      o.toys = splats.map((s, i) => createSplatToy(s, {
-        label: `Splat ${i + 1}`,
-        onButton: (down) => o.lobbyGame.wandSplatButton(i, down),
-      }));
-      if (o.host) {
-        // A host's Splats sit in its own pairing slots.
-        o.slots.render(o.toys);
-        for (const t of o.toys) t.refresh();
-        return;
-      }
-      // Each Splat is a card of its own, right after its wand's card.
-      let at = o.card;
-      o.splatCards = o.toys.map((t) => {
-        const card = splatCard(splatDev(t.el));
-        at.after(card);
-        at = card;
-        return card;
-      });
-    }
-    for (const t of o.toys) t.refresh();
-  }
-
   function stopLive(o) {
     if (!o.el) return;
     o.link?.detach();
-    o.lobbyGame?.dispose();
     o.el.remove();
-    for (const c of o.splatCards || []) c.remove();
-    o.splatCards = [];
-    o.el = o.link = o.lobbyGame = null;
-    o.toysKey = undefined;
+    o.el = o.link = null;
   }
 
   function clear() {
@@ -426,7 +288,6 @@ export function createWandsPanel({ mount, room }) {
       o.card.remove();
     }
     others = [];
-    for (const o of hosts) o.el?.stop();
     if (dialog.open) dialog.close();
     draw();
   }
@@ -437,35 +298,14 @@ export function createWandsPanel({ mount, room }) {
       clear();
       for (let i = 1; i < n; i++) add(false);
     },
-    setGame(c) {
-      caps = c;
-    },
-    /** A Splat host game loaded: one Splat host with `splats` paired, unless one exists. */
-    ensureHost(splats) {
-      if (!hosts.length) addHost(dialog.open, splats);
-    },
     pushSource() {
-      for (const o of others) {
-        if (!o.el) continue;
-        if (o.el.pyodide) o.el.pyodide.pyimport("runtime").set_game_splats(gameSplats);
-        loadInto(o.el);
-      }
-      for (const o of hosts) {
-        if (!o.el) continue;
-        if (o.el.pyodide) o.el.pyodide.pyimport("runtime").set_game_splats(o.splats);
-        loadInto(o.el);
-      }
-    },
-    // Started wands pick n up on their next load (goLive, pushSource);
-    // slots not yet started have no card to redraw.
-    setGameSplats(n) {
-      gameSplats = n;
+      for (const o of others) if (o.el) loadInto(o.el);
     },
     restart() {
-      for (const o of [...others, ...hosts]) o.el?.restart();
+      for (const o of others) o.el?.restart();
     },
     stop() {
-      for (const o of [...others, ...hosts]) o.el?.stop();
+      for (const o of others) o.el?.stop();
     },
     clear,
     redraw: draw,

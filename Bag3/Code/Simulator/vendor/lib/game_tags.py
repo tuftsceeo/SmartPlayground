@@ -38,7 +38,7 @@ GAME_TAGS = {
     "splatecho",
 }
 
-CONTROL_TAGS = {"start", "stop", "unpair"}
+CONTROL_TAGS = {"start", "stop"}
 
 # ESP-NOW only, never printed on a card.
 HIDDEN_TAGS = {"finddevice"}
@@ -51,7 +51,6 @@ EXAMPLE_TAGS = {
     "movemixer",
     "colorsays",
     "picturemoves",
-    "host_patternstomp",
 }
 
 EXIT_TAGS = GAME_TAGS | EXAMPLE_TAGS | {"stop"}

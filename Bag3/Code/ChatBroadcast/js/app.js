@@ -2579,7 +2579,7 @@ class App {
                 this._sim.addEventListener('sim-error', (e) => {
                     this.appendLog('sim', `error   ${e.detail.phase}: ${e.detail.message}`);
                 });
-                this._sim.addEventListener('room-radio', (e) => this.appendLog('radio', e.detail.text));
+                this._sim.addEventListener('companion-print', (e) => this.appendLog('sim', `splat   ${e.detail.text}`));
                 this._sim.addEventListener('sim-enow-sent', (e) => {
                     const { kind, mac, data } = e.detail;
                     this.appendLog('radio', `wand → ${mac || 'all'}: ${kind} ${data}`);

@@ -33,11 +33,6 @@ _TRANSFORM_LIBS = (
     "signals",
     "battery",
     "espnow_manager",
-    # Lobby games (in import order: each imports the ones before it).
-    "pwire",
-    "splatpair",
-    "splat_host",
-    "lobby_game",
 )
 
 # Transformed libs a game cannot run without: a failure raises instead of
@@ -53,9 +48,8 @@ _GAME_HELPERS = ("target",)
 _RAW_LIBS = (
     "hubtype",
     "game_tags",
-    # Lobby games. No sleeps; splat_api drives py/shims/splat_hub.py's links.
-    "pairing",
-    "splat_api",
+    # finddevice.py reads the wand's ID from it (no /device.json: the default ID).
+    "device_cfg",
 )
 
 _SHIM_MODULES = (
@@ -67,7 +61,6 @@ _SHIM_MODULES = (
     "espnow",
     "ubluetooth",
     "micropython",
-    "splat_hub",
 )
 
 _DEVICE_MODULES = (
@@ -184,13 +177,6 @@ class Runtime:
         self._old_stdout = None
         self._loop = None
         self.sim_state = None
-        self._role = ""          # "splat_host" (lib/splat_host.py) or "" (a game wand)
-        self._local_splats = 1   # Splats paired to the simulated wand
-        self._game_splats = 1    # what a newly loaded game starts with (set_game_splats)
-        self._splats_key = None  # (source, _game_splats) _local_splats was last set from
-        self._pair_ctl = None    # splatpair.SplatPairing, kept across games
-        self.net = None          # the running lobby game's lobby_game.Net
-        self.lobby_end = None    # lobby_game.last_end when the lobby gave up
 
     # ── Bootstrap ───────────────────────────────────────────────────
 
@@ -389,44 +375,7 @@ class Runtime:
         self._game_name = name
         self._display_source = None
         self._game_src = src
-        self._apply_game_splats(src)
         return mod
-
-    def set_game_splats(self, n):
-        """How many Splats the wand holds when the next game loads (0..2, or
-        0..4 for a Splat host). The host page sets it from the game's
-        settings before pushing the source; the game code does not carry it."""
-        n = int(n)
-        cap = self._max_splats()
-        if n < 0 or n > cap:
-            raise ValueError("a wand holds 0..%d Splats, not %d" % (cap, n))
-        self._game_splats = n
-
-    def _max_splats(self):
-        import pairing
-        return pairing.HOST_MAX_SPLATS if self._role == "splat_host" else pairing.MAX_SPLATS
-
-    def set_role(self, role):
-        """main.py _ROLE: "splat_host" or "" (a game wand). pairing.is_host()
-        is pointed at it instead of /role.txt, so pairing.max_splats() agrees
-        without touching the file system. Takes effect at the next start."""
-        import pairing
-        role = "splat_host" if role == "splat_host" else ""
-        self._role = role
-        pairing.is_host = lambda: self._role == "splat_host"
-        self._pair_ctl = None
-        if self._local_splats > self._max_splats():
-            self._local_splats = self._max_splats()
-
-    def _apply_game_splats(self, src):
-        """A newly loaded game starts with set_game_splats()'s count.
-        Reloading the same source with the same setting (a restart) keeps
-        the count, so set_local_splats() holds until either changes."""
-        key = (src, self._game_splats)
-        if key == self._splats_key:
-            return
-        self._splats_key = key
-        self.set_local_splats(self._game_splats)
 
     def get_commands(self):
         if not self._game_mod:
@@ -555,19 +504,8 @@ class Runtime:
                 return True
         return False
 
-    def _splat_fields(self):
-        mod = self._game_mod
-        smin = getattr(mod, "SPLATS_MIN", None)
-        smax = getattr(mod, "SPLATS_MAX", None)
+    def _device_fields(self):
         return {
-            # main.py: a host game declares SPLATS_MIN, a plain lobby PLAYERS_MIN.
-            "lobby_game": smin is not None or getattr(mod, "PLAYERS_MIN", None) is not None,
-            "splats_local": getattr(mod, "SPLATS_LOCAL", None),
-            "splat_host": getattr(mod, "SPLAT_HOST", False) is True,
-            "role": self._role,
-            "local_splats": self._local_splats,
-            "splats_min": smin,
-            "splats_max": smax,
             "uses_display": self._game_sends_dicts(),
             "uses_radio": self._game_sends_radio(),
             "has_display_file": self._has_display_file(),
@@ -583,8 +521,7 @@ class Runtime:
         """
         if not self._game_mod:
             return {"button": "tap", "motion": list(_ALL_MOTION), "nfcTags": [], "battery": False,
-                    "buzzer": True, "lobby_game": False, "local_splats": self._local_splats, "splats_min": None,
-                    "splats_max": None, "uses_display": False, "uses_radio": False,
+                    "buzzer": True, "uses_display": False, "uses_radio": False,
                     "has_display_file": False}
 
         mod = self._game_mod
@@ -622,7 +559,7 @@ class Runtime:
             "nfcTags": nfc_tags,
             "battery": battery,
             "buzzer": True,  # every wand game plays sound; not derived
-            **self._splat_fields(),
+            **self._device_fields(),
         }
 
     # ── Hardware + run ──────────────────────────────────────────────
@@ -698,181 +635,23 @@ class Runtime:
             sys.stdout = self._old_stdout
             self._old_stdout = None
 
-    # ── Lobby games (main.py _run_games / _enter_lobby) ─────────────
-
-    def set_local_splats(self, n):
-        """Splats paired to the simulated wand (0..pairing.max_splats()). Takes
-        effect at the next start, as a new pairing does after a reset."""
-        n = int(n)
-        cap = self._max_splats()
-        if n < 0 or n > cap:
-            raise ValueError("a wand holds 0..%d Splats, not %d" % (cap, n))
-        if n != self._local_splats:
-            self._local_splats = n
-            self._pair_ctl = None
-
-    # Copied from Wand Module/main.py _splat_limits / _splats_local (module
-    # lookup swapped for the loaded game). Keep them in step with the wand.
-    def _splat_limits(self):
-        """(SPLATS_MIN, SPLATS_MAX, SPLAT_HOST, PLAYERS_MIN) if the loaded game
-        module declares a lobby game, else None. Raises ValueError for an
-        invalid declaration."""
-        # A lobby with Splats is a Splat host game: SPLAT_HOST = True and
-        # SPLATS_MIN 1..4 (pairing.HOST_MAX_SPLATS). A lobby without Splats
-        # declares PLAYERS_MIN alone: (None, None, False, PLAYERS_MIN).
-        name = self._game_name
-        mod = self._game_mod
-        lo = getattr(mod, "SPLATS_MIN", None)
-        hi = getattr(mod, "SPLATS_MAX", None)
-        host = getattr(mod, "SPLAT_HOST", False) is True
-        pmin = getattr(mod, "PLAYERS_MIN", None)
-        if pmin is not None and (not isinstance(pmin, int) or isinstance(pmin, bool) or pmin < 1):
-            raise ValueError("%s: PLAYERS_MIN=%r (need int >= 1)" % (name, pmin))
-        if not host:
-            if lo is not None or hi is not None:
-                raise ValueError("%s: SPLATS_MIN/SPLATS_MAX need SPLAT_HOST = True" % name)
-            if pmin is None:
-                return None
-            return None, None, False, pmin
-        if (not isinstance(lo, int) or isinstance(lo, bool) or lo < 1 or lo > 4
-                or (hi is not None and (not isinstance(hi, int) or isinstance(hi, bool)
-                                        or hi < lo or hi > 4))):
-            raise ValueError("%s: SPLATS_MIN=%r SPLATS_MAX=%r (int 1..4)" % (name, lo, hi))
-        return lo, hi, True, 1 if pmin is None else pmin
-
-    def _splats_local(self):
-        """SPLATS_LOCAL (1 or 2) if the loaded game drives its own paired Splats
-        without a lobby, else None. Raises ValueError for an invalid value or a
-        mix with SPLATS_MIN / SPLAT_HOST."""
-        name = self._game_name
-        mod = self._game_mod
-        n = getattr(mod, "SPLATS_LOCAL", None)
-        if n is None:
-            return None
-        if (not isinstance(n, int) or isinstance(n, bool) or n < 1 or n > 2
-                or getattr(mod, "SPLATS_MIN", None) is not None
-                or getattr(mod, "PLAYERS_MIN", None) is not None
-                or getattr(mod, "SPLAT_HOST", False) is True):
-            raise ValueError("%s: SPLATS_LOCAL=%r (int 1..2, alone)"
-                             % (name, n))
-        return n
-
-    def local_splat_macs(self):
-        """The simulated wand's Splat MACs: 5A:00:<wand's last two bytes>:00:<i>."""
-        own = self.sim_state.mac_to_str(self.sim_state.own_mac).upper()
-        return ["5A:00:%s:00:%02X" % (own[-5:], i) for i in range(self._local_splats)]
-
-    async def _pairing(self, hw):
-        """main.py _boot_pairing: a SplatPairing over the simulated Splats,
-        built once (a boot) and kept across games. None with no Splats."""
-        macs = self.local_splat_macs()
-        if not macs:
-            self._pair_ctl = None
-            return None
-        ctl = self._pair_ctl
-        if ctl is None or ctl.macs != macs:
-            import splatpair
-            from espnow_manager import get_own_mac
-            ctl = await splatpair.SplatPairing(list(macs), hw["enow"], hw["leds"], hw["buz"],
-                                               await get_own_mac())
-            await ctl.poll()            # the boot connect: flash, tone, glow
-            self._pair_ctl = ctl
-        else:
-            ctl.enow, ctl.leds, ctl.buz = hw["enow"], hw["leds"], hw["buz"]
-        return ctl
-
-    async def _enter_lobby(self, limits, hw, ctl):
-        """main.py _enter_lobby: the lobby. A lobby_game.Net in its game phase, or
-        None (canceled, left or lost) after the same feedback."""
-        import lobby_game
-        import sim_state
-        from espnow_manager import get_own_mac
-        from leds import SHAPE_X, RED
-        leds, buz = hw["leds"], hw["buz"]
-        net = await lobby_game.enter(hw["enow"], self._game_name, limits[0], limits[1], ctl,
-                                await get_own_mac(), hw["nfc"], leds, buz,
-                                lambda: sim_state.button_pressed,
-                                limits[2], limits[2] and self._role == "splat_host", limits[3])
-        self.lobby_end = None if net is not None else lobby_game.last_end
-        if net is None:
-            print("  lobby_game: lobby ended (%s)" % lobby_game.last_end)
-            if lobby_game.last_end in ("left", "external"):
-                await self._maybe_await(buz.stop())
-            else:
-                await self._maybe_await(leds.show_shape(SHAPE_X, RED))
-                await self._maybe_await(buz.reject())
-                import time
-                await time.sleep_ms(500)
-            await self._maybe_await(leds.off())
-        return net
-
-    async def _run_lobby(self, play, hw, limits):
-        if self._role == "splat_host" and not limits[2]:
-            print("  Splat host: %s is not a Splat host game" % self._game_name)
-            return
-        ctl = await self._pairing(hw)
-        try:
-            net = await self._enter_lobby(limits, hw, ctl)
-            if net is None:
-                return
-            self.net = net
-            try:
-                # main.py _start_play: the arity picks how many of these the game takes.
-                args = (hw["nfc"], hw["leds"], hw["buz"], hw["accel"], hw["i2c"], hw["enow"],
-                        hw["batt"], net)
-                n = play.__code__.co_argcount
-                await self._maybe_await(play(*args[:n]))
-            finally:
-                await net.close()
-        finally:
-            if ctl is not None:
-                await ctl.after_game()
-
-    async def _run_solo(self, play, hw, local):
-        """main.py _run_games for a SPLATS_LOCAL game: play() gets the wand's
-        own Splats as its last argument; too few connected is a load failure."""
-        ctl = await self._pairing(hw)
-        splats = await self._maybe_await(ctl.game_handle()) if ctl is not None else None
-        have = splats.count if splats is not None else 0
-        try:
-            if have < local:
-                from leds import SHAPE_X, RED
-                print("  [ERROR] %s needs %d Splat(s), %d connected" % (self._game_name, local, have))
-                self.lobby_end = "too_few_splats"
-                await self._maybe_await(hw["leds"].show_shape(SHAPE_X, RED))
-                await self._maybe_await(hw["buz"].reject())
-                return
-            args = (hw["nfc"], hw["leds"], hw["buz"], hw["accel"], hw["i2c"], hw["enow"],
-                    hw["batt"], splats)
-            n = play.__code__.co_argcount
-            await self._maybe_await(play(*args[:n]))
-        finally:
-            if splats is not None:
-                await self._maybe_await(splats.close())
-            if ctl is not None:
-                await ctl.after_game()
+    # Copied from Wand Module/main.py _LOBBY_KEYS: the wand refuses a game
+    # declaring any of these at load (lobby, Splat host and wand Splat games
+    # are gone; a Splat plays from its companion's own file).
+    _LOBBY_KEYS = ("SPLAT_HOST", "SPLATS_MIN", "PLAYERS_MIN", "SPLATS_LOCAL")
 
     async def _run_play(self):
         from transform import reset_watchdog
         reset_watchdog()
         hw = await self._build_hw()
         self._hw = hw
-        self.net = None
-        self.lobby_end = None
         play = getattr(self._game_mod, "play", None)
         if play is None:
             raise RuntimeError("game module has no play()")
-        limits = self._splat_limits()
-        if limits is not None:
-            await self._run_lobby(play, hw, limits)
-            return
-        if self._role == "splat_host":
-            print("  Splat host: %s is not a Splat host game" % self._game_name)
-            return
-        local = self._splats_local()
-        if local is not None:
-            await self._run_solo(play, hw, local)
-            return
+        bad = [k for k in self._LOBBY_KEYS if hasattr(self._game_mod, k)]
+        if bad:
+            raise ValueError("%s: lobby/Splat game (%s) not supported"
+                             % (self._game_name, ",".join(bad)))
         args = (hw["nfc"], hw["leds"], hw["buz"], hw["accel"], hw["i2c"], hw["enow"])
         try:
             result = play(*args, batt=hw["batt"])
@@ -979,18 +758,6 @@ def get_commands():
 
 def get_capabilities():
     return get_runtime().get_capabilities()
-
-
-def set_local_splats(n):
-    get_runtime().set_local_splats(n)
-
-
-def set_game_splats(n):
-    get_runtime().set_game_splats(n)
-
-
-def set_role(role):
-    get_runtime().set_role(role)
 
 
 def set_display_source(src):
