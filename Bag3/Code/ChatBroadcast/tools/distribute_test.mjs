@@ -240,6 +240,19 @@ t("rescan after a run clears statuses", () => {
   s.startScan();
   assert.deepEqual([s.rows[0].status, s.rows[0].why], ["", null]);
 });
+t("trimmed reports: missing role, r, sh, co, nk read as unset", () => {
+  const s = new DistributeState(null, H);
+  s.upsertReport({ mac: A, kind: "wand", role: "splat_host", g: [], cls: H, nk: "BLUE1", sh: "STAR",
+    co: "BLUE", r: "tag", v: "0.2.0" });
+  s.upsertReport({ mac: A, kind: "wand", battery: 50, g: [["tag", "o"]], cls: H, v: "0.2.0" });
+  const r = s.rows[0];
+  assert.deepEqual([r.role, r.nk, r.sh, r.co, r.r], [null, null, null, null, null]);
+  assert.equal(displayName(r), "W-DD0001");
+  assert.equal(s.group(r), "mine");                                // cls, v, g still used
+  assert.equal(s.outdated(r), false);
+  s.upsertReport({ mac: B, kind: "wand", g: [], v: "0.2.0" });      // new row, no role at all
+  assert.equal(s.rows[1].role, null);
+});
 t("fleet.set: nickname cleaned; applySet updates or clears", () => {
   assert.equal(cleanNick(" blue-1! "), "BLUE1");
   assert.equal(cleanNick("abcdefghij"), "ABCDEFGH");

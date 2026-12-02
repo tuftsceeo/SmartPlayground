@@ -3,7 +3,7 @@
 Browser-based MicroPython uploader for Smart Playground hardware. Fetches files from a GitHub branch per **device manifest** and uploads over **Web Serial** using the same text-write + chunked-serial strategy as WebApp2's `firmware_manager.py`.
 
 **Supported devices:** Wand (Bag2), Bag3 Wand, Hub (USB bridge), M5Paper Remote, Broadcast Box,
-Broadcast Dial, Icon Display, CrowPanel (bench).
+Broadcast Dial, Icon Display, Splat Companion, CrowPanel (bench).
 
 ## Requirements
 

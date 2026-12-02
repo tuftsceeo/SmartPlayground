@@ -213,7 +213,9 @@ export class DistributeState {
     if (row) {
       Object.assign(row, {
         kind: obj.kind ?? row.kind, battery: obj.battery, rssi: obj.rssi,
-        role: obj.role ?? row.role, games: Array.isArray(obj.g) ? obj.g : row.games,
+        // Slot firmware (sends g) omits role when it is "player": missing = unset.
+        role: obj.role ?? (Array.isArray(obj.g) ? null : row.role),
+        games: Array.isArray(obj.g) ? obj.g : row.games,
       }, cfg);
       if (this.group(row) === "other" && !this.running) row.selected = false;
       return;
@@ -717,7 +719,7 @@ export class DistributeOverlay {
     const ctl = !r.cls ? "None" : grp === "mine" ? "This one" : r.cls;
     const details = open
       ? `<div class="dist-details"><span>Games</span><b>${esc(slotsText(r.games, this.slug).replace(/^Games /, "") || "Unknown")}</b>`
-        + `<span>Playing</span><b>${esc(r.r || "Nothing")}</b>`
+        + (r.r ? `<span>Playing</span><b>${esc(r.r)}</b>` : "")
         + `<span>Version</span><b>${esc(r.v || "Old")}</b>`
         + `<span>Controller</span><b>${esc(ctl)}</b></div>` : "";
     const detail = r.status
