@@ -4,6 +4,42 @@ Read at the start of each work block. Keep it short: done, open, decisions, less
 
 ## For oversight
 
+### 2026-12-02 — Q6 applied (commit `fa23dab`)
+
+**Outcome:** the companion uses the shared ID lists. `test_companion.py` passes 52 of 52 with exit 0.
+- **Lists:** `lib/device_cfg.py` holds `ID_COLORS` (12, in your order, WHITE in place of INDIGO)
+  and `ID_SHAPES` (16) from message-format.md. All 28 names exist in `leds.py` (checked).
+- **`set_config`:** accepts only these. Tests show SKY and BATTERY_EMPTY are refused, and WHITE
+  and HAPPY_FACE are accepted.
+- **Find Me:** the default colour is `ID_COLORS[(b[-3] + b[-2] + (b[-1] >> 2)) % 12]`. The test
+  passes.
+- **Size guard:** the drop order now ends with `role`. Worst case (3 slots of 16-char slugs,
+  HAPPY_FACE, MAGENTA, nk of 8 characters): 230 bytes, only `r` dropped.
+- **Q7:** `splat_mini` is left as it is.
+- **Remaining:** S2.7 (S1's `cls` rule and `CLASS_ONLY`) and S2.11 (S1's size code). Both wait
+  on S1's diff.
+
+### 2026-12-02 — S2.7 (timing part) and S2.11
+
+**Outcome:** I copied S1's status-reply timing fix verbatim, and the status-report size rule and
+`set_config` validation now follow message-format.md. Commit `29ee602` (staging merged before it).
+`tests/test_companion.py` passes 51 of 51 with exit 0.
+- **S2.7, partly done:** `_schedule_status_reply` is now identical to `Wand Module/lib/espnow_manager.py`
+  on staging. The only remaining diff lines are the documented ones: antenna, `cls`, size rule.
+  Test "3 polls -> one reply pair, not restarted" passes. Still to copy from S1: the `cls` rule
+  and `CLASS_ONLY`.
+- **S2.11, done in interim form:**
+  - The size rule: compact separators, `role` omitted when `"player"`, then drop `r`, `sh`, `co`,
+    `nk` until the frame fits 240 bytes. `cls`, `v`, `kind`, `battery` and `g` are never dropped.
+  - I will swap in S1's Wand code when it lands, as you asked.
+  - Worst-case test: 3 slots of 16-char slugs, nk 8 chars, the longest valid sh
+    (`BATTERY_EMPTY`) and co (`ORANGE_DIM`), rssi -100. Result: 236 bytes, with only `r` dropped.
+- **Validation tightened:** `co` used to accept any 3-tuple in `leds.py`, including UI constants
+  such as `GESTURE_COLOR_BRIGHT`. Now it accepts only palette names (plain or `*_DIM`, integer
+  RGB), and not `OFF`/`BLACK`. Three new tests cover this.
+  - **Shared-rule question:** S1 should use the same rule. Is that "known names" rule right?
+- **Q6 still open:** the default 12-colour list.
+
 ### 2026-12-02 — update after your four messages (task IDs from tasks.md)
 
 **Outcome:** S2.4, S2.5, S2.6, S2.8, S2.9 and S2.10 are done. S2.7 is partly done: the `cls` rule is
@@ -130,7 +166,7 @@ decision (Q5 below). It also affects S1's wand.
 
 ## Open
 - Copy S1's `espnow_manager.py` changes when oversight sends them, including `CLASS_ONLY`.
-- Q5 status size, Q6 palette, Q7 identity string: waiting on oversight.
+- S2.7 rest and S2.11: copy S1's cls rule, CLASS_ONLY and size code when oversight sends the diff.
 
 ## Decisions
 - Oversight 2026-12-02: kind `splat_companion`; pull hub `splat_companion` (later); pin the first

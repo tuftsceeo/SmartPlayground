@@ -40,11 +40,14 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
   - `self.cls` and the `cls` receive rule in `poll()`: a dict message whose `cls` differs from
     the stored one is dropped; `splat_join` is exempt.
   - `poll()` returns `splat_join` and (for this device's `mac`) `set_config`.
-  - `broadcast_status_report()` drops `r`, `co`, `sh`, `nk`, `role` (in that order) until the
-    report fits `REPORT_MAX` = 240 bytes. Reason: 3 slots of 16-char slugs plus the new fields
-    is 291 bytes, over ESP-NOW's 250. Raised with oversight.
-  - S1's Wand changes (status reply timing, `CLASS_ONLY`) are copied in when oversight sends
-    them; until then the reply timing is the old Wand's.
+  - `broadcast_status_report()` applies the message-format size rule: compact JSON
+    separators, no `role` when it is `"player"`, then drop `r`, `sh`, `co`, `nk`, `role` until
+    the frame fits `REPORT_MAX` = 240 bytes (`cls`, `v`, `kind`, `battery`, `g` always stay).
+    Interim companion code; replaced by S1's Wand version when that lands.
+  - **Copied from the Wand (S1, staging 2026-12-02):** the `_schedule_status_reply` timing
+    fix (keep a pending reply; slot from two address bytes plus 0–150 ms jitter), verbatim.
+  - Still to copy from S1: the `cls` rule (when it lands, replacing this tree's) and
+    `CLASS_ONLY` tagging in `broadcast()`.
 - `lib/splat_api.py` is the source of truth for `ChatBroadcast/tools/sync_splat_actions.py`.
   Do not edit this copy; edit the Wand's and re-sync.
 - `nfc_reader.py` / `pn532.py` are carried only because `game_store.py` imports from
@@ -68,12 +71,13 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
   `set_config`, `find_device`, `splat_join`. A Splat press at idle flashes white.
 - **Settings (`/device.json`):** `cls` (controller `HOST_ID`), nickname, shape, colour. `cls`
   is set only by `splat_join` (the companion has no NFC, so no claim tag). `set_config` is
-  applied only when its `cls` equals the stored one; the companion then sends one
-  `status_report`.
+  applied only when its `cls` equals the stored one, and accepts only the shared ID lists
+  (`device_cfg.ID_COLORS`, 12 colours; `ID_SHAPES`, 16 shapes; the app's `ID_COLORS` /
+  `ID_SHAPES`); the companion then sends one `status_report`.
 - **Status report:** `kind = "splat_companion"`, plus `cls`, `nk`, `sh`, `co`, `r` (running
   slug), `v` (`MINI_VERSION`) beside `battery`, `rssi`, `role`, `g`.
 - **Find Me (`find_device`):** flashes the ID colour on the 3 pixels for 5 s and plays a Splat
-  sound. ID colour = `co` if set, else `PALETTE[(b[-3] + b[-2] + (b[-1] >> 2)) % 12]` on the
+  sound. ID colour = `co` if set, else `ID_COLORS[(b[-3] + b[-2] + (b[-1] >> 2)) % 12]` on the
   MAC. Repeat copies are ignored while it shows. In a game, the game ends, Find Me runs, and
   the game is relaunched from its start.
 - **`splat_join`:** only the companion holding Splat `s` acts. It takes the wand's `cls`

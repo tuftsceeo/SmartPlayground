@@ -8,6 +8,13 @@ import json
 
 PATH = "/device.json"
 KEYS = ("cls", "nk", "sh", "co")
+# Shared with the app (ID_COLORS / ID_SHAPES); order matters for colours:
+# the default ID colour is ID_COLORS[(b[-3] + b[-2] + (b[-1] >> 2)) % 12].
+ID_COLORS = ("RED", "ORANGE", "YELLOW", "LIME", "GREEN", "TEAL",
+             "CYAN", "BLUE", "PURPLE", "MAGENTA", "PINK", "WHITE")
+ID_SHAPES = ("STAR", "HEART", "MOON", "HOUSE", "TREE", "MUSIC", "LIGHTNING",
+             "DIAMOND", "RAINDROP", "SNOWFLAKE", "FISH", "BIRD", "GHOST",
+             "FLAME", "HAPPY_FACE", "TRIANGLE")
 
 
 def load():
@@ -28,20 +35,19 @@ def save(d):
     os.rename(tmp, PATH)
 
 
-def _ok(key, val, leds):
+def _ok(key, val):
     if val == "":
         return True
     if key == "nk":
         return len(val) <= 8 and all(c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" for c in val)
     if key == "sh":
-        return isinstance(getattr(leds, "SHAPE_" + val, None), tuple)
+        return val in ID_SHAPES
     if key == "co":
-        c = getattr(leds, val, None) if val.isupper() else None
-        return isinstance(c, tuple) and len(c) == 3
+        return val in ID_COLORS
     return False
 
 
-def set_config(cfg, msg, leds):
+def set_config(cfg, msg):
     """Apply a set_config message to cfg. Returns the new dict (saved) or None
     when refused: the device must be claimed and msg cls must match. An empty
     string clears a key; an invalid value is skipped."""
@@ -50,7 +56,7 @@ def set_config(cfg, msg, leds):
     new = dict(cfg)
     for k in ("nk", "sh", "co"):
         v = msg.get(k)
-        if isinstance(v, str) and _ok(k, v, leds):
+        if isinstance(v, str) and _ok(k, v):
             if v:
                 new[k] = v
             else:

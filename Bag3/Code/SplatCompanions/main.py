@@ -53,9 +53,6 @@ STATUS_KIND = "splat_companion"
 FIND_MS = 5000          # Find Me: show the ID colour this long
 FIND_SOUND = "duck"
 JOIN_REPEAT_MS = 2000   # splat_join copies (the wand sends 3) ignored this long
-# Default ID colour: PALETTE[(b[-3] + b[-2] + (b[-1] >> 2)) % 12] on the MAC.
-PALETTE = ("RED", "ORANGE", "YELLOW", "LIME", "GREEN", "TEAL",
-           "CYAN", "BLUE", "INDIGO", "PURPLE", "MAGENTA", "PINK")
 HEARTBEAT_MS = 5000
 SOC_REFRESH_MS = 60_000
 
@@ -378,9 +375,8 @@ def _apply_config(enow, data, mac):
     """set_config: applied only when the stored cls matches; then one reply."""
     global cfg
     import device_cfg
-    import leds as ledmod
     try:
-        new = device_cfg.set_config(cfg, data, ledmod)
+        new = device_cfg.set_config(cfg, data)
     except OSError as e:
         print("  [WARN] set_config not saved: %s" % e)
         return
@@ -423,13 +419,15 @@ def _take_join(enow, data):
 
 
 def _id_color():
+    """co if set, else ID_COLORS[(b[-3] + b[-2] + (b[-1] >> 2)) % 12]."""
     import leds as ledmod
-    c = getattr(ledmod, cfg.get("co") or "-", None)
-    if isinstance(c, tuple):
-        return c
-    from espnow_manager import get_own_mac
-    b = [int(x, 16) for x in get_own_mac().split(":")]
-    return getattr(ledmod, PALETTE[(b[-3] + b[-2] + (b[-1] >> 2)) % 12])
+    from device_cfg import ID_COLORS
+    name = cfg.get("co")
+    if name not in ID_COLORS:
+        from espnow_manager import get_own_mac
+        b = [int(x, 16) for x in get_own_mac().split(":")]
+        name = ID_COLORS[(b[-3] + b[-2] + (b[-1] >> 2)) % 12]
+    return getattr(ledmod, name)
 
 
 def _find_me(enow):
