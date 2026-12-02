@@ -12,36 +12,37 @@ Kept by oversight. Updated at every review. Plan sections (§) refer to
 - **Waiting**: blocked on another task (named).
 - **New**: added after the plan was approved (marked with the date).
 
-## Summary (2026-12-02 03:30 UTC)
+## Summary (2026-12-02 03:40 UTC)
 Each task is counted once, in the column for its current status.
 
 | Session | Tasks (incl. new) | Checked by oversight | Committed, unchecked | Planned, not done | New, not done |
 |---|---|---|---|---|---|
-| S1 Wand + Icon Display | 15 | 1 | 0 | 13 | 1 |
-| S2 Splat companion | 11 | 10 | 0 | 1 | 0 |
-| S3 Controllers + device list + Flasher | 12 | 12 | 0 | 0 | 0 |
+| S1 Wand + Icon Display | 16 | 11 | 0 | 3 | 2 |
+| S2 Splat companion | 12 | 10 | 0 | 1 | 1 |
+| S3 Controllers + device list + Flasher | 13 | 12 | 0 | 0 | 1 |
 | S4 Knowledge + Simulator | 8 | 0 | 0 | 7 | 1 |
 | Oversight | 3 | 0 | 0 | 3 | 0 |
-| **Total** | **49** | **23** | **0** | **24** | **2** |
+| **Total** | **52** | **33** | **0** | **14** | **5** |
 
 ## S1 — Wand + Icon Display (`joint-s1-wand-display`)
 | # | Task | § | Status |
 |---|---|---|---|
 | S1.1 | Status-reply timing fix + devtest reproducing the 11-18 numbers | §3 | Checked (`e2aa0aef`; before-fix numbers match the bench, after: 17/17 with 1–8 pollers) |
-| S1.2 | Status fields `cls nk sh co r v`; `WAND_VERSION` 0.2.0; display version constant | §3 | Not started |
-| S1.3 | `device_cfg.py` + `/device.json` (wand, display) | §2 | Not started |
-| S1.4 | Claim tag read in the idle loop (wand, display) | §1 | Not started |
-| S1.5 | `set_config` handling, idle and in game | §2 | Not started |
-| S1.6 | `cls` receive rule and `CLASS_ONLY` send labelling in `espnow_manager.py` | §4 | Not started |
-| S1.7 | Find Me: ID screen, ignore repeats, relaunch interrupted game (wand, display) | §5 | Not started |
-| S1.8 | Error screen for a start card of an uninstalled game | §6 | Not started |
-| S1.9 | `splat_join` send: idle branch and in-game `NfcReader` hook | §8 | Not started |
-| S1.10 | Send `espnow_manager.py` diff to oversight for S2 | — | Not started |
-| S1.11 | Phase 2: delete lobby, Splat host and wand-pairing files, paths and tags | §7 | Waiting (phase 1 merge) |
-| S1.12 | Phase 2: refusal for games declaring lobby/Splat-host constants | §7 | Waiting (phase 1 merge) |
+| S1.2 | Status fields `cls nk sh co r v`; `WAND_VERSION` 0.2.0; display version constant | §3 | Checked |
+| S1.3 | `device_cfg.py` + `/device.json` (wand, display) | §2 | Checked |
+| S1.4 | Claim tag read in the idle loop (wand, display) | §1 | Checked |
+| S1.5 | `set_config` handling, idle and in game | §2 | Checked |
+| S1.6 | `cls` receive rule and `CLASS_ONLY` send labelling in `espnow_manager.py` | §4 | Checked |
+| S1.7 | Find Me: ID screen, ignore repeats, relaunch interrupted game (wand, display) | §5 | Checked |
+| S1.8 | Error screen for a start card of an uninstalled game | §6 | Checked |
+| S1.9 | `splat_join` send: idle branch and in-game `NfcReader` hook | §8 | Checked |
+| S1.10 | Send `espnow_manager.py` diff to oversight for S2 | — | Checked |
+| S1.11 | Phase 2: delete lobby, Splat host and wand-pairing files, paths and tags | §7 | In progress |
+| S1.12 | Phase 2: refusal for games declaring lobby/Splat-host constants | §7 | In progress |
 | S1.13 | Phase 2: rebuild `flash_bundle/` | §7 | Waiting (S1.11) |
-| S1.14 | Off-device proofs: `cls` cases, `set_config` refusal, import order, old-firmware compatibility, `sync_game_tags --check` | Testing | Not started |
+| S1.14 | Off-device proofs: `cls` cases, `set_config` refusal, import order, old-firmware compatibility, `sync_game_tags --check` | Testing | Checked (old-firmware download path not covered: its existing test was already broken; code_push handling unchanged) |
 | S1.15 | Status size rule: compact JSON, omit role "player", drop r/sh/co/nk to fit 240 bytes; validate `set_config`; worst-case devtest | §3 | **New** 2026-12-02 (found by S1) |
+| S1.16 | `set_config` `sh` accepts only the 16 shared ID shapes (not any `SHAPE_*`); use the updated list | §2 | **New** 2026-12-02 |
 
 ## S2 — Splat companion (`joint-s2-splat-companion`)
 | # | Task | § | Status |
@@ -52,11 +53,12 @@ Each task is counted once, in the column for its current status.
 | S2.4 | `kind` `splat_companion`, `v` 0.2.0, `PULL_HUB` `splat_companion` | §3, §8 | Checked (pull through the Dial's real `code_sender` tested) |
 | S2.5 | Save the first Splat found to `/splat_mac.txt` | §8 | Checked |
 | S2.6 | `device_cfg.py` + status fields | §2, §3 | Checked |
-| S2.7 | `cls` receive rule: copy S1's `espnow_manager.py` changes | §4 | In progress (`cls` rule and S1's timing fix in and checked; S1's `cls`/`CLASS_ONLY` code still to copy) |
+| S2.7 | `cls` receive rule: copy S1's `espnow_manager.py` changes | §4 | In progress (S1's code now on staging) |
 | S2.8 | Find Me on the companion | §5 | Checked |
 | S2.9 | `splat_join` receive | §8 | Checked |
 | S2.10 | README: move out of "experiment", copies list, hardware-to-confirm list | §8 | Checked |
 | S2.11 | Same status size rule on the companion (copy S1's code) | §3 | Checked (new 2026-12-02; interim copy per the note, swap to S1's code under S2.7) |
+| S2.12 | Update `ID_SHAPES`: BULLSEYE and SPIRAL replace SNOWFLAKE and TRIANGLE | §2 | **New** 2026-12-02 |
 
 ## S3 — Controllers + device list + Flasher (`joint-s3-controllers-app`)
 | # | Task | § | Status |
@@ -73,6 +75,7 @@ Each task is counted once, in the column for its current status.
 | S3.10 | Claim note text under 5 words: "Tap tag to claim" | §9 | Checked (new 2026-12-02) |
 | S3.11 | Guard `Fleet._send_one` cleanup on a malformed address | — | Checked (new 2026-12-02) |
 | S3.12 | Device list handles missing `role`, `r`, `sh`, `co`, `nk` | §9 | Checked (new 2026-12-02) |
+| S3.13 | Update app `ID_SHAPES`: BULLSEYE and SPIRAL replace SNOWFLAKE and TRIANGLE | §9 | **New** 2026-12-02 |
 
 ## S4 — Game generation + Simulator (`joint-s4-gen-sim`, run by the S3 session)
 | # | Task | § | Status |
