@@ -40,6 +40,11 @@ sys.path.insert(0, wandsim.STUBS)
 import traceback  # noqa: E402
 sys.print_exception = lambda e, *a: traceback.print_exception(type(e), e, e.__traceback__)
 
+import gc as _gc  # noqa: E402  (MicroPython-only gc calls, as wandboot.py)
+_gc.mem_alloc = lambda: 0
+_gc.mem_free = lambda: 100_000
+_gc.threshold = lambda *a: 0
+
 
 
 class _Poll:

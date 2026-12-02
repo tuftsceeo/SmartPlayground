@@ -229,4 +229,46 @@ r = report(["abc0"], full)
 check("status: one short slug keeps every field", all(k in r for k in ("r", "co", "sh", "nk", "role")),
       json.dumps(r))
 
+# Code pull from the Dial's real code_sender.py (hub "splat_companion" is
+# served <slug>_splat.py), driven by code_push from the controller.
+import importlib.util  # noqa: E402
+import tempfile  # noqa: E402
+import time  # noqa: E402
+
+DIAL = os.path.join(os.path.dirname(compboot.COMP_DIR), "TeacherTools", "BroadcastDial",
+                    "BDialFirmware", "code_sender.py")
+spec = importlib.util.spec_from_file_location("dial_code_sender", DIAL)
+code_sender = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(code_sender)
+check("pull: Dial serves hub splat_companion as _splat",
+      code_sender.ROLE_FILES.get("splat_companion") == ("_splat", False))
+
+serve_dir = tempfile.mkdtemp(prefix="dialgames-")
+with open(os.path.join(serve_dir, "splatpull_splat.py"), "w") as f:
+    f.write(JUMPIN.replace("SPLATS_LOCAL = 1", "SPLATS_LOCAL = 1\nPULLED = True", 1))
+with open(os.path.join(serve_dir, "splatpull.py"), "w") as f:
+    f.write("WAND_FILE = True\n" + JUMPIN)
+
+b = boot(cfg={"cls": OWN})
+sender = code_sender.CodeSender(b.ctl.enow, games_dir=serve_dir, verbose=False)
+
+
+def serve():
+    while True:
+        mt, data, mac = b.ctl.enow.poll()
+        sender.handle(mt, data, mac)
+        time.sleep_ms(1)
+
+
+b.sim.spawn("dial", serve, b.ctl)
+b.send({"type": "code_push", "mac": MY, "slug": "splatpull", "host": OWN, "cls": OWN})
+b.run(15000)
+pulls = b.emitted("pull")
+check("pull: companion pulled over ESP-NOW", pulls and pulls[0]["result"] == "True", str(pulls))
+got = open(os.path.join(compboot.GAMES_DIR, "splatpull.py")).read() if os.path.exists(
+    os.path.join(compboot.GAMES_DIR, "splatpull.py")) else ""
+check("pull: received the _splat file, not the wand file", "PULLED = True" in got
+      and "WAND_FILE" not in got, got[:60])
+check("pull: game launched after the pull", "splatpull" in starts(b), str(starts(b)))
+
 check.finish("companion tests passed")

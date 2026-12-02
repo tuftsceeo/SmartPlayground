@@ -46,10 +46,9 @@ if game_store.GAMES_DIR not in sys.path:
     sys.path.append(game_store.GAMES_DIR)
 
 MINI_VERSION = "0.2.0"
-# Pulls are keyed by hub type. The Box/Dial (code_sender.py ROLE_FILES) only
-# serve "wand" until their "splat_companion" entry is merged, so pulls still
-# ask as "wand" (README "Pull hub and status kind").
-PULL_HUB = "wand"
+# Pulls are keyed by hub type: the Box/Dial (code_sender.py ROLE_FILES) serve
+# "splat_companion" the game's <slug>_splat.py (README "Pull hub and status kind").
+PULL_HUB = "splat_companion"
 STATUS_KIND = "splat_companion"
 FIND_MS = 5000          # Find Me: show the ID colour this long
 FIND_SOUND = "duck"

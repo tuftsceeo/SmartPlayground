@@ -91,10 +91,9 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
 ## Pull hub and status kind
 
 - **Status kind:** `STATUS_KIND = "splat_companion"`; ChatBroadcast shows it as S.
-- **Pull hub:** `PULL_HUB = "wand"` until the Box/Dial `code_sender.py` `ROLE_FILES` entry
-  `"splat_companion": ("_splat", False)` (S3) is merged; then it becomes `"splat_companion"`
-  and the companion pulls the game's own `splat` file. Until then it pulls the wand file; a
-  game that needs the 5×5 matrix draws on 3 pixels (shapes are bounds-checked).
+- **Pull hub:** `PULL_HUB = "splat_companion"`. The Box/Dial `code_sender.py` `ROLE_FILES`
+  entry `"splat_companion": ("_splat", False)` serves the game's own `<slug>_splat.py` (no
+  icons); the companion stores it as `/games/<slug>.py`.
 - `hubtype.txt` and the USB `identity` line still say `splat_mini`.
 - ChatBroadcast's direct-USB push probably refuses it (hub ≠ `wand`). Not tried.
 
@@ -142,7 +141,8 @@ Run at bring-up, only if a u.FL antenna is physically fitted to the board.
 
 `python3 Bag3/Code/SplatCompanions/tests/test_companion.py` boots the real `main.py` on a
 fake radio and fake Splat and checks boot order, status fields and size, the `cls` rule,
-`set_config`, Find Me (idle and in game), `splat_join`, the Splat pin and a lobby refusal.
+`set_config`, Find Me (idle and in game), `splat_join`, the Splat pin, a lobby refusal, and a
+`code_push` pull served by the Dial's real `code_sender.py` (`_splat` file).
 
 ## Deploy
 
