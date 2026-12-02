@@ -77,6 +77,12 @@ UTILITY_GROUP = "Utility Tags"
 # menu.
 READ_ENTRY = "Read Card"
 
+# Also a sentinel, not card text. Label Splat: ESP-NOW off, BLE listen for
+# the one Splat next to the Box (splat_label.py, imported on first use),
+# BLE off, then write "splat-<MAC>" onto the sticker tapped. Loops until
+# BtnB; a Splat already labelled is written again.
+SPLAT_ENTRY = "Label Splat"
+
 # The radio serves whenever the reader field is off (_serve), in WRITE and
 # IDLE; it goes down only while scanning or writing a card.
 SHARE_RETRY_MS = 2000        # wait after a failed CodeLink.radio_on()
@@ -181,12 +187,13 @@ class BboxServer:
         self._nfc_fail_count = 0  # consecutive detect_tag errors -- see _scan_step
         self._write_state = W_MENU  # WRITE sub-state; see W_* above
         self._reader_last_uid = None  # debounce for READ_ENTRY; see _scan_step()
+        self._splat_mac = None  # SPLAT_ENTRY: Splat heard, waiting for its sticker
         self._share_retry_at = 0
 
         # (title, [tag, ...]) per game, then the utility group. Top-level
         # rows are these titles plus DONE; _group_cursor indexes into the
         # open group's tags, which are followed by a "< back" row.
-        self._groups = [(UTILITY_GROUP, list(UTILITY_TAGS) + [READ_ENTRY])]
+        self._groups = [(UTILITY_GROUP, list(UTILITY_TAGS) + [READ_ENTRY, SPLAT_ENTRY])]
         self._entries = [UTILITY_GROUP]
         self._cursor = 0
         self._group_cursor = 0
@@ -703,7 +710,7 @@ class BboxServer:
             groups.append((self._index[slug].get("name") or slug, tags))
         if not groups:
             groups.append(("Games", list(TAG_LIST)))
-        groups.append((UTILITY_GROUP, list(UTILITY_TAGS) + [READ_ENTRY]))
+        groups.append((UTILITY_GROUP, list(UTILITY_TAGS) + [READ_ENTRY, SPLAT_ENTRY]))
 
         self._groups = groups
         self._entries = [title for title, _ in groups]
@@ -927,6 +934,10 @@ class BboxServer:
         entry = self._current_entry()
         if entry == READ_ENTRY:
             self.ui.paint_reader()  # "nothing scanned yet" state
+        elif entry == SPLAT_ENTRY:
+            self._splat_mac = None
+            self._nfc_field(False)
+            self.ui.paint_splat("Label Splat", "Listening...")
         else:
             self.ui.paint_scanning(entry)
 
@@ -995,6 +1006,9 @@ class BboxServer:
         if self.nfc is None:
             return
         entry = self._current_entry()
+        if entry == SPLAT_ENTRY and self._splat_mac is None:
+            self._splat_listen()
+            return
         try:
             tag = self.nfc.detect_tag(timeout=80)
         except OSError as e:
@@ -1024,9 +1038,18 @@ class BboxServer:
             return
         self._nfc_fail_count = 0
         if tag is None:
+            if (entry == SPLAT_ENTRY and time.ticks_diff(
+                    time.ticks_ms(), self._splat_wait_until) > 0):
+                _log("SPLAT: no tap in time; listening again")
+                self._nfc_field(False)
+                self._splat_mac = None
+                return
             if entry == READ_ENTRY:
                 self._reader_last_uid = None  # lifted -- arm for the next card
             return  # nothing on the reader yet -- keep scanning
+        if entry == SPLAT_ENTRY:
+            self._splat_write(tag)
+            return
         if entry == READ_ENTRY and tag['uid_hex'] == self._reader_last_uid:
             return  # same card still resting -- already reported, stay quiet
         self.ui.beep_scan()
@@ -1060,6 +1083,60 @@ class BboxServer:
         if existing:
             _log("card has %s, want %s -> overwriting" % (repr(existing), repr(entry)))
         self._write_card(tag, entry)
+
+    def _splat_listen(self):
+        """SPLAT_ENTRY listen phase: field and ESP-NOW off, one BLE listen.
+        W_SCAN keeps _serve() from bringing the radio back meanwhile."""
+        self._nfc_field(False)
+        if self.code.is_on:
+            self._fleet_cancel("radio_off")
+            self.code.radio_off()
+        import splat_label
+        try:
+            mac, status, ranked = splat_label.listen()
+        except Exception as e:
+            _log("SPLAT: BLE listen failed: %s" % str(e))
+            self.ui.paint_splat("BLE Failed", str(e)[:20], err=True)
+            time.sleep_ms(1000)
+            return
+        _log("SPLAT: listen %s %s" % (status, ranked))
+        if mac is None:
+            self.ui.paint_splat("Label Splat", {
+                "none": "No Splat Heard",
+                "weak": "Bring Splat Closer",
+                "many": "One Splat Only"}[status])
+            time.sleep_ms(500)
+            return
+        self._splat_mac = mac
+        self.ui.beep_scan()
+        self.ui.paint_splat("Splat " + mac[-5:], "Tap Its Sticker")
+        if self.nfc is not None:
+            self.nfc.stop_crypto1()
+        self._nfc_field(True)
+        self._splat_wait_until = time.ticks_add(time.ticks_ms(), 20000)
+
+    def _splat_write(self, tag):
+        """SPLAT_ENTRY tap phase: write the heard Splat's tag, show the
+        result, then listen again (rewrites allowed)."""
+        text = __import__("splat_label").tag_text(self._splat_mac)
+        _log("SPLAT: WRITE %s uid=%s" % (text, tag['uid_hex']))
+        self.ui.paint_writing(text)
+        ok = write_text(self.nfc, tag, text)
+        _log("SPLAT: WRITE result %s" % ("OK" if ok else "FAILED"))
+        if ok:
+            self._written[SPLAT_ENTRY] = self._written.get(SPLAT_ENTRY, 0) + 1
+            self.ui.paint_written(text, self._written[SPLAT_ENTRY])
+            self.ui.beep_success()
+            self.link.send({"type": "card_written", "label": text,
+                            "uid": tag['uid_hex']})
+            time.sleep_ms(RESULT_HOLD_OK_MS * 2)
+        else:
+            self.ui.paint_write_failed(text)
+            self.ui.beep_fail()
+            time.sleep_ms(RESULT_HOLD_FAIL_MS * 2)
+        self._nfc_field(False)
+        self._splat_mac = None
+        self.ui.paint_splat("Label Splat", "Listening...")
 
     def _write_card(self, tag, entry):
         """Write, then hold the result on screen briefly before moving on.

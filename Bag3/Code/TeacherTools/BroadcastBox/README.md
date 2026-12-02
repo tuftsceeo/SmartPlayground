@@ -113,6 +113,25 @@ A game with no sidecar contributes only its two pickup tags.
 game is loaded, so a `stop` card can be written on a bare box. With an empty
 index the first group falls back to `TAG_LIST` = `getcode`, `jumpin`.
 
+`Utility Tags` also holds two entries that are not card text. `Read Card` reads
+cards without writing to them. `Label Splat` labels Splat NFC stickers, looping
+until BtnB:
+
+1. The NFC field and ESP-NOW go off.
+2. One 1.5 s BLE listen runs (`splat_label.py`, imported on first use). BLE is
+   off again when it returns. The listen needs one Splat at -65 dBm or
+   stronger, 10 dB ahead of any other.
+3. The screen shows the Splat's last MAC bytes, and the field comes on for 20 s.
+4. The sticker tapped gets `splat-<MAC>`, which is read back to verify the
+   write. Any existing text is overwritten, and a Splat that is already
+   labelled is written again.
+
+ESP-NOW comes back when you leave the scan. Hold BtnB for up to 2 s to leave:
+a press made during a listen is only seen once the listen ends. On 2026-12-01
+a REPL test on the Box showed ESP-NOW off, BLE on, a Splat heard at -62 dBm,
+BLE off and ESP-NOW back on. The `Label Splat` entry itself has not been run
+on hardware yet. The wand version is `TeacherTools/SplatTagWriter/`.
+
 Scan and splash both return to the open group rather than the top level, so
 writing eight note cards does not mean re-entering the group eight times.
 

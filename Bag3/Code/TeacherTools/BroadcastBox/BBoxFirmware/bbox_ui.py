@@ -598,6 +598,13 @@ class BboxUI(object):
         self._exit_label.setColor(DANGER_FG, CARD_BG)
         self._set_text(self._exit_label, "X")
 
+    def paint_splat(self, title, body, err=False):
+        """Utility Tags -> Label Splat: listening / tap-sticker screens."""
+        self._status(title, body, "", "", title_c=DANGER_FG if err else INK)
+        self._exit_rect.setColor(BORDER, CARD_BG)
+        self._exit_label.setColor(DANGER_FG, CARD_BG)
+        self._set_text(self._exit_label, "X")
+
     def paint_already(self, label):
         self._status('Already "%s"' % _display_tag(label), "No Change Needed",
                      title_c=SERVE_FG)
