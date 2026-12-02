@@ -97,12 +97,34 @@ them:
 `status_poll`, `status_report`.
 
 Also never use these as a game's own type: `song`, `song_ack`, `colors`, `code_push`, `set_role`,
-`show`, `dance`, or anything starting with `pw_` (the lobby's own messages).
+`set_config`, `splat_join`, `show`, `dance`, or anything starting with `pw_` (the lobby's own
+messages).
+
+### Reserved key `cls` — never put it in a game message
+
+`"cls"` is the classroom label: the ID of the controller a device belongs to. Devices drop a
+message whose `cls` names another classroom, so a game that sets its own `"cls"` key can silently
+lose its messages. Never use `cls` as a key. (A game that should stay inside its own class sets
+`CLASS_ONLY = True` instead; the device adds the label for it.)
 
 A **list** (for example `["turnred"]`) arrives as `msg_type "colors"` (or `"stop"` / `"battery"` if
 it contains those words). Game messages are therefore always **dicts with the game's own `"type"`**,
 such as `{"type": "hit"}` or `{"type": "frogs", "from": "wand"}`. Using the game's slug as the type
 keeps two games from reacting to each other's messages.
+
+### Other classes nearby? (`CLASS_ONLY`)
+
+A broadcast reaches every device in range, including another class's devices on the same
+playground. For a game whose devices send each other messages, the teacher chooses:
+
+- **Everyone nearby** (the default): write nothing extra.
+- **Our class only**: put `CLASS_ONLY = True` near the top of **every** device file of the game.
+  While the game runs, each device labels the game's dict messages with its class, and devices
+  of other classes ignore them. Older devices ignore the line and play with everyone.
+
+If the teacher has not said, write the game for everyone nearby and offer "Our class only" as one
+of the `[CHOICES:]`. Add `CLASS_ONLY = True` when the teacher picks it or says another class plays
+nearby. A game whose devices never message each other does not need it.
 
 ### Stop and start reach every device
 

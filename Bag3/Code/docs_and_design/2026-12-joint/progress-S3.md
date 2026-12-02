@@ -75,3 +75,40 @@ All S3 tasks (S3.1–S3.11) are now done.
 - `ChatBroadcast/tools/splat_game_check_test.mjs`: 13 failures at baseline too.
 - `bdial_server.py` / `bbox_server.py` load before `prewarm()`, so their own code is allocated
   ahead of the radio; additions there are kept to a few lines, logic lives in lazy `fleet.py`.
+
+## S4 scope (taken over 2026-12-02; branch `joint-s4-gen-sim`, cut from staging f9b5e0c)
+
+### For oversight
+- **Branch not pushed yet.** My session's git rules allow pushing only to
+  `joint-s3-controllers-app` without explicit user permission. Commits are local on
+  `joint-s4-gen-sim` until the user OKs that push (via you).
+- **S4.8 triage (cause, not fixed):** all 13 failures in `tools/splat_game_check_test.mjs` feed
+  the checker `SPLATS_MIN` without `SPLAT_HOST` (an older lobby shape). `js/splat/splatGameCheck.js`
+  now refuses that ("SPLATS_MIN / SPLATS_MAX need SPLAT_HOST = True…"), and two cases expect older
+  message wording. All 13 are lobby / Splat-host rules → fold into S4.1.
+- **Files outside the listed S4 set:** S4.2 needed a `splat` row in `js/roles.js` (the app drops
+  blocks under unknown `[DEVICE:]` markers). The device tabs are hard-coded in `index.html`
+  (wand, display); I did **not** add a Splat tab there. Splat code is extracted, saved and sent
+  without it, but cannot be viewed in the drawer. OK to add the tab (about 4 lines)?
+  `js/gameName.js` still lists `_splat` as a "retired" suffix; harmless duplicate, left alone.
+
+### Done
+- S4.5: `knowledge/platform.md` — reserved key `cls` section; `set_config`, `splat_join` added to
+  the never-use types. `tools/prompt_eval.mjs` flags a broadcast that sets `"cls"`.
+- S4.3: `platform.md` "Other classes nearby? (`CLASS_ONLY`)": default everyone nearby; offer
+  "Our class only" as a `[CHOICES:]`; yes → `CLASS_ONLY = True` in every device file.
+  `interview.md` item 7 asks "Other classes nearby?" only when devices signal each other;
+  brief gains `classes` ("Other classes nearby") in `BRIEF_FIELDS` (`js/prompt/buildRequest.js`).
+- S4.4: `game_patterns.md` Pattern B renamed "role cards" (cards, never join order or a lobby);
+  new Pattern E "waiting screen for N players" (beacons, count by mac + self, hourglass for all,
+  no host).
+- S4.2: `knowledge/devices/splat.md` (facts from `SplatCompanions/main.py`, `mini_splat.py`,
+  `lib/splat_api.py`): `SPLATS_LOCAL = 1`, eight-arg wand contract, `splats` 8th, stubs, 3 lights.
+  `js/roles.js` row `splat` (`_splat`, hubtype `splat_companion`, no preview, action-name check).
+  `wand.md` points Splats-with-a-companion to the splat file.
+- Tests: `chat_request_test.mjs` 21 pass (new: splat role contract + template passes the send
+  check, bad names caught; knowledge contains the new sections; brief `classes`).
+  Other `*_test.mjs` pass except `splat_game_check_test.mjs` (13, as before → S4.1).
+
+### Open
+- S4.1, S4.6, S4.7: wait for S1 phase 2.

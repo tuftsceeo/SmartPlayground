@@ -1,0 +1,99 @@
+# Device: Splat Companion  (`[DEVICE: splat]`)
+
+## What it is and who sees it
+
+A small board that sits beside one **Splat** (a pad children press, which lights up and plays
+sounds) and plays the game for it. Every Splat has its own companion, so a game that uses Splats
+sends one file to the companions, under `[DEVICE: splat]`, beside the wand file. It is a XIAO
+ESP32-C6 with **3 small status lights** and its one Splat, reached over Bluetooth by the
+companion itself.
+
+It has **no card reader, no speaker, no motion sensor, no button and no light grid**. Children
+play by pressing the Splat. Never write NFC cards, sounds or shapes for the companion; use the
+Splat's own colors and sounds.
+
+## The `play()` contract
+
+Declare `SPLATS_LOCAL = 1` at the top level. The companion then calls, with all eight arguments:
+
+```python
+def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
+```
+<!-- Source: Bag3/Code/SplatCompanions/main.py _start_play() and _splat_decls(). -->
+
+Write all eight in this order: the Splat arrives in the eighth place.
+
+| Argument | What it is | Notes |
+|---|---|---|
+| `nfc`, `buz`, `accel` | stand-ins that do nothing | The companion has no reader, speaker or sensor: never use them |
+| `leds` | the 3 status lights (`Leds`) | Only `leds.fill(COLOR)` and `leds.off()`; no shapes |
+| `i2c` | the shared I2C bus | Not needed by games |
+| `enow` | ESP-NOW manager, already started | Never `None`; poll every loop |
+| `batt` | battery gauge | **May be `None`** |
+| `splats` | this companion's one Splat | Never `None` (see below) |
+
+The companion starts the game only when its Splat is connected, so `splats` is never `None` and
+`splats.count` is 1. Never create Bluetooth (`ubluetooth`), another `ESPNowManager` or `Leds`.
+Never declare `SPLATS_LOCAL = 2`, `SPLAT_HOST`, `SPLATS_MIN` or `PLAYERS_MIN`: the companion
+refuses those games.
+
+## The `splats` object
+
+The same object a wand's Splat game used, with one Splat:
+
+| Member | Meaning |
+|---|---|
+| `splats.unit(0)` | the Splat: `color(name)`, `color(name, part)`, `note(name)`, `sound(name)`, `play([name, ...])`, `off()` |
+| `splats.poll()` | call every loop: `("press", 0)`, `("release", 0)` or `None` |
+
+Use only names from the SPLAT ACTION NAMES list. A Splat's lights split as **inner/outer** or
+**left/right** for `color(name, part)`; use one split at a time. The companion turns the Splat off
+after the game; do not.
+
+## Canonical template
+
+```python
+"""
+<Game title> — Splat Companion file
+"""
+import time
+from leds import OFF, GREEN
+
+SPLATS_LOCAL = 1
+LOOP_MS = 20
+
+
+def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
+    pad = splats.unit(0)
+    pad.color("turngreen")
+    try:
+        while True:
+            msg_type, data, _mac = enow.poll()
+            if msg_type in ("stop", "start_game"):
+                return
+            # Messages from this game's wand file:
+            # if msg_type == "raw" and isinstance(data, dict) and data.get("type") == "your_game": ...
+
+            ev = splats.poll()
+            if ev and ev[0] == "press":
+                pad.sound("dog")
+                enow.broadcast({"type": "your_game", "from": "splat", "e": "press"})
+
+            time.sleep_ms(LOOP_MS)
+    finally:
+        leds.off()
+```
+
+## Working with the wand file
+
+The wand and the companion run separate files of the same game and talk over ESP-NOW (platform
+section; game patterns, "wands with other device types"). Use the game's slug as the message
+type in both files. Every companion in range hears a broadcast, so a message meant for one
+Splat names it, for example by a color the wand chose. Keep each file short: under about 10 KB.
+
+## Checklist
+
+- `SPLATS_LOCAL = 1` and the eight-argument `play()` above.
+- `enow.poll()` every loop; return on `"stop"` / `"start_game"`.
+- `splats.poll()` every loop; only SPLAT ACTION NAMES.
+- No NFC, sound, motion, shapes or Bluetooth code.

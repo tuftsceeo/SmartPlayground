@@ -160,6 +160,7 @@ function autoChecks(c, raw) {
         for (const m of b.code.matchAll(/broadcast\(\s*\{[^}]*["']type["']\s*:\s*["']([a-z_]+)["']/g)) {
             if (RESERVED.includes(m[1])) problems.push(`[${b.role}] broadcasts reserved type "${m[1]}"`);
         }
+        if (/broadcast\(\s*\{[^}]*["']cls["']\s*:/.test(b.code)) problems.push(`[${b.role}] sets the reserved key "cls"`);
     }
     if (blocks.length && !parseGameName(raw)) problems.push("no [GAME_NAME:] marker");
     if (e.choices && !parseChoices(raw)) problems.push("no [CHOICES:] marker");
