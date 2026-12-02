@@ -217,6 +217,10 @@ def parse_splat_card(text):
 # NFC READER CLASS (command dispatch)
 # ─────────────────────────────────────────────
 
+# fn(splat address) called when any reader decodes a Splat sticker; main.py
+# sets it while a game runs (joint plan section 8, splat_join).
+on_splat = None
+
 class NfcReader:
     def __init__(self, nfc, commands, prefixes=()):
         """
@@ -230,6 +234,7 @@ class NfcReader:
         self.nfc = nfc
         self.commands = commands
         self.prefixes = prefixes
+        self.last_text = None   # decoded text of the last tag, known or not
 
     def detect_tag(self, timeout=250):
         """
@@ -260,6 +265,7 @@ class NfcReader:
             uid_hex is None if no tag detected.
         """
         # Phase 1: Detect tag presence (fast)
+        self.last_text = None
         tag = self.nfc.read_passive_target(timeout=timeout)
         if tag is None:
             return None, None
@@ -283,6 +289,9 @@ class NfcReader:
 
         # ── Decode NDEF text ──
         text = _decode_ndef_text(ndef_data)
+        self.last_text = text
+        if on_splat is not None and parse_splat_card(text):
+            on_splat(parse_splat_card(text))
 
         # ── Standard command lookup ──
         command = None

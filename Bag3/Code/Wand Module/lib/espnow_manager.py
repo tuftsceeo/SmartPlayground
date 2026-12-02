@@ -118,6 +118,8 @@ class ESPNowManager:
         self._pending_report_mac = None
         self._pending_report_second_due = None
         self._own_mac_str = None
+        self.cls = None             # stored classroom (device_cfg); None = unassigned
+        self.class_only = False     # a CLASS_ONLY game runs: label its dict broadcasts
 
     # ─── INIT / SHUTDOWN ──────────────────────
 
@@ -286,6 +288,9 @@ class ESPNowManager:
     def broadcast(self, data):
         if not self._active:
             return False
+        if self.class_only and self.cls and isinstance(data, dict):
+            data = dict(data)
+            data["cls"] = self.cls
         msg = json.dumps(data) if not isinstance(data, (str, bytes)) else data
         # Broadcasts are never acknowledged, so a SYNCHRONOUS send waits for an
         # ACK that never arrives -> [Errno 116] ETIMEDOUT (even though the frame
@@ -444,6 +449,11 @@ class ESPNowManager:
 
         if isinstance(data, dict):
             mt = data.get("type")
+            # Classroom label: drop another class's message once claimed.
+            # splat_join is how a companion gets its class, so it is exempt.
+            c = data.get("cls")
+            if c is not None and self.cls and c != self.cls and mt != "splat_join":
+                return None, None, None
             if mt == "stop":
                 return "stop", data, mac_str
             if mt == "splat_config":
@@ -472,6 +482,10 @@ class ESPNowManager:
                 if not self._is_for_me(data.get("mac")):
                     return None, None, None
                 return "code_push", data, mac_str
+            if mt == "set_config":
+                if not self._is_for_me(data.get("mac")):
+                    return None, None, None
+                return "set_config", data, mac_str
             if mt == "set_role":
                 # Teacher-controller role for one wand (lib/splat_host.py).
                 if not self._is_for_me(data.get("mac")):
