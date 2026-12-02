@@ -1,4 +1,4 @@
-"""Splat card parsing and the unpair tag (MockWand/lib/nfc_reader.py, game_tags.py).
+"""Splat card parsing; the unpair tag is gone (Wand Module/lib/nfc_reader.py, game_tags.py).
 
 Run: python3 tools/devtests/test_wand_cards.py
 """
@@ -39,9 +39,8 @@ check("empty and None", P("") is None and P(None) is None)
 check("non-ASCII digit", P("splat-AB4200007EB٢") is None)
 check("splat- alone", P("splat-") is None)
 
-check("unpair is a control tag", "unpair" in CONTROL_TAGS)
-check("unpair does not exit a running game", "unpair" not in EXIT_TAGS)
-check("unpair is not a game tag", "unpair" not in GAME_TAGS)
+check("unpair is no longer a tag (joint plan section 7)",
+      "unpair" not in CONTROL_TAGS and "unpair" not in EXIT_TAGS and "unpair" not in GAME_TAGS)
 
 
 class FakeNfc:
@@ -60,13 +59,12 @@ class FakeNfc:
         return self.pages[page]
 
 
-def read(text, commands=("stop", "unpair"), prefixes=("getcode",)):
+def read(text, commands=("stop",), prefixes=("getcode",)):
     return nfc_reader.NfcReader(FakeNfc(text), set(commands), prefixes=prefixes).read_command()
 
 
 check("read_command returns a splat card's text",
       read("splat-AB4200007EB6") == ("splat-ab4200007eb6", "04AABB"), str(read("splat-AB4200007EB6")))
-check("read_command still returns unpair", read("unpair") == ("unpair", "04AABB"))
 check("read_command still rejects an unknown card", read("splat-AB42")[0] is None)
 check("read_command still returns a getcode card", read("getcode:jump")[0] == "getcode:jump")
 

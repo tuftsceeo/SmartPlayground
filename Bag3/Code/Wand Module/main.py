@@ -31,15 +31,6 @@ try:
     del _e
 except Exception as _err:
     print("  [WARN] radio prewarm failed; ESPNowManager.init() will retry:", _err)
-# Splat host: BLE up before other imports (see known_issues 2026-11-12).
-try:
-    import os
-    os.stat("/role.txt")
-    import ubluetooth
-    ubluetooth.BLE().active(True)
-except Exception:
-    pass
-
 import machine
 import time
 import sys
@@ -267,7 +258,7 @@ NFC_ADDR     = HUB_CONFIG.get("nfc_addr", 0x24)
 FIXED_TRIGGERS = {"buttondown", "buttonup", "whenshake"}
 COMBINATORS    = {"and", "then"}
 CONTROLS       = GAME_TAGS | CONTROL_TAGS
-UTILITY        = {"battery", "splathost", "player"}
+UTILITY        = {"battery"}
 BROADCAST      = {"getcode", "claim"}
 BASE_COMMANDS  = FIXED_TRIGGERS | ACTIONS | ANIMAL_SOUNDS | COMBINATORS | CONTROLS | UTILITY | BROADCAST
 # Pulled games answer to their own slug as a tag. Computed once at import:
@@ -288,9 +279,9 @@ ALL_COMMANDS   = BASE_COMMANDS | set(game_store.slugs())
 #      start_game is received (poll enow every loop). Parameters are
 #      passed positionally up to as many as play() declares (6, 7 or 8);
 #      `batt` is the MAX17048 fuel gauge and is None when the board has
-#      none. The 8th argument is `net` for a lobby game (SPLAT_HOST with
-#      SPLATS_MIN, or PLAYERS_MIN alone), the wand's own Splats for a
-#      SPLATS_LOCAL game, else None (see README.md).
+#      none. An 8th argument (`net`, from the removed lobby) is passed
+#      as None. A game declaring SPLAT_HOST, SPLATS_MIN, PLAYERS_MIN or
+#      SPLATS_LOCAL is refused at load (_LOBBY_KEYS).
 #   2. Add the tag name `"yourgame"` to GAME_TAGS in lib/game_tags.py.
 #   3. Add `"yourgame": "yourgame"` to GAME_MODULES in this file --
 #      key is the tag name, value is the module's filename (no `.py`).
@@ -409,12 +400,6 @@ class _StartGameCapture:
         elif mt == "set_config":
             _set_config(self._enow, data, mac)
             return None, None, None
-        elif mt == "raw" and _pair_ctl is not None and isinstance(data, dict):
-            r = _pair_ctl.on_msg(data, mac)
-            if r == "who":
-                return None, None, None
-            if r == "release":
-                return "stop", data, mac     # pw_release_all ends the game
         return mt, data, mac
 
     def __getattr__(self, attr):
@@ -446,48 +431,9 @@ def _load_play(name):
     return getattr(mod, "play")
 
 
-def _splat_limits(name):
-    """(SPLATS_MIN, SPLATS_MAX, SPLAT_HOST, PLAYERS_MIN) if the loaded game
-    module declares a lobby game, else None. Raises ValueError for an
-    invalid declaration."""
-    # A lobby with Splats is a Splat host game: SPLAT_HOST = True and
-    # SPLATS_MIN 1..4 (pairing.HOST_MAX_SPLATS). A lobby without Splats
-    # declares PLAYERS_MIN alone: (None, None, False, PLAYERS_MIN).
-    mod = sys.modules[game_module(name)]
-    lo = getattr(mod, "SPLATS_MIN", None)
-    hi = getattr(mod, "SPLATS_MAX", None)
-    host = getattr(mod, "SPLAT_HOST", False) is True
-    pmin = getattr(mod, "PLAYERS_MIN", None)
-    if pmin is not None and (not isinstance(pmin, int) or isinstance(pmin, bool) or pmin < 1):
-        raise ValueError("%s: PLAYERS_MIN=%r (need int >= 1)" % (name, pmin))
-    if not host:
-        if lo is not None or hi is not None:
-            raise ValueError("%s: SPLATS_MIN/SPLATS_MAX need SPLAT_HOST = True" % name)
-        if pmin is None:
-            return None
-        return None, None, False, pmin
-    if (not isinstance(lo, int) or isinstance(lo, bool) or lo < 1 or lo > 4
-            or (hi is not None and (not isinstance(hi, int) or isinstance(hi, bool)
-                                    or hi < lo or hi > 4))):
-        raise ValueError("%s: SPLATS_MIN=%r SPLATS_MAX=%r (int 1..4)" % (name, lo, hi))
-    return lo, hi, True, 1 if pmin is None else pmin
-
-
-def _splats_local(name):
-    """SPLATS_LOCAL (1 or 2) if the loaded game drives its own paired Splats
-    without a lobby, else None. Raises ValueError for an invalid value or a
-    mix with SPLATS_MIN / SPLAT_HOST."""
-    mod = sys.modules[game_module(name)]
-    n = getattr(mod, "SPLATS_LOCAL", None)
-    if n is None:
-        return None
-    if (not isinstance(n, int) or isinstance(n, bool) or n < 1 or n > 2
-            or getattr(mod, "SPLATS_MIN", None) is not None
-            or getattr(mod, "PLAYERS_MIN", None) is not None
-            or getattr(mod, "SPLAT_HOST", False) is True):
-        raise ValueError("%s: SPLATS_LOCAL=%r (int 1..2, alone)"
-                         % (name, n))
-    return n
+# Lobby, Splat host and wand-Splat games were removed (joint plan section 7);
+# a pulled game declaring one of these is refused with _game_load_failed().
+_LOBBY_KEYS = ("SPLAT_HOST", "SPLATS_MIN", "PLAYERS_MIN", "SPLATS_LOCAL")
 
 
 def _unload_game(name):
@@ -510,24 +456,6 @@ def _unload_game(name):
 
 
 UNLOAD_AFTER_GAME = True  # bench toggle -- see the post-unload probe
-
-
-def _too_few_splats(name, need, have):
-    """A solo game with fewer Splats connected than SPLATS_LOCAL: the needed
-    count in amber, three times with the reject sound, so it reads apart
-    from the load-failure X."""
-    from leds import SHAPE_1, SHAPE_2
-    print("  [FAIL] %s needs %d Splat(s), %d connected" % (name, need, have))
-    _emit({"type": "error", "where": "game_load", "slug": name,
-           "err": "needs %d Splat(s), %d connected" % (need, have)})
-    shape = SHAPE_1 if need == 1 else SHAPE_2
-    for _ in range(3):
-        leds.show_shape(shape, AMBER)
-        buz.reject()
-        time.sleep_ms(400)
-        leds.off()
-        time.sleep_ms(150)
-    _unload_game(name)
 
 
 def _game_load_failed(name, exc):
@@ -576,11 +504,11 @@ def _start_play(play_func, name, nfc, leds, buz, accel, i2c, wrapper, batt_ref, 
     signatures.
 
     batt became a real seventh parameter long after games had been written
-    and pulled against six, and net an eighth for lobby games. Those games
+    and pulled against six, and net an eighth for the (removed) lobby. Those games
     are still on flash and still on the Box. Refusing to run them would make
     every game a teacher generated before the change dead on this wand, which
     is a worse outcome than calling them the way they were written. net is
-    None for a game that is not a lobby game.
+    always None now.
 
     Where the port exposes __code__.co_argcount the arity is read outright
     and the right call is made first time. Where it does not, the eight-arg
@@ -602,39 +530,10 @@ def _start_play(play_func, name, nfc, leds, buz, accel, i2c, wrapper, batt_ref, 
             print("  %s does not take %d arguments; trying %d" % (name, k, k - 1))
 
 
-def _enter_lobby(name, limits, enow, nfc, leds, buz):
-    # Lobby for a lobby game. Returns a lobby_game.Net in its game phase, or None
-    # (cancelled, left or lost), after giving feedback.
-    import lobby_game
-    from espnow_manager import get_own_mac
-    net = lobby_game.enter(enow, name, limits[0], limits[1], _pair_ctl, get_own_mac(),
-                      nfc, leds, buz, lambda: btn.value() == 0,
-                      limits[2], limits[2] and _ROLE == "splat_host", limits[3])
-    if net is None and lobby_game.pair_card:
-        card, lobby_game.pair_card = lobby_game.pair_card, None
-        leds.off()
-        _pair_card(card, enow)       # resets after a new pairing
-        return None
-    if net is None:
-        if lobby_game.last_end in ("left", "external"):
-            buz.stop()
-        else:
-            leds.show_shape(SHAPE_X, RED)
-            buz.reject()
-            time.sleep_ms(500)
-        leds.off()
-    return net
-
-
 def _launch_game(name, nfc, leds, buz, accel, i2c, enow, batt_ref):
-    """Run a game (and any chained force-switches), then give a paired
-    wand's Splats their idle state back."""
+    """Run a game (and any chained force-switches)."""
     pled.game()
-    try:
-        _run_games(name, nfc, leds, buz, accel, i2c, enow, batt_ref)
-    finally:
-        if _pair_ctl is not None:
-            _pair_ctl.after_game()
+    _run_games(name, nfc, leds, buz, accel, i2c, enow, batt_ref)
 
 
 def _run_games(name, nfc, leds, buz, accel, i2c, enow, batt_ref):
@@ -649,59 +548,35 @@ def _run_games(name, nfc, leds, buz, accel, i2c, enow, batt_ref):
             _game_load_failed(name, e)
             return
         wrapper = _StartGameCapture(enow)
-        net = None
-        splats = None
-        try:
-            limits = _splat_limits(name)
-            local = _splats_local(name)
-        except ValueError as e:
-            _game_load_failed(name, e)
+        mod = sys.modules[game_module(name)]
+        bad = [k for k in _LOBBY_KEYS if hasattr(mod, k)]
+        if bad:
+            mod = play_func = None
+            _game_load_failed(name, ValueError("%s: lobby/Splat game (%s) not supported"
+                                               % (name, ",".join(bad))))
             return
-        if _ROLE == "splat_host" and (limits is None or not limits[2]):
-            print("  Splat host: %s is not a Splat host game" % name)
-            leds.show_shape(SHAPE_X, RED)
-            buz.reject()
-            time.sleep_ms(500)
-            leds.off()
-            play_func = None
-            _unload_game(name)
-            break
-        if limits is not None:
-            net = _enter_lobby(name, limits, wrapper, nfc, leds, buz)
-        elif local is not None:
-            splats = _pair_ctl.game_handle() if _pair_ctl is not None else None
-            have = splats.count if splats is not None else 0
-            if have < local:
-                if splats is not None:
-                    splats.close()
-                _too_few_splats(name, local, have)
-                return
-        if limits is None or net is not None:
-            _emit({"type": "game_start", "slug": name})
-            enow.class_only = getattr(sys.modules[game_module(name)], "CLASS_ONLY", False) is True
-            _RUNNING = name
-            nfc_reader.on_splat = lambda a: _splat_join(enow, a)
+        _emit({"type": "game_start", "slug": name})
+        enow.class_only = getattr(mod, "CLASS_ONLY", False) is True
+        mod = None
+        _RUNNING = name
+        nfc_reader.on_splat = lambda a: _splat_join(enow, a)
+        try:
             try:
-                try:
-                    _start_play(play_func, name, nfc, leds, buz, accel, i2c,
-                                wrapper, batt_ref, net if net is not None else splats)
-                except TypeError as e:
-                    # A game that cannot even be CALLED is a load failure, not a
-                    # reason to take the main loop down with it. Anything raised
-                    # from inside a running game still propagates, as before.
-                    if not _is_arity_error(e):
-                        raise
-                    _game_load_failed(name, e)
-                    return
-            finally:
-                enow.class_only = False
-                _RUNNING = None
-                nfc_reader.on_splat = None
-                if net is not None:
-                    net.close()
-                if splats is not None:
-                    splats.close()
-            _emit({"type": "game_end", "slug": name})
+                _start_play(play_func, name, nfc, leds, buz, accel, i2c,
+                            wrapper, batt_ref)
+            except TypeError as e:
+                # A game that cannot even be CALLED is a load failure, not a
+                # reason to take the main loop down with it. Anything raised
+                # from inside a running game still propagates, as before.
+                if not _is_arity_error(e):
+                    raise
+                _game_load_failed(name, e)
+                return
+        finally:
+            enow.class_only = False
+            _RUNNING = None
+            nfc_reader.on_splat = None
+        _emit({"type": "game_end", "slug": name})
         next_name = wrapper.pending_name
         # Drop the reference before unloading -- play_func is what pins
         # the module in this frame; a chained force-switch must not
@@ -756,11 +631,6 @@ def check_broadcast(enow, batt_ref, leds_ref, buz_ref):
         return "stop"                           # idle loop runs the pull
     if msg_type == "set_config":
         _set_config(enow, data, mac_str)
-    if msg_type == "set_role" and isinstance(data, dict):
-        import splat_host
-        splat_host.set_role(data.get("role"))   # resets on a change
-    if msg_type == "raw" and _pair_ctl is not None and isinstance(data, dict):
-        _pair_ctl.on_msg(data, mac_str)
     return None
 
 
@@ -774,8 +644,6 @@ def show_idle(last_soc, idle_frame):
         leds.idle_low_blink(idle_frame)
     else:
         leds.idle_default(last_soc)
-    if _pair_ctl is not None:
-        _pair_ctl.mark(leds)
 
 
 # ─────────────────────────────────────────────
@@ -942,15 +810,8 @@ def _espnow_pull_and_launch(enow, slug, host_id, nfc, accel, i2c, batt, replace=
 
 
 # ─────────────────────────────────────────────
-# SPLAT PAIRING (boot)
+# RADIO-SIDE STATE (used after enow.init() only)
 # ─────────────────────────────────────────────
-# Both functions run from main() after enow.init(). Nothing here may be
-# called, and no pairing module imported, ahead of the radio claim.
-_PAIRING_PATH = "/pairing.json"   # same file as lib/pairing.py PATH
-_PAIR_BOOT_PATH = "/pair_boot"    # same file as lib/splatpair.py PAIR_BOOT_PATH
-_pair_ctl = None                  # splatpair.SplatPairing for a paired wand
-_ROLE_PATH = "/role.txt"          # same file as lib/pairing.py ROLE_PATH
-_ROLE = ""                        # "splat_host" or "" (read after the radio is up)
 _pending_push = None              # (slug, host, replace) from a Dial code_push
 _RUNNING = None                   # slug of the game running now, for status_report "r"
 
@@ -959,7 +820,7 @@ def _status_extra():
     """status_report fields beyond battery/rssi/kind (message-format.md)."""
     import game_slots
     import device_cfg
-    d = game_slots.report(_ROLE)
+    d = game_slots.report("")
     d.update(device_cfg.status())
     if _RUNNING:
         d["r"] = _RUNNING
@@ -997,67 +858,6 @@ def _queue_push(data):
     global _pending_push
     _pending_push = (data.get("slug") or "", data.get("host") or "",
                      data.get("replace") or "")
-
-
-def _read_pairing():
-    # Inline read: lib/pairing.py is not imported on an unpaired boot.
-    # Only the reset that follows a Splat card tap keeps the pairing
-    # (splatpair.PAIR_BOOT_PATH); every other boot clears it, so BLE stays
-    # off until a Splat card is tapped.
-    try:
-        os.stat(_PAIRING_PATH)
-    except OSError:
-        return []
-    try:
-        os.remove(_PAIR_BOOT_PATH)
-    except OSError:
-        if _ROLE == "splat_host":
-            with open(_PAIRING_PATH) as f:     # a Splat host keeps its Splats
-                return [m for m in json.load(f)["splats"] if isinstance(m, str)]
-        os.remove(_PAIRING_PATH)
-        print("  Pairing cleared (no Splat card tap before this boot)")
-        return []
-    with open(_PAIRING_PATH) as f:
-        items = json.load(f)["splats"]
-    return [m for m in items if isinstance(m, str)]
-
-
-def _boot_pairing(enow):
-    global _pair_ctl
-    try:
-        macs = _read_pairing()
-        if not macs:
-            return
-        import ubluetooth
-        ubluetooth.BLE().active(True)
-        import splatpair
-        _pair_ctl = splatpair.SplatPairing(macs, enow, leds, buz, motor=motor)
-        print("  Splat pairing: %d Splat(s) %s" % (_pair_ctl.count, _pair_ctl.macs))
-    except Exception as e:
-        print("  [WARN] Splat pairing unavailable, booting unpaired:")
-        sys.print_exception(e)
-        _emit({"type": "error", "where": "pairing", "err": str(e)})
-        _pair_ctl = None
-        try:
-            os.stat(_PAIRING_PATH)
-        except OSError:
-            pass        # nothing on flash to clear
-        else:
-            os.remove(_PAIRING_PATH)
-        _boot_warn()
-        _stage("boot_stage_ok", 0, row_colors=[OFF, OFF, AMBER, GREEN if enow.is_active else AMBER])
-
-
-def _pair_card(cmd, enow):
-    # A Splat card or the unpair card, idle loop only. An unpaired wand
-    # builds a controller without a hub; adding a pairing resets the wand.
-    global _pair_ctl
-    import splatpair
-    if _pair_ctl is None:
-        _pair_ctl = splatpair.SplatPairing([], enow, leds, buz, motor=motor)
-    if _pair_ctl.on_card(cmd) == "reset":
-        time.sleep_ms(300)           # let the confirm tone finish
-        machine.reset()
 
 
 _boot_clean = True
@@ -1125,21 +925,10 @@ def _boot():
     if DEBUG_BOOT:
         memprobe.probe("post-enow")  # BENCH
 
-    # ── Role, then Splat pairing: BLE comes up only for a paired wand, after
-    # the radio has claimed its memory. ──
-    global _ROLE
-    try:
-        with open(_ROLE_PATH) as f:
-            _ROLE = f.read().strip()
-    except OSError:
-        _ROLE = ""
     import game_slots    # after the radio claim; adds role and slots to status_report
     import device_cfg    # after the radio claim: classroom and ID (/device.json)
     enow.cls = device_cfg.get("cls")
     enow.status_extra = _status_extra
-    _boot_pairing(enow)
-    if DEBUG_BOOT:
-        memprobe.probe("post-ble")  # BENCH
 
     # ── Stage 1: Brightness calibration (OPT3002) ──
     # Fast boot starts the first conversion here and reads it after the
@@ -1357,14 +1146,6 @@ def main():
         last_activity_ms = time.ticks_ms()
         last_uid = None
 
-    if _ROLE == "splat_host":
-        import splat_host
-        splat_host.run(enow, nfc, leds, buz, lambda: _pair_ctl,
-                       lambda t: _pair_card(t, enow),
-                       lambda n: _launch_game(n, nfc, leds, buz, accel, i2c, enow, batt),
-                       lambda sl, h, r="": _espnow_pull_and_launch(enow, sl, h, nfc, accel, i2c, batt, r),
-                       is_game, lambda: btn.value() == 0)
-
     show_idle(last_soc, 0)
     print("\n  Tap a TRIGGER tag to start programming\n")
 
@@ -1399,15 +1180,6 @@ def main():
                 show_idle(last_soc, 0)
                 last_uid = None
                 continue
-
-            if _pair_ctl is not None:
-                for _i, _ev in _pair_ctl.poll():
-                    if _ev == "press":
-                        _pair_ctl.on_press(_i)
-                        motor.value(1); time.sleep_ms(80); motor.value(0)
-                        if not nfc_sleeping:
-                            show_idle(last_soc, 0)
-                _pair_ctl.refresh_glow()
 
             # ─────────────────────────────────────
             # NFC SLEEPING — minimal power mode
@@ -1477,8 +1249,7 @@ def main():
             # ─────────────────────────────────────
             # NORMAL NFC POLLING
             # ─────────────────────────────────────
-            held = _pair_ctl is not None and _pair_ctl.count > 0
-            uid_peek, sak_peek = reader.detect_tag(_pair_ctl.detect_ms if held else 250)
+            uid_peek, sak_peek = reader.detect_tag(250)
 
             if uid_peek is None:
                 if last_uid is not None:
@@ -1527,7 +1298,7 @@ def main():
                     leds.off()
                     pled.asleep(last_soc)
 
-                time.sleep_ms(_pair_ctl.idle_sleep_ms if held else 200)
+                time.sleep_ms(200)
                 continue
 
             # ─────────────────────────────────────
@@ -1547,15 +1318,10 @@ def main():
                     _game_load_failed(reader.last_text, OSError("not installed"))
                 time.sleep_ms(200); continue
 
-            # ── SPLAT CARD / UNPAIR (idle loop only) ──
+            # ── SPLAT CARD: join the companion holding that Splat ──
             if parse_splat_card(cmd):
                 _splat_join(enow, parse_splat_card(cmd))
                 buz.confirm()
-                show_idle(last_soc, 0); continue
-            if cmd == "unpair":
-                _pair_card(cmd, enow)
-                last_activity_ms = time.ticks_ms()
-                idle_frame = 0
                 show_idle(last_soc, 0); continue
 
             # ── BROADCAST BOX PULL ──
@@ -1584,10 +1350,6 @@ def main():
                 leds.show_shape(SHAPE_CHECK, GREEN)
                 buz.success()
                 time.sleep_ms(600)
-                show_idle(last_soc, 0); continue
-            if cmd in ("splathost", "player"):
-                import splat_host
-                splat_host.set_role("splat_host" if cmd == "splathost" else "player")
                 show_idle(last_soc, 0); continue
             if cmd == "battery":
                 show_battery(batt, leds, buz)

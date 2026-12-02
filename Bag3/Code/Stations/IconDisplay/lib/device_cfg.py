@@ -66,7 +66,8 @@ def _nk_ok(v):
 def set_config(data, shape_ok):
     """Apply a set_config message. Refused (False) unless the stored cls
     equals the message's, or if any given value is invalid. An empty string
-    clears that field. shape_ok(name) says whether SHAPE_<name> exists here."""
+    clears that field. sh may be any name for which shape_ok(name) says
+    SHAPE_<name> exists here; an unknown sh is skipped, the rest applied."""
     d = dict(load())
     if not d.get('cls') or data.get('cls') != d['cls']:
         return False
@@ -80,7 +81,7 @@ def set_config(data, shape_ok):
             d.pop(k, None)
         elif ok(v):
             d[k] = v
-        else:
+        elif k != 'sh':
             return False
     _save(d)
     return True

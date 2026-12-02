@@ -122,12 +122,21 @@ for label, dev, msg in (
         ("without cls", {"cls": "7a3f"}, {k: v for k, v in SET.items() if k != "cls"}),
         ("on an unassigned device", None, SET),
         ("with a bad nickname", {"cls": "7a3f"}, dict(SET, nk="blue one")),
-        ("with an unknown shape", {"cls": "7a3f"}, dict(SET, sh="NOPE")),
         ("with an unknown colour", {"cls": "7a3f"}, dict(SET, co="BEIGE")),
         ("for another device", {"cls": "7a3f"}, dict(SET, mac="AA:00:00:00:00:99"))):
     b = boot(ticks=12, fast=True, device=dev, setup=lambda b, m=msg: controller(b, send_set(m)))
     check("set_config %s: refused, file unchanged, no reply" % label,
           device_file() == dev and not mine(b, "status_report"), "%s %s" % (device_file(), mine(b, "status_report")))
+
+# Any shape leds.py has (user decision 2026-12-02); one it lacks is skipped alone.
+b = boot(ticks=12, fast=True, device={"cls": "7a3f"},
+         setup=lambda b: controller(b, send_set(dict(SET, sh="BATTERY_EMPTY"))))
+check("set_config: any leds.py shape accepted (BATTERY_EMPTY)",
+      device_file().get("sh") == "BATTERY_EMPTY" and mine(b, "status_report"), str(device_file()))
+b = boot(ticks=12, fast=True, device={"cls": "7a3f"}, setup=lambda b: controller(b, send_set(dict(SET, sh="NOPE"))))
+check("set_config with an unknown shape: sh skipped, the rest applied, one reply",
+      device_file() == {"cls": "7a3f", "nk": "BLUE1", "co": "BLUE"} and len(mine(b, "status_report")) == 1,
+      str(device_file()))
 
 # ── cls receive rule (section 4), on the manager itself ──
 sim, bus = wandsim.new_sim()
@@ -181,17 +190,53 @@ check("status_report in a game: cls, nk, v and r = running slug",
       and reps[0].get("v") == b.m.WAND_VERSION and reps[0].get("r") == "loopgame", str(reps[:1]))
 check("...the game was not interrupted by the poll", "loop:end" in calls(), str(calls()))
 check("...after the game, no r", len(reps) >= 2 and "r" not in reps[-1], str(reps[-1:]))
-# Size budget: the longest values this firmware can report.
+# Size rule (S1.15): the longest values this firmware can report, answered
+# through the real poll -> reply path; the frame on the air is measured.
 import leds as _leds  # noqa: E402
 import device_cfg as _dc  # noqa: E402
-longest_sh = max((n[6:] for n in dir(_leds) if n.startswith("SHAPE_")), key=len)
-worst = {"type": "status_report", "battery": 100, "rssi": -100, "kind": "wand",
-         "role": "splat_host", "g": [["a" * 16, "o"]] * 3, "cls": "ffff",
-         "nk": "W" * _dc.NK_MAX, "sh": longest_sh, "co": max(_dc.ID_COLORS, key=len),
+check("every ID colour exists in leds.py", all(hasattr(_leds, c) for c in _dc.ID_COLORS))
+_LONGEST_SH = max((n[6:] for n in dir(_leds) if n.startswith("SHAPE_")), key=len)
+WORST = {"g": [["a" * 16, "o"]] * 3, "cls": "ffff", "nk": "W" * _dc.NK_MAX,
+         "sh": _LONGEST_SH, "co": max(_dc.ID_COLORS, key=len),
          "r": "a" * 16, "v": b.m.WAND_VERSION}
-n = len(json.dumps(worst))
-# Over budget as specified (289-293 bytes); the fix is waiting on oversight.
-print("INFO status_report worst case: %d bytes (budget 240; sh=%s)" % (n, longest_sh))
+print("INFO worst case as first specified (spaced JSON, role player): %d bytes"
+      % len(json.dumps(dict(WORST, type="status_report", battery=100, rssi=-100, kind="wand", role="player"))))
+kept = {}
+for role in ("player", "splat_host"):
+    sim, bus = wandsim.new_sim()
+    w = wandsim.Wand(sim, bus, MY_MAC)
+    poller = wandsim.Wand(sim, bus, CTL)
+    sizes = []
+    real_send = w.radio.send
+    w.radio.send = lambda mac, msg, sync=True: (sizes.append(len(msg)), real_send(mac, msg, sync))[1]
+    w.enow.set_status_provider(lambda: 100, "wand")
+    w.enow.status_extra = lambda role=role: dict(WORST, role=role)
+    poller.enow.broadcast_status_poll()
+    for _ in range(500):
+        sim.run(sim.now + 10)
+        w.enow.poll()
+    reps = [x[3] for x in bus.sent(src=MY_MAC, typ="status_report")]
+    rep = reps[0] if reps else {}
+    check("worst case, role %s: a reply is sent, every frame <= 240 bytes" % role,
+          len(reps) == 2 and sizes and max(sizes) <= 240, "%d replies, sizes %s" % (len(reps), sizes))
+    check("...cls, v, kind, battery and g are kept",
+          all(rep.get(k) == v for k, v in (("cls", "ffff"), ("v", b.m.WAND_VERSION), ("kind", "wand"),
+                                            ("battery", 100), ("g", WORST["g"]))), str(rep))
+    kept[role] = sorted(k for k in rep if k in ("r", "sh", "co", "nk", "role"))
+    print("INFO role %s: kept %s" % (role, kept[role]))
+_ORDER = ("r", "sh", "co", "nk", "role")
+check("...role player is omitted; r is dropped first, then the rest only in order and only as needed",
+      kept["player"] == ["co", "nk", "sh"] and "role" in kept["splat_host"]
+      and any(sorted(_ORDER[i:]) == kept["splat_host"] for i in range(1, 5)), str(kept))
+sim, bus = wandsim.new_sim()
+w = wandsim.Wand(sim, bus, MY_MAC)
+w.enow.set_status_provider(lambda: 80, "wand")
+w.enow.status_extra = lambda: {"role": "player", "g": [], "cls": "7a3f", "v": "0.2.0"}
+w.enow.broadcast_status_report(80, None)
+rep = bus.sent(src=MY_MAC, typ="status_report")[0][3]
+check("a small report keeps everything but role player",
+      rep == {"type": "status_report", "battery": 80, "rssi": None, "kind": "wand", "g": [], "cls": "7a3f",
+              "v": "0.2.0"}, str(rep))
 
 # ── Find Me (section 5) ──
 FIND = {"type": "find_device", "mac": MY_MAC}
@@ -301,6 +346,18 @@ g = [x[3] for x in mine(b, "gmsg")]
 check("CLASS_ONLY game: its broadcasts carry the wand's cls; off after",
       g == [{"type": "gmsg", "cls": "7a3f"}] and b.wand.enow.class_only is False, str(g))
 
+# ── S1.12: a pulled game declaring a lobby/Splat-host constant is refused ──
+for key, val in (("SPLAT_HOST", "True"), ("SPLATS_MIN", "1"), ("PLAYERS_MIN", "2"), ("SPLATS_LOCAL", "1")):
+    del wandsim.CALLS[:]
+    src = "%s = %s\n" % (key, val) + LOOP
+    b = boot(cards=NONE * 2 + ["lobbygame"] + NONE * 4, fast=True, games={"lobbygame": src})
+    check("pulled game declaring %s: load-failure display, play() not called, back to idle" % key,
+          '"where": "game_load", "slug": "lobbygame"' in b.out and key in b.out
+          and "loop:start" not in calls() and "game_start" not in b.out
+          and "lobbygame" not in b.m.sys.modules and b.m._RUNNING is None, b.out[-300:])
+b = boot(cards=NONE * 2 + ["lobbygame"] + NONE * 4, fast=True, games={"lobbygame": LOOP})
+check("...the same game without them still runs", "loop:start" in calls())
+
 # Built-in game tag with its file missing (last: removes goalrace.py from the temp flash)
 os.remove(os.path.join(wandboot.FLASH, "goalrace.py"))
 b = boot(cards=NONE * 2 + ["goalrace"] + NONE * 2, strict=True, fast=True)
@@ -308,7 +365,7 @@ check("built-in game card, file missing: load-failure display",
       '"where": "game_load", "slug": "goalrace"' in b.out)
 
 # ── Old firmware: the staging-branch espnow_manager.py on the new messages ──
-old_src = subprocess.run(["git", "show", "joint-claim-splat:Bag3/Code/Wand Module/lib/espnow_manager.py"],
+old_src = subprocess.run(["git", "show", "origin/Chat_to_Tap_Doggle:Bag3/Code/Wand Module/lib/espnow_manager.py"],
                          cwd=wandsim.BB, capture_output=True, text=True)
 if old_src.returncode:
     check("old espnow_manager.py read from git", False, old_src.stderr.strip())

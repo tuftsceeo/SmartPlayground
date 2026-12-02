@@ -291,6 +291,12 @@ def main_test():
         r = run(idle * 6, device=dev, ctl_script=lambda w, m=msg: (time.sleep_ms(3000), send(w, m, MY_MAC)))
         check("set_config %s: refused" % label,
               device_file() == dev and not mine(r, "status_report"), str(device_file()))
+    # A shape the wand has but shapes.py lacks: sh skipped, the rest applied.
+    r = run(idle * 6, device={"cls": "7a3f"},
+            ctl_script=lambda w: (time.sleep_ms(3000), send(w, dict(SET, sh="SNOWFLAKE"), MY_MAC)))
+    check("set_config with a shape shapes.py lacks (SNOWFLAKE): sh skipped, rest applied, one reply",
+          device_file() == {"cls": "7a3f", "nk": "D1", "co": "TEAL"} and len(mine(r, "status_report")) == 1,
+          str(device_file()))
 
     # status in a game, Find Me relaunch
     del LOG[:]
