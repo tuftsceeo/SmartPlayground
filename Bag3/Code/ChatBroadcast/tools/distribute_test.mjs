@@ -19,7 +19,6 @@ t("labels by kind", () => {
   assert.equal(deviceLabel(A, "wand"), "W-DD0001");
   assert.equal(deviceLabel(B, "icon_display"), "D-DD0002");
   assert.equal(deviceLabel(C, "splat_companion"), "S-DD0003");
-  assert.equal(deviceLabel(C, "splat_mini"), "S-DD0003");
   assert.equal(deviceLabel(C, null), "X-DD0003");
   assert.equal(deviceLabel("aa:bb:cc:85:f0:6c", "something_new"), "X-85F06C");
 });

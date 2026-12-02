@@ -2,6 +2,20 @@
 
 Read at the start of each work block. Keep it short: done, open, decisions, lessons.
 
+## For oversight
+**2026-12-02, companion pulls: done** (commit after 12fbda9). Tell S2 it can switch over.
+- `ROLE_FILES` gains `"splat_companion": ("_splat", False)` in **both** copies:
+  `BDialFirmware/code_sender.py` and `BBoxFirmware/code_sender.py`. A pull with hub
+  `splat_companion` gets `<slug>_splat.py`; no icons; unknown hubs are still refused.
+- Proof: py_compile on both; an off-device check of `CodeSender._lookup` / `_icon_path` against a
+  temp games dir passed on both copies (wand → `tag.py`, icon_display → `tag_icon.py`,
+  splat_companion → `tag_splat.py`, missing slug and `splat_mini` → refused).
+- App: kind `splat_companion` → S. I removed my provisional `splat_mini` mapping;
+  `distribute_test.mjs` and `distribute_screens.mjs` still all pass.
+
+Still open from my phase-1 report: (1) the `v` version format and minimum; (3) may the overlay CSS
+move from `distribute.js` into `css/app.css`; (4) OK to start the Flasher entry once S2 is merged.
+
 ## Done
 - **Phase 1, controllers** (commit 4c28a57). Each tree edited separately:
   - `BDialFirmware/` and `BBoxFirmware/`: `UTILITY_TAGS` gains `claim`; `_card_text` writes it as
@@ -28,9 +42,9 @@ Read at the start of each work block. Keep it short: done, open, decisions, less
 ## Open
 - Phase 2: Flasher Splat Companion entry — waits for oversight to say S2's tree is merged.
 - `MIN_DEVICE_VERSION` is null until S1/S2 fix the `v` format.
-- Companion `kind` string: mapped `splat_companion` and `splat_mini` (S2's current HUB_TYPE) to S.
 
 ## Decisions
+- Companion `kind` is `splat_companion` (oversight, 12-02) → S.
 - `claim` label in the menus; the HOST_ID suffix is added only at write time (no new
   module-scope string in the servers).
 - Edit pop-up offers 16 symbol shapes and 12 bright colours (leds.py names).
