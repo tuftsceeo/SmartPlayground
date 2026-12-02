@@ -359,4 +359,133 @@ check("splatping: status lists it installed and running",
       any(e[0] == "splatping" for e in last_report(b).get("g", []))
       and last_report(b).get("r") == "splatping", json.dumps(last_report(b)))
 
+# Hardware-run phase 6: splatsoak load test. The wand file runs on the fake
+# controller and sends seq every 2 s; the companion file runs on the companion.
+
+def _load(path, name):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+SOAK = open(os.path.join(GAMES, "splatsoak_splat.py")).read()
+soak_wand = _load(os.path.join(GAMES, "splatsoak.py"), "splatsoak_wand")
+
+
+def soak_lines(b, tag):
+    return [ln.strip() for ln in b.out().splitlines() if ln.strip().startswith(tag)]
+
+
+def soak_stat(line, key):
+    for part in line.split():
+        if part.startswith(key + "="):
+            return part[len(key) + 1:]
+    return None
+
+
+b = boot(cfg={"cls": OWN}, games={"splatsoak": SOAK})
+b.sim.spawn("wand", lambda: soak_wand.play(None, b.ctl.leds, b.ctl.buz, None, None,
+                                           b.ctl.enow), b.ctl)
+b.send({"type": "start_game", "name": "splatsoak"})
+b.run(5000)
+check("splatsoak: started", starts(b) == ["splatsoak"], str(starts(b)))
+n_col = len([n for n, d in b.splat().cmds() if n == "setLEDs"])
+b.run(10000)
+d_col = len([n for n, d in b.splat().cmds() if n == "setLEDs"]) - n_col
+check("splatsoak: Splat colour changes about once a second", 9 <= d_col <= 11, str(d_col))
+cols = b.splat().colors()[-6:]
+check("splatsoak: cycles 6 different colours", len(set(cols)) == 6, str(cols))
+n_note = len([n for n, d in b.splat().cmds() if n == "noteOn"])
+b.comp.ble.button(SPLAT_A, True)
+b.run(100)
+b.comp.ble.button(SPLAT_A, False)
+b.run(40)
+press = soak_lines(b, "soak press")
+check("splatsoak: press logged with arrival and reply times",
+      len(press) == 1 and " at " in press[0] and " replied " in press[0]
+      and press[0].endswith("ok"), str(press))
+check("splatsoak: press answered with a note",
+      len([n for n, d in b.splat().cmds() if n == "noteOn"]) == n_note + 1,
+      str(b.splat().cmds()[-4:]))
+check("splatsoak: press answered with a white flash",
+      b.splat().colors()[-1] == (200, 200, 200),
+      str(b.splat().colors()[-2:]))
+# Mash: 8 quick presses (about 4 a second; under 80 ms is one debounced press).
+for _ in range(8):
+    b.comp.ble.button(SPLAT_A, True)
+    b.run(120)
+    b.comp.ble.button(SPLAT_A, False)
+    b.run(120)
+press = soak_lines(b, "soak press")
+check("splatsoak: fast presses all answered", len(press) == 9
+      and all(p.endswith("ok") for p in press), str(press[-3:]))
+b.comp.ble.drop(SPLAT_A)
+b.run(48000)   # to about 66 s into the game
+stats = soak_lines(b, "soak stats")
+check("splatsoak: one stats line a minute", len(stats) == 1, str(stats))
+st = stats[0] if stats else ""
+snd = [n for n, d in b.splat().cmds() if n == "playSound"]
+check("splatsoak: sound every 20 s", soak_stat(st, "sounds") == "3" and len(snd) == 3,
+      st + " " + str(len(snd)))
+check("splatsoak: stats count the presses", soak_stat(st, "presses") == "9", st)
+check("splatsoak: Splat relink counted, game kept running",
+      soak_stat(st, "relinks") == "1" and starts(b) == ["splatsoak"]
+      and "splatsoak: exit" not in b.out(), st)
+check("splatsoak: colour commands counted; failures only while the link was down",
+      int(soak_stat(st, "color_sent") or 0) >= 60
+      and int(soak_stat(st, "color_failed") or 99) <= 5, st)
+check("splatsoak: every wand message received, none missed",
+      int(soak_stat(st, "wand_rx") or 0) >= 29 and soak_stat(st, "wand_missed") == "0", st)
+check("splatsoak: loop gap and memory reported",
+      (soak_stat(st, "gap_max") or "").count("/") == 1 and soak_stat(st, "mem") is not None, st)
+b.run(60000)
+stats = soak_lines(b, "soak stats")
+check("splatsoak: no failed colour commands in a clean minute",
+      len(stats) == 2 and soak_stat(stats[1], "relinks") == "1"
+      and soak_stat(stats[1], "color_failed") == soak_stat(stats[0], "color_failed"),
+      str(stats))
+b.send({"type": "stop"})
+b.run(2000)
+check("splatsoak: stops on stop", "splatsoak: exit on stop" in b.out(), b.out()[-200:])
+
+# Missed wand messages, counted from sequence gaps; a lower seq is a restart.
+b = boot(cfg={"cls": OWN}, games={"splatsoak": SOAK})
+b.send({"type": "start_game", "name": "splatsoak"})
+b.run(3000)
+for seq in (0, 1, 2, 5, 6, 0, 1):
+    b.bcast({"type": "splatsoak", "seq": seq})
+    b.run(200)
+b.run(60000)
+st = (soak_lines(b, "soak stats") or [""])[0]
+check("splatsoak: missed wand messages counted by sequence gap",
+      soak_stat(st, "wand_rx") == "7" and soak_stat(st, "wand_missed") == "2", st)
+
+
+# The wand file: sends seq 0, 1, 2 ... every 2 s, blinks, exits on stop.
+class SoakEnow:
+    def __init__(self):
+        self.sent = []
+
+    def poll(self):
+        if len(self.sent) >= 3:
+            return "stop", None, None
+        return None, None, None
+
+    def broadcast(self, d):
+        self.sent.append((time.ticks_ms(), d))
+        return True
+
+
+se = SoakEnow()
+wl = wandsim.FakeLeds()
+b = boot()
+b.sim.spawn("wand2", lambda: soak_wand.play(None, wl, None, None, None, se), b.ctl)
+b.run(6000)
+check("splatsoak wand: seq 0,1,2 every 2 s, then exits on stop",
+      [d["seq"] for _, d in se.sent] == [0, 1, 2]
+      and all(d["type"] == "splatsoak" for _, d in se.sent)
+      and se.sent[1][0] - se.sent[0][0] == 2000 and wl.names()[-1] == "off",
+      str(se.sent) + str(wl.names()[-3:]))
+
 check.finish("companion tests passed")

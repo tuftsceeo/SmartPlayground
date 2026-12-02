@@ -4,6 +4,51 @@ Read at the start of each work block. Keep it short: done, open, decisions, less
 
 ## For oversight
 
+### 2026-12-02 — S2.15 done: `splatsoak` load-test game
+
+**Outcome:** `SplatCompanions/tests/games/splatsoak_splat.py` (companion) and `splatsoak.py`
+(wand) are written. `tests/test_companion.py` passes 78 of 78 (18 new checks), and `py_compile`
+passes on both files. Staging `9780611` was merged first. All checks ran off-device on the fake
+radio and fake Splat; none of this has run on hardware.
+- **Companion file:** the colour changes every 1 s through the 6 colours, an animal sound plays every 20 s,
+  and each press gets a white flash and a note at once. The flash goes to the Splat and the 3
+  pixels, and the cycle colour returns 300 ms later. Log per press:
+  `soak press <n> at <ms> replied <ms> (+<d> ms) ok|FAILED`. Once a minute:
+  `soak stats t= presses= color_sent= color_failed= sounds= relinks= gap_max=<minute>/<run> mem= wand_rx= wand_missed=`.
+  It runs until `stop`/`start_game`.
+- **Wand file:** broadcasts `{"type": "splatsoak", "seq": n}` every 2 s, blinks dim green on
+  each send, and exits on `stop`/`start_game`.
+- **What "failed" can mean:** `unit.color()` returns False when the Splat is not linked or the
+  BLE write raises. The writes are write-without-response, so True means "sent", not
+  "confirmed by the Splat". The API cannot report more than that.
+- **What "arrived" means:** the time `splats.poll()` returned the press, which is after the 80 ms
+  debounce. The BLE receive time is not visible to a game.
+- **Relinks:** counted from `unit.link.connects` since game start. The game reaches an internal
+  attribute here; it is not part of the documented `splats` API.
+- **Tests:**
+  - 10 colour changes in 10 s, cycling 6 distinct colours.
+  - 3 sounds per minute.
+  - A press answered with white and a note. 8 fast presses about 4 a second, all answered and logged.
+  - A Splat drop counted as 1 relink, with the game still running.
+  - 31 wand messages a minute received, none missed. Injected sequence gaps counted (0,1,2,5,6,0,1 → 2 missed).
+  - One stats line a minute; the game exits on `stop`.
+  - The wand file sends seq 0, 1, 2 at 2 s spacing and exits on `stop`.
+- **For the phase 6 reading:**
+  - In the fake, replies took 70–110 ms and the longest loop gap was about 110 ms. That is the
+    fake's timing, not hardware. The code sets a floor, though: each Splat write waits 20 ms
+    after the last (`ble_splat._WRITE_PACE_MS`). A reply is 2–3 writes (white, note off,
+    note on), and a due colour or a `readSwitches` can come just before it.
+  - Two presses under 80 ms apart count as one (debounce).
+  - `SplatAPI.poll()` returns only the newest edge. A press and its release that both arrive
+    during one long loop pass are reported as a release, so the press is lost.
+  - A colour that falls due while the link is down counts as failed. "Zero failed colour
+    commands" therefore goes with "never relinked".
+
+**What the big goal of this session is:** a Splat companion that stores and runs games, joins a classroom by `splat_join`, and answers status, Find Me and `set_config`.
+**What you were working on last:** S2.15, the `splatsoak` load-test game for phase 6.
+**What has changed since the last reply:** both `splatsoak` files, 18 test checks and the README rows are added.
+**What are the next steps:** none from me. Phase 6 needs the files copied to controller A's `/games` (plan step 0.4).
+
 ### 2026-12-02 — S2.14 done: S1's size code copied
 
 **Outcome:** the companion's `lib/espnow_manager.py` is now the Wand's copy with two

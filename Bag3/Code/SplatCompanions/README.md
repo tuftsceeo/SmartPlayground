@@ -29,7 +29,7 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
 | `hubtype.txt` / `lib/hubtype.py` | `splat_mini`: 3 LEDs on GPIO20, I2C 22/23 at 400 kHz. Own file, not a copy |
 | `lib/device_cfg.py` | `/device.json` (`cls`, `nk`, `sh`, `co`): load, temp-file + rename save, `set_config` checks. This tree's own copy (plan §2) |
 | `tests/` | Off-device test: `compboot.py` (harness over `tools/devtests/wandsim.py`) and `test_companion.py`. Not deployed |
-| `tests/games/` | `splatping_splat.py` + `splatping.py`: hardware-run test game (step 8), copied to a controller's `/games` and pulled by the companion. Not deployed |
+| `tests/games/` | `splatping_splat.py` + `splatping.py`: hardware-run test game (step 8), copied to a controller's `/games` and pulled by the companion. `splatsoak_splat.py` + `splatsoak.py`: phase 6 load test (colour every 1 s, sound every 20 s, flash and note per press, a stats line a minute; the wand file sends a numbered message every 2 s). Not deployed |
 | `lib/*.py` | Byte copies from `Wand Module/lib/` (except as noted) |
 
 `lib/` copies: `espnow_manager`, `espnow_code`, `game_store`, `game_slots`, `splat_hub`,
@@ -142,7 +142,8 @@ Run at bring-up, only if a u.FL antenna is physically fitted to the board.
 fake radio and fake Splat and checks boot order, status fields and size, the `cls` rule,
 `set_config`, `CLASS_ONLY`, Find Me (idle and in game), `splat_join`, the Splat pin, a lobby
 refusal, and `code_push` pulls served by the Dial's real `code_sender.py` (`_splat` file),
-including the `tests/games/splatping` files.
+including the `tests/games/splatping` files, and the `splatsoak` load test (colour and sound
+timing, press replies, a Splat relink, missed wand messages, stop).
 
 ## Deploy
 
