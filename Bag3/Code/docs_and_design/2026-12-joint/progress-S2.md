@@ -4,6 +4,37 @@ Read at the start of each work block. Keep it short: done, open, decisions, less
 
 ## For oversight
 
+### 2026-12-02 — update after your four messages (task IDs from tasks.md)
+
+**Outcome:** S2.4, S2.5, S2.6, S2.8, S2.9 and S2.10 are done. S2.7 is partly done: the `cls` rule is
+in, and I am waiting for S1's `espnow_manager.py` diff. Staging is merged (merge commit after
+`37189a1`). `tests/test_companion.py` now passes 47 of 47.
+
+| Task | State | Commit | Proof |
+|---|---|---|---|
+| S2.4 kind, v, PULL_HUB | Done | `43e0fcc` (kind, `v` "0.2.0"), `121f9ff` (`PULL_HUB = "splat_companion"`) | "status: kind is splat_companion"; "pull: companion pulled over ESP-NOW" |
+| S2.5 save first Splat | Done | `43e0fcc` | "pin: first Splat found saved to /splat_mac.txt" |
+| S2.6 device_cfg + status fields | Done | `43e0fcc` | 7 `set_config` / status checks |
+| S2.7 cls rule + S1 copy | Partly done: rule in `43e0fcc`; S1's timing and `CLASS_ONLY` not copied | — | 4 `cls` checks |
+| S2.8 Find Me | Done | `43e0fcc` | 7 Find Me checks, including relaunch |
+| S2.9 splat_join receive | Done | `43e0fcc` | 7 `splat_join` checks |
+| S2.10 README | Done | `43e0fcc`, `121f9ff` | — |
+
+- **New pull test (`121f9ff`):**
+  - It loads the Dial's real `BDialFirmware/code_sender.py`, serves it from the wandsim
+    controller, and sends `code_push`.
+  - The companion pulled `splatpull_splat.py` (2908 bytes, result `True`), stored it as
+    `/games/splatpull.py`, and launched it.
+  - The check confirms it received the `_splat` file and not the wand file.
+- **Still open:** Q5 (status_report over 250 bytes; an interim drop-fields guard is in my copy)
+  and Q6 (the 12-colour palette list) from the report below. Q7 (`identity` still says
+  `splat_mini`) is FYI only.
+
+**What the big goal of this session is:** Turn MiniSplatCompanion into the one-per-Splat companion in `Bag3/Code/SplatCompanions/`.
+**What you were working on last:** S2.4 `PULL_HUB`, plus a Dial-served pull test.
+**What has changed since the last reply:** Staging is merged; `PULL_HUB = "splat_companion"`; the pull test is added; 47 of 47 checks pass.
+**What are the next steps:** Finish S2.7 when you send S1's `espnow_manager.py` changes. Apply your answers to Q5 and Q6.
+
 ### 2026-12-02 — Phase 1 (step 2) report
 
 **Outcome:** step 2 is done and proved off-device. The companion is in `Bag3/Code/SplatCompanions/`
@@ -99,7 +130,6 @@ decision (Q5 below). It also affects S1's wand.
 
 ## Open
 - Copy S1's `espnow_manager.py` changes when oversight sends them, including `CLASS_ONLY`.
-- Set `PULL_HUB = "splat_companion"` when oversight says S3's `ROLE_FILES` entry is merged.
 - Q5 status size, Q6 palette, Q7 identity string: waiting on oversight.
 
 ## Decisions
