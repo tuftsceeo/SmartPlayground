@@ -4,6 +4,27 @@ Read at the start of each work block. Keep it short: done, open, decisions, less
 
 ## For oversight
 
+### 2026-12-02 — S2.7 (timing part) and S2.11
+
+**Outcome:** I copied S1's status-reply timing fix verbatim, and the status-report size rule and
+`set_config` validation now follow message-format.md. Commit `29ee602` (staging merged before it).
+`tests/test_companion.py` passes 51 of 51 with exit 0.
+- **S2.7, partly done:** `_schedule_status_reply` is now identical to `Wand Module/lib/espnow_manager.py`
+  on staging. The only remaining diff lines are the documented ones: antenna, `cls`, size rule.
+  Test "3 polls -> one reply pair, not restarted" passes. Still to copy from S1: the `cls` rule
+  and `CLASS_ONLY`.
+- **S2.11, done in interim form:**
+  - The size rule: compact separators, `role` omitted when `"player"`, then drop `r`, `sh`, `co`,
+    `nk` until the frame fits 240 bytes. `cls`, `v`, `kind`, `battery` and `g` are never dropped.
+  - I will swap in S1's Wand code when it lands, as you asked.
+  - Worst-case test: 3 slots of 16-char slugs, nk 8 chars, the longest valid sh
+    (`BATTERY_EMPTY`) and co (`ORANGE_DIM`), rssi -100. Result: 236 bytes, with only `r` dropped.
+- **Validation tightened:** `co` used to accept any 3-tuple in `leds.py`, including UI constants
+  such as `GESTURE_COLOR_BRIGHT`. Now it accepts only palette names (plain or `*_DIM`, integer
+  RGB), and not `OFF`/`BLACK`. Three new tests cover this.
+  - **Shared-rule question:** S1 should use the same rule. Is that "known names" rule right?
+- **Q6 still open:** the default 12-colour list.
+
 ### 2026-12-02 — update after your four messages (task IDs from tasks.md)
 
 **Outcome:** S2.4, S2.5, S2.6, S2.8, S2.9 and S2.10 are done. S2.7 is partly done: the `cls` rule is
