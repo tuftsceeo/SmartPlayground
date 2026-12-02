@@ -41,8 +41,8 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
     the stored one is dropped; `splat_join` is exempt.
   - `poll()` returns `splat_join` and (for this device's `mac`) `set_config`.
   - `broadcast_status_report()` applies the message-format size rule: compact JSON
-    separators, no `role` when it is `"player"`, then drop `r`, `sh`, `co`, `nk` until the
-    frame fits `REPORT_MAX` = 240 bytes (`cls`, `v`, `kind`, `battery`, `g` always stay).
+    separators, no `role` when it is `"player"`, then drop `r`, `sh`, `co`, `nk`, `role` until
+    the frame fits `REPORT_MAX` = 240 bytes (`cls`, `v`, `kind`, `battery`, `g` always stay).
     Interim companion code; replaced by S1's Wand version when that lands.
   - **Copied from the Wand (S1, staging 2026-12-02):** the `_schedule_status_reply` timing
     fix (keep a pending reply; slot from two address bytes plus 0–150 ms jitter), verbatim.
@@ -71,12 +71,13 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
   `set_config`, `find_device`, `splat_join`. A Splat press at idle flashes white.
 - **Settings (`/device.json`):** `cls` (controller `HOST_ID`), nickname, shape, colour. `cls`
   is set only by `splat_join` (the companion has no NFC, so no claim tag). `set_config` is
-  applied only when its `cls` equals the stored one; the companion then sends one
-  `status_report`.
+  applied only when its `cls` equals the stored one, and accepts only the shared ID lists
+  (`device_cfg.ID_COLORS`, 12 colours; `ID_SHAPES`, 16 shapes; the app's `ID_COLORS` /
+  `ID_SHAPES`); the companion then sends one `status_report`.
 - **Status report:** `kind = "splat_companion"`, plus `cls`, `nk`, `sh`, `co`, `r` (running
   slug), `v` (`MINI_VERSION`) beside `battery`, `rssi`, `role`, `g`.
 - **Find Me (`find_device`):** flashes the ID colour on the 3 pixels for 5 s and plays a Splat
-  sound. ID colour = `co` if set, else `PALETTE[(b[-3] + b[-2] + (b[-1] >> 2)) % 12]` on the
+  sound. ID colour = `co` if set, else `ID_COLORS[(b[-3] + b[-2] + (b[-1] >> 2)) % 12]` on the
   MAC. Repeat copies are ignored while it shows. In a game, the game ends, Find Me runs, and
   the game is relaunched from its start.
 - **`splat_join`:** only the companion holding Splat `s` acts. It takes the wand's `cls`

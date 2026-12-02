@@ -142,9 +142,14 @@ check("set_config: unknown colour and shape names skipped", "co" in compboot.rea
 b.send({"type": "set_config", "mac": MY, "cls": OWN, "co": "OFF"})
 b.run(500)
 check("set_config: OFF is not an ID colour", compboot.read_cfg()["co"] == "PURPLE")
-b.send({"type": "set_config", "mac": MY, "cls": OWN, "co": "SKY"})
+b.send({"type": "set_config", "mac": MY, "cls": OWN, "co": "SKY", "sh": "BATTERY_EMPTY"})
 b.run(500)
-check("set_config: palette colour SKY accepted", compboot.read_cfg()["co"] == "SKY")
+check("set_config: leds names outside the ID lists refused (SKY, BATTERY_EMPTY)",
+      compboot.read_cfg()["co"] == "PURPLE" and compboot.read_cfg()["sh"] == "STAR", str(compboot.read_cfg()))
+b.send({"type": "set_config", "mac": MY, "cls": OWN, "co": "WHITE", "sh": "HAPPY_FACE"})
+b.run(500)
+check("set_config: ID list names accepted (WHITE, HAPPY_FACE)",
+      compboot.read_cfg()["co"] == "WHITE" and compboot.read_cfg()["sh"] == "HAPPY_FACE", str(compboot.read_cfg()))
 
 b = boot()
 b.send({"type": "set_config", "mac": MY, "cls": OWN, "nk": "X1"})
@@ -160,7 +165,8 @@ check("find me idle: shown once for 3 copies", b.out().count("Find Me") == 1, st
 sounds = [d for n, d in b.splat().cmds() if n == "playSound"]
 check("find me idle: Splat sound played", len(sounds) == 1, str(b.splat().cmds()[-5:]))
 mac_b = compboot.wandsim.mac_bytes(MY)
-want = getattr(sys.modules["leds"], b.m.PALETTE[(mac_b[-3] + mac_b[-2] + (mac_b[-1] >> 2)) % 12])
+want = getattr(sys.modules["leds"],
+               sys.modules["device_cfg"].ID_COLORS[(mac_b[-3] + mac_b[-2] + (mac_b[-1] >> 2)) % 12])
 check("find me idle: default ID colour from the address", b.m._id_color() == want, str(want))
 b.bcast({"type": "find_device", "mac": "AA:00:00:00:00:99"})
 b.run(500)
@@ -236,9 +242,8 @@ def frame(r):
 
 longest_sh = max((n[6:] for n in dir(_leds) if n.startswith("SHAPE_")), key=len)
 _dc = sys.modules["device_cfg"]   # the flash copy main.py imported
-longest_co = max((n for n in dir(_leds) if _dc._ok("co", n, _leds)), key=len)
-longest_sh = max((n[6:] for n in dir(_leds) if n.startswith("SHAPE_") and _dc._ok("sh", n[6:], _leds)),
-                 key=len)
+longest_co = max(_dc.ID_COLORS, key=len)
+longest_sh = max(_dc.ID_SHAPES, key=len)
 worst = {"cls": OWN, "nk": "ABCDEFGH", "sh": longest_sh, "co": longest_co}
 r = report(["abcdefghijklmno%d" % i for i in range(3)], worst)
 n = frame(r)

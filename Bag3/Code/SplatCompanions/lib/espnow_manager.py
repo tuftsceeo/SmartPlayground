@@ -393,11 +393,11 @@ class ESPNowManager:
                 pass
         # Size rule (message-format note), interim companion copy until S1's
         # lands: compact separators, no role "player", then drop r, sh, co,
-        # nk until the frame fits REPORT_MAX. cls, v, kind, battery, g stay.
+        # nk, role until the frame fits REPORT_MAX. cls, v, kind, battery, g stay.
         if d.get("role") == "player":
             del d["role"]
         msg = json.dumps(d, separators=(",", ":"))
-        for k in ("r", "sh", "co", "nk"):
+        for k in ("r", "sh", "co", "nk", "role"):
             if len(msg) <= REPORT_MAX:
                 break
             if d.pop(k, None) is not None:
