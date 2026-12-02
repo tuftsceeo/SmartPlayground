@@ -4,6 +4,18 @@ Read at the start of each work block. Keep it short: done, open, decisions, less
 
 ## For oversight
 
+### 2026-12-02 — S2.14 done: S1's size code copied
+
+**Outcome:** the companion's `lib/espnow_manager.py` is now the Wand's copy with two
+differences: `EXTERNAL_ANTENNA = False` and `splat_join` routing in `poll()`. `diff` shows only
+those. `tests/test_companion.py` passes 60 of 60; the worst-case status is still 233 bytes with
+only `r` dropped. The README copies list is updated. Staging merged first.
+
+**What the big goal of this session is:** a Splat companion that stores and runs games, joins a classroom by `splat_join`, and answers status, Find Me and `set_config`.
+**What you were working on last:** S2.14, swapping in S1's `STATUS_MAX` size code.
+**What has changed since the last reply:** the interim size rule is gone; the copy now matches the Wand except antenna and `splat_join`.
+**What are the next steps:** none; S2 work is finished.
+
 ### 2026-12-02 — S2.7 done (size part waits), S2.12 done, step-8 test game
 
 **Outcome:** S2.7 and S2.12 are done, and step 8 of the hardware run now has a test game.
@@ -197,7 +209,7 @@ decision (Q5 below). It also affects S1's wand.
   test game `tests/games/splatping`. 60 of 60 checks pass.
 
 ## Open
-- S2.11 swap: replace the interim size rule with S1's (S1.15) when it reaches staging.
+- None.
 
 ## Decisions
 - Oversight 2026-12-02: kind `splat_companion`; pull hub `splat_companion` (later); pin the first
