@@ -12,17 +12,17 @@ Kept by oversight. Updated at every review. Plan sections (§) refer to
 - **Waiting**: blocked on another task (named).
 - **New**: added after the plan was approved (marked with the date).
 
-## Summary (2026-12-02 03:40 UTC)
+## Summary (2026-12-02 04:05 UTC)
 Each task is counted once, in the column for its current status.
 
 | Session | Tasks (incl. new) | Checked by oversight | Committed, unchecked | Planned, not done | New, not done |
 |---|---|---|---|---|---|
-| S1 Wand + Icon Display | 16 | 11 | 0 | 3 | 2 |
-| S2 Splat companion | 12 | 10 | 0 | 1 | 1 |
+| S1 Wand + Icon Display | 17 | 11 | 2 | 3 | 1 |
+| S2 Splat companion | 13 | 11 | 0 | 1 | 1 |
 | S3 Controllers + device list + Flasher | 13 | 12 | 0 | 0 | 1 |
-| S4 Knowledge + Simulator | 8 | 0 | 0 | 7 | 1 |
+| S4 Knowledge + Simulator | 8 | 0 | 5 | 3 | 0 |
 | Oversight | 3 | 0 | 0 | 3 | 0 |
-| **Total** | **52** | **33** | **0** | **14** | **5** |
+| **Total** | **54** | **34** | **7** | **10** | **3** |
 
 ## S1 — Wand + Icon Display (`joint-s1-wand-display`)
 | # | Task | § | Status |
@@ -41,8 +41,9 @@ Each task is counted once, in the column for its current status.
 | S1.12 | Phase 2: refusal for games declaring lobby/Splat-host constants | §7 | In progress |
 | S1.13 | Phase 2: rebuild `flash_bundle/` | §7 | Waiting (S1.11) |
 | S1.14 | Off-device proofs: `cls` cases, `set_config` refusal, import order, old-firmware compatibility, `sync_game_tags --check` | Testing | Checked (old-firmware download path not covered: its existing test was already broken; code_push handling unchanged) |
-| S1.15 | Status size rule: compact JSON, omit role "player", drop r/sh/co/nk to fit 240 bytes; validate `set_config`; worst-case devtest | §3 | **New** 2026-12-02 (found by S1) |
-| S1.16 | `set_config` `sh` accepts only the 16 shared ID shapes (not any `SHAPE_*`); use the updated list | §2 | **New** 2026-12-02 |
+| S1.15 | Status size rule: compact JSON, omit role "player", drop r/sh/co/nk to fit 240 bytes; validate `set_config`; worst-case devtest | §3 | Committed (`5893166c`); held: its old-firmware check now compares against staging, fix pending |
+| S1.16 | `set_config` `sh` accepts only the 16 shared ID shapes (not any `SHAPE_*`); use the updated list | §2 | Committed (`5893166c`); superseded by the any-shape decision, rework pending |
+| S1.17 | Pin the old-firmware reference in `test_joint_wand.py` to `Chat_to_Tap_Doggle` (staging now holds the new code) | Testing | **New** 2026-12-02 |
 
 ## S2 — Splat companion (`joint-s2-splat-companion`)
 | # | Task | § | Status |
@@ -58,7 +59,8 @@ Each task is counted once, in the column for its current status.
 | S2.9 | `splat_join` receive | §8 | Checked |
 | S2.10 | README: move out of "experiment", copies list, hardware-to-confirm list | §8 | Checked |
 | S2.11 | Same status size rule on the companion (copy S1's code) | §3 | Checked (new 2026-12-02; interim copy per the note, swap to S1's code under S2.7) |
-| S2.12 | Update `ID_SHAPES`: BULLSEYE and SPIRAL replace SNOWFLAKE and TRIANGLE | §2 | **New** 2026-12-02 |
+| S2.12 | Update `ID_SHAPES`: BULLSEYE and SPIRAL replace SNOWFLAKE and TRIANGLE | §2 | **New** 2026-12-02; changed by the any-shape decision: accept any shape the companion's `leds.py` has |
+| S2.13 | Hardware-run companion section drafted | Testing | Checked (merged; user questions batched by oversight) |
 
 ## S3 — Controllers + device list + Flasher (`joint-s3-controllers-app`)
 | # | Task | § | Status |
@@ -75,19 +77,19 @@ Each task is counted once, in the column for its current status.
 | S3.10 | Claim note text under 5 words: "Tap tag to claim" | §9 | Checked (new 2026-12-02) |
 | S3.11 | Guard `Fleet._send_one` cleanup on a malformed address | — | Checked (new 2026-12-02) |
 | S3.12 | Device list handles missing `role`, `r`, `sh`, `co`, `nk` | §9 | Checked (new 2026-12-02) |
-| S3.13 | Update app `ID_SHAPES`: BULLSEYE and SPIRAL replace SNOWFLAKE and TRIANGLE | §9 | **New** 2026-12-02 |
+| S3.13 | Update app `ID_SHAPES`: BULLSEYE and SPIRAL replace SNOWFLAKE and TRIANGLE | §9 | **New** 2026-12-02; changed by the any-shape decision: offer every shape in `shapes5.js` |
 
 ## S4 — Game generation + Simulator (`joint-s4-gen-sim`, run by the S3 session)
 | # | Task | § | Status |
 |---|---|---|---|
 | S4.1 | Remove lobby, Splat host and wand-Splat game types from knowledge and checks | §7 | Waiting (phase 2 merge) |
-| S4.2 | Add the `splat` device file type | §8 | In progress |
-| S4.3 | "Other classes nearby?" choice → `CLASS_ONLY` | §4 | In progress |
-| S4.4 | Waiting-screen and role-card game patterns | Decisions | In progress |
-| S4.5 | `cls` as a reserved message key in `platform.md` | §4 | In progress |
+| S4.2 | Add the `splat` device file type | §8 | Committed (`0743689`, local on the S3 session; to be pushed) |
+| S4.3 | "Other classes nearby?" choice → `CLASS_ONLY` | §4 | Committed (`0743689`, local on the S3 session; to be pushed) |
+| S4.4 | Waiting-screen and role-card game patterns | Decisions | Committed (`0743689`, local on the S3 session; to be pushed) |
+| S4.5 | `cls` as a reserved message key in `platform.md` | §4 | Committed (`0743689`, local on the S3 session; to be pushed) |
 | S4.6 | Simulator: remove the JS lobby; add the companion | §7, §8 | Waiting |
 | S4.7 | Rebuild CoderKit; run sync `--check` tools and tests | Testing | Waiting |
-| S4.8 | Triage the 13 baseline failures in `splat_game_check_test.mjs` | — | **New** 2026-12-02 (found by S3), in progress |
+| S4.8 | Triage the 13 baseline failures in `splat_game_check_test.mjs` | — | Committed (triaged: all 13 are lobby/Splat-host cases; folded into S4.1) |
 
 ## Oversight
 | # | Task | Status |
