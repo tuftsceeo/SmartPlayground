@@ -12,17 +12,17 @@ Kept by oversight. Updated at every review. Plan sections (§) refer to
 - **Waiting**: blocked on another task (named).
 - **New**: added after the plan was approved (marked with the date).
 
-## Summary (2026-12-02 05:00 UTC)
+## Summary (2026-12-02 09:15 UTC)
 Each task is counted once, in the column for its current status.
 
 | Session | Tasks (incl. new) | Checked by oversight | Committed, unchecked | Planned, not done | New, not done |
 |---|---|---|---|---|---|
 | S1 Wand + Icon Display | 19 | 19 | 0 | 0 | 0 |
 | S2 Splat companion | 14 | 14 | 0 | 0 | 0 |
-| S3 Controllers + device list + Flasher | 16 | 14 | 0 | 0 | 2 |
+| S3 Controllers + device list + Flasher | 16 | 16 | 0 | 0 | 0 |
 | S4 Knowledge + Simulator | 8 | 8 | 0 | 0 | 0 |
 | Oversight | 3 | 1 | 0 | 2 | 0 |
-| **Total** | **60** | **56** | **0** | **2** | **2** |
+| **Total** | **60** | **58** | **0** | **2** | **0** |
 
 ## S1 — Wand + Icon Display (`joint-s1-wand-display`)
 | # | Task | § | Status |
@@ -82,8 +82,8 @@ Each task is counted once, in the column for its current status.
 | S3.12 | Device list handles missing `role`, `r`, `sh`, `co`, `nk` | §9 | Checked (new 2026-12-02) |
 | S3.13 | Update app `ID_SHAPES`: BULLSEYE and SPIRAL replace SNOWFLAKE and TRIANGLE | §9 | Checked (new 2026-12-02; 111 shapes from shapes5.js, scrolling grid) |
 | S3.14 | Controllers keep up to 16 characters of `sh` (was 12; BATTERY_EMPTY is 13) | §9 | Checked (new 2026-12-02) |
-| S3.15 | Old-firmware rows: keep the "Needs update" badge but stay selectable with Find Me (found in oversight's visual review) | §9 | **New** 2026-12-02 |
-| S3.16 | "Tap tag to claim" note styled like the overlay's grey subtitle | §9 | **New** 2026-12-02 |
+| S3.15 | Old-firmware rows: keep the "Needs update" badge but stay selectable with Find Me (found in oversight's visual review) | §9 | Closed, not merged: oversight's premise was wrong. The greyed row is pre-game-slots firmware (no `g`), whose games fail to start after a download; that guard predates the plan and stays. Current firmware without `v` only shows the badge. |
+| S3.16 | "Tap tag to claim" note styled like the overlay's grey subtitle | §9 | Checked (new 2026-12-02) |
 
 ## S4 — Game generation + Simulator (`joint-s4-gen-sim`, run by the S3 session)
 | # | Task | § | Status |
