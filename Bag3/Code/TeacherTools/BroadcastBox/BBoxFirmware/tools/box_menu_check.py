@@ -71,7 +71,8 @@ check("melody group", srv._groups[0][1],
        "note_g", "note_a", "note_b", "note_c_high", "erase", "melody", "backspace"])
 check("jump group", srv._groups[1][1], ["getcode:my_jump", "my_jump"])
 check("utility group", srv._groups[2],
-      ("Utility Tags", ["stop", "battery", "Read Card"]))
+      ("Utility Tags", ["stop", "battery", "claim", "Read Card"]))
+check("claim card pins this controller", BS._card_text("claim"), "claim@" + BS.HOST_ID)
 check("written pruned to live labels", srv._written, {"note_c": 3})
 
 # DONE is two presses from the top no matter how many tags exist.
@@ -99,7 +100,7 @@ srv._index = {}
 srv._rebuild_entries()
 check("no games: rows", srv._entries, ["Games", "Utility Tags", "DONE"])
 check("no games: utility still there", srv._groups[-1][1],
-      ["stop", "battery", "Read Card"])
+      ["stop", "battery", "claim", "Read Card"])
 
 # READ_ENTRY ("NFC Reader" utility) debounce inside _scan_step(): stays in
 # W_SCAN across reads (never advances to W_SPLASH like a write does), so it

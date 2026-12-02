@@ -13,6 +13,9 @@ ESP-NOW messages are JSON dicts sent through `espnow_manager`. The 240-byte fram
 | `HOST_ID` | 4 lowercase hex digits | Existing: `code_link.HOST_ID = hexlify(machine.unique_id()[-2:])` on Dial and Box. Already in the controller's serial `identity` as `host_id`. |
 | Device label | Kind letter + last 6 hex digits of the device address, e.g. `W-85F06C` | W wand, D icon display, S Splat companion, X unknown `kind` |
 | ID colour (default) | One of 12 palette colours; index `(b[-3] + b[-2] + (b[-1] >> 2)) % 12` on the address bytes | The last byte alone is always a multiple of 4 and would give 3 colours |
+| Splat companion `kind` | `"splat_companion"` (app letter S) | Bag3/AGENTS.md identity name |
+| Splat companion pull hub | `"splat_companion"`, served by `ROLE_FILES["splat_companion"] = ("_splat", False)` in Dial and Box `code_sender.py` | Added 2026-12-02 (S2 Q1/Q2) |
+| Firmware version `v` | Dotted `MAJOR.MINOR.PATCH` string. Firmware with this plan reports `0.2.0` or later (wand: bump `WAND_VERSION` to `0.2.0`; icon display and companion use their own constant on the same scheme). The app treats a missing `v` or one below `MIN_DEVICE_VERSION = "0.2.0"` as "Needs update". | Added 2026-12-02 |
 
 ## On-device settings: `/device.json`
 ```json
