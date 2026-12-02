@@ -122,13 +122,21 @@ for label, dev, msg in (
         ("without cls", {"cls": "7a3f"}, {k: v for k, v in SET.items() if k != "cls"}),
         ("on an unassigned device", None, SET),
         ("with a bad nickname", {"cls": "7a3f"}, dict(SET, nk="blue one")),
-        ("with an unknown shape", {"cls": "7a3f"}, dict(SET, sh="NOPE")),
-        ("with a shape outside ID_SHAPES", {"cls": "7a3f"}, dict(SET, sh="BATTERY_EMPTY")),
         ("with an unknown colour", {"cls": "7a3f"}, dict(SET, co="BEIGE")),
         ("for another device", {"cls": "7a3f"}, dict(SET, mac="AA:00:00:00:00:99"))):
     b = boot(ticks=12, fast=True, device=dev, setup=lambda b, m=msg: controller(b, send_set(m)))
     check("set_config %s: refused, file unchanged, no reply" % label,
           device_file() == dev and not mine(b, "status_report"), "%s %s" % (device_file(), mine(b, "status_report")))
+
+# Any shape leds.py has (user decision 2026-12-02); one it lacks is skipped alone.
+b = boot(ticks=12, fast=True, device={"cls": "7a3f"},
+         setup=lambda b: controller(b, send_set(dict(SET, sh="BATTERY_EMPTY"))))
+check("set_config: any leds.py shape accepted (BATTERY_EMPTY)",
+      device_file().get("sh") == "BATTERY_EMPTY" and mine(b, "status_report"), str(device_file()))
+b = boot(ticks=12, fast=True, device={"cls": "7a3f"}, setup=lambda b: controller(b, send_set(dict(SET, sh="NOPE"))))
+check("set_config with an unknown shape: sh skipped, the rest applied, one reply",
+      device_file() == {"cls": "7a3f", "nk": "BLUE1", "co": "BLUE"} and len(mine(b, "status_report")) == 1,
+      str(device_file()))
 
 # ── cls receive rule (section 4), on the manager itself ──
 sim, bus = wandsim.new_sim()
@@ -186,13 +194,10 @@ check("...after the game, no r", len(reps) >= 2 and "r" not in reps[-1], str(rep
 # through the real poll -> reply path; the frame on the air is measured.
 import leds as _leds  # noqa: E402
 import device_cfg as _dc  # noqa: E402
-_disp = open(os.path.join(wandsim.BB, "Stations", "IconDisplay", "lib", "shapes.py")).read()
-check("every ID shape exists in the IconDisplay's shapes.py",
-      all(("\nSHAPE_%s " % n) in _disp for n in _dc.ID_SHAPES), str(_dc.ID_SHAPES))
-check("every ID shape and colour exists in leds.py",
-      all(hasattr(_leds, "SHAPE_" + n) for n in _dc.ID_SHAPES) and all(hasattr(_leds, c) for c in _dc.ID_COLORS))
+check("every ID colour exists in leds.py", all(hasattr(_leds, c) for c in _dc.ID_COLORS))
+_LONGEST_SH = max((n[6:] for n in dir(_leds) if n.startswith("SHAPE_")), key=len)
 WORST = {"g": [["a" * 16, "o"]] * 3, "cls": "ffff", "nk": "W" * _dc.NK_MAX,
-         "sh": max(_dc.ID_SHAPES, key=len), "co": max(_dc.ID_COLORS, key=len),
+         "sh": _LONGEST_SH, "co": max(_dc.ID_COLORS, key=len),
          "r": "a" * 16, "v": b.m.WAND_VERSION}
 print("INFO worst case as first specified (spaced JSON, role player): %d bytes"
       % len(json.dumps(dict(WORST, type="status_report", battery=100, rssi=-100, kind="wand", role="player"))))
@@ -219,8 +224,10 @@ for role in ("player", "splat_host"):
                                             ("battery", 100), ("g", WORST["g"]))), str(rep))
     kept[role] = sorted(k for k in rep if k in ("r", "sh", "co", "nk", "role"))
     print("INFO role %s: kept %s" % (role, kept[role]))
-check("...role player is omitted; r is dropped first, then the rest only as needed",
-      kept["player"] == ["co", "nk", "sh"] and kept["splat_host"] == ["co", "nk", "role", "sh"], str(kept))
+_ORDER = ("r", "sh", "co", "nk", "role")
+check("...role player is omitted; r is dropped first, then the rest only in order and only as needed",
+      kept["player"] == ["co", "nk", "sh"] and "role" in kept["splat_host"]
+      and any(sorted(_ORDER[i:]) == kept["splat_host"] for i in range(1, 5)), str(kept))
 sim, bus = wandsim.new_sim()
 w = wandsim.Wand(sim, bus, MY_MAC)
 w.enow.set_status_provider(lambda: 80, "wand")
@@ -346,7 +353,7 @@ check("built-in game card, file missing: load-failure display",
       '"where": "game_load", "slug": "goalrace"' in b.out)
 
 # ── Old firmware: the staging-branch espnow_manager.py on the new messages ──
-old_src = subprocess.run(["git", "show", "joint-claim-splat:Bag3/Code/Wand Module/lib/espnow_manager.py"],
+old_src = subprocess.run(["git", "show", "origin/Chat_to_Tap_Doggle:Bag3/Code/Wand Module/lib/espnow_manager.py"],
                          cwd=wandsim.BB, capture_output=True, text=True)
 if old_src.returncode:
     check("old espnow_manager.py read from git", False, old_src.stderr.strip())
