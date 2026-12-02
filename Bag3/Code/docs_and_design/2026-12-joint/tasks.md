@@ -98,7 +98,7 @@ Each task is counted once, in the column for its current status.
 ## Oversight
 | # | Task | Status |
 |---|---|---|
-| O.1 | Hardware run script for the user (final phase). Note: open the Flasher from the staging branch and set its advanced ref to `joint-claim-splat`; the hosted page lacks the companion entry until merge. | Not started |
+| O.1 | Hardware run script for the user (final phase). Note: open the Flasher from the staging branch and set its advanced ref to `joint-claim-splat`; the hosted page lacks the companion entry until merge. | Drafted (`hardware-run.md`); final check after S3's last tasks |
 | O.2 | Sign-off and merge staging into `Chat_to_Tap_Doggle` | Waiting (hardware run) |
 | O.3 | Re-promote ChatBroadcast and Simulator copies into `Live_Page/` | Waiting (O.2) |
 
