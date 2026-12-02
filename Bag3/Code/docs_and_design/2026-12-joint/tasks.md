@@ -21,8 +21,8 @@ Each task is counted once, in the column for its current status.
 | S2 Splat companion | 14 | 14 | 0 | 0 | 0 |
 | S3 Controllers + device list + Flasher | 16 | 16 | 0 | 0 | 0 |
 | S4 Knowledge + Simulator | 8 | 8 | 0 | 0 | 0 |
-| Oversight | 4 | 2 | 0 | 2 | 0 |
-| **Total** | **61** | **59** | **0** | **2** | **0** |
+| Oversight | 5 | 2 | 0 | 3 | 0 |
+| **Total** | **62** | **59** | **0** | **3** | **0** |
 
 ## S1 — Wand + Icon Display (`joint-s1-wand-display`)
 | # | Task | § | Status |
@@ -102,7 +102,8 @@ Each task is counted once, in the column for its current status.
 |---|---|---|
 | O.1 | Hardware run script for the user (final phase). Note: open the Flasher from the staging branch and set its advanced ref to `joint-claim-splat`; the hosted page lacks the companion entry until merge. | Done (`hardware-run.md` + `hardware-run-companion.md`) |
 | O.2 | Sign-off and merge staging into `Chat_to_Tap_Doggle` | Waiting (hardware run) |
-| O.4 | Hardware run plan: split user hands-on vs local agent, 3 USB ports (`hardware-run-plan.md`) | Done (new 2026-12-02; waiting for the user's review) |
+| O.4 | Hardware test plan covering every change, user vs local agent, 3 USB ports (`hardware-run-plan.md`) | Done (new 2026-12-02; revision 2, waiting for the user's review) |
+| O.5 | Code-generation test of Splat companion games (about 10 games through the checks and Simulator) | Waiting (companion passes the hardware run; user decision 2026-12-02) |
 | O.3 | Re-promote ChatBroadcast and Simulator copies into `Live_Page/` | Waiting (O.2) |
 
 ## Noted, not tasks
