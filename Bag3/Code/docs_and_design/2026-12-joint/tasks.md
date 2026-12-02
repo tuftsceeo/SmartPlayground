@@ -12,17 +12,17 @@ Kept by oversight. Updated at every review. Plan sections (§) refer to
 - **Waiting**: blocked on another task (named).
 - **New**: added after the plan was approved (marked with the date).
 
-## Summary (2026-12-02 04:25 UTC)
+## Summary (2026-12-02 04:30 UTC)
 Each task is counted once, in the column for its current status.
 
 | Session | Tasks (incl. new) | Checked by oversight | Committed, unchecked | Planned, not done | New, not done |
 |---|---|---|---|---|---|
-| S1 Wand + Icon Display | 19 | 17 | 0 | 0 | 2 |
+| S1 Wand + Icon Display | 19 | 19 | 0 | 0 | 0 |
 | S2 Splat companion | 14 | 13 | 0 | 0 | 1 |
 | S3 Controllers + device list + Flasher | 14 | 14 | 0 | 0 | 0 |
 | S4 Knowledge + Simulator | 8 | 5 | 0 | 3 | 0 |
 | Oversight | 3 | 0 | 0 | 3 | 0 |
-| **Total** | **58** | **49** | **0** | **6** | **3** |
+| **Total** | **58** | **51** | **0** | **6** | **1** |
 
 ## S1 — Wand + Icon Display (`joint-s1-wand-display`)
 | # | Task | § | Status |
@@ -44,8 +44,8 @@ Each task is counted once, in the column for its current status.
 | S1.15 | Status size rule: compact JSON, omit role "player", drop r/sh/co/nk to fit 240 bytes; validate `set_config`; worst-case devtest | §3 | Checked (219 bytes worst case; same code in both trees) |
 | S1.16 | `set_config` `sh` accepts only the 16 shared ID shapes (not any `SHAPE_*`); use the updated list | §2 | Checked (any shape; unknown shape skipped) |
 | S1.17 | Pin the old-firmware reference in `test_joint_wand.py` to `Chat_to_Tap_Doggle` (staging now holds the new code) | Testing | Checked |
-| S1.18 | Drop `simonstomp` from `EXAMPLE_TAGS` (its game was deleted) | §7 | **New** 2026-12-02 |
-| S1.19 | Update `TeacherTools/NFC Station/game_tags.py` copy (`unpair` removed) so `sync_game_tags --check` passes | §7 | **New** 2026-12-02 |
+| S1.18 | Drop `simonstomp` from `EXAMPLE_TAGS` (its game was deleted) | §7 | Checked (new 2026-12-02) |
+| S1.19 | Update `TeacherTools/NFC Station/game_tags.py` copy (`unpair` removed) so `sync_game_tags --check` passes | §7 | Checked (new 2026-12-02; done by oversight: S1's session correctly refused a file outside its brief) |
 
 ## S2 — Splat companion (`joint-s2-splat-companion`)
 | # | Task | § | Status |
