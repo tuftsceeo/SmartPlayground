@@ -172,6 +172,8 @@ def boot(cause=machine.SOFT_RESET, macs=None, in_range=(), ble_fail=None, ticks=
     if pair_boot is None:
         pair_boot = macs is not None or file_text is not None
     _purge()
+    import stdin_drain               # CPython's built-in select (no ipoll) shadows stubs/select.py
+    stdin_drain.Drainer.drain = lambda self: None
     import game_store as gs          # a fresh copy; keep its paths off the real root
     gs.GAMES_DIR = GAMES_DIR
     gs.LAST_PULLED = GAMES_DIR + "/last_pulled.txt"
