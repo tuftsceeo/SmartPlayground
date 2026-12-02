@@ -45,8 +45,8 @@ export const ROLES = [
         previewCaption: 'wand preview',
         designator: '',
         hubtype: 'wand',
-        signature: ['nfc', 'leds', 'buz', 'accel', 'i2c', 'enow', 'batt', 'net'],
-        optional: ['batt', 'net'],
+        signature: ['nfc', 'leds', 'buz', 'accel', 'i2c', 'enow', 'batt'],
+        optional: ['batt'],
         hasPreview: true,
         hasIconLeg: false,
         knowledgeFile: 'knowledge/devices/wand.md',
@@ -98,7 +98,7 @@ export const DEFAULT_ROLE = ROLES[0].key;
 /** Parameters shown with a `=None` default: the device passes `batt` to a
  * 7- or 8-parameter play() and `net` only to an 8-parameter Splat game
  * (MockWand/main.py). */
-const DEFAULT_NONE = new Set(['batt', 'net', 'splats']);
+const DEFAULT_NONE = new Set(['batt', 'splats']);
 
 /** `def play(...)` line for a role, optional wand parameters shown with
  * their device-side default. Used in error text and the system prompt. */

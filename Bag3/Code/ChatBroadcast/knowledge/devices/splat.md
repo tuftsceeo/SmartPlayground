@@ -39,7 +39,7 @@ refuses those games.
 
 ## The `splats` object
 
-The same object a wand's Splat game used, with one Splat:
+It holds this companion's one Splat:
 
 | Member | Meaning |
 |---|---|
@@ -49,6 +49,17 @@ The same object a wand's Splat game used, with one Splat:
 Use only names from the SPLAT ACTION NAMES list. A Splat's lights split as **inner/outer** or
 **left/right** for `color(name, part)`; use one split at a time. The companion turns the Splat off
 after the game; do not.
+
+Use the same color on the wand and the Splat it stands for:
+
+| Color | Wand (`leds`) | Splat `color()` |
+|---|---|---|
+| red | `RED` | `"turnred"` |
+| green | `GREEN` | `"turngreen"` |
+| blue | `BLUE` | `"turnblue"` |
+| yellow | `YELLOW` | `"turnyellow"` |
+| purple | `PURPLE` | `"turnpurple"` |
+| white | `WHITE` | `"turnwhite"` |
 
 ## Canonical template
 

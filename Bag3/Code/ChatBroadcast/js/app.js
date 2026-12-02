@@ -22,7 +22,7 @@ import {
 import { uploadPayload, validateGameCode, validateGameSignature, codeBytes, MAX_WAND_GAME_BYTES } from './upload.js';
 import { ROLES as ROLE_TABLE, roleInfo, DEFAULT_ROLE } from './roles.js';
 import { listSplatActions, unknownSplatActionsIn } from './splat/splatActionCheck.js';
-import { splatGameProblems } from './splat/splatGameCheck.js';
+import { splatGameProblems, companionGameProblems } from './splat/splatGameCheck.js';
 import { updateTagChecklist, setCardWriter, cardWriteEnded } from './nfc.js';
 import { EXAMPLES, CATEGORIES, findExample, loadExampleCode } from './examples.js';
 import { showView, showOverlay, hideOverlay, setConnectionBadge, toast, setSendProgress, showConnectToast, syncNavTabs } from './router.js';
@@ -39,7 +39,7 @@ import { loadUiMode, toggleUiMode, getUiMode } from './uiMode.js';
 import { loadDevMode, toggleDevMode } from './devMode.js';
 import { loadSavedGames, saveGame, findSavedGame, renameSavedGame, deleteSavedGame } from './library.js';
 import { validateGameName, slugify, remixName } from './gameName.js';
-import { buildHardwareReqs, formatHardwareReqs, requirementPills, baselineTags, deviceNeeds, deviceLine, isLobbyGame } from './hardware.js';
+import { buildHardwareReqs, formatHardwareReqs, requirementPills, baselineTags, deviceNeeds, deviceLine } from './hardware.js';
 import { initPaneSplit } from './paneSplit.js';
 import { initSerialSplit } from './serialSplit.js';
 import { initCodeDrawerSplit } from './codeDrawerSplit.js';
@@ -143,18 +143,11 @@ function makeActivatable(el) {
 function savedGameDevices(g) {
     const code = g.code || '';
     const settings = g.simSettings || {};
-    const lobby = isLobbyGame(code);
-    // A Splat host game's Splats are all on its host (settings.splat_host),
-    // and the host is one more wand than the children's (settings.wands).
-    const host = /^SPLAT_HOST\s*=\s*True/m.test(code);
-    const wands = (settings.wands || 1) + (host ? 1 : 0);
-    const local = /^SPLATS_LOCAL\s*=/m.test(code);
-    const splats = host ? Math.max(1, settings.splat_host || 1)
-        : local ? Math.max(1, settings.splats || 1) : 0;
+    // Each Splat has its own companion running the game's splat file.
+    const splats = g.roleCode?.splat ? Math.max(1, settings.splats || 1) : 0;
     const base = baselineTags(g.hardware?.slug || slugify(g.name || ''));
     return deviceLine(deviceNeeds({
-        wands,
-        open: lobby,
+        wands: settings.wands || 1,
         displays: g.roleCode?.icon || g.iconCode ? 1 : 0,
         splats,
         nfcTags: (g.requiredTags || []).filter((t) => !base.includes(t)).length,
@@ -2037,7 +2030,7 @@ class App {
                 // don't mount a sim into a panel nobody is looking at.
                 if (token !== this._detailSimToken) return;
                 // <sim-room>: the wand plus whatever the game uses beside it
-                // (Splats and peer wands for a lobby game, the icon display
+                // (peer wands, each Splat's companion, the icon display
                 // for a two-device one).
                 const sim = document.createElement('sim-room');
                 sim.id = 'detail-sim';
@@ -2547,8 +2540,8 @@ class App {
      * only add to that wait. Safe to call repeatedly; the import runs once.
      *
      * #wand-sim is a <sim-room>: the wand, plus the panels the game uses
-     * (the icon display for a two-device game, Splats and virtual peer
-     * wands for a lobby game). It takes the same calls <wand-sim> did. */
+     * (the icon display for a two-device game, Splats and other
+     * wands). It takes the same calls <wand-sim> did. */
     setupSim() {
         if (this._simLoadPromise) return this._simLoadPromise;
         dbg('app', 'setupSim() — loading sim-room module');
@@ -2657,24 +2650,29 @@ class App {
         }
         // The display half runs beside the wand when the game has one.
         const display = getCode('icon') || null;
+        const splat = getCode('splat') || null;
         const settings = this.simSettings || null;
         const settingsKey = JSON.stringify(settings);
         if (code === this._simLastSource && display === this._simLastDisplay
+            && splat === this._simLastSplat
             && settingsKey === this._simLastSettings && !forcePlay) return;
         this._simLastSource = code;
         this._simLastDisplay = display;
+        this._simLastSplat = splat;
         this._simLastSettings = settingsKey;
         this._sim.hideOverlay();
         this._simPaused = false;
         this._sim.displayIcons = display ? this.simDisplayIcons(display) : null;
         this._sim.displaySource = display;
+        // Each Splat's companion file, like the display's (<sim-room>.splatSource).
+        this._sim.splatSource = splat;
         this.syncPreviewToolbar();
         // Workspace code is pushed as source — it may have been edited — so
         // _TEACHER_TABLE can't match it and capabilities fall back to "show
         // everything". The example's own profile is what narrows that back
         // down; a game generated from scratch has none and shows the lot.
         this._sim.profile = this.currentExample?.simProfile || null;
-        // Before the source: the room hands the Splat count to the wand
+        // Before the source: the room reads the wand and Splat counts
         // ahead of the game loading.
         this._sim.settings = settings;
         this._sim.source = code;
@@ -2756,6 +2754,8 @@ class App {
         const out = splatGameProblems(code);
         const unknown = unknownSplatActionsIn(code);
         if (unknown.length) out.push(`The wand game uses Splat action names the Splats do not have: ${unknown.join(', ')}.`);
+        const splat = getCode('splat');
+        if (splat.trim()) out.push(...companionGameProblems(splat));
         return out;
     }
 
@@ -2925,11 +2925,12 @@ class App {
             declared: this.declaredTags,
             minWands: this.simSettings?.wands,
             displays: getCode('icon').trim() ? 1 : 0,
-            splats: (this.simSettings?.splat_host || 0) + (this.simSettings?.splats || 0),
-            // Every non-wand role with no simulator is a physical station
-            // the game needs, named for the send-confirm overlay.
+            // Each Splat has its own companion running the splat file.
+            splats: getCode('splat').trim() ? Math.max(1, this.simSettings?.splats || 1) : 0,
+            // Every other non-wand role with no simulator is a physical
+            // station the game needs, named for the send-confirm overlay.
             stations: ROLE_TABLE
-                .filter(r => r.key !== DEFAULT_ROLE && !r.hasPreview && getCode(r.key).trim())
+                .filter(r => r.key !== DEFAULT_ROLE && r.key !== 'splat' && !r.hasPreview && getCode(r.key).trim())
                 .map(r => r.label),
         });
         return this.hardware;
