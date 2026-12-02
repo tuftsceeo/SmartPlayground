@@ -4,6 +4,21 @@ Read at the start of each work block. Keep it short: done, open, decisions, less
 
 ## For oversight
 
+### 2026-12-02 — Q6 applied (commit `fa23dab`)
+
+**Outcome:** the companion uses the shared ID lists. `test_companion.py` passes 52 of 52 with exit 0.
+- **Lists:** `lib/device_cfg.py` holds `ID_COLORS` (12, in your order, WHITE in place of INDIGO)
+  and `ID_SHAPES` (16) from message-format.md. All 28 names exist in `leds.py` (checked).
+- **`set_config`:** accepts only these. Tests show SKY and BATTERY_EMPTY are refused, and WHITE
+  and HAPPY_FACE are accepted.
+- **Find Me:** the default colour is `ID_COLORS[(b[-3] + b[-2] + (b[-1] >> 2)) % 12]`. The test
+  passes.
+- **Size guard:** the drop order now ends with `role`. Worst case (3 slots of 16-char slugs,
+  HAPPY_FACE, MAGENTA, nk of 8 characters): 230 bytes, only `r` dropped.
+- **Q7:** `splat_mini` is left as it is.
+- **Remaining:** S2.7 (S1's `cls` rule and `CLASS_ONLY`) and S2.11 (S1's size code). Both wait
+  on S1's diff.
+
 ### 2026-12-02 — S2.7 (timing part) and S2.11
 
 **Outcome:** I copied S1's status-reply timing fix verbatim, and the status-report size rule and
@@ -151,7 +166,7 @@ decision (Q5 below). It also affects S1's wand.
 
 ## Open
 - Copy S1's `espnow_manager.py` changes when oversight sends them, including `CLASS_ONLY`.
-- Q5 status size, Q6 palette, Q7 identity string: waiting on oversight.
+- S2.7 rest and S2.11: copy S1's cls rule, CLASS_ONLY and size code when oversight sends the diff.
 
 ## Decisions
 - Oversight 2026-12-02: kind `splat_companion`; pull hub `splat_companion` (later); pin the first
