@@ -24,6 +24,7 @@ from machine import Pin
 BROADCAST_MAC = b'\xFF\xFF\xFF\xFF\xFF\xFF'
 
 N_SLOTS = 16
+REPORT_MAX = 240             # status_report budget (message-format note)
 BASE_DELAY_MS = 400
 SLOT_MS = 180
 REPORT_GAP_MS = 120
@@ -118,6 +119,7 @@ class ESPNowManager:
         self._pending_report_mac = None
         self._pending_report_second_due = None
         self._own_mac_str = None
+        self.cls = None             # stored classroom (device_cfg); see poll()
 
     # ─── INIT / SHUTDOWN ──────────────────────
 
@@ -380,7 +382,15 @@ class ESPNowManager:
                 d.update(self.status_extra())
             except Exception:
                 pass
-        return self.broadcast(d)
+        # Over-size guard (companion copy): drop optional fields until the
+        # report fits REPORT_MAX; ESP-NOW refuses a frame over 250 bytes.
+        msg = json.dumps(d)
+        for k in ("r", "co", "sh", "nk", "role"):
+            if len(msg) <= REPORT_MAX:
+                break
+            if d.pop(k, None) is not None:
+                msg = json.dumps(d)
+        return self.broadcast(msg)
 
     def send_score(self, mac_bytes, colors, elapsed_ms):
         msg = json.dumps({
@@ -435,6 +445,16 @@ class ESPNowManager:
 
         if isinstance(data, dict):
             mt = data.get("type")
+            # cls rule: drop another classroom's message (splat_join exempt).
+            c = data.get("cls")
+            if c and self.cls and c != self.cls and mt != "splat_join":
+                return None, None, None
+            if mt == "splat_join":
+                return "splat_join", data, mac_str
+            if mt == "set_config":
+                if not self._is_for_me(data.get("mac")):
+                    return None, None, None
+                return "set_config", data, mac_str
             if mt == "stop":
                 return "stop", data, mac_str
             if mt == "splat_config":
