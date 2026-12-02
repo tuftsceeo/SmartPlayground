@@ -31,8 +31,10 @@
  *                 into the system prompt after the shared files
  *   unknownNamesIn optional (code) => string[]: names the game uses that
  *                 the device does not have; a non-empty result refuses
- *                 the send (no role sets it today)
+ *                 the send (splat only, today)
  */
+import { unknownSplatActionsIn } from './splat/splatActionCheck.js';
+
 export const ROLES = [
     {
         key: 'wand',
@@ -64,6 +66,24 @@ export const ROLES = [
         hasIconLeg: true,
         knowledgeFile: 'knowledge/devices/icon_display.md',
     },
+    {
+        // Splat Companion (Bag3/Code/SplatCompanions): the wand contract with
+        // its one Splat as the 8th argument (main.py _start_play, SPLATS_LOCAL = 1).
+        key: 'splat',
+        label: 'Splat Companion',
+        tabLabel: 'Splat',
+        glyph: 'splat',
+        previewGlyph: 'splat',
+        previewCaption: 'no preview for this device',
+        designator: '_splat',
+        hubtype: 'splat_companion',
+        signature: ['nfc', 'leds', 'buz', 'accel', 'i2c', 'enow', 'batt', 'splats'],
+        optional: [],
+        hasPreview: false,
+        hasIconLeg: false,
+        knowledgeFile: 'knowledge/devices/splat.md',
+        unknownNamesIn: unknownSplatActionsIn,
+    },
 ];
 
 const BY_KEY = Object.fromEntries(ROLES.map(r => [r.key, r]));
@@ -78,7 +98,7 @@ export const DEFAULT_ROLE = ROLES[0].key;
 /** Parameters shown with a `=None` default: the device passes `batt` to a
  * 7- or 8-parameter play() and `net` only to an 8-parameter Splat game
  * (MockWand/main.py). */
-const DEFAULT_NONE = new Set(['batt', 'net']);
+const DEFAULT_NONE = new Set(['batt', 'net', 'splats']);
 
 /** `def play(...)` line for a role, optional wand parameters shown with
  * their device-side default. Used in error text and the system prompt. */

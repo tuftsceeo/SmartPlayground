@@ -257,9 +257,9 @@ turn). Keep a vibration under about 4 seconds; long and short buzzes are easy to
 
 A **Splat** is a pad children press, which lights up and plays sounds. Every Splat belongs to one
 wand: a child's own wand (1-2 Splats, type 2, below) or a Splat host wand (up to 4, type 9, see
-"Splat host group games"). Splats are never shared between wands. There is no separate Splat
-game file and no `[DEVICE: splat]` block. Never write a `def play(splat, ...)` function or code
-that creates Bluetooth (`ubluetooth`) itself.
+"Splat host group games"). Splats are never shared between wands. A Splat with its own Splat
+Companion plays from the game's `[DEVICE: splat]` file instead (that device's section). Never
+write a `def play(splat, ...)` function or code that creates Bluetooth (`ubluetooth`) itself.
 
 ### Type 2: one wand, 1-2 Splats
 

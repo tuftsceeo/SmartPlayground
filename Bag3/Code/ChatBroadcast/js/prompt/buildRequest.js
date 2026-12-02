@@ -165,6 +165,7 @@ export const BRIEF_FIELDS = [
     ['what_happens', 'What happens'],
     ['start_and_end', 'Start and next round'],
     ['cards', 'Cards'],
+    ['classes', 'Other classes nearby'],
     ['defaults', 'Defaults I chose'],
 ];
 
