@@ -257,9 +257,18 @@ class ESPNowManager:
         self._pending_report_second_due = time.ticks_add(now, REPORT_GAP_MS)
 
     def _schedule_status_reply(self, hub_mac_str):
+        # Keep a reply already pending: restarting it on every poll pushed
+        # late slots past every poller's window (11-18 bench).
+        if self._pending_report_due is not None:
+            return
+        import os
         now = time.ticks_ms()
-        slot = self._get_own_mac_last_byte() % N_SLOTS
-        due = time.ticks_add(now, BASE_DELAY_MS + slot * SLOT_MS)
+        # The last MAC byte is always a multiple of 4: mix in the byte before
+        # it, and add 0-150 ms jitter so slot-sharers separate.
+        b = self._get_own_mac_last_byte()
+        b2 = int(self._own_mac_str.split(':')[-2], 16)
+        slot = ((b >> 2) ^ b2) % N_SLOTS
+        due = time.ticks_add(now, BASE_DELAY_MS + slot * SLOT_MS + os.urandom(1)[0] % 151)
         self._pending_report_due = due
         self._pending_report_mac = hub_mac_str
         self._pending_report_second_due = None
