@@ -16,9 +16,11 @@ ESP32-C6 board with 3 lights that sits with one Splat.
   companion first boots? The companion keeps the **first** Splat it finds.
 - [ ] **Wands:** is each wand flashed from staging with the claim tag and `splat_join` (S1 work),
   and claimed to a controller?
-- [ ] **Game file:** do you have a game with a `<slug>_splat.py` file on the controller for
-  step 8? ChatBroadcast does not generate `splat` files until S4's phase. If not, skip step 8
-  or ask oversight for a test file.
+- [ ] **Test game for step 8:** copy `Bag3/Code/SplatCompanions/tests/games/splatping.py` and
+  `splatping_splat.py` into controller A's `/games` (with `mpremote`, following
+  `HARDWARE_PROTOCOL.md`), then restart controller A. Both files are needed: the controller lists
+  a game only if it has the plain `splatping.py`, and serves `splatping_splat.py` to the
+  companion. ChatBroadcast does not generate `splat` files until S4's phase.
 
 ## The 3 lights when idle
 
@@ -74,10 +76,12 @@ ESP32-C6 board with 3 lights that sits with one Splat.
      and an animal sound. A rescan shows the game as running on the row.
    - [ ] Done. Notes:
 
-8. **Download a `_splat` game.** From controller A, send a game that has a `<slug>_splat.py`
-   file to the companion from **Mine**.
-   - **You should see:** the lights turn dim blue and fill cyan while it downloads, flash green twice, then the
-     game starts. A rescan lists the game as installed.
+8. **Download a `_splat` game.** In ChatBroadcast, open controller A's game library, press
+   **Distribute** on `splatping`, and pick the companion's row under **Mine**.
+   - **You should see:** the lights turn dim blue and fill cyan while it downloads, flash green
+     twice, then `splatping` starts: the Splat glows blue and the 3 lights show dim blue.
+     Pressing the Splat plays a cow sound and flashes the lights white. A rescan lists
+     `splatping` as installed and running.
    - **If it fails:** the lights flash red three times. Note the time.
    - [ ] Done. Notes:
 

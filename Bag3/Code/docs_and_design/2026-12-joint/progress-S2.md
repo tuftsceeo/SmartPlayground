@@ -4,6 +4,36 @@ Read at the start of each work block. Keep it short: done, open, decisions, less
 
 ## For oversight
 
+### 2026-12-02 — S2.7 done (size part waits), S2.12 done, step-8 test game
+
+**Outcome:** S2.7 and S2.12 are done, and step 8 of the hardware run now has a test game.
+`tests/test_companion.py` passes 60 of 60 (8 new checks). Commits `ed6a5a3` and `16816bb`,
+with staging `11e1b54` merged first.
+- **S2.7:** I copied S1's `self.cls`/`self.class_only`, the `cls` receive rule (`c is not None`,
+  `splat_join` exempt), `CLASS_ONLY` labelling in `broadcast()` and the `set_config` routing.
+  `main.py` sets `enow.class_only` from the game's `CLASS_ONLY` and clears it at game end, as the
+  Wand does. `diff` against `Wand Module/lib/espnow_manager.py` now shows exactly three
+  differences: antenna, `splat_join` routing and the size rule. The README states these.
+- **S2.11 swap, not done:** staging has no `STATUS_MAX` or size code in the Wand's
+  `espnow_manager.py` (grep finds none; its `broadcast_status_report` ends in
+  `self.broadcast(d)`). My interim rule stays until S1.15 lands.
+- **S2.12 (any shape):** `sh` is accepted when `lib/leds.py` has `SHAPE_<name>`; `ID_SHAPES` is
+  removed. An invalid field is skipped and the rest are applied (test: a bad shape with a good
+  nickname and colour). Worst case is now `BATTERY_EMPTY`: 233 bytes with only `r` dropped.
+- **Step 8:** `SplatCompanions/tests/games/splatping_splat.py` (the companion game: Splat glows
+  blue, a press plays a cow sound) and `splatping.py` (an idle wand-side file, so the controller
+  lists the game). They live under `tests/`, which the Flasher skips. A test serves these exact
+  files through the Dial's real `code_sender.py`; the companion pulls, runs and reports the game.
+  The run sheet now says to copy both files to controller A's `/games`, then use **Distribute**
+  in the controller's game library.
+- **Fixed on the way:** a test that inserted `CLASS_ONLY` into a game hit the docstring's
+  `SPLATS_LOCAL = 1` first. It now anchors on the code line.
+
+**What the big goal of this session is:** a Splat companion that stores and runs games, joins a classroom by `splat_join`, and answers status, Find Me and `set_config`.
+**What you were working on last:** S2.7 (S1's copy), S2.12 (any shape) and the step-8 test game.
+**What has changed since the last reply:** S2.7 done apart from the size code; S2.12 done; `splatping` test game added and step 8 points at it; 60 of 60 checks pass.
+**What are the next steps:** Swap in S1's size code (S1.15) when it reaches staging.
+
 ### 2026-12-02 — Q6 applied (commit `fa23dab`)
 
 **Outcome:** the companion uses the shared ID lists. `test_companion.py` passes 52 of 52 with exit 0.
@@ -163,10 +193,11 @@ decision (Q5 below). It also affects S1's wand.
 - Step 1: checked MiniSplatCompanion against plan §8 (6 of 7 checks met; no test). Answered by oversight.
 - Step 2: move, test harness (baseline first), device_cfg, status fields, cls rule, Find Me,
   splat_join, Splat pin, README. 43 of 43 checks pass.
+- S2.7 (S1's cls rule, CLASS_ONLY, set_config routing, timing), S2.12 (any leds shape), step-8
+  test game `tests/games/splatping`. 60 of 60 checks pass.
 
 ## Open
-- Copy S1's `espnow_manager.py` changes when oversight sends them, including `CLASS_ONLY`.
-- S2.7 rest and S2.11: copy S1's cls rule, CLASS_ONLY and size code when oversight sends the diff.
+- S2.11 swap: replace the interim size rule with S1's (S1.15) when it reaches staging.
 
 ## Decisions
 - Oversight 2026-12-02: kind `splat_companion`; pull hub `splat_companion` (later); pin the first

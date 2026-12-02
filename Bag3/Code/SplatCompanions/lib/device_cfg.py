@@ -8,13 +8,11 @@ import json
 
 PATH = "/device.json"
 KEYS = ("cls", "nk", "sh", "co")
-# Shared with the app (ID_COLORS / ID_SHAPES); order matters for colours:
-# the default ID colour is ID_COLORS[(b[-3] + b[-2] + (b[-1] >> 2)) % 12].
+# Shared with the app (ID_COLORS); order matters: the default ID colour is
+# ID_COLORS[(b[-3] + b[-2] + (b[-1] >> 2)) % 12]. Shapes: any SHAPE_<name>
+# in this tree's lib/leds.py (user decision 2026-12-02).
 ID_COLORS = ("RED", "ORANGE", "YELLOW", "LIME", "GREEN", "TEAL",
              "CYAN", "BLUE", "PURPLE", "MAGENTA", "PINK", "WHITE")
-ID_SHAPES = ("STAR", "HEART", "MOON", "HOUSE", "TREE", "MUSIC", "LIGHTNING",
-             "DIAMOND", "RAINDROP", "SNOWFLAKE", "FISH", "BIRD", "GHOST",
-             "FLAME", "HAPPY_FACE", "TRIANGLE")
 
 
 def load():
@@ -41,7 +39,8 @@ def _ok(key, val):
     if key == "nk":
         return len(val) <= 8 and all(c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" for c in val)
     if key == "sh":
-        return val in ID_SHAPES
+        import leds
+        return hasattr(leds, "SHAPE_" + val)
     if key == "co":
         return val in ID_COLORS
     return False

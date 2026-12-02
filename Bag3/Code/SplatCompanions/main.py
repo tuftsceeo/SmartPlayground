@@ -236,6 +236,7 @@ def _run_games(name, enow, batt):
                 return
             net = splat.game_handle()
         _emit({"type": "game_start", "slug": name})
+        enow.class_only = getattr(mod, "CLASS_ONLY", False) is True
         _running = name
         try:
             try:
@@ -246,6 +247,7 @@ def _run_games(name, enow, batt):
                 _game_fail(name, e)
                 return
         finally:
+            enow.class_only = False
             _running = None
             if net is not None:
                 net.close()

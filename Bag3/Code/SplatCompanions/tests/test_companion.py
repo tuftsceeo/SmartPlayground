@@ -144,12 +144,41 @@ b.run(500)
 check("set_config: OFF is not an ID colour", compboot.read_cfg()["co"] == "PURPLE")
 b.send({"type": "set_config", "mac": MY, "cls": OWN, "co": "SKY", "sh": "BATTERY_EMPTY"})
 b.run(500)
-check("set_config: leds names outside the ID lists refused (SKY, BATTERY_EMPTY)",
-      compboot.read_cfg()["co"] == "PURPLE" and compboot.read_cfg()["sh"] == "STAR", str(compboot.read_cfg()))
-b.send({"type": "set_config", "mac": MY, "cls": OWN, "co": "WHITE", "sh": "HAPPY_FACE"})
+check("set_config: SKY (not an ID colour) skipped, BATTERY_EMPTY (a leds shape) applied",
+      compboot.read_cfg()["co"] == "PURPLE" and compboot.read_cfg()["sh"] == "BATTERY_EMPTY",
+      str(compboot.read_cfg()))
+b.send({"type": "set_config", "mac": MY, "cls": OWN, "nk": "OK2", "co": "WHITE", "sh": "star"})
 b.run(500)
-check("set_config: ID list names accepted (WHITE, HAPPY_FACE)",
-      compboot.read_cfg()["co"] == "WHITE" and compboot.read_cfg()["sh"] == "HAPPY_FACE", str(compboot.read_cfg()))
+c = compboot.read_cfg()
+check("set_config: bad shape (lower case) skipped, other fields applied",
+      c["co"] == "WHITE" and c["nk"] == "OK2" and c["sh"] == "BATTERY_EMPTY", str(c))
+b.send({"type": "set_config", "mac": MY, "cls": OWN, "sh": "HAPPY_FACE"})
+b.run(500)
+check("set_config: HAPPY_FACE accepted", compboot.read_cfg()["sh"] == "HAPPY_FACE",
+      str(compboot.read_cfg()))
+
+# CLASS_ONLY (S1's broadcast labelling, copied): a CLASS_ONLY game's dict
+# broadcasts carry cls; a plain game's do not.
+CO_GAME = JUMPIN.replace("\nSPLATS_LOCAL = 1\n", "\nSPLATS_LOCAL = 1\nCLASS_ONLY = True\n", 1)
+
+
+def jumpin_cls(b):
+    b.comp.ble.button(SPLAT_A, True)
+    b.run(300)
+    f = [o for _, s, d, o, _ in b.bus.sent(src=compboot.COMP_MAC, typ="jumpin")]
+    return f[-1].get("cls", "-") if f else None
+
+
+b = boot(cfg={"cls": OWN}, games={"cogame": CO_GAME})
+b.send({"type": "start_game", "name": "cogame"})
+b.run(500)
+check("CLASS_ONLY: game broadcasts carry cls", jumpin_cls(b) == OWN, str(jumpin_cls(b)))
+check("CLASS_ONLY: cleared when the game ends", (b.send({"type": "stop"}), b.run(500),
+      b.comp.enow.class_only)[2] is False)
+b = boot(cfg={"cls": OWN})
+b.send({"type": "start_game", "name": "jumpin"})
+b.run(500)
+check("CLASS_ONLY: a plain game's broadcasts are unlabelled", jumpin_cls(b) == "-", str(jumpin_cls(b)))
 
 b = boot()
 b.send({"type": "set_config", "mac": MY, "cls": OWN, "nk": "X1"})
@@ -243,7 +272,6 @@ def frame(r):
 longest_sh = max((n[6:] for n in dir(_leds) if n.startswith("SHAPE_")), key=len)
 _dc = sys.modules["device_cfg"]   # the flash copy main.py imported
 longest_co = max(_dc.ID_COLORS, key=len)
-longest_sh = max(_dc.ID_SHAPES, key=len)
 worst = {"cls": OWN, "nk": "ABCDEFGH", "sh": longest_sh, "co": longest_co}
 r = report(["abcdefghijklmno%d" % i for i in range(3)], worst)
 n = frame(r)
@@ -305,5 +333,30 @@ got = open(os.path.join(compboot.GAMES_DIR, "splatpull.py")).read() if os.path.e
 check("pull: received the _splat file, not the wand file", "PULLED = True" in got
       and "WAND_FILE" not in got, got[:60])
 check("pull: game launched after the pull", "splatpull" in starts(b), str(starts(b)))
+
+# Hardware-run step 8: the real tests/games/splatping files, served the same way.
+GAMES = os.path.join(compboot.COMP_DIR, "tests", "games")
+b = boot(cfg={"cls": OWN})
+sender = code_sender.CodeSender(b.ctl.enow, games_dir=GAMES, verbose=False)
+b.sim.spawn("dial", serve, b.ctl)
+b.send({"type": "code_push", "mac": MY, "slug": "splatping", "host": OWN, "cls": OWN})
+b.run(15000)
+got = open(os.path.join(compboot.GAMES_DIR, "splatping.py")).read() if os.path.exists(
+    os.path.join(compboot.GAMES_DIR, "splatping.py")) else ""
+check("splatping: companion pulled the _splat file", "SPLATS_LOCAL = 1" in got, got[:60])
+check("splatping: launched after the pull", "splatping" in starts(b), str(starts(b)))
+n_snd = len([d for n, d in b.splat().cmds() if n == "playSound"])
+b.comp.ble.button(SPLAT_A, True)
+b.run(200)
+b.comp.ble.button(SPLAT_A, False)
+b.run(500)
+check("splatping: Splat press plays a sound",
+      len([d for n, d in b.splat().cmds() if n == "playSound"]) == n_snd + 1,
+      str(b.splat().cmds()[-4:]))
+b.bcast({"type": "status_poll"})
+b.run(4000)
+check("splatping: status lists it installed and running",
+      any(e[0] == "splatping" for e in last_report(b).get("g", []))
+      and last_report(b).get("r") == "splatping", json.dumps(last_report(b)))
 
 check.finish("companion tests passed")
