@@ -68,7 +68,7 @@ Wands, the display and the companion run on their own batteries (confirmed).
 | 0.1 | Agent | Check out `joint-claim-splat`, record the commit, create `joint-hw-run` and `Experiments/JointPlanHardwareRun/`. |
 | 0.2 | Agent | Baseline: the three joint devtests, `SplatCompanions/tests/test_companion.py`, Simulator pytest, ChatBroadcast node tests. Record pass counts. |
 | 0.3 | Agent | Serve the repo on `localhost:8000`. ChatBroadcast is `Bag3/Code/ChatBroadcast/index.html` (not `Live_Page/`). |
-| 0.4 | Agent | Prepare test games on `joint-hw-run`: `splatping` + `splatping_splat` (exist); a wand game declaring `PLAYERS_MIN` (must be refused); 6 tiny wand games with 20-character slugs (fill the game list for the size test). |
+| 0.4 | Agent | Prepare test games on `joint-hw-run`: `splatping` + `splatping_splat` (exist); `splatsoak` + `splatsoak_splat` (from S2 on staging, for phase 6); a wand game declaring `PLAYERS_MIN` (must be refused); 6 tiny wand games with 20-character slugs (fill the game list for the size test). |
 | 0.5 | Agent | Prepare host scripts: a two-controller driver (from `2026-11-18-multi-controller-bench/multi.py`) and a checker listing each `status_report` with label, heading (`cls` vs `host_id`), `v`, `r`, `g` and size in bytes. |
 
 ## Phase 1: controllers and the ChatBroadcast connection (you ~15 min)
@@ -80,7 +80,7 @@ Wands, the display and the companion run on their own batteries (confirmed).
 | 1.4 | Agent | Release ports 1 and 2 (`lsof` shows them free). | — | — |
 | 1.5 | You | Open ChatBroadcast (localhost). Connect one tab to A, a second to B. Open the game library on A. | Connects; `splatping` card shows a Splat pill | — |
 | 1.6 | You | Scan on each (no devices on yet). Then unplug A's USB, plug it back, reconnect, scan. Same on B. | No error; reconnects first try | — |
-| 1.7 | You | **Leave both tabs connected** through phase 2 (the connection soak, about 45 min). | — | — |
+| 1.7 | You | **Leave both tabs connected** through phase 2 (the connection soak, about 45 min). Use them as a teacher would between devices: rescan, open the game library, open a device's details. | — | — |
 
 ## Phase 2: devices, one at a time on port 3 (you ~3 min per device)
 ChatBroadcast stays connected to A and B. Order: **W1, W2, W3, D1, then S1**.
@@ -141,21 +141,32 @@ W1 on port 3 for its log.
 
 This phase is a path test of the app, not a test of code-generation quality (that comes later).
 
-## Phase 6: companion stability (you ~5 min; ~30 min unattended)
+## Phase 6: whole-room stability under load (you: a few presses; runs as long as you like)
+Nothing here is an idle wait: every device runs a game and talks on the radio the whole time.
+
+**What runs:**
+- **S1 (on port 3, battery in) runs `splatsoak`:** the Splat changes colour every second, plays a
+  sound every 20 s, and answers each press at once with a white flash and a note. Once a minute the
+  companion logs presses, colour commands sent and failed, sounds, Splat relinks, longest loop gap,
+  free memory, and wand messages received and missed.
+- **W1 runs `splatsoak`'s wand file:** it sends a message every 2 s for S1 to count.
+- **W2, W3 and D1 keep a game running** (`colorsays`, `colorsays`, `picturemoves`).
+- **Controller A scans every 30 s; B every 45 s.**
+
 | # | Who | Task | Pass | Covers |
 |---|---|---|---|---|
-| 6.1 | You | Plug S1 into port 3 (battery stays in). Start `splatping` on it. | — | — |
-| 6.2 | Agent | Log S1 for 30 min while A scans every 30 s. | No reset; Splat linked throughout; every scan answered | C2 |
-| 6.3 | You | Near the end: press the Splat a few times; switch the Splat off for 10 s, then on. | Presses answered; S1 relinks to the same Splat | C2 |
+| 6.1 | Agent | Copy `splatsoak` files to A (if not done); distribute to S1 and W1; start everything above; start logging S1 and both controllers' scans. Tell you when it's running. | All running | C8 |
+| 6.2 | You | Press the Splat a bit near the start, any time in the middle if you like, and a bit before you end. Mix slow presses and fast mashing. Tell the agent if any press got no response or felt slow. **To end, just tell the agent "stop".** Any length works; longer is better. | — | — |
+| 6.3 | Agent | Stop; read the logs; report the length of the run. | No device restarted; Splat never relinked; every logged press answered within 0.2 s and none felt slow to you; zero failed colour commands; 2 % or fewer wand messages missed; free memory flat; every device answered every scan and its game never stopped (`r` unchanged) | C2, C9, R6 |
 
 ## Phase 7: agent wrap-up (agent ~15 min)
 | # | Who | Task | Covers |
 |---|---|---|---|
-| 7.1 | Agent | Take ports 1–2. Read the games staged on A and B: A's class-only game has `CLASS_ONLY = True`, B's doesn't; 5.5's game is staged as `<slug>.py` + `<slug>_splat.py`. Reset both. | R12, C8 |
+| 7.1 | Agent | Take ports 1–2. `stats.get` on A and B against 2.10: no controller restart or link error during phases 5–6 (the connection under real use). Read the games staged on A and B: A's class-only game has `CLASS_ONLY = True`, B's doesn't; 5.5's game is staged as `<slug>.py` + `<slug>_splat.py`. Reset both. | R12, C8 |
 | 7.2 | Agent | Compare the screenshots with the rest of the app: fonts, colours, spacing, buttons, instructions of 5 words or fewer. | visual |
 | 7.3 | Agent | Write `results.md`; commit logs; push `joint-hw-run`; summary for oversight listing failures by file (coverage table). | — |
 
-**Your time:** about 95 minutes. **Elapsed:** about 4 hours (estimates).
+**Your time:** about 95 minutes, plus a few presses in phase 6. **Elapsed:** about 4 hours, plus however long phase 6 runs (estimates).
 
 ## Coverage: every change and its tests
 | Area | Changed files (`Bag3/Code/`) | Tests |
@@ -164,7 +175,7 @@ This phase is a path test of the app, not a test of code-generation quality (tha
 | Controller status forwarding, `cls` on find/push | `fleet.py` (both) | 3.1, 3.5, 3.6, 3.13 |
 | `fleet.set`, `fleet.start`, bad-address guard, shape cap 16 | `bdial_server.py`, `bbox_server.py`, `fleet.py` | 3.2, 3.3, 3.7, 3.8 |
 | Controller serves companion files | `code_sender.py` (both) | 3.11, 5.5 |
-| Controller connection and stability | all controller changes above | 1.5–1.7, 2.10 |
+| Controller connection and stability | all controller changes above | 1.5–1.7, 2.10, 7.1 |
 | Wand status timing and size rule | `Wand Module/lib/espnow_manager.py`, `main.py` | 3.1, 3.2, 3.4 |
 | Wand settings file, claim, `set_config` | `lib/device_cfg.py`, `main.py`, `lib/nfc_reader.py` | 2.3, 2.4, 3.7, 4.5 |
 | Wand `cls` rule, `CLASS_ONLY` | `lib/espnow_manager.py`, `main.py` | 3.6, 3.7, 5.6 |
@@ -174,7 +185,8 @@ This phase is a path test of the app, not a test of code-generation quality (tha
 | Wand deletions, tags, built-ins | deleted files, `lib/game_tags.py`, `lib/game_slots.py`, `flash_bundle/` | 2.2, 3.3, 4.2 |
 | Old wands unaffected | (compatibility) | 3.13, 4.6, 3.1, 3.4 |
 | Icon Display: claim, status, Find Me, `set_config`, `cls` | `Stations/IconDisplay/main.py`, `lib/*` | 2.2–2.5, 3.1, 3.3, 3.9 |
-| Companion firmware (first time on hardware) | `SplatCompanions/` | 2.2, 2.6, 2.7, 3.1, 3.3, 3.4, 3.6, 3.10, 3.11, 4.3, 4.4, 6.x |
+| Companion firmware (first time on hardware) | `SplatCompanions/` | 2.2, 2.6, 2.7, 3.1, 3.3, 3.4, 3.6, 3.10, 3.11, 4.3, 4.4, 6.1–6.3 |
+| Whole-room stability under load | all device firmware | 6.1–6.3 |
 | Device list | `ChatBroadcast/js/distribute.js`, `css/app.css`, `index.html` | 2.5, 5.1–5.4 |
 | Splat device file in the app | `js/roles.js`, `js/upload.js`, `js/app.js`, `js/chat.js`, `js/hardware.js`, `js/splat/*` | 1.5, 5.5, 7.1 |
 | "Other classes nearby?" | `js/prompt/buildRequest.js`, `knowledge/interview.md`, `platform.md` | 5.6, 7.1 |
