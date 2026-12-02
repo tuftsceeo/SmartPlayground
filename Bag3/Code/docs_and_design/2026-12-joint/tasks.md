@@ -12,17 +12,17 @@ Kept by oversight. Updated at every review. Plan sections (§) refer to
 - **Waiting**: blocked on another task (named).
 - **New**: added after the plan was approved (marked with the date).
 
-## Summary (2026-12-02 04:10 UTC)
+## Summary (2026-12-02 04:12 UTC)
 Each task is counted once, in the column for its current status.
 
 | Session | Tasks (incl. new) | Checked by oversight | Committed, unchecked | Planned, not done | New, not done |
 |---|---|---|---|---|---|
 | S1 Wand + Icon Display | 17 | 11 | 2 | 3 | 1 |
 | S2 Splat companion | 13 | 11 | 0 | 1 | 1 |
-| S3 Controllers + device list + Flasher | 14 | 13 | 0 | 0 | 1 |
+| S3 Controllers + device list + Flasher | 14 | 14 | 0 | 0 | 0 |
 | S4 Knowledge + Simulator | 8 | 5 | 0 | 3 | 0 |
 | Oversight | 3 | 0 | 0 | 3 | 0 |
-| **Total** | **55** | **40** | **2** | **10** | **3** |
+| **Total** | **55** | **41** | **2** | **10** | **2** |
 
 ## S1 — Wand + Icon Display (`joint-s1-wand-display`)
 | # | Task | § | Status |
@@ -78,7 +78,7 @@ Each task is counted once, in the column for its current status.
 | S3.11 | Guard `Fleet._send_one` cleanup on a malformed address | — | Checked (new 2026-12-02) |
 | S3.12 | Device list handles missing `role`, `r`, `sh`, `co`, `nk` | §9 | Checked (new 2026-12-02) |
 | S3.13 | Update app `ID_SHAPES`: BULLSEYE and SPIRAL replace SNOWFLAKE and TRIANGLE | §9 | Checked (new 2026-12-02; 111 shapes from shapes5.js, scrolling grid) |
-| S3.14 | Controllers keep up to 16 characters of `sh` (was 12; BATTERY_EMPTY is 13) | §9 | **New** 2026-12-02 |
+| S3.14 | Controllers keep up to 16 characters of `sh` (was 12; BATTERY_EMPTY is 13) | §9 | Checked (new 2026-12-02) |
 
 ## S4 — Game generation + Simulator (`joint-s4-gen-sim`, run by the S3 session)
 | # | Task | § | Status |
