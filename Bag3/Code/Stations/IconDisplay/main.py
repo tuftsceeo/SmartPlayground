@@ -42,7 +42,7 @@ import os
 
 from hubtype import HUB_TYPE, HUB_CONFIG
 from espnow_manager import ESPNowManager
-from nfc_reader import NfcReader, split_prefixed
+from nfc_reader import NfcReader, split_prefixed, is_valid_slug
 from display_tags import GAME_TAGS, CONTROL_TAGS
 import game_store
 import memprobe  # BENCH: see lib/memprobe.py docstring
@@ -115,7 +115,8 @@ NFC_ADDR = HUB_CONFIG["nfc_addr"]
 # TAG COMMANDS
 # ─────────────────────────────────────────────
 CONTROLS      = GAME_TAGS | CONTROL_TAGS
-BROADCAST     = {"getcode"}
+BROADCAST     = {"getcode", "claim"}
+DISPLAY_VERSION = "0.2.0"         # status_report "v"
 # Pulled games answer to their own slug. Computed once: the display resets
 # after every successful pull, so this cannot go stale.
 ALL_COMMANDS  = CONTROLS | set(game_store.slugs())
@@ -210,6 +211,9 @@ class _StartGameCapture:
         elif mt == "code_push":
             _queue_push(data)
             return "stop", data, mac            # end the game; idle loop pulls
+        elif mt == "set_config":
+            _set_config(self._enow, data, mac)
+            return None, None, None
         return mt, data, mac
 
     def __getattr__(self, attr):
@@ -287,7 +291,9 @@ def _launch_game(name, nfc, reader, enow):
 
 
 def _run_games(name, nfc, reader, enow):
-    """Run a game and chain force-switches without returning to idle."""
+    """Run a game and chain force-switches without returning to idle.
+    Find Me interrupting a game relaunches that game after it."""
+    global _RUNNING
     while is_game(name):
         try:
             play_func = _load_play(name)
@@ -295,6 +301,8 @@ def _run_games(name, nfc, reader, enow):
             _game_load_failed(name, e)
             return
         wrapper = _StartGameCapture(enow)
+        enow.class_only = getattr(sys.modules[game_module(name)], "CLASS_ONLY", False) is True
+        _RUNNING = name
         try:
             _start_play(play_func, name, nfc, reader, wrapper)
         except TypeError as e:
@@ -304,6 +312,9 @@ def _run_games(name, nfc, reader, enow):
                 raise
             _game_load_failed(name, e)
             return
+        finally:
+            enow.class_only = False
+            _RUNNING = None
         next_name = wrapper.pending_name
         # Drop the reference before unloading: play_func pins the module.
         play_func = None
@@ -314,8 +325,9 @@ def _run_games(name, nfc, reader, enow):
             _unload_game(name)
         memprobe.probe("post-unload:%s" % name)    # BENCH
         if next_name == "finddevice":
-            _find()
-            break
+            next_name = _find(enow)
+            if next_name is None:
+                next_name = name              # relaunch the interrupted game
         if not next_name or not is_game(next_name):
             break
         name = next_name
@@ -345,6 +357,8 @@ def check_broadcast(enow):
     if msg_type == "code_push":
         _queue_push(data)
         return "stop"                           # idle loop runs the pull
+    if msg_type == "set_config":
+        _set_config(enow, data, _mac)
     if msg_type == "raw":
         if _station is None:
             from display_station import Station
@@ -376,10 +390,58 @@ def _end_station():
     _station = None
 
 
-def _find():
+# ID colours (device_cfg.ID_COLORS) as the wand's leds.py draws them.
+_ID_RGB = {"RED": (130, 0, 0), "ORANGE": (120, 40, 0), "YELLOW": (110, 120, 0),
+           "LIME": (50, 210, 0), "GREEN": (0, 230, 0), "TEAL": (0, 180, 100),
+           "CYAN": (0, 180, 240), "BLUE": (0, 20, 255), "PURPLE": (50, 0, 250),
+           "MAGENTA": (120, 0, 160), "PINK": (200, 80, 120), "WHITE": (140, 150, 150)}
+FIND_MS = 5000
+GLYPH_ON_MS = 500       # each ID character, then dark for GLYPH_OFF_MS
+GLYPH_OFF_MS = 120
+
+
+def _find(enow):
+    """Find Me: show this display's ID for FIND_MS -- the nickname, or the
+    last 6 MAC digits, in its colour, then its shape (device_cfg.id_parts) --
+    polling the radio so the Dial's repeat copies are swallowed. Returns None
+    when it ran its course, "" on stop or code_push, or the game a start_game
+    named meanwhile."""
     import shapes
-    shapes.find_blink(panel, IDLE_INTENSITY)
+    import device_cfg
+    from espnow_manager import get_own_mac
+    names, co = device_cfg.id_parts(get_own_mac())
+    glyphs = [getattr(shapes, n) for n in names if hasattr(shapes, n)]
+    rgb = _ID_RGB.get(co, _ID_RGB["WHITE"])
+    panel.set_intensity(ALERT_INTENSITY)
+    start = time.ticks_ms()
+    shown = None
+    nxt = None
+    while time.ticks_diff(time.ticks_ms(), start) < FIND_MS:
+        mt, data, mac = enow.poll()
+        if mt == "stop":
+            nxt = ""
+            break
+        if mt == "code_push":
+            _queue_push(data)
+            nxt = ""
+            break
+        if mt == "set_config":
+            _set_config(enow, data, mac)
+        if mt == "start_game" and data.get("name") != "finddevice":
+            nxt = data.get("name")
+            break
+        k, t = divmod(time.ticks_diff(time.ticks_ms(), start), GLYPH_ON_MS + GLYPH_OFF_MS)
+        cur = k if t < GLYPH_ON_MS and glyphs else -1
+        if cur != shown:
+            shown = cur
+            if cur < 0:
+                panel.clear()
+            else:
+                shapes.draw_shape(panel, glyphs[k % len(glyphs)], rgb)
+        time.sleep_ms(20)
     panel.clear()
+    panel.set_intensity(IDLE_INTENSITY)
+    return nxt
 
 
 # ─────────────────────────────────────────────
@@ -453,6 +515,30 @@ def _espnow_pull_and_launch(enow, slug, host_id, replace=""):
 
 
 _pending_push = None              # (slug, host, replace) from a Dial code_push
+_RUNNING = None                   # slug of the game running now, for status_report "r"
+
+
+def _status_extra():
+    """status_report fields beyond battery/rssi/kind (message-format.md)."""
+    import game_slots
+    import device_cfg
+    d = game_slots.report(HUB_TYPE)
+    d.update(device_cfg.status())
+    if _RUNNING:
+        d["r"] = _RUNNING
+    d["v"] = DISPLAY_VERSION
+    return d
+
+
+def _set_config(enow, data, mac):
+    """set_config from the claiming controller: applied only if its cls is
+    ours (device_cfg), then one status_report so the app sees the change."""
+    import device_cfg
+    import shapes
+    if device_cfg.set_config(data, lambda v: hasattr(shapes, "SHAPE_" + v)):
+        enow.broadcast_status_report(enow._read_battery_for_report(), enow.get_rssi(mac))
+    else:
+        print("  set_config refused: %r" % (data,))
 
 
 def _queue_push(data):
@@ -485,7 +571,9 @@ def _boot():
         radio_ok = True
         enow.set_status_provider(lambda: None, kind=HUB_TYPE)
         import game_slots    # after the radio claim; adds slots to status_report
-        enow.status_extra = lambda: game_slots.report(HUB_TYPE)
+        import device_cfg    # after the radio claim: classroom and ID (/device.json)
+        enow.cls = device_cfg.get("cls")
+        enow.status_extra = _status_extra
     except Exception as e:
         print("  [WARN] ESP-NOW:")
         sys.print_exception(e)
@@ -626,7 +714,10 @@ def main():
                 server.release_panel()
                 _end_station()
                 if result[1] == "finddevice":
-                    _find()
+                    nxt = _find(enow)
+                    if nxt and is_game(nxt):
+                        panel.clear()
+                        _launch_game(nxt, nfc, reader, enow)
                 else:
                     panel.clear()
                     _launch_game(result[1], nfc, reader, enow)
@@ -648,6 +739,9 @@ def main():
             if uid is not None and uid == last_uid and \
                     time.ticks_diff(now, last_uid_ms) < UID_REPEAT_MS:
                 cmd = None             # same card still on the reader
+            elif cmd is None and is_valid_slug(reader.last_text):
+                # A start card for a game this display does not have.
+                _game_load_failed(reader.last_text, OSError("not installed"))
             if uid is not None:
                 last_uid = uid
                 last_uid_ms = now
@@ -669,6 +763,17 @@ def main():
                 idle_frame = 0
                 continue
 
+            # ── CLAIM ── this display's controller (joint plan section 1)
+            if head == "claim" and wanted_host:
+                import device_cfg
+                import shapes
+                device_cfg.claim(wanted_host)
+                enow.cls = wanted_host
+                print("  Claimed by controller %s" % wanted_host)
+                flash_glyph(shapes.SHAPE_CHECK, GREEN, hold_ms=600)
+                idle_frame = 0
+                continue
+
             # ── GAME DISPATCH ──
             if is_game(cmd):
                 panel.clear()
@@ -684,6 +789,9 @@ def main():
                 continue
 
             # Also where a game tag lands when this display does not have it.
+            if cmd in GAME_TAGS:
+                _game_load_failed(cmd, OSError("not installed"))
+                continue
             print("  Unknown command: %s" % cmd)
             import shapes
             flash_glyph(shapes.SHAPE_QUESTION, AMBER, hold_ms=400)
