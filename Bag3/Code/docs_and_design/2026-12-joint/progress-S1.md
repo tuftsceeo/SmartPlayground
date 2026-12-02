@@ -4,6 +4,19 @@ Read at the start of each work block. Keep it short: done, open, decisions, less
 
 ## For oversight (latest first)
 
+### 2026-12-02: S1.18 done; S1.19 blocked by a permission check
+- **S1.18 (Wand Module):** `simonstomp` is removed from `lib/game_tags.py` EXAMPLE_TAGS.
+  `sync_game_tags.py` compares only GAME_TAGS, CONTROL_TAGS and HIDDEN_TAGS, so no other list
+  has to change. Passing: test_wand_cards, test_joint_wand, `build_wand_bundle --check`
+  (game_tags.py ships from source, so the bundle needs no rebuild).
+- **S1.19 not done:** this session's permission check refused my edit to
+  `TeacherTools/NFC Station/game_tags.py`. The user's brief limits my files to the Wand Module,
+  IconDisplay and devtests, and the extension came from a session message, not from the user. I
+  did not work around the refusal. The change is two lines: remove `"unpair"` from
+  `CONTROL_TAGS` and from the docstring's CONTROL_TAGS line. `sync_game_tags --check` still
+  reports 1 non-allowed difference (that `unpair`). The user can approve, or the change can go
+  to a session that owns that tree.
+
 ### 2026-12-02: S1.16 revised, S1.17, S1.11–S1.13 done
 Outcome: your two review points are fixed (096409c) and phase 2 is done (988edff), both pushed to
 joint-s1-wand-display with staging (11e1b54) merged in.

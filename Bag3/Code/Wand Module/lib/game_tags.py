@@ -47,7 +47,6 @@ HIDDEN_TAGS = {"finddevice"}
 # codebreakers also have display halves (IconDisplay/games/).
 EXAMPLE_TAGS = {
     "echobeat",
-    "simonstomp",
     "movemixer",
     "colorsays",
     "picturemoves",
