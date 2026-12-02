@@ -53,9 +53,10 @@ INDEX_PATH = GAMES_DIR + '/index.json'
 STAGING_SUFFIXES = ('_icon.py', '_splat.py')
 
 # Writable no matter which games are loaded. "stop" exits any running game;
-# "battery" asks the wand to report its charge. These are plain NDEF card
+# "battery" asks the wand to report its charge; "claim" is written as
+# claim@<HOST_ID> (_card_text) and assigns a device to this controller. These are plain NDEF card
 # text, like every other entry -- card_writer.py does not use opcodes.
-UTILITY_TAGS = ("stop", "battery")
+UTILITY_TAGS = ("stop", "battery", "claim")
 UTILITY_GROUP = "Utility Tags"
 
 
@@ -86,6 +87,8 @@ def _card_text(label):
     """Card bytes for a tag. getcode tags carry this host's id, so a
     scanning wand or icon display can pin to this host; other tags are
     written as they are. Text already carrying an id is left alone."""
+    if label == 'claim':        # claim@<HOST_ID>: devices that read it join this controller
+        return label + '@' + HOST_ID
     if (label == 'getcode' or label.startswith('getcode:')) and '@' not in label:
         return label + '@' + HOST_ID
     return label
@@ -150,6 +153,8 @@ class BdialServer:
             "stats.reset": self.do_stats_reset,
             "fleet.scan": self.do_fleet_scan,
             "fleet.find": self.do_fleet_find,
+            "fleet.set": self.do_fleet_set,
+            "fleet.start": self.do_fleet_start,
             "fleet.distribute": self.do_fleet_distribute,
             "fleet.cancel": self.do_fleet_cancel,
             "file.begin": self.do_file,
@@ -826,6 +831,36 @@ class BdialServer:
         fl.distribute(self.code.mgr, slug, macs, replace)
         self.link.send({"type": "ok", "id": rid, "cmd": "fleet.distribute",
                         "slug": slug, "total": len(macs)})
+
+    def do_fleet_set(self, cmd, rid):
+        mac = cmd.get("mac")
+        fields = {}
+        for k in ("nk", "sh", "co"):    # empty string clears on the device
+            if isinstance(cmd.get(k), str):
+                fields[k] = cmd[k][:12]
+        if not mac or not fields:
+            self.link.send({"type": "error", "id": rid, "code": "no_mac" if not mac else "no_fields"})
+            return
+        fl = self._fleet_ready(rid)
+        if fl is None:
+            return
+        self.link.send({"type": "ok", "id": rid, "cmd": "fleet.set", "mac": mac,
+                        "acked": fl.set(self.code.mgr, mac, fields)})
+
+    def do_fleet_start(self, cmd, rid):
+        slug = cmd.get("slug")
+        macs = cmd.get("macs")
+        if not slug or not isinstance(slug, str):
+            self.link.send({"type": "error", "id": rid, "code": "unknown_slug"})
+            return
+        if not isinstance(macs, list) or not macs:
+            self.link.send({"type": "error", "id": rid, "code": "no_macs"})
+            return
+        fl = self._fleet_ready(rid)
+        if fl is None:
+            return
+        self.link.send({"type": "ok", "id": rid, "cmd": "fleet.start", "slug": slug,
+                        "total": len(macs), "acked": fl.start(self.code.mgr, slug, macs)})
 
     def do_fleet_cancel(self, cmd, rid):
         self._fleet_cancel("cancelled")
