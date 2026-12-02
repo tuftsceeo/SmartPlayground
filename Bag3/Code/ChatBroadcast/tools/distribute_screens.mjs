@@ -155,6 +155,12 @@ try {
     const old = page.locator(".dcard", { has: page.locator(".dist-badge", { hasText: "Needs update" }) });
     assert.deepEqual(await old.evaluateAll((els) => els.map((e) => e.dataset.mac)),
       ["AA:BB:CC:00:11:22", "AA:BB:CC:55:66:77"]);
+    // Shown only: the old wand stays selectable, keeps Find Me, and is not greyed
+    // (the companion is locked only because this game has no companion code).
+    assert.equal(await card.locator("input.dist-check:disabled").count(), 0);
+    assert.equal(await card.locator(".dist-unfit-note").count(), 0);
+    assert.equal(await old.locator(".dist-find").count(), 2);
+    assert.equal(await page.getByText(/before it can get new games/).count(), 0);
   });
   await step("Other controller rows cannot be picked or found", async () => {
     await page.locator('.dcard[data-mac="AA:BB:CC:AB:CD:EF"] .dname').click();
