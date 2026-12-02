@@ -79,6 +79,10 @@ All S3 tasks (S3.1–S3.11) are now done.
 ## S4 scope (taken over 2026-12-02; pushed on `joint-s3-controllers-app`)
 
 ### For oversight
+**2026-12-02 S3.14:** `do_fleet_set` keeps 16 characters of `sh` (12 for `nk`, `co`) in
+`BroadcastDial/BDialFirmware/bdial_server.py` and `BroadcastBox/BBoxFirmware/bbox_server.py`;
+`BATTERY_EMPTY` (13) now fits. Staging (`joint-claim-splat`) merged in. Idle until S1 phase 2.
+
 **2026-12-02 (resumed):** S4 commits now ride on `joint-s3-controllers-app` (as you said);
 `joint-s4-gen-sim` stays local only.
 - **S3.13 (any shape):** `ID_SHAPES` in `js/distribute.js` is now every `SHAPE_*` in

@@ -837,7 +837,7 @@ class BdialServer:
         fields = {}
         for k in ("nk", "sh", "co"):    # empty string clears on the device
             if isinstance(cmd.get(k), str):
-                fields[k] = cmd[k][:12]
+                fields[k] = cmd[k][:16 if k == "sh" else 12]
         if not mac or not fields:
             self.link.send({"type": "error", "id": rid, "code": "no_mac" if not mac else "no_fields"})
             return
