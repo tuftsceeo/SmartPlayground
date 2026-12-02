@@ -1518,6 +1518,7 @@ body.no-serial .no-serial-banner { display: block; }
 .dist-edit-row { margin: 0 0 12px; }
 .dist-edit-row > b { display: block; margin-bottom: 6px; font: 800 13px 'Nunito', ui-rounded, system-ui, sans-serif; }
 .dist-edit-shapes, .dist-edit-colors { display: flex; flex-wrap: wrap; gap: 6px; }
+.dist-edit-shapes { max-height: 168px; overflow-y: auto; }
 .dist-edit-shapes button, .dist-edit-colors button { border: 2px solid #e8e6f0; background: #fff; border-radius: 10px; padding: 4px; cursor: pointer; }
 .dist-edit-shapes button.on, .dist-edit-colors button.on { border-color: #6c4cd1; box-shadow: 0 0 0 2px #6c4cd1; }
 .dist-edit-shapes .thumb5 { grid-template-columns: repeat(5, 5px); grid-auto-rows: 5px; gap: 1px; background: #14121a; padding: 3px; border-radius: 5px; }

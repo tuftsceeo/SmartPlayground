@@ -25,6 +25,7 @@
 
 import { iconSvg } from "./icons.js";
 import { gameIconThumb } from "./ledicons/thumb5.js";
+import { SHAPES5 } from "./ledicons/shapes5.js";
 
 /** Simple mode is every mode but advanced; the body class is set by app.js. */
 const isSimple = () => !document.body.classList.contains("ui-advanced");
@@ -50,9 +51,9 @@ export const GROUPS = [
  */
 export const MIN_DEVICE_VERSION = "0.2.0";
 
-/** Choices in the edit pop-up: leds.py SHAPE_* (without SHAPE_) and colour names. */
-export const ID_SHAPES = ["STAR", "HEART", "MOON", "HOUSE", "TREE", "MUSIC", "LIGHTNING",
-  "DIAMOND", "RAINDROP", "BULLSEYE", "FISH", "BIRD", "GHOST", "FLAME", "HAPPY_FACE", "SPIRAL"];
+/** Choices in the edit pop-up: every leds.py SHAPE_* (without SHAPE_) and colour names. */
+export const ID_SHAPES = Object.keys(SHAPES5).map((k) => k.slice(6))
+  .sort((a, b) => (a.length === 1) - (b.length === 1));   // pictures first, then digits and letters
 export const ID_COLORS = ["RED", "ORANGE", "YELLOW", "LIME", "GREEN", "TEAL", "CYAN", "BLUE",
   "PURPLE", "MAGENTA", "PINK", "WHITE"];
 
