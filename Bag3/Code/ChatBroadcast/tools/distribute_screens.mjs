@@ -95,13 +95,13 @@ const ORIGIN = `http://localhost:${server.address().port}`;
 // devices claimed by another controller.
 const REPORTS = [
   { mac: "AA:BB:CC:85:F0:6C", kind: "wand", battery: 82, rssi: -52, g: [["freeze", "o"], ["tag", "o"]],
-    cls: "7a3f", nk: "BLUE1", sh: "STAR", co: "BLUE", r: "freeze", v: "3.1" },
-  { mac: "AA:BB:CC:12:34:56", kind: "icon_display", battery: 64, rssi: -61, g: [["tag", "o"]], cls: "7a3f", v: "3.1" },
-  { mac: "AA:BB:CC:9A:BC:DE", kind: "wand", battery: 40, rssi: -74, g: [], v: "3.1" },
+    cls: "7a3f", nk: "BLUE1", sh: "STAR", co: "BLUE", r: "freeze", v: "0.2.1" },
+  { mac: "AA:BB:CC:12:34:56", kind: "icon_display", battery: 64, rssi: -61, g: [["tag", "o"]], cls: "7a3f", v: "0.2.1" },
+  { mac: "AA:BB:CC:9A:BC:DE", kind: "wand", battery: 40, rssi: -74, g: [], v: "0.2.1" },
   { mac: "AA:BB:CC:00:11:22", kind: "wand", battery: 91, rssi: -58 },
   { mac: "AA:BB:CC:55:66:77", kind: "splat_companion", battery: 77, rssi: -66, g: [], v: "0.1" },
-  { mac: "AA:BB:CC:AB:CD:EF", kind: "wand", battery: 55, rssi: -70, g: [], cls: "beef", nk: "RED7", v: "3.1" },
-  { mac: "AA:BB:CC:FE:DC:BA", kind: "icon_display", battery: 23, rssi: -80, g: [], cls: "beef", v: "3.1" },
+  { mac: "AA:BB:CC:AB:CD:EF", kind: "wand", battery: 55, rssi: -70, g: [], cls: "beef", nk: "RED7", v: "0.2.1" },
+  { mac: "AA:BB:CC:FE:DC:BA", kind: "icon_display", battery: 23, rssi: -80, g: [], cls: "beef", v: "0.2.1" },
 ];
 
 let failed = 0;
@@ -137,7 +137,7 @@ try {
     const heads = await page.locator(".dist-group").allTextContents();
     assert.deepEqual(heads.map((h) => h.replace(/Tap.*/, "")),
       ["Mine (2)", "Not assigned (3)", "Other controller (2)"]);
-    assert.match(heads[2], /Tap this controller to claim/);
+    assert.match(heads[2], /Tap tag to claim/);
   });
   await step("labels: nickname or kind letter + 6 digits (S and X kinds)", async () => {
     const names = await page.locator(".dcard .dname-row b").allInnerTexts();
@@ -149,10 +149,12 @@ try {
     assert.equal(await page.locator(".dcard.dist-other .dist-find").count(), 0);
     assert.equal(await page.locator(".dcard.dist-other input.dist-check:disabled").count(), 2);
   });
-  await step("Needs update on the device with no v", async () => {
+  await step("Needs update on the devices with no v or v below 0.2.0", async () => {
     const card = page.locator('.dcard[data-mac="AA:BB:CC:00:11:22"]');
     assert.equal(await card.locator(".dist-badge", { hasText: "Needs update" }).count(), 1);
-    assert.equal(await page.locator(".dist-badge", { hasText: "Needs update" }).count(), 1);
+    const old = page.locator(".dcard", { has: page.locator(".dist-badge", { hasText: "Needs update" }) });
+    assert.deepEqual(await old.evaluateAll((els) => els.map((e) => e.dataset.mac)),
+      ["AA:BB:CC:00:11:22", "AA:BB:CC:55:66:77"]);
   });
   await step("Other controller rows cannot be picked or found", async () => {
     await page.locator('.dcard[data-mac="AA:BB:CC:AB:CD:EF"] .dname').click();
@@ -162,7 +164,7 @@ try {
   await step("details expand: games, playing, version, controller", async () => {
     await page.locator('.dcard[data-mac="AA:BB:CC:85:F0:6C"] .dist-more').click();
     const text = await page.locator(".dist-details").innerText();
-    for (const want of ["freeze", "tag ✓", "Playing", "3.1", "This one"]) assert.match(text, new RegExp(want));
+    for (const want of ["freeze", "tag ✓", "Playing", "0.2.1", "This one"]) assert.match(text, new RegExp(want));
     await page.locator('.dcard[data-mac="AA:BB:CC:AB:CD:EF"] .dist-more').click();
     assert.match(await page.locator(".dist-details").nth(1).innerText(), /beef/);
   });
