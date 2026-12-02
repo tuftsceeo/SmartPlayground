@@ -12,7 +12,7 @@ Kept by oversight. Updated at every review. Plan sections (§) refer to
 - **Waiting**: blocked on another task (named).
 - **New**: added after the plan was approved (marked with the date).
 
-## Summary (2026-12-02 04:35 UTC)
+## Summary (2026-12-02 04:45 UTC)
 Each task is counted once, in the column for its current status.
 
 | Session | Tasks (incl. new) | Checked by oversight | Committed, unchecked | Planned, not done | New, not done |
@@ -20,9 +20,9 @@ Each task is counted once, in the column for its current status.
 | S1 Wand + Icon Display | 19 | 19 | 0 | 0 | 0 |
 | S2 Splat companion | 14 | 14 | 0 | 0 | 0 |
 | S3 Controllers + device list + Flasher | 14 | 14 | 0 | 0 | 0 |
-| S4 Knowledge + Simulator | 8 | 5 | 0 | 3 | 0 |
+| S4 Knowledge + Simulator | 8 | 8 | 0 | 0 | 0 |
 | Oversight | 3 | 0 | 0 | 3 | 0 |
-| **Total** | **58** | **52** | **0** | **6** | **0** |
+| **Total** | **58** | **55** | **0** | **3** | **0** |
 
 ## S1 — Wand + Icon Display (`joint-s1-wand-display`)
 | # | Task | § | Status |
@@ -86,13 +86,13 @@ Each task is counted once, in the column for its current status.
 ## S4 — Game generation + Simulator (`joint-s4-gen-sim`, run by the S3 session)
 | # | Task | § | Status |
 |---|---|---|---|
-| S4.1 | Remove lobby, Splat host and wand-Splat game types from knowledge and checks | §7 | In progress |
+| S4.1 | Remove lobby, Splat host and wand-Splat game types from knowledge and checks | §7 | Checked (13 old splat_game_check failures fixed) |
 | S4.2 | Add the `splat` device file type | §8 | Checked (`378e9c2a`) |
 | S4.3 | "Other classes nearby?" choice → `CLASS_ONLY` | §4 | Checked (`378e9c2a`) |
 | S4.4 | Waiting-screen and role-card game patterns | Decisions | Checked (`378e9c2a`) |
 | S4.5 | `cls` as a reserved message key in `platform.md` | §4 | Checked (`378e9c2a`) |
-| S4.6 | Simulator: remove the JS lobby; add the companion | §7, §8 | In progress |
-| S4.7 | Rebuild CoderKit; run sync `--check` tools and tests | Testing | In progress |
+| S4.6 | Simulator: remove the JS lobby; add the companion | §7, §8 | Checked (Simulator pytest 90 passed; vendor resynced by oversight after S1.18) |
+| S4.7 | Rebuild CoderKit; run sync `--check` tools and tests | Testing | Checked (one baseline failure remains: CoderKit kit_test next-device chaining, 3 requests vs 2 expected) |
 | S4.8 | Triage the 13 baseline failures in `splat_game_check_test.mjs` | — | Checked (triaged: all 13 are lobby/Splat-host cases; fixed under S4.1) |
 
 ## Oversight

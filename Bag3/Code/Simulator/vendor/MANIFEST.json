@@ -196,9 +196,9 @@
       "vendor_sha256": "9bb744447e5bdb72e51c440d15a06a4d3ff1717192b48ed035927dede7ec2c23"
     },
     "lib/game_tags.py": {
-      "sha256": "4ee63fef21333b0bc58b363494487e92f4d0b562d97f06a7f1e3a63997add3c6",
+      "sha256": "2b4c4efffb677893c1fc8e53d0f4115cc3aea9041e5ca590710aa359456a081e",
       "source": "Bag3/Code/Wand Module/lib/game_tags.py",
-      "vendor_sha256": "4ee63fef21333b0bc58b363494487e92f4d0b562d97f06a7f1e3a63997add3c6"
+      "vendor_sha256": "2b4c4efffb677893c1fc8e53d0f4115cc3aea9041e5ca590710aa359456a081e"
     },
     "lib/hubtype.py": {
       "sha256": "96537a3f8eff7a860044e2c6ae273c8bb5b07d613f498dc9a54d05e454630432",
