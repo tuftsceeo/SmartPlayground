@@ -60,6 +60,14 @@ A new claim replaces `cls` only.
 |---|---|---|
 | `status_report` | existing `battery`, `rssi`, `kind`, `role`, `g` + new `cls`, `nk`, `sh`, `co`, `r` (running slug or absent), `v` (firmware version string) | Omit empty fields to save bytes. Keep under 240 bytes with the longest `g`. |
 
+Size rule (added 2026-12-02, from S1's measurement: all fields at maximum reached 289 bytes):
+- `status_report` is encoded with compact separators (`separators=(",", ":")`).
+- `role` is omitted when it is `"player"`.
+- If the frame is still over 240 bytes, drop optional fields in this order: `r`, `sh`, `co`, `nk`.
+  `cls`, `v`, `kind`, `battery` and `g` are always sent.
+- The app treats a missing `role`, `r`, `sh`, `co` or `nk` as unset.
+- Devices validate `set_config` values: `nk` A–Z0–9 up to 8 characters; `sh` and `co` must be known names.
+
 Reply-timing fixes in `_schedule_status_reply`:
 1. A pending reply is kept, not restarted, when another poll arrives.
 2. Slot = `((b[-1] >> 2) ^ b[-2]) % N_SLOTS`, plus 0–150 ms random jitter.
