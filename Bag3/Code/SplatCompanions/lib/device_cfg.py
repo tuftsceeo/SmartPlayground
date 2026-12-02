@@ -36,8 +36,15 @@ def _ok(key, val, leds):
     if key == "sh":
         return isinstance(getattr(leds, "SHAPE_" + val, None), tuple)
     if key == "co":
-        c = getattr(leds, val, None) if val.isupper() else None
-        return isinstance(c, tuple) and len(c) == 3
+        # A palette name (RED, SKY, PURPLE_DIM ...): not OFF/BLACK, and not
+        # UI constants such as GESTURE_COLOR_BRIGHT.
+        if not val.isupper() or val in ("OFF", "BLACK"):
+            return False
+        if "_" in val and not (val.endswith("_DIM") and val.count("_") == 1):
+            return False
+        c = getattr(leds, val, None)
+        return (isinstance(c, tuple) and len(c) == 3
+                and all(isinstance(x, int) for x in c))
     return False
 
 

@@ -40,11 +40,14 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
   - `self.cls` and the `cls` receive rule in `poll()`: a dict message whose `cls` differs from
     the stored one is dropped; `splat_join` is exempt.
   - `poll()` returns `splat_join` and (for this device's `mac`) `set_config`.
-  - `broadcast_status_report()` drops `r`, `co`, `sh`, `nk`, `role` (in that order) until the
-    report fits `REPORT_MAX` = 240 bytes. Reason: 3 slots of 16-char slugs plus the new fields
-    is 291 bytes, over ESP-NOW's 250. Raised with oversight.
-  - S1's Wand changes (status reply timing, `CLASS_ONLY`) are copied in when oversight sends
-    them; until then the reply timing is the old Wand's.
+  - `broadcast_status_report()` applies the message-format size rule: compact JSON
+    separators, no `role` when it is `"player"`, then drop `r`, `sh`, `co`, `nk` until the
+    frame fits `REPORT_MAX` = 240 bytes (`cls`, `v`, `kind`, `battery`, `g` always stay).
+    Interim companion code; replaced by S1's Wand version when that lands.
+  - **Copied from the Wand (S1, staging 2026-12-02):** the `_schedule_status_reply` timing
+    fix (keep a pending reply; slot from two address bytes plus 0–150 ms jitter), verbatim.
+  - Still to copy from S1: the `cls` rule (when it lands, replacing this tree's) and
+    `CLASS_ONLY` tagging in `broadcast()`.
 - `lib/splat_api.py` is the source of truth for `ChatBroadcast/tools/sync_splat_actions.py`.
   Do not edit this copy; edit the Wand's and re-sync.
 - `nfc_reader.py` / `pn532.py` are carried only because `game_store.py` imports from

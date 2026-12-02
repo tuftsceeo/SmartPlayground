@@ -134,6 +134,18 @@ b.send({"type": "set_config", "mac": MY, "cls": OWN, "nk": "bad name!"})
 b.run(500)
 check("set_config: invalid nickname skipped", "nk" not in compboot.read_cfg(), str(compboot.read_cfg()))
 
+b.send({"type": "set_config", "mac": MY, "cls": OWN, "co": "GESTURE_COLOR_BRIGHT", "sh": "NOPE"})
+b.run(500)
+check("set_config: unknown colour and shape names skipped", "co" in compboot.read_cfg()
+      and compboot.read_cfg()["co"] == "PURPLE" and compboot.read_cfg()["sh"] == "STAR",
+      str(compboot.read_cfg()))
+b.send({"type": "set_config", "mac": MY, "cls": OWN, "co": "OFF"})
+b.run(500)
+check("set_config: OFF is not an ID colour", compboot.read_cfg()["co"] == "PURPLE")
+b.send({"type": "set_config", "mac": MY, "cls": OWN, "co": "SKY"})
+b.run(500)
+check("set_config: palette colour SKY accepted", compboot.read_cfg()["co"] == "SKY")
+
 b = boot()
 b.send({"type": "set_config", "mac": MY, "cls": OWN, "nk": "X1"})
 b.run(500)
@@ -202,12 +214,11 @@ b.bcast({"type": "splat_join", "s": SPLAT_B, "name": None, "cls": OWN})
 b.run(2500)
 check("splat_join: no name -> cls only", starts(b) == [] and compboot.read_cfg() == {"cls": OWN})
 
-# status_report size. The message-format budget is 240 bytes "with the
-# longest g". 3 slots of 16-char slugs plus every new field is 291 bytes
-# (MicroPython json.dumps spacing, as CPython's), over ESP-NOW's 250, so the
-# companion's espnow_manager drops r, co, sh, nk, role (in that order) until
-# it fits. Raised with oversight 2026-12-02.
+# status_report size rule (message-format note): compact separators, no
+# role "player", then drop r, sh, co, nk until the frame fits 240 bytes;
+# cls, v, kind, battery and g always stay.
 import json  # noqa: E402
+import leds as _leds  # noqa: E402  (the flash copy)
 
 
 def report(slugs, cfg, batt=100):
@@ -219,15 +230,34 @@ def report(slugs, cfg, batt=100):
     return last_report(b)
 
 
-full = {"cls": OWN, "nk": "ABCDEFGH", "sh": "STAR", "co": "MAGENTA"}
-r = report(["abcdefghijklmno%d" % i for i in range(3)], full)
-n = len(json.dumps(dict(r, rssi=-100)))
-check("status: longest g + all fields still sent, <= 240 bytes (%d)" % n,
-      0 < n <= 240 and r.get("cls") == OWN and r.get("v") and len(r.get("g", [])) == 3,
-      "dropped: %s" % [k for k in ("r", "co", "sh", "nk", "role") if k not in r])
-r = report(["abc0"], full)
-check("status: one short slug keeps every field", all(k in r for k in ("r", "co", "sh", "nk", "role")),
-      json.dumps(r))
+def frame(r):
+    return len(json.dumps(dict(r, rssi=-100), separators=(",", ":")))
+
+
+longest_sh = max((n[6:] for n in dir(_leds) if n.startswith("SHAPE_")), key=len)
+_dc = sys.modules["device_cfg"]   # the flash copy main.py imported
+longest_co = max((n for n in dir(_leds) if _dc._ok("co", n, _leds)), key=len)
+longest_sh = max((n[6:] for n in dir(_leds) if n.startswith("SHAPE_") and _dc._ok("sh", n[6:], _leds)),
+                 key=len)
+worst = {"cls": OWN, "nk": "ABCDEFGH", "sh": longest_sh, "co": longest_co}
+r = report(["abcdefghijklmno%d" % i for i in range(3)], worst)
+n = frame(r)
+check("status worst case (3 x 16-char slugs, sh %s, co %s) sent, %d <= 240 bytes"
+      % (longest_sh, longest_co, n),
+      0 < n <= 240 and all(k in r for k in ("cls", "v", "kind", "battery"))
+      and len(r.get("g", [])) == 3 and "role" not in r,
+      "dropped: %s" % [k for k in ("r", "sh", "co", "nk") if k not in r])
+r = report(["abc0"], {"cls": OWN, "nk": "ABCDEFGH", "sh": "STAR", "co": "MAGENTA"})
+check("status: one short slug keeps every field, role player omitted",
+      all(k in r for k in ("r", "co", "sh", "nk")) and "role" not in r, json.dumps(r))
+
+# Reply timing (S1's fix, copied): polls 1 s apart keep the pending reply.
+b = boot()
+for _ in range(3):
+    b.bcast({"type": "status_poll"})
+    b.run(300)
+b.run(6000)
+check("status: 3 polls -> one reply pair, not restarted", len(b.reports()) == 2, str(len(b.reports())))
 
 # Code pull from the Dial's real code_sender.py (hub "splat_companion" is
 # served <slug>_splat.py), driven by code_push from the controller.
