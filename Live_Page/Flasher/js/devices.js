@@ -110,6 +110,20 @@ export const DEVICES = [
     hubConfig: false,
   },
   {
+    id: "splat_companion",
+    label: "Splat Companion",
+    icon: "footprints",
+    blurb: "One per Splat toy (XIAO ESP32-C6)",
+    manifest: "splat_companion.yml",
+    hubTypeValue: "splat_mini", // hubtype.txt ships in the folder
+    hubTypeAlias: "splat_companion", // status kind; don't warn if hubtype.txt is renamed
+    devicePathRoot: "/",
+    baudRate: 115200,
+    writeHubType: false,
+    preserveFiles: ["splat_mac.txt", "device.json"],
+    hubConfig: false,
+  },
+  {
     id: "crowpanel",
     label: "CrowPanel (bench)",
     icon: "monitor",
