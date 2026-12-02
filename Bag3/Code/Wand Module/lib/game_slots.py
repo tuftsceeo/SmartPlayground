@@ -15,9 +15,7 @@ SLOTS = GAMES_DIR + '/slots.json'
 MAX = 3
 
 # Must equal the .py files in this tree's games/ (tools/tests/test_game_slots.py).
-BUILTIN = ('colorpads', 'colorsays', 'echobeat', 'host_lobbytest',
-           'host_patternstomp', 'host_relaycolor', 'host_splattag',
-           'movemixer', 'picturemoves', 'simonstomp')
+BUILTIN = ('colorsays', 'echobeat', 'movemixer', 'picturemoves')
 
 
 def _on_disk():
@@ -48,8 +46,8 @@ def _decl(line):
 
 def mode_of(slug):
     """s solo, h Splat host, l plain lobby, o ordinary, x invalid (the wand
-    refuses it). Presence decides, as in main.py _splat_limits/_splats_local;
-    values are left to the wand's own load check."""
+    refuses it). Presence decides. The wand now refuses s, h and l games too
+    (main.py _LOBBY_KEYS); the letters still tell the app what a slot holds."""
     seen = set()
     try:
         with open(GAMES_DIR + '/' + slug + '.py') as f:

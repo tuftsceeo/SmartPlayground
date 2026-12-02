@@ -346,6 +346,18 @@ g = [x[3] for x in mine(b, "gmsg")]
 check("CLASS_ONLY game: its broadcasts carry the wand's cls; off after",
       g == [{"type": "gmsg", "cls": "7a3f"}] and b.wand.enow.class_only is False, str(g))
 
+# ── S1.12: a pulled game declaring a lobby/Splat-host constant is refused ──
+for key, val in (("SPLAT_HOST", "True"), ("SPLATS_MIN", "1"), ("PLAYERS_MIN", "2"), ("SPLATS_LOCAL", "1")):
+    del wandsim.CALLS[:]
+    src = "%s = %s\n" % (key, val) + LOOP
+    b = boot(cards=NONE * 2 + ["lobbygame"] + NONE * 4, fast=True, games={"lobbygame": src})
+    check("pulled game declaring %s: load-failure display, play() not called, back to idle" % key,
+          '"where": "game_load", "slug": "lobbygame"' in b.out and key in b.out
+          and "loop:start" not in calls() and "game_start" not in b.out
+          and "lobbygame" not in b.m.sys.modules and b.m._RUNNING is None, b.out[-300:])
+b = boot(cards=NONE * 2 + ["lobbygame"] + NONE * 4, fast=True, games={"lobbygame": LOOP})
+check("...the same game without them still runs", "loop:start" in calls())
+
 # Built-in game tag with its file missing (last: removes goalrace.py from the temp flash)
 os.remove(os.path.join(wandboot.FLASH, "goalrace.py"))
 b = boot(cards=NONE * 2 + ["goalrace"] + NONE * 2, strict=True, fast=True)
