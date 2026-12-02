@@ -53,8 +53,7 @@ Check every default you choose against what the devices can do (the device and S
 ## The brief
 
 Say in one sentence that you have what you need, then write the brief between [GAME_BRIEF] and
-[/GAME_BRIEF] lines as a short bulleted list: Title, Wands (min–max; a Splat host game
-counts the host wand too, e.g. "3 wands: 2 players and the host"), Play (how children play
+[/GAME_BRIEF] lines as a short bulleted list: Title, Wands (min–max), Splats (if any), Play (how children play
 together; list each job and how many), Extras, How to play, What happens,
 Start and next round (how a round starts, what a win looks like, and that a new round follows),
 Cards, Other classes nearby (yes means our class only: `CLASS_ONLY`), Defaults I chose. Leave

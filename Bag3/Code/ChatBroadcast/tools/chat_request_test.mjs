@@ -206,8 +206,7 @@ await test("[GAME_SETTINGS:] is read for the simulator and hidden from the chat"
         "Here it is.",
         "[DEVICE: wand]",
         "```python",
-        "SPLATS_MIN = 1",
-        "def play(nfc, leds, buz, accel, i2c, enow, batt=None, net=None):",
+        "def play(nfc, leds, buz, accel, i2c, enow, batt=None):",
         "    pass",
         "```",
         "[GAME_NAME: Light the Splat]",
@@ -218,7 +217,7 @@ await test("[GAME_SETTINGS:] is read for the simulator and hidden from the chat"
     assert.ok(!shown.includes("GAME_SETTINGS"));
     assert.equal(extractCodeBlocks(reply).length, 1);
     // Out-of-range or non-integer fields are dropped; bad JSON is no settings.
-    assert.deepEqual(parseGameSettings('[GAME_SETTINGS: {"splats": 3, "wands": 2}]'), { wands: 2 });
+    assert.deepEqual(parseGameSettings('[GAME_SETTINGS: {"splats": 5, "wands": 2}]'), { wands: 2 });
     assert.equal(parseGameSettings('[GAME_SETTINGS: {"splats": "two"}]'), null);
     assert.equal(parseGameSettings("[GAME_SETTINGS: {splats: 2}]"), null);
     assert.equal(parseGameSettings("no marker"), null);

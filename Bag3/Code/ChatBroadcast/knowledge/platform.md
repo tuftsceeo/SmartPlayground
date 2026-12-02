@@ -20,15 +20,12 @@ The app reads these marker lines out of your reply and hides them from the teach
 - **`[NFC_CARDS: "value1", "value2"]`** exactly once if any game file reads NFC cards, listing every
   card value the game reacts to. Leave it out only when no file reads a card. The app uses it to
   tell the teacher which cards to write.
-- **`[GAME_SETTINGS: {"splat_host": 4, "wands": 2}]`** exactly once for a Splat host game,
-  **`[GAME_SETTINGS: {"splats": 2, "wands": 1}]`** for a solo Splat game (type 2, one wand with
-  its own 1-2 Splats), and **`[GAME_SETTINGS: {"wands": 2}]`** exactly once for any other game
-  played on more than one wand, as one line of JSON. Only the practice window reads it; the wand
-  never sees it. `splats` is how many Splats the solo wand drives (1 or 2), only for a type 2
-  game; `splat_host` is how many Splats the Splat host
-  holds (1 to 4), only for a Splat host game; `wands` is how many children's wands the game is
-  meant for (1 to 4, never counting a Splat host), 1 for
-  a game one child plays alone. The practice window shows that many wands, so a game that sends
+- **`[GAME_SETTINGS: {"wands": 2}]`** exactly once for any game played on more than one wand,
+  and **`[GAME_SETTINGS: {"splats": 2, "wands": 1}]`** for a game with a `[DEVICE: splat]` file,
+  as one line of JSON. Only the practice window reads it; no device sees it. `wands` is how many
+  children's wands the game is meant for (1 to 4), 1 for a game one child plays alone; `splats` is
+  how many Splats, each with its own companion, the game is meant for (1 to 4), only when the game
+  has a splat file. The practice window shows that many wands, so a game that sends
   messages between wands needs `wands` of at least 2.
 - **`[CHOICES: "option one", "option two", "option three"]`** optionally, as the very last line.
   Two to four short follow-up changes the teacher can tap instead of typing. Write each as the
@@ -97,8 +94,8 @@ them:
 `status_poll`, `status_report`.
 
 Also never use these as a game's own type: `song`, `song_ack`, `colors`, `code_push`, `set_role`,
-`set_config`, `splat_join`, `show`, `dance`, or anything starting with `pw_` (the lobby's own
-messages).
+`set_config`, `splat_join`, `show`, `dance`, or anything starting with `pw_` (messages of the retired
+lobby, which older wands still send).
 
 ### Reserved key `cls` — never put it in a game message
 
