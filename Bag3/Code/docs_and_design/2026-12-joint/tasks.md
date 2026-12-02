@@ -21,8 +21,8 @@ Each task is counted once, in the column for its current status.
 | S2 Splat companion | 14 | 14 | 0 | 0 | 0 |
 | S3 Controllers + device list + Flasher | 14 | 14 | 0 | 0 | 0 |
 | S4 Knowledge + Simulator | 8 | 8 | 0 | 0 | 0 |
-| Oversight | 3 | 0 | 0 | 3 | 0 |
-| **Total** | **58** | **55** | **0** | **3** | **0** |
+| Oversight | 3 | 1 | 0 | 2 | 0 |
+| **Total** | **58** | **56** | **0** | **2** | **0** |
 
 ## S1 — Wand + Icon Display (`joint-s1-wand-display`)
 | # | Task | § | Status |
@@ -98,7 +98,7 @@ Each task is counted once, in the column for its current status.
 ## Oversight
 | # | Task | Status |
 |---|---|---|
-| O.1 | Hardware run script for the user (final phase). Note: open the Flasher from the staging branch and set its advanced ref to `joint-claim-splat`; the hosted page lacks the companion entry until merge. | Drafted (`hardware-run.md`); final check after S3's last tasks |
+| O.1 | Hardware run script for the user (final phase). Note: open the Flasher from the staging branch and set its advanced ref to `joint-claim-splat`; the hosted page lacks the companion entry until merge. | Done (`hardware-run.md` + `hardware-run-companion.md`) |
 | O.2 | Sign-off and merge staging into `Chat_to_Tap_Doggle` | Waiting (hardware run) |
 | O.3 | Re-promote ChatBroadcast and Simulator copies into `Live_Page/` | Waiting (O.2) |
 

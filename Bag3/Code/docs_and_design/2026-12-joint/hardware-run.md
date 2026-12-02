@@ -1,5 +1,7 @@
 # Hardware run — joint plan (final phase)
 
+Status: ready (2026-12-02). All off-device checks pass on `joint-claim-splat`.
+
 The one hardware session for the joint plan, on staging branch `joint-claim-splat`. Everything here
 has passed off-device tests only. Follow `Bag3/Code/HARDWARE_PROTOCOL.md` for every USB step
 (`mpremote ... resume`). Tick each box and note what you saw; that record is what oversight signs
@@ -78,8 +80,9 @@ Allow about 90 minutes. The Splat companion part has its own sheet:
     - [ ] Done  Notes:
 
 12. **Our class only.** In ChatBroadcast on A, make a small game where wands signal each other
-    (for example "every button press adds one to a shared count") and answer the class question
-    "Our class only". Send it to A's Mine wands. Do the same on B with "Everyone nearby".
+    (for example "every button press adds one to a shared count"). When it asks "Other classes
+    nearby?", choose **Yes, keep us apart**. Send it to A's Mine wands. Do the same on B and
+    choose **No, just us**. (Optional: try both games in the Simulator first.)
     Play both at once, side by side.
     - **You should see:** A's wands ignore B's presses. B's wands react to everyone's.
     - [ ] Done  Notes:
