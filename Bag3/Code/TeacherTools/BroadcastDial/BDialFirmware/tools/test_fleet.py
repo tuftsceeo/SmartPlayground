@@ -43,6 +43,7 @@ class FakeMgr:
         self._peers[mac] = mac
 
     def remove_peer(self, mac):
+        bytes([int(p, 16) for p in mac.split(":")])   # a bad address would raise here too
         self._peers.pop(mac, None)
 
     def send_to(self, mac, msg):

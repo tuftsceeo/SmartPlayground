@@ -19,6 +19,7 @@ t("labels by kind", () => {
   assert.equal(deviceLabel(A, "wand"), "W-DD0001");
   assert.equal(deviceLabel(B, "icon_display"), "D-DD0002");
   assert.equal(deviceLabel(C, "splat_companion"), "S-DD0003");
+  assert.equal(deviceLabel(C, "splat_mini"), "S-DD0003");
   assert.equal(deviceLabel(C, null), "X-DD0003");
   assert.equal(deviceLabel("aa:bb:cc:85:f0:6c", "something_new"), "X-85F06C");
 });
@@ -174,7 +175,7 @@ t("headings: Mine, Not assigned, Other controller by cls vs host_id", () => {
   assert.deepEqual(s.rows.map((r) => s.group(r)), ["mine", "free", "other"]);
   assert.deepEqual(s.grouped().map((g) => [g.title, g.rows.length]),
     [["Mine", 1], ["Not assigned", 1], ["Other controller", 1]]);
-  assert.equal(s.grouped()[2].note, "Tap this controller to claim");
+  assert.equal(s.grouped()[2].note, "Tap tag to claim");
   assert.deepEqual(s.selectedMacs(), [A, B]);                      // other: not selected
   s.toggle(C, true, true);                                         // not even by override
   assert.deepEqual(s.selectedMacs(), [A, B]);
@@ -203,12 +204,15 @@ t("report config: nk/sh/co/r/v kept, and cleared when a later report omits them"
   assert.deepEqual([r.nk, r.sh, r.co, r.r], [null, null, null, null]);
   assert.equal(displayName(r), "W-DD0001");
 });
-t("needs update: missing v; a present v is current until a minimum is set", () => {
+t("needs update: missing v or below 0.2.0", () => {
   const s = new DistributeState();
   s.upsertReport({ mac: A, kind: "wand", g: [] });
-  s.upsertReport({ mac: B, kind: "wand", g: [], v: "0.1" });
-  assert.deepEqual(s.rows.map((r) => s.outdated(r)), [true, false]);
-  assert.deepEqual(s.selectedMacs(), [A, B]);                     // shown only, still sendable
+  s.upsertReport({ mac: B, kind: "wand", g: [], v: "0.1.9" });
+  s.upsertReport({ mac: C, kind: "wand", g: [], v: "0.2.0" });
+  assert.deepEqual(s.rows.map((r) => s.outdated(r)), [true, true, false]);
+  assert.deepEqual(s.selectedMacs(), [A, B, C]);                  // shown only, still sendable
+  assert.equal(versionOld("0.10.0"), false);                       // numeric, not string, compare
+  assert.equal(versionOld("1.0.0"), false);
   assert.equal(versionOld("1.2", "1.10"), true);
   assert.equal(versionOld("1.10", "1.2"), false);
   assert.equal(versionOld("2", "2.0"), false);

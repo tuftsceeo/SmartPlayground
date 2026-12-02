@@ -3,18 +3,18 @@
 Read at the start of each work block. Keep it short: done, open, decisions, lessons.
 
 ## For oversight
-**2026-12-02, companion pulls: done** (commit after 12fbda9). Tell S2 it can switch over.
-- `ROLE_FILES` gains `"splat_companion": ("_splat", False)` in **both** copies:
-  `BDialFirmware/code_sender.py` and `BBoxFirmware/code_sender.py`. A pull with hub
-  `splat_companion` gets `<slug>_splat.py`; no icons; unknown hubs are still refused.
-- Proof: py_compile on both; an off-device check of `CodeSender._lookup` / `_icon_path` against a
-  temp games dir passed on both copies (wand → `tag.py`, icon_display → `tag_icon.py`,
-  splat_companion → `tag_splat.py`, missing slug and `splat_mini` → refused).
-- App: kind `splat_companion` → S. I removed my provisional `splat_mini` mapping;
-  `distribute_test.mjs` and `distribute_screens.mjs` still all pass.
+**2026-12-02, review follow-ups: done** (commit after 32ccbb6; staging merged in first).
+- Companion pulls: `ROLE_FILES` `splat_companion` in both `BDialFirmware/code_sender.py` and
+  `BBoxFirmware/code_sender.py` (commit 32ccbb6). S2 can switch over.
+- `MIN_DEVICE_VERSION = "0.2.0"`, numeric compare per part; `splat_mini` → S restored.
+- Note under Other controller is now "Tap tag to claim".
+- `Fleet._send_one` (both trees) removes a peer only if `add_peer` succeeded; the test fake's
+  `remove_peer` now raises on a bad address, so `test_set_nack_and_bad_mac` covers it.
+- Overlay CSS moved from `distribute.js` into `css/app.css` "Distribute code" block.
+- Proof: py_compile both `fleet.py`; `test_fleet.py` OK on Dial, OK (1 skipped) on Box;
+  `distribute_test.mjs` and `distribute_screens.mjs` all pass; screenshot unchanged.
 
-Still open from my phase-1 report: (1) the `v` version format and minimum; (3) may the overlay CSS
-move from `distribute.js` into `css/app.css`; (4) OK to start the Flasher entry once S2 is merged.
+Waiting only on: your word that S2's tree is merged, for the Flasher entry.
 
 ## Done
 - **Phase 1, controllers** (commit 4c28a57). Each tree edited separately:
@@ -41,15 +41,14 @@ move from `distribute.js` into `css/app.css`; (4) OK to start the Flasher entry 
 
 ## Open
 - Phase 2: Flasher Splat Companion entry — waits for oversight to say S2's tree is merged.
-- `MIN_DEVICE_VERSION` is null until S1/S2 fix the `v` format.
 
 ## Decisions
 - Companion `kind` is `splat_companion` (oversight, 12-02) → S.
 - `claim` label in the menus; the HOST_ID suffix is added only at write time (no new
   module-scope string in the servers).
 - Edit pop-up offers 16 symbol shapes and 12 bright colours (leds.py names).
-- New overlay CSS is injected from `distribute.js` (`#dist-style`) because `css/app.css` is not in
-  S3's files; can move into app.css's "Distribute code" block if oversight allows.
+- Overlay CSS lives in `css/app.css` "Distribute code" (oversight allowed that block only).
+- `v` minimum 0.2.0 (message-format.md).
 - A device of another controller can never be selected (its firmware drops our `cls` sends).
 
 ## Lessons / pre-existing issues seen

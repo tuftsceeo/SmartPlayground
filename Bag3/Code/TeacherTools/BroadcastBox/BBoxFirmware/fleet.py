@@ -184,13 +184,15 @@ class Fleet:
         # Unicast for a MAC-layer ack; peer added only for this send, and
         # left alone if a code session already holds it.
         temp = mac not in self.mgr._peers
+        added = False
         try:
             if temp:
                 self.mgr.add_peer(mac)
+                added = True
             acked = self.mgr.send_to(mac, msg)
         except ValueError:      # not an AA:BB:.. address from the app
             acked = False
-        if temp:
+        if added:
             self.mgr.remove_peer(mac)
         return acked
 

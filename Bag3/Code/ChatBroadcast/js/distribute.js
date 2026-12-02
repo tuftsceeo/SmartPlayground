@@ -34,21 +34,21 @@ const KINDS = {
   wand: { prefix: "W", name: "Wand" },
   icon_display: { prefix: "D", name: "Icon display" },
   splat_companion: { prefix: "S", name: "Splat companion" },
+  splat_mini: { prefix: "S", name: "Splat companion" }, // early MiniSplatCompanion HUB_TYPE
 };
 
 /** Headings, in order. Other controller's devices are view only. */
 export const GROUPS = [
   { key: "mine", title: "Mine" },
   { key: "free", title: "Not assigned" },
-  { key: "other", title: "Other controller", note: "Tap this controller to claim" },
+  { key: "other", title: "Other controller", note: "Tap tag to claim" },
 ];
 
 /**
- * Oldest device firmware `v` that is current; a lower or missing `v` shows
- * "Needs update". null: any reported `v` is current (set when the devices'
- * version strings are fixed).
+ * Oldest device firmware `v` (MAJOR.MINOR.PATCH) that is current; a lower or
+ * missing `v` shows "Needs update". Joint-plan firmware reports 0.2.0 or later.
  */
-export const MIN_DEVICE_VERSION = null;
+export const MIN_DEVICE_VERSION = "0.2.0";
 
 /** Choices in the edit pop-up: leds.py SHAPE_* (without SHAPE_) and colour names. */
 export const ID_SHAPES = ["STAR", "HEART", "MOON", "HOUSE", "TREE", "MUSIC", "LIGHTNING",
@@ -391,29 +391,6 @@ function rowIcon(r, color) {
   return `<span class="dicon" style="color:${color}">${iconSvg(kindIcon(r.kind), { size: 36, strokeWidth: 2 })}</span>`;
 }
 
-/** Styles for the headings, details and edit pop-up (the rest is css/app.css "Distribute code"). */
-const DIST_CSS = `
-.dist-group { margin: 6px 0 -2px; font: 800 13px 'Nunito', ui-rounded, system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #6b6578; }
-.dist-group small { display: block; font-weight: 600; text-transform: none; letter-spacing: 0; color: #8a5a00; }
-.dcard.dist-other { cursor: default; background: #faf9fc; }
-.dcard .thumb5 { flex: none; grid-template-columns: repeat(5, 6px); grid-auto-rows: 6px; gap: 1px; background: #14121a; padding: 4px; border-radius: 6px; }
-.dcard .thumb5 i, .dist-edit-shapes .thumb5 i { border-radius: 1px; background: #26222e; }
-.dist-badge { font: 700 11px 'Nunito', ui-rounded, system-ui, sans-serif; padding: 2px 8px; border-radius: 999px; background: #fff1c7; color: #8a5a00 !important; white-space: nowrap; }
-.dist-badge.quiet { background: #eeecf3; color: #6b6578 !important; }
-.dcard .dist-icon-act { border: 0; background: none; padding: 2px 4px; color: #6b6578; cursor: pointer; display: inline-flex; }
-.dcard .dist-icon-act:hover { color: #6c4cd1; }
-.dist-details { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 13px; }
-.dist-details b { font-weight: 700; color: #231f2e; }
-.dist-edit-row { margin: 0 0 12px; }
-.dist-edit-row > b { display: block; margin-bottom: 6px; font: 800 13px 'Nunito', ui-rounded, system-ui, sans-serif; }
-.dist-edit-shapes, .dist-edit-colors { display: flex; flex-wrap: wrap; gap: 6px; }
-.dist-edit-shapes button, .dist-edit-colors button { border: 2px solid #e8e6f0; background: #fff; border-radius: 10px; padding: 4px; cursor: pointer; }
-.dist-edit-shapes button.on, .dist-edit-colors button.on { border-color: #6c4cd1; box-shadow: 0 0 0 2px #6c4cd1; }
-.dist-edit-shapes .thumb5 { grid-template-columns: repeat(5, 5px); grid-auto-rows: 5px; gap: 1px; background: #14121a; padding: 3px; border-radius: 5px; }
-.dist-edit-colors button span { display: block; width: 22px; height: 22px; border-radius: 50%; }
-.dist-edit-foot { display: flex; justify-content: flex-end; gap: 8px; }
-.dist-edit-foot button { width: auto; margin-top: 0 !important; padding: 8px 18px; }
-`;
 
 /** LED colour name → a CSS colour for a swatch. */
 function swatch(name) {
@@ -442,12 +419,6 @@ export class DistributeOverlay {
     this._unsub = [];
     this.el = (id) => document.getElementById(id);
     try { localStorage.removeItem(OLD_NICK_KEY); } catch {}
-    if (!document.getElementById("dist-style")) {
-      const st = document.createElement("style");
-      st.id = "dist-style";
-      st.textContent = DIST_CSS;
-      document.head.appendChild(st);
-    }
     // Start: fleet.start to the chosen Mine devices that hold the game.
     const send = this.el("btn-dist-send");
     this.startBtn = document.createElement("button");
