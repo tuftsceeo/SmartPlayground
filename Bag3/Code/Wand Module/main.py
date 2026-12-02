@@ -65,7 +65,8 @@ from leds import (
 )
 from power_led import PowerLed
 from buzzer import Buzzer
-from nfc_reader import NfcReader, split_prefixed, parse_splat_card
+from nfc_reader import NfcReader, split_prefixed, parse_splat_card, is_valid_slug
+import nfc_reader
 from actions import ActionRunner, ACTIONS, ANIMAL_SOUNDS, ACTION_RESOURCE, resolve_and_group, chain_to_str
 from battery import show_battery
 from espnow_manager import ESPNowManager
@@ -196,7 +197,7 @@ def game_module(name):
 # fills its 259-byte buffer with whatever the host sends, and from then on
 # every Ctrl-C is left unseen in the USB FIFO. lib/stdin_drain.py has the
 # source details; known_issues/2026-11-17-wand-ctrlc-stdin-full.md the test.
-WAND_VERSION = "0.1.0"
+WAND_VERSION = "0.2.0"
 
 
 def _emit(obj):
@@ -267,7 +268,7 @@ FIXED_TRIGGERS = {"buttondown", "buttonup", "whenshake"}
 COMBINATORS    = {"and", "then"}
 CONTROLS       = GAME_TAGS | CONTROL_TAGS
 UTILITY        = {"battery", "splathost", "player"}
-BROADCAST      = {"getcode"}
+BROADCAST      = {"getcode", "claim"}
 BASE_COMMANDS  = FIXED_TRIGGERS | ACTIONS | ANIMAL_SOUNDS | COMBINATORS | CONTROLS | UTILITY | BROADCAST
 # Pulled games answer to their own slug as a tag. Computed once at import:
 # the wand resets after every successful pull, so this can never go stale.
@@ -405,6 +406,9 @@ class _StartGameCapture:
         elif mt == "code_push":
             _queue_push(data)
             return "stop", data, mac            # end the game; idle loop pulls
+        elif mt == "set_config":
+            _set_config(self._enow, data, mac)
+            return None, None, None
         elif mt == "raw" and _pair_ctl is not None and isinstance(data, dict):
             r = _pair_ctl.on_msg(data, mac)
             if r == "who":
@@ -634,7 +638,10 @@ def _launch_game(name, nfc, leds, buz, accel, i2c, enow, batt_ref):
 
 
 def _run_games(name, nfc, leds, buz, accel, i2c, enow, batt_ref):
-    """Run a game and chain force-switches without returning to idle."""
+    """Run a game and chain force-switches without returning to idle.
+    Find Me (finddevice) interrupting a game relaunches that game after it."""
+    global _RUNNING
+    resume = None
     while is_game(name):
         try:
             play_func = _load_play(name)
@@ -671,6 +678,9 @@ def _run_games(name, nfc, leds, buz, accel, i2c, enow, batt_ref):
                 return
         if limits is None or net is not None:
             _emit({"type": "game_start", "slug": name})
+            enow.class_only = getattr(sys.modules[game_module(name)], "CLASS_ONLY", False) is True
+            _RUNNING = name
+            nfc_reader.on_splat = lambda a: _splat_join(enow, a)
             try:
                 try:
                     _start_play(play_func, name, nfc, leds, buz, accel, i2c,
@@ -684,6 +694,9 @@ def _run_games(name, nfc, leds, buz, accel, i2c, enow, batt_ref):
                     _game_load_failed(name, e)
                     return
             finally:
+                enow.class_only = False
+                _RUNNING = None
+                nfc_reader.on_splat = None
                 if net is not None:
                     net.close()
                 if splats is not None:
@@ -699,6 +712,14 @@ def _run_games(name, nfc, leds, buz, accel, i2c, enow, batt_ref):
         if UNLOAD_AFTER_GAME:
             _unload_game(name)
         memprobe.probe("post-unload:%s" % name)    # BENCH
+        if name == "finddevice":
+            if next_name == "finddevice":
+                next_name = None              # a repeat copy (the Dial sends 3)
+            if not next_name:
+                next_name = resume            # relaunch the interrupted game
+            resume = None
+        elif next_name == "finddevice":
+            resume = name
         if not next_name or not is_game(next_name):
             break
         name = next_name
@@ -733,6 +754,8 @@ def check_broadcast(enow, batt_ref, leds_ref, buz_ref):
     if msg_type == "code_push":
         _queue_push(data)
         return "stop"                           # idle loop runs the pull
+    if msg_type == "set_config":
+        _set_config(enow, data, mac_str)
     if msg_type == "set_role" and isinstance(data, dict):
         import splat_host
         splat_host.set_role(data.get("role"))   # resets on a change
@@ -929,6 +952,44 @@ _pair_ctl = None                  # splatpair.SplatPairing for a paired wand
 _ROLE_PATH = "/role.txt"          # same file as lib/pairing.py ROLE_PATH
 _ROLE = ""                        # "splat_host" or "" (read after the radio is up)
 _pending_push = None              # (slug, host, replace) from a Dial code_push
+_RUNNING = None                   # slug of the game running now, for status_report "r"
+
+
+def _status_extra():
+    """status_report fields beyond battery/rssi/kind (message-format.md)."""
+    import game_slots
+    import device_cfg
+    d = game_slots.report(_ROLE)
+    d.update(device_cfg.status())
+    if _RUNNING:
+        d["r"] = _RUNNING
+    d["v"] = WAND_VERSION
+    return d
+
+
+def _set_config(enow, data, mac):
+    """set_config from the claiming controller: applied only if its cls is
+    ours (device_cfg), then one status_report so the app sees the change."""
+    import device_cfg
+    import leds as leds_mod
+    if device_cfg.set_config(data, lambda v: hasattr(leds_mod, "SHAPE_" + v)):
+        enow.broadcast_status_report(enow._read_battery_for_report(), enow.get_rssi(mac))
+    else:
+        print("  set_config refused: %r" % (data,))
+
+
+def _splat_join(enow, addr):
+    """A Splat sticker was read: tell the companion holding that Splat to
+    take this wand's class and join the running game (3 copies)."""
+    import device_cfg
+    msg = {"type": "splat_join", "s": addr, "name": _RUNNING}
+    c = device_cfg.get("cls")
+    if c:
+        msg["cls"] = c
+    for i in range(3):
+        if i:
+            time.sleep_ms(60)
+        enow.broadcast(msg)
 
 
 def _queue_push(data):
@@ -1073,7 +1134,9 @@ def _boot():
     except OSError:
         _ROLE = ""
     import game_slots    # after the radio claim; adds role and slots to status_report
-    enow.status_extra = lambda: game_slots.report(_ROLE)
+    import device_cfg    # after the radio claim: classroom and ID (/device.json)
+    enow.cls = device_cfg.get("cls")
+    enow.status_extra = _status_extra
     _boot_pairing(enow)
     if DEBUG_BOOT:
         memprobe.probe("post-ble")  # BENCH
@@ -1479,10 +1542,17 @@ def main():
             cmd, uid = read_with_feedback(reader)
             last_uid = uid
             if cmd is None:
+                # A start card for a game this wand does not have.
+                if is_valid_slug(reader.last_text):
+                    _game_load_failed(reader.last_text, OSError("not installed"))
                 time.sleep_ms(200); continue
 
             # ── SPLAT CARD / UNPAIR (idle loop only) ──
-            if cmd == "unpair" or parse_splat_card(cmd):
+            if parse_splat_card(cmd):
+                _splat_join(enow, parse_splat_card(cmd))
+                buz.confirm()
+                show_idle(last_soc, 0); continue
+            if cmd == "unpair":
                 _pair_card(cmd, enow)
                 last_activity_ms = time.ticks_ms()
                 idle_frame = 0
@@ -1506,6 +1576,15 @@ def main():
                 continue
 
             # ── UTILITY ──
+            if head == "claim" and wanted_host:
+                import device_cfg
+                device_cfg.claim(wanted_host)
+                enow.cls = wanted_host
+                print("  Claimed by controller %s" % wanted_host)
+                leds.show_shape(SHAPE_CHECK, GREEN)
+                buz.success()
+                time.sleep_ms(600)
+                show_idle(last_soc, 0); continue
             if cmd in ("splathost", "player"):
                 import splat_host
                 splat_host.set_role("splat_host" if cmd == "splathost" else "player")
@@ -1623,6 +1702,9 @@ def main():
             # Also where a game tag lands when this wand does not have that
             # game installed: game_module() returns None for it, so it is
             # simply a tag this wand does not know.
+            if cmd in GAME_TAGS:
+                _game_load_failed(cmd, OSError("not installed"))
+                continue
             print("  Unknown command: %s" % cmd)
             buz.reject()
             time.sleep_ms(200)

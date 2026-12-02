@@ -50,6 +50,7 @@ MY_MAC = "AA:00:00:00:00:07"
 PAIRING = os.path.join(FLASH, "pairing.json")
 PAIR_BOOT = os.path.join(FLASH, "pair_boot")     # main._PAIR_BOOT_PATH / splatpair.PAIR_BOOT_PATH
 BOOT_OK = os.path.join(FLASH, "boot_ok")         # main.BOOT_OK_PATH
+DEVICE = os.path.join(FLASH, "device.json")      # device_cfg.PATH
 
 
 class _Reset(BaseException):
@@ -84,10 +85,13 @@ class FakeReader:
     steps run out it raises KeyboardInterrupt, which ends main()."""
     steps = []
     timeouts = []
+    strict = False   # True: unknown text reads as None, as NfcReader does
 
     def __init__(self, nfc, commands, prefixes=()):
         self.cur = None
         self.n = 0
+        self.last_text = None
+        self.commands, self.prefixes = commands, prefixes
 
     def detect_tag(self, timeout=250):
         import time
@@ -103,8 +107,15 @@ class FakeReader:
         return "UID%d" % self.n, 0
 
     def read_command(self, **kw):
+        self.last_text = self.cur
         if self.cur is None:
             return None, None
+        if FakeReader.strict:
+            import nfc_reader
+            real = nfc_reader.NfcReader(None, self.commands, self.prefixes)
+            if not (self.cur in self.commands or nfc_reader.parse_splat_card(self.cur)
+                    or real._match_prefixed(self.cur)):
+                return None, "UID%d" % self.n
         return self.cur, "UID%d" % self.n
 
 
@@ -113,14 +124,17 @@ class _PairingPath(importlib.abc.MetaPathFinder):
     imported, so a test never imports it ahead of main()."""
 
     def find_spec(self, name, path, target=None):
-        if name not in ("pairing", "splatpair"):
+        if name not in ("pairing", "splatpair", "device_cfg"):
             return None
         spec = importlib.machinery.PathFinder.find_spec(name, path)
         real_exec = spec.loader.exec_module
 
         def exec_module(module):
             real_exec(module)
-            if name == "pairing":
+            if name == "device_cfg":
+                module.PATH = DEVICE
+                wandsim.CALLS.append("import:device_cfg")
+            elif name == "pairing":
                 module.PATH = PAIRING
             else:
                 module.PAIR_BOOT_PATH = PAIR_BOOT
@@ -153,7 +167,7 @@ class FakeButton:
 
 def boot(cause=machine.SOFT_RESET, macs=None, in_range=(), ble_fail=None, ticks=10,
          file_text=None, cards=None, setup=None, my_mac=MY_MAC, games=None, pair_boot=None,
-         fast=False, keep_files=False):
+         fast=False, keep_files=False, device=None, strict=False):
     """Boot main.main() once.
 
     cards: list of None / card text, one per NFC detect (see FakeReader); when
@@ -168,6 +182,8 @@ def boot(cause=machine.SOFT_RESET, macs=None, in_range=(), ble_fail=None, ticks=
     fast: write /boot_ok, so main runs the fast boot (no boot-stage LEDs).
     keep_files: leave /pairing.json, /pair_boot and /boot_ok as the last boot
       left them (macs, file_text, pair_boot and fast are ignored).
+    device: dict written to /device.json (claim and ID settings); None: none.
+    strict: the fake reader returns None for text NfcReader would not match.
     """
     if pair_boot is None:
         pair_boot = macs is not None or file_text is not None
@@ -182,12 +198,15 @@ def boot(cause=machine.SOFT_RESET, macs=None, in_range=(), ble_fail=None, ticks=
     for slug, text in (games or {}).items():
         with open(os.path.join(GAMES_DIR, slug + ".py"), "w") as f:
             f.write(text)
-    for f in () if keep_files else (PAIRING, PAIRING + ".tmp", PAIR_BOOT, BOOT_OK):
+    for f in () if keep_files else (PAIRING, PAIRING + ".tmp", PAIR_BOOT, BOOT_OK, DEVICE):
         if os.path.exists(f):
             os.remove(f)
     if keep_files:
         macs = file_text = None
         pair_boot = fast = False
+    if device is not None:
+        with open(DEVICE, "w") as f:
+            f.write(json.dumps(device))
     if macs is not None:
         with open(PAIRING, "w") as f:
             f.write(json.dumps({"splats": macs}))
@@ -209,6 +228,7 @@ def boot(cause=machine.SOFT_RESET, macs=None, in_range=(), ble_fail=None, ticks=
     sim.default_wand = wand
     FakeReader.steps = list(cards) if cards is not None else [None] * ticks
     FakeReader.timeouts = []
+    FakeReader.strict = strict
 
     src = open(os.path.join(FLASH, "main.py")).read()
     assert src.rstrip().endswith("\nmain()"), "main.py no longer ends with main()"
