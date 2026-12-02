@@ -78,8 +78,8 @@ Wands, the display and the companion run on their own batteries (confirmed).
 | 1.2 | Agent | Check the MicroPython version; deploy staging firmware (routine update); reset; record `host_id` (`identify`); copy the 0.4 test games to A's `/flash/games/`; reset A; `games.list`; `stats.get` as a baseline. | Boots, no WiFi out-of-memory; games listed | R1 |
 | 1.3 | You | On A: Utility Tags → **claim** → write a blank tag, label it "A". Read it back with the controller's Read. Same on B. Tell the agent the text. | Text is `claim@<A's host_id>` | R3 |
 | 1.4 | Agent | Release ports 1 and 2 (`lsof` shows them free). | — | — |
-| 1.5 | You | Open ChatBroadcast (localhost). Connect one tab to A, a second to B. Open the game library on A. | Connects; `splatping` card shows a Splat pill | — |
-| 1.6 | You | Scan on each (no devices on yet). Then unplug A's USB, plug it back, reconnect, scan. Same on B. | No error; reconnects first try | — |
+| 1.5 | You | Open ChatBroadcast (localhost). Connect one tab to A, a second to B. Open the game library on A. | Connects; `splatping` is listed (the controller library has no device pills; they show on My games, Example games and the send screen) | — |
+| 1.6 | You | Make sure each controller is on its home screen (a card screen turns its radio off). Scan on each (no devices on yet). Then unplug A's USB, plug it back, reconnect, scan. Same on B. | No error; reconnects first try | — |
 | 1.7 | You | **Leave both tabs connected** through phase 2 (the connection soak, about 45 min). Use them as a teacher would between devices: rescan, open the game library, open a device's details. | — | — |
 
 ## Phase 2: devices, one at a time on port 3 (you ~3 min per device)
