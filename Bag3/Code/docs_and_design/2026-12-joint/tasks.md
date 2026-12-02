@@ -12,17 +12,17 @@ Kept by oversight. Updated at every review. Plan sections (§) refer to
 - **Waiting**: blocked on another task (named).
 - **New**: added after the plan was approved (marked with the date).
 
-## Summary (2026-12-02 04:12 UTC)
+## Summary (2026-12-02 04:15 UTC)
 Each task is counted once, in the column for its current status.
 
 | Session | Tasks (incl. new) | Checked by oversight | Committed, unchecked | Planned, not done | New, not done |
 |---|---|---|---|---|---|
 | S1 Wand + Icon Display | 17 | 11 | 2 | 3 | 1 |
-| S2 Splat companion | 13 | 11 | 0 | 1 | 1 |
+| S2 Splat companion | 13 | 13 | 0 | 0 | 0 |
 | S3 Controllers + device list + Flasher | 14 | 14 | 0 | 0 | 0 |
 | S4 Knowledge + Simulator | 8 | 5 | 0 | 3 | 0 |
 | Oversight | 3 | 0 | 0 | 3 | 0 |
-| **Total** | **55** | **41** | **2** | **10** | **2** |
+| **Total** | **55** | **43** | **2** | **9** | **1** |
 
 ## S1 — Wand + Icon Display (`joint-s1-wand-display`)
 | # | Task | § | Status |
@@ -41,7 +41,7 @@ Each task is counted once, in the column for its current status.
 | S1.12 | Phase 2: refusal for games declaring lobby/Splat-host constants | §7 | In progress |
 | S1.13 | Phase 2: rebuild `flash_bundle/` | §7 | Waiting (S1.11) |
 | S1.14 | Off-device proofs: `cls` cases, `set_config` refusal, import order, old-firmware compatibility, `sync_game_tags --check` | Testing | Checked (old-firmware download path not covered: its existing test was already broken; code_push handling unchanged) |
-| S1.15 | Status size rule: compact JSON, omit role "player", drop r/sh/co/nk to fit 240 bytes; validate `set_config`; worst-case devtest | §3 | Committed (`5893166c`); held: its old-firmware check now compares against staging, fix pending |
+| S1.15 | Status size rule: compact JSON, omit role "player", drop r/sh/co/nk to fit 240 bytes; validate `set_config`; worst-case devtest | §3 | Committed (`5893166c`); held: its old-firmware check now compares against staging, fix pending. After merge, S2 swaps its interim size code for this one |
 | S1.16 | `set_config` `sh` accepts only the 16 shared ID shapes (not any `SHAPE_*`); use the updated list | §2 | Committed (`5893166c`); superseded by the any-shape decision, rework pending |
 | S1.17 | Pin the old-firmware reference in `test_joint_wand.py` to `Chat_to_Tap_Doggle` (staging now holds the new code) | Testing | **New** 2026-12-02 |
 
@@ -54,12 +54,12 @@ Each task is counted once, in the column for its current status.
 | S2.4 | `kind` `splat_companion`, `v` 0.2.0, `PULL_HUB` `splat_companion` | §3, §8 | Checked (pull through the Dial's real `code_sender` tested) |
 | S2.5 | Save the first Splat found to `/splat_mac.txt` | §8 | Checked |
 | S2.6 | `device_cfg.py` + status fields | §2, §3 | Checked |
-| S2.7 | `cls` receive rule: copy S1's `espnow_manager.py` changes | §4 | In progress (S1's code now on staging) |
+| S2.7 | `cls` receive rule: copy S1's `espnow_manager.py` changes | §4 | Checked (differs from the wand copy only by antenna, splat_join routing and the size rule) |
 | S2.8 | Find Me on the companion | §5 | Checked |
 | S2.9 | `splat_join` receive | §8 | Checked |
 | S2.10 | README: move out of "experiment", copies list, hardware-to-confirm list | §8 | Checked |
 | S2.11 | Same status size rule on the companion (copy S1's code) | §3 | Checked (new 2026-12-02; interim copy per the note, swap to S1's code under S2.7) |
-| S2.12 | Update `ID_SHAPES`: BULLSEYE and SPIRAL replace SNOWFLAKE and TRIANGLE | §2 | **New** 2026-12-02; changed by the any-shape decision: accept any shape the companion's `leds.py` has |
+| S2.12 | Update `ID_SHAPES`: BULLSEYE and SPIRAL replace SNOWFLAKE and TRIANGLE | §2 | Checked (new 2026-12-02; any shape in `leds.py`; bad field skipped) |
 | S2.13 | Hardware-run companion section drafted | Testing | Checked (merged; user questions batched by oversight) |
 
 ## S3 — Controllers + device list + Flasher (`joint-s3-controllers-app`)
