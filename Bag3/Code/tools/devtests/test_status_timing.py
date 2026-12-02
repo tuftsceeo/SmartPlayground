@@ -18,6 +18,9 @@ on both classes; "after" runs the code as it is in the trees.
 
 Storm scans get 0-150 ms of controller latency each (the bench host's gaps ran
 a little over the nominal period).
+Sim limit: before the fix, the 2.5 s and 2 s storms list 12 devices where the
+bench listed 16-17 and 14-16. The sim's gaps are near-exact and it models no
+collisions or timing spread, so a late slot never squeezes in between polls.
 
 Not modelled: radio collisions and controller-side drops (the bench lost under
 1% of reply copies with one quiet Dial), so "after" shows the push-back fix and

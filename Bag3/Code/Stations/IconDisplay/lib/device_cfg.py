@@ -13,6 +13,10 @@ import os
 PATH = '/device.json'
 KEYS = ('cls', 'nk', 'sh', 'co')
 NK_MAX = 8
+# set_config "sh" must be one of these (message-format.md, the app's ID_SHAPES).
+ID_SHAPES = ('STAR', 'HEART', 'MOON', 'HOUSE', 'TREE', 'MUSIC', 'LIGHTNING',
+             'DIAMOND', 'RAINDROP', 'BULLSEYE', 'FISH', 'BIRD', 'GHOST', 'FLAME',
+             'HAPPY_FACE', 'SPIRAL')
 # ID colours, by the wand's leds.py names (main.py _ID_RGB here). The default is
 # ID_COLORS[(b[-3] + b[-2] + (b[-1] >> 2)) % 12] on the MAC bytes; set_config
 # "co" must be one of these.
@@ -66,11 +70,13 @@ def _nk_ok(v):
 def set_config(data, shape_ok):
     """Apply a set_config message. Refused (False) unless the stored cls
     equals the message's, or if any given value is invalid. An empty string
-    clears that field. shape_ok(name) says whether SHAPE_<name> exists here."""
+    clears that field. sh must be in ID_SHAPES and shape_ok(name), which says
+    whether SHAPE_<name> exists here."""
     d = dict(load())
     if not d.get('cls') or data.get('cls') != d['cls']:
         return False
-    for k, ok in (('nk', _nk_ok), ('sh', shape_ok), ('co', lambda v: v in ID_COLORS)):
+    for k, ok in (('nk', _nk_ok), ('sh', lambda v: v in ID_SHAPES and shape_ok(v)),
+                  ('co', lambda v: v in ID_COLORS)):
         v = data.get(k)
         if v is None:
             continue

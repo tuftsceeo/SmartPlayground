@@ -27,6 +27,7 @@ N_SLOTS = 16
 BASE_DELAY_MS = 400
 SLOT_MS = 180
 REPORT_GAP_MS = 120
+STATUS_MAX = 240         # status_report frame budget (message-format.md)
 # Pause + single retry when a broadcast hits a momentarily-full ESP-NOW TX
 # queue (ESP_ERR_ESPNOW_NO_MEM) on rapid back-to-back sends.
 SEND_RETRY_MS = 30
@@ -380,7 +381,18 @@ class ESPNowManager:
                 d.update(self.status_extra())
             except Exception:
                 pass
-        return self.broadcast(d)
+        # Size rule (message-format.md): compact JSON, no role "player", then
+        # drop optional fields in this order until the frame fits.
+        if d.get("role") == "player":
+            del d["role"]
+        msg = json.dumps(d, separators=(",", ":"))
+        for k in ("r", "sh", "co", "nk", "role"):
+            if len(msg) <= STATUS_MAX:
+                break
+            if k in d:
+                del d[k]
+                msg = json.dumps(d, separators=(",", ":"))
+        return self.broadcast(msg)
 
     def send_score(self, mac_bytes, colors, elapsed_ms):
         msg = json.dumps({
