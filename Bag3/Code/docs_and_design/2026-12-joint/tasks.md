@@ -12,17 +12,17 @@ Kept by oversight. Updated at every review. Plan sections (§) refer to
 - **Waiting**: blocked on another task (named).
 - **New**: added after the plan was approved (marked with the date).
 
-## Summary (2026-12-02 03:25 UTC)
+## Summary (2026-12-02 03:30 UTC)
 Each task is counted once, in the column for its current status.
 
 | Session | Tasks (incl. new) | Checked by oversight | Committed, unchecked | Planned, not done | New, not done |
 |---|---|---|---|---|---|
 | S1 Wand + Icon Display | 15 | 1 | 0 | 13 | 1 |
-| S2 Splat companion | 11 | 9 | 0 | 1 | 1 |
+| S2 Splat companion | 11 | 10 | 0 | 1 | 0 |
 | S3 Controllers + device list + Flasher | 12 | 12 | 0 | 0 | 0 |
 | S4 Knowledge + Simulator | 8 | 0 | 0 | 7 | 1 |
 | Oversight | 3 | 0 | 0 | 3 | 0 |
-| **Total** | **49** | **22** | **0** | **24** | **3** |
+| **Total** | **49** | **23** | **0** | **24** | **2** |
 
 ## S1 — Wand + Icon Display (`joint-s1-wand-display`)
 | # | Task | § | Status |
@@ -52,11 +52,11 @@ Each task is counted once, in the column for its current status.
 | S2.4 | `kind` `splat_companion`, `v` 0.2.0, `PULL_HUB` `splat_companion` | §3, §8 | Checked (pull through the Dial's real `code_sender` tested) |
 | S2.5 | Save the first Splat found to `/splat_mac.txt` | §8 | Checked |
 | S2.6 | `device_cfg.py` + status fields | §2, §3 | Checked |
-| S2.7 | `cls` receive rule: copy S1's `espnow_manager.py` changes | §4 | In progress (`cls` rule in and checked; S1's timing and `CLASS_ONLY` code still to copy) |
+| S2.7 | `cls` receive rule: copy S1's `espnow_manager.py` changes | §4 | In progress (`cls` rule and S1's timing fix in and checked; S1's `cls`/`CLASS_ONLY` code still to copy) |
 | S2.8 | Find Me on the companion | §5 | Checked |
 | S2.9 | `splat_join` receive | §8 | Checked |
 | S2.10 | README: move out of "experiment", copies list, hardware-to-confirm list | §8 | Checked |
-| S2.11 | Same status size rule on the companion (copy S1's code) | §3 | **New** 2026-12-02 (interim guard in place; replace with S1's) |
+| S2.11 | Same status size rule on the companion (copy S1's code) | §3 | Checked (new 2026-12-02; interim copy per the note, swap to S1's code under S2.7) |
 
 ## S3 — Controllers + device list + Flasher (`joint-s3-controllers-app`)
 | # | Task | § | Status |
