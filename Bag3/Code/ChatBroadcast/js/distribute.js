@@ -52,7 +52,7 @@ export const MIN_DEVICE_VERSION = "0.2.0";
 
 /** Choices in the edit pop-up: leds.py SHAPE_* (without SHAPE_) and colour names. */
 export const ID_SHAPES = ["STAR", "HEART", "MOON", "HOUSE", "TREE", "MUSIC", "LIGHTNING",
-  "DIAMOND", "RAINDROP", "SNOWFLAKE", "FISH", "BIRD", "GHOST", "FLAME", "HAPPY_FACE", "TRIANGLE"];
+  "DIAMOND", "RAINDROP", "BULLSEYE", "FISH", "BIRD", "GHOST", "FLAME", "HAPPY_FACE", "SPIRAL"];
 export const ID_COLORS = ["RED", "ORANGE", "YELLOW", "LIME", "GREEN", "TEAL", "CYAN", "BLUE",
   "PURPLE", "MAGENTA", "PINK", "WHITE"];
 
