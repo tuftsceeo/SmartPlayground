@@ -14,7 +14,7 @@ ESP-NOW messages are JSON dicts sent through `espnow_manager`. The 240-byte fram
 | Device label | Kind letter + last 6 hex digits of the device address, e.g. `W-85F06C` | W wand, D icon display, S Splat companion, X unknown `kind` |
 | ID colours | In this order, index 0–11: `RED ORANGE YELLOW LIME GREEN TEAL CYAN BLUE PURPLE MAGENTA PINK WHITE` (`leds.py` names; same list as the app's `ID_COLORS`) | Fixed 2026-12-02 |
 | ID colour (default) | `ID colours[(b[-3] + b[-2] + (b[-1] >> 2)) % 12]` on the address bytes | The last byte alone is always a multiple of 4 and would give 3 colours |
-| ID shapes | `STAR HEART MOON HOUSE TREE MUSIC LIGHTNING DIAMOND RAINDROP BULLSEYE FISH BIRD GHOST FLAME HAPPY_FACE SPIRAL` (`leds.SHAPE_*` names without `SHAPE_`; the app's `ID_SHAPES`). `set_config` accepts only these for `sh` and only ID colours for `co`. Every name exists in the wand's `leds.py`, the Icon Display's `shapes.py` and the app's `shapes5.js` (BULLSEYE and SPIRAL replaced SNOWFLAKE and TRIANGLE, which the display lacks). | Fixed 2026-12-02 |
+| ID shapes | **Any** `SHAPE_*` name the device's own LED library defines (wand: `leds.py`; Icon Display: `shapes.py`), without `SHAPE_` (user decision 2026-12-02). The app offers every shape in `js/ledicons/shapes5.js`, which `sync_shapes5.py` generates from the wand's `leds.py`. A device that lacks the shape skips `sh` only and still applies the other fields. | Changed 2026-12-02 |
 | Splat companion `kind` | `"splat_companion"` (app letter S) | Bag3/AGENTS.md identity name |
 | Splat companion pull hub | `"splat_companion"`, served by `ROLE_FILES["splat_companion"] = ("_splat", False)` in Dial and Box `code_sender.py` | Added 2026-12-02 (S2 Q1/Q2) |
 | Firmware version `v` | Dotted `MAJOR.MINOR.PATCH` string. Firmware with this plan reports `0.2.0` or later (wand: bump `WAND_VERSION` to `0.2.0`; icon display and companion use their own constant on the same scheme). The app treats a missing `v` or one below `MIN_DEVICE_VERSION = "0.2.0"` as "Needs update". | Added 2026-12-02 |
@@ -27,7 +27,7 @@ ESP-NOW messages are JSON dicts sent through `espnow_manager`. The 240-byte fram
 |---|---|---|
 | `cls` | Claiming controller's `HOST_ID`; missing = unassigned | Claim tag only (and `splat_join` for a companion) |
 | `nk` | Nickname: A–Z and 0–9, up to 8 characters | `set_config` |
-| `sh` | ID shape: a `leds.SHAPE_*` name without `SHAPE_` | `set_config` |
+| `sh` | ID shape: any `SHAPE_*` name the device's LED library has, without `SHAPE_` | `set_config` |
 | `co` | ID colour: a `leds.py` colour name | `set_config` |
 
 A missing or corrupt file reads as `{}` (unassigned, default ID). Writes use temp file + rename.
