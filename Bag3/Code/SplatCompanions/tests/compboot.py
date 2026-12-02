@@ -181,8 +181,6 @@ def boot(splats=(SPLAT_A,), pin=None, cfg=None, games=None, batt=80, settle_ms=3
         with open(CFG_PATH, "w") as f:
             json.dump(cfg, f)
 
-    import network
-    network.WLAN.mac = wandsim.mac_bytes(COMP_MAC)
     sim, bus = wandsim.new_sim()
     comp = wandsim.Wand(sim, bus, COMP_MAC, "companion")
     for mac in splats:
@@ -211,6 +209,7 @@ def boot(splats=(SPLAT_A,), pin=None, cfg=None, games=None, batt=80, settle_ms=3
         exec(compile(src, m.__file__, "exec"), m.__dict__)
     finally:
         sys.stdout = old
+    sys.modules["network"].WLAN.mac = wandsim.mac_bytes(COMP_MAC)   # get_own_mac()
     m.ESPNowManager = lambda: comp.enow
     comp.enow.init = lambda: ORDER.append("<enow.init>")
     m.MAX17048 = (lambda i2c: FakeBatt(batt)) if batt is not None else _no_batt

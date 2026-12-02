@@ -60,12 +60,26 @@ class MiniSplat:
         return events
 
     def take_connect(self):
-        """True once per (re)connect."""
+        """True once per (re)connect. The first Splat found is saved to
+        MAC_PATH so this companion stays tied to it (delete it to re-pair)."""
         n = self.hub.links[0].connects
         if n != self._connects:
             self._connects = n
+            addr = self.address()
+            if addr and not _read_mac():
+                try:
+                    with open(MAC_PATH, "w") as f:
+                        f.write(addr)
+                    self.hub.pinned[0] = addr
+                    self.hub.links[0].pinned = True
+                except OSError as e:
+                    print("  [WARN] could not save %s: %s" % (MAC_PATH, e))
             return True
         return False
+
+    def address(self):
+        """This companion's Splat ("AA:BB:..") or None before one is found."""
+        return self.hub.links[0].mac_address or self.hub.pinned[0]
 
     def glow(self):
         u = self.group.unit(0)

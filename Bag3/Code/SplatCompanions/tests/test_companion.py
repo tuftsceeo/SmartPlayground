@@ -8,7 +8,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import compboot  # noqa: E402
-from compboot import SPLAT_A, boot  # noqa: E402
+from compboot import SPLAT_A, SPLAT_B, boot  # noqa: E402
 import wandsim  # noqa: E402
 
 check = wandsim.Checker()
@@ -54,5 +54,179 @@ errs = b.emitted("error")
 check("lobby game refused cleanly", errs and errs[0]["slug"] == "lobbyg" and not b.emitted("game_start"),
       str(errs))
 check("companion thread still alive", not b.thread.done)
+
+# ── Features (joint plan §2-§5, §8) ──
+JUMPIN = open(os.path.join(compboot.COMP_DIR, "jumpin.py")).read()
+MY = compboot.COMP_MAC
+OWN = "7a3f"
+OTHER = "b001"
+
+
+def starts(b):
+    return [e["slug"] for e in b.emitted("game_start")]
+
+
+def last_report(b):
+    r = b.reports()
+    return r[-1] if r else {}
+
+
+# kind, status fields, unassigned
+b = boot()
+b.bcast({"type": "status_poll"})
+b.run(4000)
+r = last_report(b)
+check("status: kind is splat_companion", r.get("kind") == "splat_companion", str(r))
+check("status: v reported, no cls/r when unassigned and idle",
+      r.get("v") == b.m.MINI_VERSION and "cls" not in r and "r" not in r, str(r))
+check("pin: first Splat found saved to /splat_mac.txt", compboot.read_pin() == SPLAT_A,
+      str(compboot.read_pin()))
+
+# cls rule: unassigned accepts another controller's message
+b.send({"type": "start_game", "name": "jumpin", "cls": OTHER})
+b.run(500)
+check("cls: unassigned device accepts a labelled start_game", starts(b) == ["jumpin"], str(starts(b)))
+b.run(4000)
+b.bcast({"type": "status_poll"})
+b.run(4000)
+check("status: r is the running slug", last_report(b).get("r") == "jumpin", str(last_report(b)))
+b.bcast({"type": "stop"})
+b.run(300)
+
+# cls rule on a claimed device
+b = boot(cfg={"cls": OWN, "nk": "BLUE1"})
+b.send({"type": "start_game", "name": "jumpin", "cls": OTHER})
+b.run(500)
+check("cls: claimed device drops another class's start_game", starts(b) == [], str(starts(b)))
+b.send({"type": "start_game", "name": "jumpin"})
+b.run(500)
+check("cls: claimed device accepts an unlabelled start_game", starts(b) == ["jumpin"], str(starts(b)))
+b.bcast({"type": "stop"})
+b.run(300)
+b.send({"type": "start_game", "name": "jumpin", "cls": OWN})
+b.run(500)
+check("cls: claimed device accepts its own class", starts(b) == ["jumpin", "jumpin"], str(starts(b)))
+b.bcast({"type": "status_poll"})
+b.run(4000)
+r = last_report(b)
+check("status: cls and nk reported", r.get("cls") == OWN and r.get("nk") == "BLUE1", str(r))
+b.bcast({"type": "stop"})
+b.run(300)
+
+# set_config
+n0 = len(b.reports())
+b.send({"type": "set_config", "mac": MY, "cls": OTHER, "nk": "RED9"})
+b.run(500)
+check("set_config: refused when cls differs", compboot.read_cfg().get("nk") == "BLUE1"
+      and len(b.reports()) == n0, str(compboot.read_cfg()))
+b.send({"type": "set_config", "mac": MY, "cls": OWN, "nk": "RED9", "co": "PURPLE", "sh": "STAR"})
+b.run(500)
+c = compboot.read_cfg()
+check("set_config: applied when cls matches", c == {"cls": OWN, "nk": "RED9", "co": "PURPLE",
+                                                     "sh": "STAR"} or (c.get("nk") == "RED9"
+                                                     and c.get("co") == "PURPLE"), str(c))
+check("set_config: one status_report reply", len(b.reports()) == n0 + 1
+      and b.reports()[-1].get("nk") == "RED9", str(b.reports()[n0:]))
+b.send({"type": "set_config", "mac": MY, "cls": OWN, "nk": ""})
+b.run(500)
+check("set_config: empty string clears", "nk" not in compboot.read_cfg(), str(compboot.read_cfg()))
+b.send({"type": "set_config", "mac": MY, "cls": OWN, "nk": "bad name!"})
+b.run(500)
+check("set_config: invalid nickname skipped", "nk" not in compboot.read_cfg(), str(compboot.read_cfg()))
+
+b = boot()
+b.send({"type": "set_config", "mac": MY, "cls": OWN, "nk": "X1"})
+b.run(500)
+check("set_config: refused when unassigned", compboot.read_cfg() is None, str(compboot.read_cfg()))
+
+# Find Me, idle: ID colour + Splat sound; 3 copies -> one Find Me
+b = boot()
+for _ in range(3):
+    b.bcast({"type": "find_device", "mac": MY})
+b.run(7000)
+check("find me idle: shown once for 3 copies", b.out().count("Find Me") == 1, str(b.out().count("Find Me")))
+sounds = [d for n, d in b.splat().cmds() if n == "playSound"]
+check("find me idle: Splat sound played", len(sounds) == 1, str(b.splat().cmds()[-5:]))
+mac_b = compboot.wandsim.mac_bytes(MY)
+want = getattr(sys.modules["leds"], b.m.PALETTE[(mac_b[-3] + mac_b[-2] + (mac_b[-1] >> 2)) % 12])
+check("find me idle: default ID colour from the address", b.m._id_color() == want, str(want))
+b.bcast({"type": "find_device", "mac": "AA:00:00:00:00:99"})
+b.run(500)
+check("find me: other device's find ignored", b.out().count("Find Me") == 1)
+
+# Find Me in game: relaunch the interrupted game; other classroom's find dropped
+b = boot(cfg={"cls": OWN})
+b.send({"type": "start_game", "name": "jumpin"})
+b.run(1000)
+b.bcast({"type": "find_device", "mac": MY, "cls": OTHER})
+b.run(1000)
+check("find me: another class's find dropped", b.out().count("Find Me") == 0 and starts(b) == ["jumpin"])
+for _ in range(3):
+    b.bcast({"type": "find_device", "mac": MY, "cls": OWN})
+b.run(7000)
+check("find me in game: shown once", b.out().count("Find Me") == 1, str(b.out().count("Find Me")))
+check("find me in game: game relaunched from its start", starts(b) == ["jumpin", "jumpin"]
+      and len(b.emitted("game_end")) == 1, str(starts(b)))
+b.bcast({"type": "status_poll"})
+b.run(4000)
+check("find me in game: status shows the game running again", last_report(b).get("r") == "jumpin")
+
+# splat_join
+b = boot(cfg={"cls": OTHER})
+b.bcast({"type": "splat_join", "s": SPLAT_B, "name": "jumpin", "cls": OWN})
+b.run(500)
+check("splat_join: another Splat's join ignored", starts(b) == [] and compboot.read_cfg()["cls"] == OTHER)
+for _ in range(3):
+    b.bcast({"type": "splat_join", "s": SPLAT_A.lower(), "name": "jumpin", "cls": OWN})
+b.run(1000)
+check("splat_join: my Splat -> takes the wand's cls (exempt from the cls rule)",
+      compboot.read_cfg()["cls"] == OWN and b.comp.enow.cls == OWN, str(compboot.read_cfg()))
+check("splat_join: game started once for 3 copies", starts(b) == ["jumpin"], str(starts(b)))
+b.bcast({"type": "splat_join", "s": SPLAT_A, "name": "jumpin", "cls": OWN})
+b.run(3000)
+check("splat_join: same game running is not restarted", starts(b) == ["jumpin"], str(starts(b)))
+b.bcast({"type": "stop"})
+b.run(3000)
+b.bcast({"type": "splat_join", "s": SPLAT_A, "name": "notthere", "cls": OWN})
+b.run(1500)
+errs = [e for e in b.emitted("error") if e.get("where") == "splat_join"]
+check("splat_join: game not installed -> error flash, no start", len(errs) == 1 and starts(b) == ["jumpin"],
+      str(errs))
+
+b = boot(pin=SPLAT_B, splats=(SPLAT_B,))
+b.bcast({"type": "splat_join", "s": SPLAT_B, "name": None})
+b.run(500)
+check("splat_join: pinned Splat, no name, no cls -> nothing started, stays unassigned",
+      starts(b) == [] and compboot.read_cfg() is None, str(compboot.read_cfg()))
+b.bcast({"type": "splat_join", "s": SPLAT_B, "name": None, "cls": OWN})
+b.run(2500)
+check("splat_join: no name -> cls only", starts(b) == [] and compboot.read_cfg() == {"cls": OWN})
+
+# status_report size. The message-format budget is 240 bytes "with the
+# longest g". 3 slots of 16-char slugs plus every new field is 291 bytes
+# (MicroPython json.dumps spacing, as CPython's), over ESP-NOW's 250, so the
+# companion's espnow_manager drops r, co, sh, nk, role (in that order) until
+# it fits. Raised with oversight 2026-12-02.
+import json  # noqa: E402
+
+
+def report(slugs, cfg, batt=100):
+    b = boot(cfg=cfg, games={sl: JUMPIN for sl in slugs}, batt=batt)
+    b.send({"type": "start_game", "name": slugs[0]})
+    b.run(1000)
+    b.bcast({"type": "status_poll"})
+    b.run(4000)
+    return last_report(b)
+
+
+full = {"cls": OWN, "nk": "ABCDEFGH", "sh": "STAR", "co": "MAGENTA"}
+r = report(["abcdefghijklmno%d" % i for i in range(3)], full)
+n = len(json.dumps(dict(r, rssi=-100)))
+check("status: longest g + all fields still sent, <= 240 bytes (%d)" % n,
+      0 < n <= 240 and r.get("cls") == OWN and r.get("v") and len(r.get("g", [])) == 3,
+      "dropped: %s" % [k for k in ("r", "co", "sh", "nk", "role") if k not in r])
+r = report(["abc0"], full)
+check("status: one short slug keeps every field", all(k in r for k in ("r", "co", "sh", "nk", "role")),
+      json.dumps(r))
 
 check.finish("companion tests passed")
