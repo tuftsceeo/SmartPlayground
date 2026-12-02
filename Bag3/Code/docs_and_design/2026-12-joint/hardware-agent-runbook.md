@@ -105,7 +105,7 @@ to do.
 |---|---|---|
 | A device missing from the list | that device's log while scanning | Look for `broadcast err`: a status reply over 250 bytes. Check the controller's serial JSON for the `status_report`. Send to oversight with the device's game list (`g`). |
 | A device under the wrong heading | the `status_report` line (`cls`) and the controller's `identity` `host_id` | Must match exactly (4 lowercase hex). A case mismatch is an app bug. |
-| Old wand not marked "Needs update", or greyed out | screenshot | A fix for greying (S3.15) may be pending. Note it; not blocking. |
+| Old wand not marked "Needs update" | screenshot | Its status reply has no `v`, so it should be marked. If not, it's an app bug: send to oversight, not blocking. Expected: a wand on current pre-plan firmware is still selectable; only firmware from before game slots (no game list in its reply) is greyed out, because its downloaded games fail to start. |
 | Storm drops devices | run the 11-18 bench script against controller A: `docs_and_design/2026-11-18-multi-controller-bench/runner.py`, then `analyze.py` (its slot column uses the old formula and is now meaningless; the per-window device counts still apply) | Off-device, 17 of 17 devices answered with 8 pollers. Record min/median/max devices per window. **Pass** if the median is all devices and the minimum is at most one short. Otherwise, collect logs from two missing devices and send to oversight. Radio collisions weren't simulated. |
 
 ### Steps 7–8: Find Me and edit
