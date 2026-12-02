@@ -76,22 +76,21 @@ t("every reported device starts selected", () => {
   s.upsertReport({ mac: C, kind: "icon_display", g: [], battery: null });
   assert.deepEqual(s.selectedMacs(), [A, B, C]);
 });
-t("old firmware (no g, no v): selected, sendable, shown as Needs update", () => {
+t("old firmware (no g): unselected, refused, and its ok counts as failed", () => {
   const s = new DistributeState();
   s.startScan();
-  s.upsertReport({ mac: A, kind: "wand", g: [], v: "0.2.0" });
+  s.upsertReport({ mac: A, kind: "wand", g: [] });
   s.upsertReport({ mac: B, kind: "wand" });              // no g: before game slots
   s.upsertReport({ mac: C, kind: "icon_display" });      // no g
-  assert.deepEqual(s.selectedMacs(), [A, B, C]);
-  assert.deepEqual(s.rows.map((r) => s.outdated(r)), [false, true, true]);
-  s.toggle(B, false);
+  assert.deepEqual(s.selectedMacs(), [A]);
   s.toggle(B, true);
-  assert.equal(s.rows[1].selected, true);
+  assert.equal(s.rows[1].selected, false);
+  s.toggle(B, true, true);                               // advanced override
   s.startDistribute();
-  s.applyProgress({ mac: A, ok: true, done: 1, total: 3 });
-  s.applyProgress({ mac: B, ok: true, done: 2, total: 3 });
+  s.applyProgress({ mac: A, ok: true, done: 1, total: 2 });
+  s.applyProgress({ mac: B, ok: true, done: 2, total: 2 });
   assert.deepEqual(s.rows.slice(0, 2).map((r) => [r.status, r.why]),
-    [["done", null], ["done", null]]);
+    [["done", null], ["failed", "needs_update"]]);
 });
 t("deviceNoun: wands, stations, else devices", () => {
   assert.equal(deviceNoun([]), "devices");

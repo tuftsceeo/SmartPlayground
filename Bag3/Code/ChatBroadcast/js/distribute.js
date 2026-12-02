@@ -173,6 +173,15 @@ export class DistributeState {
     return { heard: this.rows.filter((r) => r.heard).length, total: this.rows.length };
   }
 
+  /**
+   * True for a wand or icon display whose status_report has no `g`: firmware
+   * from before game slots. Its pull reports ok when the file lands, but the
+   * game then fails to start on it (red X), so it needs reflashing first.
+   */
+  needsUpdate(row) {
+    return (row?.kind === "wand" || row?.kind === "icon_display") && !Array.isArray(row.games);
+  }
+
   /** True when the game has code for this row's kind (or kinds are unknown). */
   fits(row) {
     return !this.kinds || this.kinds.has(row?.kind);
@@ -219,7 +228,7 @@ export class DistributeState {
       rssi: obj.rssi ?? null, role: obj.role ?? null, games, ...cfg,
       status: "", why: null,
     };
-    added.selected = this.fits(added) && this.group(added) !== "other";
+    added.selected = this.fits(added) && !this.needsUpdate(added) && this.group(added) !== "other";
     this.rows.push(added);
   }
 
@@ -284,7 +293,7 @@ export class DistributeState {
     const row = this._row(mac);
     if (!row || this.running) return;
     if (on && this.group(row) === "other") return; // it drops our cls-labelled code_push
-    if (on && !override && !this.fits(row)) return;
+    if (on && !override && (!this.fits(row) || this.needsUpdate(row))) return;
     row.selected = on;
   }
 
@@ -307,12 +316,15 @@ export class DistributeState {
 
   /**
    * dist_progress: ok null = pushed, true = updated, false = failed.
+   * ok from a device that needs updating only means the file landed, so it
+   * counts as failed ("needs_update").
    */
   applyProgress(obj) {
     const row = this._row(obj?.mac);
     if (row) {
-      row.status = obj.ok == null ? "pulling" : obj.ok ? "done" : "failed";
-      row.why = obj.ok === false ? obj.why || null : null;
+      const old = obj.ok === true && this.needsUpdate(row);
+      row.status = obj.ok == null ? "pulling" : obj.ok && !old ? "done" : "failed";
+      row.why = old ? "needs_update" : obj.ok === false ? obj.why || null : null;
     }
     if (typeof obj?.done === "number") this.done = obj.done;
     if (typeof obj?.total === "number") this.total = obj.total;
@@ -364,6 +376,9 @@ export function unfitText(kind, simple) {
   return simple ? `This game has no ${what}.`
     : `This game has no ${what}; sending will fail.`;
 }
+
+/** Why a device is greyed out: firmware from before game slots. */
+export const NEEDS_UPDATE_TEXT = "Needs a firmware update before it can get new games.";
 
 /** Card icon for a status_report kind. */
 function kindIcon(kind) {
@@ -680,12 +695,13 @@ export class DistributeOverlay {
     const sub = r.nk ? `${label} · ${kindName(r.kind)}` : kindName(r.kind);
     const other = grp === "other";
     const unfit = !s.fits(r);
-    // Simple mode cannot pick a device the game has no code for. Old
-    // firmware only shows "Needs update". Nobody picks another controller's.
-    const locked = other || (unfit && isSimple() && !r.selected);
+    const old = s.needsUpdate(r);
+    // Simple mode cannot pick a device the game has no code for, or one
+    // whose firmware predates game slots. Nobody picks another controller's.
+    const locked = other || ((unfit || old) && isSimple() && !r.selected);
     const card = document.createElement("div");
     card.className = `dcard${r.selected && !r.status ? " sel" : ""}${r.status ? ` dist-${r.status}` : ""}`
-      + `${unfit && !r.status ? " dist-unfit" : ""}${other ? " dist-other" : ""}`;
+      + `${(unfit || old) && !r.status ? " dist-unfit" : ""}${other ? " dist-other" : ""}`;
     card.dataset.mac = r.mac;
     const color = r.status === "failed" ? "#b0281c" : r.status === "done" ? "#1c9a82"
       : r.status ? "#6c4cd1" : r.selected ? "#231f2e" : "#c9c4dc";
@@ -693,7 +709,7 @@ export class DistributeOverlay {
     if (r.status) {
       tail = `<span class="dstatus dstatus-${r.status}" title="${esc(r.why || "")}">`
         + `${iconSvg(STATUS_GLYPH[r.status], { size: 22, strokeWidth: 2.5 })}`
-        + `${STATUS_TEXT[r.status]}</span>`;
+        + `${r.why === "needs_update" ? "Needs update" : STATUS_TEXT[r.status]}</span>`;
     } else {
       const batt = r.battery == null ? ""
         : `<span class="dbatt">${iconSvg("battery", { size: 20, strokeWidth: 2 })}${r.battery}%</span>`;
@@ -710,7 +726,8 @@ export class DistributeOverlay {
     const detail = r.status
       ? `<div class="dbar"><div class="dbar-fill dbar-${r.status}"></div></div>`
       : `<span>${esc(sub)}${r.role === "splat_host" ? " · Splat host" : ""} <span class="dist-sig dist-sig-${signalLevel(r.rssi)}" title="${r.rssi ?? "?"} dBm"><i></i><i></i><i></i></span></span>`
-        + (unfit ? `<span class="dist-unfit-note">${esc(unfitText(r.kind, isSimple()))}</span>` : "")
+        + (unfit ? `<span class="dist-unfit-note">${esc(unfitText(r.kind, isSimple()))}</span>`
+          : old ? `<span class="dist-unfit-note">${esc(NEEDS_UPDATE_TEXT)}</span>` : "")
         + details;
     const badges = (s.outdated(r) ? `<span class="dist-badge">Needs update</span>` : "")
       + (r.heard === false ? `<span class="dist-badge quiet">Not heard</span>` : "");
