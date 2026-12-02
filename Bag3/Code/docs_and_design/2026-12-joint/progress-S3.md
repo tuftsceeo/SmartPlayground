@@ -3,18 +3,27 @@
 Read at the start of each work block. Keep it short: done, open, decisions, lessons.
 
 ## For oversight
-**2026-12-02: S3.7–S3.11 done** (S3.8–S3.11 in commit 72e5752; staging merged in first).
-- S3.7 Companion pulls: `ROLE_FILES` `splat_companion` in both `BDialFirmware/code_sender.py` and
-  `BBoxFirmware/code_sender.py` (commit 32ccbb6). S2 can switch over.
-- S3.8 `MIN_DEVICE_VERSION = "0.2.0"`, numeric compare per part; `splat_mini` → S restored.
-- S3.10 Note under Other controller is now "Tap tag to claim".
-- S3.11 `Fleet._send_one` (both trees) removes a peer only if `add_peer` succeeded; the test fake's
-  `remove_peer` now raises on a bad address, so `test_set_nack_and_bad_mac` covers it.
-- S3.9 Overlay CSS moved from `distribute.js` into `css/app.css` "Distribute code" block.
-- Proof: py_compile both `fleet.py`; `test_fleet.py` OK on Dial, OK (1 skipped) on Box;
-  `distribute_test.mjs` and `distribute_screens.mjs` all pass; screenshot unchanged.
+**2026-12-02: S3.6 done** (Flasher Splat Companion entry; staging merged in first).
+- `Live_Page/Flasher/js/devices.js`: entry `splat_companion` ("Splat Companion", icon `footprints`),
+  `manifest: "splat_companion.yml"`, `hubTypeValue: "splat_mini"` (what `hubtype.txt` ships today),
+  `hubTypeAlias: "splat_companion"`, root `/`, no hubtype write, `preserveFiles` lists
+  `splat_mac.txt` and `device.json` (the Flasher only writes files, so both survive anyway).
+- `Live_Page/Flasher/manifests/splat_companion.yml`: the whole `Bag3/Code/SplatCompanions`
+  folder minus `.md` and `tests/`, so files S2 adds ship with no edit here.
+- `Live_Page/Flasher/README.md`: Splat Companion added to the device list.
+- Proof:
+  - The Flasher's own `parseManifestYaml` / `isExcludedPath` / `shouldIncludeFile` on the staging
+    folder keep 23 files: `hubtype.txt`, `jumpin.py`, `main.py`, `mini_splat.py`, `stubs.py` and
+    all 18 `lib/*.py`. This matches the README deploy list. Dropped: `README.md`, `tests/*`.
+  - `getDeviceByHubType("splat_mini")` returns `splat_companion`.
+  - Playwright: the Flasher page shows the card "Splat Companion / One per Splat toy" with no page
+    errors. The sandbox blocks the Tailwind and Lucide CDNs, so no card has icons here;
+    `footprints` exists in lucide-static 0.460.0.
+- Rechecked SplatCompanions just now: S2's branch adds `lib/device_cfg.py`, which the manifest
+  already includes. `hubtype.txt` is `splat_mini` on staging and S2's branch. If S2 renames it to
+  `splat_companion`, change `hubTypeValue` (one line).
 
-Waiting only on: your word that S2's tree is merged, for S3.6 (Flasher entry).
+All S3 tasks (S3.1–S3.11) are now done.
 
 ## Done
 - **Phase 1, controllers: S3.1–S3.4** (commit 4c28a57). Each tree edited separately:
@@ -40,7 +49,7 @@ Waiting only on: your word that S2's tree is merged, for S3.6 (Flasher entry).
     pass; other `*_test.mjs` unchanged.
 
 ## Open
-- S3.6 Flasher Splat Companion entry — waits for oversight to say S2's tree is merged.
+- None. Watch: S2 renaming `hubtype.txt` would need `hubTypeValue` changed in the Flasher.
 
 ## Decisions
 - Companion `kind` is `splat_companion` (oversight, 12-02) → S.
