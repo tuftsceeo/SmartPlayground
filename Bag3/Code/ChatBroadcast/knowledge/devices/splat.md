@@ -47,6 +47,10 @@ It holds this companion's one Splat:
 | `splats.unit(0)` | the Splat: `color(name)`, `color(name, part)`, `note(name)`, `sound(name)`, `play([name, ...])`, `off()` |
 | `splats.poll()` | call every loop: `("press", 0)`, `("release", 0)` or `None` |
 
+Sounds: `note(name)` plays a short note (about 0.4 s) every time it is called and stops by
+itself; never stop it. Call it once per press, not every loop. `sound(name)` plays an animal
+sound.
+
 Use only names from the SPLAT ACTION NAMES list. A Splat's lights split as **inner/outer** or
 **left/right** for `color(name, part)`; use one split at a time. The companion turns the Splat off
 after the game; do not.

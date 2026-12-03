@@ -1514,6 +1514,13 @@ body.no-serial .no-serial-banner { display: block; }
 .dist-replace-head p { margin: 0 0 12px; font-size: 14px; color: var(--muted); }
 .dist-replace-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 .dist-replace-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 44px; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 14px; background: #fff; cursor: pointer; text-align: left; font: 800 15px 'Nunito', ui-rounded, system-ui, sans-serif; color: var(--icon-ink); }
+.dist-push-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.dist-push-opt { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 14px; background: #fff; cursor: pointer; text-align: left; font: 800 15px 'Nunito', ui-rounded, system-ui, sans-serif; color: var(--icon-ink); }
+.dist-push-opt.on { border-color: #6c4cd1; background: #f7f5ff; color: #6c4cd1; }
+.dist-push-opt:disabled { opacity: .5; cursor: not-allowed; }
+.dist-push-opt small { margin-left: auto; font-weight: 600; color: var(--muted); }
+.dist-push-add { display: flex; gap: 8px; margin-top: 10px; }
+.dist-push-add input { flex: 1; min-width: 0; }
 .dist-replace-slot { font: 800 12px 'Nunito', ui-rounded, system-ui, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: var(--purple); }
 .dist-replace-label { font: 600 12px 'Nunito', ui-rounded, system-ui, sans-serif; color: var(--muted); }
 .dist-replace-game { display: flex; flex-direction: column; }
@@ -1646,6 +1653,9 @@ body.no-serial .no-serial-banner { display: block; }
 body.ui-advanced .advanced-only { display: revert !important; }
 body.ui-advanced .mybox-stats.advanced-only { display: block !important; }
 body.ui-advanced .more-item.advanced-only { display: flex !important; }
+body.ui-advanced .connect-tile.advanced-only { display: flex !important; }
+/* Simple mode hides the Wand tile; the Teacher hub tile spans the row. */
+body:not(.ui-advanced) .connect-tiles { grid-template-columns: minmax(0, 1fr); }
 .muted { color: var(--muted); font-size: 13px; }
 
 #toast {
@@ -1936,6 +1946,31 @@ body:not(.ui-advanced) .adv-only { display: none !important; }
 /* Both tiles are equal choices: one icon color, no device color. */
 .tile-icon { color: var(--purple); display: flex; height: 116px; align-items: center; justify-content: center; }
 #btn-connect-cancel { width: 100%; }
+/* Controller menu: three equal tiles (Games / Devices / Make tags). */
+body .connect-tiles.ctl-menu-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ctl-menu-tiles .tile-icon { height: 88px; }
+@media (max-width: 520px) { body .connect-tiles.ctl-menu-tiles { grid-template-columns: minmax(0, 1fr); } }
+/* Make tags walkthrough (js/tagMaker.js). */
+.overlay-card-tagmaker { max-width: 520px; text-align: left; }
+.tm-games, .tm-tags { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; max-height: 50vh; overflow: auto; }
+.tm-game { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 2px solid #e8e6f0;
+    border-radius: 16px; background: #fff; color: #231f2e; text-align: left; cursor: pointer; font-size: 16px; }
+.tm-game:hover, .tm-game:focus-visible { border-color: #6c4cd1; background: #f7f5ff; outline: none; }
+.tm-game b { flex: 1; }
+.tm-game span { color: var(--muted); }
+.tm-tag { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid #e8e6f0; border-radius: 12px; font-size: 16px; cursor: pointer; }
+.tm-tag input { width: 20px; height: 20px; }
+.tm-step { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 0; text-align: center; }
+.tm-glyph { color: var(--purple); }
+.tm-written .tm-glyph { color: #1c9a82; }
+.tm-failed .tm-glyph { color: #b0281c; }
+.tm-label { font-size: 22px; }
+.tm-line { font-size: 18px; margin: 8px 0; }
+.tm-bad { color: #b0281c; }
+.tm-foot { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.tm-foot button { width: auto; min-width: 96px; }
+/* Devices page (distribute overlay with no game): no checkboxes. */
+.dist-view .dist-check { display: none; }
 
 /* ---- Send game ---- */
 #send-confirm-overlay .overlay-card-send { max-width: 640px; padding: 36px 40px; text-align: left; }
