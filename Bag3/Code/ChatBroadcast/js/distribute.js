@@ -43,6 +43,14 @@ const KINDS = {
 export const PUSH_MAX = 8;
 export const PUSH_SLUG_MAX = 16;
 
+/** A typed game slug for Push games: lower case, letters/digits/_/- only, at most 16.
+ *  live: while typing, keep edge spaces (as _) so a space between words survives. */
+export function cleanSlug(text, live = false) {
+  const t = String(text || "");
+  return (live ? t : t.trim()).toLowerCase().replace(/\s+/g, "_")
+    .replace(/[^a-z0-9_-]/g, "").slice(0, PUSH_SLUG_MAX);
+}
+
 /** Headings, in order. Other controller's devices are view only. */
 export const GROUPS = [
   { key: "mine", title: "Mine" },
@@ -681,7 +689,8 @@ export class DistributeOverlay {
     if (!this.app._boxGames?.length && this.app.fetchBoxGames) {
       try { await this.app.fetchBoxGames(); } catch { /* list stays empty */ }
     }
-    this.push = { mac: row.mac, slugs: new Set((row.gm || []).slice(0, PUSH_MAX)) };
+    // extra: typed slugs and ones already on the remote but not on the controller.
+    this.push = { mac: row.mac, slugs: new Set((row.gm || []).slice(0, PUSH_MAX)), extra: [...(row.gm || [])] };
     this.render();
   }
 
@@ -691,12 +700,26 @@ export class DistributeOverlay {
       if (p.slugs.has(b.dataset.slug)) p.slugs.delete(b.dataset.slug);
       else if (p.slugs.size < PUSH_MAX) p.slugs.add(b.dataset.slug);
       this.render();
+    } else if (b.dataset.act === "add") {
+      this._addTyped();
     } else if (b.dataset.act === "push") {
       this._sendPush();
     } else {
       this.push = null;
       this.render();
     }
+  }
+
+  /** Add the typed slug to the list, ticked if there is room. */
+  _addTyped() {
+    const p = this.push;
+    const input = this.el("dist-replace").querySelector(".dist-push-input");
+    const slug = cleanSlug(input?.value);
+    if (!slug) return;
+    if (!p.extra.includes(slug)) p.extra.push(slug);
+    if (p.slugs.size < PUSH_MAX) p.slugs.add(slug);
+    this.render();
+    this.el("dist-replace").querySelector(".dist-push-input")?.focus();
   }
 
   /** fleet.set {mac, gm}: the remote shows one start button per slug. */
@@ -727,6 +750,7 @@ export class DistributeOverlay {
     const row = this.state._row(p.mac);
     const games = (this.app._boxGames || []).map((g) => ({ slug: g.slug, name: g.name || g.slug }))
       .filter((g) => g.slug);
+    for (const slug of p.extra) if (!games.some((g) => g.slug === slug)) games.push({ slug, name: slug });
     box.innerHTML = `<div class="dist-replace-head"><h3>Push games to ${esc(displayName(row))}</h3>`
       + `<p>Pick up to ${PUSH_MAX}.</p></div>`
       + `<div class="dist-replace-list dist-push-list">`
@@ -740,6 +764,9 @@ export class DistributeOverlay {
           + (long ? `<small>Name too long</small>` : "") + `</button>`;
       }).join("") : `<p>No games on the controller.</p>`)
       + `</div>`
+      + `<div class="dist-edit-row dist-push-add"><input type="text" class="dist-push-input" maxlength="${PUSH_SLUG_MAX}"`
+      + ` placeholder="Other game name" aria-label="Other game name">`
+      + `<button type="button" class="btn-secondary btn-compact" data-act="add">Add</button></div>`
       + `<div class="dist-edit-foot"><button type="button" class="btn-secondary btn-compact" data-act="cancel">Cancel</button>`
       + `<button type="button" class="btn-primary btn-compact" data-act="push">Push ${p.slugs.size}</button></div>`;
   }
@@ -892,7 +919,16 @@ export class DistributeOverlay {
   _renderPicker() {
     const box = this.el("dist-replace");
     box.classList.toggle("hidden", !this.picking && !this.edit && !this.push);
-    if (this.push) return this._renderPush();
+    if (this.push) {
+      this._renderPush();
+      const input = box.querySelector(".dist-push-input");
+      input.addEventListener("input", () => {
+        const c = cleanSlug(input.value, true);
+        if (c !== input.value) input.value = c;
+      });
+      input.addEventListener("keydown", (e) => { if (e.key === "Enter") this._addTyped(); });
+      return;
+    }
     if (this.edit) return this._renderEdit();
     if (!this.picking) return;
     const rows = this.state.fullRows(this.slug);

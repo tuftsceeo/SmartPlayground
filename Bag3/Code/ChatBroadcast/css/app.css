@@ -1501,6 +1501,8 @@ body.no-serial .no-serial-banner { display: block; }
 .dist-push-opt.on { border-color: #6c4cd1; background: #f7f5ff; color: #6c4cd1; }
 .dist-push-opt:disabled { opacity: .5; cursor: not-allowed; }
 .dist-push-opt small { margin-left: auto; font-weight: 600; color: var(--muted); }
+.dist-push-add { display: flex; gap: 8px; margin-top: 10px; }
+.dist-push-add input { flex: 1; min-width: 0; }
 .dist-replace-slot { font: 800 12px 'Nunito', ui-rounded, system-ui, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: var(--purple); }
 .dist-replace-label { font: 600 12px 'Nunito', ui-rounded, system-ui, sans-serif; color: var(--muted); }
 .dist-replace-game { display: flex; flex-direction: column; }
