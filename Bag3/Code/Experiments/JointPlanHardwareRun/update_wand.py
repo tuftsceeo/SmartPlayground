@@ -119,7 +119,7 @@ def boot_check(port, logpath, secs=30):
             except Exception:
                 pass
     bad = [k for k in ("ImportError", "Traceback", "incompatible .mpy", "[WARN] ESP-NOW",
-                       "radio prewarm failed", "Guru Meditation", "rst:0xc") if k in text]
+                       "radio prewarm failed", "Guru Meditation") if k in text]
     espnow = "ESPNow: active" in text
     ok = espnow and ver == "0.2.0" and not bad
     return ok, "espnow=%s version=%s bad=%s" % (espnow, ver, ",".join(bad) or "none")

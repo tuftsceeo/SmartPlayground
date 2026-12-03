@@ -41,3 +41,4 @@ A {"cmd":"fleet.scan"}
 A {"cmd":"fleet.start","slug":"jumpin","macs":["B4:3A:45:8A:8F:D8"]}
 sleep 4
 A {"cmd":"fleet.scan"}
+A {"cmd":"fleet.start","slug":"picturemoves","macs":["A0:F2:62:86:87:48"]}
