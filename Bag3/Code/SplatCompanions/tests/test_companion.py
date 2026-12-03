@@ -198,7 +198,7 @@ CODE = (_ledmod.CYAN, _ledmod.GREEN, _ledmod.PINK)   # COMP_MAC ..:12:34:58 -> 6
 check("find me idle: ID code from the address", b.m.splat.code == CODE, str(b.m.splat.code))
 segs = [(d[2] | d[3] << 8, tuple(d[4:7])) for n, d in b.splat().cmds() if n == "setLEDs"][-3:]
 check("find me idle: the Splat shows the code in 3 segments",
-      segs == [(0x000F, CODE[0]), (0x3030, CODE[1]), (0x0FC0, CODE[2])], str(segs))
+      segs == [(0x200F, CODE[0]), (0x1870, CODE[1]), (0x0780, CODE[2])], str(segs))
 b.bcast({"type": "find_device", "mac": "AA:00:00:00:00:99"})
 b.run(500)
 check("find me: other device's find ignored", b.out().count("Find Me") == 1)
@@ -509,7 +509,7 @@ check("id code: formula, ..:FF:FF:FF -> LIME, GREEN, LIME",
 check("id code: this companion's code on boot", b.m.splat.code == CODE, str(b.m.splat.code))
 segs = [(d[2] | d[3] << 8, tuple(d[4:7])) for n, d in b.splat().cmds() if n == "setLEDs"]
 check("id code: Splat shows it steady in 3 segments on connect",
-      segs[:3] == [(0x000F, CODE[0]), (0x3030, CODE[1]), (0x0FC0, CODE[2])], str(segs[:4]))
+      segs[:3] == [(0x200F, CODE[0]), (0x1870, CODE[1]), (0x0780, CODE[2])], str(segs[:4]))
 check("brightness: MULTIPLIER is 0.5 after boot", brightness.MULTIPLIER == 0.5,
       str(brightness.MULTIPLIER))
 n_seg = len(segs)
@@ -624,11 +624,11 @@ b.run(14 * 1500 + 2000)
 lines = [ln.strip() for ln in b.out().splitlines() if "splatmap:" in ln]
 check("splatmap: prints LED 0..13 then the segments",
       [ln for ln in lines if "LED" in ln] == ["splatmap: LED %d" % i for i in range(14)]
-      and any("segments 1=red (0, 1, 2, 3) 2=green (4, 5, 12, 13) 3=blue (6, 7, 8, 9, 10, 11)"
+      and any("segments 1=red (0, 1, 2, 3, 13) 2=green (4, 5, 6, 11, 12) 3=blue (7, 8, 9, 10)"
               in ln for ln in lines), str(lines[-3:]))
 masks = [d[2] | d[3] << 8 for n, d in b.splat().cmds()[mark:] if n == "setLEDs"]
 check("splatmap: one LED per step, then the 3 segment masks",
-      masks[:14] == [1 << i for i in range(14)] and masks[14:17] == [0x000F, 0x3030, 0x0FC0],
+      masks[:14] == [1 << i for i in range(14)] and masks[14:17] == [0x200F, 0x1870, 0x0780],
       str(masks[:17]))
 b.bcast({"type": "stop"})
 b.run(500)

@@ -101,7 +101,7 @@ runs. Which LEDs form each segment is not confirmed (see "Splat LED layout" belo
 ## Splat LED layout (questions for you)
 
 The Splat's 3 code segments were LED indexes 0-4, 5-9 and 10-13 (pie slices). After `splatmap`
-on hardware (2026-12-02) they are left / middle / right: 0-3, 4-5 + 12-13, 6-11 (`SEGMENTS` in
+on hardware (2026-12-02) they are left / middle / right bands of about equal area (the user's marked photo): 0-3 + 13, 4-6 + 11-12, 7-10 (`SEGMENTS` in
 `SplatCompanions/mini_splat.py`).
 
 - [ ] **Run `splatmap`.** Copy `SplatCompanions/tests/games/splatmap.py` and `splatmap_splat.py`
