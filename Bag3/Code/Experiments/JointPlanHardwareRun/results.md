@@ -38,3 +38,12 @@ Deploy note (Dial): `mpremote reset` returns before the board drops off USB (gon
 | 1.6 (scan) | PASS after a user action | A: scan, "No devices found", no error. B: "Scan failed." twice. The user reported the Box was still on its **Read card** screen from 1.3; after they returned it to home, the scan worked ("No devices found"). The firmware refuses fleet commands while NFC holds the radio (`_fleet_ready` → `not_serving`), and the app can't leave card mode. New known issue: `known_issues/2026-12-02-controller-card-mode-blocks-app.md`. |
 | 1.6 (replug) | PASS | The user unplugged and replugged both controllers. Both tabs reconnected by themselves. Console: A `link state waiting → live` at 18:59:41; B `tryAutoReconnect` attempt 1 found no port yet, attempt 2 reopened it, live at 18:59:42. The user had switched on two wands on **old firmware**. Rescan on each controller heard both: W-8570A0 (88 %) and W-8A8FD8 (86 %), "Not assigned (2)", **Needs update**, no error. Notes for 5.1: old unclaimed wands show **Find Me** and come **pre-ticked** for Send. |
 | 1.7 | IN PROGRESS | Both tabs left connected (Claude in Chrome; the agent drives them, the user picks ports). |
+
+## Phase 2
+Port note: after the 1.6 replug the ports renamed. The Box is now on `/dev/cu.usbmodem1101` (held by B's Chrome tab) and port 3 (the device port) is `/dev/cu.usbmodem101`. Dial A is still on 3101.
+
+| # | Result | Notes |
+|---|---|---|
+| 2.2 (W1) | STOPPED (waiting) | The wand on 101 (ESP32-C6) runs **MicroPython v1.27.0** (`v1.27.0 on 2025-12-09`), not v1.28.0, which the plan requires for XIAO boards (`wand_main.mpy` built with mpy-cross 1.28). Nothing copied; wand reset back into its old program. Its filesystem holds many files the joint plan deleted (`lib/splat_host.py`, `lobby_game.py`, `pairing.py`, `splatpair.py`, `ble_splat.py`…), and the Flasher bundle doesn't remove them. Log: `logs/W1-2.2-precheck.log`. |
+
+Flasher note (for later): `Live_Page/Flasher/manifests/wand.yml` lists `Bag2/Code/lib` + `Bag2/Code/Wand Module`, not Bag3. The Bag3 bundle is `Bag3/Code/Wand Module/flash_bundle/flash_manifest.json` (44 files, main.py hash matches).
