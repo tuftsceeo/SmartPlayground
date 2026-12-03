@@ -34,3 +34,4 @@ TAGREAD text='splat-ab4200005dd0' uid=89:D6:4B:91 splat=AB:42:00:00:5D:D0 hook=T
 TAGREAD text='splat-ab4200005dd0' uid=89:D6:4B:91 splat=AB:42:00:00:5D:D0 hook=True
 TAGREAD text='splat-a\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00' uid=89:D6:4B:91 splat=None hook=True
 TAGREAD text='splat-ab4200005dd0' uid=89:D6:4B:91 splat=AB:42:00:00:5D:D0 hook=True
+  Splat 0 release rgb=[0, 0, 0] tone=None
