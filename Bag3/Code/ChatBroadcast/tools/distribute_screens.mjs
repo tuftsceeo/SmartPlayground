@@ -179,7 +179,7 @@ try {
   await step("A Splat companion row shows its ID code as 3 dots", async () => {
     const card = page.locator('.dcard[data-mac="AA:BB:CC:55:66:77"]');
     const bg = await card.locator(".dist-code i").evaluateAll((els) => els.map((e) => e.style.background));
-    assert.deepEqual(bg, ["rgb(240, 122, 16)", "rgb(24, 184, 240)", "rgb(16, 184, 160)"]);   // ORANGE, CYAN, TEAL
+    assert.deepEqual(bg, ["rgb(24, 184, 240)", "rgb(22, 184, 74)", "rgb(224, 32, 32)"]);   // CYAN, GREEN, RED (6-colour ID code)
     assert.equal(await page.locator(".dist-code").count(), 1);                              // companions only
     if (SHOT_DIR) await card.screenshot({ path: resolve(SHOT_DIR, "1b-companion-row.png") });
   });
