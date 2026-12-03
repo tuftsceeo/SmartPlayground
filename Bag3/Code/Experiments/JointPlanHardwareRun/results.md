@@ -54,3 +54,4 @@ Flasher note (for later): `Live_Page/Flasher/manifests/wand.yml` lists `Bag2/Cod
 | 2.2 (W2) | WAITING | The wand plugged in as "second wand" was **W-8570A0** (MAC a0:f2:62:85:70:a0), the one kept on old firmware (W0). It runs MicroPython **v1.29.0**. Nothing copied; reset back into its program. Log: `logs/W2-2.2-precheck.log`. |
 
 - 2.2 (W2, attempt 2): wand W-862EA8 (MAC a0f262862ea8) on 101 reports MicroPython v1.29.0. Stopped before any copy per the v1.29+ rule; wand untouched. Log: logs/W2b-2.2-precheck.log. Awaiting decision.
+- 2.2 (W2) PASS: W-862EA8 (MAC a0f262862ea8) on **MicroPython v1.29.0** (allowed after backup per runbook 4a14d009). Backup of all 60 device files in backups/W-862EA8/. 44 manifest files copied (exit 0), /boot_ok removed by user, reset. Boot log: no "incompatible .mpy", no ImportError, ESPNow active, identity version 0.2.0. Logs: W2-2.2-deploy.log, W2-2.2-boot.log.
