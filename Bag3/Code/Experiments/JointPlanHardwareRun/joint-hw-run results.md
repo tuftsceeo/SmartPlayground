@@ -1,0 +1,67 @@
+# Joint HW run results — demo-12-2 @ b753d1ca (2026-12-03)
+
+| Step | Device / port | Result | Evidence |
+|---|---|---|---|
+| A1 copy | M5Paper remote, /dev/cu.usbserial-5B1F0126401 | Done: main.py, ui.py, espnow_manager.py, remote_games.py → /flash/ (all four differed; remote_games.py was new) | mpremote cp output |
+| A2 boot | M5Paper remote | Log shows UIFlow V2.4.3 banner, `ESPNow: active (MAC: 5C:01:3B:0D:BE:94)`, no traceback in 25 s. Six `i2c.master: port has not been initialized` lines from firmware before banner. | serial_monitor 25 s |
+| A3 screen | M5Paper remote | Not confirmed — awaiting user | — |
+| A4 controller scan | M5Paper remote | Not run — no controller connected | — |
+| B1 version | Capsule 1, /dev/cu.usbmodem101 | STOP: reads MicroPython v1.27.0-dirty (2026-11-18), machine 'M5STACK Capsule with ESP32-S3-FN8' (UIFlow special), not v1.28.0 ESP32_GENERIC_S3. Nothing copied; awaiting user decision on flashing. | mpremote exec sys.version |
+| B2 version | Capsule 2, /dev/cu.usbmodem1101 | STOP: reads MicroPython v1.27.0-dirty (2026-11-18), machine 'M5STACK Capsule with ESP32-S3-FN8' (UIFlow special), not v1.28.0 ESP32_GENERIC_S3. Nothing copied; awaiting user decision on flashing. | mpremote exec sys.version |
+| B decision | both Capsules | User chose to keep UIFlow (v1.27.0-dirty) instead of flashing v1.28.0. Two esptool attempts made the ports drop; nothing was erased. | user, esptool output |
+| B1 copy | Capsule 1, usbmodem101 | main.py, jumpin.py, stubs.py, mini_splat.py → /flash/; capsule_boot.py → /flash/boot.py; lib/*.py → /flash/libs/ (UIFlow has no /lib; /flash/libs is on sys.path); /flash/hubtype.txt = splat_capsule. G3/G14 question unanswered. | mpremote cp, readback |
+| B2 copy | Capsule 2, usbmodem1101 | Same as B1. | mpremote cp, readback |
+| B1/B2 boot | both Capsules | FAIL: `import main` → leds.py line 35 `ImportError: no module named 'neopixel'`. UIFlow build has no neopixel module. Boot log after reset not captured (USB re-enumerates). LED/power-hold/pairing checks not run. | mpremote exec import main |
+| B fix copy | both Capsules | origin/demo-12-2 @ c931d24c capsule_neopixel.py → /flash/libs/neopixel.py (extracted with git show; local checkout not pulled because of a pre-existing unresolved conflict in logs/wand-updates.log) | mpremote cp |
+| B1 boot (fix) | Capsule 1, usbmodem101 | STOP: neopixel import now passes; banner "Mini Splat Companion 0.2.0 (splat_capsule)", `ESPNow: active (MAC 48:27:E2:E3:AB:0C)`, then `MemoryError: memory allocation failed, allocating 1336 bytes` at splat_link.py:34 (via splat_hub.py:30 ← mini_splat.py:14 ← main.py:596 _boot). Run via `mpremote exec "import main"`, not a cold boot. | mpremote exec |
+| B2 boot (fix) | Capsule 2, usbmodem1101 | STOP: same path; `ESPNow: active (MAC 48:27:E2:E3:AC:78)`, then `MemoryError ... allocating 584 bytes` at splat_link.py:34. | mpremote exec |
+| B pins | both Capsules | User reports nothing wired to G3 or G14. | user |
+| B cold boot | both Capsules | User reports LED stays white on both after unplug/replug. No log captured (boot output lost during USB re-enumeration). Afterwards both consoles silent and no raw REPL (Ctrl-C ignored). Dropped by user before step 2 (.mpy); no further changes made. | user, serial probe |
+
+# Splat note audio test — demo-12-2 @ 6e20058d (2026-12-03)
+
+| Step | Device / port | Result | Evidence |
+|---|---|---|---|
+| 1 copy | Mini Splat companion, /dev/cu.usbmodem101 | PASS: SplatCompanions/lib/splat_api.py → :/lib/splat_api.py (reset, resume cp, reset). Log shows Splat AB:42:00:00:71:7E connected. The user reported the Splat shows the companion's 3 colours. | logs/splat-audio-testA.log |
+| 2 start | via Broadcast Box, /dev/cu.usbmodem3101 | PASS: splatsoak_splat.py not used (it plays no note on press). Sent `fleet.start splat_piano` to the Box; Box acked B4:3A:45:80:C0:20; companion log shows `game_start splat_piano` at 343 s. | Box reply, logs/splat-audio-testA.log |
+| 3 Test A (OFF_SENDS_ALLTASKS = True) | companion | FAIL: the user reported 0 of 10 presses made a note (a note played only when the note was first assigned to the Splat); the user reported the colour changed on every press. Log shows no [ERR] lines or relinks after game_start (Splat Piano prints nothing per press). | logs/splat-audio-testA.log |
+| 4 Test B (OFF_SENDS_ALLTASKS = False) | companion | NOT RUN: scratch copy deployed and splat_piano started, then the user redirected to the meow debug before pressing. | logs/splat-audio-testB.log (boot only) |
+| 5 meow debug (user request) | companion | PASS for sound: scratch splat_piano with pad.sound("cat") in place of pad.note(); repo splat_api.py. The user reported all 10 presses meowed, each cut off very fast. Log shows only 4 `piano press` lines for 10 presses. | logs/splat-audio-meow.log |
+| 6 timing debug (user request) | companion | FAIL: scratch splat_piano holds each note min 1 s / max 5 s; scratch splat_api.py NOTE_MS = 5000, OFF_SENDS_ALLTASKS = True. The user reported no sound at all. Log shows 5 `piano press: note note_c -> True` lines (writes queued), stops at 1 s, 2.8 s and 5 s, no [ERR]. | logs/splat-audio-timing.log |
+| 7 Test B on timing build | companion | FAIL: OFF_SENDS_ALLTASKS = False, notes held 1–5 s. The user reported no note on any press. Log shows 9 `piano press: note note_c -> True`, no [ERR]. Read-back confirmed the device loads /lib/splat_api.py with NOTE_MS 5000, OFF_SENDS_ALLTASKS False. | logs/splat-audio-timingB.log |
+| 8 REPL raw commands | companion, game stopped, fresh BLE link | FAIL for notes: the user reported only step 1 (playSound cat) made a sound. Silent: raw noteOn C 1 s with nothing before it (twice), after soundOff, after allTasksOff, noteOn G instrument 0, noteOn ended by soundOff. Log shows every write returned True (write-without-response; no Splat acknowledgement). | logs/splat-audio-repl.log |
+| restore | companion | Original device splat_piano.py and repo splat_api.py (6e20058d) copied back and reset; read-back matches. Debug builds kept outside the repo in the session scratchpad. | mpremote cp, cmp |
+| step 5 [ERR] search | all logs | No `[ERR] splat` lines in any saved log. | grep |
+
+# Splat note follow-up, REPL — demo-12-2 @ 6e20058d (2026-12-03)
+
+Mini Splat companion usbmodem101; scripts run with `mpremote resume run` after a fresh BLE link. Every write returned True (write-without-response; no Splat acknowledgement).
+
+| Test | Splat | Result | Evidence |
+|---|---|---|---|
+| 1 setVolume(255), noteOn(0,127,4,17) 0.5 s, noteOff, soundOff | AB:42:00:00:71:7E | FAIL: the user reported no note | logs/splat-note-t1.log |
+| 2 noteOn(1,255,4,16) 0.5 s, noteOff, soundOff (Bag2 wand values) | AB:42:00:00:71:7E | FAIL: the user reported no note | logs/splat-note-t2.log |
+| 3 Test 2 after setVolume(255) | AB:42:00:00:71:7E | FAIL: the user reported no note | logs/splat-note-t3.log |
+| 4 Test 1 after the user power-cycled the Splat | AB:42:00:00:71:7E | FAIL: the user reported no note | logs/splat-note-t4.log |
+| 5 Test 1 on a second Splat (/splat_mac.txt removed with the user's OK, auto-paired) | AB:42:00:00:5E:9F | FAIL: the user reported no note | logs/splat-note-t5.log |
+| restore | companion | /splat_mac.txt restored to AB:42:00:00:71:7E, companion reset | mpremote cp/cat |
+
+# Splat note power-cycle test, REPL — demo-12-2 @ c51ec601 (2026-12-03)
+
+Mini Splat companion usbmodem101, Splat AB:42:00:00:71:7E. Scripts run with `mpremote resume run` against the stopped program's `splat` (MiniSplat) object. Write pacing 50 ms (unchanged); commands at least 100 ms apart. Times are the companion's `ticks_ms`; host clock in each log. No stop commands except where listed. allTasksOff() was never needed (nothing stuck).
+
+Method note: stopping the program with Ctrl-C runs `close_all()`, which disconnects the Splat and sets its scan gate to refuse reconnects. Each script restored the gate (`L.scan_gate = splat._gate`), serviced the link until ready, then sent. The link also drops while the REPL sits idle; each script reconnects first.
+
+| Step | Commands (companion ms) | Result | Evidence |
+|---|---|---|---|
+| 1 | Splat power-cycled by the user; log showed `SplatLink: ready` (connects=1); program stopped (close_all disconnected it); reconnected in script (connects=2), ~1.3 s | — | logs/splat-pc-s2.log |
+| 2 | noteOn(0,127,4,17) 636671 → True; noteOff 637218 → True | not heard: the user reported no note | logs/splat-pc-s2.log |
+| 3 | ~27 s after step 2 (pause to ask, not 1 s). noteOn(0,127,4,17) 664462 → True; noteOff 664965 → True | not heard | logs/splat-pc-s3.log |
+| 4 (first try) | link had dropped while idle (~11 min); noteOn(4,127,4,17) 1329728 → False; noteOff → False. Not delivered; not counted | — | logs/splat-pc-s4.log |
+| 4 | reconnected (connects=3). noteOn(4,127,4,17) 1338099 → True; noteOff 1338645 → True | not heard | logs/splat-pc-s4b.log |
+| 5 | user power-cycled; reconnected (connects=4). soundOff() 1412382 → True; noteOn(0,127,4,17) 1413384 → True; noteOff 1413885 → True | not heard | logs/splat-pc-s5.log |
+| 6 | user power-cycled; reconnected (connects=5). noteOn(1,255,4,16) 1446084 → True; noteOff 1446632 → True | not heard | logs/splat-pc-s6.log |
+| 6b (user request) | user power-cycled; reconnected (connects=6); waited 10 s after ready. noteOn(0,127,4,17) 1575049 → True; noteOff 1575565 → True | not heard | logs/splat-pc-s6b.log |
+| 7 | plain `mpremote reset`; log shows `Splat: pinned AB:42:00:00:71:7E`, `SplatLink: ready ... (connects=1)`, `Splat connected` at 7.7 s | PASS | logs/splat-pc-s7.log |
+
+Conclusion: neither (a) nor (b) is supported on this Splat. No note was heard on the first note after a power-cycle with no soundOff sent (steps 2, 6, 6b), so the first note does not play here either. Writes are write-without-response; True means queued, not acknowledged.
