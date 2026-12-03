@@ -143,7 +143,7 @@ if DARK:
 # other at a glance -- see _friendly_tag()/paint_tag_group().
 PLAY_FG = 0x2F6BFF       # --led-blue
 
-# --led-green. Read Card is the Utility Tags group's one row that never
+# --led-green. Read Card is the Utilities group's one row that never
 # writes anything -- green for "safe, non-destructive" reads naturally
 # against the purple/blue write-action accents above, and it's otherwise
 # unused in either firmware's UI. See paint_tag_group()'s READ_ENTRY case.
@@ -248,7 +248,7 @@ def _pickup_tags(rows):
     the bare slug (see bbox_server._rebuild_entries) -- the slug itself
     is never passed down separately, so it's recovered here by stripping
     the "getcode:" prefix off row 0 rather than threading a new parameter
-    through paint_tag_group(). The Utility Tags group has no "getcode:"
+    through paint_tag_group(). The Utilities group has no "getcode:"
     row at all, so this naturally no-ops there.
     """
     if not rows or not rows[0].startswith("getcode:"):
@@ -560,7 +560,7 @@ class BboxUI(object):
         self._set_text(self._exit_label, "X")
 
     def paint_reader(self, existing=None, scanned=False):
-        """Utility Tags -> Read Card: a continuous, read-only scan screen.
+        """Utilities -> Read Card: a continuous, read-only scan screen.
 
         Unlike paint_scanning() (one write attempt, then bbox_server hands
         off to the dismiss-to-continue "status" splash), this is simply
@@ -594,6 +594,13 @@ class BboxUI(object):
         self._set_text(self._st_body2, "")
         self._set_text(self._st_body3,
                         "Tap Tag Now" if not scanned else "Scan Another or Exit")
+        self._exit_rect.setColor(BORDER, CARD_BG)
+        self._exit_label.setColor(DANGER_FG, CARD_BG)
+        self._set_text(self._exit_label, "X")
+
+    def paint_splat(self, title, body, err=False):
+        """Utilities -> Label Splat: listening / tap-sticker screens."""
+        self._status(title, body, "", "", title_c=DANGER_FG if err else INK)
         self._exit_rect.setColor(BORDER, CARD_BG)
         self._exit_label.setColor(DANGER_FG, CARD_BG)
         self._set_text(self._exit_label, "X")
@@ -698,7 +705,7 @@ class BboxUI(object):
         self._crumb.setColor(INK_3, PAGE_BG)
 
     def paint_tag_list(self, entries, cursor, pulls=0):
-        """Tier 1: games + Utility Tags. `pulls` is how many wands have
+        """Tier 1: games + Utilities. `pulls` is how many wands have
         pulled the active game since boot, shown in the breadcrumb."""
         self._clear()
         self._redraw_list_chrome()
@@ -711,7 +718,7 @@ class BboxUI(object):
     def paint_tag_group(self, title, rows, cursor, written, read_only=False):
         """Tier 2: one group's tags + "< back".
 
-        `read_only` is True when the selected row is the Utility Tags ->
+        `read_only` is True when the selected row is the Utilities ->
         Read Card entry: the action button says READ, not WRITE, so it
         never implies the scan that follows will change the card (see
         bbox_server._repaint()'s READ_ENTRY check). The "< back" row keeps
@@ -831,9 +838,9 @@ def demo():
     screens = [
         lambda: ui.paint_idle(True),
         lambda: ui.paint_receiving("Melody"),
-        lambda: ui.paint_tag_list(["Melody", "Utility Tags"], 0, 3),
+        lambda: ui.paint_tag_list(["Melody", "Utilities"], 0, 3),
         lambda: ui.paint_tag_list(
-            ["Game %d" % i for i in range(1, 9)] + ["Utility Tags"], 4),
+            ["Game %d" % i for i in range(1, 9)] + ["Utilities"], 4),
         lambda: ui.paint_tag_group(
             "Melody", ["getcode:my_melody", "my_melody", "note_c", "< back"],
             2, {"note_c": 3}),

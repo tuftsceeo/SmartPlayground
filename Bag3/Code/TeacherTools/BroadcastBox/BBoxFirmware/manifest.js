@@ -13,6 +13,7 @@ export const BOX_FILES = [
     { path: 'opcodes.py', remotePath: '/flash/opcodes.py' },
     { path: 'nfc_reader.py', remotePath: '/flash/nfc_reader.py' },
     { path: 'card_writer.py', remotePath: '/flash/card_writer.py' },
+    { path: 'splat_label.py', remotePath: '/flash/splat_label.py' },
     { path: 'code_link.py', remotePath: '/flash/code_link.py' },
     { path: 'code_sender.py', remotePath: '/flash/code_sender.py' },
     { path: 'fleet.py', remotePath: '/flash/fleet.py' },
