@@ -175,6 +175,13 @@ try {
     assert.equal(await btn.innerText(), "Start on 2");
   });
   await shot("1-headings-details");
+  await step("A Splat companion row shows its ID code as 3 dots", async () => {
+    const card = page.locator('.dcard[data-mac="AA:BB:CC:55:66:77"]');
+    const bg = await card.locator(".dist-code i").evaluateAll((els) => els.map((e) => e.style.background));
+    assert.deepEqual(bg, ["rgb(240, 122, 16)", "rgb(24, 184, 240)", "rgb(16, 184, 160)"]);   // ORANGE, CYAN, TEAL
+    assert.equal(await page.locator(".dist-code").count(), 1);                              // companions only
+    if (SHOT_DIR) await card.screenshot({ path: resolve(SHOT_DIR, "1b-companion-row.png") });
+  });
 
   await step("Start sends fleet.start to those devices", async () => {
     await page.locator("#btn-dist-start").click();

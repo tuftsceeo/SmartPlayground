@@ -196,6 +196,12 @@ try {
   const rgb = await page.evaluate(() => document.querySelector("sim-room").panel("splats").companions[1].splat.rgb);
   assert.deepEqual(rgb, [255, 0, 0]);
   console.log("ok  Splat companions: press on Splat 2 colored it and broadcast from 0e:02");
+  const lights = await page.evaluate(() => {
+    const el = document.querySelector("sim-room").panel("splats").companions[1].el.querySelector(".companion-lights");
+    return { code: el.dataset.code, paired: el.classList.contains("paired") };
+  });
+  assert.deepEqual(lights, { code: "RED,YELLOW,RED", paired: true });   // 0e:02, not the game's leds
+  console.log("ok  companion lights show its ID code (RED,YELLOW,RED), breathing while paired");
 
   assert.ok(!consoleLines.some((l) => /renderPreview unavailable/.test(l)),
     "display should draw with iconmaker's renderPreview");

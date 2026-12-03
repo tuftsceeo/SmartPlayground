@@ -5,7 +5,7 @@
  */
 import assert from "node:assert/strict";
 import { DistributeState, deviceLabel, signalLevel, deviceNoun, slotsText, displayName,
-  cleanNick, versionOld } from "../js/distribute.js";
+  cleanNick, versionOld, companionCode } from "../js/distribute.js";
 
 let failed = 0;
 function t(name, fn) {
@@ -272,6 +272,16 @@ t("fleet.start: selected Mine rows holding the game (or just sent it)", () => {
   assert.deepEqual(s.startMacs("tag"), [A, C]);
   s.toggle(A, false);                                                    // running: locked
   assert.deepEqual(s.startMacs("tag"), [A, C]);
+});
+t("companionCode: 3 ID colours from the address, a repeat steps on", () => {
+  // 0x3a%12=10 PINK, 0x0e%12=2 YELLOW, 0x29>>2=10 PINK
+  assert.deepEqual(companionCode("AA:BB:CC:3A:0E:29"), ["PINK", "YELLOW", "PINK"]);
+  // 0x55%12=1 ORANGE, 0x66%12=6 CYAN, 0x77>>2=29%12=5 TEAL
+  assert.deepEqual(companionCode("aa:bb:cc:55:66:77"), ["ORANGE", "CYAN", "TEAL"]);
+  // c2 == c1 -> 1; c3 = 1 == c2 -> 2
+  assert.deepEqual(companionCode("00:00:00:0C:18:04"), ["RED", "ORANGE", "YELLOW"]);
+  // wraps: 11, 23%12=11 -> 0; c3 = 0 == c2 -> 1
+  assert.deepEqual(companionCode("00:00:00:0B:17:00"), ["WHITE", "RED", "ORANGE"]);
 });
 
 if (failed) { console.log(`\n${failed} failed`); process.exit(1); }

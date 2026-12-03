@@ -57,6 +57,20 @@ export const ID_SHAPES = Object.keys(SHAPES5).map((k) => k.slice(6))
 export const ID_COLORS = ["RED", "ORANGE", "YELLOW", "LIME", "GREEN", "TEAL", "CYAN", "BLUE",
   "PURPLE", "MAGENTA", "PINK", "WHITE"];
 
+/**
+ * A Splat companion's 3-colour ID code from its address, as its 3 lights and
+ * its paired Splat show it (message-format.md, "Splat companion ID code").
+ */
+export function companionCode(mac) {
+  const b = String(mac || "").split(/[:-]/).map((h) => parseInt(h, 16) || 0);
+  const i1 = b.at(-3) % 12;
+  let i2 = b.at(-2) % 12;
+  if (i2 === i1) i2 = (i2 + 1) % 12;
+  let i3 = (b.at(-1) >> 2) % 12;
+  if (i3 === i2) i3 = (i3 + 1) % 12;
+  return [i1, i2, i3].map((i) => ID_COLORS[i]);
+}
+
 /** Nickname as the device stores it: A–Z and 0–9, up to 8. */
 export function cleanNick(s) {
   return String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
@@ -738,7 +752,10 @@ export class DistributeOverlay {
     card.innerHTML =
       `<input type="checkbox" class="dist-check" ${r.selected ? "checked" : ""} ${r.status ? "hidden" : ""} ${locked ? "disabled" : ""} aria-label="Send to ${esc(name)}">`
       + rowIcon(r, color)
-      + `<div class="dname"><div class="dname-row"><b title="${esc(r.mac)}">${esc(name)}</b>${badges}${acts}</div>`
+      + `<div class="dname"><div class="dname-row"><b title="${esc(r.mac)}">${esc(name)}</b>`
+      + (r.kind === "splat_companion" ? `<span class="dist-code" title="ID code: ${companionCode(r.mac).join(", ").toLowerCase()}">`
+        + companionCode(r.mac).map((c) => `<i style="background:${swatch(c)}"></i>`).join("") + "</span>" : "")
+      + `${badges}${acts}</div>`
       + `${detail}</div>${tail}`;
     return card;
   }
