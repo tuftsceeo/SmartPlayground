@@ -16,7 +16,11 @@ from splat_api import SplatGroup
 
 MAC_PATH = "/splat_mac.txt"
 UNIT_DRAIN = 8                 # events taken per poll(), as splatpair.UNIT_DRAIN
-GLOW = (0, 12, 24)             # dim blue on the Splat while linked and idle
+GLOW = (0, 12, 24)             # dim blue on the Splat when no ID code is set
+# The Splat's 14 LEDs in 3 segments for the companion's ID code (c1, c2, c3).
+# Contiguous index ranges by default; the physical layout is NOT confirmed
+# (splat_api.LED_PARTS is unchecked too). Bench test: tests/games/splatmap.
+SEGMENTS = ((0, 1, 2, 3, 4), (5, 6, 7, 8, 9), (10, 11, 12, 13))
 
 
 def _read_mac():
@@ -34,6 +38,7 @@ class MiniSplat:
         self.hub = SplatHub(count=1, macs=[mac] if mac else None)
         self.group = SplatGroup(self.hub)
         self._connects = 0
+        self.code = None               # ID code, 3 RGB tuples (main.py)
         self._base_gate = self.hub._may_scan
         for link in self.hub.links:
             link.scan_gate = self._gate
@@ -82,9 +87,16 @@ class MiniSplat:
         return self.hub.links[0].mac_address or self.hub.pinned[0]
 
     def glow(self):
+        """Show the ID code (self.code, 3 RGB) steady in SEGMENTS: one write per
+        segment, only on connect, after a game and after Find Me."""
         u = self.group.unit(0)
-        if u.connected:
+        if not u.connected:
+            return
+        if not self.code:
             u._check(u.link.setLEDsON(GLOW), "glow")
+            return
+        for seg, c in zip(SEGMENTS, self.code):
+            u._check(u.link.setLEDs(seg, c[0], c[1], c[2]), "glow")
 
     def after_game(self):
         """A game may leave any Splat state behind: clear it, restore the glow."""

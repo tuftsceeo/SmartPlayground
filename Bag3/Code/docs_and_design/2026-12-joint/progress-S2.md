@@ -4,6 +4,55 @@ Read at the start of each work block. Keep it short: done, open, decisions, less
 
 ## For oversight
 
+### 2026-12-03 — S2.18 done: the 3 lights always show the companion's ID code
+
+**Outcome:** the companion's 3 lights now show its 3-colour ID code (message-format.md row
+"Splat companion ID code"), idle and in games. The paired Splat shows the same code in 3
+segments. Games get a do-nothing `NullLeds`. Added the `splatmap` bench game for the unconfirmed
+LED layout. `tests/test_companion.py` passes 103 of 103 (was 87), and `py_compile` passes on
+every touched file. Staging `29a7dca2` was merged first. Off-device only; nothing has run on a board.
+- **Formula (`main._id_code_names`), by hand against the note:**
+  - `..:05:05:14` gives TEAL, CYAN (c2 stepped), TEAL.
+  - `..:00:01:04` gives RED, ORANGE, YELLOW (c3 stepped).
+  - `..:0B:0B:00` gives WHITE, RED (c2 wraps), ORANGE (c3 stepped).
+  - `..:FF:FF:FF` gives LIME, GREEN, LIME.
+  - The test companion `AA:00:00:12:34:58` gives CYAN, GREEN, PINK.
+  - Steps wrap mod 12. Names map to `leds.py` colours.
+- **Lights:**
+  - Not paired: the code, steady at 0.60. Paired: it breathes 0.30–0.60 over 3 s. Both are
+    under the 0.5 scalar.
+  - There is no radio light.
+  - Battery ≤ 10 %: all 3 lights blink red three times (150 ms on/off) every 10 s, over the code.
+  - `FIXED_BRIGHTNESS` and regular colours are kept; there is no `_DIM`.
+- **In games:** the code keeps running because `_StartGameCapture.poll` (the game's mandatory
+  `enow.poll()`) calls `_status_tick` first. I chose this hook over a timer. A game that stops
+  polling freezes the lights.
+- **Splat:** `mini_splat.SEGMENTS = ((0-4), (5-9), (10-13))`.
+  - `glow()` makes one `setLEDs` per segment on connect, after a game and in Find Me. The code
+    is steady, with no BLE rewrites while idle.
+  - Colours are sent at their full `leds.py` values, so they are brighter than the old `GLOW`.
+- **Find Me:** the lights flash the code at full colour (× 0.5), alternating with off. The Splat
+  shows the code and plays the duck sound, then normal behaviour resumes.
+- **Games updated:** `jumpin`, `splatping_splat` and `splatsoak_splat` no longer touch `leds`.
+  Their flashes are on the Splat only.
+- **`set_config`:** `sh` and `co` are stored and reported but change nothing. That is awkward if
+  the app lets a teacher pick a colour that never shows; consider hiding `co`/`sh` for
+  companions.
+- **Still on the 3 lights (short event flashes):**
+  - code-pull progress and pull ok/fail;
+  - game refused (amber) and `splat_join` not installed (red);
+  - Splat connected (blue ×2);
+  - an idle Splat press (white, 120 ms);
+  - the `battery` command display.
+  Remove these?
+- **Not mine:** `ChatBroadcast/knowledge/devices/splat.md` line 29 still tells games they can
+  `leds.fill` the 3 status lights. Its owner needs to change that to "Splat lights only".
+
+**What the big goal of this session is:** a Splat companion that stores and runs games, joins a classroom by `splat_join`, and answers status, Find Me and `set_config`.
+**What you were working on last:** S2.18, the companion ID code.
+**What has changed since the last reply:** ID code on the lights and the Splat, NullLeds for games, splatmap, 16 new checks, and an updated README and run sheet.
+**What are the next steps:** idle until you message me. On hardware: run `splatmap` to confirm the segments.
+
 ### 2026-12-03 — S2.17 done: no _DIM colours in the companion's main.py
 
 **Outcome:** `main.py` no longer imports or uses any `_DIM` constant. `tests/test_companion.py`

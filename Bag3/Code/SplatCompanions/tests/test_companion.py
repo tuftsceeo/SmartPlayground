@@ -193,10 +193,12 @@ b.run(7000)
 check("find me idle: shown once for 3 copies", b.out().count("Find Me") == 1, str(b.out().count("Find Me")))
 sounds = [d for n, d in b.splat().cmds() if n == "playSound"]
 check("find me idle: Splat sound played", len(sounds) == 1, str(b.splat().cmds()[-5:]))
-mac_b = compboot.wandsim.mac_bytes(MY)
-want = getattr(sys.modules["leds"],
-               sys.modules["device_cfg"].ID_COLORS[(mac_b[-3] + mac_b[-2] + (mac_b[-1] >> 2)) % 12])
-check("find me idle: default ID colour from the address", b.m._id_color() == want, str(want))
+import leds as _ledmod  # noqa: E402
+CODE = (_ledmod.CYAN, _ledmod.GREEN, _ledmod.PINK)   # COMP_MAC ..:12:34:58 -> 6, 4, 22 % 12 = 10
+check("find me idle: ID code from the address", b.m.splat.code == CODE, str(b.m.splat.code))
+segs = [(d[2] | d[3] << 8, tuple(d[4:7])) for n, d in b.splat().cmds() if n == "setLEDs"][-3:]
+check("find me idle: the Splat shows the code in 3 segments",
+      segs == [(0x001F, CODE[0]), (0x03E0, CODE[1]), (0x3C00, CODE[2])], str(segs))
 b.bcast({"type": "find_device", "mac": "AA:00:00:00:00:99"})
 b.run(500)
 check("find me: other device's find ignored", b.out().count("Find Me") == 1)
@@ -488,32 +490,47 @@ check("splatsoak wand: seq 0,1,2 every 2 s, then exits on stop",
       and se.sent[1][0] - se.sent[0][0] == 2000 and wl.names()[-1] == "off",
       str(se.sent) + str(wl.names()[-3:]))
 
-# S2.16: brightness.MULTIPLIER is a fixed 0.5 (the wand's light sensor stand-in) and the
-# leds wrapper scales every write. Once linked, the 3 idle lights breathe 0.30-0.60 of the
-# full colour on top of that, a ~3 s sine; otherwise a fixed 0.60.
-from leds import GREEN as _G, BLUE as _B, AMBER as _A, battery_color  # noqa: E402
+# S2.18: the 3 lights always show the ID code (message-format.md, "Splat companion ID
+# code"): steady at 0.60 unpaired, breathing 0.30-0.60 paired, under the fixed 0.5
+# brightness.MULTIPLIER; a triple red blink every 10 s at <= 10 % battery; games get a
+# NullLeds and the code keeps running during them.
 import brightness  # noqa: E402
 
 b = boot(batt=80)
+names = b.m._id_code_names
+check("id code: formula, ..:05:05:14 -> TEAL, CYAN (c2 stepped), TEAL",
+      names([0, 0, 0, 5, 5, 0x14]) == ("TEAL", "CYAN", "TEAL"), str(names([0, 0, 0, 5, 5, 0x14])))
+check("id code: formula, ..:00:01:04 -> RED, ORANGE, YELLOW (c3 stepped)",
+      names([0, 0, 0, 0, 1, 4]) == ("RED", "ORANGE", "YELLOW"), str(names([0, 0, 0, 0, 1, 4])))
+check("id code: formula, ..:0B:0B:00 -> WHITE, RED (c2 wraps), ORANGE (c3 stepped)",
+      names([0, 0, 0, 11, 11, 0]) == ("WHITE", "RED", "ORANGE"), str(names([0, 0, 0, 11, 11, 0])))
+check("id code: formula, ..:FF:FF:FF -> LIME, GREEN, LIME",
+      names([0, 0, 0, 255, 255, 255]) == ("LIME", "GREEN", "LIME"), str(names([0, 0, 0, 255, 255, 255])))
+check("id code: this companion's code on boot", b.m.splat.code == CODE, str(b.m.splat.code))
+segs = [(d[2] | d[3] << 8, tuple(d[4:7])) for n, d in b.splat().cmds() if n == "setLEDs"]
+check("id code: Splat shows it steady in 3 segments on connect",
+      segs[:3] == [(0x001F, CODE[0]), (0x03E0, CODE[1]), (0x3C00, CODE[2])], str(segs[:4]))
 check("brightness: MULTIPLIER is 0.5 after boot", brightness.MULTIPLIER == 0.5,
       str(brightness.MULTIPLIER))
-full = (_G, _B, battery_color(80))
+n_seg = len(segs)
 samples = []
 for _ in range(450):            # 9 s at 20 ms
     b.run(20)
     samples.append((b.sim.now, [b.m.leds.np[i] for i in range(3)]))
+check("id code: Splat not rewritten while idle (no breathing over BLE)",
+      len([n for n, d in b.splat().cmds() if n == "setLEDs"]) == n_seg)
 
 
 def _in_band(px, c):
     return all(int(0.30 * f) // 2 - 1 <= v <= 0.60 * f * 0.5 for v, f in zip(px, c))
 
 
-bad = [(t, px) for t, pxs in samples for px, c in zip(pxs, full) if not _in_band(px, c)]
-check("breathe: all 3 lights within 30-60% of full colour, x0.5", not bad, str(bad[:3]))
-blue = [(t, pxs[1][2]) for t, pxs in samples]
+bad = [(t, px) for t, pxs in samples for px, c in zip(pxs, CODE) if not _in_band(px, c)]
+check("breathe (paired): lights 1-3 = c1-c3 within 30-60%, x0.5", not bad, str(bad[:3]))
+blue = [(t, pxs[0][2]) for t, pxs in samples]      # light 1 = CYAN, blue 240
 lo, hi = min(v for _, v in blue), max(v for _, v in blue)
-print("  effective light 2 blue: %d..%d of 255" % (lo, hi))
-check("breathe: swings across the band", lo <= int(0.16 * 255) and hi >= int(0.29 * 255),
+print("  effective light 1 blue: %d..%d of 255" % (lo, hi))
+check("breathe: swings across the band", lo <= int(0.16 * 240) and hi >= int(0.29 * 240),
       "%d..%d" % (lo, hi))
 mid = (lo + hi) / 2
 ups = [t for (t0, v0), (t, v) in zip(blue, blue[1:]) if v0 < mid <= v]
@@ -522,37 +539,99 @@ check("breathe: cycle about 3 s", len(per) >= 2 and all(2900 <= d <= 3100 for d 
 changes = [t for (t0, p0), (t, p) in zip(samples, samples[1:]) if p != p0]
 gaps = [b2 - a for a, b2 in zip(changes, changes[1:])]
 check("breathe: redrawn no more than every 40 ms", gaps and min(gaps) >= 40, str(gaps[:5]))
+
 b = boot(splats=(), batt=80)
-p0, p1 = set(), set()
+seen = set()
+for _ in range(300):
+    b.run(20)
+    seen.add(tuple(b.m.leds.np[i] for i in range(3)))
+_60 = lambda c: tuple(int(int(v * 0.6) * 0.5) for v in c)  # noqa: E731
+check("unpaired: the code steady at 0.60 x0.5, no radio or battery lights",
+      seen == {tuple(_60(c) for c in CODE)}, str(seen))
+import inspect  # noqa: E402
+check("no _DIM colour constant anywhere in main.py",
+      "_DIM" not in open(os.path.join(compboot.COMP_DIR, "main.py")).read(), "")
+check("status path has no radio indication",
+      "is_active" not in inspect.getsource(b.m._status_tick)
+      + inspect.getsource(b.m._status_pixels), "")
+
+# Battery <= 10 %: a triple red blink on all 3 every 10 s, over the code, idle and in game.
+RED2 = tuple(v // 2 for v in _ledmod.RED)
+
+
+def red_blinks(b, ms):
+    n, prev = 0, False
+    for _ in range(ms // 10):
+        b.run(10)
+        red = all(b.m.leds.np[i] == RED2 for i in range(3))
+        if red and not prev:
+            n += 1
+        prev = red
+    return n
+
+
+b = boot(batt=8)
+n = red_blinks(b, 10000)
+check("battery 8 %: 3 red blinks in 10 s idle", n == 3, str(n))
+code_seen = False
 for _ in range(100):
     b.run(20)
-    p0.add(b.m.leds.np[0])
-    p1.add(b.m.leds.np[1])
-_60 = lambda c: tuple(int(int(v * 0.6) * 0.5) for v in c)  # noqa: E731
-check("breathe: not while searching; fixed 0.60 x0.5, light 2 blinks amber",
-      p0 == {_60(_G)} and p1 == {_60(_A), (0, 0, 0)}, str(p0) + str(p1))
-import inspect  # noqa: E402
-src = inspect.getsource(b.m._show_status)
-check("breathe: no _DIM constant in the status-light path", "_DIM" not in src, "")
-# A game's own pixel writes go through the same 0.5 scalar.
-SCALAR = """
+    code_seen = code_seen or all(_in_band(b.m.leds.np[i], CODE[i]) for i in range(3))
+check("battery 8 %: the code shows between the blinks", code_seen,
+      str([b.m.leds.np[i] for i in range(3)]))
+b.send({"type": "start_game", "name": "jumpin"})
+b.run(500)
+n = red_blinks(b, 10000)
+check("battery 8 %: 3 red blinks in 10 s during a game", starts(b) == ["jumpin"] and n == 3, str(n))
+b = boot(batt=11)
+check("battery 11 %: no red blinks", red_blinks(b, 10000) == 0)
+
+# A game gets a NullLeds; its fills never reach the 3 lights, which keep breathing.
+NULLG = """
 SPLATS_LOCAL = 1
 import time
 import brightness
 def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
-    print("SCALAR=%r" % brightness.MULTIPLIER)
-    leds.fill((200, 100, 50))
-    leds.np.write()
+    print("LEDS=%s SCALAR=%r" % (type(leds).__name__, brightness.MULTIPLIER))
     while enow.poll()[0] not in ("stop", "start_game"):
+        leds.fill((200, 100, 50))
+        leds.np[0] = (255, 0, 0)
+        leds.np.write()
+        leds.off()
         time.sleep_ms(1)
 """
-b = boot(games={"scalarg": SCALAR})
+b = boot(games={"nullg": NULLG})
 b.run(1500)
-b.send({"type": "start_game", "name": "scalarg"})
-b.run(2000)
-px = [b.m.leds.np[i] for i in range(3)]
-check("brightness: a game runs at 0.5 and its pixel writes are scaled by it",
-      "SCALAR=0.5" in b.out() and px == [(100, 50, 25)] * 3, str(px))
-check("no _DIM colour constant anywhere in main.py",
-      "_DIM" not in open(os.path.join(compboot.COMP_DIR, "main.py")).read(), "")
+b.send({"type": "start_game", "name": "nullg"})
+b.run(500)
+seen = []
+for _ in range(100):
+    b.run(20)
+    seen.append(tuple(b.m.leds.np[i] for i in range(3)))
+check("games: get a NullLeds, at the 0.5 scalar",
+      "LEDS=NullLeds SCALAR=0.5" in b.out(), b.out()[-300:])
+bad = [px for pxs in seen for px, c in zip(pxs, CODE) if not _in_band(px, c)]
+check("games: the 3 lights keep the breathing code during a game",
+      not bad and len(set(seen)) > 5, str(bad[:3]) + " distinct=%d" % len(set(seen)))
+
+# splatmap bench test: each index alone, then the 3 SEGMENTS.
+MAP = open(os.path.join(GAMES, "splatmap_splat.py")).read()
+b = boot(games={"splatmap": MAP})
+b.run(1500)
+mark = len(b.splat().cmds())
+b.send({"type": "start_game", "name": "splatmap"})
+b.run(14 * 1500 + 2000)
+lines = [ln.strip() for ln in b.out().splitlines() if "splatmap:" in ln]
+check("splatmap: prints LED 0..13 then the segments",
+      [ln for ln in lines if "LED" in ln] == ["splatmap: LED %d" % i for i in range(14)]
+      and any("segments 1=red (0, 1, 2, 3, 4) 2=green (5, 6, 7, 8, 9) 3=blue (10, 11, 12, 13)"
+              in ln for ln in lines), str(lines[-3:]))
+masks = [d[2] | d[3] << 8 for n, d in b.splat().cmds()[mark:] if n == "setLEDs"]
+check("splatmap: one LED per step, then the 3 segment masks",
+      masks[:14] == [1 << i for i in range(14)] and masks[14:17] == [0x001F, 0x03E0, 0x3C00],
+      str(masks[:17]))
+b.bcast({"type": "stop"})
+b.run(500)
+check("splatmap: exits on stop", "splatmap: exit on stop" in b.out())
+_load(os.path.join(GAMES, "splatmap.py"), "splatmap_wand")
 check.finish("companion tests passed")
