@@ -180,3 +180,14 @@ Positions (user, during the antenna test): controllers about 2 ft from the compa
 | Companion `main.py` | NOT RESTORED | The companion is not on USB (on battery). It still runs the quiet bench copy (21659 B), not repo `Bag3/Code/SplatCompanions/main.py` (21632 B). Its battery read 1–3% in the scans. |
 | Wands | DONE | W-8A8FD8 reset onto its normal program (mpremote reset). Changed tonight: claimed to A 004c, nickname ABCDEFGH, shape BATTERY_EMPTY, `quiet_test` in the slot that held `playersmin`. No other wand touched. |
 | Not run | — | 3.3 (display + companion under Mine), 3.4 storm, 3.5, 3.7, 3.13, 4.1, 4.5, 4.6, Phase 5. The user asked to use only the one wand; oversight's combined test replaced the rest. |
+
+## Fleet update, 2026-12-02 late
+Companions updated with `update_companion.py PORT [--install]`, a new bench script beside `update_wand.py`. It hashes the device, backs up each file before replacing it, copies only the files that differ, then checks the boot. Log: `logs/companion-updates.log`. Boot logs: `logs/<label>-update-boot.log`. Backups: `backups/<label>/`.
+
+| Device | Port | Before | Copied | Boot (log) |
+|---|---|---|---|---|
+| S-80CC1C | 3101 | companion, quiet bench `main.py` | `main.py` (repo 21632 B; Find Me cat sound back) | OK: ESPNow active, v0.2.0, Splat pinned AB:42:00:00:5D:D0, battery 32 % |
+| S-80C020 | 101 | other program (LEGO `behaviors/`, no hubtype) | full install, 24 files | OK: ESPNow active, v0.2.0, no Splat pinned yet, battery 82 % |
+| S-80AA10 | 1101 | other program (LEGO `behaviors/`, no hubtype) | full install, 24 files | OK: ESPNow active, v0.2.0, no Splat pinned yet, battery 103 % |
+
+The old program's other files (`behaviors/`, `lego_ble.py`, ...) are left on S-80C020 and S-80AA10. They aren't used. S-80C020 and S-80AA10 have no `/splat_mac.txt`, so each will pin the first Splat it connects to. Power each one up next to its own Splat. Not shown on hardware: Splat link, lights, start from a controller.
