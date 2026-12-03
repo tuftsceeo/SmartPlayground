@@ -77,6 +77,7 @@
         <li><b>Simple graphs:</b> team blocks, counts, a line over time</li>
         <li><b>Listens to the wands:</b> a wand game can tell it what to show</li>
         <li><b>Card tap</b> to leave a game</li>
+        <li><b>One button</b> <span class="muted">(games can't use it yet)</span></li>
       </ul>
     </div>
     <div class="col">
@@ -105,7 +106,7 @@
   </div>
   <div class="card" style="margin-top:50px">
     <p style="margin:0">Numbers use digits plus <b>- : .</b> &nbsp;·&nbsp; Graphs: blocks per team (up to 5), counting pictures (up to 9), a line graph.</p>
-    <p style="margin:14px 0 0" class="muted small">Button: the current Icon Display code reads no button (main.py: “no buzzer, button, accelerometer”). A single input button would be new.</p>
+    <p style="margin:14px 0 0"><b>One button</b> <span class="muted">(games can't use it yet)</span></p>
   </div>
   <div class="footer"><span>Mock-ups drawn with the display's own 3×5 digit font</span><span>Icon Display</span></div>
 </section>
@@ -141,7 +142,7 @@
       <ul>
         <li><b>Every Splat has its own companion</b> — a small board beside it that runs the game for that Splat</li>
         <li>The companion shows a <b>3-colour ID code</b> on its 3 small lights</li>
-        <li>When not playing, the <b>Splat shows the same code</b> — so you can match each pair</li>
+        <li>When not playing, the <b>Splat shows the same code</b> in 3 bands: left, middle, right — so you can match each pair</li>
         <li>In a game, only the <b>Splat's</b> lights are used</li>
         <li>Splats and wands can play the same game together</li>
       </ul>
@@ -150,11 +151,12 @@
       <div class="card">
         <h3>Example ID codes</h3>
         <div id="idcodes"></div>
-        <p class="small muted" style="margin-top:20px">Codes are made from 6 colours: red, yellow, green, cyan, blue, purple.</p>
+        <div id="splat-bands" style="margin-top:10px"></div>
+        <p class="small muted" style="margin-top:14px">Codes use 12 colours: red, orange, yellow, lime, green, teal, cyan, blue, purple, magenta, pink, white.</p>
       </div>
     </div>
   </div>
-  <div class="footer"><span>SplatCompanions/main.py · ChatBroadcast/knowledge/devices/splat.md</span><span>Splats</span></div>
+  <div class="footer"><span>docs_and_design/2026-12-joint/message-format.md · SplatCompanions/mini_splat.py</span><span>Splats</span></div>
 </section>
 
 <!-- 7. Wands -->
@@ -307,13 +309,24 @@ pats.innerHTML =
 ["cat", "chicken", "cow", "dog", "pig", "duck", "elephant", "horse", "goat"].forEach(n => {
   const c = document.createElement("span"); c.className = "chip"; c.textContent = n;
   document.getElementById("splat-animals").append(c); });
-// Companion ID code examples (6 colours, SplatCompanions/main.py ID_CODE_COLORS)
-const IDC = { red: "#ff3030", yellow: "#ffd400", green: "#20e040", cyan: "#20e0e0", blue: "#3060ff", purple: "#b040ff" };
-[["red", "green", "blue"], ["yellow", "yellow", "purple"], ["cyan", "red", "green"]].forEach((code, k) => {
+// Companion ID code examples: 3 of the 12 ID colours (device_cfg.ID_COLORS, message-format.md)
+const IDC = { red: "#ff2828", orange: "#ff8000", yellow: "#ffd400", lime: "#a0ff20", green: "#20e040",
+  teal: "#00d8a0", cyan: "#20d0ff", blue: "#2050ff", purple: "#7a30ff", magenta: "#d020ff",
+  pink: "#ff80b0", white: "#e8eef0" };
+const ID_EXAMPLES = [["red", "teal", "magenta"], ["orange", "blue", "lime"], ["pink", "cyan", "yellow"]];
+ID_EXAMPLES.forEach((code, k) => {
   const row = document.createElement("div"); row.className = "idcode"; row.style.margin = "18px 0";
   row.innerHTML = `<span style="font-size:30px;width:170px">Splat ${k + 1}</span>` +
     code.map(c => `<i style="background:${IDC[c]};box-shadow:0 0 18px ${IDC[c]}"></i>`).join("");
   document.getElementById("idcodes").append(row); });
+// Splat 1's code on the Splat: left / middle / right bands (mini_splat.py SEGMENTS)
+(() => { const [a, b, c] = ID_EXAMPLES[0].map(n => IDC[n]);
+  document.getElementById("splat-bands").innerHTML =
+    `<div style="display:flex;align-items:center;gap:24px">` +
+    splatSVG(i => { const xs = [...Array(14).keys()].map(k => (k % 2 ? 80 : 45) * Math.cos((k / 14) * 2 * Math.PI - Math.PI / 2));
+      const rank = [...xs].sort((u, v) => u - v).indexOf(xs[i]);
+      return rank < 5 ? a : rank < 10 ? b : c; }, "") +
+    `<span style="font-size:28px">Splat 1 on the pad:<br>left · middle · right</span></div>`; })();
 
 // Wand shapes (SHAPE_* in Wand Module/lib/leds.py)
 const SHAPES = [
