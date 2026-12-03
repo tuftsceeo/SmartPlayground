@@ -1,0 +1,2 @@
+2026-12-02 21:58	W-8A8FD8	v1.27.0	copied 0: -	boot_ok_file=True	boot OK (espnow=True version=0.2.0 bad=none; first run flagged CHECK on rst:0xc, which is the SW_CPU reset the script itself sends -- script fixed)
+2026-12-02 22:46	W-8A8FD8	v1.27.0	copied 0: -	boot_ok_file=True	boot OK (espnow=True version=0.2.0 bad=none)

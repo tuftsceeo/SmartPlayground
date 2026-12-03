@@ -182,7 +182,7 @@ Positions (user, during the antenna test): controllers about 2 ft from the compa
 | Not run | — | 3.3 (display + companion under Mine), 3.4 storm, 3.5, 3.7, 3.13, 4.1, 4.5, 4.6, Phase 5. The user asked to use only the one wand; oversight's combined test replaced the rest. |
 
 ## Fleet update, 2026-12-02 late
-Companions updated with `update_companion.py PORT [--install]`, a new bench script beside `update_wand.py`. It hashes the device, backs up each file before replacing it, copies only the files that differ, then checks the boot. Log: `logs/companion-updates.log`. Boot logs: `logs/<label>-update-boot.log`. Backups: `backups/<label>/`.
+Companions updated with `update_companion.py PORT [--install]`, a new bench script beside `update_wand.py`. It hashes the device, backs up each file before replacing it, copies only the files that differ, then checks the boot. Log: `logs/companion-updates.log`. Boot logs: `logs/<label>-update-boot.log`. Backups: `backups/<label>/` (S-80CC1C: the quiet bench `main.py` it replaced is `main_quiet_bench.py`; the older `backups/S-80CC1C/main.py` is kept).
 
 | Device | Port | Before | Copied | Boot (log) |
 |---|---|---|---|---|
