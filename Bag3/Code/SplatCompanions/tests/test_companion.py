@@ -767,4 +767,72 @@ check("capsule games: NullLeds; the LED keeps the code during a game",
 check("capsule_boot.py drives the power hold G46 high, nothing else",
       "Pin(46, Pin.OUT, value=1)" in open(os.path.join(compboot.COMP_DIR, "capsule_boot.py")).read())
 
+# ── Splat notes: a short note on every call (user rule: a note off within 1 s) ──
+NOTEG = """
+SPLATS_LOCAL = 1
+import time
+
+def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
+    pad = splats.unit(0)
+    while True:
+        mt, d, mac = enow.poll()
+        if mt in ("stop", "start_game"):
+            return
+        ev = splats.poll()
+        if ev and ev[0] == "press":
+            pad.note("note_c")
+        time.sleep_ms(1)
+"""
+b = boot(games={"noteg": NOTEG})
+b.run(1500)
+b.send({"type": "start_game", "name": "noteg"})
+b.run(500)
+p0 = len(b.splat().writes)
+
+
+def press_at(ms_hold=100):
+    b.comp.ble.button(SPLAT_A, True)
+    b.run(ms_hold)
+    b.comp.ble.button(SPLAT_A, False)
+
+
+for _ in range(3):              # 3 presses 2 s apart; the game never stops a note
+    press_at()
+    b.run(1900)
+w = [(t, n) for t, n, d in b.splat().writes[p0:] if n in ("noteOn", "noteOff", "soundOff")]
+ons = [t for t, n in w if n == "noteOn"]
+offs = [t for t, n in w if n == "noteOff"]
+check("notes: every press sends noteOn (3 presses, 3 notes)", len(ons) == 3, str(w))
+check("notes: each noteOn is followed by noteOff + soundOff within 1 s",
+      len(offs) == 3 and all(0 < off - on <= 1000 for on, off in zip(ons, offs))
+      and [n for t, n in w] == ["noteOn", "noteOff", "soundOff"] * 3, str(w))
+print("  note lengths (ms): %s" % [off - on for on, off in zip(ons, offs)])
+p1 = len(b.splat().writes)
+press_at()                      # two presses 250 ms apart: the second stops the first
+b.run(150)
+press_at()
+b.run(1500)
+w = [(t, n, tuple(d[2:4])) for t, n, d in b.splat().writes[p1:] if n in ("noteOn", "noteOff", "soundOff")]
+check("notes: a second press of the same note sends noteOff, soundOff, then noteOn again",
+      [n for t, n, _ in w] == ["noteOn", "noteOff", "soundOff", "noteOn", "noteOff", "soundOff"]
+      and w[0][2] == w[3][2] and w[4][0] - w[3][0] <= 1000, str(w))
+u = b.m.splat.group.unit(0)
+check("notes: nothing held after the automatic stop", u._active_note is None)
+b.bcast({"type": "stop"})
+b.run(500)
+check("notes: game ended", starts(b) == ["noteg"] and len(b.emitted("game_end")) == 1)
+
+# off() also sends soundOff; sound() stops a playing note first.
+p2 = len(b.splat().writes)
+u.note("note_e")
+u.sound("cat")
+b.run(2000)
+u.off()
+w = [n for t, n, d in b.splat().writes[p2:] if n in ("noteOn", "noteOff", "soundOff", "playSound",
+                                                     "allTasksOff", "allLEDsOff")]
+check("notes: sound() after a note stops it first; off() sends soundOff",
+      w == ["noteOn", "noteOff", "soundOff", "playSound", "soundOff", "allTasksOff", "allLEDsOff"], str(w))
+import splat_api  # noqa: E402  (the flash copy)
+check("notes: NOTE_MS at most 1000", 0 < splat_api.NOTE_MS <= 1000, str(splat_api.NOTE_MS))
+
 check.finish("companion tests passed")

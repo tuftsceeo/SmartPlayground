@@ -67,6 +67,11 @@ NOTE_OCTAVE = 4
 NOTE_VELOCITY = 127
 NOTE_INSTRUMENT = 17
 SOUND_VOLUME = 255
+# note(): every call plays a short note. The previous one is stopped first and
+# each note is stopped (noteOff + soundOff) NOTE_MS after it starts, from
+# poll(), so a game never needs to stop it. User rule: a note off within 1 s;
+# a held note droned on hardware and noteOff alone did not reliably stop it.
+NOTE_MS = 400
 KEEPALIVE_MS = 2500
 SWITCH_POLL_MS = 150         # readSwitches cadence while ready; 0 = off
 
@@ -76,6 +81,7 @@ class SplatAPI:
         self.link = link
         self.write_failures = 0
         self._active_note = None       # (value, octave), or None
+        self._note_end = 0             # ticks_ms when poll() stops it
         now = time.ticks_ms()
         self._last_ka = now
         self._last_sw = now
@@ -94,6 +100,9 @@ class SplatAPI:
         """
         now = time.ticks_ms()
         self.link.service(now)
+        if (self._active_note is not None
+                and time.ticks_diff(now, self._note_end) >= 0):
+            self._note_off()
         if not self.link.ready:
             return None
         if time.ticks_diff(now, self._last_ka) >= KEEPALIVE_MS:
@@ -133,18 +142,21 @@ class SplatAPI:
         return self._check(self.link.setLEDs(leds, rgb[0], rgb[1], rgb[2]), "color")
 
     def sound(self, name):
-        """Play an animal sound card name, e.g. "cat"."""
+        """Play an animal sound card name, e.g. "cat". Stops a playing note
+        first, so the note's automatic stop cannot cut the sound short."""
         if not self.link.ready:
             return False
         idx = ANIMAL_SOUNDS.get(name)
         if idx is None:
             print("  [ERR] splat.sound: unknown name %r" % name)
             return False
+        self._note_off()
         return self._check(self.link.playSound(idx, SOUND_VOLUME), "sound")
 
     def note(self, name):
-        """Play a note card name, e.g. "note_c". Replaces any note already
-        held -- only one note plays at a time through this call."""
+        """Play a short note card name, e.g. "note_c", on every call: stops
+        the previous note, sends noteOn, and poll() stops it NOTE_MS later.
+        Only one note plays at a time through this call."""
         if not self.link.ready:
             return False
         v = NOTE_VALUES.get(name)
@@ -159,16 +171,22 @@ class SplatAPI:
             "note")
         if ok:
             self._active_note = (value, octave)
+            self._note_end = time.ticks_add(time.ticks_ms(), NOTE_MS)
         return ok
 
     def _note_off(self):
+        """Stop the playing note: noteOff, then soundOff (as Bag2's stop).
+        Clears the state with no writes if the link is down."""
         if self._active_note is None:
             return
         value, octave = self._active_note
         self._active_note = None
+        if not self.link.ready:
+            return
         self._check(
             self.link.noteOff(value, NOTE_VELOCITY, octave, NOTE_INSTRUMENT),
             "note_off")
+        self._check(self.link.soundOff(), "note_off(soundOff)")
 
     def play(self, names):
         """Play a group of card action names together: colors, notes and
@@ -189,14 +207,17 @@ class SplatAPI:
         return ok
 
     def off(self):
-        """Stop everything: the held note (if any), then allTasksOff and
-        allLEDsOff (allTasksOff alone can leave a static color lit)."""
+        """Stop everything: the playing note (if any), then soundOff,
+        allTasksOff and allLEDsOff (allTasksOff alone can leave a static
+        color lit)."""
+        had_note = self._active_note is not None
         self._note_off()
         if not self.link.ready:
             return False
+        c = had_note or self._check(self.link.soundOff(), "off(soundOff)")
         a = self._check(self.link.allTasksOff(), "off(allTasksOff)")
         b = self._check(self.link.allLEDsOff(), "off(allLEDsOff)")
-        return a and b
+        return a and b and c
 
 
 EVENT_QUEUE_MAX = 16    # SplatGroup press/release events held between polls
