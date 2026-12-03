@@ -665,8 +665,15 @@ class BdialServer:
                 if t and t not in ("getcode:" + slug, slug):
                     rows.append((t, t))
             groups.append((self._index[slug].get("name") or slug, rows, True))
+        slugs = list(self._index)
+        import builtin_games    # wand built-ins: Play + their cards, no Code
+        for slug, name, tags in builtin_games.GAMES:
+            if slug not in self._index:
+                slugs.append(slug)
+                groups.append((name, [("Play", slug)] + [(t, t) for t in tags], True))
         groups.append((UTILITY_GROUP, [(t, t) for t in UTILITY_TAGS], False))
         self._groups = groups
+        self._group_slugs = slugs   # tag_cmds: slug of each game group, in order
 
         # Drop written counts for tags no longer on any group.
         live = set()
@@ -692,7 +699,7 @@ class BdialServer:
         return self._groups
 
     def has_games(self):
-        return bool(self._index)
+        return len(self._groups) > 1    # loaded or built-in games besides Utility
 
     def words(self):
         """Keyboard word bank: the loaded games' tags, then

@@ -18,6 +18,7 @@ export const BOX_FILES = [
     { path: 'code_sender.py', remotePath: '/flash/code_sender.py' },
     { path: 'fleet.py', remotePath: '/flash/fleet.py' },
     { path: 'tag_cmds.py', remotePath: '/flash/tag_cmds.py' },
+    { path: 'builtin_games.py', remotePath: '/flash/builtin_games.py' },
     { path: 'bbox_ui.py', remotePath: '/flash/bbox_ui.py' },
     { path: 'bbox_server.py', remotePath: '/flash/bbox_server.py' },
     { path: 'main.py', remotePath: '/flash/main.py' },

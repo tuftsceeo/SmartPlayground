@@ -37,11 +37,11 @@ class TagCmds:
     def games(self, rid):
         h = self.host
         out = []
-        slugs = list(h._index)
+        slugs = getattr(h, "_group_slugs", None) or list(h._index)
         for i, (title, tags) in enumerate(h._groups):
             if title == B.UTILITY_GROUP:
                 slug = "utility"
-            elif i < len(slugs):
+            elif i < len(slugs) and slugs[i]:
                 slug = slugs[i]
             else:
                 continue            # "Games" placeholder with nothing loaded

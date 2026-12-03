@@ -27,6 +27,9 @@ time.ticks_diff = lambda a, b: a - b
 time.ticks_add = lambda a, b: a + b
 
 import bdial_server as BS                       # noqa: E402
+import builtin_games                            # noqa: E402
+BUILTIN_GAMES = builtin_games.GAMES
+builtin_games.GAMES = ()    # menu tests: loaded games + Utility only (see test_tag_cmds)
 import station                                  # noqa: E402
 from dial_input import NEXT, PREV, ACT, EXIT, TURN_SETTLE_MS   # noqa: E402
 

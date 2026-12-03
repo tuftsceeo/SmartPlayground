@@ -36,7 +36,7 @@ class TagCmds:
 
     def games(self, rid):
         h = self.host
-        slugs = list(h._index)
+        slugs = getattr(h, "_group_slugs", None) or list(h._index)
         out = []
         for i, (name, rows, _) in enumerate(h.tag_groups()):
             slug = slugs[i] if i < len(slugs) else UTILITY_SLUG

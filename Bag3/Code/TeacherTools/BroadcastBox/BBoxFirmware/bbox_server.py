@@ -736,9 +736,16 @@ class BboxServer:
             groups.append((self._index[slug].get("name") or slug, tags))
         if not groups:
             groups.append(("Games", list(TAG_LIST)))
+        slugs = list(self._index) or [None]     # None: the "Games" placeholder
+        import builtin_games    # wand built-ins: Play + their cards, no Code
+        for slug, name, tags in builtin_games.GAMES:
+            if slug not in self._index:
+                slugs.append(slug)
+                groups.append((name, [slug] + list(tags)))
         groups.append((UTILITY_GROUP, list(UTILITY_TAGS) + [READ_ENTRY, SPLAT_ENTRY]))
 
         self._groups = groups
+        self._group_slugs = slugs   # tag_cmds: slug of each game group, in order
         self._entries = [title for title, _ in groups]
         self._cursor = 0
         self._group_cursor = 0
