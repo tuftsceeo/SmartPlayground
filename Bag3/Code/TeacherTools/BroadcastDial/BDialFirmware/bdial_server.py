@@ -162,7 +162,11 @@ class BdialServer:
             "file.end": self.do_file,
             "file.abort": self.do_file,
             "games.rescan": self.do_games_rescan,
+            "tags.games": self.do_tags,
+            "tags.write": self.do_tags,
+            "tags.cancel": self.do_tags,
         }
+        self._tags = None       # tag_cmds.TagCmds, built on the first tags.* cmd
         self._upload = None     # game_upload.Upload, built on the first file.* cmd
 
     # ─────────────────────────────────────────────
@@ -403,6 +407,13 @@ class BdialServer:
         if name == "file.chunk":
             reply["seq"] = cmd.get("seq")
         self.link.send(reply)
+
+    # tags.* -- the app's Make-tags walkthrough; tag_cmds.py has the steps.
+    def do_tags(self, cmd, rid):
+        if self._tags is None:
+            from tag_cmds import TagCmds
+            self._tags = TagCmds(self)
+        self._tags.handle(cmd, rid)
 
     # After file.*: rescan /flash/games as at boot, without a reset, so the
     # radio stays up and pull counts survive. "active" picks the game just sent
@@ -838,11 +849,17 @@ class BdialServer:
         for k in ("nk", "sh", "co"):    # empty string clears on the device
             if isinstance(cmd.get(k), str):
                 fields[k] = cmd[k][:16 if k == "sh" else 12]
+        if cmd.get("gm") is not None:   # Paper remote's start buttons
+            fields["gm"] = cmd["gm"]
         if not mac or not fields:
             self.link.send({"type": "error", "id": rid, "code": "no_mac" if not mac else "no_fields"})
             return
         fl = self._fleet_ready(rid)
         if fl is None:
+            return
+        why = fl.bad_fields(fields)
+        if why:
+            self.link.send({"type": "error", "id": rid, "code": "bad_gm", "msg": why})
             return
         self.link.send({"type": "ok", "id": rid, "cmd": "fleet.set", "mac": mac,
                         "acked": fl.set(self.code.mgr, mac, fields)})

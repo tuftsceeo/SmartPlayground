@@ -888,11 +888,17 @@ class BboxServer:
         for k in ("nk", "sh", "co"):    # empty string clears on the device
             if isinstance(cmd.get(k), str):
                 fields[k] = cmd[k][:16 if k == "sh" else 12]
+        if cmd.get("gm") is not None:   # Paper remote's start buttons
+            fields["gm"] = cmd["gm"]
         if not mac or not fields:
             self.link.send({"type": "error", "id": rid, "code": "no_mac" if not mac else "no_fields"})
             return
         fl = self._fleet_ready(rid)
         if fl is None:
+            return
+        why = fl.bad_fields(fields)
+        if why:
+            self.link.send({"type": "error", "id": rid, "code": "bad_gm", "msg": why})
             return
         self.link.send({"type": "ok", "id": rid, "cmd": "fleet.set", "mac": mac,
                         "acked": fl.set(self.code.mgr, mac, fields)})
