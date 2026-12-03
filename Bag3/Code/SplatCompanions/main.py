@@ -55,9 +55,6 @@ FIND_SOUND = "cat"      # the user's pick (2026-12-02); notes droned on hardware
 # No light sensor: a fixed brightness.MULTIPLIER stands in for the wand's
 # OPT3002 calibration. The leds wrapper applies it to every pixel write.
 FIXED_BRIGHTNESS = 0.1   # user 2026-12-02: 0.5 was far too bright
-# ID code colours that differ from leds.py (that file is a byte copy of the Wand's).
-# PURPLE (50, 0, 250) read as pink on the companion (user 2026-12-02): less red.
-ID_RGB = {"PURPLE": (20, 0, 250)}
 JOIN_REPEAT_MS = 2000   # splat_join copies (the wand sends 3) ignored this long
 HEARTBEAT_MS = 5000
 SOC_REFRESH_MS = 60_000
@@ -450,7 +447,7 @@ def _id_code():
     import leds as ledmod
     from espnow_manager import get_own_mac
     b = [int(x, 16) for x in get_own_mac().split(":")]
-    return tuple(ID_RGB.get(name) or getattr(ledmod, name) for name in _id_code_names(b))
+    return tuple(getattr(ledmod, name) for name in _id_code_names(b))
 
 
 def _find_me(enow):
