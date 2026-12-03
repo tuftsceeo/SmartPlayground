@@ -12,7 +12,7 @@ code:
   - Bag3/Code/Wand Module/lib/game_store.py
   - Bag3/Code/Wand Module/lib/game_slots.py
 open:
-  - Hide the connect overlay's Wand option (user decision 2026-12-03); not done yet.
+  - Hide the connect overlay's Wand option (user decision 2026-12-03); done 2026-12-03 (advanced mode only, demo-app branch).
   - Run the path on hardware before bringing it back.
   - A multi-device game sends only the wand file; the display and Splat files are dropped without a warning.
   - A direct upload is not recorded in game_slots, so a wand can hold more than 3 downloaded games.

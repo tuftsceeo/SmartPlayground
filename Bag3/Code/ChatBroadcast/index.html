@@ -354,7 +354,8 @@
                 <h2 class="connect-title">What did you plug in?</h2>
                 <p class="connect-sub">Connect over USB, then pick it from the browser’s list.</p>
                 <div class="connect-tiles">
-                    <button class="connect-tile" id="btn-connect-wand" type="button">
+                    <!-- Wand direct-USB send hidden until tested on hardware: known_issues/2026-12-03-chatbroadcast-direct-wand-send.md -->
+                    <button class="connect-tile advanced-only" id="btn-connect-wand" type="button">
                         <span class="tile-icon" data-icon="wand" data-icon-size="96" data-icon-stroke="1.3"></span>
                         Wand
                     </button>
@@ -436,6 +437,43 @@
                 <div id="dist-replace" class="dist-replace hidden"></div>
                 <div id="dist-cards" class="dist-cards"></div>
                 <button class="btn-primary hidden" id="btn-dist-send" type="button">Send</button>
+            </div>
+        </div>
+
+        <!-- Controller menu: first page when the connected controller's pill
+             is clicked. Games opens the game library (box-library-overlay). -->
+        <div id="controller-menu-overlay" class="overlay-view hidden">
+            <div class="overlay-card overlay-card-send">
+                <button type="button" class="overlay-close-x" id="btn-ctl-menu-close-x" title="Close">
+                    <span data-icon="close" data-icon-size="18"></span>
+                </button>
+                <h2 class="connect-title" id="ctl-menu-title">Teacher hub</h2>
+                <div class="connect-tiles ctl-menu-tiles">
+                    <button class="connect-tile" id="btn-ctl-games" type="button">
+                        <span class="tile-icon" data-icon="library" data-icon-size="72" data-icon-stroke="1.3"></span>
+                        Games
+                    </button>
+                    <button class="connect-tile" id="btn-ctl-devices" type="button">
+                        <span class="tile-icon" data-icon="wand" data-icon-size="72" data-icon-stroke="1.3"></span>
+                        Devices
+                    </button>
+                    <button class="connect-tile" id="btn-ctl-tags" type="button">
+                        <span class="tile-icon" data-icon="nfcCard" data-icon-size="72" data-icon-stroke="1.3"></span>
+                        Make tags
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Make tags walkthrough (controller menu): js/tagMaker.js -->
+        <div id="tagmaker-overlay" class="overlay-view hidden">
+            <div class="overlay-card overlay-card-send overlay-card-tagmaker">
+                <button type="button" class="overlay-close-x" id="btn-tm-close-x" title="Close">
+                    <span data-icon="close" data-icon-size="18"></span>
+                </button>
+                <h2 id="tm-title">Make tags</h2>
+                <div id="tm-body"></div>
+                <div id="tm-foot" class="tm-foot"></div>
             </div>
         </div>
 

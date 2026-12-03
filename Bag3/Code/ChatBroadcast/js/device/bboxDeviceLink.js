@@ -19,7 +19,7 @@ const FORWARDED_EVENTS = [
   "card_present", "card_written", "info", "mode",
   "games", "stats", "ok", "booting",
   "pull", "status_report", "status_done", "dist_progress", "dist_done",
-  "write_failed", "released",
+  "write_failed", "released", "tag_write",
 ];
 
 /** Must exceed GRACE_S (~1s) + NFC init; plan §3.1. Kept for callers that
