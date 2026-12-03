@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading Wand Lights</title>
+<!-- Self-contained, offline. Same look and controls as ../slides/index.html.
+     Every 5x5 picture is drawn from the LED index lists and colour tuples in
+     Bag3/Code/Wand Module/lib/leds.py (grid is row-major: index = row*5 + col,
+     leds.py:94-99). Colours are the code's tuples scaled up for a screen
+     (brightest channel -> 255), because the LEDs run at a few % duty.
+     The Simulator was not used: it runs games, not the wand's boot or idle
+     code (no boot_stage_*/idle_default in Simulator/js or wand-sim.js).
+     Paths below are relative to Bag3/Code/. Line numbers: demo-slides @ merge of demo-12-2 (d82700c). -->
+<style>
+  :root { --bg: #10131a; --panel: #1b2030; --ink: #f4f6fb; --muted: #aab2c8;
+    --accent: #ffcf4a; --accent2: #5fd4ff; --good: #6fe39a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(--ink); }
+  #stage { position: absolute; width: 1920px; height: 1080px; left: 50%; top: 50%;
+           transform-origin: 0 0; background: var(--bg); }
+  .slide { position: absolute; inset: 0; padding: 60px 90px; display: none; }
+  .slide.on { display: block; }
+  h1 { font-size: 84px; margin: 0 0 20px; letter-spacing: -1px; }
+  h2 { font-size: 58px; margin: 0 0 22px; }
+  h2 .tag { font-size: 30px; color: var(--muted); font-weight: 500; margin-left: 20px; }
+  h3 { font-size: 34px; margin: 0 0 12px; color: var(--accent); }
+  p, li { font-size: 32px; line-height: 1.35; }
+  ul { margin: 0; padding-left: 36px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 24px; }
+  .card { background: var(--panel); border-radius: 22px; padding: 26px 32px; }
+  .row { display: flex; gap: 40px; align-items: flex-start; }
+  .col { flex: 1; }
+  .footer { position: absolute; left: 90px; right: 90px; bottom: 30px; font-size: 22px;
+            color: var(--muted); display: flex; justify-content: space-between; }
+  /* 5x5 grid */
+  .g { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 7px;
+       background: #05070b; border-radius: 12px; border: 2px solid #2a3146; flex: none; }
+  .g i { display: block; border-radius: 4px; background: #1a1e28; }
+  .g i.on { box-shadow: 0 0 10px var(--c); background: var(--c); }
+  .g.s96 { width: auto; } .g.s96 i { width: 15px; height: 15px; } .g.s96 { gap: 3px; padding: 6px; border-radius: 9px; }
+  .g.s160 { width: 166px; height: 166px; } .g.s160 i { width: 28px; height: 28px; }
+  .g.s300 { width: 316px; height: 316px; gap: 6px; padding: 10px; } .g.s300 i { width: 53px; height: 53px; border-radius: 8px; }
+  .blink { animation: bl 1s steps(1) infinite; }
+  @keyframes bl { 50% { background: #1a1e28; box-shadow: none; } }
+  body.still .blink { animation: none; }
+  .badge { display: inline-block; white-space: nowrap; font-size: 17px; color: #10131a; background: var(--accent);
+           border-radius: 20px; padding: 1px 10px; margin-top: 4px; font-weight: 700; }
+  /* status table */
+  table.st { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
+  table.st th { text-align: left; font-size: 24px; color: var(--muted); font-weight: 500; padding: 0 20px; }
+  table.st td { background: var(--panel); padding: 7px 22px; font-size: 30px; vertical-align: middle; height: 118px; }
+  table.st td:first-child { border-radius: 16px 0 0 16px; width: 170px; text-align: center; }
+  table.st td:last-child { border-radius: 0 16px 16px 0; width: 430px; font-weight: 700; color: var(--good); }
+  table.st td .sub { display: block; font-size: 23px; color: var(--muted); margin-top: 4px; font-weight: 400; }
+  table.st td .pic { display: inline-flex; flex-direction: column; align-items: center; }
+  .key { display: flex; gap: 26px; flex-wrap: wrap; }
+  .key span { font-size: 28px; display: flex; align-items: center; gap: 12px; }
+  .key b { width: 34px; height: 34px; border-radius: 6px; display: inline-block; }
+  .ladder-wrap { display: flex; gap: 30px; align-items: center; }
+  .ladder-labels { display: flex; flex-direction: column; justify-content: space-around; height: 316px; padding: 10px 0; }
+  .ladder-labels div { font-size: 28px; height: 53px; display: flex; align-items: center; }
+  .ladder-labels div b { color: var(--accent); width: 44px; }
+  .pled { display: inline-block; width: 22px; height: 22px; border-radius: 50%; background: #5fd47a;
+          box-shadow: 0 0 12px #5fd47a; vertical-align: middle; margin-right: 8px; }
+  .dot3 { display: flex; gap: 12px; }
+  .dot3 i { width: 46px; height: 46px; border-radius: 50%; display: block; }
+  .breathe { animation: br 3s ease-in-out infinite; }
+  @keyframes br { 50% { opacity: .75; } }
+  body.still .breathe { animation: none; }
+  #nav { position: fixed; right: 16px; bottom: 10px; color: #667; font: 16px sans-serif; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1. Title -->
+<section class="slide">
+  <div style="margin-top:190px">
+    <h1>Reading the wand's lights</h1>
+    <p style="font-size:42px" class="muted">What the 5 × 5 lights say when a wand starts, waits and gets a game</p>
+    <div class="row" style="margin-top:60px; gap:50px; align-items:center">
+      <div data-pic="idleGreen" data-size="s160"></div>
+      <div data-pic="claimed" data-size="s160"></div>
+      <div data-pic="ladderAllGood" data-size="s160"></div>
+      <div data-pic="loadFail" data-size="s160"></div>
+    </div>
+  </div>
+  <div class="footer"><span>Pictures drawn from the code's exact lights and colours (Wand Module/main.py, lib/leds.py) — not captured from a wand or the Simulator</span><span>Use ← → or click</span></div>
+</section>
+
+<!-- 2. How to read the boot screen.
+     Shown only on a "debug boot": /boot_ok missing (main.py:326-333). /boot_ok is written after a clean
+     debug boot (main.py:1032-1038) and removed by any warning or failure (main.py:880-889, 1043) and by
+     deploy. A fast (clean) boot draws nothing on the 5x5 (_stage gates every call, main.py:870-873).
+     Stage rows: SHAPE_LEFT_COL leds.py:229; _BOOT_STAGE_DATA leds.py:272-278.
+     Colours: start = WHITE (leds.py:595-599), ok = GREEN (leds.py:601), warn = AMBER (leds.py:632-639),
+     fail = RED (leds.py:641-656). Held 1.5 s then cleared (main.py:1053-1056). -->
+<section class="slide">
+  <h2>Starting up: the boot ladder</h2>
+  <div class="row">
+    <div class="ladder-wrap">
+      <div data-pic="ladderAllGood" data-size="s300"></div>
+      <div class="ladder-labels">
+        <div><b>1</b>Started &nbsp;<span class="muted small">(right: radio)</span></div>
+        <div><b>2</b>Light sensor &nbsp;<span class="muted small">(bar: how bright)</span></div>
+        <div><b>3</b>Battery &nbsp;<span class="muted small">(bar: charge)</span></div>
+        <div><b>4</b>Card reader</div>
+        <div><b>5</b>Motion sensor</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card" style="margin-bottom:24px">
+        <h3>Left column = one light per step</h3>
+        <div class="key">
+          <span><b style="background:#eef8ff"></b>starting</span>
+          <span><b style="background:#00ff00"></b>OK</span>
+          <span><b style="background:#ffaa00"></b>works without it</span>
+          <span><b style="background:#ff0000"></b>stopped</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>When you see it</h3>
+        <p style="margin:0">Only on the <b>first start after a problem</b> or a software update. A healthy wand starts with the 5 × 5 dark (its small power light is on).</p>
+        <p class="muted small" style="margin:14px 0 0">The finished ladder stays up 1.5 seconds, then the wand goes to its waiting screen.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>main.py:326-333, 870-873, 1053-1056 · leds.py:229, 272-278, 585-656</span><span>Boot</span></div>
+</section>
+
+<!-- 3. Boot table A -->
+<section class="slide">
+  <h2>Starting up: steps 1–2</h2>
+  <table class="st">
+    <tr><th>Lights</th><th>What it means</th><th>Teacher does</th></tr>
+    <!-- boot_power: LED 0 WHITE, main.py:333, leds.py:585-593 -->
+    <tr><td><div data-pic="bootPower"></div></td><td>Power on, software loading<span class="sub">Stays like this if the wand's software is broken.</span></td><td>Wait a moment</td></tr>
+    <!-- boot_stage_ok(0): main.py:912; radio ok row cell 4 GREEN main.py:925 -->
+    <tr><td><div data-pic="bootRadioOk"></div></td><td>Started, radio OK</td><td>Wait a moment</td></tr>
+    <!-- radio init failed: row cell 4 AMBER, main.py:926-929 -->
+    <tr><td><div data-pic="bootRadioWarn"></div></td><td>Radio didn't start<span class="sub">The wand can't get games or messages.</span></td><td>Restart the wand</td></tr>
+    <!-- stage 1 ok with lux bar 1-4 WHITE, main.py:1063-1074 -->
+    <tr><td><div data-pic="bootLightOk"></div></td><td>Light sensor OK<span class="sub">More white lights = brighter room (1–4).</span></td><td>Nothing — normal</td></tr>
+    <!-- stage 1 AMBER: OPT3002 missing main.py:950-952, or reads failed main.py:1064-1066 -->
+    <tr><td><div data-pic="bootLightWarn"></div></td><td>Light sensor problem<span class="sub">Lights use a fixed brightness.</span></td><td>Tell the team</td></tr>
+  </table>
+  <div class="footer"><span>main.py:333, 912-929, 941-952, 1060-1074</span><span>Boot</span></div>
+</section>
+
+<!-- 4. Boot table B -->
+<section class="slide">
+  <h2>Starting up: steps 3–5</h2>
+  <table class="st">
+    <tr><th>Lights</th><th>What it means</th><th>Teacher does</th></tr>
+    <!-- battery bar: lit = max(1, round(soc/100*4)) in battery_color, main.py:965-969; battery_color leds.py:344-355 -->
+    <tr><td><div data-pic="bootBattGood"></div></td><td>Battery level: 1–4 lights<span class="sub">Green over 75 % · yellow 31–75 % · red 11–30 %.</span></td><td>Charge if red</td></tr>
+    <!-- soc <= 10: one red light, row flashes 5 times then holds, main.py:969 (row_flash), leds.py:614-625 -->
+    <tr><td><div class="pic"><div data-pic="bootBattLow"></div><span class="badge">flashes</span></div></td><td>Battery 10 % or less</td><td>Charge now</td></tr>
+    <!-- battery gauge error: stage 2 AMBER, main.py:970-972 -->
+    <tr><td><div data-pic="bootBattWarn"></div></td><td>Battery gauge problem<span class="sub">Charge level unknown.</span></td><td>Tell the team</td></tr>
+    <!-- NFC fatal: stage 3 RED (blinks twice, holds), main.py:986-993, leds.py:641-656; power LED long-short, main.py:1114-1116, power_led.py:27, 99-100.
+         On a fast boot the wand first resets itself, so the next (debug) boot shows this: main.py:989-991 -->
+    <tr><td><div class="pic"><div data-pic="bootNfcFail"></div><span class="badge">stays red</span></div></td><td>Card reader failed — wand stops<span class="sub">Power light blinks long-short.</span></td><td>Restart; tell the team</td></tr>
+    <!-- accel or wake interrupt failed: stage 4 AMBER, main.py:1005-1017 -->
+    <tr><td><div data-pic="bootAccelWarn"></div></td><td>Motion sensor problem<span class="sub">Shake and tilt won't work.</span></td><td>Tell the team</td></tr>
+    <!-- all OK: full ladder held 1.5 s, main.py:1032-1056 -->
+    <tr><td><div data-pic="ladderAllGood"></div></td><td>All good</td><td>Nothing — ready</td></tr>
+  </table>
+  <div class="footer"><span>main.py:956-1017, 1032-1056, 1114-1116 · leds.py:344-355, 601-656 · power_led.py:27</span><span>Boot</span></div>
+</section>
+
+<!-- 5. Outside games -->
+<section class="slide">
+  <h2>While waiting: card taps</h2>
+  <table class="st">
+    <tr><th>Lights</th><th>What it means</th><th>Teacher does</th></tr>
+    <!-- claim tag: SHAPE_CHECK GREEN 600 ms + success sound, main.py:1350-1357 -->
+    <tr><td><div data-pic="claimed"></div></td><td>Claimed by your controller<span class="sub">Green check, with a happy sound.</span></td><td>Nothing — it's yours</td></tr>
+    <!-- Splat card: white inner 3x3 on BLUE for 1 s, main.py:1327-1331, 842-858 -->
+    <tr><td><div data-pic="splat"></div></td><td>Splat card read: joining that Splat<span class="sub">Shown for 1 second.</span></td><td>Play with that Splat</td></tr>
+    <!-- start card for a game not on this wand, or a game that won't load: SHAPE_X RED flashes 3 times
+         with two-tone beeps, then holds 0.7 s. main.py:1320-1323 -> _game_load_failed main.py:463-487 -->
+    <tr><td><div class="pic"><div data-pic="loadFail"></div><span class="badge">flashes 3×</span></div></td><td>That game isn't on this wand (or won't load)</td><td>Send the game again</td></tr>
+    <!-- built-in game starting: its GAME_ICON while it loads, main.py:421-426, table main.py:217-235; pulled games show nothing -->
+    <tr><td><div data-pic="gameIcon"></div></td><td>A built-in game is loading<span class="sub">Each built-in game has its own picture (this is Color Quest).</span></td><td>Wait for the game</td></tr>
+  </table>
+  <div class="footer"><span>main.py:217-235, 421-426, 463-487, 842-858, 1320-1357</span><span>Waiting</span></div>
+</section>
+
+<!-- 6. Getting a game (getcode pull) -->
+<section class="slide">
+  <h2>While waiting: getting a game</h2>
+  <table class="st">
+    <tr><th>Lights</th><th>What it means</th><th>Teacher does</th></tr>
+    <!-- pull start: fill BLUE_DIM main.py:783; progress CYAN left-to-right main.py:756-768 -->
+    <tr><td><div data-pic="pullProgress"></div></td><td>Downloading — fills up as it arrives</td><td>Wait</td></tr>
+    <!-- ok: SHAPE_CHECK GREEN 600 ms then game starts, main.py:800-803 -->
+    <tr><td><div data-pic="claimed"></div></td><td>Got it — game starts</td><td>Nothing</td></tr>
+    <!-- 'nohost': SHAPE_WIFI_2 RED main.py:792-793 (also radio not up, main.py:1340-1342) -->
+    <tr><td><div data-pic="wifiRed"></div></td><td>No controller answered</td><td>Check controller is on</td></tr>
+    <!-- 'norequest': SHAPE_WIFI_2 ORANGE + reject sound, main.py:794-795 -->
+    <tr><td><div data-pic="wifiOrange"></div></td><td>Controller doesn't have that game</td><td>Send game to controller</td></tr>
+    <!-- 'busy': SHAPE_WIFI_2 AMBER main.py:796-797 -->
+    <tr><td><div data-pic="wifiAmber"></div></td><td>Controller busy</td><td>Try again soon</td></tr>
+    <!-- transfer broke: SHAPE_X RED once, main.py:798-799, _pull_fail main.py:744-753 -->
+    <tr><td><div data-pic="xOnce"></div></td><td>Download broke (one red X)</td><td>Tap the card again</td></tr>
+  </table>
+  <div class="footer"><span>main.py:744-803, 1336-1342 · leds.py:185 (SHAPE_WIFI_2)</span><span>Waiting</span></div>
+</section>
+
+<!-- 7. Battery at idle.
+     show_idle main.py:640-646: soc <= 10 -> idle_low_blink (centre (40,0,0), ~1 Hz) leds.py:707-718;
+     else idle_default: INNER_RING (leds.py:263) in battery_color(soc) leds.py:344-355, 697-705.
+     Sleep after NFC_SLEEP_MS = 30 s idle (main.py:311, 1296-1304): leds.off(), pled.asleep().
+     Power LED patterns power_led.py:16-27, 83-96: asleep blip every 4 s; <=20 % double blip every 2 s; <=10 % 2.5 Hz. -->
+<section class="slide">
+  <h2>Battery: the waiting screen</h2>
+  <div class="row" style="gap:34px; justify-content:space-between">
+    <div style="text-align:center"><div data-pic="idleGreen" data-size="s160"></div><p style="margin:12px 0 0"><b>Over 75 %</b></p><p class="muted small" style="margin:0">green square</p></div>
+    <div style="text-align:center"><div data-pic="idleYellow" data-size="s160"></div><p style="margin:12px 0 0"><b>31–75 %</b></p><p class="muted small" style="margin:0">yellow square</p></div>
+    <div style="text-align:center"><div data-pic="idleRed" data-size="s160"></div><p style="margin:12px 0 0"><b>11–30 %</b></p><p class="muted small" style="margin:0">red square: charge soon</p></div>
+    <div style="text-align:center"><div data-pic="idleLow" data-size="s160"></div><p style="margin:12px 0 0"><b>10 % or less</b></p><p class="muted small" style="margin:0">one red light blinks: charge now</p></div>
+  </div>
+  <div class="row" style="margin-top:40px">
+    <div class="card col">
+      <h3>Asleep after 30 seconds</h3>
+      <p style="margin:0">The 5 × 5 goes dark. <b>Move the wand or press its button</b> to wake it.</p>
+    </div>
+    <div class="card col">
+      <h3>The small power light</h3>
+      <p style="margin:0 0 6px"><span class="pled"></span>Steady: on · one blip every 4 s: asleep</p>
+      <p style="margin:0"><span class="pled" style="background:#ff6a5a;box-shadow:0 0 12px #ff6a5a"></span><b>Charge me:</b> double blip (20 % or less) · fast blink (10 % or less)</p>
+    </div>
+  </div>
+  <div class="footer"><span>main.py:311, 640-646, 1290-1304 · leds.py:263, 344-355, 697-718 · power_led.py:16-27, 83-96</span><span>Battery</span></div>
+</section>
+
+<!-- 8. Battery card.
+     "battery" utility tag main.py:1359-1370 (also a controller "battery" broadcast, main.py:619-623)
+     -> battery.show_battery (lib/battery.py:14-36) -> leds.show_battery_level (leds.py:834-846):
+     lit = max(1, int(soc/100*25)) from the top-left; (0,40,0) > 50 %, (40,25,0) > 20 %, (40,0,0) otherwise.
+     Beep, hold 2.5 s, fade out (leds.py:848-858). No battery gauge -> warning sound only, no lights. -->
+<section class="slide">
+  <h2>Battery: tap the battery card</h2>
+  <div class="row" style="gap:34px; justify-content:space-between">
+    <div style="text-align:center"><div data-pic="tag100" data-size="s160"></div><p style="margin:12px 0 0"><b>100 %</b></p><p class="muted small" style="margin:0">all 25 lights</p></div>
+    <div style="text-align:center"><div data-pic="tag60" data-size="s160"></div><p style="margin:12px 0 0"><b>60 %</b></p><p class="muted small" style="margin:0">green: over 50 %</p></div>
+    <div style="text-align:center"><div data-pic="tag40" data-size="s160"></div><p style="margin:12px 0 0"><b>40 %</b></p><p class="muted small" style="margin:0">yellow: 21–50 %</p></div>
+    <div style="text-align:center"><div data-pic="tag12" data-size="s160"></div><p style="margin:12px 0 0"><b>12 %</b></p><p class="muted small" style="margin:0">red: 20 % or less</p></div>
+  </div>
+  <div class="card" style="margin-top:40px">
+    <p style="margin:0">The lights fill from the top-left: <b>each light ≈ 4 %</b>. A beep, 2.5 seconds, then they fade.</p>
+    <p class="muted small" style="margin:12px 0 0">The colour steps here (50 % / 20 %) differ from the waiting screen (75 % / 30 % / 10 %). The controller can ask every wand to show this at once.</p>
+  </div>
+  <div class="footer"><span>main.py:619-623, 1359-1370 · battery.py:14-36 · leds.py:834-858</span><span>Battery</span></div>
+</section>
+
+<!-- 9. Icon Display.
+     Boot screen on every start (not gated), Stations/IconDisplay/main.py:584-641; BootScreen lib/shapes.py:250-312.
+     Stage cells: 0 started (row cell 4: radio ok/warn, main.py:594-595), 1 panel (596), 2 games stored
+     (row: one cell per stored game, up to 4, main.py:599-600), 3 USB link (607), 4 card reader (ok 635,
+     amber when missing 628/638). Colours shapes.py:258-261. Held BOOT_SCREEN_HOLD_MS = 1.2 s (main.py:163, 640).
+     Idle: static green inner 3x3, IDLE_GREEN (0,120,0), no battery: main.py:173, 374-385; shapes.py:224-238. -->
+<section class="slide">
+  <h2>Icon Display: start-up and waiting</h2>
+  <div class="row">
+    <div style="text-align:center"><div data-pic="iconBoot" data-size="s300"></div><p class="muted small" style="margin:10px 0 0">Boot ladder, drawn large on the 16 × 16</p></div>
+    <div class="col">
+      <ul>
+        <li>Same colours as the wand: <b>green</b> OK, <b>amber</b> works without it</li>
+        <li>Steps: started (right: radio) · panel · stored games (1 light each, up to 4) · USB link · card reader</li>
+        <li>Shown on <b>every start</b>, for about 1 second</li>
+        <li>Amber card reader: card taps won't work — <b>tell the team</b></li>
+      </ul>
+    </div>
+    <div style="text-align:center"><div data-pic="idleGreen" data-size="s160"></div><p class="muted small" style="margin:10px 0 0">Waiting: always a<br>green square (no battery)</p></div>
+  </div>
+  <div class="footer"><span>Stations/IconDisplay/main.py:163-173, 374-385, 584-641 · lib/shapes.py:224-312</span><span>Icon Display</span></div>
+</section>
+
+<!-- 10. Splat companion.
+     SplatCompanions/main.py:496-536: 3 status lights show the ID code (ID_RGB main.py:64-66).
+     Splat not paired: steady at BREATH_HI. Paired: breathes 0.45-0.60 over 3 s.
+     Battery <= LOW_SOC (10 %): all 3 blink red 3 times (150 ms) every 10 s, over the code.
+     No battery gauge: no level and no low-battery blinks (main.py:579).
+     Find Me: code flashes brightly, Splat shows it and plays a sound for 5 s (main.py:54, 465-480). -->
+<section class="slide">
+  <h2>Splat companion: its 3 lights</h2>
+  <table class="st">
+    <tr><th>Lights</th><th>What it means</th><th>Teacher does</th></tr>
+    <tr><td><div class="dot3" style="justify-content:center"><i style="background:#ff0000"></i><i style="background:#00b0ff"></i><i style="background:#9900ff"></i></div></td><td>Steady code: its Splat isn't connected</td><td>Turn on the Splat</td></tr>
+    <tr><td><div class="dot3 breathe" style="justify-content:center"><i style="background:#ff0000"></i><i style="background:#00b0ff"></i><i style="background:#9900ff"></i></div><span class="badge">breathes</span></td><td>Slowly breathing: Splat connected<span class="sub">The Splat shows the same code when not playing.</span></td><td>Nothing — ready</td></tr>
+    <tr><td><div class="dot3" style="justify-content:center"><i style="background:#ff0000;box-shadow:0 0 14px #f00"></i><i style="background:#ff0000;box-shadow:0 0 14px #f00"></i><i style="background:#ff0000;box-shadow:0 0 14px #f00"></i></div><span class="badge">3 blinks every 10 s</span></td><td>Battery 10 % or less</td><td>Charge now</td></tr>
+    <tr><td><div class="dot3" style="justify-content:center"><i style="background:#ff4040;box-shadow:0 0 18px #ff4040"></i><i style="background:#40c8ff;box-shadow:0 0 18px #40c8ff"></i><i style="background:#b040ff;box-shadow:0 0 18px #b040ff"></i></div><span class="badge">bright flashes</span></td><td>Find Me: code flashes, Splat plays a sound (5 s)</td><td>Match it to the app</td></tr>
+  </table>
+  <div class="footer"><span>SplatCompanions/main.py:54, 64-66, 465-480, 496-536, 579</span><span>Splat companion</span></div>
+</section>
+
+</div>
+<div id="nav"></div>
+
+<script>
+// ---- colours: leds.py tuples, scaled so the brightest channel is 255 ----
+const RAW = { RED: [130,0,0], ORANGE: [120,40,0], AMBER: [120,80,0], GREEN: [0,230,0], CYAN: [0,180,240],
+  BLUE: [0,20,255], BLUE_DIM: [0,20,127], WHITE: [140,150,150],
+  BATT_GREEN: [0,120,0], BATT_YELLOW: [120,80,0], BATT_RED: [120,0,0],          // battery_color leds.py:344-355
+  TAG_GREEN: [0,40,0], TAG_YELLOW: [40,25,0], TAG_RED: [40,0,0],                 // show_battery_level leds.py:837-842
+  ICON_OK: [0,120,0], ICON_WARN: [120,60,0], ICON_START: [28,38,22] };           // IconDisplay shapes.py:258-261
+function hex(rgb, k = 1) { const m = Math.max(...rgb) || 1;
+  return "#" + rgb.map(c => Math.round(c / m * 255 * k).toString(16).padStart(2, "0")).join(""); }
+const C = {}; for (const k in RAW) C[k] = hex(RAW[k]);
+C.BLUE_DIM = hex(RAW.BLUE_DIM, 0.5);     // dim background stays dim
+C.LOW_CENTRE = "#c00000";                 // (40,0,0) idle_low_blink
+
+// ---- leds.py shapes / layouts ----
+const LEFT = [0, 5, 10, 15, 20];                                 // SHAPE_LEFT_COL leds.py:229
+const ROW = [[1,2,3,4],[6,7,8,9],[11,12,13,14],[16,17,18,19],[21,22,23,24]]; // _BOOT_STAGE_DATA leds.py:272-278
+const INNER = [6,7,8,11,12,13,16,17,18];                        // INNER_RING leds.py:263
+const SH_X = [0,4,6,8,12,16,18,20,24];                           // leds.py:139
+const SH_CHECK = [9,13,15,17,21];                                // leds.py:150
+const SH_WIFI2 = [0,1,2,3,4,11,12,13,22];                        // leds.py:185
+const SH_BULLSEYE = [1,2,3,5,9,10,12,14,15,19,21,22,23];         // leds.py:188 (colorquest icon, main.py:218)
+
+function cells() { return new Array(25).fill(null); }
+function shape(idx, col, bg = null) { const a = new Array(25).fill(bg); idx.forEach(i => a[i] = col); return a; }
+// Cumulative boot ladder: stages[k] = {s: colour of left cell, row: [4 colours]}
+function ladder(stages) { const a = cells();
+  stages.forEach((st, k) => { if (!st) return; a[LEFT[k]] = st.s; (st.row || []).forEach((c, i) => { if (c) a[ROW[k][i]] = c; }); });
+  return a; }
+const OK0 = { s: C.GREEN, row: [null, null, null, C.GREEN] };
+const OK1 = { s: C.GREEN, row: [C.WHITE, C.WHITE, null, null] };   // 2 of 4 lux bars (typical indoor)
+const OK2 = { s: C.GREEN, row: [C.BATT_GREEN, C.BATT_GREEN, C.BATT_GREEN, C.BATT_GREEN] };
+const OK3 = { s: C.GREEN }, OK4 = { s: C.GREEN };
+
+const PICS = {
+  bootPower: ladder([{ s: C.WHITE }]),
+  bootRadioOk: ladder([OK0]),
+  bootRadioWarn: ladder([{ s: C.GREEN, row: [null, null, null, C.AMBER] }]),
+  bootLightOk: ladder([OK0, OK1]),
+  bootLightWarn: ladder([OK0, { s: C.AMBER }]),
+  bootBattGood: ladder([OK0, OK1, { s: C.GREEN, row: [C.BATT_YELLOW, C.BATT_YELLOW, C.BATT_YELLOW, null] }]),
+  bootBattLow: { cells: ladder([OK0, OK1, { s: C.GREEN, row: [C.BATT_RED] }]), blink: [11] },
+  bootBattWarn: ladder([OK0, OK1, { s: C.AMBER }]),
+  bootNfcFail: ladder([OK0, OK1, OK2, { s: C.RED }]),
+  bootAccelWarn: ladder([OK0, OK1, OK2, OK3, { s: C.AMBER }]),
+  ladderAllGood: ladder([OK0, OK1, OK2, OK3, OK4]),
+  claimed: shape(SH_CHECK, C.GREEN),
+  splat: shape(INNER, C.WHITE, C.BLUE),
+  loadFail: { cells: shape(SH_X, C.RED), blink: SH_X },
+  xOnce: shape(SH_X, C.RED),
+  gameIcon: shape(SH_BULLSEYE, C.GREEN),
+  pullProgress: (() => { const a = new Array(25).fill(C.BLUE_DIM); for (let i = 0; i < 11; i++) a[i] = C.CYAN; return a; })(),
+  wifiRed: shape(SH_WIFI2, C.RED), wifiOrange: shape(SH_WIFI2, C.ORANGE), wifiAmber: shape(SH_WIFI2, C.AMBER),
+  idleGreen: shape(INNER, C.BATT_GREEN), idleYellow: shape(INNER, C.BATT_YELLOW), idleRed: shape(INNER, C.BATT_RED),
+  idleLow: { cells: shape([12], C.LOW_CENTRE), blink: [12] },
+  tag100: shape([...Array(25).keys()], C.TAG_GREEN),
+  tag60: shape([...Array(15).keys()], C.TAG_GREEN),
+  tag40: shape([...Array(10).keys()], C.TAG_YELLOW),
+  tag12: shape([...Array(3).keys()], C.TAG_RED),
+  iconBoot: ladder([{ s: hex(RAW.ICON_OK), row: [null, null, null, hex(RAW.ICON_OK)] }, { s: hex(RAW.ICON_OK) },
+                    { s: hex(RAW.ICON_OK), row: [hex(RAW.ICON_OK), hex(RAW.ICON_OK), hex(RAW.ICON_OK), null] },
+                    { s: hex(RAW.ICON_OK) }, { s: hex(RAW.ICON_WARN) }]),
+};
+document.querySelectorAll("[data-pic]").forEach(el => {
+  let p = PICS[el.dataset.pic]; if (!p) { el.textContent = "?" + el.dataset.pic; return; }
+  if (Array.isArray(p)) p = { cells: p, blink: [] };
+  const g = document.createElement("div"); g.className = "g " + (el.dataset.size || "s96");
+  p.cells.forEach((c, i) => { const d = document.createElement("i");
+    if (c) { d.className = "on" + (p.blink.includes(i) ? " blink" : ""); d.style.setProperty("--c", c); }
+    g.append(d); });
+  el.replaceWith(g);
+});
+
+// ---- navigation (same as ../slides) ----
+if (new URLSearchParams(location.search).has("still")) document.body.classList.add("still");
+const slides = [...document.querySelectorAll(".slide")];
+let cur = 0;
+const m = location.hash.match(/^#(\d+)$/); if (m) cur = Math.min(slides.length - 1, Math.max(0, +m[1] - 1));
+function show(i) { cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, k) => s.classList.toggle("on", k === cur));
+  document.getElementById("nav").textContent = `${cur + 1} / ${slides.length}`;
+  history.replaceState(null, "", "#" + (cur + 1)); }
+function fit() { const st = document.getElementById("stage");
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  st.style.transform = `scale(${s}) translate(-50%, -50%)`; }
+addEventListener("resize", fit); fit();
+addEventListener("keydown", e => {
+  if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { show(cur + 1); e.preventDefault(); }
+  if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { show(cur - 1); e.preventDefault(); }
+  if (e.key === "Home") show(0); if (e.key === "End") show(slides.length - 1);
+  if (e.key === "f") document.documentElement.requestFullscreen?.();
+});
+addEventListener("click", e => show(e.clientX < innerWidth / 3 ? cur - 1 : cur + 1));
+show(cur);
+</script>
+</body>
+</html>
