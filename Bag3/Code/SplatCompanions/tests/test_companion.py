@@ -491,7 +491,7 @@ check("splatsoak wand: seq 0,1,2 every 2 s, then exits on stop",
       str(se.sent) + str(wl.names()[-3:]))
 
 # S2.18: the 3 lights always show the ID code (message-format.md, "Splat companion ID
-# code"): steady at 0.60 unpaired, breathing 0.30-0.60 paired, under the fixed 0.5
+# code"): steady at 0.60 unpaired, breathing 0.30-0.60 paired, under FIXED_BRIGHTNESS
 # brightness.MULTIPLIER; a triple red blink every 10 s at <= 10 % battery; games get a
 # NullLeds and the code keeps running during them.
 import brightness  # noqa: E402
@@ -510,7 +510,7 @@ check("id code: this companion's code on boot", b.m.splat.code == CODE, str(b.m.
 segs = [(d[2] | d[3] << 8, tuple(d[4:7])) for n, d in b.splat().cmds() if n == "setLEDs"]
 check("id code: Splat shows it steady in 3 segments on connect",
       segs[:3] == [(0x200F, CODE[0]), (0x1870, CODE[1]), (0x0780, CODE[2])], str(segs[:4]))
-check("brightness: MULTIPLIER is 0.5 after boot", brightness.MULTIPLIER == 0.5,
+check("brightness: MULTIPLIER is FIXED_BRIGHTNESS after boot", brightness.MULTIPLIER == b.m.FIXED_BRIGHTNESS,
       str(brightness.MULTIPLIER))
 n_seg = len(segs)
 samples = []
@@ -522,15 +522,17 @@ check("id code: Splat not rewritten while idle (no breathing over BLE)",
 
 
 def _in_band(px, c):
-    return all(int(0.30 * f) // 2 - 1 <= v <= 0.60 * f * 0.5 for v, f in zip(px, c))
+    k = b.m.FIXED_BRIGHTNESS
+    return all(int(int(0.30 * f) * k) - 1 <= v <= 0.60 * f * k for v, f in zip(px, c))
 
 
 bad = [(t, px) for t, pxs in samples for px, c in zip(pxs, CODE) if not _in_band(px, c)]
-check("breathe (paired): lights 1-3 = c1-c3 within 30-60%, x0.5", not bad, str(bad[:3]))
+check("breathe (paired): lights 1-3 = c1-c3 within 30-60%, x FIXED_BRIGHTNESS", not bad, str(bad[:3]))
 blue = [(t, pxs[0][2]) for t, pxs in samples]      # light 1 = CYAN, blue 240
 lo, hi = min(v for _, v in blue), max(v for _, v in blue)
 print("  effective light 1 blue: %d..%d of 255" % (lo, hi))
-check("breathe: swings across the band", lo <= int(0.16 * 240) and hi >= int(0.29 * 240),
+K = b.m.FIXED_BRIGHTNESS
+check("breathe: swings across the band", lo <= int(0.32 * K * 240) and hi >= int(0.58 * K * 240),
       "%d..%d" % (lo, hi))
 mid = (lo + hi) / 2
 ups = [t for (t0, v0), (t, v) in zip(blue, blue[1:]) if v0 < mid <= v]
@@ -545,8 +547,8 @@ seen = set()
 for _ in range(300):
     b.run(20)
     seen.add(tuple(b.m.leds.np[i] for i in range(3)))
-_60 = lambda c: tuple(int(int(v * 0.6) * 0.5) for v in c)  # noqa: E731
-check("unpaired: the code steady at 0.60 x0.5, no radio or battery lights",
+_60 = lambda c: tuple(int(int(v * 0.6) * b.m.FIXED_BRIGHTNESS) for v in c)  # noqa: E731
+check("unpaired: the code steady at 0.60 x FIXED_BRIGHTNESS, no radio or battery lights",
       seen == {tuple(_60(c) for c in CODE)}, str(seen))
 import inspect  # noqa: E402
 check("no _DIM colour constant anywhere in main.py",
@@ -556,7 +558,7 @@ check("status path has no radio indication",
       + inspect.getsource(b.m._status_pixels), "")
 
 # Battery <= 10 %: a triple red blink on all 3 every 10 s, over the code, idle and in game.
-RED2 = tuple(v // 2 for v in _ledmod.RED)
+RED2 = tuple(int(v * K) for v in _ledmod.RED)
 
 
 def red_blinks(b, ms):
@@ -608,8 +610,8 @@ seen = []
 for _ in range(100):
     b.run(20)
     seen.append(tuple(b.m.leds.np[i] for i in range(3)))
-check("games: get a NullLeds, at the 0.5 scalar",
-      "LEDS=NullLeds SCALAR=0.5" in b.out(), b.out()[-300:])
+check("games: get a NullLeds, at the FIXED_BRIGHTNESS scalar",
+      "LEDS=NullLeds SCALAR=%r" % b.m.FIXED_BRIGHTNESS in b.out(), b.out()[-300:])
 bad = [px for pxs in seen for px, c in zip(pxs, CODE) if not _in_band(px, c)]
 check("games: the 3 lights keep the breathing code during a game",
       not bad and len(set(seen)) > 5, str(bad[:3]) + " distinct=%d" % len(set(seen)))
