@@ -1,0 +1,3 @@
+A {"cmd":"fleet.find","mac":"B4:3A:45:80:CC:1C"}
+A {"cmd":"fleet.distribute","slug":"splatmap","macs":["B4:3A:45:80:CC:1C"]}
+A {"cmd":"fleet.distribute","slug":"splatmap","macs":["B4:3A:45:80:CC:1C"]}
