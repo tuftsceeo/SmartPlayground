@@ -65,7 +65,7 @@ runs. Which LEDs form each segment is not confirmed (see "Splat LED layout" belo
 5. **Find Me.** Start a game on the companion first (step 7 shows how), then press Find Me on
    its row from controller A.
    - **You should see:** the game stops. The 3 lights flash the companion's ID code brightly for
-     about 5 s, and the Splat shows the code and plays a short rising note chime. The same game then starts again from its
+     about 5 s, and the Splat shows the code and plays the cat sound once. The same game then starts again from its
      beginning.
    - **Check:** Find Me from controller B is not offered, or does nothing.
    - [ ] Done. Notes:
@@ -79,14 +79,14 @@ runs. Which LEDs form each segment is not confirmed (see "Splat LED layout" belo
 7. **Controller start.** From controller A, start an installed game on the companion (for
    example `jumpin`, which is built in).
    - **You should see:** the game runs. In `jumpin`, pressing the Splat gives a random colour
-     and a note. A rescan shows the game as running on the row.
+     and the cat sound. A rescan shows the game as running on the row.
    - [ ] Done. Notes:
 
 8. **Download a `_splat` game.** In ChatBroadcast, open controller A's game library, press
    **Distribute** on `splatping`, and pick the companion's row under **Mine**.
    - **You should see:** the lights turn dim blue and fill cyan while it downloads, flash green
      twice, then `splatping` starts: the Splat glows blue and the 3 lights go back to the code.
-     Pressing the Splat plays a high note and flashes the Splat white. A rescan lists
+     Pressing the Splat plays the cat sound and flashes the Splat white. A rescan lists
      `splatping` as installed and running.
    - **If it fails:** the lights flash red three times. Note the time.
    - [ ] Done. Notes:

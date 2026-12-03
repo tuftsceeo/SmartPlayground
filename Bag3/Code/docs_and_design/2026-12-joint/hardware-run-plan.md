@@ -114,7 +114,7 @@ ChatBroadcast stays connected to A and B. Order: **W1, W2, W3, D1, then S1**.
 | 3.7 | Agent + you watch | `fleet.set` from A: W1 idle (nickname, shape, colour); W3 from A (must be refused); W1 with an unknown shape plus a nickname; W2 in game. Find Me on W1. | Acked and reported; B's device refused; unknown shape skipped, nickname applied; W2's game keeps running; Find Me shows nickname in colour, then shape | R8 |
 | 3.8 | Agent | `fleet.set` with a malformed address. | Error reply; the controller keeps answering | — |
 | 3.9 | Agent + you watch | D1: Find Me (in game), `fleet.set` with a display shape, Find Me again. | ID shown, game restarts; new ID shown | R7, R8 |
-| 3.10 | Agent + you watch | S1: Find Me from A; `fleet.set` colour; Find Me again. | ID colour ~5 s, note chime, `jumpin` restarts; then the new colour | C5, C6 |
+| 3.10 | Agent + you watch | S1: Find Me from A; `fleet.set` colour; Find Me again. | ID colour ~5 s, cat sound, `jumpin` restarts; then the new colour | C5, C6 |
 | 3.11 | Agent | `fleet.distribute splatping` from A to S1 and W1. | Both report `splatping` in `g`; S1 starts it (C8 lights) | C8 |
 | 3.12 | Agent + you watch | `fleet.distribute` the `PLAYERS_MIN` game to W2, then `fleet.start` it. | Load-failure display, back to idle, no crash | R11 |
 | 3.13 | Agent | `fleet.distribute` a game from A to **W0** (old firmware; `code_push` now carries `cls`). | W0 reports it in `g` | R10 |

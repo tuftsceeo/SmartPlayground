@@ -51,8 +51,7 @@ MINI_VERSION = "0.2.0"
 PULL_HUB = "splat_companion"
 STATUS_KIND = "splat_companion"
 FIND_MS = 5000          # Find Me: show the ID colour this long
-# A rising chime, one note per 250 ms flash step; not an animal sound (user, 2026-12-02).
-FIND_NOTES = ("note_c", "note_e", "note_g", "note_c_high")
+FIND_SOUND = "cat"      # the user's pick (2026-12-02); notes droned on hardware
 # No light sensor: a fixed brightness.MULTIPLIER stands in for the wand's
 # OPT3002 calibration. The leds wrapper applies it to every pixel write.
 FIXED_BRIGHTNESS = 0.5
@@ -453,24 +452,21 @@ def _id_code():
 
 def _find_me(enow):
     """Flash the ID code brightly on the 3 lights, show it on the Splat and play
-    a short note chime for FIND_MS. Repeat find_device copies are ignored meanwhile;
+    a Splat sound for FIND_MS. Repeat find_device copies are ignored meanwhile;
     a code_push is kept."""
     print("  Find Me")
     _invalidate()
     code = splat.code
     u = splat.group.unit(0)
     splat.glow()
+    if u.connected:
+        u.sound(FIND_SOUND)
     end = time.ticks_add(time.ticks_ms(), FIND_MS)
     k = 0
     while time.ticks_diff(end, time.ticks_ms()) > 0:
         for i in range(3):
             leds.np[i] = code[i] if k % 2 == 0 else OFF
         leds.np.write()
-        if u.connected and k <= len(FIND_NOTES):
-            if k < len(FIND_NOTES):
-                u.note(FIND_NOTES[k])
-            else:
-                u._note_off()          # SplatAPI has no public note-off
         k += 1
         t = time.ticks_add(time.ticks_ms(), 250)
         while time.ticks_diff(t, time.ticks_ms()) > 0:

@@ -185,19 +185,14 @@ b.send({"type": "set_config", "mac": MY, "cls": OWN, "nk": "X1"})
 b.run(500)
 check("set_config: refused when unassigned", compboot.read_cfg() is None, str(compboot.read_cfg()))
 
-# Find Me, idle: ID colour + a 4-note chime (no animal sound); 3 copies -> one Find Me
+# Find Me, idle: ID colour + Splat sound; 3 copies -> one Find Me
 b = boot()
 for _ in range(3):
     b.bcast({"type": "find_device", "mac": MY})
 b.run(7000)
 check("find me idle: shown once for 3 copies", b.out().count("Find Me") == 1, str(b.out().count("Find Me")))
-notes = [d for n, d in b.splat().cmds() if n == "noteOn"]
-check("find me idle: 4-note chime, no animal sound",
-      len(notes) == 4 and not [n for n, d in b.splat().cmds() if n == "playSound"],
-      str(b.splat().cmds()[-5:]))
-check("find me idle: chime ends with a note off",
-      [n for n, d in b.splat().cmds() if n in ("noteOn", "noteOff")][-1] == "noteOff",
-      str(b.splat().cmds()[-3:]))
+sounds = [d for n, d in b.splat().cmds() if n == "playSound"]
+check("find me idle: Splat sound played", len(sounds) == 1, str(b.splat().cmds()[-5:]))
 import leds as _ledmod  # noqa: E402
 CODE = (_ledmod.CYAN, _ledmod.GREEN, _ledmod.PINK)   # COMP_MAC ..:12:34:58 -> 6, 4, 22 % 12 = 10
 check("find me idle: ID code from the address", b.m.splat.code == CODE, str(b.m.splat.code))
@@ -352,13 +347,13 @@ got = open(os.path.join(compboot.GAMES_DIR, "splatping.py")).read() if os.path.e
     os.path.join(compboot.GAMES_DIR, "splatping.py")) else ""
 check("splatping: companion pulled the _splat file", "SPLATS_LOCAL = 1" in got, got[:60])
 check("splatping: launched after the pull", "splatping" in starts(b), str(starts(b)))
-n_snd = len([d for n, d in b.splat().cmds() if n == "noteOn"])
+n_snd = len([d for n, d in b.splat().cmds() if n == "playSound"])
 b.comp.ble.button(SPLAT_A, True)
 b.run(200)
 b.comp.ble.button(SPLAT_A, False)
 b.run(500)
-check("splatping: Splat press plays a note",
-      len([d for n, d in b.splat().cmds() if n == "noteOn"]) == n_snd + 1,
+check("splatping: Splat press plays a sound",
+      len([d for n, d in b.splat().cmds() if n == "playSound"]) == n_snd + 1,
       str(b.splat().cmds()[-4:]))
 b.bcast({"type": "status_poll"})
 b.run(4000)
@@ -412,8 +407,8 @@ press = soak_lines(b, "soak press")
 check("splatsoak: press logged with arrival and reply times",
       len(press) == 1 and " at " in press[0] and " replied " in press[0]
       and press[0].endswith("ok"), str(press))
-check("splatsoak: press answered with a note",
-      len([n for n, d in b.splat().cmds() if n == "noteOn"]) == n_note + 1,
+check("splatsoak: press answered without a note (notes droned on hardware)",
+      len([n for n, d in b.splat().cmds() if n == "noteOn"]) == n_note,
       str(b.splat().cmds()[-4:]))
 check("splatsoak: press answered with a white flash",
       b.splat().colors()[-1] == (200, 200, 200),
@@ -433,7 +428,7 @@ stats = soak_lines(b, "soak stats")
 check("splatsoak: one stats line a minute", len(stats) == 1, str(stats))
 st = stats[0] if stats else ""
 snd = [n for n, d in b.splat().cmds() if n == "playSound"]
-check("splatsoak: a note every 20 s, no animal sound", soak_stat(st, "sounds") == "3" and len(snd) == 0,
+check("splatsoak: sound every 20 s", soak_stat(st, "sounds") == "3" and len(snd) == 3,
       st + " " + str(len(snd)))
 check("splatsoak: stats count the presses", soak_stat(st, "presses") == "9", st)
 check("splatsoak: Splat relink counted, game kept running",
