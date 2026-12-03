@@ -851,6 +851,11 @@ def _splat_join(enow, addr):
         if i:
             time.sleep_ms(60)
         enow.broadcast(msg)
+    # Splat symbol for 1 s: white 3x3 middle on a blue border. Built here, not
+    # at module scope, so nothing extra is allocated before the radio.
+    leds.show_shape((6, 7, 8, 11, 12, 13, 16, 17, 18), WHITE, bg=BLUE)
+    time.sleep_ms(1000)
+    leds.off()
 
 
 def _queue_push(data):
