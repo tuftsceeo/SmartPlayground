@@ -1,0 +1,2 @@
+A {"cmd":"fleet.scan"}
+B {"cmd":"fleet.scan"}

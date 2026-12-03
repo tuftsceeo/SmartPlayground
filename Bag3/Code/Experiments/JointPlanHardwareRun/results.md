@@ -84,3 +84,12 @@ Flasher note (for later): `Live_Page/Flasher/manifests/wand.yml` lists `Bag2/Cod
 Expected ID code for MAC b43a4580cc1c (message-format.md): b[-3]=0x80→8 PURPLE, b[-2]=0xcc→0 RED, (0x1c>>2)=7 BLUE → **purple, red, blue** (light 1 to 3). Not told to the user before they report.
 Low-battery red blink: not exercised (battery 101 %).
 Test games: `games/` refreshed from `SplatCompanions/tests/games/` (splatmap pair added; splatping_splat, splatsoak_splat updated). Not yet copied to Dial A: Chrome still holds its port.
+| A games copy | PASS | Chrome released both controllers (user). A reset; port gone at 1.2 s, back at 2.5 s; copied `splatmap.py`, `splatmap_splat.py`, `splatping_splat.py`, `splatsoak_splat.py` to `/flash/games/` (sizes match: 634/2265/1435/5202); A reset. This ends the phase 1.7 connection soak (agent's choice, user OK) and restarts A: 2.10's `stats.get` on A must be compared from here. Log: `logs/A-splatgames-copy.log`. |
+| Companion step 3 (Not assigned) | PASS (controller replies; app view in phase 5) | `fleet.scan` on A and B (driver `drive.py`, log `logs/S218-ctrl.jsonl`): both hear `B4:3A:45:80:CC:1C`, kind `splat_companion`, no `cls` → Not assigned, v 0.2.0, battery 100, 132 B. |
+
+Notes from that scan (not companion failures):
+- The companion reports `g: []`, though its identity lists built-in `jumpin`. Wands list their built-ins in `g`. If the app offers Start only for games in `g`, `jumpin` can't be started from the app. Question for oversight.
+- Every device's reply arrived twice on each controller.
+- Wand replies forwarded over serial are 251–260 B (W-862EA8 260, W-8628FC 254, W-8A8FD8 251); `check.py` flags over 240. This is the forwarded line, an upper bound on the device's own reply; to check in phase 3.1.
+- W-8628FC reports battery 10 % (was 6 % on USB at 2.5).
+- Icon Display D-861A5C not heard (probably switched off; not asked).
