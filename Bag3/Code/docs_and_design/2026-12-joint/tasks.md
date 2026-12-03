@@ -19,10 +19,10 @@ Each task is counted once, in the column for its current status.
 |---|---|---|---|---|---|
 | S1 Wand + Icon Display | 19 | 19 | 0 | 0 | 0 |
 | S2 Splat companion | 18 | 16 | 0 | 0 | 1 |
-| S3 Controllers + device list + Flasher | 17 | 16 | 0 | 0 | 1 |
+| S3 Controllers + device list + Flasher | 17 | 17 | 0 | 0 | 0 |
 | S4 Knowledge + Simulator | 8 | 8 | 0 | 0 | 0 |
 | Oversight | 5 | 2 | 0 | 3 | 0 |
-| **Total** | **67** | **61** | **0** | **3** | **2** |
+| **Total** | **67** | **62** | **0** | **3** | **1** |
 
 ## S1 — Wand + Icon Display (`joint-s1-wand-display`)
 | # | Task | § | Status |
@@ -88,7 +88,7 @@ Each task is counted once, in the column for its current status.
 | S3.14 | Controllers keep up to 16 characters of `sh` (was 12; BATTERY_EMPTY is 13) | §9 | Checked (new 2026-12-02) |
 | S3.15 | Old-firmware rows: keep the "Needs update" badge but stay selectable with Find Me (found in oversight's visual review) | §9 | Closed, not merged: oversight's premise was wrong. The greyed row is pre-game-slots firmware (no `g`), whose games fail to start after a download; that guard predates the plan and stays. Current firmware without `v` only shows the badge. |
 | S3.16 | "Tap tag to claim" note styled like the overlay's grey subtitle | §9 | Checked (new 2026-12-02) |
-| S3.17 | Companion ID code in knowledge, send-time check, Simulator panel and device-list dots | §8, §9 | In progress (new 2026-12-03, user decision) |
+| S3.17 | Companion ID code in knowledge, send-time check, Simulator panel and device-list dots | §8, §9 | Checked (`641ace8d`, merged `b0f79f50`; Simulator 91, app tests, sync checks pass. Open: Simulator Splat shows the code once S2.18 lands) |
 
 ## S4 — Game generation + Simulator (`joint-s4-gen-sim`, run by the S3 session)
 | # | Task | § | Status |
