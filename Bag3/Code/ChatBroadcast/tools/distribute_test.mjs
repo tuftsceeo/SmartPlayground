@@ -23,6 +23,7 @@ t("labels by kind", () => {
   assert.equal(deviceLabel(B, "icon_display"), "D-DD0002");
   assert.equal(deviceLabel(C, "splat_companion"), "S-DD0003");
   assert.equal(deviceLabel(C, "splat_mini"), "S-DD0003");
+  assert.equal(deviceLabel(C, "paper_remote"), "R-DD0003");
   assert.equal(deviceLabel(C, null), "X-DD0003");
   assert.equal(deviceLabel("aa:bb:cc:85:f0:6c", "something_new"), "X-85F06C");
 });
@@ -166,6 +167,16 @@ t("slots: card text", () => {
   assert.equal(slotsText([], "x"), "Games 0 of 3");
   assert.equal(slotsText([["a", "h"], ["x", "o"], ["b", "x"]], "x"),
     "Games 3 of 3: a (host game), x ✓, b (won't load)");
+});
+
+t("paper remote: never a code target; gm kept and updated by fleet.set", () => {
+  const s = new DistributeState(null, HM);
+  s.upsertReport({ mac: A, kind: "paper_remote", v: "0.1.0", gm: ["freeze"] });
+  assert.equal(s.group(s.rows[0]), "free");
+  assert.equal(s.fits(s.rows[0]), false);
+  assert.deepEqual(s.selectedMacs(), []);
+  s.applySet(A, { gm: ["freeze", "tag"] });
+  assert.deepEqual(s.rows[0].gm, ["freeze", "tag"]);
 });
 
 // Joint plan §9: headings by cls, merged scans, fleet.set / fleet.start.

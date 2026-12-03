@@ -52,6 +52,7 @@ const device = {
   async sendCmd(cmd) {
     this.sent.push(cmd);
     if (cmd.cmd === "fleet.start") return { type: "ok", cmd: cmd.cmd, acked: cmd.macs };
+    if (cmd.cmd === "games.list") return { type: "ok", cmd: cmd.cmd, list: [] };
     if (cmd.cmd === "fleet.set") return { type: "ok", cmd: cmd.cmd, mac: cmd.mac, acked: true };
     return { type: "ok", cmd: cmd.cmd };
   },
@@ -242,6 +243,34 @@ try {
     assert.deepEqual(sent, ["fleet.find"]);
   });
   await shot("4-devices-page");
+
+  await step("paper remote row: R label, tablet icon, Push games → fleet.set gm (max 8, 16 letters)", async () => {
+    await page.evaluate(() => {
+      const long = "a_very_long_game_name";                            // 21 letters: can't go
+      window.dist.app._boxGames = [long, "freeze", "tag", "g3", "g4", "g5", "g6", "g7", "g8", "g9"]
+        .map((slug) => ({ slug, name: slug }));
+      window.device.emit("status_report", { mac: "AA:BB:CC:70:70:70", kind: "paper_remote", v: "0.1.0", battery: 70, rssi: -60, gm: ["freeze"] });
+    });
+    const card = page.locator('.dcard[data-mac="AA:BB:CC:70:70:70"]');
+    assert.equal(await card.locator(".dname-row b").innerText(), "R-707070");
+    assert.equal(await card.locator(".dist-push").count(), 1);
+    assert.equal(await card.locator(".dist-badge").count(), 0);                       // no Needs update
+    assert.equal(await card.locator(".dist-unfit-note").count(), 0);                  // Devices page: not greyed
+    assert.equal(await page.locator(".dcard.dist-other .dist-push").count(), 0);
+    await card.locator(".dist-push").click();
+    assert.match(await page.locator("#dist-replace h3").innerText(), /Push games to R-707070/);
+    assert.equal(await page.locator('.dist-push-opt[data-slug="a_very_long_game_name"]').isDisabled(), true);
+    assert.equal(await page.locator(".dist-push-opt.on").count(), 1);                // freeze: already on it
+    for (const g of ["tag", "g3", "g4", "g5", "g6", "g7", "g8"]) await page.locator(`.dist-push-opt[data-slug="${g}"]`).click();
+    assert.equal(await page.locator(".dist-push-opt.on").count(), 8);
+    assert.equal(await page.locator('.dist-push-opt[data-slug="g9"]').isDisabled(), true);  // 8 max
+    if (SHOT_DIR) await page.locator(".overlay-card-distribute").screenshot({ path: resolve(SHOT_DIR, "5-push-games.png") });
+    await page.locator('#dist-replace [data-act="push"]').click();
+    const cmd = await page.evaluate(() => window.device.sent.filter((c) => c.cmd === "fleet.set").at(-1));
+    assert.deepEqual(cmd, { cmd: "fleet.set", mac: "AA:BB:CC:70:70:70",
+      gm: ["freeze", "tag", "g3", "g4", "g5", "g6", "g7", "g8"] });
+    assert.equal(await page.locator("#dist-status").innerText(), "Pushed 8 games.");
+  });
 
   await step("no page errors", async () => {
     assert.deepEqual(errors, []);

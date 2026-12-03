@@ -1496,6 +1496,11 @@ body.no-serial .no-serial-banner { display: block; }
 .dist-replace-head p { margin: 0 0 12px; font-size: 14px; color: var(--muted); }
 .dist-replace-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 .dist-replace-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 44px; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 14px; background: #fff; cursor: pointer; text-align: left; font: 800 15px 'Nunito', ui-rounded, system-ui, sans-serif; color: var(--icon-ink); }
+.dist-push-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.dist-push-opt { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 14px; background: #fff; cursor: pointer; text-align: left; font: 800 15px 'Nunito', ui-rounded, system-ui, sans-serif; color: var(--icon-ink); }
+.dist-push-opt.on { border-color: #6c4cd1; background: #f7f5ff; color: #6c4cd1; }
+.dist-push-opt:disabled { opacity: .5; cursor: not-allowed; }
+.dist-push-opt small { margin-left: auto; font-weight: 600; color: var(--muted); }
 .dist-replace-slot { font: 800 12px 'Nunito', ui-rounded, system-ui, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: var(--purple); }
 .dist-replace-label { font: 600 12px 'Nunito', ui-rounded, system-ui, sans-serif; color: var(--muted); }
 .dist-replace-game { display: flex; flex-direction: column; }
