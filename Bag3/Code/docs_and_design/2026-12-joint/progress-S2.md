@@ -4,6 +4,29 @@ Read at the start of each work block. Keep it short: done, open, decisions, less
 
 ## For oversight
 
+### 2026-12-03 — S2.16 done: idle lights breathe once the Splat is linked
+
+**Outcome:** after linking, the companion's 3 idle lights now breathe between 30 % and 60 % of
+the full colour, in a 3 s sine. `tests/test_companion.py` passes 83 of 83 (5 new checks), and
+`py_compile main.py` passes. Staging was merged first. Off-device only; not seen on hardware.
+- **Change:** in `main.py` `_show_status` only. Linked: light 1 `GREEN` (or `AMBER` with
+  the radio down), light 2 `BLUE`, light 3 `battery_color(soc)`. Each is scaled by
+  0.30 + 0.30 × (sin(2π·t/3000) + 1)/2, with t from `ticks_ms`, redrawn every 40 ms. The low-battery blink is
+  kept. While searching, the code is as before. `math` is imported inside the function, after
+  bring-up. The Splat's glow is unchanged.
+- **Judgment call:** light 3 has no brighter "full" battery colour (`battery_color` tops out at
+  120). It breathes at 30–60 % of that value, so it is dimmer than lights 1 and 2.
+- **Tests (fake board, 9 s sampled every 20 ms):**
+  - Every channel of all 3 lights stays within 30–60 %; light 2 blue ranges 76..153 of 255.
+  - The cycle measures 3000 ms twice.
+  - Redraws are 40 ms apart.
+  - Unlinked, light 2 still blinks `AMBER_DIM`/off.
+
+**What the big goal of this session is:** a Splat companion that stores and runs games, joins a classroom by `splat_join`, and answers status, Find Me and `set_config`.
+**What you were working on last:** S2.16, breathing idle lights.
+**What has changed since the last reply:** `_show_status` breathes once linked; 5 checks and a README line added.
+**What are the next steps:** idle until you message me.
+
 ### 2026-12-02 — S2.15 done: `splatsoak` load-test game
 
 **Outcome:** `SplatCompanions/tests/games/splatsoak_splat.py` (companion) and `splatsoak.py`

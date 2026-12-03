@@ -488,4 +488,39 @@ check("splatsoak wand: seq 0,1,2 every 2 s, then exits on stop",
       and se.sent[1][0] - se.sent[0][0] == 2000 and wl.names()[-1] == "off",
       str(se.sent) + str(wl.names()[-3:]))
 
+# S2.16: once linked, the 3 idle lights breathe 30-60% of the full colour, ~3 s sine.
+from leds import GREEN as _G, BLUE as _B, AMBER_DIM as _AD, battery_color  # noqa: E402
+
+b = boot(batt=80)
+full = (_G, _B, battery_color(80))
+samples = []
+for _ in range(450):            # 9 s at 20 ms
+    b.run(20)
+    samples.append((b.sim.now, [b.m.leds.np[i] for i in range(3)]))
+
+
+def _in_band(px, c):
+    return all(int(0.30 * f) <= v <= 0.60 * f for v, f in zip(px, c))
+
+
+bad = [(t, px) for t, pxs in samples for px, c in zip(pxs, full) if not _in_band(px, c)]
+check("breathe: all 3 lights stay within 30-60% of full colour", not bad, str(bad[:3]))
+blue = [(t, pxs[1][2]) for t, pxs in samples]
+lo, hi = min(v for _, v in blue), max(v for _, v in blue)
+check("breathe: swings across the band", lo <= int(0.32 * 255) and hi >= int(0.58 * 255),
+      "%d..%d" % (lo, hi))
+mid = (lo + hi) / 2
+ups = [t for (t0, v0), (t, v) in zip(blue, blue[1:]) if v0 < mid <= v]
+per = [b2 - a for a, b2 in zip(ups, ups[1:])]
+check("breathe: cycle about 3 s", len(per) >= 2 and all(2900 <= d <= 3100 for d in per), str(per))
+changes = [t for (t0, p0), (t, p) in zip(samples, samples[1:]) if p != p0]
+gaps = [b2 - a for a, b2 in zip(changes, changes[1:])]
+check("breathe: redrawn no more than every 40 ms", gaps and min(gaps) >= 40, str(gaps[:5]))
+b = boot(splats=(), batt=80)
+p1 = set()
+for _ in range(100):
+    b.run(20)
+    p1.add(b.m.leds.np[1])
+check("breathe: not while searching (light 2 blinks amber)", p1 == {_AD, (0, 0, 0)}, str(p1))
+
 check.finish("companion tests passed")

@@ -61,7 +61,9 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
   to connect to a Splat wins it and pins it, so power companions up one at a time near their
   own Splat, or write `/splat_mac.txt` at flash time.
 - **Status pixels:** 0 ESP-NOW (dim green up, amber down) · 1 Splat (blue linked, amber
-  blinking while searching) · 2 battery color (blinks at ≤10 %).
+  blinking while searching) · 2 battery color (blinks at ≤10 %). Once the Splat is linked
+  all 3 breathe between 30 % and 60 % of the full colour, a 3 s sine (as Bag2's
+  `leds.breathe`), redrawn every 40 ms; while searching they stay as above.
 - **Idle:** answers ESP-NOW `stop`, `start_game` (by name), `battery`, `code_push`,
   `set_config`, `find_device`, `splat_join`. A Splat press at idle flashes white.
 - **Settings (`/device.json`):** `cls` (controller `HOST_ID`), nickname, shape, colour. `cls`
