@@ -12,6 +12,8 @@ import os
 
 ROOT = "/flash/games/"
 MAX_BYTES = 96 * 1024
+SLUG_MAX = 16           # the wand's nfc_reader.SLUG_MAX
+STAGED = ("_icon", "_splat")    # bdial_server.STAGING_SUFFIXES, less ".py"
 CHUNK_RAW = 1024        # app-side chunk size; base64 line stays well under MAX_LINE
 
 
@@ -24,6 +26,21 @@ def _bad_path(path):
     for ch in rest:
         if not (ch.isalpha() or ch.isdigit() or ch in "_-./"):
             return "bad character in path"
+    return None
+
+
+def _long_slug(path):
+    """A game file whose slug a wand would refuse (over SLUG_MAX letters)."""
+    rest = path[len(ROOT):]
+    slug = rest.split("/")[0].split(".")[0]
+    if rest.endswith(".py") and "/" not in rest:
+        for suf in STAGED:
+            if slug.endswith(suf):
+                slug = slug[:-len(suf)]
+    elif slug.endswith("_icons"):
+        slug = slug[:-6]
+    if len(slug) > SLUG_MAX:
+        return "game name '%s' is over %d letters; rename it" % (slug, SLUG_MAX)
     return None
 
 
@@ -91,6 +108,9 @@ class Upload:
         why = _bad_path(path)
         if why:
             return {"code": "bad_path", "msg": why}
+        why = _long_slug(path)
+        if why:
+            return {"code": "slug_too_long", "msg": why}
         size = cmd.get("size")
         if not isinstance(size, int) or size < 0 or size > MAX_BYTES:
             return {"code": "bad_size", "msg": "size 0..%d" % MAX_BYTES}

@@ -836,6 +836,10 @@ class BdialServer:
         if fl.busy:
             self.link.send({"type": "error", "id": rid, "code": "busy"})
             return
+        if len(slug) > fl.SLUG_MAX:     # a wand would refuse it and time out
+            self.link.send({"type": "error", "id": rid, "code": "slug_too_long",
+                            "msg": "game name over %d letters" % fl.SLUG_MAX})
+            return
         replace = cmd.get("replace")
         if not (isinstance(replace, (str, dict)) and replace):
             replace = None      # str: one game for all; dict: {mac: game}

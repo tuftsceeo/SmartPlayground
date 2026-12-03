@@ -233,7 +233,12 @@ class BboxServer:
             "games.clear": self.do_games_clear,
             "stats.get": self.do_stats_get,
             "stats.reset": self.do_stats_reset,
+            "tags.games": self.do_tags,
+            "tags.write": self.do_tags,
+            "tags.cancel": self.do_tags,
         }
+        self._tags = None       # tag_cmds.TagCmds, built on the first tags.* cmd
+        self._remote = None     # the TagCmds while an app tags.write is open
 
     # ─────────────────────────────────────────────
     # HARDWARE INIT
@@ -316,6 +321,20 @@ class BboxServer:
         else:
             self.ui.paint_idle(self.linked)
 
+    # tags.* -- the app's Make-tags walkthrough; tag_cmds.py has the steps.
+    def do_tags(self, cmd, rid):
+        if self._tags is None:
+            from tag_cmds import TagCmds
+            self._tags = TagCmds(self)
+        self._tags.handle(cmd, rid)
+
+    def _tag_event(self, state, why=None, end=True):
+        r = self._remote
+        if r is not None:
+            if end:
+                self._remote = None
+            r.event(state, why)
+
     def _current_entry(self):
         """The label the write path acts on.
 
@@ -324,6 +343,8 @@ class BboxServer:
         the card against it, _write_card() writes it -- so only the top-level
         menu resolves to a group title.
         """
+        if self._remote is not None and self._write_state == W_SCAN:
+            return self._remote.entry
         if self._write_state != W_MENU:
             rows = self._group_rows()
             if self._group_cursor < len(rows):
@@ -867,6 +888,10 @@ class BboxServer:
         if fl.busy:
             self.link.send({"type": "error", "id": rid, "code": "busy"})
             return
+        if len(slug) > fl.SLUG_MAX:     # a wand would refuse it and time out
+            self.link.send({"type": "error", "id": rid, "code": "slug_too_long",
+                            "msg": "game name over %d letters" % fl.SLUG_MAX})
+            return
         replace = cmd.get("replace")
         fl.distribute(self.code.mgr, slug, macs,
                       replace if isinstance(replace, str) and replace else None)
@@ -979,6 +1004,8 @@ class BboxServer:
             self._splat_mac = None
             self._nfc_field(False)
             self.ui.paint_splat("Label Splat", "Listening...")
+        elif self._remote is not None:
+            self._remote.paint()
         else:
             self.ui.paint_scanning(entry)
 
@@ -1018,6 +1045,7 @@ class BboxServer:
         if self._write_state == W_SCAN:
             if b2:
                 self.ui.beep_click()
+                self._tag_event("failed", "cancelled")
                 self._to_group()
                 return
             self._scan_step()
@@ -1118,6 +1146,7 @@ class BboxServer:
             _log("card already carries %s -- no write" % repr(entry))
             self.ui.paint_already(entry)
             self.ui.beep_success()
+            self._tag_event("written")
             time.sleep_ms(RESULT_HOLD_OK_MS)
             self._to_group()
             return
@@ -1204,6 +1233,7 @@ class BboxServer:
             self.link.send({
                 "type": "card_written", "label": entry, "uid": tag['uid_hex'],
             })
+            self._tag_event("written")
             try:
                 import stats_log
                 stats_log.record_tag(entry)
@@ -1214,6 +1244,7 @@ class BboxServer:
         else:
             self.ui.paint_write_failed(entry)
             self.ui.beep_fail()
+            self._tag_event("failed", "write_failed", end=False)
             time.sleep_ms(RESULT_HOLD_FAIL_MS)
             self._to_scan()
 

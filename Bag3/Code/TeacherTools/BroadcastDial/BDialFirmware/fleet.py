@@ -39,6 +39,7 @@ def _norm(mac):
 
 
 class Fleet:
+    SLUG_MAX = SLUG_MAX
     def __init__(self, link, ui):
         self.link = link          # JsonLink
         self.ui = ui              # StationUI
