@@ -398,13 +398,14 @@ export const NEEDS_UPDATE_TEXT = "Needs a firmware update before it can get new 
 function kindIcon(kind) {
   if (kind === "wand") return "wand";
   if (kind === "icon_display") return "iconDisplay";
-  if (KINDS[kind]?.prefix === "S") return "splat";
+  if (KINDS[kind]?.prefix === "S") return "companion";
   return "station";
 }
 
-/** Card icon: the device's ID shape in its ID colour when both are set. */
+/** Card icon: the device's ID shape in its ID colour when both are set. A Splat
+ * companion always gets its own icon; its ID is the 3-colour code beside the name. */
 function rowIcon(r, color) {
-  if (r.sh && r.co) return gameIconThumb({ shape: `SHAPE_${r.sh}`, color: r.co });
+  if (r.sh && r.co && KINDS[r.kind]?.prefix !== "S") return gameIconThumb({ shape: `SHAPE_${r.sh}`, color: r.co });
   return `<span class="dicon" style="color:${color}">${iconSvg(kindIcon(r.kind), { size: 36, strokeWidth: 2 })}</span>`;
 }
 
