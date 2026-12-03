@@ -56,8 +56,11 @@ tree is untested on hardware; say so in the results.
 Wands, the display and the companion run on their own batteries (confirmed).
 
 ## Before the run
-- MicroPython v1.28.0 on every board: the agent checks (1.2, 2.2) and stops if not. Flashing
-  MicroPython is your call.
+- MicroPython on the wands, display and companion: v1.27 or v1.28 is fine; the agent stops only on
+  v1.29 or later. Flashing MicroPython is your call.
+- Files the plan deleted stay on updated wands (as with the Flasher); the new code never loads them.
+- Wand files come from the **Bag3 Wand** list, `Wand Module/flash_bundle/flash_manifest.json`
+  (`manifests/wand.yml` is the Bag2 wand).
 - Every other Splat off while S1 first boots (2.6).
 - Firmware goes on by the agent with `mpremote`, copying the same files the Flasher manifests list
   (`Live_Page/Flasher/manifests/*.yml`). The Flasher itself is tested later.
@@ -78,8 +81,8 @@ Wands, the display and the companion run on their own batteries (confirmed).
 | 1.2 | Agent | Check the MicroPython version; deploy staging firmware (routine update); reset; record `host_id` (`identify`); copy the 0.4 test games to A's `/flash/games/`; reset A; `games.list`; `stats.get` as a baseline. | Boots, no WiFi out-of-memory; games listed | R1 |
 | 1.3 | You | On A: Utility Tags → **claim** → write a blank tag, label it "A". Read it back with the controller's Read. Same on B. Tell the agent the text. | Text is `claim@<A's host_id>` | R3 |
 | 1.4 | Agent | Release ports 1 and 2 (`lsof` shows them free). | — | — |
-| 1.5 | You | Open ChatBroadcast (localhost). Connect one tab to A, a second to B. Open the game library on A. | Connects; `splatping` card shows a Splat pill | — |
-| 1.6 | You | Scan on each (no devices on yet). Then unplug A's USB, plug it back, reconnect, scan. Same on B. | No error; reconnects first try | — |
+| 1.5 | You | Open ChatBroadcast (localhost). Connect one tab to A, a second to B. Open the game library on A. | Connects; `splatping` is listed (the controller library has no device pills; they show on My games, Example games and the send screen) | — |
+| 1.6 | You | Make sure each controller is on its home screen (a card screen turns its radio off). Scan on each (no devices on yet). Then unplug A's USB, plug it back, reconnect, scan. Same on B. | No error; reconnects first try | — |
 | 1.7 | You | **Leave both tabs connected** through phase 2 (the connection soak, about 45 min). Use them as a teacher would between devices: rescan, open the game library, open a device's details. | — | — |
 
 ## Phase 2: devices, one at a time on port 3 (you ~3 min per device)
@@ -88,7 +91,7 @@ ChatBroadcast stays connected to A and B. Order: **W1, W2, W3, D1, then S1**.
 | # | Who | Task | Pass | Covers |
 |---|---|---|---|---|
 | 2.1 | You | Plug the device into port 3. | — | — |
-| 2.2 | Agent | Check MicroPython v1.28.0; copy the staging files from the device's Flasher manifest; reset; read the boot log. | No `ImportError`, no `ESP-NOW init failed`; `device_cfg` imported after the radio | R2, C1 |
+| 2.2 | Agent | Record the MicroPython version (stop only on v1.29+); copy the staging files from the device's Flasher manifest; reset; read the boot log. | No `ImportError`, no `ESP-NOW init failed`; `device_cfg` imported after the radio | R2, C1 |
 | 2.3 | You | W1, W2, D1: tap on tag A. W3: tap on tag B. Watch for the check and beep. | Check + beep | R4 |
 | 2.4 | Agent | Log shows `Claimed by controller …`; reset; `/device.json` still has `cls`. | Claim survives restart | R4 |
 | 2.5 | You | In the ChatBroadcast tab of that controller, press Rescan. | The device appears under **Mine** (W3 on B) | R5 |
