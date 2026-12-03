@@ -665,3 +665,107 @@
 {"rx": {"battery": 101, "role": "player", "mac": "A0:F2:62:85:D1:14", "g": [["ai_lesson_1", "o"], ["ai_lesson_2", "o"], ["gait_detector", "o"]], "kind": "wand", "rssi": -63, "type": "status_report"}, "n": 191, "ta": 1796262236.915, "c": "A"}
 {"rx": {"n": 7, "type": "status_done"}, "n": 31, "ta": 1796262237.577, "c": "A"}
 {"rx": {"n": 7, "type": "status_done"}, "n": 31, "ta": 1796262237.578, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262446.764, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262447.77, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262448.774, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262449.781, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262450.786, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262451.795, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262452.804, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262453.809, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262454.819, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262455.829, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262456.84, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262457.849, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262458.853, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262459.858, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262460.866, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262461.87, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262462.878, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262463.888, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262464.895, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262465.904, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262466.912, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262467.912, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262468.92, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262469.929, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262470.936, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262471.943, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262472.951, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262473.959, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262474.962, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262475.97, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262476.979, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262477.989, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262478.998, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262480.003, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262481.014, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262482.019, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262483.03, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262484.04, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262485.045, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262486.053, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262487.056, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262488.062, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262489.068, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262490.078, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262491.082, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262492.09, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262493.098, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262494.108, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262495.115, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262496.124, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262497.131, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262498.141, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262499.149, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262500.159, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262501.16, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262502.168, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262503.178, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262504.186, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262505.187, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262506.193, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262507.199, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262508.207, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262509.216, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262510.221, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262511.229, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262512.234, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262513.239, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262514.246, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262515.255, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262516.263, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262517.272, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262518.28, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262519.286, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262520.294, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262521.303, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262522.311, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262523.319, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262524.327, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262525.335, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262526.346, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262527.355, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262528.361, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262529.369, "c": "B"}
+{"readerr": "read failed: [Errno 6] Device not configured", "ta": 1796262530.376, "c": "B"}
+{"sent": {"cmd": "fleet.scan", "id": 3048}, "ta": 1796262530.819, "c": "A"}
+{"sent": {"cmd": "identify", "id": 3001}, "ta": 1796262559.67, "c": "A"}
+{"rx": {"nfc": true, "h": 240, "host_id": "5094", "device": "broadcast_dial", "nfc_kind": "pn532", "upload": 1, "id": 3001, "version": "0.1.0", "w": 240, "type": "identity"}, "n": 166, "ta": 1796262559.723, "c": "A"}
+{"sent": {"cmd": "fleet.scan", "id": 3002}, "ta": 1796262562.345, "c": "A"}
+{"rx": {"cmd": "fleet.scan", "id": 3002, "type": "ok"}, "n": 47, "ta": 1796262562.536, "c": "A"}
+{"rx": {"battery": 99, "role": "player", "mac": "A0:F2:62:85:70:A0", "g": [["ai_lesson_1", "o"], ["ai_lesson_2", "o"], ["gait_detector", "o"]], "kind": "wand", "rssi": -54, "type": "status_report"}, "n": 190, "ta": 1796262563.045, "c": "A"}
+{"rx": {"battery": 99, "role": "player", "mac": "A0:F2:62:85:70:A0", "g": [["ai_lesson_1", "o"], ["ai_lesson_2", "o"], ["gait_detector", "o"]], "kind": "wand", "rssi": -54, "type": "status_report"}, "n": 190, "ta": 1796262563.281, "c": "A"}
+{"rx": {"battery": 99, "cls": "5094", "mac": "A0:F2:62:86:2E:A8", "g": [["host_patternstomp", "h"], ["simonstomp", "s"], ["follow_the_leade", "h"], ["gait_detector", "o"], ["unicorn_detector", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -63, "type": "status_report"}, "n": 260, "ta": 1796262563.84, "c": "A"}
+{"rx": {"battery": 99, "cls": "5094", "mac": "A0:F2:62:86:2E:A8", "g": [["host_patternstomp", "h"], ["simonstomp", "s"], ["follow_the_leade", "h"], ["gait_detector", "o"], ["unicorn_detector", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -63, "type": "status_report"}, "n": 260, "ta": 1796262564.06, "c": "A"}
+{"rx": {"battery": 12, "cls": "cd64", "mac": "A0:F2:62:86:28:FC", "g": [["host_patternstomp", "h"], ["simonstomp", "s"], ["tilt_tones", "o"], ["follow_the_leade", "h"], ["gait_detector", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -42, "type": "status_report"}, "n": 254, "ta": 1796262564.346, "c": "A"}
+{"rx": {"battery": 12, "cls": "cd64", "mac": "A0:F2:62:86:28:FC", "g": [["host_patternstomp", "h"], ["simonstomp", "s"], ["tilt_tones", "o"], ["follow_the_leade", "h"], ["gait_detector", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -42, "type": "status_report"}, "n": 254, "ta": 1796262564.516, "c": "A"}
+{"rx": {"battery": 88, "cls": "5094", "mac": "B4:3A:45:8A:8F:D8", "g": [["host_patternstomp", "h"], ["simonstomp", "s"], ["ai_lesson_1", "o"], ["ai_lesson_2", "o"], ["gait_detector", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -28, "type": "status_report"}, "n": 250, "ta": 1796262564.684, "c": "A"}
+{"rx": {"battery": 88, "cls": "5094", "mac": "B4:3A:45:8A:8F:D8", "g": [["host_patternstomp", "h"], ["simonstomp", "s"], ["ai_lesson_1", "o"], ["ai_lesson_2", "o"], ["gait_detector", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -28, "type": "status_report"}, "n": 250, "ta": 1796262564.906, "c": "A"}
+{"rx": {"battery": 100, "cls": "5094", "mac": "B4:3A:45:80:CC:1C", "g": [], "v": "0.2.0", "kind": "splat_companion", "rssi": -45, "type": "status_report"}, "n": 147, "ta": 1796262564.958, "c": "A"}
+{"rx": {"battery": 100, "cls": "5094", "mac": "B4:3A:45:80:CC:1C", "g": [], "v": "0.2.0", "kind": "splat_companion", "rssi": -45, "type": "status_report"}, "n": 147, "ta": 1796262565.07, "c": "A"}
+{"rx": {"battery": 101, "role": "player", "mac": "A0:F2:62:85:D1:14", "g": [["ai_lesson_1", "o"], ["ai_lesson_2", "o"], ["gait_detector", "o"]], "kind": "wand", "rssi": -57, "type": "status_report"}, "n": 191, "ta": 1796262565.3, "c": "A"}
+{"rx": {"g": [["mastermind", "o"], ["mastermind2", "o"], ["mastermind3", "o"]], "type": "status_report", "mac": "B4:3A:45:86:1A:5C", "role": "icon_display", "rssi": -63, "cls": "5094", "battery": null, "v": "0.2.0", "kind": "icon_display"}, "n": 232, "ta": 1796262565.413, "c": "A"}
+{"rx": {"battery": 101, "role": "player", "mac": "A0:F2:62:85:D1:14", "g": [["ai_lesson_1", "o"], ["ai_lesson_2", "o"], ["gait_detector", "o"]], "kind": "wand", "rssi": -57, "type": "status_report"}, "n": 191, "ta": 1796262565.523, "c": "A"}
+{"rx": {"g": [["mastermind", "o"], ["mastermind2", "o"], ["mastermind3", "o"]], "type": "status_report", "mac": "B4:3A:45:86:1A:5C", "role": "icon_display", "rssi": -63, "cls": "5094", "battery": null, "v": "0.2.0", "kind": "icon_display"}, "n": 232, "ta": 1796262565.639, "c": "A"}
+{"rx": {"n": 7, "type": "status_done"}, "n": 31, "ta": 1796262568.388, "c": "A"}
