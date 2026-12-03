@@ -57,8 +57,12 @@ Every fix has passed off-device tests only. This run is the first time any of it
    `mpremote connect <port> resume exec "import os; print(os.uname())"`. Corrected 2026-12-03:
    - **v1.27 or v1.28: go ahead.** `wand_main.mpy` is bytecode-only (`.mpy` version 6, no native
      code), which both load. A failed load shows as `incompatible .mpy` in the boot log.
-   - **v1.29 or later: stop and ask the user.** Splat Bluetooth broke on v1.29
-     (`known_issues/2026-11-12-splat-host-v129-firmware.md`).
+   - **v1.29 on a wand or the Icon Display: go ahead, after a backup.** The v1.29 failure was
+     Bluetooth to several Splats (`known_issues/2026-11-12-splat-host-v129-firmware.md`), and wands
+     no longer use Bluetooth. Before copying, save the board's current files under `backups/<label>/`
+     so it can be restored. If the boot log shows `incompatible .mpy`, record FAIL, restore the backup
+     and tell oversight. Record the version either way: v1.29 wands are in use.
+   - **v1.29 or later on the companion: stop and ask the user** (it uses Splat Bluetooth).
    - **Companion on v1.27:** its one-Splat Bluetooth link was proven only on v1.28. Go ahead; if the
      Splat won't link, the version is the first suspect.
    - The controllers (Dial, Box) run UIFlow2 builds from `.py` source; their version doesn't matter.

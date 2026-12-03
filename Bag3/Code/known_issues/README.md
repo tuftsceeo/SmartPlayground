@@ -39,6 +39,7 @@ filenames). Search front matter with `grep -l '<term>' Bag3/Code/known_issues/*.
 | [2026-11-12-wand-mpremote-copy-fails.md](2026-11-12-wand-mpremote-copy-fails.md) | Wand deploy: mpremote cannot break into the Splat host | open | — |
 | [2026-11-12-splat-host-v129-firmware.md](2026-11-12-splat-host-v129-firmware.md) | Splat host wand holds 2 Splats on MicroPython v1.29.0, 4 on v1.28.0 | open | — |
 | [2026-11-13-game-system-gaps.md](2026-11-13-game-system-gaps.md) | Game design gaps: display station mode, Splat host federation, targeted messages (decision), speaker station, vibration, mobility knowledge | open | — |
+| [2026-12-03-chatbroadcast-direct-wand-send.md](2026-12-03-chatbroadcast-direct-wand-send.md) | ChatBroadcast direct-USB wand send: untested, wand file only (other devices' files dropped silently), no direct route to Icon Display or companion, 3-game limit bypassed | open (decision: hide until verified on hardware) | — |
 | [2026-11-13-game-ideas-backlog.md](2026-11-13-game-ideas-backlog.md) | Game ideas not chosen as built-ins, and the gap blocking each | open | — |
 | [2026-11-11-simple-mode-large-changes.md](2026-11-11-simple-mode-large-changes.md) | Simple mode design: device minimums, Simulator minimum/Splat host role (built, hardware untested)/zones (built, left/right unconfirmed)/art, game card, versions | open | — |
 | [2026-11-14-hold-interactions-ux.md](2026-11-14-hold-interactions-ux.md) | UX: hold-to-act (Splat host start/end) needs clear progress; game text says only "hold the button" | open (concern) | — |
