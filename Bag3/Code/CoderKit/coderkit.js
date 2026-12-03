@@ -22,7 +22,7 @@ import { gameTint, gameIconThumb } from '../ChatBroadcast/js/ledicons/thumb5.js'
 import { iconSvg } from '../ChatBroadcast/js/icons.js';
 import { drawStarterIdeas } from '../ChatBroadcast/js/starterIdeas.js';
 import { listSplatActions } from '../ChatBroadcast/js/splat/splatActionCheck.js';
-import { listIcons, iconNamesIn, missingIconsIn, iconFileText } from '../ChatBroadcast/js/ledicons/iconLibrary.js';
+import { listIcons, iconNamesIn, missingIconsIn, iconFileText, isDefaultIcon } from '../ChatBroadcast/js/ledicons/iconLibrary.js';
 import { createDeviceLink, deviceShortName } from '../ChatBroadcast/js/device/bboxDeviceLink.js';
 import { EXAMPLES, CATEGORIES, findExample, loadExampleCode } from '../ChatBroadcast/js/examples.js';
 import { loadSavedGames, saveGame, renameSavedGame, deleteSavedGame, findSavedGame } from '../ChatBroadcast/js/library.js';
@@ -112,7 +112,7 @@ export function buildSend(code, gameName, deviceLabel = 'Dial') {
         }
         if (info.key !== p.role) extra.push({ path: `/flash/games/${slug}${info.designator}.py`, content: c });
         if (info.hasIconLeg) {
-            for (const name of iconNamesIn(c)) extra.push({ path: `/flash/games/${slug}_icons/${name}.py`, content: iconFileText(name) });
+            for (const name of iconNamesIn(c)) if (!isDefaultIcon(name)) extra.push({ path: `/flash/games/${slug}_icons/${name}.py`, content: iconFileText(name) });
         }
     }
     if (extra.length) meta.extraFiles = extra;

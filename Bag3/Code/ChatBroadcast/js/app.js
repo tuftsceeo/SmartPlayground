@@ -47,7 +47,7 @@ import { initCodeDrawerSplit } from './codeDrawerSplit.js';
 import { iconSvg } from './icons.js';
 // LED icons for the display panel -- unrelated to icons.js, which is UI chrome.
 import {
-    iconNamesIn, missingIconsIn, iconFileText, listIcons,
+    iconNamesIn, missingIconsIn, iconFileText, listIcons, isDefaultIcon,
     getIcon, saveIcon, revertIcon, isCustom,
     setGameIcons, getGameIcons, onIconsChange,
 } from './ledicons/iconLibrary.js';
@@ -3197,8 +3197,8 @@ class App {
 
         // A multi-device game ships as several files in one raw-REPL session:
         // the wand's <slug>.py, and one <slug><designator>.py per other role
-        // that has code (plus, for icon, every icon that game names, under
-        // <slug>_icons/). The Box then serves each device whichever file its
+        // that has code (plus, for icon, every icon that game names that is
+        // not an unchanged default, under <slug>_icons/). The Box then serves each device whichever file its
         // hubtype asks for.
         const extraFiles = [];
         for (const info of ROLE_TABLE) {
@@ -3239,6 +3239,7 @@ class App {
             }
             if (info.hasIconLeg) {
                 for (const name of iconNamesIn(roleCode)) {
+                    if (isDefaultIcon(name)) continue;   // the display has it already
                     extraFiles.push({
                         path: `/flash/games/${slug}_icons/${name}.py`,
                         content: iconFileText(name),
