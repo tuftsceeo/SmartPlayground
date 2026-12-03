@@ -17,8 +17,8 @@
 [  6.1] ==================================================
 [  6.1]   Mini Splat Companion 0.2.0  (hub type splat_mini)
 [  6.1] ==================================================
-[  6.2]   ESPNow: active (MAC: B4:3A:45:80:C0:20)
-[  6.6]   Battery: 4.04V, 82.2%
+[  6.3]   ESPNow: active (MAC: B4:3A:45:80:C0:20)
+[  6.6]   Battery: 4.04V, 82.4%
 [  8.3]   Splat: first Splat found by name
 [  8.3] {"hub": "splat_mini", "games": ["jumpin"], "version": "0.2.0", "device": "splat_mini", "type": "identity"}
 [  8.3] 
