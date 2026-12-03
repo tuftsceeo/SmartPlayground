@@ -56,8 +56,11 @@ tree is untested on hardware; say so in the results.
 Wands, the display and the companion run on their own batteries (confirmed).
 
 ## Before the run
-- MicroPython v1.28.0 on every board: the agent checks (1.2, 2.2) and stops if not. Flashing
-  MicroPython is your call.
+- MicroPython on the wands, display and companion: v1.27 or v1.28 is fine; the agent stops only on
+  v1.29 or later. Flashing MicroPython is your call.
+- Files the plan deleted stay on updated wands (as with the Flasher); the new code never loads them.
+- Wand files come from the **Bag3 Wand** list, `Wand Module/flash_bundle/flash_manifest.json`
+  (`manifests/wand.yml` is the Bag2 wand).
 - Every other Splat off while S1 first boots (2.6).
 - Firmware goes on by the agent with `mpremote`, copying the same files the Flasher manifests list
   (`Live_Page/Flasher/manifests/*.yml`). The Flasher itself is tested later.
@@ -88,7 +91,7 @@ ChatBroadcast stays connected to A and B. Order: **W1, W2, W3, D1, then S1**.
 | # | Who | Task | Pass | Covers |
 |---|---|---|---|---|
 | 2.1 | You | Plug the device into port 3. | — | — |
-| 2.2 | Agent | Check MicroPython v1.28.0; copy the staging files from the device's Flasher manifest; reset; read the boot log. | No `ImportError`, no `ESP-NOW init failed`; `device_cfg` imported after the radio | R2, C1 |
+| 2.2 | Agent | Record the MicroPython version (stop only on v1.29+); copy the staging files from the device's Flasher manifest; reset; read the boot log. | No `ImportError`, no `ESP-NOW init failed`; `device_cfg` imported after the radio | R2, C1 |
 | 2.3 | You | W1, W2, D1: tap on tag A. W3: tap on tag B. Watch for the check and beep. | Check + beep | R4 |
 | 2.4 | Agent | Log shows `Claimed by controller …`; reset; `/device.json` still has `cls`. | Claim survives restart | R4 |
 | 2.5 | You | In the ChatBroadcast tab of that controller, press Rescan. | The device appears under **Mine** (W3 on B) | R5 |

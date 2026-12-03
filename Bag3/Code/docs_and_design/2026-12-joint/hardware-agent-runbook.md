@@ -53,12 +53,16 @@ Every fix has passed off-device tests only. This run is the first time any of it
    - ChatBroadcast: `http://localhost:8000/Bag3/Code/ChatBroadcast/index.html`
    - Flasher: `http://localhost:8000/Live_Page/Flasher/index.html`
    Web Serial works on `localhost` in Chrome.
-3. Check that every board runs **MicroPython v1.28.0**:
-   `mpremote connect <port> resume exec "import os; print(os.uname())"`.
-   - The companion's Splat Bluetooth link breaks on v1.29.
-   - The wand's `flash_bundle/wand_main.mpy` was built with mpy-cross 1.28.
-   - If a board shows another version, stop and ask the user. Flashing MicroPython itself is their
-     call.
+3. Record each XIAO board's MicroPython version (wands, Icon Display, companion):
+   `mpremote connect <port> resume exec "import os; print(os.uname())"`. Corrected 2026-12-03:
+   - **v1.27 or v1.28: go ahead.** `wand_main.mpy` is bytecode-only (`.mpy` version 6, no native
+     code), which both load. A failed load shows as `incompatible .mpy` in the boot log.
+   - **v1.29 or later: stop and ask the user.** Splat Bluetooth broke on v1.29
+     (`known_issues/2026-11-12-splat-host-v129-firmware.md`).
+   - **Companion on v1.27:** its one-Splat Bluetooth link was proven only on v1.28. Go ahead; if the
+     Splat won't link, the version is the first suspect.
+   - The controllers (Dial, Box) run UIFlow2 builds from `.py` source; their version doesn't matter.
+   - Flashing MicroPython itself is the user's call.
 4. Ask the user the two open questions in hardware-run.md ("Questions to settle") and record the
    answers.
 
@@ -84,7 +88,7 @@ to do.
 |---|---|---|
 | Dial or Box deploy fails with `Errno 6 Device not configured` | the command and its output | Re-run with `resume` and `/flash/` paths (HARDWARE_PROTOCOL.md). |
 | Box or Dial boot loop, or `WiFi Out of Memory` at boot | boot serial log | Most likely the memory-order rule broken by new module-scope content. `git diff Chat_to_Tap_Doggle -- <tree>/code_link.py` should be empty. **Blocks.** Send to oversight. |
-| Wand fails at boot with `ImportError` or `incompatible .mpy` | boot log | Check the MicroPython version against mpy-cross 1.28, and that `device_cfg.py` reached the board (`fs ls`). Missing file: Flasher manifest issue, send to oversight. Version mismatch: ask the user. **Blocks** that wand. |
+| Wand fails at boot with `ImportError` or `incompatible .mpy` | boot log | Check the boot log for `incompatible .mpy`, and that `device_cfg.py` reached the board (`fs ls`). Missing file: Flasher manifest issue, send to oversight. Version mismatch: ask the user. **Blocks** that wand. |
 | Wand boot shows `ESP-NOW init failed` or no radio | boot log | Memory order: `device_cfg` must be imported after `enow.init()`. **Blocks.** Send to oversight. |
 | The Flasher shows no Splat Companion card | screenshot | ChatBroadcast or the Flasher was opened from the hosted page instead of `localhost`. |
 
@@ -123,7 +127,7 @@ Follow hardware-run-companion.md. Extra likely failures:
 
 | Likely failure | Collect | Do |
 |---|---|---|
-| No Splat link (light 2 keeps blinking amber) | companion log | Check MicroPython v1.28.0 and the Splat's power. The first Splat found is saved to `/splat_mac.txt`; delete the file to re-pair. |
+| No Splat link (light 2 keeps blinking amber) | companion log | Check the MicroPython version (proven on v1.28.0) and the Splat's power. The first Splat found is saved to `/splat_mac.txt`; delete the file to re-pair. |
 | Lights wrong or dark | log | Unconfirmed hardware assumptions: 3 NeoPixels on GPIO20, battery gauge at I2C 0x36. Ask the user what's fitted. You may fix pin numbers on `joint-hw-run` with their OK. |
 | A wand's sticker tap does nothing | wand log (3 `splat_join` sends) and companion log | Check the sticker's text is `splat-<12 hex>` and matches the companion's saved Splat. If the companion never logs it, check range: Bluetooth and ESP-NOW share one radio. |
 | Step 8 game download | — | Copy `SplatCompanions/tests/games/splatping.py` and `splatping_splat.py` to controller A's `/flash/games/` with mpremote (`resume`), then restart A. This is S2's open request to the user. |
