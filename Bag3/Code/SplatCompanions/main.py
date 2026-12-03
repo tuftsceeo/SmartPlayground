@@ -1,6 +1,7 @@
 """
 Mini Splat Companion: one Splat <-> the playground. XIAO ESP32-C6, 3 NeoPixels.
 Forked from Wand Module/main.py (see README.md); hubtype.txt = splat_mini.
+hubtype.txt = splat_capsule: M5Stack Capsule, one LED (README "Capsule companion").
 """
 
 # Radio prewarm, before any other import (AGENTS.md: nothing may allocate
@@ -475,8 +476,9 @@ def _find_me(enow):
     end = time.ticks_add(time.ticks_ms(), FIND_MS)
     k = 0
     while time.ticks_diff(end, time.ticks_ms()) > 0:
-        for i in range(3):
-            leds.np[i] = code[i] if k % 2 == 0 else OFF
+        for i in range(leds.num):
+            c = code[i] if leds.num == 3 else code[(k // 2) % 3]   # 1 light: in turn
+            leds.np[i] = c if k % 2 == 0 else OFF
         leds.np.write()
         k += 1
         t = time.ticks_add(time.ticks_ms(), 250)
@@ -502,6 +504,7 @@ BREATH_STEP_MS = 40
 LOW_SOC = 10
 LOW_EVERY_MS = 10000
 LOW_BLINK_MS = 150          # 3 x (150 on, 150 off) at the start of each period
+CYCLE_MS = 700              # one light (Capsule): c1, c2, c3 in turn, this long each
 _breath_at = 0
 _batt = None
 _soc = 100
@@ -523,8 +526,10 @@ def _status_pixels(code, linked, soc, now_ms):
     if soc <= LOW_SOC:
         ph = now_ms % LOW_EVERY_MS
         if ph < 6 * LOW_BLINK_MS and (ph // LOW_BLINK_MS) % 2 == 0:
-            return (RED, RED, RED)
+            return (RED,) * leds.num
     k = _breath_level(now_ms) if linked else BREATH_HI
+    if leds.num == 1:
+        return (_scale(code[(now_ms // CYCLE_MS) % 3], k),)
     return tuple(_scale(c, k) for c in code)
 
 
@@ -541,7 +546,7 @@ def _status_tick(now_ms):
     if state == _last_status:
         return
     _last_status = state
-    for i in range(3):
+    for i in range(len(state)):
         leds.np[i] = state[i]
     leds.np.write()
 
@@ -569,15 +574,18 @@ def _boot():
 
     batt = None
     last_soc = 100
-    try:
-        batt = MAX17048(i2c)
-        v, s = batt.read_all()
-        last_soc = max(0, min(100, int(s)))
-        print("  Battery: %.2fV, %.1f%%" % (v, s))
-    except Exception as e:
-        print("  [WARN] Battery (no MAX17048 answered at 0x36):")
-        sys.print_exception(e)
-        batt = None
+    if not HUB_CONFIG["has_battery"]:
+        print("  Battery: none on %s (no level, no low-battery blinks)" % HUB_TYPE)
+    else:
+        try:
+            batt = MAX17048(i2c)
+            v, s = batt.read_all()
+            last_soc = max(0, min(100, int(s)))
+            print("  Battery: %.2fV, %.1f%%" % (v, s))
+        except Exception as e:
+            print("  [WARN] Battery (no MAX17048 answered at 0x36):")
+            sys.print_exception(e)
+            batt = None
     if batt is not None:
         enow.set_status_provider(lambda b=batt: int(b.soc), kind=STATUS_KIND)
     else:

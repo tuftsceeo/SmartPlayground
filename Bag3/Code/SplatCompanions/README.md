@@ -26,7 +26,8 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
 | `mini_splat.py` | `MiniSplat` (one `SplatHub`/`SplatGroup`, optional pinned MAC; shows the ID code on the Splat in `SEGMENTS`) and `GameSplats` (the `splats` game argument; same shape as the Wand's) |
 | `stubs.py` | `NullNfc`, `NullBuzzer`, `NullAccel` handed to games in place of missing hardware, and `NullLeds` in place of the 3 status lights |
 | `jumpin.py` | Test game, `SPLATS_LOCAL = 1`. One Splat: random color + cat sound on press |
-| `hubtype.txt` / `lib/hubtype.py` | `splat_mini`: 3 LEDs on GPIO20, I2C 22/23 at 400 kHz. Own file, not a copy |
+| `hubtype.txt` / `lib/hubtype.py` | `splat_mini`: 3 LEDs on GPIO20, I2C 22/23 at 400 kHz. `splat_capsule`: M5Stack Capsule, 1 LED (see "Capsule companion"). Own file, not a copy |
+| `capsule_boot.py` | Capsule only, deployed as `/boot.py`: drives the power hold (G46) high |
 | `lib/device_cfg.py` | `/device.json` (`cls`, `nk`, `sh`, `co`): load, temp-file + rename save, `set_config` checks. This tree's own copy (plan §2) |
 | `tests/` | Off-device test: `compboot.py` (harness over `tools/devtests/wandsim.py`) and `test_companion.py`. Not deployed |
 | `tests/games/` | `splatping_splat.py` + `splatping.py`: hardware-run test game (step 8), copied to a controller's `/games` and pulled by the companion. `splatsoak_splat.py` + `splatsoak.py`: phase 6 load test (colour every 1 s, sound every 20 s, flash and note per press, a stats line a minute; the wand file sends a numbered message every 2 s). `splatmap_splat.py` + `splatmap.py`: bench test of the Splat's LED layout (each index, then the 3 `SEGMENTS`). Not deployed |
@@ -103,6 +104,58 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
 - **Not supported:** lobby/host games (`SPLAT_HOST`, `SPLATS_MIN`, `PLAYERS_MIN`) and
   `SPLATS_LOCAL = 2`. They are refused with an `error` line, not run.
 
+## Capsule companion (M5Stack Capsule, ESP32-S3)
+
+Backup companion: the same firmware with `hubtype.txt` = `splat_capsule`. Everything above
+applies (ESP-NOW, Splat link, games, Find Me, `splat_join`, `NullLeds` for games, status kind
+`splat_companion`, letter S); only these differ:
+
+- **One LED:** shows the ID code colours in turn, c1 → c2 → c3, `CYCLE_MS` = 700 ms each, at
+  the same levels as the XIAO's 3 lights (steady 0.60 unpaired, breathing 0.45–0.60 paired,
+  x `FIXED_BRIGHTNESS`). Find Me flashes c1, c2, c3 in turn (250 ms on, 250 ms off). With no
+  start marker the colours read as a loop: a code whose c3 equals c1 shows that colour for
+  1.4 s.
+- **No battery level:** no fuel gauge, so `has_battery` is False, `batt` is `None`, status
+  `battery` is `null`, a `battery` request flashes amber, and the low-battery blinks never
+  run (the rule is the XIAO's: 3 red blinks on the one LED every 10 s at ≤ 10 %).
+- **Power hold:** `capsule_boot.py` (as `/boot.py`) drives G46 high before `main.py`, or the
+  board turns off on battery when the button is released. It is the one allocation ahead of
+  the radio (AGENTS.md allows it in `boot.py`). Never deploy it to a XIAO.
+- **Prewarm pins:** `main.py`'s prewarm still drives GPIO3 and GPIO14 low (the XIAO's RF
+  switch; left unchanged so the XIAO path is identical). On the Capsule G3 is a free header
+  pin (`known_issues/2026-10-28-capsule-pn5180.md` used it for PN5180 NSS) and G14 is
+  believed to be the microSD clock. Harmless with nothing on the header; check if anything is
+  wired there. `espnow_manager._configure_antenna()` already skips non-C6 chips.
+- **Firmware:** MicroPython **v1.28.0** `ESP32_GENERIC_S3` (v1.29 breaks the Splat BLE link,
+  `known_issues/2026-11-12-splat-host-v129-firmware.md`; the S3 build is not yet tried).
+
+### Capsule pins (to confirm on the device)
+
+Docs sites were not reachable from the session that wrote this (2026-12-03); sources are
+listed so they can be checked before deploy.
+
+| Function | Pin | Used | Source |
+|---|---|---|---|
+| RGB LED (WS2812, 1) | G21 | yes, `led_pin` | StampS3/StampS3A module LED (M5Stack Stamp docs, M5Unified); **least certain: confirm it lights and is visible through the shell** |
+| Power hold | G46, high = stay on | yes, `capsule_boot.py` | docs.m5stack.com M5Capsule page (HOLD G46, set high at init; low cuts battery power) |
+| Button (WAKE) | G42 | no | M5Unified BtnA for M5Capsule; the docs name the WAKE button, GPIO not seen |
+| Battery voltage | G6 ADC, ÷2 divider | no (`has_battery` False) | M5Unified Power_Class for M5Capsule; not confirmed |
+| Internal I2C (BMI270, BM8563) | SDA G8, SCL G10 | games' `i2c` argument only | M5Unified M5Capsule internal I2C; not confirmed |
+| Buzzer | G2 | no | `known_issues/2026-10-28-capsule-pn5180.md` (bench) |
+| Free header pins | G1, G3, G7, G9, G43, G44 | no | same note (PN5180 wiring) |
+
+Checks for the local agent: the LED lights at all (if not, find the LED pin in the Capsule
+schematic and set `led_pin`); `FIXED_BRIGHTNESS` = 0.1 was tuned on the XIAO's NeoPixels and
+may be too dim or bright here; on battery alone the board stays on after the button is
+released.
+
+### Files to copy to a Capsule
+
+Read `Bag3/Code/HARDWARE_PROTOCOL.md` first. To the root: `main.py`, `jumpin.py`, `stubs.py`,
+`mini_splat.py`, `capsule_boot.py` **as `boot.py`**, and a `hubtype.txt` containing
+`splat_capsule` (not the repo's `hubtype.txt`, which says `splat_mini`). `lib/` to `/lib`.
+Not `tests/`. Optional `/splat_mac.txt` to pin its Splat.
+
 ## Pull hub and status kind
 
 - **Status kind:** `STATUS_KIND = "splat_companion"`; ChatBroadcast shows it as S.
@@ -161,7 +214,9 @@ refusal, and `code_push` pulls served by the Dial's real `code_sender.py` (`_spl
 including the `tests/games/splatping` files, and the `splatsoak` load test (colour and sound
 timing, press replies, a Splat relink, missed wand messages, stop), the ID code (formula
 examples, steady/breathing, low-battery blinks idle and in game, Splat segments), the
-`NullLeds` games get, and `splatmap`.
+`NullLeds` games get, and `splatmap`. `boot(hubtype="splat_capsule")` runs the same
+`main.py` as a Capsule: config, no battery, the one-LED c1 → c2 → c3 cycle (paired and
+unpaired), the forced low-battery blinks, Find Me and a game.
 
 ## Deploy
 
