@@ -27,6 +27,7 @@ N_SLOTS = 16
 BASE_DELAY_MS = 400
 SLOT_MS = 180
 REPORT_GAP_MS = 120
+STATUS_MAX = 240         # status_report frame budget (message-format.md)
 # Pause + single retry when a broadcast hits a momentarily-full ESP-NOW TX
 # queue (ESP_ERR_ESPNOW_NO_MEM) on rapid back-to-back sends.
 SEND_RETRY_MS = 30
@@ -112,6 +113,8 @@ class ESPNowManager:
         self._pending_report_mac = None
         self._pending_report_second_due = None
         self._own_mac_str = None
+        self.cls = None             # stored classroom (device_cfg); None = unassigned
+        self.class_only = False     # a CLASS_ONLY game runs: label its dict broadcasts
 
     # ─── INIT / SHUTDOWN ──────────────────────
 
@@ -257,9 +260,18 @@ class ESPNowManager:
         self._pending_report_second_due = time.ticks_add(now, REPORT_GAP_MS)
 
     def _schedule_status_reply(self, hub_mac_str):
+        # Keep a reply already pending: restarting it on every poll pushed
+        # late slots past every poller's window (11-18 bench).
+        if self._pending_report_due is not None:
+            return
+        import os
         now = time.ticks_ms()
-        slot = self._get_own_mac_last_byte() % N_SLOTS
-        due = time.ticks_add(now, BASE_DELAY_MS + slot * SLOT_MS)
+        # The last MAC byte is always a multiple of 4: mix in the byte before
+        # it, and add 0-150 ms jitter so slot-sharers separate.
+        b = self._get_own_mac_last_byte()
+        b2 = int(self._own_mac_str.split(':')[-2], 16)
+        slot = ((b >> 2) ^ b2) % N_SLOTS
+        due = time.ticks_add(now, BASE_DELAY_MS + slot * SLOT_MS + os.urandom(1)[0] % 151)
         self._pending_report_due = due
         self._pending_report_mac = hub_mac_str
         self._pending_report_second_due = None
@@ -269,6 +281,9 @@ class ESPNowManager:
     def broadcast(self, data):
         if not self._active:
             return False
+        if self.class_only and self.cls and isinstance(data, dict):
+            data = dict(data)
+            data["cls"] = self.cls
         msg = json.dumps(data) if not isinstance(data, (str, bytes)) else data
         # Broadcasts are never acknowledged, so a SYNCHRONOUS send waits for an
         # ACK that never arrives -> [Errno 116] ETIMEDOUT (even though the frame
@@ -366,7 +381,18 @@ class ESPNowManager:
                 d.update(self.status_extra())
             except Exception:
                 pass
-        return self.broadcast(d)
+        # Size rule (message-format.md): compact JSON, no role "player", then
+        # drop optional fields in this order until the frame fits.
+        if d.get("role") == "player":
+            del d["role"]
+        msg = json.dumps(d, separators=(",", ":"))
+        for k in ("r", "sh", "co", "nk", "role"):
+            if len(msg) <= STATUS_MAX:
+                break
+            if k in d:
+                del d[k]
+                msg = json.dumps(d, separators=(",", ":"))
+        return self.broadcast(msg)
 
     def send_score(self, mac_bytes, colors, elapsed_ms):
         msg = json.dumps({
@@ -421,6 +447,11 @@ class ESPNowManager:
 
         if isinstance(data, dict):
             mt = data.get("type")
+            # Classroom label: drop another class's message once claimed.
+            # splat_join is how a companion gets its class, so it is exempt.
+            c = data.get("cls")
+            if c is not None and self.cls and c != self.cls and mt != "splat_join":
+                return None, None, None
             if mt == "stop":
                 return "stop", data, mac_str
             if mt == "splat_config":
@@ -449,6 +480,10 @@ class ESPNowManager:
                 if not self._is_for_me(data.get("mac")):
                     return None, None, None
                 return "code_push", data, mac_str
+            if mt == "set_config":
+                if not self._is_for_me(data.get("mac")):
+                    return None, None, None
+                return "set_config", data, mac_str
             if mt == "status_poll":
                 if self._status_provider:
                     self._schedule_status_reply(mac_str)

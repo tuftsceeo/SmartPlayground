@@ -26,6 +26,7 @@ N_SLOTS = 16
 BASE_DELAY_MS = 400
 SLOT_MS = 180
 REPORT_GAP_MS = 120
+STATUS_MAX = 240         # status_report frame budget (message-format.md)
 # Pause + single retry when a broadcast hits a momentarily-full ESP-NOW TX
 # queue (ESP_ERR_ESPNOW_NO_MEM) on rapid back-to-back sends.
 SEND_RETRY_MS = 30
@@ -88,6 +89,8 @@ class ESPNowManager:
         self._active = False
         self._peers = {}  # mac_str -> mac_bytes
         self._status_provider = None
+        self._status_kind = None
+        self.status_extra = None    # fn() -> dict merged into status_report
         self._pending_report_due = None
         self._pending_report_mac = None
         self._pending_report_second_due = None
@@ -158,9 +161,11 @@ class ESPNowManager:
     def get_peer_macs(self):
         return list(self._peers.keys())
 
-    def set_status_provider(self, fn):
-        """Register fn() -> battery SOC int or None. Wands only."""
+    def set_status_provider(self, fn, kind=None):
+        """Register fn() -> battery SOC int or None, and the device kind
+        sent in status_report. Registering enables replies."""
         self._status_provider = fn
+        self._status_kind = kind
 
     def get_rssi(self, mac_str):
         try:
@@ -217,9 +222,15 @@ class ESPNowManager:
         self._pending_report_second_due = time.ticks_add(now, REPORT_GAP_MS)
 
     def _schedule_status_reply(self, hub_mac_str):
+        # Keep a reply already pending (as the Bag3 wand copy does).
+        if self._pending_report_due is not None:
+            return
+        import os
         now = time.ticks_ms()
-        slot = self._get_own_mac_last_byte() % N_SLOTS
-        due = time.ticks_add(now, BASE_DELAY_MS + slot * SLOT_MS)
+        b = self._get_own_mac_last_byte()
+        b2 = int(self._own_mac_str.split(':')[-2], 16)
+        slot = ((b >> 2) ^ b2) % N_SLOTS
+        due = time.ticks_add(now, BASE_DELAY_MS + slot * SLOT_MS + os.urandom(1)[0] % 151)
         self._pending_report_due = due
         self._pending_report_mac = hub_mac_str
         self._pending_report_second_due = None
@@ -315,11 +326,21 @@ class ESPNowManager:
         return self.broadcast({"type": "status_poll"})
 
     def broadcast_status_report(self, battery, rssi):
-        return self.broadcast({
+        d = {
             "type": "status_report",
             "battery": battery,
             "rssi": rssi,
-        })
+            "kind": self._status_kind,
+        }
+        if self.status_extra:
+            try:
+                d.update(self.status_extra())
+            except Exception:
+                pass
+        msg = json.dumps(d, separators=(",", ":"))
+        if len(msg) > STATUS_MAX:
+            return False
+        return self.broadcast(msg)
 
     def send_score(self, mac_bytes, colors, elapsed_ms):
         msg = json.dumps({
@@ -404,6 +425,11 @@ class ESPNowManager:
                 return "status_poll", data, mac_str
             if mt == "status_report":
                 return "status_report", data, mac_str
+            if mt == "set_config":
+                # Addressed by MAC only; this copy never filters by cls.
+                if not self._is_for_me(data.get("mac")):
+                    return None, None, None
+                return "set_config", data, mac_str
             return "raw", data, mac_str
 
         return "raw", data, mac_str

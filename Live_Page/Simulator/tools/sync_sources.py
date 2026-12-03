@@ -58,14 +58,11 @@ VERBATIM_LIBS = [
     "signals.py",
     "battery.py",
     "espnow_manager.py",
-    # Lobby games: pwire/lobby_game/splatpair run through the transform; pairing
-    # and splat_api run sync. Below splat_api, py/shims/splat_hub.py stands
-    # in for splat_hub/splat_link/ble_splat (BLE).
-    "pwire.py",
-    "lobby_game.py",
-    "splatpair.py",
-    "splat_host.py",
-    "pairing.py",
+    # finddevice.py's wand ID.
+    "device_cfg.py",
+    # The Splat companion (py/companion_host.py); the same file as
+    # SplatCompanions/lib/splat_api.py. py/shims/splat_hub.py stands in for
+    # splat_hub/splat_link/ble_splat (BLE).
     "splat_api.py",
 ]
 
@@ -108,12 +105,12 @@ GAMES = [
     "goalrace.py",
     "color_quest.py",
     "finddevice.py",
-    # Solo Splat game (SPLATS_LOCAL): a bench game, not shipped to wands.
-    "colorpads.py",
-    # Splat host games (SPLAT_HOST = True): run on a wand in the host role.
-    "host_lobbytest.py",
-    "host_splattag.py",
-    "host_relaycolor.py",
+    "splatecho.py",
+    # From Wand Module/games/.
+    "colorsays.py",
+    "echobeat.py",
+    "movemixer.py",
+    "picturemoves.py",
     "target.py",
 ]
 

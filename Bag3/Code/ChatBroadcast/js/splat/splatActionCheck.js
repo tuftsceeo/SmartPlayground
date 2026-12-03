@@ -28,8 +28,8 @@ export function listSplatActions() {
  * `.sound("x")` call against that category, and every string literal inside
  * a `.play([...])` or `.play((...))` list against all three, and a `.color("x", "part")`
  * second argument against PARTS ("inner", "outer", "left", "right"). The receiver is not checked, so
- * `net.splat(i).color("x")`, `splats.unit(0)` and an alias such as
- * `s = net.splat(i); s.color("x")` are all covered; `buz.play(name)` takes no
+ * `splats.unit(0).color("x")` and an alias such as
+ * `s = splats.unit(0); s.color("x")` are both covered; `buz.play(name)` takes no
  * list and is not matched. Names built at run time (a
  * variable, a table lookup) cannot be checked here; the device prints
  * `[ERR]` for those.

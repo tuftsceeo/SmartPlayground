@@ -65,13 +65,14 @@ def check(label, got, want):
         print("      got  %r" % (got,))
         print("      want %r" % (want,))
 
-check("top level rows", srv._entries, ["My Melody", "My Jump", "Utility Tags", "DONE"])
+check("top level rows", srv._entries, ["My Melody", "My Jump", "Utilities", "DONE"])
 check("melody group", srv._groups[0][1],
       ["getcode:my_melody", "my_melody", "note_c", "note_d", "note_e", "note_f",
        "note_g", "note_a", "note_b", "note_c_high", "erase", "melody", "backspace"])
 check("jump group", srv._groups[1][1], ["getcode:my_jump", "my_jump"])
 check("utility group", srv._groups[2],
-      ("Utility Tags", ["stop", "battery", "Read Card"]))
+      ("Utilities", ["stop", "battery", "claim", "Read Card", "Label Splat"]))
+check("claim card pins this controller", BS._card_text("claim"), "claim@" + BS.HOST_ID)
 check("written pruned to live labels", srv._written, {"note_c": 3})
 
 # DONE is two presses from the top no matter how many tags exist.
@@ -97,9 +98,9 @@ for st in (BS.W_SCAN, BS.W_SPLASH):
 # Utility group is reachable and writable with no games loaded.
 srv._index = {}
 srv._rebuild_entries()
-check("no games: rows", srv._entries, ["Games", "Utility Tags", "DONE"])
+check("no games: rows", srv._entries, ["Games", "Utilities", "DONE"])
 check("no games: utility still there", srv._groups[-1][1],
-      ["stop", "battery", "Read Card"])
+      ["stop", "battery", "claim", "Read Card"])
 
 # READ_ENTRY ("NFC Reader" utility) debounce inside _scan_step(): stays in
 # W_SCAN across reads (never advances to W_SPLASH like a write does), so it
@@ -119,7 +120,7 @@ class _FakeReaderLink:
     def send(self, obj): self.sent.clear(); self.sent.update(obj)
 
 
-srv._cursor = srv._entries.index("Utility Tags")
+srv._cursor = srv._entries.index("Utilities")
 srv._write_state = BS.W_GROUP
 srv._group_cursor = srv._group_rows().index(BS.READ_ENTRY)
 check("cursor lands on Read Card", srv._current_entry(), BS.READ_ENTRY)

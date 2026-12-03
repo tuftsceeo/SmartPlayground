@@ -1,7 +1,7 @@
 /**
  * The wand's Python side: the files its Pyodide needs and the bootstrap
- * that installs them. Shared by <wand-sim> (browser) and js/headless.js
- * (Node), so the two boot the same runtime.
+ * that installs them. Used by <wand-sim> and the other
+ * wands (js/panels/wands.js).
  *
  * The files below are one unit with wand-sim.js: the bootstrap calls
  * sim_state functions by name, so a stale copy of any of them breaks boot
@@ -20,7 +20,6 @@ export const FILE_LIST = [
   "py/shims/ubluetooth.py",
   "py/shims/micropython.py",
   "py/shims/time_patch.py",
-  "py/shims/splat_hub.py",
   "py/devices/lis2dw12.py",
   "py/devices/max17048.py",
   "py/devices/opt3002.py",
@@ -36,12 +35,7 @@ export const FILE_LIST = [
   "vendor/lib/signals.py",
   "vendor/lib/battery.py",
   "vendor/lib/espnow_manager.py",
-  "vendor/lib/pairing.py",
-  "vendor/lib/splat_api.py",
-  "vendor/lib/pwire.py",
-  "vendor/lib/splatpair.py",
-  "vendor/lib/splat_host.py",
-  "vendor/lib/lobby_game.py",
+  "vendor/lib/device_cfg.py",
   "vendor/games/jump.py",
   "vendor/games/shake.py",
   "vendor/games/shake_rainbow.py",
@@ -58,10 +52,11 @@ export const FILE_LIST = [
   "vendor/games/goalrace.py",
   "vendor/games/color_quest.py",
   "vendor/games/finddevice.py",
-  "vendor/games/colorpads.py",
-  "vendor/games/host_lobbytest.py",
-  "vendor/games/host_splattag.py",
-  "vendor/games/host_relaycolor.py",
+  "vendor/games/splatecho.py",
+  "vendor/games/colorsays.py",
+  "vendor/games/echobeat.py",
+  "vendor/games/movemixer.py",
+  "vendor/games/picturemoves.py",
   // Not a game: color_quest.py imports SCORE_MAC from it.
   "vendor/games/target.py",
 ];

@@ -12,6 +12,8 @@ UIFlow2 MicroPython broadcasts ESP-NOW commands directly to wands — no laptop 
 | `config.py` | Game catalog, layout constants, settings persistence |
 | `espnow_manager.py` | Bundled copy of `../lib/espnow_manager.py` (keep in sync) |
 | `game_tags.py` | Bundled copy of `../lib/game_tags.py` (keep in sync) |
+| `remote_games.py` | Status reply (`kind` `paper_remote`, `v`) and pushed game buttons (`set_config` `gm` → `/flash/remote_games.json`); imported after the radio is up |
+| `tests/test_offdevice.py` | Off-device check with a fake radio (not copied to the device) |
 | `assets/*.png` | 1-bit icons (gear, battery shell, charging bolt, signal bars) |
 | `assets/_generate_icons.py` | Dev-only Pillow script to regenerate the PNGs |
 

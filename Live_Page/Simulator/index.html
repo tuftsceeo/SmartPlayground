@@ -84,10 +84,11 @@
         <option value="goalrace">goalrace (with display)</option>
         <option value="color_quest">color_quest</option>
         <option value="finddevice">finddevice</option>
-        <option value="colorpads">colorpads (solo, 2 Splats)</option>
-        <option value="host_lobbytest">host_lobbytest (Splat host)</option>
-        <option value="host_splattag">host_splattag (Splat host)</option>
-        <option value="host_relaycolor">host_relaycolor (Splat host)</option>
+        <option value="splatecho">splatecho</option>
+        <option value="colorsays">colorsays</option>
+        <option value="echobeat">echobeat</option>
+        <option value="movemixer">movemixer</option>
+        <option value="picturemoves">picturemoves</option>
       </select>
     </label>
     <button type="button" id="btn-restart">Start over</button>
@@ -176,7 +177,6 @@
     sim.addEventListener("sim-log", (e) => logLine("wand", e.detail.text));
     sim.addEventListener("sim-error", (e) => logLine("error", `${e.detail.phase}: ${e.detail.message}`));
     sim.addEventListener("display-print", (e) => logLine("display", e.detail.text));
-    sim.addEventListener("room-radio", (e) => logLine("radio", e.detail.text));
     sim.addEventListener("sim-enow-sent", (e) => logLine("enow", `${e.detail.kind} → ${e.detail.mac || "all"}: ${e.detail.data}`));
   </script>
 </body>

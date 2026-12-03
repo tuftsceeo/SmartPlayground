@@ -1,6 +1,7 @@
 """test_fleet.py -- host tests for fleet.Fleet (CPython, no hardware).
 
     python3 Bag3/Code/TeacherTools/BroadcastDial/BDialFirmware/tools/test_fleet.py
+    FLEET_DIR=Bag3/Code/TeacherTools/BroadcastBox/BBoxFirmware python3 <same>   # the Box copy
 """
 
 import os
@@ -9,7 +10,7 @@ import time
 import types
 import unittest
 
-BD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BD = os.environ.get("FLEET_DIR") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, BD)
 
 for name in ("machine", "network", "espnow"):
@@ -38,9 +39,11 @@ class FakeMgr:
         return True
 
     def add_peer(self, mac):
+        bytes([int(p, 16) for p in mac.split(":")])   # as code_link: ValueError on a bad address
         self._peers[mac] = mac
 
     def remove_peer(self, mac):
+        bytes([int(p, 16) for p in mac.split(":")])   # a bad address would raise here too
         self._peers.pop(mac, None)
 
     def send_to(self, mac, msg):
@@ -90,7 +93,65 @@ class Scan(unittest.TestCase):
         self.assertEqual(len(link.of("status_report")), 1)
 
 
+class Joint(unittest.TestCase):
+    """Joint plan 2026-12: cls on sends, new status keys, fleet.set, fleet.start."""
+
+    def test_find_carries_cls(self):
+        fl, link, ui, mgr = make()
+        fl.find(mgr, A)
+        finds = [s[1] for s in mgr.sent if s[0] == "bc"]
+        self.assertEqual(len(finds), fleet.POLL_REPEAT)
+        self.assertEqual(finds[0], {"type": "find_device", "mac": A, "cls": fleet.HOST_ID})
+        self.assertEqual(fleet.HOST_ID, "004c")
+
+    def test_code_push_carries_cls(self):
+        fl, link, ui, mgr = make()
+        fl.distribute(mgr, "g", [A])
+        fl.step()
+        self.assertEqual([s for s in mgr.sent if s[0] == A][0][1]["cls"], fleet.HOST_ID)
+
+    def test_forwards_new_status_keys(self):
+        fl, link, ui, mgr = make()
+        fl.scan(mgr)
+        fl.on_msg({"type": "status_report", "kind": "wand", "battery": 80, "rssi": -50,
+                   "g": ["a"], "cls": "7a3f", "nk": "BLUE1", "sh": "STAR", "co": "BLUE",
+                   "r": "tag", "v": "3.1", "junk": 1}, A)
+        out = link.of("status_report")[0]
+        for k, v in (("cls", "7a3f"), ("nk", "BLUE1"), ("sh", "STAR"), ("co", "BLUE"),
+                     ("r", "tag"), ("v", "3.1"), ("g", ["a"])):
+            self.assertEqual(out[k], v)
+        self.assertNotIn("junk", out)
+        fl.on_msg({"type": "status_report", "kind": "wand"}, B)   # old firmware
+        self.assertNotIn("cls", link.of("status_report")[1])
+
+    def test_set_sends_set_config_and_forwards_one_reply(self):
+        fl, link, ui, mgr = make()
+        self.assertTrue(fl.set(mgr, A, {"nk": "BLUE1", "co": ""}))
+        self.assertEqual(mgr.sent, [(A, {"type": "set_config", "mac": A, "cls": fleet.HOST_ID,
+                                         "nk": "BLUE1", "co": ""})])
+        self.assertEqual(mgr._peers, {})
+        fl.on_msg({"type": "status_report", "kind": "wand"}, B)   # not asked: dropped
+        fl.on_msg({"type": "status_report", "kind": "wand", "nk": "BLUE1"}, A.lower())
+        fl.on_msg({"type": "status_report", "kind": "wand"}, A)   # only one forwarded
+        self.assertEqual([o["mac"] for o in link.of("status_report")], [A.lower()])
+
+    def test_set_nack_and_bad_mac(self):
+        fl, link, ui, mgr = make(nack=(A,))
+        self.assertFalse(fl.set(mgr, A, {"nk": "X"}))
+        self.assertFalse(fl.set(mgr, "nonsense", {"nk": "X"}))
+        self.assertEqual(mgr._peers, {})
+
+    def test_start_unicasts_each_with_cls(self):
+        fl, link, ui, mgr = make(nack=(B,))
+        self.assertEqual(fl.start(mgr, "tag", [A, B, C]), [A, C])
+        self.assertEqual([s[0] for s in mgr.sent], [A, B, C])
+        self.assertEqual(mgr.sent[0][1], {"type": "start_game", "name": "tag",
+                                          "cls": fleet.HOST_ID})
+        self.assertEqual(mgr._peers, {})
+
+
 class Distribute(unittest.TestCase):
+    @unittest.skipIf(os.environ.get("FLEET_DIR"), "per-device replace is Dial-only")
     def test_replace_per_device(self):
         fl, link, ui, mgr = make()
         fl.distribute(mgr, "g", [A, B, C], {A: "x", "aa0000000002": "y"})

@@ -26,6 +26,9 @@ class SoftI2C:
     def readfrom(self, addr, n):
         return bytes(n)
 
+    def readfrom_mem(self, addr, reg, n):
+        raise OSError(19)   # ENODEV: no sensor on the stub bus, as on a bare board
+
 
 class PWM:
     def __init__(self, *a, **k):

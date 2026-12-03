@@ -58,7 +58,7 @@ from config import (
 )
 
 # status_report "kind" (sender's HUB_TYPE) -> row label prefix.
-KIND_PREFIX = {"wand": "W-", "icon_display": "D-"}
+KIND_PREFIX = {"wand": "W-", "icon_display": "D-", "paper_remote": "R-"}
 
 # DejaVu font sizes present on this firmware. Map a point size to its
 # M5.Lcd.FONTS attribute name. ONLY these objects are passed to setFont() --
@@ -142,11 +142,16 @@ class RemoteUI(object):
         self._last_tap_ms = 0
         self._last_sent = "Ready"
         self._active_game_id = None
+        self.pushed = []  # slugs from set_config gm (remote_games.py)
         self._build_layout()
 
     def _build_layout(self):
         self.buttons = []
-        rows = (len(self.commands) + 1) // 2
+        ids = [c["id"] for c in self.commands]
+        cmds = self.commands + [
+            {"id": s, "label": s} for s in self.pushed if s not in ids
+        ]
+        rows = (len(cmds) + 1) // 2
         if rows < 1:
             rows = 1
 
@@ -165,7 +170,7 @@ class RemoteUI(object):
             self._game_btn_h = 44
 
         col_w = (SCREEN_W - (2 * MARGIN) - GAP) // 2
-        for i, cmd in enumerate(self.commands):
+        for i, cmd in enumerate(cmds):
             row = i // 2
             col = i % 2
             x = MARGIN + col * (col_w + GAP)
@@ -924,6 +929,13 @@ class RemoteUI(object):
             self._draw_footer()
         finally:
             self._end_write()
+
+    def set_pushed(self, slugs):
+        """Pushed game slugs become start buttons after the enabled games."""
+        self.pushed = list(slugs)
+        self._build_layout()
+        if self.mode == "main":
+            self.paint_full()
 
     def paint_settings(self):
         self._epd_mode(quality=True)

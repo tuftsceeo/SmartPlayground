@@ -1,7 +1,7 @@
 """Check MockWand's PEER copies of the Splat libraries against their sources.
 
-splat_hub.py, splat_link.py, splat_api.py and ble_splat.py are byte copies of
-SplatCompanion/Companion's (ble_splat.py also of Bag3/Code/lib's).
+splat_api.py is a byte copy of SplatCompanion/Companion's (splat_hub.py,
+splat_link.py and ble_splat.py went with wand pairing, joint plan section 7).
 
 Run: python3 tools/devtests/test_wand_copies.py
 """
@@ -14,11 +14,7 @@ COMP = os.path.join(BB, "Stations", "SplatCompanion", "Companion")
 BAG3_LIB = os.path.join(BB, "lib")
 
 PAIRS = (
-    ("splat_hub.py", COMP),
-    ("splat_link.py", COMP),
     ("splat_api.py", COMP),
-    ("ble_splat.py", os.path.join(COMP, "lib")),
-    ("ble_splat.py", BAG3_LIB),
 )
 
 

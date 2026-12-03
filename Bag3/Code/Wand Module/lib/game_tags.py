@@ -38,7 +38,7 @@ GAME_TAGS = {
     "splatecho",
 }
 
-CONTROL_TAGS = {"start", "stop", "unpair"}
+CONTROL_TAGS = {"start", "stop"}
 
 # ESP-NOW only, never printed on a card.
 HIDDEN_TAGS = {"finddevice"}
@@ -47,11 +47,9 @@ HIDDEN_TAGS = {"finddevice"}
 # codebreakers also have display halves (IconDisplay/games/).
 EXAMPLE_TAGS = {
     "echobeat",
-    "simonstomp",
     "movemixer",
     "colorsays",
     "picturemoves",
-    "host_patternstomp",
 }
 
 EXIT_TAGS = GAME_TAGS | EXAMPLE_TAGS | {"stop"}

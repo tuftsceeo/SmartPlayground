@@ -220,6 +220,7 @@ class NfcReader:
         self.nfc = nfc
         self.commands = commands
         self.prefixes = prefixes
+        self.last_text = None   # decoded text of the last tag, known or not
 
     def detect_tag(self, timeout=250):
         """
@@ -250,6 +251,7 @@ class NfcReader:
             uid_hex is None if no tag detected.
         """
         # Phase 1: Detect tag presence (fast)
+        self.last_text = None
         tag = self.nfc.read_passive_target(timeout=timeout)
         if tag is None:
             return None, None
@@ -273,6 +275,7 @@ class NfcReader:
 
         # ── Decode NDEF text ──
         text = _decode_ndef_text(ndef_data)
+        self.last_text = text
 
         # ── Standard command lookup ──
         command = None
