@@ -1,1 +1,2 @@
 A {"cmd":"fleet.scan"}
+A {"cmd":"fleet.find","mac":"B4:3A:45:80:CC:1C"}

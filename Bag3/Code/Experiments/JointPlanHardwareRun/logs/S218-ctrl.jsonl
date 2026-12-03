@@ -769,3 +769,5 @@
 {"rx": {"battery": 101, "role": "player", "mac": "A0:F2:62:85:D1:14", "g": [["ai_lesson_1", "o"], ["ai_lesson_2", "o"], ["gait_detector", "o"]], "kind": "wand", "rssi": -57, "type": "status_report"}, "n": 191, "ta": 1796262565.523, "c": "A"}
 {"rx": {"g": [["mastermind", "o"], ["mastermind2", "o"], ["mastermind3", "o"]], "type": "status_report", "mac": "B4:3A:45:86:1A:5C", "role": "icon_display", "rssi": -63, "cls": "5094", "battery": null, "v": "0.2.0", "kind": "icon_display"}, "n": 232, "ta": 1796262565.639, "c": "A"}
 {"rx": {"n": 7, "type": "status_done"}, "n": 31, "ta": 1796262568.388, "c": "A"}
+{"sent": {"cmd": "fleet.find", "mac": "B4:3A:45:80:CC:1C", "id": 3003}, "ta": 1796262834.628, "c": "A"}
+{"rx": {"id": 3003, "type": "ok", "mac": "B4:3A:45:80:CC:1C", "cmd": "fleet.find"}, "n": 75, "ta": 1796262834.827, "c": "A"}
