@@ -12,15 +12,15 @@
 [  0.0] load:0x4086b910,len:0xc34
 [  0.0] load:0x4086e610,len:0x2e3c
 [  0.0] entry 0x4086b910
-[  3.7] # booting -- Ctrl-C within 2s to stay at the REPL
-[  5.7] 
-[  5.7] ==================================================
-[  5.7]   Mini Splat Companion 0.2.0  (hub type splat_mini)
-[  5.7] ==================================================
-[  5.9]   ESPNow: active (MAC: B4:3A:45:80:CC:1C)
-[  6.2]   Battery: 3.78V, 32.6%
-[  7.9]   Splat: pinned AB:42:00:00:5D:D0
-[  7.9] {"hub": "splat_mini", "games": ["jumpin", "splatmap"], "version": "0.2.0", "device": "splat_mini", "type": "identity"}
-[  8.0] 
-[  8.0]   Waiting: Splat link, start_game / code_push over ESP-NOW
-[  8.0] 
+[  3.8] # booting -- Ctrl-C within 2s to stay at the REPL
+[  5.8] 
+[  5.8] ==================================================
+[  5.8]   Mini Splat Companion 0.2.0  (hub type splat_mini)
+[  5.9] ==================================================
+[  6.0]   ESPNow: active (MAC: B4:3A:45:80:CC:1C)
+[  6.3]   Battery: 3.83V, 34.7%
+[  8.1]   Splat: pinned AB:42:00:00:5D:D0
+[  8.1] {"hub": "splat_mini", "games": ["jumpin", "splatmap"], "version": "0.2.0", "device": "splat_mini", "type": "identity"}
+[  8.2] 
+[  8.2]   Waiting: Splat link, start_game / code_push over ESP-NOW
+[  8.2] 

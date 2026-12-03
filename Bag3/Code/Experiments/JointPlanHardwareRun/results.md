@@ -191,3 +191,7 @@ Companions updated with `update_companion.py PORT [--install]`, a new bench scri
 | S-80AA10 | 1101 | other program (LEGO `behaviors/`, no hubtype) | full install, 24 files | OK: ESPNow active, v0.2.0, no Splat pinned yet, battery 103 % |
 
 The old program's other files (`behaviors/`, `lego_ble.py`, ...) are left on S-80C020 and S-80AA10. They aren't used. S-80C020 and S-80AA10 have no `/splat_mac.txt`, so each will pin the first Splat it connects to. Power each one up next to its own Splat. Not shown on hardware: Splat link, lights, start from a controller.
+
+| Change | Result | Notes |
+|---|---|---|
+| Companion lights dimmer (user: "way too bright", purple "nearly pink") | DONE (log) | `SplatCompanions/main.py` (4d0813e2): `FIXED_BRIGHTNESS` 0.5 → 0.1. The boot white flash is scaled too (it was at full brightness: it runs before the multiplier is set). ID-code purple is now (20, 0, 250) instead of leds.py's (50, 0, 250). Off-device tests pass. Copied to S-80C020, S-80AA10, S-80CC1C (`main.py` 21960 B). The log shows boot OK on each. The new brightness and colour have not been looked at yet. |
