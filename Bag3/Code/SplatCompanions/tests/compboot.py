@@ -162,11 +162,13 @@ class Boot:
         return self.comp.ble.periph(mac)
 
 
-def boot(splats=(SPLAT_A,), pin=None, cfg=None, games=None, batt=80, settle_ms=3000):
+def boot(splats=(SPLAT_A,), pin=None, cfg=None, games=None, batt=80, settle_ms=3000,
+         hubtype="splat_mini"):
     """Start main.main() and run settle_ms of virtual time.
 
     splats: fake Splats in BLE range. pin: text for /splat_mac.txt.
     cfg: dict written to /device.json. games: {slug: source} in /games.
+    hubtype: text for /hubtype.txt (splat_mini = XIAO, splat_capsule).
     """
     _purge()
     import ubluetooth
@@ -179,6 +181,8 @@ def boot(splats=(SPLAT_A,), pin=None, cfg=None, games=None, batt=80, settle_ms=3
     for slug, text in (games or {}).items():
         with open(os.path.join(GAMES_DIR, slug + ".py"), "w") as f:
             f.write(text)
+    with open(os.path.join(FLASH, "hubtype.txt"), "w") as f:
+        f.write(hubtype + "\n")
     if pin is not None:
         with open(MAC_PATH, "w") as f:
             f.write(pin)
