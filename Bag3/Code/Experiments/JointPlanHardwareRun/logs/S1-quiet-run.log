@@ -1,0 +1,204 @@
+[   0.0s] # monitor: port opened
+[   0.1s] ESP-ROM:esp32c6-20220919
+[   0.1s] Build:Sep 19 2022
+[   0.1s] rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+[   0.1s] Saved PC:0x4001975a
+[   0.1s] SPIWP:0xee
+[   0.1s] mode:DIO, clock div:2
+[   0.1s] load:0x40875730,len:0xdbc
+[   0.1s] load:0x4086b910,len:0xc34
+[   0.1s] load:0x4086e610,len:0x2e3c
+[   0.1s] entry 0x4086b910
+[   3.5s] # booting -- Ctrl-C within 2s to stay at the REPL
+[   5.5s] 
+[   5.5s] ==================================================
+[   5.5s]   Mini Splat Companion 0.2.0  (hub type splat_mini)
+[   5.5s] ==================================================
+[   5.6s]   ESPNow: active (MAC: B4:3A:45:80:CC:1C)
+[   5.9s]   Battery: 4.20V, 99.7%
+[   7.3s]   Splat: pinned AB:42:00:00:5D:D0
+[   7.3s] {"hub": "splat_mini", "games": ["jumpin", "splatmap"], "version": "0.2.0", "device": "splat_mini", "type": "identity"}
+[   7.3s] 
+[   7.3s]   Waiting: Splat link, start_game / code_push over ESP-NOW
+[   7.3s] 
+[   7.4s]   SplatHub: unit 0 -> AB:42:00:00:5D:D0
+[   8.2s]   SplatLink: ready, Splat AB:42:00:00:5D:D0 (connects=1)
+[   8.3s]   Splat connected
+[  12.3s] {"up": 11522, "type": "heartbeat"}
+[  17.3s] {"up": 16526, "type": "heartbeat"}
+[  22.3s] {"up": 21529, "type": "heartbeat"}
+[  27.4s] {"up": 26531, "type": "heartbeat"}
+[  32.4s] {"up": 31535, "type": "heartbeat"}
+[  37.4s] {"up": 36536, "type": "heartbeat"}
+[  42.4s] {"up": 41537, "type": "heartbeat"}
+[  47.4s] {"up": 46539, "type": "heartbeat"}
+[  52.4s] {"up": 51540, "type": "heartbeat"}
+[  57.4s] {"up": 56540, "type": "heartbeat"}
+[  62.4s] {"up": 61541, "type": "heartbeat"}
+[  67.4s] {"up": 66546, "type": "heartbeat"}
+[  72.4s] {"up": 71546, "type": "heartbeat"}
+[  77.4s] {"up": 76546, "type": "heartbeat"}
+[  82.4s] {"up": 81547, "type": "heartbeat"}
+[  87.4s] {"up": 86548, "type": "heartbeat"}
+[  92.4s] {"up": 91548, "type": "heartbeat"}
+[  97.4s] {"up": 96548, "type": "heartbeat"}
+[ 102.4s] {"up": 101548, "type": "heartbeat"}
+[ 107.4s] {"up": 106548, "type": "heartbeat"}
+[ 112.4s] {"up": 111548, "type": "heartbeat"}
+[ 117.4s] {"up": 116548, "type": "heartbeat"}
+[ 122.4s] {"up": 121549, "type": "heartbeat"}
+[ 127.4s] {"up": 126549, "type": "heartbeat"}
+[ 132.4s] {"up": 131551, "type": "heartbeat"}
+[ 137.4s] {"up": 136552, "type": "heartbeat"}
+[ 142.4s] {"up": 141552, "type": "heartbeat"}
+[ 147.4s] {"up": 146554, "type": "heartbeat"}
+[ 152.4s] {"up": 151555, "type": "heartbeat"}
+[ 157.4s] {"up": 156555, "type": "heartbeat"}
+[ 162.4s] {"up": 161555, "type": "heartbeat"}
+[ 167.4s] {"up": 166556, "type": "heartbeat"}
+[ 172.4s] {"up": 171556, "type": "heartbeat"}
+[ 177.4s] {"up": 176556, "type": "heartbeat"}
+[ 182.4s] {"up": 181556, "type": "heartbeat"}
+[ 187.4s] {"up": 186556, "type": "heartbeat"}
+[ 192.4s] {"up": 191561, "type": "heartbeat"}
+[ 197.4s] {"up": 196561, "type": "heartbeat"}
+[ 202.4s] {"up": 201561, "type": "heartbeat"}
+[ 207.4s] {"up": 206561, "type": "heartbeat"}
+[ 212.4s] {"up": 211562, "type": "heartbeat"}
+[ 217.4s] {"up": 216563, "type": "heartbeat"}
+[ 222.4s] {"up": 221564, "type": "heartbeat"}
+[ 227.4s] {"up": 226565, "type": "heartbeat"}
+[ 232.4s] {"up": 231565, "type": "heartbeat"}
+[ 237.4s] {"up": 236565, "type": "heartbeat"}
+[ 242.4s] {"up": 241566, "type": "heartbeat"}
+[ 247.4s] {"up": 246566, "type": "heartbeat"}
+[ 252.4s] {"up": 251566, "type": "heartbeat"}
+[ 257.4s] {"up": 256567, "type": "heartbeat"}
+[ 262.4s] {"up": 261571, "type": "heartbeat"}
+[ 267.4s] {"up": 266572, "type": "heartbeat"}
+[ 272.4s] {"up": 271572, "type": "heartbeat"}
+[ 277.4s] {"up": 276572, "type": "heartbeat"}
+[ 282.4s] {"up": 281575, "type": "heartbeat"}
+[ 287.4s] {"up": 286575, "type": "heartbeat"}
+[ 292.4s] {"up": 291579, "type": "heartbeat"}
+[ 297.4s] {"up": 296579, "type": "heartbeat"}
+[ 302.4s] {"up": 301579, "type": "heartbeat"}
+[ 307.4s] {"up": 306579, "type": "heartbeat"}
+[ 312.4s] {"up": 311580, "type": "heartbeat"}
+[ 317.4s] {"up": 316581, "type": "heartbeat"}
+[ 322.4s] {"up": 321581, "type": "heartbeat"}
+[ 327.4s] {"up": 326583, "type": "heartbeat"}
+[ 332.4s] {"up": 331585, "type": "heartbeat"}
+[ 337.4s] {"up": 336586, "type": "heartbeat"}
+[ 342.5s] {"up": 341587, "type": "heartbeat"}
+[ 347.5s] {"up": 346588, "type": "heartbeat"}
+[ 352.5s] {"up": 351591, "type": "heartbeat"}
+[ 357.5s] {"up": 356591, "type": "heartbeat"}
+[ 362.5s] {"up": 361592, "type": "heartbeat"}
+[ 367.5s] {"up": 366593, "type": "heartbeat"}
+[ 372.5s] {"up": 371593, "type": "heartbeat"}
+[ 377.5s] {"up": 376593, "type": "heartbeat"}
+[ 382.5s] {"up": 381594, "type": "heartbeat"}
+[ 387.5s] {"up": 386595, "type": "heartbeat"}
+[ 392.5s] {"up": 391597, "type": "heartbeat"}
+[ 397.5s] {"up": 396597, "type": "heartbeat"}
+[ 402.5s] {"up": 401597, "type": "heartbeat"}
+[ 407.5s] {"up": 406598, "type": "heartbeat"}
+[ 412.5s] {"up": 411604, "type": "heartbeat"}
+[ 417.5s] {"up": 416604, "type": "heartbeat"}
+[ 422.5s] {"up": 421605, "type": "heartbeat"}
+[ 427.5s] {"up": 426606, "type": "heartbeat"}
+[ 432.5s] {"up": 431606, "type": "heartbeat"}
+[ 437.5s] {"up": 436606, "type": "heartbeat"}
+[ 442.5s] {"up": 441607, "type": "heartbeat"}
+[ 447.5s] {"up": 446609, "type": "heartbeat"}
+[ 452.5s] {"up": 451609, "type": "heartbeat"}
+[ 457.5s] {"up": 456610, "type": "heartbeat"}
+[ 462.5s] {"up": 461610, "type": "heartbeat"}
+[ 467.5s] {"up": 466611, "type": "heartbeat"}
+[ 472.5s] {"up": 471611, "type": "heartbeat"}
+[ 477.5s] {"up": 476611, "type": "heartbeat"}
+[ 482.5s] {"up": 481612, "type": "heartbeat"}
+[ 487.5s] {"up": 486612, "type": "heartbeat"}
+[ 492.5s] {"up": 491613, "type": "heartbeat"}
+[ 497.5s] {"up": 496614, "type": "heartbeat"}
+[ 502.5s] {"up": 501617, "type": "heartbeat"}
+[ 507.5s] {"up": 506617, "type": "heartbeat"}
+[ 512.5s] {"up": 511617, "type": "heartbeat"}
+[ 517.5s] {"up": 516617, "type": "heartbeat"}
+[ 522.5s] {"up": 521617, "type": "heartbeat"}
+[ 527.5s] {"up": 526617, "type": "heartbeat"}
+[ 532.5s] {"up": 531617, "type": "heartbeat"}
+[ 537.5s] {"up": 536618, "type": "heartbeat"}
+[ 542.5s] {"up": 541620, "type": "heartbeat"}
+[ 547.5s] {"up": 546620, "type": "heartbeat"}
+[ 552.5s] {"up": 551620, "type": "heartbeat"}
+[ 557.5s] {"up": 556629, "type": "heartbeat"}
+[ 562.5s] {"up": 561630, "type": "heartbeat"}
+[ 567.5s] {"up": 566630, "type": "heartbeat"}
+[ 572.5s] {"up": 571631, "type": "heartbeat"}
+[ 577.5s] {"up": 576633, "type": "heartbeat"}
+[ 582.5s] {"up": 581635, "type": "heartbeat"}
+[ 587.5s] {"up": 586635, "type": "heartbeat"}
+[ 592.5s] {"up": 591635, "type": "heartbeat"}
+[ 597.5s] {"up": 596635, "type": "heartbeat"}
+[ 602.5s] {"up": 601635, "type": "heartbeat"}
+[ 607.5s] {"up": 606636, "type": "heartbeat"}
+[ 612.5s] {"up": 611637, "type": "heartbeat"}
+[ 617.5s] {"up": 616637, "type": "heartbeat"}
+[ 622.5s] {"up": 621640, "type": "heartbeat"}
+[ 627.5s] {"up": 626641, "type": "heartbeat"}
+[ 632.5s] {"up": 631641, "type": "heartbeat"}
+[ 637.5s] {"up": 636641, "type": "heartbeat"}
+[ 642.5s] {"up": 641641, "type": "heartbeat"}
+[ 647.5s] {"up": 646641, "type": "heartbeat"}
+[ 652.5s] {"up": 651642, "type": "heartbeat"}
+[ 657.5s] {"up": 656643, "type": "heartbeat"}
+[ 662.5s] {"up": 661644, "type": "heartbeat"}
+[ 667.5s] {"up": 666647, "type": "heartbeat"}
+[ 672.5s] {"up": 671647, "type": "heartbeat"}
+[ 677.5s] {"up": 676647, "type": "heartbeat"}
+[ 682.5s] {"up": 681648, "type": "heartbeat"}
+[ 687.5s] {"up": 686649, "type": "heartbeat"}
+[ 692.5s] {"up": 691650, "type": "heartbeat"}
+[ 697.5s] {"up": 696651, "type": "heartbeat"}
+[ 702.5s] {"up": 701652, "type": "heartbeat"}
+[ 707.5s] {"up": 706652, "type": "heartbeat"}
+[ 712.5s] {"up": 711652, "type": "heartbeat"}
+[ 717.5s] {"up": 716653, "type": "heartbeat"}
+[ 722.5s] {"up": 721656, "type": "heartbeat"}
+[ 727.5s] {"up": 726656, "type": "heartbeat"}
+[ 732.5s] {"up": 731656, "type": "heartbeat"}
+[ 737.5s] {"up": 736657, "type": "heartbeat"}
+[ 742.5s] {"up": 741657, "type": "heartbeat"}
+[ 747.5s] {"up": 746658, "type": "heartbeat"}
+[ 752.5s] {"up": 751659, "type": "heartbeat"}
+[ 757.5s] {"up": 756659, "type": "heartbeat"}
+[ 762.5s] {"up": 761662, "type": "heartbeat"}
+[ 767.5s] {"up": 766662, "type": "heartbeat"}
+[ 772.5s] {"up": 771662, "type": "heartbeat"}
+[ 777.5s] {"up": 776663, "type": "heartbeat"}
+[ 782.5s] {"up": 781664, "type": "heartbeat"}
+[ 787.5s] {"up": 786667, "type": "heartbeat"}
+[ 792.5s] {"up": 791668, "type": "heartbeat"}
+[ 797.5s] {"up": 796669, "type": "heartbeat"}
+[ 802.5s] {"up": 801670, "type": "heartbeat"}
+[ 807.5s] {"up": 806670, "type": "heartbeat"}
+[ 812.5s] {"up": 811670, "type": "heartbeat"}
+[ 817.5s] {"up": 816670, "type": "heartbeat"}
+[ 822.5s] {"up": 821670, "type": "heartbeat"}
+[ 827.5s] {"up": 826671, "type": "heartbeat"}
+[ 832.5s] {"up": 831671, "type": "heartbeat"}
+[ 837.5s] {"up": 836671, "type": "heartbeat"}
+[ 842.5s] {"up": 841671, "type": "heartbeat"}
+[ 847.5s] {"up": 846671, "type": "heartbeat"}
+[ 848.4s]   splat_join: 'rainbow' is not installed
+[ 848.4s] {"where": "splat_join", "type": "error", "slug": "rainbow", "err": "not installed"}
+[ 852.5s] {"up": 851672, "type": "heartbeat"}
+[ 857.5s] {"up": 856672, "type": "heartbeat"}
+[ 862.5s] {"up": 861674, "type": "heartbeat"}
+[ 867.5s] {"up": 866675, "type": "heartbeat"}
+[ 872.5s] {"up": 871675, "type": "heartbeat"}
+[ 877.5s] {"up": 876675, "type": "heartbeat"}
+[ 882.5s] {"up": 881675, "type": "heartbeat"}
+[ 887.5s] {"up": 886675, "type": "heartbeat"}
