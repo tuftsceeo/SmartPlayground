@@ -145,5 +145,12 @@ class FleetGm(unittest.TestCase):
         self.assertEqual(self.sent, [])
 
 
+    def test_distribute_long_slug_refused(self):
+        srv = self.srv
+        srv._index["a" * 17] = {"name": "Long"}
+        r = cmd(srv, "fleet.distribute", slug="a" * 17, macs=["AA:00:00:00:00:01"])
+        self.assertEqual(r.get("code"), "slug_too_long")
+
+
 if __name__ == "__main__":
     unittest.main()

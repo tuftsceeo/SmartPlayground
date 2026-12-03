@@ -867,6 +867,10 @@ class BboxServer:
         if fl.busy:
             self.link.send({"type": "error", "id": rid, "code": "busy"})
             return
+        if len(slug) > fl.SLUG_MAX:     # a wand would refuse it and time out
+            self.link.send({"type": "error", "id": rid, "code": "slug_too_long",
+                            "msg": "game name over %d letters" % fl.SLUG_MAX})
+            return
         replace = cmd.get("replace")
         fl.distribute(self.code.mgr, slug, macs,
                       replace if isinstance(replace, str) and replace else None)
