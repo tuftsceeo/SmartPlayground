@@ -18,11 +18,11 @@ Each task is counted once, in the column for its current status.
 | Session | Tasks (incl. new) | Checked by oversight | Committed, unchecked | Planned, not done | New, not done |
 |---|---|---|---|---|---|
 | S1 Wand + Icon Display | 19 | 19 | 0 | 0 | 0 |
-| S2 Splat companion | 17 | 16 | 0 | 0 | 1 |
-| S3 Controllers + device list + Flasher | 16 | 16 | 0 | 0 | 0 |
+| S2 Splat companion | 18 | 16 | 0 | 0 | 1 |
+| S3 Controllers + device list + Flasher | 17 | 16 | 0 | 0 | 1 |
 | S4 Knowledge + Simulator | 8 | 8 | 0 | 0 | 0 |
 | Oversight | 5 | 2 | 0 | 3 | 0 |
-| **Total** | **65** | **61** | **0** | **3** | **1** |
+| **Total** | **67** | **61** | **0** | **3** | **2** |
 
 ## S1 — Wand + Icon Display (`joint-s1-wand-display`)
 | # | Task | § | Status |
@@ -66,7 +66,8 @@ Each task is counted once, in the column for its current status.
 | S2.14 | Replace the interim size code with S1's `STATUS_MAX` version | §3 | Checked (new 2026-12-02) |
 | S2.15 | `splatsoak` load-test game (wand + Splat files) for hardware plan phase 6 | Testing | Checked (new 2026-12-02; `73fffad`, 78/78 companion tests) |
 | S2.16 | Companion status lights breathe 30-60% once paired, like Bag2 (hardware run: too bright) | — | Checked (new 2026-12-03, user decision; `1ef312e`: fixed library scalar 0.5 at boot in place of the wand's light sensor, regular colours, 86/86) |
-| S2.17 | Code-pull progress lights use regular colours, not BLUE_DIM (user: no dim colours) | — | In progress (new 2026-12-03) |
+| S2.17 | Code-pull progress lights use regular colours, not BLUE_DIM (user: no dim colours) | — | Folded into S2.18 |
+| S2.18 | Companion 3-colour ID code: lights always status (steady unpaired, breathing paired, low-battery triple red), Splat shows the code in 3 segments, games get null `leds`, `splatmap` layout probe | §8 | In progress (new 2026-12-03, user decision) |
 
 ## S3 — Controllers + device list + Flasher (`joint-s3-controllers-app`)
 | # | Task | § | Status |
@@ -87,6 +88,7 @@ Each task is counted once, in the column for its current status.
 | S3.14 | Controllers keep up to 16 characters of `sh` (was 12; BATTERY_EMPTY is 13) | §9 | Checked (new 2026-12-02) |
 | S3.15 | Old-firmware rows: keep the "Needs update" badge but stay selectable with Find Me (found in oversight's visual review) | §9 | Closed, not merged: oversight's premise was wrong. The greyed row is pre-game-slots firmware (no `g`), whose games fail to start after a download; that guard predates the plan and stays. Current firmware without `v` only shows the badge. |
 | S3.16 | "Tap tag to claim" note styled like the overlay's grey subtitle | §9 | Checked (new 2026-12-02) |
+| S3.17 | Companion ID code in knowledge, send-time check, Simulator panel and device-list dots | §8, §9 | In progress (new 2026-12-03, user decision) |
 
 ## S4 — Game generation + Simulator (`joint-s4-gen-sim`, run by the S3 session)
 | # | Task | § | Status |
