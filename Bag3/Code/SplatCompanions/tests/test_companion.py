@@ -637,8 +637,8 @@ b.bcast({"type": "stop"})
 b.run(500)
 check("splatmap: exits on stop", "splatmap: exit on stop" in b.out())
 _load(os.path.join(GAMES, "splatmap.py"), "splatmap_wand")
-# ── Capsule companion (hubtype.txt = splat_capsule): one LED shows c1 -> c2 -> c3 in
-# turn, CYCLE_MS each; breathing when paired, steady unpaired; no fuel gauge (batt
+# ── Capsule companion (hubtype.txt = splat_capsule): one LED shows c1 -> c2 -> c3 ->
+# dark in turn, CYCLE_MS each; breathing when paired, steady unpaired; no fuel gauge (batt
 # None); low-battery blinks only if a level were known. Everything else as above.
 b = boot(hubtype="splat_capsule", batt=80)
 order = b.order
@@ -682,42 +682,49 @@ def runs(samples, match):
 
 
 def code_index(px):
-    for i, c in enumerate(CODE):
-        if _in_band(px, c) and px != (0, 0, 0):
-            if i == 0 and CODE[0] == CODE[2]:
-                return "c1/c3"
-            return i
+    """'off', 'G' (CODE c1 = c3 = GREEN) or 'Y' (c2), else None."""
+    if px == (0, 0, 0):
+        return "off"
+    for name, c in (("G", CODE[0]), ("Y", CODE[1])):
+        if _in_band(px, c):
+            return name
     return None
 
 
 s = one_px(b, 9000)
 r = [x for x in runs(s, code_index)][1:-1]      # drop the partial first and last runs
 seq = [i for i, _ in r]
-check("capsule paired: the LED is always one code colour in the breathing band",
+check("capsule paired: the LED is a code colour in the breathing band, or dark",
       all(code_index(px) is not None for _, px in s), str([px for _, px in s if code_index(px) is None][:3]))
-# CODE here is GREEN, YELLOW, GREEN: c3 and the next c1 are the same colour, so they
-# show as one 1.4 s GREEN run between 0.7 s YELLOW runs.
-check("capsule paired: c1 -> c2 -> c3 in turn, about 0.7 s each",
-      set(seq) == {"c1/c3", 1} and all(abs(d - (2 * b.m.CYCLE_MS if i == "c1/c3" else b.m.CYCLE_MS)) <= 60
-                                         for i, d in r), str(r))
+# CODE here is GREEN, YELLOW, GREEN: the dark slot after c3 keeps c3 and the next c1
+# apart, so the order reads G Y G, dark.
+k0 = seq.index("off")
+check("capsule paired: c1 -> c2 -> c3 -> dark in turn, about 0.7 s each",
+      len(seq) >= 8 and seq[k0 + 1:k0 + 9] == ["G", "Y", "G", "off"] * 2
+      and all(abs(d - b.m.CYCLE_MS) <= 60 for i, d in r), str(r))
 g = [px[1] for t, px in s]
 check("capsule paired: breathes across the band",
       min(g) <= int((b.m.BREATH_LO + 0.02) * K * 240) and max(g) >= int(0.58 * K * 240), "%d..%d" % (min(g), max(g)))
-check("capsule: pure phase rule, c1 c2 c3 at 0 / 700 / 1400 ms",
-      [b.m._status_pixels(CODE, False, 100, t) for t in (0, 700, 1400, 2100)]
-      == [(b.m._scale(CODE[i], b.m.BREATH_HI),) for i in (0, 1, 2, 0)], "")
+check("capsule: pure phase rule, c1 c2 c3 dark c1 at 0 / 700 / 1400 / 2100 / 2800 ms",
+      [b.m._status_pixels(CODE, False, 100, t) for t in (0, 700, 1400, 2100, 2800)]
+      == [(b.m._scale(CODE[i], b.m.BREATH_HI),) for i in (0, 1, 2)] + [((0, 0, 0),)]
+      + [(b.m._scale(CODE[0], b.m.BREATH_HI),)], "")
 DIST = tuple(b.m.ID_RGB[n] for n in ("RED", "YELLOW", "GREEN"))
-check("capsule: three distinct colours shown in order (unpaired, steady)",
-      [b.m._status_pixels(DIST, False, 100, t) for t in (100, 800, 1500, 2200)]
-      == [(b.m._scale(c, b.m.BREATH_HI),) for c in DIST + DIST[:1]], "")
+ROT = DIST[1:] + DIST[:1]
+at = lambda code: [b.m._status_pixels(code, False, 100, t)[0] for t in (100, 800, 1500, 2200)]  # noqa: E731
+check("capsule: rotated codes (R Y G vs Y G R) show differently, dark after c3",
+      at(DIST) == [b.m._scale(c, b.m.BREATH_HI) for c in DIST] + [(0, 0, 0)] and at(DIST) != at(ROT),
+      str(at(DIST)) + str(at(ROT)))
 
 b = boot(hubtype="splat_capsule", splats=())
-s = one_px(b, 4000)
-r = runs(s, lambda px: "c2" if px == _60(CODE[1]) else "c3+c1")[1:-1]
-check("capsule unpaired: steady 0.60, c2 for 0.7 s between c3+c1 (same GREEN) for 1.4 s",
-      {px for _, px in s} == {_60(c) for c in CODE} and len(r) >= 3
-      and all(abs(d - (b.m.CYCLE_MS if i == "c2" else 2 * b.m.CYCLE_MS)) <= 40 for i, d in r),
-      str(r) + str({px for _, px in s}))
+s = one_px(b, 6000)
+r = runs(s, lambda px: {_60(CODE[0]): "G", _60(CODE[1]): "Y", (0, 0, 0): "off"}.get(px))[1:-1]
+seq = [i for i, _ in r]
+k0 = seq.index("off")
+check("capsule unpaired: steady 0.60, G Y G dark, 0.7 s each",
+      {px for _, px in s} == {_60(c) for c in CODE} | {(0, 0, 0)}
+      and seq[k0 + 1:k0 + 5] == ["G", "Y", "G", "off"]
+      and all(abs(d - b.m.CYCLE_MS) <= 40 for i, d in r), str(r))
 
 # No battery level on the Capsule, so no blinks; the rule itself is the XIAO's.
 def red_blinks1(b, ms):
@@ -755,7 +762,8 @@ b.send({"type": "start_game", "name": "nullg"})
 b.run(500)
 s = one_px(b, 2000)
 check("capsule games: NullLeds; the LED keeps the code during a game",
-      "LEDS=NullLeds" in b.out() and all(code_index(px) is not None for _, px in s), str(s[:3]))
+      "LEDS=NullLeds" in b.out() and all(code_index(px) is not None for _, px in s)
+      and {"G", "Y"} <= {code_index(px) for _, px in s}, str(s[:3]))
 check("capsule_boot.py drives the power hold G46 high, nothing else",
       "Pin(46, Pin.OUT, value=1)" in open(os.path.join(compboot.COMP_DIR, "capsule_boot.py")).read())
 

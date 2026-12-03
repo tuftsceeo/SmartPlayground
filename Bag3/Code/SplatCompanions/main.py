@@ -504,7 +504,7 @@ BREATH_STEP_MS = 40
 LOW_SOC = 10
 LOW_EVERY_MS = 10000
 LOW_BLINK_MS = 150          # 3 x (150 on, 150 off) at the start of each period
-CYCLE_MS = 700              # one light (Capsule): c1, c2, c3 in turn, this long each
+CYCLE_MS = 700              # one light (Capsule): c1, c2, c3, dark, this long each
 _breath_at = 0
 _batt = None
 _soc = 100
@@ -528,8 +528,9 @@ def _status_pixels(code, linked, soc, now_ms):
         if ph < 6 * LOW_BLINK_MS and (ph // LOW_BLINK_MS) % 2 == 0:
             return (RED,) * leds.num
     k = _breath_level(now_ms) if linked else BREATH_HI
-    if leds.num == 1:
-        return (_scale(code[(now_ms // CYCLE_MS) % 3], k),)
+    if leds.num == 1:   # the dark 4th slot marks where c1 starts
+        slot = (now_ms // CYCLE_MS) % 4
+        return (_scale(code[slot], k) if slot < 3 else OFF,)
     return tuple(_scale(c, k) for c in code)
 
 
