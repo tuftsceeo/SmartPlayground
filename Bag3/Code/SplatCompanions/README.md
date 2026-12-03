@@ -73,9 +73,10 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
   `_StartGameCapture` wrapper calls `_status_tick`). Short event flashes still use them: code
   pull progress, pull ok/fail, game refused, Splat connected, an idle Splat press, `battery`.
 - **ID code on the Splat:** shown steady (one `setLEDs` per segment, no breathing over BLE) in
-  3 segments, `mini_splat.SEGMENTS` = LEDs 0–4, 5–9, 10–13, on connect, after a game and in
-  Find Me. A game owns the Splat while it runs. The layout is **not confirmed**: run
-  `tests/games/splatmap` on hardware.
+  3 segments split left / middle / right, `mini_splat.SEGMENTS` = LEDs 0–3 (left arms),
+  4–5 + 12–13 (top and bottom arms), 6–11 (right arms), on connect, after a game and in
+  Find Me. A game owns the Splat while it runs. Layout from `tests/games/splatmap` on hardware
+  (2026-12-02): indexes run clockwise from the lower-left arm, inner/outer per arm.
 - **Idle:** answers ESP-NOW `stop`, `start_game` (by name), `battery`, `code_push`,
   `set_config`, `find_device`, `splat_join`. A Splat press at idle flashes white.
 - **Settings (`/device.json`):** `cls` (controller `HOST_ID`), nickname, shape, colour. `sh`

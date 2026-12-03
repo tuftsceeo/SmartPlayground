@@ -18,9 +18,11 @@ MAC_PATH = "/splat_mac.txt"
 UNIT_DRAIN = 8                 # events taken per poll(), as splatpair.UNIT_DRAIN
 GLOW = (0, 12, 24)             # dim blue on the Splat when no ID code is set
 # The Splat's 14 LEDs in 3 segments for the companion's ID code (c1, c2, c3).
-# Contiguous index ranges by default; the physical layout is NOT confirmed
-# (splat_api.LED_PARTS is unchecked too). Bench test: tests/games/splatmap.
-SEGMENTS = ((0, 1, 2, 3, 4), (5, 6, 7, 8, 9), (10, 11, 12, 13))
+# Split left / middle / right (the user's call, 2026-12-02), not pie slices.
+# splatmap on hardware: indexes run clockwise from the lower-left arm, each arm
+# an inner (even) + outer (odd) pair: 0-1 lower-left, 2-3 left, 4-5 top,
+# 6-7 upper-right, 8-9 right, 10-11 lower-right, 12-13 bottom.
+SEGMENTS = ((0, 1, 2, 3), (4, 5, 12, 13), (6, 7, 8, 9, 10, 11))
 
 
 def _read_mac():
