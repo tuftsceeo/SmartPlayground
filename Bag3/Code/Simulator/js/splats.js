@@ -12,7 +12,7 @@
  *                        ("color_part": v is [name, part], part a PARTS key)
  *   applyWrite(op, args) the BLE-write level py/shims/splat_hub.py reports
  *                        for the simulated wand's own Splats ("leds",
- *                        "sound", "noteOn", "noteOff", "tasksOff", "ledsOff",
+ *                        "sound", "noteOn", "noteOff", "soundOff", "tasksOff", "ledsOff",
  *                        "ledsPart" [part, r, g, b], "ledsIdx" [[i...], r, g, b])
  *
  * State: leds, the 14 LEDs' [r,g,b]; inner, outer, left and right, each
@@ -196,6 +196,10 @@ export function createSplat({ mac, owner = null, onChange = null } = {}) {
       s.sounds++;
       changed("note");
     } else if (op === "noteOff") {
+      s.note = null;
+      changed("note");
+    } else if (op === "soundOff") {
+      s.sound = null;
       s.note = null;
       changed("note");
     } else if (op === "tasksOff") {

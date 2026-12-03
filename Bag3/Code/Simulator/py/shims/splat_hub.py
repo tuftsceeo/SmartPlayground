@@ -12,7 +12,7 @@ Host side:
     set_write_callback(cb)   cb(mac, op, args_json) per link write; op is
                              "leds" [r, g, b], "sound" [idx], "noteOn"
                              [value, octave], "noteOff" [value, octave],
-                             "tasksOff" [], "ledsOff" [] or
+                             "soundOff" [], "tasksOff" [], "ledsOff" [] or
                              "ledsIdx" [[i...], r, g, b]
     press(mac) / release(mac)  the Splat's button
     set_ready(mac, up)       unplug (False) or reconnect (True); a
@@ -116,6 +116,9 @@ class SplatLink:
 
     def noteOff(self, value, velocity, octave, instrument):
         return self._w("noteOff", (value, octave))
+
+    def soundOff(self):
+        return self._w("soundOff")
 
     def allTasksOff(self):
         return self._w("tasksOff")

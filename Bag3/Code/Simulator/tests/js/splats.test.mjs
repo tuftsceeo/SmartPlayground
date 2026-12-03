@@ -29,3 +29,15 @@ test("a companion's link writes (py/shims/splat_hub.py) color the Splat model", 
   s.applyWrite("ledsOff", []);
   assert.deepEqual(s.rgb, [0, 0, 0]);
 });
+
+test("a companion's note writes: noteOn sets the note, soundOff clears it", () => {
+  const s = createSplat({ mac: "5A:00:0E:01:00:00" });
+  s.applyWrite("noteOn", [0, 4]);
+  assert.equal(s.note, "note_c");
+  s.applyWrite("noteOff", [0, 4]);
+  s.applyWrite("soundOff", []);
+  assert.equal(s.note, null);
+  s.applyWrite("noteOn", [0, 4]);
+  assert.equal(s.note, "note_c");
+  assert.equal(s.sounds, 2);
+});

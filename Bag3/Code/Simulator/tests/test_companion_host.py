@@ -112,3 +112,26 @@ def test_id_code_formula():
     assert id_code("00:00:00:00:00:24") == ["RED", "YELLOW", "GREEN"]      # c2 and c3 step on
     assert id_code("AA:BB:CC:3A:0E:29") == ["PURPLE", "GREEN", "CYAN"]
     assert id_code("B4:3A:45:80:C0:20") == ["BLUE", "RED", "PURPLE"]
+
+
+NOTE_GAME = GAME.replace('pad.color("turnred")', 'pad.note("note_c")')
+
+
+async def test_note_on_every_press_and_stops_itself(host):
+    """splat_api note(): each press plays (noteOn), and the note stops
+    (noteOff + soundOff) within 1 s without the game stopping it."""
+    h = host
+    h.set_game("comp", NOTE_GAME)
+    await h.start()
+    try:
+        _send(h, {"type": "start_game", "name": "comp"})
+        assert await _until(lambda: h.running_game == "comp")
+        assert await _until(lambda: h.status and h.status[-1]["paired"])
+        for k in (1, 2):
+            sys.modules["splat_hub"].press(h.splat_mac)
+            assert await _until(lambda: [op for _, op, _ in h.writes].count("noteOn") == k)
+            assert await _until(lambda: [op for _, op, _ in h.writes].count("soundOff") == k)
+        notes = [op for _, op, _ in h.writes if op in ("noteOn", "noteOff", "soundOff")]
+        assert notes == ["noteOn", "noteOff", "soundOff"] * 2
+    finally:
+        await h.stop()
