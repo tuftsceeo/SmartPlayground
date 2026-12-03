@@ -6,7 +6,9 @@ A small board that sits beside one **Splat** (a pad children press, which lights
 sounds) and plays the game for it. Every Splat has its own companion, so a game that uses Splats
 sends one file to the companions, under `[DEVICE: splat]`, beside the wand file. It is a XIAO
 ESP32-C6 with **3 small status lights** and its one Splat, reached over Bluetooth by the
-companion itself.
+companion itself. The 3 lights always show the companion's 3-colour ID code, and its Splat shows
+the same code when it is not playing, so people can see which companion goes with which Splat.
+A game never uses the companion's lights: **the Splat's lights are the only lights a game uses**.
 
 It has **no card reader, no speaker, no motion sensor, no button and no light grid**. Children
 play by pressing the Splat. Never write NFC cards, sounds or shapes for the companion; use the
@@ -25,8 +27,7 @@ Write all eight in this order: the Splat arrives in the eighth place.
 
 | Argument | What it is | Notes |
 |---|---|---|
-| `nfc`, `buz`, `accel` | stand-ins that do nothing | The companion has no reader, speaker or sensor: never use them |
-| `leds` | the 3 status lights (`Leds`) | Only `leds.fill(COLOR)` and `leds.off()`; no shapes |
+| `nfc`, `buz`, `accel`, `leds` | stand-ins that do nothing | The companion has no reader, speaker or sensor, and its lights show only its ID code: never use them |
 | `i2c` | the shared I2C bus | Not needed by games |
 | `enow` | ESP-NOW manager, already started | Never `None`; poll every loop |
 | `batt` | battery gauge | **May be `None`** |
@@ -68,7 +69,6 @@ Use the same color on the wand and the Splat it stands for:
 <Game title> — Splat Companion file
 """
 import time
-from leds import OFF, GREEN
 
 SPLATS_LOCAL = 1
 LOOP_MS = 20
@@ -77,22 +77,19 @@ LOOP_MS = 20
 def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
     pad = splats.unit(0)
     pad.color("turngreen")
-    try:
-        while True:
-            msg_type, data, _mac = enow.poll()
-            if msg_type in ("stop", "start_game"):
-                return
-            # Messages from this game's wand file:
-            # if msg_type == "raw" and isinstance(data, dict) and data.get("type") == "your_game": ...
+    while True:
+        msg_type, data, _mac = enow.poll()
+        if msg_type in ("stop", "start_game"):
+            return
+        # Messages from this game's wand file:
+        # if msg_type == "raw" and isinstance(data, dict) and data.get("type") == "your_game": ...
 
-            ev = splats.poll()
-            if ev and ev[0] == "press":
-                pad.sound("dog")
-                enow.broadcast({"type": "your_game", "from": "splat", "e": "press"})
+        ev = splats.poll()
+        if ev and ev[0] == "press":
+            pad.sound("dog")
+            enow.broadcast({"type": "your_game", "from": "splat", "e": "press"})
 
-            time.sleep_ms(LOOP_MS)
-    finally:
-        leds.off()
+        time.sleep_ms(LOOP_MS)
 ```
 
 ## Working with the wand file
@@ -107,4 +104,4 @@ Splat names it, for example by a color the wand chose. Keep each file short: und
 - `SPLATS_LOCAL = 1` and the eight-argument `play()` above.
 - `enow.poll()` every loop; return on `"stop"` / `"start_game"`.
 - `splats.poll()` every loop; only SPLAT ACTION NAMES.
-- No NFC, sound, motion, shapes or Bluetooth code.
+- No NFC, sound, motion, shapes or Bluetooth code, and no `leds` calls: show everything on the Splat.

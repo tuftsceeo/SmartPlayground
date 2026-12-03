@@ -9,14 +9,17 @@ game's `[DEVICE: splat]` file, SPLATS_LOCAL = 1) as
 
     play(nfc, leds, buz, accel, i2c, enow, batt, splats)
 
-with nfc, buz and accel do-nothing stand-ins, leds the 3 status lights,
+with nfc, buz, accel and leds do-nothing stand-ins (the 3 status lights
+show only the companion's ID code, never game output),
 enow the real espnow_manager over the room's bus, batt None and splats a
 one-Splat GameSplats (SplatCompanions/mini_splat.py) over the real
 splat_api.SplatGroup. The Splat itself is py/shims/splat_hub.py: always
 linked, its writes reported to the host, its button pressed by the host.
 
 Host side:
-    set_status_callback(cb)   cb(rgb_json): the 3 status lights, "[[r,g,b] x3]"
+    set_status_callback(cb)   cb(json): the 3 status lights,
+                              {"code": [3 ID colour names], "paired": bool}
+    id_code(mac)              the 3-colour ID code (message-format.md)
     splat_hub.set_write_callback(cb) / press(mac) / release(mac)
     splat_mac                 this companion's Splat MAC
 """
@@ -44,26 +47,29 @@ STATUS_LEDS = 3
 IDLE_LOOP_MS = 20
 
 
+# The app's ID_COLORS (ChatBroadcast/js/distribute.js), in order.
+ID_COLORS = ("RED", "ORANGE", "YELLOW", "LIME", "GREEN", "TEAL",
+             "CYAN", "BLUE", "PURPLE", "MAGENTA", "PINK", "WHITE")
+
+
+def id_code(mac):
+    """The companion's 3-colour ID code from its address (message-format.md,
+    "Splat companion ID code"): c1 = b[-3], c2 = b[-2], c3 = b[-1] >> 2, each
+    % 12; c2 steps on if it equals c1, c3 steps on if it equals c2."""
+    b = [int(x, 16) for x in mac.split(":")]
+    c1 = b[-3] % 12
+    c2 = b[-2] % 12
+    if c2 == c1:
+        c2 = (c2 + 1) % 12
+    c3 = (b[-1] >> 2) % 12
+    if c3 == c2:
+        c3 = (c3 + 1) % 12
+    return [ID_COLORS[c1], ID_COLORS[c2], ID_COLORS[c3]]
+
+
 class _Null:
-    """nfc, buz and accel: the companion has none; every call does nothing."""
-
-    def __getattr__(self, attr):
-        return lambda *a, **k: None
-
-
-class _StatusLeds:
-    """The companion's 3 status lights: fill(rgb) and off()."""
-
-    def __init__(self, host):
-        self._host = host
-        self.rgb = [(0, 0, 0)] * STATUS_LEDS
-
-    def fill(self, rgb):
-        self.rgb = [tuple(rgb)] * STATUS_LEDS
-        self._host._emit_status(self.rgb)
-
-    def off(self):
-        self.fill((0, 0, 0))
+    """nfc, buz, accel and leds: the companion has none for games (its lights
+    show only its ID code); every call does nothing."""
 
     def __getattr__(self, attr):
         return lambda *a, **k: None
@@ -93,14 +99,20 @@ class CompanionHost(IconHost):
         self._status_cb = None
         self.splat_mac = None
         self.group = None
-        self.leds = None
+        self.code = None
+        self._paired = None
 
     def set_status_callback(self, cb):
         self._status_cb = cb
 
-    def _emit_status(self, rgb):
+    def _emit_status(self):
+        """The ID code on the 3 lights: steady unpaired, breathing paired."""
+        paired = bool(self.group and self.group.unit(0).connected)
+        if paired == self._paired:
+            return
+        self._paired = paired
         if self._status_cb:
-            self._status_cb(json.dumps([list(c) for c in rgb]))
+            self._status_cb(json.dumps({"code": self.code, "paired": paired}))
 
     def bootstrap(self, file_contents=None, workdir=None, mac=None, hubtype_text=None):
         if file_contents:
@@ -122,6 +134,7 @@ class CompanionHost(IconHost):
         own = sim_state.mac_to_str(sim_state.own_mac).upper()
         # Splat MACs, as the wand's simulated Splats had: 5A:00:<own[-5:]>:00:00.
         self.splat_mac = "5A:00:%s:00:00" % own[-5:]
+        self.code = id_code(own)
 
         wd = workdir or os.getcwd()
         os.makedirs(wd, exist_ok=True)
@@ -138,7 +151,7 @@ class CompanionHost(IconHost):
         import splat_hub
         import splat_api
         self.group = splat_api.SplatGroup(splat_hub.SplatHub(count=1, macs=[self.splat_mac]))
-        self.leds = _StatusLeds(self)
+        self._emit_status()
         return self
 
     def set_game(self, slug, src):
@@ -166,7 +179,7 @@ class CompanionHost(IconHost):
                 wrapper = _StartGameCapture(self.enow)
                 self.running_game = name
                 null = _Null()
-                args = (null, self.leds, null, null, None, wrapper, None, GameSplats(self.group))
+                args = (null, null, null, null, None, wrapper, None, GameSplats(self.group))
                 try:
                     n = play_func.__code__.co_argcount
                     result = play_func(*args[:n])
@@ -206,11 +219,11 @@ class CompanionHost(IconHost):
         self._glow()
         while True:
             self.group.poll()   # main.py: the idle loop services the link
+            self._emit_status()
             msg_type, data, _mac = await self.enow.poll()
             if msg_type == "start_game":
                 name = data.get("name") if isinstance(data, dict) else None
                 if name and self.is_game(name):
-                    self.leds.off()
                     await self._launch_game(name)
                 elif name:
                     self._print("  no game %r on this companion" % name)
