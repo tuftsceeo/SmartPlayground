@@ -29,25 +29,20 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
 | `hubtype.txt` / `lib/hubtype.py` | `splat_mini`: 3 LEDs on GPIO20, I2C 22/23 at 400 kHz. Own file, not a copy |
 | `lib/device_cfg.py` | `/device.json` (`cls`, `nk`, `sh`, `co`): load, temp-file + rename save, `set_config` checks. This tree's own copy (plan §2) |
 | `tests/` | Off-device test: `compboot.py` (harness over `tools/devtests/wandsim.py`) and `test_companion.py`. Not deployed |
-| `tests/games/` | `splatping_splat.py` + `splatping.py`: hardware-run test game (step 8), copied to a controller's `/games` and pulled by the companion. Not deployed |
+| `tests/games/` | `splatping_splat.py` + `splatping.py`: hardware-run test game (step 8), copied to a controller's `/games` and pulled by the companion. `splatsoak_splat.py` + `splatsoak.py`: phase 6 load test (colour every 1 s, sound every 20 s, flash and note per press, a stats line a minute; the wand file sends a numbered message every 2 s). Not deployed |
 | `lib/*.py` | Byte copies from `Wand Module/lib/` (except as noted) |
 
 `lib/` copies: `espnow_manager`, `espnow_code`, `game_store`, `game_slots`, `splat_hub`,
 `splat_link`, `splat_api`, `ble_splat`, `max17048`, `memprobe`, `stdin_drain`, `leds`,
 `brightness`, `signals`, `battery`, `nfc_reader`, `pn532`.
 
-- **`lib/espnow_manager.py` is not a byte copy.** Compared with the Wand's copy on staging
-  (2026-12-02), exactly three differences remain (`diff` the two files to check):
+- **`lib/espnow_manager.py` is not a byte copy.** It is the Wand's copy on staging
+  (2026-12-02) with exactly two differences (`diff` the two files to check):
   - `EXTERNAL_ANTENNA = False`: onboard antenna; `main.py`'s prewarm sets GPIO14 = 0.
   - `poll()` returns `splat_join` (the Wand sends it, the companion acts on it).
-  - `broadcast_status_report()` applies the message-format size rule: compact JSON
-    separators, no `role` when it is `"player"`, then drop `r`, `sh`, `co`, `nk`, `role` until
-    the frame fits `REPORT_MAX` = 240 bytes (`cls`, `v`, `kind`, `battery`, `g` always stay).
-    Interim companion code: the Wand has no size rule yet; match S1's when it lands.
-  - **Copied from the Wand (S1):** the `_schedule_status_reply` timing fix; `self.cls`,
-    `self.class_only`; the `cls` receive rule (`splat_join` exempt); `CLASS_ONLY` labelling in
-    `broadcast()`; `set_config` routing. `main.py` sets `class_only` from the game's
-    `CLASS_ONLY` as the Wand's does.
+  Everything else, including the `cls` rule, `CLASS_ONLY` labelling, `set_config` routing,
+  status-reply timing and the `STATUS_MAX` size rule, is the Wand's code. `main.py` sets
+  `class_only` from the game's `CLASS_ONLY` as the Wand's does.
 - `lib/splat_api.py` is the source of truth for `ChatBroadcast/tools/sync_splat_actions.py`.
   Do not edit this copy; edit the Wand's and re-sync.
 - `nfc_reader.py` / `pn532.py` are carried only because `game_store.py` imports from
@@ -65,8 +60,13 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
   tied to it; delete the file to re-pair. With several unpinned companions in range, the first
   to connect to a Splat wins it and pins it, so power companions up one at a time near their
   own Splat, or write `/splat_mac.txt` at flash time.
-- **Status pixels:** 0 ESP-NOW (dim green up, amber down) · 1 Splat (blue linked, amber
-  blinking while searching) · 2 battery color (blinks at ≤10 %).
+- **Brightness:** `FIXED_BRIGHTNESS = 0.5` is set as `brightness.MULTIPLIER` in `_boot()` after the
+  radio, where the wand calibrates from its OPT3002 (the companion has no light sensor). The
+  `leds.Leds` wrapper scales every pixel write by it, status lights and games alike.
+- **Status pixels:** 0 ESP-NOW (green up, amber down) · 1 Splat (blue linked, amber
+  blinking while searching) · 2 battery color (blinks at ≤10 %). Regular palette colours, no
+  `_DIM`. Splat linked: the colour breathes 0.30–0.60 in a 3 s sine (as Bag2's `leds.breathe`,
+  time-based), redrawn every 40 ms; not linked: a fixed 0.60. The 0.5 scalar applies on top.
 - **Idle:** answers ESP-NOW `stop`, `start_game` (by name), `battery`, `code_push`,
   `set_config`, `find_device`, `splat_join`. A Splat press at idle flashes white.
 - **Settings (`/device.json`):** `cls` (controller `HOST_ID`), nickname, shape, colour. `cls`
@@ -147,7 +147,8 @@ Run at bring-up, only if a u.FL antenna is physically fitted to the board.
 fake radio and fake Splat and checks boot order, status fields and size, the `cls` rule,
 `set_config`, `CLASS_ONLY`, Find Me (idle and in game), `splat_join`, the Splat pin, a lobby
 refusal, and `code_push` pulls served by the Dial's real `code_sender.py` (`_splat` file),
-including the `tests/games/splatping` files.
+including the `tests/games/splatping` files, and the `splatsoak` load test (colour and sound
+timing, press replies, a Splat relink, missed wand messages, stop).
 
 ## Deploy
 

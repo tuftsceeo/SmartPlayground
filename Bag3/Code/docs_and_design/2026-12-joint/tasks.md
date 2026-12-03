@@ -12,17 +12,17 @@ Kept by oversight. Updated at every review. Plan sections (§) refer to
 - **Waiting**: blocked on another task (named).
 - **New**: added after the plan was approved (marked with the date).
 
-## Summary (2026-12-02 04:25 UTC)
+## Summary (2026-12-02 09:15 UTC)
 Each task is counted once, in the column for its current status.
 
 | Session | Tasks (incl. new) | Checked by oversight | Committed, unchecked | Planned, not done | New, not done |
 |---|---|---|---|---|---|
-| S1 Wand + Icon Display | 19 | 17 | 0 | 0 | 2 |
-| S2 Splat companion | 14 | 13 | 0 | 0 | 1 |
-| S3 Controllers + device list + Flasher | 14 | 14 | 0 | 0 | 0 |
-| S4 Knowledge + Simulator | 8 | 5 | 0 | 3 | 0 |
-| Oversight | 3 | 0 | 0 | 3 | 0 |
-| **Total** | **58** | **49** | **0** | **6** | **3** |
+| S1 Wand + Icon Display | 19 | 19 | 0 | 0 | 0 |
+| S2 Splat companion | 17 | 16 | 0 | 0 | 1 |
+| S3 Controllers + device list + Flasher | 16 | 16 | 0 | 0 | 0 |
+| S4 Knowledge + Simulator | 8 | 8 | 0 | 0 | 0 |
+| Oversight | 5 | 2 | 0 | 3 | 0 |
+| **Total** | **65** | **61** | **0** | **3** | **1** |
 
 ## S1 — Wand + Icon Display (`joint-s1-wand-display`)
 | # | Task | § | Status |
@@ -44,8 +44,8 @@ Each task is counted once, in the column for its current status.
 | S1.15 | Status size rule: compact JSON, omit role "player", drop r/sh/co/nk to fit 240 bytes; validate `set_config`; worst-case devtest | §3 | Checked (219 bytes worst case; same code in both trees) |
 | S1.16 | `set_config` `sh` accepts only the 16 shared ID shapes (not any `SHAPE_*`); use the updated list | §2 | Checked (any shape; unknown shape skipped) |
 | S1.17 | Pin the old-firmware reference in `test_joint_wand.py` to `Chat_to_Tap_Doggle` (staging now holds the new code) | Testing | Checked |
-| S1.18 | Drop `simonstomp` from `EXAMPLE_TAGS` (its game was deleted) | §7 | **New** 2026-12-02 |
-| S1.19 | Update `TeacherTools/NFC Station/game_tags.py` copy (`unpair` removed) so `sync_game_tags --check` passes | §7 | **New** 2026-12-02 |
+| S1.18 | Drop `simonstomp` from `EXAMPLE_TAGS` (its game was deleted) | §7 | Checked (new 2026-12-02) |
+| S1.19 | Update `TeacherTools/NFC Station/game_tags.py` copy (`unpair` removed) so `sync_game_tags --check` passes | §7 | Checked (new 2026-12-02; done by oversight: S1's session correctly refused a file outside its brief) |
 
 ## S2 — Splat companion (`joint-s2-splat-companion`)
 | # | Task | § | Status |
@@ -63,7 +63,10 @@ Each task is counted once, in the column for its current status.
 | S2.11 | Same status size rule on the companion (copy S1's code) | §3 | Checked (new 2026-12-02; interim copy per the note, swap to S1's code under S2.7) |
 | S2.12 | Update `ID_SHAPES`: BULLSEYE and SPIRAL replace SNOWFLAKE and TRIANGLE | §2 | Checked (new 2026-12-02; any shape in `leds.py`; bad field skipped) |
 | S2.13 | Hardware-run companion section drafted | Testing | Checked (merged; user questions batched by oversight) |
-| S2.14 | Replace the interim size code with S1's `STATUS_MAX` version | §3 | **New** 2026-12-02 |
+| S2.14 | Replace the interim size code with S1's `STATUS_MAX` version | §3 | Checked (new 2026-12-02) |
+| S2.15 | `splatsoak` load-test game (wand + Splat files) for hardware plan phase 6 | Testing | Checked (new 2026-12-02; `73fffad`, 78/78 companion tests) |
+| S2.16 | Companion status lights breathe 30-60% once paired, like Bag2 (hardware run: too bright) | — | Checked (new 2026-12-03, user decision; `1ef312e`: fixed library scalar 0.5 at boot in place of the wand's light sensor, regular colours, 86/86) |
+| S2.17 | Code-pull progress lights use regular colours, not BLUE_DIM (user: no dim colours) | — | In progress (new 2026-12-03) |
 
 ## S3 — Controllers + device list + Flasher (`joint-s3-controllers-app`)
 | # | Task | § | Status |
@@ -82,24 +85,28 @@ Each task is counted once, in the column for its current status.
 | S3.12 | Device list handles missing `role`, `r`, `sh`, `co`, `nk` | §9 | Checked (new 2026-12-02) |
 | S3.13 | Update app `ID_SHAPES`: BULLSEYE and SPIRAL replace SNOWFLAKE and TRIANGLE | §9 | Checked (new 2026-12-02; 111 shapes from shapes5.js, scrolling grid) |
 | S3.14 | Controllers keep up to 16 characters of `sh` (was 12; BATTERY_EMPTY is 13) | §9 | Checked (new 2026-12-02) |
+| S3.15 | Old-firmware rows: keep the "Needs update" badge but stay selectable with Find Me (found in oversight's visual review) | §9 | Closed, not merged: oversight's premise was wrong. The greyed row is pre-game-slots firmware (no `g`), whose games fail to start after a download; that guard predates the plan and stays. Current firmware without `v` only shows the badge. |
+| S3.16 | "Tap tag to claim" note styled like the overlay's grey subtitle | §9 | Checked (new 2026-12-02) |
 
 ## S4 — Game generation + Simulator (`joint-s4-gen-sim`, run by the S3 session)
 | # | Task | § | Status |
 |---|---|---|---|
-| S4.1 | Remove lobby, Splat host and wand-Splat game types from knowledge and checks | §7 | In progress |
+| S4.1 | Remove lobby, Splat host and wand-Splat game types from knowledge and checks | §7 | Checked (13 old splat_game_check failures fixed) |
 | S4.2 | Add the `splat` device file type | §8 | Checked (`378e9c2a`) |
 | S4.3 | "Other classes nearby?" choice → `CLASS_ONLY` | §4 | Checked (`378e9c2a`) |
 | S4.4 | Waiting-screen and role-card game patterns | Decisions | Checked (`378e9c2a`) |
 | S4.5 | `cls` as a reserved message key in `platform.md` | §4 | Checked (`378e9c2a`) |
-| S4.6 | Simulator: remove the JS lobby; add the companion | §7, §8 | In progress |
-| S4.7 | Rebuild CoderKit; run sync `--check` tools and tests | Testing | In progress |
+| S4.6 | Simulator: remove the JS lobby; add the companion | §7, §8 | Checked (Simulator pytest 90 passed; vendor resynced by oversight after S1.18) |
+| S4.7 | Rebuild CoderKit; run sync `--check` tools and tests | Testing | Checked (one baseline failure remains: CoderKit kit_test next-device chaining, 3 requests vs 2 expected) |
 | S4.8 | Triage the 13 baseline failures in `splat_game_check_test.mjs` | — | Checked (triaged: all 13 are lobby/Splat-host cases; fixed under S4.1) |
 
 ## Oversight
 | # | Task | Status |
 |---|---|---|
-| O.1 | Hardware run script for the user (final phase). Note: open the Flasher from the staging branch and set its advanced ref to `joint-claim-splat`; the hosted page lacks the companion entry until merge. | Not started |
+| O.1 | Hardware run script for the user (final phase). Note: open the Flasher from the staging branch and set its advanced ref to `joint-claim-splat`; the hosted page lacks the companion entry until merge. | Done (`hardware-run.md` + `hardware-run-companion.md`) |
 | O.2 | Sign-off and merge staging into `Chat_to_Tap_Doggle` | Waiting (hardware run) |
+| O.4 | Hardware test plan covering every change, user vs local agent, 3 USB ports (`hardware-run-plan.md`) | Done (new 2026-12-02; revision 2, waiting for the user's review) |
+| O.5 | Code-generation test of Splat companion games (about 10 games through the checks and Simulator) | Waiting (companion passes the hardware run; user decision 2026-12-02) |
 | O.3 | Re-promote ChatBroadcast and Simulator copies into `Live_Page/` | Waiting (O.2) |
 
 ## Noted, not tasks

@@ -359,4 +359,198 @@ check("splatping: status lists it installed and running",
       any(e[0] == "splatping" for e in last_report(b).get("g", []))
       and last_report(b).get("r") == "splatping", json.dumps(last_report(b)))
 
+# Hardware-run phase 6: splatsoak load test. The wand file runs on the fake
+# controller and sends seq every 2 s; the companion file runs on the companion.
+
+def _load(path, name):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+SOAK = open(os.path.join(GAMES, "splatsoak_splat.py")).read()
+soak_wand = _load(os.path.join(GAMES, "splatsoak.py"), "splatsoak_wand")
+
+
+def soak_lines(b, tag):
+    return [ln.strip() for ln in b.out().splitlines() if ln.strip().startswith(tag)]
+
+
+def soak_stat(line, key):
+    for part in line.split():
+        if part.startswith(key + "="):
+            return part[len(key) + 1:]
+    return None
+
+
+b = boot(cfg={"cls": OWN}, games={"splatsoak": SOAK})
+b.sim.spawn("wand", lambda: soak_wand.play(None, b.ctl.leds, b.ctl.buz, None, None,
+                                           b.ctl.enow), b.ctl)
+b.send({"type": "start_game", "name": "splatsoak"})
+b.run(5000)
+check("splatsoak: started", starts(b) == ["splatsoak"], str(starts(b)))
+n_col = len([n for n, d in b.splat().cmds() if n == "setLEDs"])
+b.run(10000)
+d_col = len([n for n, d in b.splat().cmds() if n == "setLEDs"]) - n_col
+check("splatsoak: Splat colour changes about once a second", 9 <= d_col <= 11, str(d_col))
+cols = b.splat().colors()[-6:]
+check("splatsoak: cycles 6 different colours", len(set(cols)) == 6, str(cols))
+n_note = len([n for n, d in b.splat().cmds() if n == "noteOn"])
+b.comp.ble.button(SPLAT_A, True)
+b.run(100)
+b.comp.ble.button(SPLAT_A, False)
+b.run(40)
+press = soak_lines(b, "soak press")
+check("splatsoak: press logged with arrival and reply times",
+      len(press) == 1 and " at " in press[0] and " replied " in press[0]
+      and press[0].endswith("ok"), str(press))
+check("splatsoak: press answered with a note",
+      len([n for n, d in b.splat().cmds() if n == "noteOn"]) == n_note + 1,
+      str(b.splat().cmds()[-4:]))
+check("splatsoak: press answered with a white flash",
+      b.splat().colors()[-1] == (200, 200, 200),
+      str(b.splat().colors()[-2:]))
+# Mash: 8 quick presses (about 4 a second; under 80 ms is one debounced press).
+for _ in range(8):
+    b.comp.ble.button(SPLAT_A, True)
+    b.run(120)
+    b.comp.ble.button(SPLAT_A, False)
+    b.run(120)
+press = soak_lines(b, "soak press")
+check("splatsoak: fast presses all answered", len(press) == 9
+      and all(p.endswith("ok") for p in press), str(press[-3:]))
+b.comp.ble.drop(SPLAT_A)
+b.run(48000)   # to about 66 s into the game
+stats = soak_lines(b, "soak stats")
+check("splatsoak: one stats line a minute", len(stats) == 1, str(stats))
+st = stats[0] if stats else ""
+snd = [n for n, d in b.splat().cmds() if n == "playSound"]
+check("splatsoak: sound every 20 s", soak_stat(st, "sounds") == "3" and len(snd) == 3,
+      st + " " + str(len(snd)))
+check("splatsoak: stats count the presses", soak_stat(st, "presses") == "9", st)
+check("splatsoak: Splat relink counted, game kept running",
+      soak_stat(st, "relinks") == "1" and starts(b) == ["splatsoak"]
+      and "splatsoak: exit" not in b.out(), st)
+check("splatsoak: colour commands counted; failures only while the link was down",
+      int(soak_stat(st, "color_sent") or 0) >= 60
+      and int(soak_stat(st, "color_failed") or 99) <= 5, st)
+check("splatsoak: every wand message received, none missed",
+      int(soak_stat(st, "wand_rx") or 0) >= 29 and soak_stat(st, "wand_missed") == "0", st)
+check("splatsoak: loop gap and memory reported",
+      (soak_stat(st, "gap_max") or "").count("/") == 1 and soak_stat(st, "mem") is not None, st)
+b.run(60000)
+stats = soak_lines(b, "soak stats")
+check("splatsoak: no failed colour commands in a clean minute",
+      len(stats) == 2 and soak_stat(stats[1], "relinks") == "1"
+      and soak_stat(stats[1], "color_failed") == soak_stat(stats[0], "color_failed"),
+      str(stats))
+b.send({"type": "stop"})
+b.run(2000)
+check("splatsoak: stops on stop", "splatsoak: exit on stop" in b.out(), b.out()[-200:])
+
+# Missed wand messages, counted from sequence gaps; a lower seq is a restart.
+b = boot(cfg={"cls": OWN}, games={"splatsoak": SOAK})
+b.send({"type": "start_game", "name": "splatsoak"})
+b.run(3000)
+for seq in (0, 1, 2, 5, 6, 0, 1):
+    b.bcast({"type": "splatsoak", "seq": seq})
+    b.run(200)
+b.run(60000)
+st = (soak_lines(b, "soak stats") or [""])[0]
+check("splatsoak: missed wand messages counted by sequence gap",
+      soak_stat(st, "wand_rx") == "7" and soak_stat(st, "wand_missed") == "2", st)
+
+
+# The wand file: sends seq 0, 1, 2 ... every 2 s, blinks, exits on stop.
+class SoakEnow:
+    def __init__(self):
+        self.sent = []
+
+    def poll(self):
+        if len(self.sent) >= 3:
+            return "stop", None, None
+        return None, None, None
+
+    def broadcast(self, d):
+        self.sent.append((time.ticks_ms(), d))
+        return True
+
+
+se = SoakEnow()
+wl = wandsim.FakeLeds()
+b = boot()
+b.sim.spawn("wand2", lambda: soak_wand.play(None, wl, None, None, None, se), b.ctl)
+b.run(6000)
+check("splatsoak wand: seq 0,1,2 every 2 s, then exits on stop",
+      [d["seq"] for _, d in se.sent] == [0, 1, 2]
+      and all(d["type"] == "splatsoak" for _, d in se.sent)
+      and se.sent[1][0] - se.sent[0][0] == 2000 and wl.names()[-1] == "off",
+      str(se.sent) + str(wl.names()[-3:]))
+
+# S2.16: brightness.MULTIPLIER is a fixed 0.5 (the wand's light sensor stand-in) and the
+# leds wrapper scales every write. Once linked, the 3 idle lights breathe 0.30-0.60 of the
+# full colour on top of that, a ~3 s sine; otherwise a fixed 0.60.
+from leds import GREEN as _G, BLUE as _B, AMBER as _A, battery_color  # noqa: E402
+import brightness  # noqa: E402
+
+b = boot(batt=80)
+check("brightness: MULTIPLIER is 0.5 after boot", brightness.MULTIPLIER == 0.5,
+      str(brightness.MULTIPLIER))
+full = (_G, _B, battery_color(80))
+samples = []
+for _ in range(450):            # 9 s at 20 ms
+    b.run(20)
+    samples.append((b.sim.now, [b.m.leds.np[i] for i in range(3)]))
+
+
+def _in_band(px, c):
+    return all(int(0.30 * f) // 2 - 1 <= v <= 0.60 * f * 0.5 for v, f in zip(px, c))
+
+
+bad = [(t, px) for t, pxs in samples for px, c in zip(pxs, full) if not _in_band(px, c)]
+check("breathe: all 3 lights within 30-60% of full colour, x0.5", not bad, str(bad[:3]))
+blue = [(t, pxs[1][2]) for t, pxs in samples]
+lo, hi = min(v for _, v in blue), max(v for _, v in blue)
+print("  effective light 2 blue: %d..%d of 255" % (lo, hi))
+check("breathe: swings across the band", lo <= int(0.16 * 255) and hi >= int(0.29 * 255),
+      "%d..%d" % (lo, hi))
+mid = (lo + hi) / 2
+ups = [t for (t0, v0), (t, v) in zip(blue, blue[1:]) if v0 < mid <= v]
+per = [b2 - a for a, b2 in zip(ups, ups[1:])]
+check("breathe: cycle about 3 s", len(per) >= 2 and all(2900 <= d <= 3100 for d in per), str(per))
+changes = [t for (t0, p0), (t, p) in zip(samples, samples[1:]) if p != p0]
+gaps = [b2 - a for a, b2 in zip(changes, changes[1:])]
+check("breathe: redrawn no more than every 40 ms", gaps and min(gaps) >= 40, str(gaps[:5]))
+b = boot(splats=(), batt=80)
+p0, p1 = set(), set()
+for _ in range(100):
+    b.run(20)
+    p0.add(b.m.leds.np[0])
+    p1.add(b.m.leds.np[1])
+_60 = lambda c: tuple(int(int(v * 0.6) * 0.5) for v in c)  # noqa: E731
+check("breathe: not while searching; fixed 0.60 x0.5, light 2 blinks amber",
+      p0 == {_60(_G)} and p1 == {_60(_A), (0, 0, 0)}, str(p0) + str(p1))
+import inspect  # noqa: E402
+src = inspect.getsource(b.m._show_status)
+check("breathe: no _DIM constant in the status-light path", "_DIM" not in src, "")
+# A game's own pixel writes go through the same 0.5 scalar.
+SCALAR = """
+SPLATS_LOCAL = 1
+import time
+import brightness
+def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
+    print("SCALAR=%r" % brightness.MULTIPLIER)
+    leds.fill((200, 100, 50))
+    leds.np.write()
+    while enow.poll()[0] not in ("stop", "start_game"):
+        time.sleep_ms(1)
+"""
+b = boot(games={"scalarg": SCALAR})
+b.run(1500)
+b.send({"type": "start_game", "name": "scalarg"})
+b.run(2000)
+px = [b.m.leds.np[i] for i in range(3)]
+check("brightness: a game runs at 0.5 and its pixel writes are scaled by it",
+      "SCALAR=0.5" in b.out() and px == [(100, 50, 25)] * 3, str(px))
 check.finish("companion tests passed")

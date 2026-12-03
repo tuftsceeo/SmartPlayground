@@ -24,10 +24,10 @@ from machine import Pin
 BROADCAST_MAC = b'\xFF\xFF\xFF\xFF\xFF\xFF'
 
 N_SLOTS = 16
-REPORT_MAX = 240             # status_report budget (message-format note)
 BASE_DELAY_MS = 400
 SLOT_MS = 180
 REPORT_GAP_MS = 120
+STATUS_MAX = 240         # status_report frame budget (message-format.md)
 # Pause + single retry when a broadcast hits a momentarily-full ESP-NOW TX
 # queue (ESP_ERR_ESPNOW_NO_MEM) on rapid back-to-back sends.
 SEND_RETRY_MS = 30
@@ -395,16 +395,16 @@ class ESPNowManager:
                 d.update(self.status_extra())
             except Exception:
                 pass
-        # Size rule (message-format note), interim companion copy until S1's
-        # lands: compact separators, no role "player", then drop r, sh, co,
-        # nk, role until the frame fits REPORT_MAX. cls, v, kind, battery, g stay.
+        # Size rule (message-format.md): compact JSON, no role "player", then
+        # drop optional fields in this order until the frame fits.
         if d.get("role") == "player":
             del d["role"]
         msg = json.dumps(d, separators=(",", ":"))
         for k in ("r", "sh", "co", "nk", "role"):
-            if len(msg) <= REPORT_MAX:
+            if len(msg) <= STATUS_MAX:
                 break
-            if d.pop(k, None) is not None:
+            if k in d:
+                del d[k]
                 msg = json.dumps(d, separators=(",", ":"))
         return self.broadcast(msg)
 
