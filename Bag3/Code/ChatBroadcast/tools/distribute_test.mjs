@@ -13,6 +13,9 @@ function t(name, fn) {
   catch (e) { failed++; console.log(`FAIL ${name}\n  ${e.message}`); }
 }
 
+// Rows below are claimed by this controller (Mine) unless a test says otherwise:
+// only Mine rows start selected.
+const HM = "7a3f";
 const A = "AA:BB:CC:DD:00:01", B = "AA:BB:CC:DD:00:02", C = "AA:BB:CC:DD:00:03";
 
 t("labels by kind", () => {
@@ -27,11 +30,11 @@ t("signal thresholds", () => {
   assert.deepEqual([null, -50, -60, -75, -90].map(signalLevel), [-1, 3, 2, 1, 0]);
 });
 t("scan upserts and selects new rows", () => {
-  const s = new DistributeState();
+  const s = new DistributeState(null, HM);
   s.startScan();
-  s.upsertReport({ mac: A, kind: "wand", g: [], battery: 80, rssi: -50 });
-  s.upsertReport({ mac: A.toLowerCase(), kind: "wand", g: [], battery: 79, rssi: -52 });
-  s.upsertReport({ mac: B, kind: "icon_display", g: [], battery: null, rssi: -70 });
+  s.upsertReport({ mac: A, cls: HM, kind: "wand", g: [], battery: 80, rssi: -50 });
+  s.upsertReport({ mac: A.toLowerCase(), cls: HM, kind: "wand", g: [], battery: 79, rssi: -52 });
+  s.upsertReport({ mac: B, cls: HM, kind: "icon_display", g: [], battery: null, rssi: -70 });
   assert.equal(s.rows.length, 2);
   assert.equal(s.rows[0].battery, 79);
   assert.deepEqual(s.selectedMacs(), [A, B]);
@@ -39,9 +42,9 @@ t("scan upserts and selects new rows", () => {
   assert.equal(s.scanning, false);
 });
 t("selection, distribute and progress", () => {
-  const s = new DistributeState();
+  const s = new DistributeState(null, HM);
   s.startScan();
-  for (const m of [A, B, C]) s.upsertReport({ mac: m, kind: "wand", g: [] });
+  for (const m of [A, B, C]) s.upsertReport({ mac: m, cls: HM, kind: "wand", g: [] });
   s.toggle(B, false);
   const macs = s.startDistribute();
   assert.deepEqual(macs, [A, C]);
@@ -59,9 +62,9 @@ t("selection, distribute and progress", () => {
   assert.equal(s.done, 2);
 });
 t("abort fails unfinished rows only", () => {
-  const s = new DistributeState();
+  const s = new DistributeState(null, HM);
   s.startScan();
-  for (const m of [A, B]) s.upsertReport({ mac: m, kind: "wand", g: [] });
+  for (const m of [A, B]) s.upsertReport({ mac: m, cls: HM, kind: "wand", g: [] });
   s.startDistribute();
   s.applyProgress({ mac: A, ok: true, done: 1, total: 2 });
   s.abort("not_serving");
@@ -69,19 +72,19 @@ t("abort fails unfinished rows only", () => {
   assert.equal(s.rows[1].why, "not_serving");
 });
 t("every reported device starts selected", () => {
-  const s = new DistributeState();
+  const s = new DistributeState(null, HM);
   s.startScan();
-  s.upsertReport({ mac: A, kind: "wand", g: [], battery: 5 });
-  s.upsertReport({ mac: B, kind: "wand", g: [], battery: 80 });
-  s.upsertReport({ mac: C, kind: "icon_display", g: [], battery: null });
+  s.upsertReport({ mac: A, cls: HM, kind: "wand", g: [], battery: 5 });
+  s.upsertReport({ mac: B, cls: HM, kind: "wand", g: [], battery: 80 });
+  s.upsertReport({ mac: C, cls: HM, kind: "icon_display", g: [], battery: null });
   assert.deepEqual(s.selectedMacs(), [A, B, C]);
 });
 t("old firmware (no g): unselected, refused, and its ok counts as failed", () => {
-  const s = new DistributeState();
+  const s = new DistributeState(null, HM);
   s.startScan();
-  s.upsertReport({ mac: A, kind: "wand", g: [] });
-  s.upsertReport({ mac: B, kind: "wand" });              // no g: before game slots
-  s.upsertReport({ mac: C, kind: "icon_display" });      // no g
+  s.upsertReport({ mac: A, cls: HM, kind: "wand", g: [] });
+  s.upsertReport({ mac: B, cls: HM, kind: "wand" });              // no g: before game slots
+  s.upsertReport({ mac: C, cls: HM, kind: "icon_display" });      // no g
   assert.deepEqual(s.selectedMacs(), [A]);
   s.toggle(B, true);
   assert.equal(s.rows[1].selected, false);
@@ -100,9 +103,9 @@ t("deviceNoun: wands, stations, else devices", () => {
   assert.equal(deviceNoun([{ kind: null }]), "devices");
 });
 t("allFinished once every sent row is done or failed", () => {
-  const s = new DistributeState();
+  const s = new DistributeState(null, HM);
   s.startScan();
-  for (const m of [A, B]) s.upsertReport({ mac: m, kind: "wand", g: [], battery: 80 });
+  for (const m of [A, B]) s.upsertReport({ mac: m, cls: HM, kind: "wand", g: [], battery: 80 });
   assert.equal(s.allFinished(), false);
   s.startDistribute();
   s.applyProgress({ mac: A, ok: true, done: 1, total: 2 });
@@ -113,17 +116,17 @@ t("allFinished once every sent row is done or failed", () => {
 });
 
 t("slots: role and g kept from status_report", () => {
-  const s = new DistributeState();
-  s.upsertReport({ mac: A, kind: "wand", role: "splat_host", g: [["hostgame", "h"]] });
-  s.upsertReport({ mac: A, kind: "wand", battery: 50 });       // older report shape
+  const s = new DistributeState(null, HM);
+  s.upsertReport({ mac: A, cls: HM, kind: "wand", role: "splat_host", g: [["hostgame", "h"]] });
+  s.upsertReport({ mac: A, cls: HM, kind: "wand", battery: 50 });       // older report shape
   assert.equal(s.rows[0].role, "splat_host");
   assert.deepEqual(s.rows[0].games, [["hostgame", "h"]]);
 });
 t("slots: replace needed only for full selected devices lacking the game", () => {
-  const s = new DistributeState();
-  s.upsertReport({ mac: A, kind: "wand", g: [["a", "o"], ["b", "s"], ["c", "h"]] });
-  s.upsertReport({ mac: B, kind: "wand", g: [["b", "s"], ["d", "o"], ["e", "o"]] });
-  s.upsertReport({ mac: C, kind: "wand", g: [["new", "o"], ["b", "s"], ["c", "h"]] });
+  const s = new DistributeState(null, HM);
+  s.upsertReport({ mac: A, cls: HM, kind: "wand", g: [["a", "o"], ["b", "s"], ["c", "h"]] });
+  s.upsertReport({ mac: B, cls: HM, kind: "wand", g: [["b", "s"], ["d", "o"], ["e", "o"]] });
+  s.upsertReport({ mac: C, cls: HM, kind: "wand", g: [["new", "o"], ["b", "s"], ["c", "h"]] });
   assert.deepEqual(s.fullRows("new").map((r) => r.mac), [A, B]);
   const opts = s.slotOptions("new");
   assert.deepEqual(opts.map((o) => o.index), [0, 1, 2]);
@@ -135,16 +138,16 @@ t("slots: replace needed only for full selected devices lacking the game", () =>
   assert.deepEqual(s.slotOptions("new"), []);
 });
 t("slots: no g (old firmware) or not full never asks", () => {
-  const s = new DistributeState();
-  s.upsertReport({ mac: A, kind: "wand" });
-  s.upsertReport({ mac: B, kind: "icon_display", g: [["a", "o"]] });
+  const s = new DistributeState(null, HM);
+  s.upsertReport({ mac: A, cls: HM, kind: "wand" });
+  s.upsertReport({ mac: B, cls: HM, kind: "icon_display", g: [["a", "o"]] });
   assert.deepEqual(s.slotOptions("new"), []);
 });
 t("kinds: devices the game has no code for start unselected", () => {
-  const s = new DistributeState(["wand"]);
-  s.upsertReport({ mac: A, kind: "wand", g: [] });
-  s.upsertReport({ mac: B, kind: "icon_display", g: [] });
-  s.upsertReport({ mac: C, kind: null });
+  const s = new DistributeState(["wand"], HM);
+  s.upsertReport({ mac: A, cls: HM, kind: "wand", g: [] });
+  s.upsertReport({ mac: B, cls: HM, kind: "icon_display", g: [] });
+  s.upsertReport({ mac: C, cls: HM, kind: null });
   assert.deepEqual(s.selectedMacs(), [A]);
   s.toggle(B, true);                        // simple mode: refused
   assert.deepEqual(s.selectedMacs(), [A]);
@@ -154,8 +157,8 @@ t("kinds: devices the game has no code for start unselected", () => {
   assert.deepEqual(s.selectedMacs(), [B]);
 });
 t("kinds: unknown (null) means no filter", () => {
-  const s = new DistributeState(null);
-  s.upsertReport({ mac: B, kind: "icon_display", g: [] });
+  const s = new DistributeState(null, HM);
+  s.upsertReport({ mac: B, cls: HM, kind: "icon_display", g: [] });
   assert.deepEqual(s.selectedMacs(), [B]);
 });
 t("slots: card text", () => {
@@ -176,8 +179,10 @@ t("headings: Mine, Not assigned, Other controller by cls vs host_id", () => {
   assert.deepEqual(s.grouped().map((g) => [g.title, g.rows.length]),
     [["Mine", 1], ["Not assigned", 1], ["Other controller", 1]]);
   assert.equal(s.grouped()[2].note, "Tap tag to claim");
-  assert.deepEqual(s.selectedMacs(), [A, B]);                      // other: not selected
-  s.toggle(C, true, true);                                         // not even by override
+  assert.deepEqual(s.selectedMacs(), [A]);                         // only Mine pre-ticked
+  s.toggle(B, true);                                               // Not assigned: tickable
+  assert.deepEqual(s.selectedMacs(), [A, B]);
+  s.toggle(C, true, true);                                         // other: not even by override
   assert.deepEqual(s.selectedMacs(), [A, B]);
 });
 t("headings: empty groups left out; unknown host_id puts claimed devices under Other", () => {
@@ -189,7 +194,7 @@ t("headings: empty groups left out; unknown host_id puts claimed devices under O
 });
 t("claimed by another controller mid-session: deselected", () => {
   const s = new DistributeState(null, H);
-  s.upsertReport({ mac: A, kind: "wand", g: [] });
+  s.upsertReport({ mac: A, kind: "wand", g: [], cls: H });
   assert.deepEqual(s.selectedMacs(), [A]);
   s.upsertReport({ mac: A, kind: "wand", g: [], cls: "beef" });
   assert.deepEqual(s.selectedMacs(), []);
@@ -205,10 +210,10 @@ t("report config: nk/sh/co/r/v kept, and cleared when a later report omits them"
   assert.equal(displayName(r), "W-DD0001");
 });
 t("needs update: missing v or below 0.2.0", () => {
-  const s = new DistributeState();
-  s.upsertReport({ mac: A, kind: "wand", g: [] });
-  s.upsertReport({ mac: B, kind: "wand", g: [], v: "0.1.9" });
-  s.upsertReport({ mac: C, kind: "wand", g: [], v: "0.2.0" });
+  const s = new DistributeState(null, H);
+  s.upsertReport({ mac: A, kind: "wand", g: [], cls: H });
+  s.upsertReport({ mac: B, kind: "wand", g: [], cls: H, v: "0.1.9" });
+  s.upsertReport({ mac: C, kind: "wand", g: [], cls: H, v: "0.2.0" });
   assert.deepEqual(s.rows.map((r) => s.outdated(r)), [true, true, false]);
   assert.deepEqual(s.selectedMacs(), [A, B, C]);                  // shown only, still sendable
   assert.equal(versionOld("0.10.0"), false);                       // numeric, not string, compare

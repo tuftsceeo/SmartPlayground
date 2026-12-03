@@ -214,8 +214,8 @@ export class DistributeState {
   }
 
   /**
-   * Add or refresh a row from a status_report. New rows start selected unless
-   * they are another controller's. A report is the device's whole config, so
+   * Add or refresh a row from a status_report. New rows start selected only
+   * when they are under Mine (claimed by this controller). A report is the device's whole config, so
    * a missing cls/nk/sh/co/r/v means it has none.
    */
   upsertReport(obj) {
@@ -242,7 +242,7 @@ export class DistributeState {
       rssi: obj.rssi ?? null, role: obj.role ?? null, games, ...cfg,
       status: "", why: null,
     };
-    added.selected = this.fits(added) && !this.needsUpdate(added) && this.group(added) !== "other";
+    added.selected = this.fits(added) && !this.needsUpdate(added) && this.group(added) === "mine";
     this.rows.push(added);
   }
 
