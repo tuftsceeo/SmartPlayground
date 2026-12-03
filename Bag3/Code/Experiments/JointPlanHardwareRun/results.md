@@ -71,3 +71,16 @@ Flasher note (for later): `Live_Page/Flasher/manifests/wand.yml` lists `Bag2/Cod
 - 2.5 (D1) PASS: Dial A device picker lists D-861A5C (Icon display, no longer "Needs update") under Mine with W-862EA8 and W-8A8FD8; W-8628FC under Other controller; W-8570A0 and W-85D114 under Not assigned. Picker closed without sending.
 - 2.2 (S1): Splat companion S-80CC1C (MAC b43a4580cc1c) on MicroPython v1.27.0. Backup of its old files (40) in backups/S-80CC1C/. Copied 24 files per Live_Page/Flasher/manifests/splat_companion.yml (SplatCompanions minus .md and tests/), plus mkdir /lib, exit 0; old files (config.py, behaviors/, ...) left in place. Boot log: "Mini Splat Companion 0.2.0", ESPNow active, battery 95.6 %, first Splat found by name, `SplatLink: ready, Splat AB:42:00:00:5D:D0`, `Splat connected`. No errors logged. Logs: S1-2.2-precheck/deploy/boot.log.
   - **FAIL (companion step 2, Splat glow):** user reported the Splat paired but did not light up. Expected: Splat glows dim blue. The code calls `setLEDsON(GLOW)` with GLOW = (0, 12, 24) on connect (mini_splat.py:19, main.py:573); no "glow" warning in the log. Untested suspects: the glow is too dim to see (24/255 blue); the write lands before the link settles; v1.27 (runbook: suspect version first if Splat BLE misbehaves). Not yet asked: what the companion's own lights showed.
+  - Superseded: the Splat-glow design above was replaced by S2.18 (ID code on the companion's lights and in 3 Splat segments, joint-claim-splat a894211c). Re-tested as companion step 2 below.
+
+## Companion re-test on S2.18 (joint-claim-splat a894211c), 2026-12-02
+`joint-claim-splat` merged into `joint-hw-run` (01ee0b94). Wands, Icon Display and controllers unchanged (staging 4a14d009).
+
+| # | Result | Notes |
+|---|---|---|
+| S2.18 update | PASS | Changed device files since 4a14d009 (and since 6d166bf3), filtered by `splat_companion.yml` (no `.md`, no `tests/`): `main.py`, `mini_splat.py`, `jumpin.py`, `stubs.py`; all py_compile clean. The first copy came after the 2 s boot window and failed with `could not enter raw repl`; a copy straight after the reset worked. On-device sizes match the repo (21571/5042/2788/1511). MicroPython v1.27.0. Log: `logs/S1-S218-deploy.log`. |
+| S2.18 boot | PASS (log) | `Mini Splat Companion 0.2.0`, ESPNow active, battery 4.19 V / 101 %, `Splat: pinned AB:42:00:00:5D:D0`, `Splat connected` at 9.5 s. No warnings or tracebacks. The Splat was already on, so no "Splat off" state was seen first. Log: `logs/S1-S218-boot.log`. |
+
+Expected ID code for MAC b43a4580cc1c (message-format.md): b[-3]=0x80→8 PURPLE, b[-2]=0xcc→0 RED, (0x1c>>2)=7 BLUE → **purple, red, blue** (light 1 to 3). Not told to the user before they report.
+Low-battery red blink: not exercised (battery 101 %).
+Test games: `games/` refreshed from `SplatCompanions/tests/games/` (splatmap pair added; splatping_splat, splatsoak_splat updated). Not yet copied to Dial A: Chrome still holds its port.
