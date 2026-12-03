@@ -36,9 +36,9 @@ import os
 
 from hubtype import HUB_TYPE, HUB_CONFIG
 from max17048 import MAX17048
-from leds import Leds, battery_color, OFF, RED, GREEN_DIM, AMBER, AMBER_DIM, BLUE, BLUE_DIM, CYAN, GREEN, WHITE
+from leds import Leds, OFF, RED, AMBER, BLUE, CYAN, GREEN, WHITE
 from espnow_manager import ESPNowManager
-from stubs import NullBuzzer, NullNfc, NullAccel
+from stubs import NullBuzzer, NullNfc, NullAccel, NullLeds
 import game_store
 
 game_store.ensure_dir()
@@ -52,6 +52,9 @@ PULL_HUB = "splat_companion"
 STATUS_KIND = "splat_companion"
 FIND_MS = 5000          # Find Me: show the ID colour this long
 FIND_SOUND = "duck"
+# No light sensor: a fixed brightness.MULTIPLIER stands in for the wand's
+# OPT3002 calibration. The leds wrapper applies it to every pixel write.
+FIXED_BRIGHTNESS = 0.5
 JOIN_REPEAT_MS = 2000   # splat_join copies (the wand sends 3) ignored this long
 HEARTBEAT_MS = 5000
 SOC_REFRESH_MS = 60_000
@@ -95,6 +98,7 @@ i2c = machine.SoftI2C(sda=machine.Pin(HUB_CONFIG["i2c_sda"]),
                       freq=HUB_CONFIG["i2c_freq"])
 nfc_stub = NullNfc()
 buz_stub = NullBuzzer()
+leds_stub = NullLeds()   # games never drive the 3 status lights
 accel_stub = NullAccel()
 splat = None            # mini_splat.MiniSplat, built in _boot() after the radio
 _pending_push = None    # (slug, host, replace) from a Dial/Box code_push
@@ -103,7 +107,7 @@ _running = None         # slug of the game running now (status "r")
 _join_at = None         # ((cls, name), ticks_ms) of the last splat_join acted on
 
 
-_last_status = None     # cache for _show_status; cleared by anything that draws
+_last_status = None     # cache for _status_tick; cleared by anything that draws
 
 
 def _invalidate():
@@ -132,6 +136,7 @@ class _StartGameCapture:
         self.pending_name = None
 
     def poll(self, timeout_ms=0):
+        _status_tick(time.ticks_ms())   # the ID code keeps running in games
         mt, data, mac = self._enow.poll(timeout_ms)
         if mt == "set_config":
             _apply_config(self._enow, data, mac)
@@ -177,7 +182,7 @@ def _is_arity_error(e):
 def _start_play(play_func, name, enow, batt, net):
     """Call play(nfc, leds, buz, accel, i2c, enow, batt, net), tolerating the
     older six- and seven-parameter games (same rule as the Wand's)."""
-    args = (nfc_stub, leds, buz_stub, accel_stub, i2c, enow, batt, net)
+    args = (nfc_stub, leds_stub, buz_stub, accel_stub, i2c, enow, batt, net)
     code = getattr(play_func, "__code__", None)
     n = getattr(code, "co_argcount", None) if code is not None else None
     if n is not None:
@@ -278,10 +283,12 @@ def _launch_game(name, enow, batt):
 
 
 # ── Code pull (ESP-NOW, radio already up) ──
+PULL_REST = 0.5   # not-yet-received pixels: BLUE at half, for contrast with CYAN
+
 def _pull_progress(received, total):
     lit = max(1, int((received / total) * leds.num)) if total else 1
     for i in range(leds.num):
-        leds.np[i] = CYAN if i < lit else BLUE_DIM
+        leds.np[i] = CYAN if i < lit else _scale(BLUE, PULL_REST)
     leds.np.write()
 
 
@@ -291,7 +298,7 @@ def _pull_and_launch(enow, slug, host_id, batt, replace=""):
     if slug:
         _unload_game(slug)
     gc.collect()
-    leds.fill(BLUE_DIM)
+    leds.fill(_scale(BLUE, PULL_REST))
     ok = espnow_code.receive(enow, slug=slug, hubtype=PULL_HUB,
                              on_progress=_pull_progress, verbose=True,
                              host_id=host_id)
@@ -420,31 +427,46 @@ def _take_join(enow, data):
     return None
 
 
-def _id_color():
-    """co if set, else ID_COLORS[(b[-3] + b[-2] + (b[-1] >> 2)) % 12]."""
-    import leds as ledmod
+def _id_code_names(b):
+    """The companion ID code from address bytes b (message-format.md, "Splat
+    companion ID code"): 3 names from device_cfg.ID_COLORS."""
     from device_cfg import ID_COLORS
-    name = cfg.get("co")
-    if name not in ID_COLORS:
-        from espnow_manager import get_own_mac
-        b = [int(x, 16) for x in get_own_mac().split(":")]
-        name = ID_COLORS[(b[-3] + b[-2] + (b[-1] >> 2)) % 12]
-    return getattr(ledmod, name)
+    n = len(ID_COLORS)
+    i1 = b[-3] % n
+    i2 = b[-2] % n
+    if i2 == i1:
+        i2 = (i2 + 1) % n
+    i3 = (b[-1] >> 2) % n
+    if i3 == i2:
+        i3 = (i3 + 1) % n
+    return ID_COLORS[i1], ID_COLORS[i2], ID_COLORS[i3]
+
+
+def _id_code():
+    """This companion's ID code as 3 leds.py colours (c1, c2, c3)."""
+    import leds as ledmod
+    from espnow_manager import get_own_mac
+    b = [int(x, 16) for x in get_own_mac().split(":")]
+    return tuple(getattr(ledmod, name) for name in _id_code_names(b))
 
 
 def _find_me(enow):
-    """Flash the ID colour and play a Splat sound for FIND_MS. Repeat
-    find_device copies are ignored meanwhile; a code_push is kept."""
+    """Flash the ID code brightly on the 3 lights, show it on the Splat and play
+    a Splat sound for FIND_MS. Repeat find_device copies are ignored meanwhile;
+    a code_push is kept."""
     print("  Find Me")
     _invalidate()
-    col = _id_color()
+    code = splat.code
     u = splat.group.unit(0)
+    splat.glow()
     if u.connected:
         u.sound(FIND_SOUND)
     end = time.ticks_add(time.ticks_ms(), FIND_MS)
     k = 0
     while time.ticks_diff(end, time.ticks_ms()) > 0:
-        leds.fill(col if k % 2 == 0 else OFF)
+        for i in range(3):
+            leds.np[i] = code[i] if k % 2 == 0 else OFF
+        leds.np.write()
         k += 1
         t = time.ticks_add(time.ticks_ms(), 250)
         while time.ticks_diff(t, time.ticks_ms()) > 0:
@@ -453,28 +475,63 @@ def _find_me(enow):
                 _queue_push(data)
             splat.poll()
             time.sleep_ms(1)
-    leds.off()
+    _invalidate()
 
 
-# ── Idle status on the 3 pixels ──
-# 0: ESP-NOW (dim green up, amber down). 1: Splat link (blue linked, amber
-# blinking while searching). 2: battery.
+# ── Status on the 3 pixels: always the ID code, idle and in games ──
+# Light 1..3 = c1..c3 (_id_code), regular colours under the 0.5 library scalar.
+# Splat not paired: steady at BREATH_HI. Paired: breathes BREATH_LO..BREATH_HI, a
+# sine of BREATH_MS (as Bag2 leds.breathe, time-based). Battery at or below
+# LOW_SOC: all 3 blink red 3 times every LOW_EVERY_MS, over the code. Redrawn
+# at most every BREATH_STEP_MS, from the idle loop and from a game's enow.poll().
+BREATH_LO = 0.30
+BREATH_HI = 0.60
+BREATH_MS = 3000
+BREATH_STEP_MS = 40
+LOW_SOC = 10
+LOW_EVERY_MS = 10000
+LOW_BLINK_MS = 150          # 3 x (150 on, 150 off) at the start of each period
+_breath_at = 0
+_batt = None
+_soc = 100
+_soc_ms = 0
 
 
-def _show_status(enow, soc, now_ms):
-    global _last_status
-    linked = splat.connected
-    blink = (now_ms // 500) % 2 == 0
-    p0 = GREEN_DIM if enow.is_active else AMBER_DIM
-    p1 = BLUE_DIM if linked else (AMBER_DIM if blink else OFF)
-    p2 = battery_color(soc) if soc > 10 or blink else OFF
-    state = (p0, p1, p2)
+def _breath_level(now_ms):
+    import math
+    s = (math.sin(2 * math.pi * (now_ms % BREATH_MS) / BREATH_MS) + 1) / 2
+    return BREATH_LO + (BREATH_HI - BREATH_LO) * s
+
+
+def _scale(c, k):
+    # leds.py has no per-colour scale helper (Leds.breathe fills one colour).
+    return (int(c[0] * k), int(c[1] * k), int(c[2] * k))
+
+
+def _status_pixels(code, linked, soc, now_ms):
+    if soc <= LOW_SOC:
+        ph = now_ms % LOW_EVERY_MS
+        if ph < 6 * LOW_BLINK_MS and (ph // LOW_BLINK_MS) % 2 == 0:
+            return (RED, RED, RED)
+    k = _breath_level(now_ms) if linked else BREATH_HI
+    return tuple(_scale(c, k) for c in code)
+
+
+def _status_tick(now_ms):
+    global _last_status, _breath_at, _soc, _soc_ms
+    if (_last_status is not None
+            and time.ticks_diff(now_ms, _breath_at) < BREATH_STEP_MS):
+        return
+    _breath_at = now_ms
+    if time.ticks_diff(now_ms, _soc_ms) > SOC_REFRESH_MS:
+        _soc_ms = now_ms
+        _soc = _read_soc(_batt, _soc)
+    state = _status_pixels(splat.code, splat.connected, _soc, now_ms)
     if state == _last_status:
         return
     _last_status = state
-    leds.np[0] = p0
-    leds.np[1] = p1
-    leds.np[2] = p2
+    for i in range(3):
+        leds.np[i] = state[i]
     leds.np.write()
 
 
@@ -492,6 +549,8 @@ def _boot():
         print("  [WARN] ESP-NOW:")
         sys.print_exception(e)
     import device_cfg    # after the radio claim
+    import brightness
+    brightness.set_multiplier(FIXED_BRIGHTNESS)   # where the wand calibrates
     global cfg
     cfg = device_cfg.load()
     enow.cls = cfg.get("cls")
@@ -516,6 +575,7 @@ def _boot():
     global splat
     import mini_splat
     splat = mini_splat.MiniSplat()
+    splat.code = _id_code()
     print("  Splat: %s" % ("pinned " + mini_splat._read_mac() if mini_splat._read_mac()
                            else "first Splat found by name"))
     _emit({"type": "identity", "device": "splat_mini", "version": MINI_VERSION,
@@ -539,9 +599,11 @@ def main():
     import stdin_drain
     drain = stdin_drain.Drainer()
     _boot_grace(drain)
-    enow, batt, last_soc = _boot()
+    global _batt, _soc, _soc_ms
+    enow, _batt, _soc = _boot()
+    batt = _batt
     last_hb = time.ticks_ms()
-    last_soc_ms = last_hb
+    _soc_ms = last_hb
 
     # A game pushed over USB (ChatBroadcast) soft-resets and is named here.
     just = game_store.take_last_pulled()
@@ -591,10 +653,7 @@ def main():
                     enow.clear_peers()
                 _launch_game(result[1], enow, batt)
 
-            if time.ticks_diff(now, last_soc_ms) > SOC_REFRESH_MS:
-                last_soc_ms = now
-                last_soc = _read_soc(batt, last_soc)
-            _show_status(enow, last_soc, now)
+            _status_tick(now)
     finally:
         splat.close()
         leds.off()

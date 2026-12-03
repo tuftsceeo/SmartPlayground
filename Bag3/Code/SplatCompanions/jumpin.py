@@ -5,11 +5,12 @@ Wand-contract game: play(nfc, leds, buz, accel, i2c, enow, batt, splats).
 SPLATS_LOCAL = 1, so main.py hands it the mini's GameSplats and refuses to
 start it unless the Splat is connected.
 
-At start the Splat gets a random color and animal sound. Held: the Splat and
-the 3 pixels show the color, the sound plays on the press; released: dark.
+At start the Splat gets a random color and animal sound. Held: the Splat
+shows the color, the sound plays on the press; released: dark.
 Every change broadcasts {"type": "jumpin", "from": "splat", "unit": 0,
 "event": "press"|"release", "rgb": [r, g, b]} (plus "tone" on a press).
-A {"type": "jumpin", "from": "wand"} flashes the Splat and pixels green.
+A {"type": "jumpin", "from": "wand"} flashes the Splat green. The companion's
+3 lights are not the game's (main.py passes a NullLeds).
 Exits on ESP-NOW "stop" or "start_game".
 """
 
@@ -43,7 +44,6 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
     print("  jumpin: Splat -> %s, %s" % (cname, sound))
     unit = splats.unit(0)
     unit.off()
-    leds.fill(DARK)
     held = False
     green_until = None
     while True:
@@ -54,7 +54,6 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
         if (isinstance(data, dict) and data.get("type") == "jumpin"
                 and data.get("from") == "wand"):
             unit.color("turngreen")
-            leds.fill((0, 30, 0))
             green_until = time.ticks_add(time.ticks_ms(), BLINK_MS)
         ev = splats.poll()
         if ev is not None:
@@ -74,9 +73,7 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
                 enow.broadcast(msg)
                 if green_until is None:
                     unit.color(cname if held else "turnoff")
-                    leds.fill(rgb if held else DARK)
         if green_until is not None and time.ticks_diff(time.ticks_ms(), green_until) >= 0:
             green_until = None
             unit.color(cname if held else "turnoff")
-            leds.fill(rgb if held else DARK)
         time.sleep_ms(1)

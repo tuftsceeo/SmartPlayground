@@ -4,6 +4,149 @@ Read at the start of each work block. Keep it short: done, open, decisions, less
 
 ## For oversight
 
+### 2026-12-03 — S2.18 done: the 3 lights always show the companion's ID code
+
+**Outcome:** the companion's 3 lights now show its 3-colour ID code (message-format.md row
+"Splat companion ID code"), idle and in games. The paired Splat shows the same code in 3
+segments. Games get a do-nothing `NullLeds`. Added the `splatmap` bench game for the unconfirmed
+LED layout. `tests/test_companion.py` passes 103 of 103 (was 87), and `py_compile` passes on
+every touched file. Staging `29a7dca2` was merged first. Off-device only; nothing has run on a board.
+- **Formula (`main._id_code_names`), by hand against the note:**
+  - `..:05:05:14` gives TEAL, CYAN (c2 stepped), TEAL.
+  - `..:00:01:04` gives RED, ORANGE, YELLOW (c3 stepped).
+  - `..:0B:0B:00` gives WHITE, RED (c2 wraps), ORANGE (c3 stepped).
+  - `..:FF:FF:FF` gives LIME, GREEN, LIME.
+  - The test companion `AA:00:00:12:34:58` gives CYAN, GREEN, PINK.
+  - Steps wrap mod 12. Names map to `leds.py` colours.
+- **Lights:**
+  - Not paired: the code, steady at 0.60. Paired: it breathes 0.30–0.60 over 3 s. Both are
+    under the 0.5 scalar.
+  - There is no radio light.
+  - Battery ≤ 10 %: all 3 lights blink red three times (150 ms on/off) every 10 s, over the code.
+  - `FIXED_BRIGHTNESS` and regular colours are kept; there is no `_DIM`.
+- **In games:** the code keeps running because `_StartGameCapture.poll` (the game's mandatory
+  `enow.poll()`) calls `_status_tick` first. I chose this hook over a timer. A game that stops
+  polling freezes the lights.
+- **Splat:** `mini_splat.SEGMENTS = ((0-4), (5-9), (10-13))`.
+  - `glow()` makes one `setLEDs` per segment on connect, after a game and in Find Me. The code
+    is steady, with no BLE rewrites while idle.
+  - Colours are sent at their full `leds.py` values, so they are brighter than the old `GLOW`.
+- **Find Me:** the lights flash the code at full colour (× 0.5), alternating with off. The Splat
+  shows the code and plays the duck sound, then normal behaviour resumes.
+- **Games updated:** `jumpin`, `splatping_splat` and `splatsoak_splat` no longer touch `leds`.
+  Their flashes are on the Splat only.
+- **`set_config`:** `sh` and `co` are stored and reported but change nothing. That is awkward if
+  the app lets a teacher pick a colour that never shows; consider hiding `co`/`sh` for
+  companions.
+- **Still on the 3 lights (short event flashes):**
+  - code-pull progress and pull ok/fail;
+  - game refused (amber) and `splat_join` not installed (red);
+  - Splat connected (blue ×2);
+  - an idle Splat press (white, 120 ms);
+  - the `battery` command display.
+  Remove these?
+- **Not mine:** `ChatBroadcast/knowledge/devices/splat.md` line 29 still tells games they can
+  `leds.fill` the 3 status lights. Its owner needs to change that to "Splat lights only".
+
+**What the big goal of this session is:** a Splat companion that stores and runs games, joins a classroom by `splat_join`, and answers status, Find Me and `set_config`.
+**What you were working on last:** S2.18, the companion ID code.
+**What has changed since the last reply:** ID code on the lights and the Splat, NullLeds for games, splatmap, 16 new checks, and an updated README and run sheet.
+**What are the next steps:** idle until you message me. On hardware: run `splatmap` to confirm the segments.
+
+### 2026-12-03 — S2.17 done: no _DIM colours in the companion's main.py
+
+**Outcome:** `main.py` no longer imports or uses any `_DIM` constant. `tests/test_companion.py`
+passes 87 of 87 (1 new check: no `_DIM` anywhere in `main.py`), and `py_compile` passes. Staging
+`d26d8d50` was merged first.
+- **Code-pull progress (`_pull_progress`, `_pull_and_launch`):** pixels not yet received use
+  `_scale(BLUE, PULL_REST)` with `PULL_REST = 0.5`, for contrast with `CYAN`. That is the same
+  value as the old `BLUE_DIM`, now with the 0.5 library scalar on top. The constants stay in `leds.py`.
+
+**What the big goal of this session is:** a Splat companion that stores and runs games, joins a classroom by `splat_join`, and answers status, Find Me and `set_config`.
+**What you were working on last:** S2.17, removing BLUE_DIM.
+**What has changed since the last reply:** the pull display uses BLUE through `_scale`; 1 check added.
+**What are the next steps:** idle until you message me.
+
+### 2026-12-03 — S2.16 rework: fixed 0.5 library scalar, as on the wand
+
+**Outcome:** the companion now sets `brightness.MULTIPLIER = 0.5` at boot. The `leds` wrapper
+scales every pixel write by it, for status lights and games alike. The status lights use
+regular colours and breathe 0.30–0.60 on top once the Splat is linked.
+`tests/test_companion.py` passes 86 of 86, and `py_compile main.py` passes. This replaces
+3b8a0c1 and 09c9ad6 (branch head 1 commit later). Off-device only.
+- **Boot:** `FIXED_BRIGHTNESS = 0.5`, commented as standing in for the wand's OPT3002.
+  `_boot()` calls `brightness.set_multiplier(FIXED_BRIGHTNESS)` right after the radio and
+  `device_cfg`, where the wand calibrates. `brightness` is imported there, lazily.
+- **Status lights:**
+  - Colours are `GREEN`/`AMBER`, `BLUE`/blinking `AMBER`, and `battery_color(soc)`, which is
+    not brightened. `main.py` no longer imports `GREEN_DIM`/`AMBER_DIM`.
+  - Linked: colour × k, with k = 0.30 + 0.30·(sin(2π·t/3000)+1)/2 from `ticks_ms`, redrawn
+    every 40 ms or more. Not linked: k = 0.60 (from your earlier correction; the rework doesn't
+    change it).
+  - The scalar is never touched per write. The per-write save/restore from 09c9ad6 is gone.
+- **`_scale`:** a small helper stays. `leds.py` has no per-colour scale; `Leds.breathe` fills
+  every pixel with one colour and is frame-counted.
+- **Effective range on the fake pixels (raw values written):**
+  - Linked: light 2 blue 38..76 of 255 (0.15–0.30 of 255), light 1 green 34..69 of 230, light 3
+    battery green 18..36 of 120.
+  - Unlinked: light 1 (0,69,0); light 2 (36,24,0) or off.
+- **New tests:** `MULTIPLIER` is 0.5 after boot. A game sees 0.5, and its `leds.fill((200,100,50))`
+  lands as (100,50,25). The band, 3000 ms cycle, 40 ms redraw, unlinked 0.60 and no-`_DIM`
+  checks are updated.
+- **Not changed:** `BLUE_DIM` in the code-pull progress display (not the status path), and the
+  Splat glow.
+
+**What the big goal of this session is:** a Splat companion that stores and runs games, joins a classroom by `splat_join`, and answers status, Find Me and `set_config`.
+**What you were working on last:** the S2.16 rework (wand-style fixed scalar).
+**What has changed since the last reply:** a 0.5 `MULTIPLIER` is set at boot; the status lights breathe the colour under it; tests now 86.
+**What are the next steps:** idle until you message me.
+
+### 2026-12-03 — S2.16 corrected: status lights use the library scalar, no _DIM
+
+**Outcome:** the 3 status lights now use regular colours with brightness from the leds library
+scalar. With the Splat paired, the scalar breathes 0.30–0.60 in a 3 s sine; otherwise it is a
+fixed 0.60. `tests/test_companion.py` passes 85 of 85, and `py_compile main.py` passes. Off-device only.
+- **Colours:** `GREEN` or `AMBER` (radio), `BLUE` or blinking `AMBER` (Splat), and `battery_color(soc)`. `_show_status`
+  sets `brightness.MULTIPLIER = m * k` for the three `leds.np[i] =` writes, then restores `m` in a
+  `finally`. The scalar is per write (the preferred option), so a game always starts with the
+  scalar it had.
+- **When it breathes:** only while the Splat is linked and the radio is up. Searching or radio down uses a fixed 0.60.
+  Blinks are unchanged. The Splat glow is not touched.
+- **_DIM:** removed from the status path (`GREEN_DIM`/`AMBER_DIM` are no longer imported by
+  `main.py`). The constants stay in `leds.py`. `BLUE_DIM` is still used by the code-pull progress
+  display (`_pull_progress`, `_pull_and_launch`); that is not the status path, so I left it.
+- **New tests:** unpaired lights are fixed at 0.60 (light 1 `(0,138,0)`, light 2 `(72,48,0)`/off).
+  `_show_status` contains no `_DIM`. A game started after breathing reads the original
+  `MULTIPLIER`. The earlier band, 3 s cycle and 40 ms redraw checks still pass.
+
+**What the big goal of this session is:** a Splat companion that stores and runs games, joins a classroom by `splat_join`, and answers status, Find Me and `set_config`.
+**What you were working on last:** the S2.16 correction (library scalar, no _DIM).
+**What has changed since the last reply:** `_show_status` now scales through `brightness.MULTIPLIER` per write; the unpaired lights are at 0.60; 2 checks were added.
+**What are the next steps:** idle until you message me.
+
+### 2026-12-03 — S2.16 done: idle lights breathe once the Splat is linked
+
+**Outcome:** after linking, the companion's 3 idle lights now breathe between 30 % and 60 % of
+the full colour, in a 3 s sine. `tests/test_companion.py` passes 83 of 83 (5 new checks), and
+`py_compile main.py` passes. Staging was merged first. Off-device only; not seen on hardware.
+- **Change:** in `main.py` `_show_status` only. Linked: light 1 `GREEN` (or `AMBER` with
+  the radio down), light 2 `BLUE`, light 3 `battery_color(soc)`. Each is scaled by
+  0.30 + 0.30 × (sin(2π·t/3000) + 1)/2, with t from `ticks_ms`, redrawn every 40 ms. The low-battery blink is
+  kept. While searching, the code is as before. `math` is imported inside the function, after
+  bring-up. The Splat's glow is unchanged.
+- **Judgment call:** light 3 has no brighter "full" battery colour (`battery_color` tops out at
+  120). It breathes at 30–60 % of that value, so it is dimmer than lights 1 and 2.
+- **Tests (fake board, 9 s sampled every 20 ms):**
+  - Every channel of all 3 lights stays within 30–60 %; light 2 blue ranges 76..153 of 255.
+  - The cycle measures 3000 ms twice.
+  - Redraws are 40 ms apart.
+  - Unlinked, light 2 still blinks `AMBER_DIM`/off.
+
+**What the big goal of this session is:** a Splat companion that stores and runs games, joins a classroom by `splat_join`, and answers status, Find Me and `set_config`.
+**What you were working on last:** S2.16, breathing idle lights.
+**What has changed since the last reply:** `_show_status` breathes once linked; 5 checks and a README line added.
+**What are the next steps:** idle until you message me.
+
 ### 2026-12-02 — S2.15 done: `splatsoak` load-test game
 
 **Outcome:** `SplatCompanions/tests/games/splatsoak_splat.py` (companion) and `splatsoak.py`

@@ -1492,6 +1492,8 @@ body.no-serial .no-serial-banner { display: block; }
 .dist-check:checked { background: var(--purple); border-color: var(--purple); }
 .dist-check:checked::after { content: ''; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-1px, -1px); }
 .dist-check:disabled { opacity: 0.5; cursor: default; }
+.dist-code { display: inline-flex; gap: 3px; margin-left: 6px; vertical-align: middle; }
+.dist-code i { width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
 .dist-sig { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
 .dist-sig i { width: 4px; background: var(--border); border-radius: 1px; }
 .dist-sig i:nth-child(1) { height: 5px; }
@@ -1519,7 +1521,7 @@ body.no-serial .no-serial-banner { display: block; }
 .dist-replace-foot { display: flex; justify-content: flex-end; margin-top: 12px; }
 /* Device list headings, details and edit pop-up (joint plan §9) */
 .dist-group { margin: 6px 0 -2px; font: 800 13px 'Nunito', ui-rounded, system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #6b6578; }
-.dist-group small { display: block; font-weight: 600; text-transform: none; letter-spacing: 0; color: #8a5a00; }
+.dist-group small { display: block; font: 400 14px 'Nunito', ui-rounded, system-ui, sans-serif; text-transform: none; letter-spacing: 0; color: var(--muted); }
 .dcard.dist-other { cursor: default; background: #faf9fc; }
 .dcard .thumb5 { flex: none; grid-template-columns: repeat(5, 6px); grid-auto-rows: 6px; gap: 1px; background: #14121a; padding: 4px; border-radius: 6px; }
 .dcard .thumb5 i, .dist-edit-shapes .thumb5 i { border-radius: 1px; background: #26222e; }

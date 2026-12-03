@@ -66,6 +66,10 @@ t("companion: missing SPLATS_LOCAL is refused", () => one(companionGameProblems(
 t("companion: SPLATS_LOCAL = 2 is refused", () => one(companionGameProblems("SPLATS_LOCAL = 2\n" + SIG_SPLATS), /it is 2/));
 t("companion: lobby declarations are refused", () =>
   one(companionGameProblems("SPLAT_HOST = True\nPLAYERS_MIN = 2\n" + COMP), /refuses games that declare SPLAT_HOST, PLAYERS_MIN/));
+t("companion: leds use is refused; the name in comments and strings is not", () => {
+  one(companionGameProblems(COMP + "    leds.fill(GREEN)\n"), /uses `leds`, which does nothing on the companion/);
+  assert.deepEqual(companionGameProblems(COMP + "    # leds.off()\n    print('leds.off')\n    pad.leds = 1\n"), []);
+});
 t("companion send check: missing splats parameter, bad declaration, bad action name", () => {
   assert.equal(validateGameCode("SPLATS_LOCAL = 1\n" + SIG7, "splat")[0], false);
   assert.equal(validateGameCode(SIG_SPLATS, "splat")[0], false);

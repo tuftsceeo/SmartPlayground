@@ -20,7 +20,7 @@ SPLATS_LOCAL = 1
 import time
 def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
     pad = splats.unit(0)
-    leds.fill((0, 40, 0))
+    leds.fill((0, 40, 0))   # does nothing: the lights show the ID code
     while True:
         ev = splats.poll()
         if ev == ("press", 0):
@@ -78,7 +78,9 @@ async def test_press_colors_splat_and_broadcasts(host):
         assert h.writes[0][0] == h.splat_mac == "5A:00:0E:01:00:00"
         _send(h, {"type": "start_game", "name": "comp"})
         assert await _until(lambda: h.running_game == "comp")
-        assert await _until(lambda: h.status and h.status[-1] == [[0, 40, 0]] * 3)
+        assert await _until(lambda: h.status and h.status[-1]["paired"])
+        assert h.status[0] == {"code": ["RED", "YELLOW", "RED"], "paired": False}
+        assert h.status[-1]["code"] == ["RED", "YELLOW", "RED"]   # the game's leds.fill changed nothing
         sys.modules["splat_hub"].press(h.splat_mac)
         assert await _until(lambda: any(b'"hit"' in p for _, _, p in h.sent))
         assert len([w for w in h.writes if w[1] in ("leds", "ledsIdx")]) >= 2
@@ -101,3 +103,13 @@ async def test_refuses_game_without_splats_local(host):
         assert h.is_running()
     finally:
         await h.stop()
+
+
+def test_id_code_formula():
+    from companion_host import id_code
+    # b[-3]=0x3a=58%12=10 PINK, b[-2]=0x0e=14%12=2 YELLOW, b[-1]=0x29>>2=10 PINK
+    assert id_code("AA:BB:CC:3A:0E:29") == ["PINK", "YELLOW", "PINK"]
+    # c2 == c1 steps on: 0x0c%12=0, 0x18%12=0 -> 1; c3 = 0x04>>2 = 1 == c2 -> 2
+    assert id_code("00:00:00:0C:18:04") == ["RED", "ORANGE", "YELLOW"]
+    # wraps: 0x0b=11, 0x17=23%12=11 -> 0; c3 = 0x00 -> 0 == c2 -> 1
+    assert id_code("00:00:00:0b:17:00") == ["WHITE", "RED", "ORANGE"]

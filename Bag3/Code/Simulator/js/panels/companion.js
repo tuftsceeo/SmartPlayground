@@ -7,7 +7,8 @@
  * copies SplatCompanions/main.py's idle loop and runs the file as
  * play(nfc, leds, buz, accel, i2c, enow, batt, splats) against one simulated
  * Splat (py/shims/splat_hub.py). It is drawn as its Splat (a click presses
- * it) with the companion's 3 status lights under it. Its prints go out as
+ * it) with the companion's 3 status lights under it, which show only its
+ * 3-colour ID code (steady unpaired, breathing paired), never game output. Its prints go out as
  * companion-print events (detail: { text, mac }).
  *
  * room.splatCount companions (settings.splats, default 1) start for a game
@@ -69,9 +70,16 @@ export const COMPANION_STYLE = `
 .companion-lights { display: flex; gap: 6px; }
 .companion-lights i { width: 10px; height: 10px; border-radius: 50%; background: #2a2a30;
   box-shadow: inset 0 0 0 1px rgba(0,0,0,.3); }
+.companion-lights.paired i { animation: companion-breathe 2.4s ease-in-out infinite; }
+@keyframes companion-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 .companion-status { min-height: 16px; font: 700 11px/1.4 'Nunito', system-ui, sans-serif; color: #5b5468; text-align: center; }
 .wand-card .companion-dev .splat-toy { width: var(--wand-pad, 220px) !important; height: var(--wand-pad, 220px) !important; }
 `;
+
+/** ID colour name -> CSS colour (the app's swatches, ChatBroadcast/js/distribute.js). */
+export const ID_SWATCH = { RED: "#e02020", ORANGE: "#f07a10", YELLOW: "#e8d000", LIME: "#7fd400",
+  GREEN: "#16b84a", TEAL: "#10b8a0", CYAN: "#18b8f0", BLUE: "#2050f0", PURPLE: "#7a30e0",
+  MAGENTA: "#c020c0", PINK: "#f07ab0", WHITE: "#f4f4f4" };
 
 export function createCompanionDevice({ bus, clock, mac, label = "Splat" }) {
   const el = document.createElement("div");
@@ -134,10 +142,14 @@ export function createCompanionDevice({ bus, clock, mac, label = "Splat" }) {
       }
     });
     py.globals.set("_comp_status", (json) => {
-      JSON.parse(String(json)).forEach((rgb, i) => {
+      const { code, paired } = JSON.parse(String(json));
+      code.forEach((name, i) => {
         const dot = lights.children[i];
-        if (dot) dot.style.background = rgb.some(Boolean) ? `rgb(${rgb.map((c) => Math.min(255, c * 4)).join(",")})` : "";
+        if (dot) dot.style.background = ID_SWATCH[name] || "";
       });
+      lights.classList.toggle("paired", !!paired);
+      lights.dataset.code = code.join(",");
+      lights.setAttribute("aria-label", `Companion ID code: ${code.join(", ").toLowerCase()}${paired ? ", paired" : ""}`);
     });
     py.globals.set("_comp_print", (line) => {
       printLog.push(String(line));

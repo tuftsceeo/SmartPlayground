@@ -59,7 +59,7 @@ export function splatGameProblems(code) {
 }
 
 /**
- * Problems with a Splat Companion file's declarations; empty when none.
+ * Problems with a Splat Companion file's declarations and `leds` use; empty when none.
  * @param {string} code  the splat file
  * @returns {string[]}
  */
@@ -73,6 +73,10 @@ export function companionGameProblems(code) {
     const lobby = LOBBY_KEYS.filter(k => k !== 'SPLATS_LOCAL' && constant(code, k) !== undefined);
     if (lobby.length) {
         out.push(`The Splat companion refuses games that declare ${lobby.join(', ')}.`);
+    }
+    if (/(^|[^\w.])leds\s*\./m.test(codeBody(code))) {
+        out.push('The Splat file uses `leds`, which does nothing on the companion: its lights show '
+            + 'only its ID code. Show everything on the Splat (`splats.unit(0)`).');
     }
     return out;
 }
