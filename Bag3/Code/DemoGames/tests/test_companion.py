@@ -39,17 +39,14 @@ async def test_splatgame_splat(tmp_path):
         n = len(writes)
         hub.press(h.splat_mac)
         assert await until(lambda: any(b'"press"' in p for p in sent))
-        assert await until(lambda: any(op == "noteOn" for _, op, _ in writes[n:]))
-        t_on = [t for t, op, _ in writes[n:] if op == "noteOn"][0]
-        assert await until(lambda: any(op == "noteOff" for _, op, _ in writes[n:]))
-        t_off = [t for t, op, _ in writes[n:] if op == "noteOff"][0]
-        # 400 ms game time at 20x scale: real gap well under 1 s / 20
-        assert (t_off - t_on) * 20 < 1.0, (t_off - t_on) * 20
-        ops = [op for _, op, _ in writes[n:]]
-        # win: a short high note, also stopped
+        assert await until(lambda: any(op == "sound" for _, op, _ in writes[n:]))
+        # white flash, then the red color comes back
+        assert await until(lambda: len([w for w in writes[n:] if w[1] in ("leds", "ledsIdx")]) >= 2)
+        # win: white flash and the cat sound again
         m = len(writes)
         send({"type": "splatgame", "from": "wand", "e": "win"})
-        assert await until(lambda: [op for _, op, _ in writes[m:]].count("noteOff") >= 1)
+        assert await until(lambda: any(op == "sound" for _, op, _ in writes[m:]))
+        assert not any(op in ("noteOn", "noteOff", "tasksOff") for _, op, _ in writes[n:])
         send({"type": "stop"})
         assert await until(lambda: h.running_game is None)
         assert not [p for p in prints if "FAIL" in p or "ERR" in p], prints
