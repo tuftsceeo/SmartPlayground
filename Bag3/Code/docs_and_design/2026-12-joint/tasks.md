@@ -18,11 +18,11 @@ Each task is counted once, in the column for its current status.
 | Session | Tasks (incl. new) | Checked by oversight | Committed, unchecked | Planned, not done | New, not done |
 |---|---|---|---|---|---|
 | S1 Wand + Icon Display | 19 | 19 | 0 | 0 | 0 |
-| S2 Splat companion | 16 | 15 | 0 | 0 | 1 |
+| S2 Splat companion | 17 | 16 | 0 | 0 | 1 |
 | S3 Controllers + device list + Flasher | 16 | 16 | 0 | 0 | 0 |
 | S4 Knowledge + Simulator | 8 | 8 | 0 | 0 | 0 |
 | Oversight | 5 | 2 | 0 | 3 | 0 |
-| **Total** | **64** | **60** | **0** | **3** | **1** |
+| **Total** | **65** | **61** | **0** | **3** | **1** |
 
 ## S1 — Wand + Icon Display (`joint-s1-wand-display`)
 | # | Task | § | Status |
@@ -65,7 +65,8 @@ Each task is counted once, in the column for its current status.
 | S2.13 | Hardware-run companion section drafted | Testing | Checked (merged; user questions batched by oversight) |
 | S2.14 | Replace the interim size code with S1's `STATUS_MAX` version | §3 | Checked (new 2026-12-02) |
 | S2.15 | `splatsoak` load-test game (wand + Splat files) for hardware plan phase 6 | Testing | Checked (new 2026-12-02; `73fffad`, 78/78 companion tests) |
-| S2.16 | Companion status lights breathe 30-60% once paired, like Bag2 (hardware run: too bright) | — | In progress (new 2026-12-03, user decision) |
+| S2.16 | Companion status lights breathe 30-60% once paired, like Bag2 (hardware run: too bright) | — | Checked (new 2026-12-03, user decision; `1ef312e`: fixed library scalar 0.5 at boot in place of the wand's light sensor, regular colours, 86/86) |
+| S2.17 | Code-pull progress lights use regular colours, not BLUE_DIM (user: no dim colours) | — | In progress (new 2026-12-03) |
 
 ## S3 — Controllers + device list + Flasher (`joint-s3-controllers-app`)
 | # | Task | § | Status |
