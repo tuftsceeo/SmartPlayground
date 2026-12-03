@@ -36,7 +36,6 @@ export const SHARED_KNOWLEDGE = [
     'knowledge/platform.md',
     'knowledge/game_types.md',
     'knowledge/game_patterns.md',
-    'knowledge/splat_host_games.md',
     'knowledge/troubleshooting.md',
 ];
 /** Addendum sent only in Advanced UI mode. */
@@ -73,8 +72,7 @@ export function knowledgeText(files, splatActions) {
     const missing = paths.filter(p => typeof files[p] !== 'string');
     if (missing.length) throw new Error(`knowledge files not loaded: ${missing.join(', ')}`);
     const splat = '# SPLAT ACTION NAMES\n\n' +
-        'For a Splat from splats.unit(i) (a solo wand) or net.splat(i) ' +
-        '(a Splat host game, host only):\n\n' +
+        'For the Splat from splats.unit(0) (in a [DEVICE: splat] file only):\n\n' +
         `- colors (.color): ${splatActions.colors.join(', ')}; ` +
         '.color(name, part) sets only that part: "inner" (middle ring), "outer" (points in the arms), ' +
         '"left" or "right" (that half); the other lights keep their color\n' +
@@ -165,6 +163,7 @@ export const BRIEF_FIELDS = [
     ['what_happens', 'What happens'],
     ['start_and_end', 'Start and next round'],
     ['cards', 'Cards'],
+    ['classes', 'Other classes nearby'],
     ['defaults', 'Defaults I chose'],
 ];
 

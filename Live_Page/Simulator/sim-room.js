@@ -4,12 +4,10 @@
  *
  * The wand is always shown. Panels come from a registry and appear only when
  * `wants(capabilities)` says the loaded game uses them; capabilities are
- * py/runtime.py get_capabilities() (lobby_game, local_splats, splats_min,
- * splats_max, uses_display, has_display_file, ...). Built in here: the
- * icon displays (js/panels/display.js), which are devices of their own that
- * a game with a display file wakes, and for a lobby game the Splat
- * panel (js/panels/splats.js), which draws the wand's own Splats from the
- * room's lobby game host (js/lobby_game.js), and the other wands (js/panels/wands.js).
+ * py/runtime.py get_capabilities() (uses_display, uses_radio,
+ * has_display_file, ...). Built in here: the icon displays
+ * (js/panels/display.js), which are devices of their own that a game with
+ * a display file wakes, and the other wands (js/panels/wands.js).
  * A game has no other wands unless its settings say it is for more than
  * one, or "+ Add a wand" adds one; each is a real <wand-sim> on the room's
  * bus once clicked.
@@ -21,6 +19,9 @@
  *   source         wand code instead of a vendored game (as <wand-sim>)
  *   displaySource  the display half (_icon.py text); null = look for a
  *                  vendored display file named after the game
+ *   splatSource    the Splat companion half (_splat.py text, SPLATS_LOCAL = 1),
+ *                  or null; settings.splats companions run it (js/panels/companion.js).
+ *                  Set it before `source`, like displaySource.
  *   displayIcons   {name: icon file text | duty[768]} for the display game;
  *                  merged over the vendored game's icons. Setting it rewrites
  *                  the icon files, which is how an icon edit reaches a
@@ -29,23 +30,17 @@
  * Every icon display gets start_game for a game with a display file. Its
  * prints leave as display-print events (detail: { text, mac }).
  *   bus, clock     the room's bus (js/bus.js) and clock (js/clock.js)
- *   lobbyGame      the lobby game host (js/lobby_game.js), once the wand has booted
  *   wand           the inner <wand-sim>
  *   capabilities   the last capabilities, or null
  *   autostart, profile   passed to the inner <wand-sim>
- *   settings       the game's simulator settings, or null: { splats
- *                  (Splats each wand starts with, 0..2, default 1), wands
- *                  (how many wands the game is for, 1..4, default 1),
- *                  splat_host (Splats on the game's Splat host, 0..4; a
- *                  Splat host game's wands then default to 0 Splats) }.
- *                  Set it before `source`: the Splat count reaches the wand
- *                  ahead of the game loading.
+ *   settings       the game's simulator settings, or null: { wands (how
+ *                  many wands the game is for, 1..4, default 1), splats
+ *                  (Splat companions for the splat file, 0..4, default 1) }.
  *
  * Methods passed to the inner <wand-sim>: start(), stop(), restart(),
  * showOverlay(), hideOverlay().
  *
- * Events: room-capabilities (detail: capabilities), room-radio (detail:
- * { text, type }: one line per pw_* lobby game frame on the bus), and <wand-sim>'s own
+ * Events: room-capabilities (detail: capabilities), and <wand-sim>'s own
  * events (FORWARDED below), re-dispatched from the room so a host page can
  * listen on the room itself.
  */
@@ -55,10 +50,9 @@ import { createBus, BROADCAST } from "./js/bus.js";
 import { createClock } from "./js/clock.js";
 import { hexToBytes } from "./js/radio.js";
 import { createDisplaysPanel, DISPLAY_STYLE, ROOM_MAC } from "./js/panels/display.js";
-import { createSplatPanel, splatCard, SPLAT_STYLE } from "./js/panels/splats.js";
+import { SPLAT_STYLE } from "./js/panels/splats.js";
+import { createCompanionPanel, COMPANION_STYLE } from "./js/panels/companion.js";
 import { createWandsPanel, WANDS_STYLE } from "./js/panels/wands.js";
-import { createLobbyGameHost } from "./js/lobby_game.js";
-import { WAND_RGB, identityName } from "./js/peers.js";
 import { attachWand } from "./js/pyboot.js";
 
 export const WAND_MAC = "02:00:00:00:0a:01";
@@ -108,11 +102,11 @@ class SimRoom extends HTMLElement {
     this.capabilities = null;
     this._source = null;
     this._displaySource = null;
+    this._splatSource = null;
     this._displayIcons = null;
     this._panels = new Map(); // id -> { spec, box, instance }
     this._manifest = null;
     this._loadSeq = 0;
-    this.lobbyGame = null;
     this._profile = null;
     this._autostart = null;
     this._settings = null;
@@ -121,20 +115,6 @@ class SimRoom extends HTMLElement {
   get settings() { return this._settings; }
   set settings(v) {
     this._settings = v || null;
-    this._applyGameSplats();
-  }
-
-  /** Splats each wand starts a newly loaded game with. */
-  get gameSplats() {
-    const n = this._settings?.splats;
-    if (Number.isInteger(n) && n >= 0 && n <= 2) return n;
-    return this.hostSplats === null ? 1 : 0;
-  }
-
-  /** Splats on the game's Splat host (settings splat_host, 0..4), or null. */
-  get hostSplats() {
-    const n = this._settings?.splat_host;
-    return Number.isInteger(n) && n >= 0 && n <= 4 ? n : null;
   }
 
   /** Wands the loaded game is for, this one included. */
@@ -143,9 +123,10 @@ class SimRoom extends HTMLElement {
     return Number.isInteger(n) && n >= 1 ? n : 1;
   }
 
-  _applyGameSplats() {
-    this.wand?.pyodide?.pyimport("runtime").set_game_splats(this.gameSplats);
-    this.panel("wands")?.setGameSplats(this.gameSplats);
+  /** Splat companions for the splat file (settings.splats, default 1). */
+  get splatCount() {
+    const n = this._settings?.splats;
+    return Number.isInteger(n) && n >= 0 ? Math.min(n, 4) : 1;
   }
 
   get autostart() { return this.wand ? this.wand.autostart : !!this._autostart; }
@@ -171,6 +152,7 @@ class SimRoom extends HTMLElement {
   stop() {
     this.panel("wands")?.stop();
     this.panel("displays")?.stop?.();
+    this.panel("splats")?.stop?.();
     return this.wand?.stop();
   }
   showOverlay(kind, opts) { return this.wand?.showOverlay(kind, opts); }
@@ -186,6 +168,12 @@ class SimRoom extends HTMLElement {
   get displaySource() { return this._displaySource; }
   set displaySource(v) {
     this._displaySource = v || null;
+    if (this.capabilities) this._refresh();
+  }
+
+  get splatSource() { return this._splatSource; }
+  set splatSource(v) {
+    this._splatSource = v || null;
     if (this.capabilities) this._refresh();
   }
 
@@ -225,9 +213,8 @@ class SimRoom extends HTMLElement {
         .box-head h3 { font: 800 15px 'Nunito', system-ui, sans-serif; margin: 0; }
         ${DISPLAY_STYLE}
         ${SPLAT_STYLE}
+        ${COMPANION_STYLE}
         ${WANDS_STYLE}
-        /* Simple mode is the wand alone; its Splats are drawn in its pad. */
-        :host(:not([advanced])) .box[data-panel="splats"] { display: none; }
       </style>
       <div class="top" data-slot="top"></div>
       <div class="room">
@@ -273,9 +260,9 @@ class SimRoom extends HTMLElement {
   }
 
   restart() {
-    this.lobbyGame?.retap();
     this.panel("wands")?.restart();
     this.panel("displays")?.restart?.();
+    this.panel("splats")?.restart?.();
     return this.wand?.restart();
   }
 
@@ -290,20 +277,6 @@ class SimRoom extends HTMLElement {
   _attachWand() {
     const py = this.wand.pyodide;
     attachWand(py, { bus: this.bus, clock: this.clock, mac: WAND_MAC, tx: (s, d, h) => this._tx(s, d, h) });
-    py.pyimport("runtime").set_game_splats(this.gameSplats);
-    this.lobbyGame = createLobbyGameHost({ bus: this.bus, clock: this.clock, py, wandMac: WAND_MAC });
-    let queued = false;
-    this.lobbyGame.onChange(() => {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(() => {
-        queued = false;
-        this.panel("splats")?.sync();
-      });
-    });
-    this.lobbyGame.onPwLog((text, frame) => {
-      this.dispatchEvent(new CustomEvent("room-radio", { detail: { text, type: frame.type } }));
-    });
   }
 
   /** Bus send from a Python device; returns the ACK count espnow.send uses. */
@@ -321,9 +294,13 @@ class SimRoom extends HTMLElement {
     return this._manifest;
   }
 
+  _gameSlug() {
+    return this._source ? "custom" : this.wand.game.replace(/\.py$/, "");
+  }
+
   /** {slug, src, icons} for the loaded game's display half, or null. */
   async _resolveDisplay() {
-    const slug = this._source ? "custom" : this.wand.game.replace(/\.py$/, "");
+    const slug = this._gameSlug();
     if (this._displaySource) {
       return { slug, src: this._displaySource, icons: { ...(this._displayIcons || {}) } };
     }
@@ -358,7 +335,7 @@ class SimRoom extends HTMLElement {
     this.capabilities = caps;
     this._display = display;
     this._displaySlug = display ? display.slug : null;
-    this.lobbyGame?.setGame(this._source ? "custom" : this.wand.game.replace(/\.py$/, ""), caps);
+    this._splatGame = this._splatSource ? { slug: display ? display.slug : this._gameSlug(), src: this._splatSource } : null;
     this.dispatchEvent(new CustomEvent("room-capabilities", { detail: caps }));
     // Show and hide every panel first: an update can take a while (the
     // display boots its own Pyodide), and a panel the new game does not use
@@ -396,116 +373,22 @@ class SimRoom extends HTMLElement {
 
   /** What the room's display should run for the current game (or null). */
   get displayGame() { return this._display || null; }
-}
 
-/** The wand's own Splats as a Splat panel group. */
-function wandGroup(lobbyGame) {
-  return {
-    owner: lobbyGame.wandMac, label: "this wand", rgb: WAND_RGB[identityName(lobbyGame.wandMac)],
-    splats: lobbyGame.wandSplats,
-    onButton: (i, down) => lobbyGame.wandSplatButton(i, down),
-    onReady: (i, up) => lobbyGame.wandSplatReady(i, up),
-  };
+  /** What the Splat companions should run ({ slug, src }), or null. */
+  get splatGame() { return this._splatGame || null; }
 }
-
-// The wand's Splats stand in the wand's controls pane like icon displays,
-// in both modes, and move into the all-wands dialog as cards of their own.
-// In advanced mode a card below the wand adds their count and links.
-SimRoom.registerPanel("splats", {
-  slot: "strip",
-  title: "Splats on this wand",
-  wants: (caps) => !!caps.lobby_game || !!caps.splats_local,
-  create(room, box) {
-    const overlay = document.createElement("div");
-    overlay.className = "splat-shelf";
-    overlay.slot = "ctrl";
-    let placedAfter = null;
-    let cards = [];
-    const panel = createSplatPanel({
-      mount: box,
-      overlay,
-      onLocalCount: (n) => {
-        room.lobbyGame.setLocalSplats(n);
-        room.restart();
-      },
-    });
-    let shape = "";
-    let shown = false;
-    panel.sync = () => {
-      if (!shown) return;
-      const group = wandGroup(room.lobbyGame);
-      const key = group.splats.map((s) => s.mac).join("+");
-      if (key !== shape) {
-        shape = key;
-        // Cards hold the old toys; drop them before drawing new ones.
-        for (const c of cards) c.remove();
-        cards = [];
-        panel.setGroups([group]);
-        if (group.splats.length) room.wand.appendChild(overlay);
-        else overlay.remove();
-        if (placedAfter) panel.placeIn(placedAfter);
-      } else {
-        panel.refresh();
-      }
-    };
-    panel.show = () => { shown = true; };
-    // Into the all-wands dialog as one card per Splat, after `after` (the
-    // wand's card), or back into the controls pane with null.
-    panel.placeIn = (after) => {
-      for (const c of cards) {
-        const dev = c.querySelector(".splat-dev");
-        if (dev) overlay.appendChild(dev);
-        c.remove();
-      }
-      cards = [];
-      placedAfter = after;
-      let at = after;
-      if (!at) return;
-      for (const dev of [...overlay.querySelectorAll(":scope > .splat-dev")]) {
-        const card = splatCard(dev);
-        at.after(card);
-        cards.push(card);
-        at = card;
-      }
-    };
-    panel.unmount = () => {
-      panel.placeIn(null);
-      shown = false;
-      shape = "";
-      overlay.remove();
-    };
-    return panel;
-  },
-  update(panel, caps) {
-    panel.setLocalCount(caps.local_splats ?? 1);
-    panel.show();
-    panel.sync();
-  },
-  hide(panel) {
-    panel.unmount();
-  },
-});
 
 // The one "View Multiple Device Simulation" button and its overlay with
 // every wand and display side by side. Shown for a game that sends on the
-// radio, has a display file, is a lobby game, or is set for more than one
-// wand.
+// radio, has a display file, or is set for more than one wand.
 SimRoom.registerPanel("wands", {
   slot: "top",
   bare: true,
   title: null,
-  wants: (caps, room) => !!caps.lobby_game || !!caps.uses_radio || !!caps.uses_display
-    || !!caps.has_display_file || room.gameWands > 1,
-  create(room, box) {
-    const panel = createWandsPanel({ mount: box, room });
-    panel.setGameSplats(room.gameSplats);
-    return panel;
-  },
+  wants: (caps, room) => !!caps.uses_radio || !!caps.uses_display
+    || !!caps.has_display_file || room.gameWands > 1 || !!room.splatSource,
+  create: (room, box) => createWandsPanel({ mount: box, room }),
   update(panel, caps, room) {
-    panel.setGame(caps);
-    // A Splat host game: a Splat host wand, with the settings' Splats (or
-    // the game's SPLATS_MIN) paired.
-    if (caps.splat_host) panel.ensureHost(room.hostSplats ?? Math.min(4, caps.splats_min || 1));
     // Settings for a different number of wands start over with that many
     // wand slots. New code for the same number keeps the wands as they
     // are; live ones have already been handed the new code.
@@ -534,6 +417,19 @@ SimRoom.registerPanel("displays", {
   update(panel, caps, room) {
     const seq = room._loadSeq;
     return panel.sync(room.displayGame, () => seq !== room._loadSeq);
+  },
+});
+
+// Splat companions, one per Splat, for a game with a splat file
+// (room.splatSource); each its own device on the bus, like the displays.
+SimRoom.registerPanel("splats", {
+  slot: "strip",
+  title: null,
+  wants: () => true,
+  create: (room) => createCompanionPanel({ room }),
+  update(panel, caps, room) {
+    const seq = room._loadSeq;
+    return panel.sync(room.splatGame, () => seq !== room._loadSeq);
   },
 });
 

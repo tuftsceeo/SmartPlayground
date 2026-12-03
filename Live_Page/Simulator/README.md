@@ -13,8 +13,11 @@ design artboards in
 Games: `jump`, `shake`, `shake_rainbow`, `sound`, `rainbow`, `jumpin`,
 `nfc_sound`, `gestures`, `simpleicecream`, `melody`, `cooking`,
 `multiicecream`, `freeze_dance`, `goalrace`, `color_quest`, `finddevice`,
-and the lobby games `lobbytest`, `splattag` and `relaycolor`
-(`target.py` is vendored beside them for `color_quest`).
+`splatecho`, `colorsays`, `echobeat`, `movemixer` and `picturemoves`
+(`target.py` is vendored beside them for `color_quest`). Lobby, Splat host
+and wand Splat games are gone: the wand refuses a game declaring
+`SPLAT_HOST`, `SPLATS_MIN`, `PLAYERS_MIN` or `SPLATS_LOCAL`, as
+`Wand Module/main.py` does.
 
 ## `<sim-room>`
 
@@ -26,17 +29,15 @@ classified as on the device; each device gets its own MAC through
 `network.WLAN().config('mac')`.
 
 Panels appear from the loaded game's capabilities (`get_capabilities()`:
-`lobby_game`, `local_splats`, `splats_min`, `splats_max`, `uses_display`,
-`has_display_file`). New panels register with `SimRoom.registerPanel(id,
+`uses_display`, `uses_radio`, `has_display_file`). New panels register with `SimRoom.registerPanel(id,
 {slot, title, wants, create, update, hide})`.
 
 The room re-dispatches `<wand-sim>`'s events and passes through its
 `autostart`, `profile`, `start()`, `stop()`, `restart()`, `showOverlay()`
 and `hideOverlay()`, so a host can use it in place of `<wand-sim>`;
-ChatBroadcast's preview and example detail view do. It also emits
-`room-radio` (`detail` is `{ text, type }`, one line per lobby game `pw_*` frame
-on the bus), and each icon display's prints arrive as `display-print`
-(`detail` is `{ text, mac }`, composed, bubbling).
+ChatBroadcast's preview and example detail view do. Each icon display's
+prints arrive as `display-print` and each Splat companion's as
+`companion-print` (`detail` is `{ text, mac }`, composed, bubbling).
 
 The simulator draws no log, console, serial or radio text. Every such line
 leaves as an event (`sim-log`, `sim-error`, `display-print`, `room-radio`,
@@ -60,16 +61,10 @@ Developer mode footer, and `index.html` in a `<pre>` under the room.
   dimmed by the game's intensity. Off cells are dark gray on a black
   diffuser inside a charcoal case.
 
-- **Splats:** for a lobby game (`SPLATS_MIN`), the wand's Splats stand
-  beside the wand like icon displays, one per paired Splat, and each gets
-  its own card in the Multiple Device view (the `wand_splats`
-  setting; none, none drawn); a click on one presses it. See "Lobby games"
-  below.
-- **Advanced mode only** (the `advanced` attribute): a "Splats on this wand"
-  card (count and "in reach" boxes) for a lobby game.
+- **Splat companions:** see "Splat companions" below.
 - **View Multiple Device Simulation** (both modes): one button, shown for a
   game that sends on the radio (`enow.broadcast` / `send_to`), has a display
-  file, is a lobby game, or has a `wands` setting above 1. It opens every
+  file or a splat file, or has a `wands` setting above 1. It opens every
   wand and display side by side. "+ Add a wand" and "+ Add a display" are
   in that overlay only. The main screen runs this one wand alone; opening
   and closing the overlay restart the game.
@@ -80,54 +75,33 @@ pacing.
 ### Settings
 
 `<sim-room>`'s `settings` property carries what the game code does not:
-`{ wand_splats, wands }`. `wand_splats` (0–2, default 1) is how many Splats
-each wand starts a newly loaded game with; `wands` (1–4, default 1) is how
-many wands the game is for. ChatBroadcast reads them from the chat model's
-`[GAME_SETTINGS: {...}]` marker and hides it from the chat. Set them before
-`source`. The wand firmware reads neither; a game learns its Splats from
-`net.local.count`.
+`{ wands, splats }`. `wands` (1–4, default 1) is how many wands the game is
+for; `splats` (0–4, default 1) is how many Splat companions run the splat
+file. ChatBroadcast reads them from the chat model's `[GAME_SETTINGS: {...}]`
+marker and hides it from the chat. Set them before `source`. The firmware
+reads neither.
 
-## Lobby games
+Other wands: a game has none unless `wands` is more than 1 or the overlay's
+"+ Add a wand" adds one. The wands `wands` calls for wait as slots, running
+nothing, until the overlay opens; then each starts another `<wand-sim>`
+running the same game on the room's bus and clock with its own MAC
+(`02:00:00:00:0A:02` on) and its own Pyodide.
 
-A game that declares `SPLATS_MIN` runs as `MockWand/main.py` runs it: the
-wand builds its `splatpair.SplatPairing`, `lobby_game.enter()` finds a lobby or
-opens one, and `play()` gets the `lobby_game.Net` as its eighth argument
-(`runtime._run_lobby`). All of it is the vendored code: `lobby_game.py`,
-`pwire.py`, `splatpair.py`, `pairing.py` and `splat_api.py`.
+## Splat companions
 
-What stands in for what:
-
-- **BLE:** `py/shims/splat_hub.py` replaces `splat_hub.py`,
-  `splat_link.py` and `ble_splat.py`. Its links are ready unless unplugged
-  (the "in reach" boxes, advanced mode), so `splat_api.SplatGroup`, the pairing glow and
-  `net`'s ready mask (`splat_lost` / `splat_back`) run unchanged. Writes
-  (color, sound, note, off) are drawn on the Splats; a click on one is a
-  button press on the Splat, held at least 250 ms.
-- **Pairing:** the wand holds `wand_splats` Splats (`runtime.set_game_splats`),
-  set when a different game or setting loads. The advanced card's −/+
-  changes it until then (and restarts the game). MACs are
-  `5A:00:<wand's last two bytes>:00:<i>`.
-  There are no Splat cards, `/pairing.json`, `pw_who` claim checks or the
-  30 s connect deadline.
-- **Other wands:** a game has none unless `wands` is more than 1 or
-  the overlay's "+ Add a wand" adds one. The wands `wands` calls for wait
-  as slots, running nothing, until the overlay opens; then each starts
-  another `<wand-sim>` running the same game, and "+ Add a wand" starts one
-  at once. Each runs on
-  the room's bus and clock with its own MAC (`02:00:00:00:0A:02` on) and
-  Splats, so every wand runs the vendored `lobby_game.py` and the game's own
-  `play()`. A game that is not a lobby game gets other wands only from
-  `wands`; they run its `play()` on the same bus, with no Splats. Each
-  boots its own Pyodide. New code reaches the running ones; a game for a
-  different number of wands, or one that neither is a lobby game nor sets
-  `wands` above 1, starts over.
-- **Protocol peers:** `js/peers.js` virtual peers speak `lobby_game.py`'s `pw_*`
-  frames (find, lobby, join, start, heartbeat with the ready mask, pooled
-  `pw_cmd`, `pw_evt`, `pw_msg`, leave, end, `q` dedupe) and run no game
-  code. `js/headless.js` and the tests use them; the room does not. Where a
-  game needs the other wands to act, a short script in `js/peers.js`
-  (`GAME_SCRIPTS`) plays their part: `lobbytest`'s follower button and
-  leader lighting, `relaycolor`'s token passing.
+A game's `splat` file (`SPLATS_LOCAL = 1`, set as `<sim-room>.splatSource`
+before `source`) runs on `settings.splats` companions (default 1), one per
+Splat, each its own Pyodide device on the bus like an icon display
+(`js/panels/companion.js`, `py/companion_host.py`). Each copies
+`SplatCompanions/main.py`'s idle loop and calls
+`play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None)`: `nfc`, `buz`
+and `accel` do nothing, `leds` is the 3 status lights (`fill` / `off`),
+`enow` is the vendored `espnow_manager` (the wand's copy, not
+SplatCompanions'), and `splats` is one Splat (`unit(0)`, `poll()` returning
+`("press", 0)`, `("release", 0)` or None) over the vendored `splat_api`.
+`py/shims/splat_hub.py` stands in for BLE; writes are drawn on the Splat and
+a click presses it (held at least 250 ms). Companion MACs are
+`02:00:00:00:0e:01` up; the room unicasts `start_game` to each.
 
 In a room the wand's ticks mirror the room clock
 (`time_patch.set_clock_anchor`, re-synced every second by `js/pyboot.js`
@@ -136,31 +110,7 @@ In a room the wand's ticks mirror the room clock
 Pyodide loads with WebAssembly's JSPI hidden (`js/pyboot.js`
 `loadPyodideNoJspi`), the path it takes under Node. With JSPI, Pyodide
 0.27.0 on Chrome 152 stops with a fatal "function signature mismatch" or
-"invalid address in funcref table" after about a minute of lobby game play.
-
-## Headless runs
-
-`tools/sim_run.mjs` runs a lobby game in Pyodide under Node, with no
-browser (`js/headless.js`): the same wand, peers and Splats on a bus and a
-clock running 4x real time.
-
-```bash
-node Bag3/Code/Simulator/tools/sim_run.mjs --game splattag --seconds 20
-node Bag3/Code/Simulator/tools/sim_run.mjs --file my_game.py --verbose
-```
-
-Three scenarios: **lead** (the wand leads, follower peers fill the lobby to
-`SPLATS_MIN`, the wand's button starts it, random Splat and button presses
-for `--seconds`, then the stop card), **follow** (a leader peer runs the
-game with the wand in it, then ends it) and **lost** (the leader goes
-silent). It reports exceptions, and an unhandled `end` or `leader_lost` when
-`play()` does not return after the leader ends the game or goes silent;
-exit 1 on either. `ChatBroadcast/tools/prompt_eval.mjs` runs every generated
-lobby game through it (`simRun`), and `prompt_eval.mjs --self-test-sim`
-checks that on a good and two broken games.
-
-Pyodide comes from its npm package: `PYODIDE_DIR`, or fetched once with
-`npm pack` into the OS temp dir.
+"invalid address in funcref table" after about a minute of play.
 
 ## Run locally
 
@@ -210,17 +160,14 @@ python3 -m pytest
 ```
 
 - `test_transform.py` — pure AST sync→async transform (no Pyodide).
-- `test_radio.py` / `test_icon_host.py` — the radio stack and capabilities,
-  and the display host running IconDisplay's goalrace.
-- `test_lobby_game.py` — lobby games on the wand: lobby, start, pooled
-  commands, Splat presses and the ready mask, against hand-written peer
-  frames.
+- `test_radio.py` / `test_icon_host.py` / `test_companion_host.py` — the
+  radio stack and capabilities, the display host running IconDisplay's
+  goalrace, and the Splat companion host.
 - `node --test tests/js/*.test.mjs` — bus, clock and payload helpers, and
-  the virtual peers against each other (`peers.test.mjs`).
-- `node tools/sim_run.mjs --game lobbytest` — a lobby game end to end,
-  headless (see "Headless runs").
+  the Splat model against `splat_api.py`.
 - `node tools/room_smoke.mjs` — Playwright: goalrace in `<sim-room>`, an
-  icon display is added and reacts to `goal`. Serves `Bag3/Code/`; Pyodide
+  icon display is added and reacts to `goal`; two Splat companions run a
+  splat file and answer a press. Serves `Bag3/Code/`; Pyodide
   is answered from a local copy of its npm package (see the script header).
 - `test_golden_frames.py` / `test_new_games.py` / `test_capabilities.py` —
   CPython asyncio harness that loads shims + devices + transformed games and

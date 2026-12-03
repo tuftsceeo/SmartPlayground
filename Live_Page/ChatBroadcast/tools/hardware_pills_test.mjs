@@ -15,9 +15,8 @@ const labels = (r) => requirementPills(r).map((p) => p.label);
 t("one wand, no extras: a Wand pill", () => {
   assert.deepEqual(labels(buildHardwareReqs({ code: "", gameName: "Red Flash" })), ["Wand"]);
 });
-t("two or more wands are counted; a lobby game says Wands", () => {
+t("two or more wands are counted", () => {
   assert.deepEqual(labels(buildHardwareReqs({ gameName: "x", minWands: 3 })), ["3 wands"]);
-  assert.deepEqual(labels(buildHardwareReqs({ gameName: "x", code: "SPLATS_MIN = 1\n" })), ["Wands"]);
 });
 t("NFC count leaves out getcode:<slug> and <slug>", () => {
   const code = 'COMMANDS = {"red", "blue"}\n';
@@ -29,7 +28,6 @@ t("one of a device is named, two or more are counted", () => {
 });
 t("deviceLine joins the same words", () => {
   assert.equal(deviceLine(deviceNeeds({ wands: 2, displays: 1, nfcTags: 3 })), "2 wands · icon display · 3 NFC tags");
-  assert.equal(deviceLine(deviceNeeds({ open: true })), "Wands");
 });
 
 if (failed) { console.log(`\n${failed} failed`); process.exit(1); }

@@ -8,7 +8,7 @@
  * MockWand/main.py's _launch_game() and IconDisplay/main.py's.
  */
 import { ROLES as ROLE_TABLE, signatureFor } from './roles.js';
-import { splatGameProblems } from './splat/splatGameCheck.js';
+import { splatGameProblems, companionGameProblems } from './splat/splatGameCheck.js';
 import { unknownSplatActionsIn } from './splat/splatActionCheck.js';
 
 /** Required play() parameter names, in order, keyed by device role. */
@@ -99,8 +99,10 @@ export function validateGameSignature(code, role) {
 
 /**
  * Check a game file before sending: its role's signature, and for the
- * wand the size the wand can load, its Splat declarations and `net` use
- * (splatGameCheck.js), and its Splat action names (splatActionCheck.js).
+ * wand the size the wand can load, no lobby or Splat declarations or
+ * use of `net` / `splats`
+ * (splatGameCheck.js), and its Splat action names (splatActionCheck.js);
+ * for the Splat companion, its SPLATS_LOCAL = 1.
  * @param {string} code
  * @param {string} role  a key of ROLE_SIGNATURES
  * @returns {[boolean, string|null]} [ok, error message]
@@ -126,6 +128,10 @@ export function validateGameCode(code, role) {
             return [false, `The wand game uses Splat action names the Splats do not have: `
                 + `${unknown.join(', ')}.`];
         }
+    }
+    if (role === 'splat') {
+        const problems = companionGameProblems(code);
+        if (problems.length) return [false, problems.join('\n')];
     }
     return [true, null];
 }

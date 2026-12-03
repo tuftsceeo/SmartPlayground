@@ -254,17 +254,15 @@ export function stripGameBrief(text) {
     return text.replace(/\[GAME_BRIEF\][\s\S]*?(\[\/GAME_BRIEF\]|$)/g, "").trim();
 }
 
-/** Splats per wand and on a Splat host the simulator can show, and how many wands it can hold a game for. */
-const SETTINGS_LIMITS = { splats: [0, 2], wands: [1, 4], splat_host: [0, 4] };
+/** How many Splats (each with its companion) and wands the simulator can hold a game for. */
+const SETTINGS_LIMITS = { splats: [0, 4], wands: [1, 4] };
 
 /**
  * Simulator settings from a [GAME_SETTINGS: {...}] marker, or null.
  *
  * The game code does not carry these; only the practice window reads them.
- * `splats` is how many Splats a solo wand game uses (0..2);
- * `wands` is how many wands the game is meant for (1..4), not counting a
- * Splat host; `splat_host` is how many Splats a Splat host game's host
- * wand holds (0..4). A field that is
+ * `splats` is how many Splats, each with its own companion, the game is
+ * for (0..4); `wands` is how many wands it is meant for (1..4). A field that is
  * missing, not a whole number or out of range is left out, and a marker
  * whose JSON does not parse gives null.
  */

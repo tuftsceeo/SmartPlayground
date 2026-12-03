@@ -20,13 +20,13 @@ Read this whenever a game involves more than one wand, or a wand plus the icon d
   repeat that state about once a second, so a wand that missed it, or joined late, catches up.
 - **Every file exits** on `"stop"` / `"start_game"`, whatever its role.
 - **Games repeat.** Every game celebrates a win and then starts a new round, forever, until a
-  stop message (`"stop"`, `"start_game"`, an exit card, or `("end",)` in a lobby game). Never
+  stop message (`"stop"`, `"start_game"`, or an exit card). Never
   return from `play()` because someone won.
 - **Hold actions fill a light.** Game text for any hold (a button held to start or to trigger)
   says "hold until the light fills".
 - **Say how many wands it is for.** A game played on more than one wand writes
   `[GAME_SETTINGS: {"wands": N}]` after the code (platform rules), N from 2 to 4, so the practice
-  window starts with that many wands. A Splat host game also gives `splat_host`; a solo Splat game gives `splats` (1-2) and `"wands": 1`.
+  window starts with that many wands. A game with a splat file also gives `splats` (1-4).
 
 ## Designing the messages
 
@@ -53,10 +53,12 @@ start the music.").
 Every wand plays the same game independently (a shake counter, a color hunt). No messages are
 needed. This is the simplest multi-player game: each child holds a wand running the same file.
 
-## Pattern B — many wands with roles
+## Pattern B — role cards
 
 One wand leads and the others follow (Freeze Dance: the caller starts and freezes; players dance
-or hold still), or wands play on teams.
+or hold still), or wands play on teams. **Roles come from cards, never from join order or a
+lobby**: whoever taps the `"caller"` card is the caller, and every other wand stays a player.
+A second caller card simply makes a second caller; the game still works.
 
 ```python
 # Inside the wand's play(): the role is chosen by card, with a default.
@@ -104,6 +106,41 @@ the slug-as-type rule and uses the types `"goal"` and `"winner"`; new games use 
   `{"type": "<slug>", "e": "winner", "team": "green"}`.
 - Wands: on the winner message, the winning team celebrates and the others show a friendly
   "next round" color. Nobody is out.
+
+## Pattern E — waiting screen for N players
+
+Use only when the game cannot start with fewer than N wands (a pass-the-ball game needs 2).
+There is no lobby and no host: every wand runs the same rule, so they all start together.
+
+- Every wand broadcasts `{"type": "<slug>", "e": "here"}` about once a second.
+- Each wand remembers the `mac` of every wand it heard in the last 3 seconds, and counts itself.
+- While fewer than N are present, **every** wand shows the same waiting screen (an hourglass),
+  and buttons and motion do nothing.
+- As soon as N are present, every wand starts the round. If the count drops below N later, go
+  back to the waiting screen; never end the game.
+
+```python
+NEED = 2                               # wands this game needs
+seen = {}                              # mac -> last time heard
+...
+now = time.ticks_ms()
+if frame % 20 == 0:
+    enow.broadcast({"type": "pass", "e": "here"})
+if (msg_type == "raw" and isinstance(data, dict) and data.get("type") == "pass"
+        and data.get("e") == "here"):
+    seen[mac] = now
+for m in list(seen):
+    if time.ticks_diff(now, seen[m]) > 3000:
+        del seen[m]
+waiting = len(seen) + 1 < NEED         # + 1: a wand does not hear itself
+if waiting:
+    leds.show_shape(SHAPE_HOURGLASS, WHITE)   # buttons and motion ignored
+else:
+    pass                               # the round: read buttons, motion, cards
+```
+
+With other classes nearby, their wands count too unless the game declares `CLASS_ONLY = True`
+(platform section).
 
 ## For young children
 
