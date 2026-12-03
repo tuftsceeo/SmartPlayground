@@ -5,7 +5,7 @@
  */
 import assert from "node:assert/strict";
 import { DistributeState, deviceLabel, signalLevel, deviceNoun, slotsText, displayName,
-  cleanNick, versionOld, companionCode } from "../js/distribute.js";
+  cleanNick, versionOld, companionCode, cleanSlug } from "../js/distribute.js";
 
 let failed = 0;
 function t(name, fn) {
@@ -177,6 +177,13 @@ t("paper remote: never a code target; gm kept and updated by fleet.set", () => {
   assert.deepEqual(s.selectedMacs(), []);
   s.applySet(A, { gm: ["freeze", "tag"] });
   assert.deepEqual(s.rows[0].gm, ["freeze", "tag"]);
+});
+
+t("cleanSlug: lower case, letters/digits/_/- only, 16 max", () => {
+  assert.equal(cleanSlug("  Duck Hunt! "), "duck_hunt");
+  assert.equal(cleanSlug("rain-bow_2"), "rain-bow_2");
+  assert.equal(cleanSlug("abcdefghijklmnopqrstu"), "abcdefghijklmnop");
+  assert.equal(cleanSlug("!!!"), "");
 });
 
 // Joint plan §9: headings by cls, merged scans, fleet.set / fleet.start.

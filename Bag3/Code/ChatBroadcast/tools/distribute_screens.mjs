@@ -261,6 +261,11 @@ try {
     assert.match(await page.locator("#dist-replace h3").innerText(), /Push games to R-707070/);
     assert.equal(await page.locator('.dist-push-opt[data-slug="a_very_long_game_name"]').isDisabled(), true);
     assert.equal(await page.locator(".dist-push-opt.on").count(), 1);                // freeze: already on it
+    await page.locator(".dist-push-input").fill("Duck Hunt!");                     // typed: cleaned
+    assert.equal(await page.locator(".dist-push-input").inputValue(), "duck_hunt");
+    await page.locator(".dist-push-input").press("Enter");
+    assert.equal(await page.locator('.dist-push-opt.on[data-slug="duck_hunt"]').count(), 1);
+    await page.locator('.dist-push-opt[data-slug="duck_hunt"]').click();             // untick again
     for (const g of ["tag", "g3", "g4", "g5", "g6", "g7", "g8"]) await page.locator(`.dist-push-opt[data-slug="${g}"]`).click();
     assert.equal(await page.locator(".dist-push-opt.on").count(), 8);
     assert.equal(await page.locator('.dist-push-opt[data-slug="g9"]').isDisabled(), true);  // 8 max
