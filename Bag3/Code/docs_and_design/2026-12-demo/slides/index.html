@@ -152,11 +152,11 @@
         <h3>Example ID codes</h3>
         <div id="idcodes"></div>
         <div id="splat-bands" style="margin-top:10px"></div>
-        <p class="small muted" style="margin-top:14px">Codes use 12 colours: red, orange, yellow, lime, green, teal, cyan, blue, purple, magenta, pink, white.</p>
+        <p class="small muted" style="margin-top:14px">Codes use 6 colours: red, yellow, green, cyan, blue, purple.</p>
       </div>
     </div>
   </div>
-  <div class="footer"><span>docs_and_design/2026-12-joint/message-format.md · SplatCompanions/mini_splat.py</span><span>Splats</span></div>
+  <div class="footer"><span>SplatCompanions/main.py · mini_splat.py · 2026-12-joint/message-format.md</span><span>Splats</span></div>
 </section>
 
 <!-- 7. Wands -->
@@ -309,11 +309,9 @@ pats.innerHTML =
 ["cat", "chicken", "cow", "dog", "pig", "duck", "elephant", "horse", "goat"].forEach(n => {
   const c = document.createElement("span"); c.className = "chip"; c.textContent = n;
   document.getElementById("splat-animals").append(c); });
-// Companion ID code examples: 3 of the 12 ID colours (device_cfg.ID_COLORS, message-format.md)
-const IDC = { red: "#ff2828", orange: "#ff8000", yellow: "#ffd400", lime: "#a0ff20", green: "#20e040",
-  teal: "#00d8a0", cyan: "#20d0ff", blue: "#2050ff", purple: "#7a30ff", magenta: "#d020ff",
-  pink: "#ff80b0", white: "#e8eef0" };
-const ID_EXAMPLES = [["red", "teal", "magenta"], ["orange", "blue", "lime"], ["pink", "cyan", "yellow"]];
+// Companion ID code examples: 3 of the 6 code colours (SplatCompanions/main.py ID_CODE_COLORS, message-format.md)
+const IDC = { red: "#ff2828", yellow: "#ffd400", green: "#20e040", cyan: "#20d0ff", blue: "#2050ff", purple: "#a040ff" };
+const ID_EXAMPLES = [["red", "cyan", "purple"], ["yellow", "blue", "green"], ["green", "red", "cyan"]];
 ID_EXAMPLES.forEach((code, k) => {
   const row = document.createElement("div"); row.className = "idcode"; row.style.margin = "18px 0";
   row.innerHTML = `<span style="font-size:30px;width:170px">Splat ${k + 1}</span>` +
