@@ -159,6 +159,17 @@ NFC_POLL_FRAMES = 12      # idle frames between card reads (a read is 200-500 ms
 UID_REPEAT_MS = 1200      # ignore the same uid until it has been away this long
 IDLE_REPAINT_FRAMES = 12  # ~1 s at IDLE_FRAME_MS
 BOOT_SCREEN_HOLD_MS = 1200
+
+# Clean-boot flag, as on the wand (Wand Module/main.py): with /boot_ok on
+# flash the boot is fast -- no boot screen, no hold, no memory dump. A debug
+# boot (no /boot_ok) that finishes clean writes it; any warning removes it so
+# the next boot shows the boot screen again. Delete /boot_ok to force one.
+BOOT_OK_PATH = "/boot_ok"
+try:
+    os.stat(BOOT_OK_PATH)
+    DEBUG_BOOT = False
+except OSError:
+    DEBUG_BOOT = True
 # How long a silent USB link may hold the panel before idle takes it back.
 USB_QUIET_MS = 300000     # 5 minutes
 
@@ -548,6 +559,15 @@ def _queue_push(data):
                      data.get("replace") or "")
 
 
+class _QuietBoot:
+    """Stands in for shapes.BootScreen on a fast boot: nothing is drawn."""
+
+    def stage_ok(self, stage, row_colors=None):
+        pass
+
+    stage_warn = stage_ok
+
+
 # ─────────────────────────────────────────────
 # MAIN
 # ─────────────────────────────────────────────
@@ -559,12 +579,15 @@ def _boot():
     print("\n" + "=" * 50)
     print("  Icon display")
     print("  Hub type: %s" % HUB_TYPE)
+    print("  Boot: %s" % ("debug" if DEBUG_BOOT else "fast"))
     print("=" * 50)
+    t0 = time.ticks_ms()
 
     # ── ESP-NOW init — radio-first, ahead of every other boot stage ──
     enow = ESPNowManager()
-    memprobe.probe("pre-enow")   # BENCH
-    memprobe.frag("pre-enow")    # BENCH
+    if DEBUG_BOOT:
+        memprobe.probe("pre-enow")   # BENCH
+        memprobe.frag("pre-enow")    # BENCH
     radio_ok = False
     try:
         enow.init()
@@ -587,9 +610,10 @@ def _boot():
     icon_store.ensure_dir()
     panel = icon_matrix.Matrix(pin=LED_PIN, intensity=IDLE_INTENSITY)
     leds = panel
-    memprobe.probe("post-panel")  # BENCH
+    if DEBUG_BOOT:
+        memprobe.probe("post-panel")  # BENCH
     import shapes
-    boot = shapes.BootScreen(panel)
+    boot = shapes.BootScreen(panel) if DEBUG_BOOT else _QuietBoot()
     panel.set_intensity(IDLE_INTENSITY)
     boot.stage_ok(0, [None, None, None,
                       shapes.STAGE_OK if radio_ok else shapes.STAGE_WARN])
@@ -605,7 +629,8 @@ def _boot():
     server = IconServer(panel, debug=False, is_game=is_game)
     server.start()
     boot.stage_ok(3)
-    memprobe.probe("post-server")  # BENCH
+    if DEBUG_BOOT:
+        memprobe.probe("post-server")  # BENCH
 
     # ── Stage 4: NFC, when one is fitted ── v1 has a WS1850S on SDA 22,
     # v2 a PN532 on SDA 16 (lib/hubtype.py). Try each pin pair; nfc_detect
@@ -647,8 +672,24 @@ def _boot():
         print("  No card reader fitted (hubtype has_nfc is False)")
         boot.stage_warn(4)
 
-    time.sleep_ms(BOOT_SCREEN_HOLD_MS)
-    boot.clear()
+    ms = time.ticks_diff(time.ticks_ms(), t0)
+    if radio_ok and (nfc is not None or not HUB_CONFIG.get("has_nfc")):
+        print("  Boot complete -- all systems OK (%d ms)" % ms)
+        if DEBUG_BOOT:
+            try:
+                with open(BOOT_OK_PATH, "w") as f:
+                    f.write("1")
+            except OSError:
+                pass
+    else:
+        print("  Boot complete with warnings (%d ms); next boot is a debug boot" % ms)
+        try:
+            os.remove(BOOT_OK_PATH)
+        except OSError:
+            pass
+    if DEBUG_BOOT:
+        time.sleep_ms(BOOT_SCREEN_HOLD_MS)
+        boot.clear()
     print("  Icon display idle. %d built-in, %d pulled." % (len(GAME_MODULES), n_games))
     return enow, nfc, reader, server
 

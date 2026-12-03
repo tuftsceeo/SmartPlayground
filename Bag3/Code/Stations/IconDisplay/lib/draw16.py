@@ -6,8 +6,8 @@ between pre-authored icons.
 Where the other two drawing paths stop:
     icon_store.read_icon(name, into=panel.src)  plays back a whole authored
         frame from icons/<name>.py -- every state has to exist as a file.
-    shapes.draw_shape(panel, SHAPE_7, rgb)      scales one 5x5 glyph 3x to
-        fill the panel -- one digit at a time, so "12" can't be shown.
+    shapes.draw_shape(panel, SHAPE_7, rgb)      scales one 5x5 glyph 2x into
+        the middle of the panel -- one digit at a time, so "12" can't be shown.
 This module composes a frame in place instead, so a live score, a countdown
 or a progress bar doesn't need a file per value.
 

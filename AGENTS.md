@@ -33,7 +33,7 @@ is MicroPython: no type annotations, `python -m py_compile` is the only static c
   at import, whether or not the code runs) to a module imported ahead of the radio has taken devices
   down twice. Diagnostics go in a separate module, imported lazily after bring-up. See
   [Bag3/Code/docs_and_design/2026-09-23-ap-memory-order.md](Bag3/Code/docs_and_design/2026-09-23-ap-memory-order.md).
-  Exception: the wand's `boot.py` may light the NeoPixel for power-on feedback; nothing else.
+  Exception: the wand's and the icon display's `boot.py` may light one NeoPixel (the icon display: one pixel, never the panel) for power-on feedback; nothing else.
 
 ## Branches
 

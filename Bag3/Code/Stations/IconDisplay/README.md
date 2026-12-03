@@ -162,12 +162,21 @@ taps and nothing else -- the rest of the device still boots and runs.
 
 ## Glyph vocabulary
 
-The display speaks the wand's visual language, scaled 3x onto the 16x16
-panel: a **boot screen** whose left column is one cell per stage (dim white
-started, green ok, amber degraded, red fatal) with data cells beside it, and
-a **static green square** while it waits -- the wand's `idle_default()`, which
-colours that square by battery charge. This device has no battery, so it is
-plain green: powered, idle, nothing wrong.
+The display speaks the wand's visual language, each 5x5 cell drawn as a 2x2
+block (`shapes.GLYPH_SCALE`): a glyph is 10x10 with 3 px of margin on every
+side, so it sits exactly in the middle of the 16x16 panel (3x would be 15x15,
+one pixel off centre). It shows a **boot screen** whose left column is one cell
+per stage (dim white started, green ok, amber degraded, red fatal) with data
+cells beside it, and a **static green square** while it waits (the wand's inner
+3x3, so 6x6 here). On the wand, `idle_default()` colours that square by battery
+charge. This device has no battery, so it is plain green: powered, idle,
+nothing wrong.
+
+**Clean boot**, as on the wand: if `/boot_ok` is on flash, boot is fast, with
+no boot screen, no 1.2 s hold and no memory dump. A debug boot (no `/boot_ok`)
+that finishes clean writes it. Any warning (radio down, or no card reader
+found) removes it, so the next boot shows the boot screen again. Delete
+`/boot_ok` to force a debug boot. Boot prints `Boot: debug` or `Boot: fast`.
 
 `lib/shapes.py` is a PEER copy of `MockWand/lib/leds.py`'s 5x5 `SHAPE_*`
 tuples (data only, no LED driver), plus `draw_shape()` and `wifi_animate()`,
