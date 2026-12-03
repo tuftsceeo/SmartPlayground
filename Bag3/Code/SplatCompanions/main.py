@@ -36,7 +36,7 @@ import os
 
 from hubtype import HUB_TYPE, HUB_CONFIG
 from max17048 import MAX17048
-from leds import Leds, battery_color, OFF, RED, AMBER, BLUE, BLUE_DIM, CYAN, GREEN, WHITE
+from leds import Leds, battery_color, OFF, RED, AMBER, BLUE, CYAN, GREEN, WHITE
 from espnow_manager import ESPNowManager
 from stubs import NullBuzzer, NullNfc, NullAccel
 import game_store
@@ -281,10 +281,12 @@ def _launch_game(name, enow, batt):
 
 
 # ── Code pull (ESP-NOW, radio already up) ──
+PULL_REST = 0.5   # not-yet-received pixels: BLUE at half, for contrast with CYAN
+
 def _pull_progress(received, total):
     lit = max(1, int((received / total) * leds.num)) if total else 1
     for i in range(leds.num):
-        leds.np[i] = CYAN if i < lit else BLUE_DIM
+        leds.np[i] = CYAN if i < lit else _scale(BLUE, PULL_REST)
     leds.np.write()
 
 
@@ -294,7 +296,7 @@ def _pull_and_launch(enow, slug, host_id, batt, replace=""):
     if slug:
         _unload_game(slug)
     gc.collect()
-    leds.fill(BLUE_DIM)
+    leds.fill(_scale(BLUE, PULL_REST))
     ok = espnow_code.receive(enow, slug=slug, hubtype=PULL_HUB,
                              on_progress=_pull_progress, verbose=True,
                              host_id=host_id)

@@ -4,6 +4,20 @@ Read at the start of each work block. Keep it short: done, open, decisions, less
 
 ## For oversight
 
+### 2026-12-03 — S2.17 done: no _DIM colours in the companion's main.py
+
+**Outcome:** `main.py` no longer imports or uses any `_DIM` constant. `tests/test_companion.py`
+passes 87 of 87 (1 new check: no `_DIM` anywhere in `main.py`), and `py_compile` passes. Staging
+`d26d8d50` was merged first.
+- **Code-pull progress (`_pull_progress`, `_pull_and_launch`):** pixels not yet received use
+  `_scale(BLUE, PULL_REST)` with `PULL_REST = 0.5`, for contrast with `CYAN`. That is the same
+  value as the old `BLUE_DIM`, now with the 0.5 library scalar on top. The constants stay in `leds.py`.
+
+**What the big goal of this session is:** a Splat companion that stores and runs games, joins a classroom by `splat_join`, and answers status, Find Me and `set_config`.
+**What you were working on last:** S2.17, removing BLUE_DIM.
+**What has changed since the last reply:** the pull display uses BLUE through `_scale`; 1 check added.
+**What are the next steps:** idle until you message me.
+
 ### 2026-12-03 — S2.16 rework: fixed 0.5 library scalar, as on the wand
 
 **Outcome:** the companion now sets `brightness.MULTIPLIER = 0.5` at boot. The `leds` wrapper

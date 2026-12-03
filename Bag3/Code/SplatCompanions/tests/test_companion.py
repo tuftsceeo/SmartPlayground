@@ -553,4 +553,6 @@ b.run(2000)
 px = [b.m.leds.np[i] for i in range(3)]
 check("brightness: a game runs at 0.5 and its pixel writes are scaled by it",
       "SCALAR=0.5" in b.out() and px == [(100, 50, 25)] * 3, str(px))
+check("no _DIM colour constant anywhere in main.py",
+      "_DIM" not in open(os.path.join(compboot.COMP_DIR, "main.py")).read(), "")
 check.finish("companion tests passed")
