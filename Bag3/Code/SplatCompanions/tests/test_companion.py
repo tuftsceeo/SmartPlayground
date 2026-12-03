@@ -835,4 +835,60 @@ check("notes: sound() after a note stops it first; off() sends soundOff",
 import splat_api  # noqa: E402  (the flash copy)
 check("notes: NOTE_MS at most 1000", 0 < splat_api.NOTE_MS <= 1000, str(splat_api.NOTE_MS))
 
+# Splat Piano (the user's failing ChatBroadcast game, 2026-12-03): press = off(), 150 ms,
+# note() + color(); release = off(). The second press of the same note must send noteOn
+# again, with noteOff and soundOff between the two noteOns.
+PIANO = """
+SPLATS_LOCAL = 1
+import time
+
+def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
+    pad = splats.unit(0)
+    while True:
+        mt, d, mac = enow.poll()
+        if mt in ("stop", "start_game"):
+            return
+        ev = splats.poll()
+        if ev and ev[0] == "press":
+            pad.off()
+            time.sleep_ms(150)
+            pad.note("note_c")
+            pad.color("turnred")
+        elif ev and ev[0] == "release":
+            pad.off()
+        time.sleep_ms(1)
+"""
+SOUNDISH = ("noteOn", "noteOff", "soundOff", "allTasksOff", "allLEDsOff")
+for hold in (200, 1500):        # release before / after the automatic stop
+    b = boot(games={"piano": PIANO})
+    b.run(1500)
+    b.send({"type": "start_game", "name": "piano"})
+    b.run(500)
+    q = len(b.splat().writes)
+    for _ in range(2):
+        b.comp.ble.button(SPLAT_A, True)
+        b.run(hold)
+        b.comp.ble.button(SPLAT_A, False)
+        b.run(800)
+    w = [(t, n) for t, n, d in b.splat().writes[q:] if n in SOUNDISH]
+    names = [n for t, n in w]
+    ons = [i for i, n in enumerate(names) if n == "noteOn"]
+    between = names[ons[0] + 1:ons[1]] if len(ons) == 2 else []
+    check("piano (hold %d ms): press, release, press sends noteOn twice, noteOff then soundOff between"
+          % hold, len(ons) == 2 and "noteOff" in between and "soundOff" in between
+          and between.index("noteOff") < between.index("soundOff"), str(names))
+    t_on = [t for t, n in w if n == "noteOn"]
+    t_off = [t for t, n in w if n == "noteOff"]
+    check("piano (hold %d ms): every noteOn stopped within 1 s" % hold,
+          len(t_off) >= 2 and all(any(0 < o - on <= 1000 for o in t_off) for on in t_on), str(w))
+u = b.m.splat.group.unit(0)
+api = sys.modules[type(u).__module__]      # this boot's splat_api
+api.OFF_SENDS_ALLTASKS = False
+q = len(b.splat().writes)
+u.off()
+check("off(): OFF_SENDS_ALLTASKS = False drops allTasksOff only",
+      [n for t, n, d in b.splat().writes[q:] if n in SOUNDISH] == ["soundOff", "allLEDsOff"],
+      str(b.splat().cmds()[-3:]))
+api.OFF_SENDS_ALLTASKS = True
+
 check.finish("companion tests passed")

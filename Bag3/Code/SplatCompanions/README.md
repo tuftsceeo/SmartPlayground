@@ -47,7 +47,8 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
 - **`lib/splat_api.py` is not a byte copy** (2026-12-03). It differs from the Wand's only in
   notes: `note(name)` plays a short note on every call (stops the previous one, `noteOn`, then
   `poll()` sends `noteOff` + `soundOff` after `NOTE_MS` = 400 ms), `sound()` stops a playing
-  note first, and `off()` also sends `soundOff`. A held note droned on hardware and `noteOff`
+  note first, and `off()` sends `noteOff` (if a note plays), `soundOff`, `allTasksOff` (only
+  while `OFF_SENDS_ALLTASKS` is True; Bag2's working stop never sent it) and `allLEDsOff`. A held note droned on hardware and `noteOff`
   alone did not reliably stop it. The action names are unchanged: the Wand's copy is still the
   source for `ChatBroadcast/tools/sync_splat_actions.py`; change names there and copy them here.
   The Simulator's companion vendors this copy (`Simulator/tools/sync_sources.py`).

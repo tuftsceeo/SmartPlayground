@@ -72,6 +72,9 @@ SOUND_VOLUME = 255
 # poll(), so a game never needs to stop it. User rule: a note off within 1 s;
 # a held note droned on hardware and noteOff alone did not reliably stop it.
 NOTE_MS = 400
+# off() sends allTasksOff (stops Splat animations) after noteOff + soundOff.
+# Bag2's working stop never sent it: set False to test a Splat without it.
+OFF_SENDS_ALLTASKS = True
 KEEPALIVE_MS = 2500
 SWITCH_POLL_MS = 150         # readSwitches cadence while ready; 0 = off
 
@@ -207,15 +210,16 @@ class SplatAPI:
         return ok
 
     def off(self):
-        """Stop everything: the playing note (if any), then soundOff,
-        allTasksOff and allLEDsOff (allTasksOff alone can leave a static
-        color lit)."""
+        """Stop everything: noteOff for the playing note (if any), soundOff,
+        allTasksOff (if OFF_SENDS_ALLTASKS) and allLEDsOff (allTasksOff
+        alone can leave a static color lit)."""
         had_note = self._active_note is not None
         self._note_off()
         if not self.link.ready:
             return False
         c = had_note or self._check(self.link.soundOff(), "off(soundOff)")
-        a = self._check(self.link.allTasksOff(), "off(allTasksOff)")
+        a = (not OFF_SENDS_ALLTASKS
+             or self._check(self.link.allTasksOff(), "off(allTasksOff)"))
         b = self._check(self.link.allLEDsOff(), "off(allLEDsOff)")
         return a and b and c
 
