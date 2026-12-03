@@ -5,8 +5,9 @@ Wand-contract game: play(nfc, leds, buz, accel, i2c, enow, batt, splats).
 SPLATS_LOCAL = 1, so main.py hands it the mini's GameSplats and refuses to
 start it unless the Splat is connected.
 
-At start the Splat gets a random color and animal sound. Held: the Splat
-shows the color, the sound plays on the press; released: dark.
+At start the Splat gets a random color and note. Held: the Splat shows the
+color and the note plays; released: dark and the note stops. Notes, not
+animal sounds (user, 2026-12-02).
 Every change broadcasts {"type": "jumpin", "from": "splat", "unit": 0,
 "event": "press"|"release", "rgb": [r, g, b]} (plus "tone" on a press).
 A {"type": "jumpin", "from": "wand"} flashes the Splat green. The companion's
@@ -27,8 +28,7 @@ _COLORS = (
     ("turnyellow", (60, 40, 0)),
     ("turnwhite", (40, 40, 40)),
 )
-_SOUNDS = ("cat", "chicken", "cow", "dog", "pig", "duck", "elephant",
-           "horse", "goat")
+_NOTES = ("note_c", "note_d", "note_e", "note_g", "note_a", "note_c_high")
 _TONES = (392, 523, 659, 784, 988, 1175)
 DARK = (0, 0, 0)
 
@@ -39,9 +39,9 @@ def _pick(seq):
 
 def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
     cname, rgb = _pick(_COLORS)
-    sound = _pick(_SOUNDS)
+    note = _pick(_NOTES)
     tone = _pick(_TONES)
-    print("  jumpin: Splat -> %s, %s" % (cname, sound))
+    print("  jumpin: Splat -> %s, %s" % (cname, note))
     unit = splats.unit(0)
     unit.off()
     held = False
@@ -60,9 +60,10 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
             kind, i = ev
             if kind == "press" and not held:
                 held = True
-                unit.sound(sound)
+                unit.note(note)
             elif kind == "release" and held:
                 held = False
+                unit._note_off()       # SplatAPI has no public note-off
             else:
                 kind = None
             if kind is not None:

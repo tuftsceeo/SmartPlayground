@@ -25,7 +25,7 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
 | `main.py` | Boot (radio prewarm, ESP-NOW, MAX17048, Splat), idle loop, game launch, ESP-NOW code pull, status pixels, JSON `identity`/`heartbeat`/`game_*`/`pull`/`error` lines |
 | `mini_splat.py` | `MiniSplat` (one `SplatHub`/`SplatGroup`, optional pinned MAC; shows the ID code on the Splat in `SEGMENTS`) and `GameSplats` (the `splats` game argument; same shape as the Wand's) |
 | `stubs.py` | `NullNfc`, `NullBuzzer`, `NullAccel` handed to games in place of missing hardware, and `NullLeds` in place of the 3 status lights |
-| `jumpin.py` | Test game, `SPLATS_LOCAL = 1`. One Splat: random color + animal sound on press |
+| `jumpin.py` | Test game, `SPLATS_LOCAL = 1`. One Splat: random color + note while pressed |
 | `hubtype.txt` / `lib/hubtype.py` | `splat_mini`: 3 LEDs on GPIO20, I2C 22/23 at 400 kHz. Own file, not a copy |
 | `lib/device_cfg.py` | `/device.json` (`cls`, `nk`, `sh`, `co`): load, temp-file + rename save, `set_config` checks. This tree's own copy (plan §2) |
 | `tests/` | Off-device test: `compboot.py` (harness over `tools/devtests/wandsim.py`) and `test_companion.py`. Not deployed |
@@ -88,7 +88,7 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
 - **Status report:** `kind = "splat_companion"`, plus `cls`, `nk`, `sh`, `co`, `r` (running
   slug), `v` (`MINI_VERSION`) beside `battery`, `rssi`, `role`, `g`.
 - **Find Me (`find_device`):** flashes the ID code brightly (full colour under the 0.5 scalar)
-  on the 3 lights for 5 s, shows it on the Splat and plays a duck sound. Repeat copies are ignored while it shows. In a game, the game ends, Find Me runs, and
+  on the 3 lights for 5 s, shows it on the Splat and plays a short rising note chime. Repeat copies are ignored while it shows. In a game, the game ends, Find Me runs, and
   the game is relaunched from its start.
 - **`splat_join`:** only the companion holding Splat `s` acts. It takes the wand's `cls`
   (if present); if `name` is installed it starts it (a game already running under that name

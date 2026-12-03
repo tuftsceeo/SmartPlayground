@@ -5,7 +5,7 @@ Not a classroom game. In SplatCompanions/tests/games/ (the Flasher skips tests/)
 beside splatsoak.py, the wand file. Runs until ESP-NOW "stop" or "start_game".
 
 Load, like a class: the Splat changes colour every second (6 colours in turn)
-and plays an animal sound every 20 s. Each press is answered at once with a
+and plays a note every 20 s (notes, not animal sounds; user 2026-12-02). Each press is answered at once with a
 white flash on the Splat and a note; the colour comes back FLASH_MS later.
 
 Log lines:
@@ -30,7 +30,7 @@ SPLATS_LOCAL = 1
 SLUG = "splatsoak"
 COLORS = ("turnred", "turngreen", "turnblue", "turnyellow", "turnpurple", "turnwhite")
 NOTES = ("note_c", "note_d", "note_e", "note_f", "note_g", "note_a", "note_b", "note_c_high")
-SOUNDS = ("cow", "dog", "cat", "duck")
+SOUNDS = ("note_c_high", "note_g", "note_e", "note_c")
 COLOR_MS = 1000
 SOUND_MS = 20000
 STATS_MS = 60000
@@ -112,7 +112,7 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
                 color(COLORS[ci])
         if time.ticks_diff(now, next_sound) >= 0:
             next_sound = time.ticks_add(now, SOUND_MS)
-            if unit.sound(SOUNDS[si]):
+            if unit.note(SOUNDS[si]):
                 st["sounds"] += 1
             else:
                 print("  soak sound %s FAILED" % SOUNDS[si])
