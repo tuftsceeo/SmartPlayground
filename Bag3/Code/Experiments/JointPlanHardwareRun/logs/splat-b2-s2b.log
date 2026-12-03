@@ -1,0 +1,6 @@
+host 14:51:47
+ready True connects 2 wait_ms 0
+waiting 25000 ms for pairing (25 s after ready)
+1806704 noteOn(1,255,4,16) True
+1807206 noteOff(1,255,4,16) True
+host 14:52:14

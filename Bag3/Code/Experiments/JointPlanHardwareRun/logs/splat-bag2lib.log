@@ -1,0 +1,9 @@
+host 15:15:32
+  SplatHub: unit 0 closed (was not connected)
+...............................................................................
+Connection timeout after 40s
+connect False 3246730
+waiting 25 s for pairing
+3271731 noteOn(1,255,4,16) False
+3272231 noteOff(1,255,4,16) False
+host 15:16:39

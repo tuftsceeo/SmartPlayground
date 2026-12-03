@@ -1,0 +1,13 @@
+host 15:17:11
+  SplatHub: unit 0 closed (was not connected)
+...
+Connected successfully!
+connect True 3308726
+3308726 setLEDsON red True
+waiting 25 s for pairing
+  [BTN raw=1 pressed=True last_raw=False]
+  [BTN was=False raw=True cb=False]
+3333727 noteOn(1,255,4,16) True
+3334229 noteOff(1,255,4,16) True
+3334530 setLEDsON green True
+host 15:17:41

@@ -65,3 +65,20 @@ Method note: stopping the program with Ctrl-C runs `close_all()`, which disconne
 | 7 | plain `mpremote reset`; log shows `Splat: pinned AB:42:00:00:71:7E`, `SplatLink: ready ... (connects=1)`, `Splat connected` at 7.7 s | PASS | logs/splat-pc-s7.log |
 
 Conclusion: neither (a) nor (b) is supported on this Splat. No note was heard on the first note after a power-cycle with no soundOff sent (steps 2, 6, 6b), so the first note does not play here either. Writes are write-without-response; True means queued, not acknowledged.
+
+# Splat note, Bag2 recipe and Bag2 library — demo-12-2 @ c51ec601 (2026-12-03)
+
+Companion usbmodem101 (program stopped), Splat AB:42:00:00:71:7E. Step scripts used only `SplatLink.service()`: no readSwitches or keepAlive except where listed. Correction to the previous section: its scripts called `splat.poll()`, which sends keepAlive every 2.5 s and readSwitches every 150 ms, so that test was not free of polling.
+
+| Step | Commands (companion ms) | Result | Evidence |
+|---|---|---|---|
+| 1 | program stopped (close_all); user power-cycled; reconnected (connects=2) | — | logs/splat-b2-s1.log |
+| 2 (first try) | noteOn(1,255,4,16) 1735876 → True, 0.2 s after ready | not counted: the user reported the Splat was still pairing (takes ≥ 20 s) | logs/splat-b2-s2.log |
+| 2 | 25 s after ready. noteOn(1,255,4,16) 1806704 → True; noteOff 1807206 → True | silent | logs/splat-b2-s2b.log |
+| 3 | user power-cycled (silent rule); 25 s after ready (connects=3). noteOn(1,255,4,16) 2329924 → True; noteOff 2330427 → True | not asked: the user stopped the run | logs/splat-b2-s3.log |
+| 4–7 | not run: user redirected to a code investigation | — | — |
+| device check | /lib ble_splat, splat_link, splat_api, splat_hub read back from the companion: identical to the repo | — | mpremote cp, diff |
+| Bag2 lib, try 1 | Bag2/Code/lib/ble_splat.py verbatim, sent by `mpremote run` (nothing written to flash). connect() timed out at 40 s (Splat not advertising); writes False | not delivered | logs/splat-bag2lib.log |
+| Bag2 lib, try 2 | user power-cycled. connect True 3308726; setLEDsON red 3308726; 25 s wait (one button notification `pressed=True` logged); noteOn(1,255,4,16) 3333727 → True; noteOff 3334229 → True; setLEDsON green 3334530 → True | **heard**: the user reported it went red (after a long delay), a note played, then it went green | logs/splat-bag2lib-b.log, logs/splat-bag2lib-test.py |
+
+Finding: the same companion and Splat play a note with Bag2's ble_splat.py and do not with the Bag3 companion's code path (SplatLink/SplatHub over Bag3's ble_splat.py). The note bytes are the same in both, so the difference is in how Bag3 connects, or in Bag3's changes to ble_splat.py.
