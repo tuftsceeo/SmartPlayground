@@ -273,15 +273,13 @@ t("fleet.start: selected Mine rows holding the game (or just sent it)", () => {
   s.toggle(A, false);                                                    // running: locked
   assert.deepEqual(s.startMacs("tag"), [A, C]);
 });
-t("companionCode: 3 ID colours from the address, a repeat steps on", () => {
-  // 0x3a%12=10 PINK, 0x0e%12=2 YELLOW, 0x29>>2=10 PINK
-  assert.deepEqual(companionCode("AA:BB:CC:3A:0E:29"), ["PINK", "YELLOW", "PINK"]);
-  // 0x55%12=1 ORANGE, 0x66%12=6 CYAN, 0x77>>2=29%12=5 TEAL
-  assert.deepEqual(companionCode("aa:bb:cc:55:66:77"), ["ORANGE", "CYAN", "TEAL"]);
-  // c2 == c1 -> 1; c3 = 1 == c2 -> 2
-  assert.deepEqual(companionCode("00:00:00:0C:18:04"), ["RED", "ORANGE", "YELLOW"]);
-  // wraps: 11, 23%12=11 -> 0; c3 = 0 == c2 -> 1
-  assert.deepEqual(companionCode("00:00:00:0B:17:00"), ["WHITE", "RED", "ORANGE"]);
+t("companionCode: last 3 bytes as 3 base-6 digits, a repeat steps on (same as the companion)", () => {
+  assert.deepEqual(companionCode("00:00:00:00:00:00"), ["RED", "YELLOW", "RED"]);
+  assert.deepEqual(companionCode("00:00:00:00:00:24"), ["RED", "YELLOW", "GREEN"]);
+  assert.deepEqual(companionCode("00:00:00:FF:FF:FF"), ["CYAN", "BLUE", "YELLOW"]);
+  assert.deepEqual(companionCode("AA:BB:CC:3A:0E:29"), ["PURPLE", "GREEN", "CYAN"]);
+  assert.deepEqual(companionCode("aa:bb:cc:55:66:77"), ["CYAN", "GREEN", "RED"]);
+  assert.deepEqual(companionCode("B4:3A:45:80:C0:20"), ["BLUE", "RED", "PURPLE"]);
 });
 
 if (failed) { console.log(`\n${failed} failed`); process.exit(1); }

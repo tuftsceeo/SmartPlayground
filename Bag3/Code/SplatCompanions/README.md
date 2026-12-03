@@ -64,9 +64,9 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
   radio, where the wand calibrates from its OPT3002 (the companion has no light sensor). The
   `leds.Leds` wrapper scales every pixel write by it.
 - **ID code (the 3 lights, always):** 3 colours from the companion's address
-  (`message-format.md`, row "Splat companion ID code"; `_id_code_names` in `main.py`), light 1 =
-  c1. Regular palette colours, no `_DIM`. Splat not paired: steady at 0.60; paired: breathes
-  0.30–0.60 in a 3 s sine (as Bag2's `leds.breathe`, time-based), redrawn at most every 40 ms.
+  (`message-format.md`, row "Splat companion ID code"; `_id_code_names` in `main.py`; 6 colours `ID_CODE_COLORS` with their own `ID_RGB` values set for the 0.1 level, not leds.py's), light 1 =
+  c1.  Splat not paired: steady at 0.60; paired: breathes
+  0.45–0.60 in a 3 s sine (as Bag2's `leds.breathe`, time-based), redrawn at most every 40 ms.
   The 0.1 scalar applies on top (the boot white flash too, pre-scaled since it is lit before the radio). No radio indication (the radio is always on). Battery ≤ 10 %:
   all 3 blink red three times every 10 s over the code. Games get `stubs.NullLeds`, never these
   lights; the code keeps running during a game from the game's own `enow.poll()` (the

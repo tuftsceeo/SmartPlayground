@@ -194,7 +194,7 @@ check("find me idle: shown once for 3 copies", b.out().count("Find Me") == 1, st
 sounds = [d for n, d in b.splat().cmds() if n == "playSound"]
 check("find me idle: Splat sound played", len(sounds) == 1, str(b.splat().cmds()[-5:]))
 import leds as _ledmod  # noqa: E402
-CODE = (_ledmod.CYAN, _ledmod.GREEN, _ledmod.PINK)   # COMP_MAC ..:12:34:58 -> 6, 4, 22 % 12 = 10
+CODE = tuple(b.m.ID_RGB[n] for n in ("GREEN", "YELLOW", "GREEN"))   # COMP_MAC ..:12:34:58
 check("find me idle: ID code from the address", b.m.splat.code == CODE, str(b.m.splat.code))
 segs = [(d[2] | d[3] << 8, tuple(d[4:7])) for n, d in b.splat().cmds() if n == "setLEDs"][-3:]
 check("find me idle: the Splat shows the code in 3 segments",
@@ -491,21 +491,22 @@ check("splatsoak wand: seq 0,1,2 every 2 s, then exits on stop",
       str(se.sent) + str(wl.names()[-3:]))
 
 # S2.18: the 3 lights always show the ID code (message-format.md, "Splat companion ID
-# code"): steady at 0.60 unpaired, breathing 0.30-0.60 paired, under FIXED_BRIGHTNESS
+# code"): steady at 0.60 unpaired, breathing 0.45-0.60 paired, under FIXED_BRIGHTNESS
 # brightness.MULTIPLIER; a triple red blink every 10 s at <= 10 % battery; games get a
 # NullLeds and the code keeps running during them.
 import brightness  # noqa: E402
 
 b = boot(batt=80)
 names = b.m._id_code_names
-check("id code: formula, ..:05:05:14 -> TEAL, CYAN (c2 stepped), TEAL",
-      names([0, 0, 0, 5, 5, 0x14]) == ("TEAL", "CYAN", "TEAL"), str(names([0, 0, 0, 5, 5, 0x14])))
-check("id code: formula, ..:00:01:04 -> RED, ORANGE, YELLOW (c3 stepped)",
-      names([0, 0, 0, 0, 1, 4]) == ("RED", "ORANGE", "YELLOW"), str(names([0, 0, 0, 0, 1, 4])))
-check("id code: formula, ..:0B:0B:00 -> WHITE, RED (c2 wraps), ORANGE (c3 stepped)",
-      names([0, 0, 0, 11, 11, 0]) == ("WHITE", "RED", "ORANGE"), str(names([0, 0, 0, 11, 11, 0])))
-check("id code: formula, ..:FF:FF:FF -> LIME, GREEN, LIME",
-      names([0, 0, 0, 255, 255, 255]) == ("LIME", "GREEN", "LIME"), str(names([0, 0, 0, 255, 255, 255])))
+check("id code: formula, ..:00:00:00 -> RED, YELLOW (c2 stepped), RED",
+      names([0, 0, 0, 0, 0, 0]) == ("RED", "YELLOW", "RED"), str(names([0, 0, 0, 0, 0, 0])))
+check("id code: formula, ..:00:00:24 -> RED, YELLOW, GREEN (c2 and c3 stepped)",
+      names([0, 0, 0, 0, 0, 0x24]) == ("RED", "YELLOW", "GREEN"), str(names([0, 0, 0, 0, 0, 0x24])))
+check("id code: formula, ..:FF:FF:FF -> CYAN, BLUE, YELLOW",
+      names([0, 0, 0, 255, 255, 255]) == ("CYAN", "BLUE", "YELLOW"), str(names([0, 0, 0, 255, 255, 255])))
+check("id code: this batch (B4:3A:45:80:..) differs in light 1",
+      [names([0xB4, 0x3A, 0x45, 0x80, x, y])[0] for x, y in ((0xC0, 0x20), (0xAA, 0x10), (0xCC, 0x1C))]
+      == ["BLUE", "GREEN", "RED"])
 check("id code: this companion's code on boot", b.m.splat.code == CODE, str(b.m.splat.code))
 segs = [(d[2] | d[3] << 8, tuple(d[4:7])) for n, d in b.splat().cmds() if n == "setLEDs"]
 check("id code: Splat shows it steady in 3 segments on connect",
@@ -523,16 +524,16 @@ check("id code: Splat not rewritten while idle (no breathing over BLE)",
 
 def _in_band(px, c):
     k = b.m.FIXED_BRIGHTNESS
-    return all(int(int(0.30 * f) * k) - 1 <= v <= 0.60 * f * k for v, f in zip(px, c))
+    return all(int(int(b.m.BREATH_LO * f) * k) - 1 <= v <= 0.60 * f * k for v, f in zip(px, c))
 
 
 bad = [(t, px) for t, pxs in samples for px, c in zip(pxs, CODE) if not _in_band(px, c)]
-check("breathe (paired): lights 1-3 = c1-c3 within 30-60%, x FIXED_BRIGHTNESS", not bad, str(bad[:3]))
-blue = [(t, pxs[0][2]) for t, pxs in samples]      # light 1 = CYAN, blue 240
+check("breathe (paired): lights 1-3 = c1-c3 within 45-60%, x FIXED_BRIGHTNESS", not bad, str(bad[:3]))
+blue = [(t, pxs[0][1]) for t, pxs in samples]      # light 1 = GREEN, green 240
 lo, hi = min(v for _, v in blue), max(v for _, v in blue)
-print("  effective light 1 blue: %d..%d of 255" % (lo, hi))
+print("  effective light 1 green: %d..%d of 255" % (lo, hi))
 K = b.m.FIXED_BRIGHTNESS
-check("breathe: swings across the band", lo <= int(0.32 * K * 240) and hi >= int(0.58 * K * 240),
+check("breathe: swings across the band", lo <= int((b.m.BREATH_LO + 0.02) * K * 240) and hi >= int(0.58 * K * 240),
       "%d..%d" % (lo, hi))
 mid = (lo + hi) / 2
 ups = [t for (t0, v0), (t, v) in zip(blue, blue[1:]) if v0 < mid <= v]

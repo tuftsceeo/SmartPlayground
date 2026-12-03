@@ -47,24 +47,26 @@ STATUS_LEDS = 3
 IDLE_LOOP_MS = 20
 
 
-# The app's ID_COLORS (ChatBroadcast/js/distribute.js), in order.
-ID_COLORS = ("RED", "ORANGE", "YELLOW", "LIME", "GREEN", "TEAL",
-             "CYAN", "BLUE", "PURPLE", "MAGENTA", "PINK", "WHITE")
+# The app's ID_CODE_COLORS (ChatBroadcast/js/distribute.js), in order.
+ID_CODE_COLORS = ("RED", "YELLOW", "GREEN", "CYAN", "BLUE", "PURPLE")
 
 
 def id_code(mac):
     """The companion's 3-colour ID code from its address (message-format.md,
-    "Splat companion ID code"): c1 = b[-3], c2 = b[-2], c3 = b[-1] >> 2, each
-    % 12; c2 steps on if it equals c1, c3 steps on if it equals c2."""
+    "Splat companion ID code"): the last 3 bytes as one number, read as 3
+    base-6 digits (lowest first); c2 steps on if it equals c1, c3 steps on if
+    it equals c2."""
     b = [int(x, 16) for x in mac.split(":")]
-    c1 = b[-3] % 12
-    c2 = b[-2] % 12
+    n = len(ID_CODE_COLORS)
+    v = (b[-3] << 16) | (b[-2] << 8) | b[-1]
+    c1 = v % n
+    c2 = (v // n) % n
+    c3 = (v // (n * n)) % n
     if c2 == c1:
-        c2 = (c2 + 1) % 12
-    c3 = (b[-1] >> 2) % 12
+        c2 = (c2 + 1) % n
     if c3 == c2:
-        c3 = (c3 + 1) % 12
-    return [ID_COLORS[c1], ID_COLORS[c2], ID_COLORS[c3]]
+        c3 = (c3 + 1) % n
+    return [ID_CODE_COLORS[c1], ID_CODE_COLORS[c2], ID_CODE_COLORS[c3]]
 
 
 class _Null:

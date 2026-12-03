@@ -61,14 +61,17 @@ export const ID_COLORS = ["RED", "ORANGE", "YELLOW", "LIME", "GREEN", "TEAL", "C
  * A Splat companion's 3-colour ID code from its address, as its 3 lights and
  * its paired Splat show it (message-format.md, "Splat companion ID code").
  */
+export const ID_CODE_COLORS = ["RED", "YELLOW", "GREEN", "CYAN", "BLUE", "PURPLE"];
 export function companionCode(mac) {
   const b = String(mac || "").split(/[:-]/).map((h) => parseInt(h, 16) || 0);
-  const i1 = b.at(-3) % 12;
-  let i2 = b.at(-2) % 12;
-  if (i2 === i1) i2 = (i2 + 1) % 12;
-  let i3 = (b.at(-1) >> 2) % 12;
-  if (i3 === i2) i3 = (i3 + 1) % 12;
-  return [i1, i2, i3].map((i) => ID_COLORS[i]);
+  const n = ID_CODE_COLORS.length;
+  let v = (b.at(-3) << 16) | (b.at(-2) << 8) | b.at(-1);
+  const i1 = v % n; v = Math.floor(v / n);
+  let i2 = v % n; v = Math.floor(v / n);
+  let i3 = v % n;
+  if (i2 === i1) i2 = (i2 + 1) % n;
+  if (i3 === i2) i3 = (i3 + 1) % n;
+  return [i1, i2, i3].map((i) => ID_CODE_COLORS[i]);
 }
 
 /** Nickname as the device stores it: A–Z and 0–9, up to 8. */
