@@ -186,6 +186,8 @@ def main():
     copied = []
     if diff:
         bdir = "%s/backups/%s" % (RUN, label)
+        if os.path.exists(bdir):   # never overwrite an earlier backup
+            bdir += "-" + time.strftime("%Y%m%d-%H%M")
         have = [p for p in diff if p in dev]
         if have:
             args = [port, "resume"]
