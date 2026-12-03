@@ -25,7 +25,7 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
 | `main.py` | Boot (radio prewarm, ESP-NOW, MAX17048, Splat), idle loop, game launch, ESP-NOW code pull, status pixels, JSON `identity`/`heartbeat`/`game_*`/`pull`/`error` lines |
 | `mini_splat.py` | `MiniSplat` (one `SplatHub`/`SplatGroup`, optional pinned MAC; shows the ID code on the Splat in `SEGMENTS`) and `GameSplats` (the `splats` game argument; same shape as the Wand's) |
 | `stubs.py` | `NullNfc`, `NullBuzzer`, `NullAccel` handed to games in place of missing hardware, and `NullLeds` in place of the 3 status lights |
-| `jumpin.py` | Test game, `SPLATS_LOCAL = 1`. One Splat: random color + animal sound on press |
+| `jumpin.py` | Test game, `SPLATS_LOCAL = 1`. One Splat: random color + cat sound on press |
 | `hubtype.txt` / `lib/hubtype.py` | `splat_mini`: 3 LEDs on GPIO20, I2C 22/23 at 400 kHz. Own file, not a copy |
 | `lib/device_cfg.py` | `/device.json` (`cls`, `nk`, `sh`, `co`): load, temp-file + rename save, `set_config` checks. This tree's own copy (plan §2) |
 | `tests/` | Off-device test: `compboot.py` (harness over `tools/devtests/wandsim.py`) and `test_companion.py`. Not deployed |
@@ -60,22 +60,23 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
   tied to it; delete the file to re-pair. With several unpinned companions in range, the first
   to connect to a Splat wins it and pins it, so power companions up one at a time near their
   own Splat, or write `/splat_mac.txt` at flash time.
-- **Brightness:** `FIXED_BRIGHTNESS = 0.5` is set as `brightness.MULTIPLIER` in `_boot()` after the
+- **Brightness:** `FIXED_BRIGHTNESS = 0.1` (was 0.5: far too bright, user 2026-12-02) is set as `brightness.MULTIPLIER` in `_boot()` after the
   radio, where the wand calibrates from its OPT3002 (the companion has no light sensor). The
   `leds.Leds` wrapper scales every pixel write by it.
 - **ID code (the 3 lights, always):** 3 colours from the companion's address
-  (`message-format.md`, row "Splat companion ID code"; `_id_code_names` in `main.py`), light 1 =
-  c1. Regular palette colours, no `_DIM`. Splat not paired: steady at 0.60; paired: breathes
-  0.30–0.60 in a 3 s sine (as Bag2's `leds.breathe`, time-based), redrawn at most every 40 ms.
-  The 0.5 scalar applies on top. No radio indication (the radio is always on). Battery ≤ 10 %:
+  (`message-format.md`, row "Splat companion ID code"; `_id_code_names` in `main.py`; 6 colours `ID_CODE_COLORS` with their own `ID_RGB` values set for the 0.1 level, not leds.py's), light 1 =
+  c1.  Splat not paired: steady at 0.60; paired: breathes
+  0.45–0.60 in a 3 s sine (as Bag2's `leds.breathe`, time-based), redrawn at most every 40 ms.
+  The 0.1 scalar applies on top (the boot white flash too, pre-scaled since it is lit before the radio). No radio indication (the radio is always on). Battery ≤ 10 %:
   all 3 blink red three times every 10 s over the code. Games get `stubs.NullLeds`, never these
   lights; the code keeps running during a game from the game's own `enow.poll()` (the
   `_StartGameCapture` wrapper calls `_status_tick`). Short event flashes still use them: code
   pull progress, pull ok/fail, game refused, Splat connected, an idle Splat press, `battery`.
 - **ID code on the Splat:** shown steady (one `setLEDs` per segment, no breathing over BLE) in
-  3 segments, `mini_splat.SEGMENTS` = LEDs 0–4, 5–9, 10–13, on connect, after a game and in
-  Find Me. A game owns the Splat while it runs. The layout is **not confirmed**: run
-  `tests/games/splatmap` on hardware.
+  3 left / middle / right bands of about equal area, `mini_splat.SEGMENTS` = LEDs 0–3 + 13,
+  4–6 + 11–12, 7–10, on connect, after a game and in
+  Find Me. A game owns the Splat while it runs. Layout from `tests/games/splatmap` on hardware
+  (2026-12-02): indexes run clockwise from the lower-left arm, inner/outer per arm.
 - **Idle:** answers ESP-NOW `stop`, `start_game` (by name), `battery`, `code_push`,
   `set_config`, `find_device`, `splat_join`. A Splat press at idle flashes white.
 - **Settings (`/device.json`):** `cls` (controller `HOST_ID`), nickname, shape, colour. `sh`
@@ -87,8 +88,8 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
   invalid field is skipped and the rest applied; the companion then sends one `status_report`.
 - **Status report:** `kind = "splat_companion"`, plus `cls`, `nk`, `sh`, `co`, `r` (running
   slug), `v` (`MINI_VERSION`) beside `battery`, `rssi`, `role`, `g`.
-- **Find Me (`find_device`):** flashes the ID code brightly (full colour under the 0.5 scalar)
-  on the 3 lights for 5 s, shows it on the Splat and plays a duck sound. Repeat copies are ignored while it shows. In a game, the game ends, Find Me runs, and
+- **Find Me (`find_device`):** flashes the ID code brightly (full colour under the 0.1 scalar)
+  on the 3 lights for 5 s, shows it on the Splat and plays the cat sound. Repeat copies are ignored while it shows. In a game, the game ends, Find Me runs, and
   the game is relaunched from its start.
 - **`splat_join`:** only the companion holding Splat `s` acts. It takes the wand's `cls`
   (if present); if `name` is installed it starts it (a game already running under that name

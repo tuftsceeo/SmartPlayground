@@ -5,7 +5,7 @@ Wand-contract game: play(nfc, leds, buz, accel, i2c, enow, batt, splats).
 SPLATS_LOCAL = 1, so main.py hands it the mini's GameSplats and refuses to
 start it unless the Splat is connected.
 
-At start the Splat gets a random color and animal sound. Held: the Splat
+At start the Splat gets a random color and the cat sound. Held: the Splat
 shows the color, the sound plays on the press; released: dark.
 Every change broadcasts {"type": "jumpin", "from": "splat", "unit": 0,
 "event": "press"|"release", "rgb": [r, g, b]} (plus "tone" on a press).
@@ -27,8 +27,7 @@ _COLORS = (
     ("turnyellow", (60, 40, 0)),
     ("turnwhite", (40, 40, 40)),
 )
-_SOUNDS = ("cat", "chicken", "cow", "dog", "pig", "duck", "elephant",
-           "horse", "goat")
+_SOUNDS = ("cat",)      # the user's pick for testing (2026-12-02)
 _TONES = (392, 523, 659, 784, 988, 1175)
 DARK = (0, 0, 0)
 

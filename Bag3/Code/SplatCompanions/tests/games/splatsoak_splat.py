@@ -5,13 +5,13 @@ Not a classroom game. In SplatCompanions/tests/games/ (the Flasher skips tests/)
 beside splatsoak.py, the wand file. Runs until ESP-NOW "stop" or "start_game".
 
 Load, like a class: the Splat changes colour every second (6 colours in turn)
-and plays an animal sound every 20 s. Each press is answered at once with a
-white flash on the Splat and a note; the colour comes back FLASH_MS later.
+and plays the cat sound every 20 s. Each press is answered at once with a
+white flash on the Splat (no note: notes droned on hardware); the colour comes back FLASH_MS later.
 
 Log lines:
   soak press <n> at <ms> replied <ms> (+<d> ms) [ok|FAILED]
     "at" is when splats.poll() returned the press; "replied" is when the
-    flash and note writes had returned.
+    flash write had returned.
   soak stats t=<s> presses=.. color_sent=.. color_failed=.. sounds=.. relinks=..
     gap_max=<ms this minute>/<ms whole run> mem=.. wand_rx=.. wand_missed=..
     Printed once a minute.
@@ -29,8 +29,7 @@ import time
 SPLATS_LOCAL = 1
 SLUG = "splatsoak"
 COLORS = ("turnred", "turngreen", "turnblue", "turnyellow", "turnpurple", "turnwhite")
-NOTES = ("note_c", "note_d", "note_e", "note_f", "note_g", "note_a", "note_b", "note_c_high")
-SOUNDS = ("cow", "dog", "cat", "duck")
+SOUNDS = ("cat",)      # the user's pick for testing (2026-12-02)
 COLOR_MS = 1000
 SOUND_MS = 20000
 STATS_MS = 60000
@@ -48,7 +47,6 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
     gap_min = 0          # longest loop gap this minute
     gap_run = 0          # longest loop gap this run
     ci = 0
-    ni = 0
     si = 0
     flash_until = None
 
@@ -93,8 +91,6 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
             t_in = time.ticks_ms()
             st["presses"] += 1
             ok = color("turnwhite")
-            ok = unit.note(NOTES[ni]) and ok
-            ni = (ni + 1) % len(NOTES)
             t_out = time.ticks_ms()
             print("  soak press %d at %d replied %d (+%d ms) %s"
                   % (st["presses"], t_in, t_out, time.ticks_diff(t_out, t_in),

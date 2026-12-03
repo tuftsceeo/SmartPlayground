@@ -88,6 +88,10 @@ def read_ndef_text(nfc, timeout=500, resel_timeout=150):
         return None, uid_hex
 
     text = _decode_ndef_text(ndef_data)
+    # Games that read tags here (jumpin, colorquest, ...) still pass a Splat
+    # sticker to main.py's hook, as NfcReader.read_command does.
+    if on_splat is not None and parse_splat_card(text):
+        on_splat(parse_splat_card(text))
     return text, uid_hex
 
 
