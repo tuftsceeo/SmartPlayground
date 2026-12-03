@@ -92,6 +92,8 @@ Notes from that scan (not companion failures):
 - Every device's reply arrived twice on each controller.
 - Wand replies forwarded over serial are 251–260 B (W-862EA8 260, W-8628FC 254, W-8A8FD8 251); `check.py` flags over 240. This is the forwarded line, an upper bound on the device's own reply; to check in phase 3.1.
 - W-8628FC reports battery 10 % (was 6 % on USB at 2.5).
-- Icon Display D-861A5C not heard (probably switched off; not asked).
+- Correction: Icon Display D-861A5C WAS heard on every scan (cls 5094, v 0.2.0, 232 B, rssi about −69); the agent misread `check.py` output.
 | Wand pick | PASS (ack) | User can't tell the wands apart; agent sent `fleet.start rainbow` from A to W-8A8FD8 to mark it: acked. |
 | Companion antenna test | DONE: keep onboard | User asked (not sure a u.FL antenna is fitted). README "Antenna range test": same spot (on USB beside the controllers), `fleet.scan` from A and B every ~4 s. `rssi` is the companion's own reading of the polling controller, in its one broadcast reply (so A and B log the same value). **Onboard** (repo): −35/−34 and −51, median −35 (n=10). **External** (temporary copy of `lib/espnow_manager.py` with `EXTERNAL_ANTENNA = True`, scratch only, never committed): −62 on every reply (n=8). **Onboard again** (repo file restored, `EXTERNAL_ANTENNA = False` confirmed on the board): −47/−48. Control, wand W-8A8FD8: −37…−45 then −38…−42, so the room didn't change. External is 11–27 dB worse: most likely no antenna on the u.FL path. Kept onboard (repo default). Script `rssi.py`; logs `logs/S218-ctrl.jsonl`, `logs/S1-antenna-deploy.log`, `logs/S1-antenna-external-boot.log`. |
+
+Positions (user, during the antenna test): controllers about 2 ft from the companion (on USB at the computer); Icon Display and the other wands about 10 ft out, not moved. The user moved rainbow wand W-8A8FD8 about 10 ft closer at some point (its rssi went from about −40 to −30 on the last scans); the companion did not move.
