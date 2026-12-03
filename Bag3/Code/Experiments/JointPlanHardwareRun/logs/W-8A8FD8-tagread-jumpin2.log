@@ -1,0 +1,36 @@
+TAGREAD launcher: read_ndef_text wrapped; starting wand_main
+[hubtype] wand (25 LEDs)
+MEM tag=after-imports gct=299968 gcu=108080 gcf=191888 idf=182964 idfmax=172032
+# booting -- Ctrl-C within 2s to stay at the REPL
+# 2...
+# 1...
+
+==================================================
+  PlaygroundV5 -- Multi-Trigger Event Engine
+  Hub type: wand
+  Boot: fast
+==================================================
+  ESPNow: active (MAC: B4:3A:45:8A:8F:D8)
+  Battery: 4.00V, 75.5%
+  PN532 firmware 1.6 (IC 0x32) -- NFC ready
+  Accelerometer OK
+  Accel wake-up (INT1) armed
+  Light: 29 lux -> brightness x0.06
+  Boot complete — all systems OK (1275 ms)
+{"hub": "wand", "games": ["ai_lesson_1", "ai_lesson_2", "colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gait_detector", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simonstomp", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+
+  Tap a TRIGGER tag to start programming
+
+MEM tag=pre-import:jumpin gct=299968 gcu=106672 gcf=193296 idf=182916 idfmax=172032
+MEMSPAN tag=import:jumpin ms=215 dgcu=7184 gcf=185888 idf=182916
+{"slug": "jumpin", "type": "game_start"}
+  jumpin does not take 8 arguments; trying 7
+
+  === BUTTON BLINK MODE ===
+  Press button to blink green LEDs!
+  Tap STOP tag or station stop to exit
+
+TAGREAD text='splat-ab4200005dd0' uid=89:D6:4B:91 splat=AB:42:00:00:5D:D0 hook=True
+TAGREAD text='splat-ab4200005dd0' uid=89:D6:4B:91 splat=AB:42:00:00:5D:D0 hook=True
+TAGREAD text='splat-a\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00' uid=89:D6:4B:91 splat=None hook=True
+TAGREAD text='splat-ab4200005dd0' uid=89:D6:4B:91 splat=AB:42:00:00:5D:D0 hook=True
