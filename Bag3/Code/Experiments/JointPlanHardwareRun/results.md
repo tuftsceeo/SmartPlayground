@@ -51,3 +51,4 @@ Flasher note (for later): `Live_Page/Flasher/manifests/wand.yml` lists `Bag2/Cod
 | 2.3 (W1) | PASS | You reported a check mark and beep after tapping tag A. The log shows `Claimed by controller 5094` (`logs/W1-2.3-claim.log`). |
 | 2.4 (W1) | PASS | `/device.json` = `{"cls": "5094"}` before and after a reset (`logs/W1-2.4-persist.log`). |
 | 2.5 (W1) | PASS | A's tab rescan: W-8A8FD8 under **Mine (1)**, with edit pencil and Find Me; the old W-8570A0 is under Not assigned / Needs update. UI note: W1's battery shows **104 %** (pill over 100). |
+| 2.2 (W2) | WAITING | The wand plugged in as "second wand" was **W-8570A0** (MAC a0:f2:62:85:70:a0), the one kept on old firmware (W0). It runs MicroPython **v1.29.0**. Nothing copied; reset back into its program. Log: `logs/W2-2.2-precheck.log`. |
