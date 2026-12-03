@@ -1387,7 +1387,7 @@ class App {
         document.querySelectorAll('.mode-pill').forEach((btn) => {
             btn.addEventListener('click', () => {
                 if (btn.disabled) return;
-                this.openBoxLibrary();
+                this.openControllerMenu();
             });
         });
         document.querySelectorAll('.app-tab').forEach((btn) => {
@@ -1426,6 +1426,19 @@ class App {
             hideOverlay('send-confirm-overlay');
         });
         document.getElementById('btn-box-lib-close')?.addEventListener('click', () => hideOverlay('box-library-overlay'));
+        document.getElementById('btn-ctl-menu-close-x')?.addEventListener('click', () => hideOverlay('controller-menu-overlay'));
+        document.getElementById('btn-ctl-games')?.addEventListener('click', () => {
+            hideOverlay('controller-menu-overlay');
+            this.openBoxLibrary();
+        });
+        document.getElementById('btn-ctl-devices')?.addEventListener('click', () => {
+            hideOverlay('controller-menu-overlay');
+            this.openDevices();
+        });
+        document.getElementById('btn-ctl-tags')?.addEventListener('click', () => {
+            hideOverlay('controller-menu-overlay');
+            this.openTagMaker();
+        });
         document.getElementById('btn-box-lib-refresh')?.addEventListener('click', () => this.refreshBoxLibrary());
         document.getElementById('btn-box-lib-clear')?.addEventListener('click', () => this.clearBoxLibrary());
         document.getElementById('btn-box-stats-reset')?.addEventListener('click', () => this.resetBoxStats());
@@ -3278,6 +3291,30 @@ class App {
         this.showSendSuccess(check.pretty);
         if (isWand) toast('Sent! The wand is starting the game now.');
 
+    }
+
+    /** First page for a connected controller: Games / Devices / Make tags.
+     *  A wand (advanced-mode direct USB) goes straight to its game list. */
+    openControllerMenu() {
+        if (this.device?.kind !== 'box') return this.openBoxLibrary();
+        const title = document.getElementById('ctl-menu-title');
+        if (title) title.textContent = cap(this.deviceShort());
+        // A Box on pre-fleet firmware cannot scan.
+        document.getElementById('btn-ctl-devices')?.classList.toggle('hidden', this.boxWithoutFleet());
+        showOverlay('controller-menu-overlay');
+    }
+
+    /** Devices page: the distribute list with statuses, no game send. */
+    openDevices() {
+        if (!this._distribute) {
+            this._distribute = new DistributeOverlay({ app: this, showOverlay, hideOverlay, toast });
+        }
+        this._distribute.open(null, '');
+    }
+
+    /** Make tags walkthrough (js/tagMaker.js). */
+    openTagMaker() {
+        toast('Make tags: coming soon.');
     }
 
     async openBoxLibrary() {

@@ -1921,6 +1921,12 @@ body:not(.ui-advanced) .adv-only { display: none !important; }
 /* Both tiles are equal choices: one icon color, no device color. */
 .tile-icon { color: var(--purple); display: flex; height: 116px; align-items: center; justify-content: center; }
 #btn-connect-cancel { width: 100%; }
+/* Controller menu: three equal tiles (Games / Devices / Make tags). */
+body .connect-tiles.ctl-menu-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ctl-menu-tiles .tile-icon { height: 88px; }
+@media (max-width: 520px) { body .connect-tiles.ctl-menu-tiles { grid-template-columns: minmax(0, 1fr); } }
+/* Devices page (distribute overlay with no game): no checkboxes. */
+.dist-view .dist-check { display: none; }
 
 /* ---- Send game ---- */
 #send-confirm-overlay .overlay-card-send { max-width: 640px; padding: 36px 40px; text-align: left; }

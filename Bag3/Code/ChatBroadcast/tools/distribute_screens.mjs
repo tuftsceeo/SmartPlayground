@@ -220,6 +220,29 @@ try {
   });
   await shot("3-partial-rescan");
 
+  await step("Devices page (no game): same rows, Find Me/Edit, no checkboxes or Send", async () => {
+    await page.evaluate(() => window.dist.open(null, ""));
+    await page.evaluate((reports) => {
+      for (const r of reports) window.device.emit("status_report", r);
+      window.device.emit("status_done", { n: reports.length });
+    }, REPORTS);
+    assert.equal(await page.locator("#dist-title").innerText(), "Devices");
+    assert.equal(await page.locator(".dcard").count(), 7);
+    assert.equal(await page.locator(".dcard input.dist-check:visible").count(), 0);
+    assert.equal(await page.locator("#btn-dist-send").isHidden(), true);
+    assert.equal(await page.locator("#btn-dist-start").isHidden(), true);
+    assert.equal(await page.locator(".dcard .dist-find").count(), 5);
+    assert.equal(await page.locator(".dcard .dist-edit").count(), 2);
+    assert.equal(await page.locator("#dist-status").innerText(), "7 found.");
+    const n = await page.evaluate(() => window.device.sent.length);
+    await page.locator('.dcard[data-mac="AA:BB:CC:9A:BC:DE"] .dname').click();   // no toggle, no send
+    assert.equal(await page.locator(".dcard.sel").count(), 0);
+    await page.locator('.dcard[data-mac="AA:BB:CC:9A:BC:DE"] .dist-find').click();
+    const sent = await page.evaluate((n) => window.device.sent.slice(n).map((c) => c.cmd), n);
+    assert.deepEqual(sent, ["fleet.find"]);
+  });
+  await shot("4-devices-page");
+
   await step("no page errors", async () => {
     assert.deepEqual(errors, []);
   });

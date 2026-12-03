@@ -476,8 +476,11 @@ export class DistributeOverlay {
 
   /** Open for `slug`; waits for the teacher hub to be back from its reboot, then scans. */
   /** kinds: device kinds the game has code for (null: unknown, no filter). */
+  /** No slug: the Devices page (controller menu): the same list, no game send. */
   async open(slug, prettyName, kinds = null) {
     this.slug = slug;
+    this.view = !slug;
+    this.el("distribute-overlay").querySelector(".overlay-card")?.classList.toggle("dist-view", this.view);
     this.pretty = prettyName || "";
     this.state = new DistributeState(kinds, this._hostId());
     this.picking = false;
@@ -488,7 +491,7 @@ export class DistributeOverlay {
     const note = this.el("dist-note");
     note.textContent = n > CONTROLLER_GAMES_NOTE
       ? `The ${this.app.deviceShort?.() || "Dial"} holds ${n} games. You can delete old ones from its games list.` : "";
-    note.classList.toggle("hidden", n <= CONTROLLER_GAMES_NOTE);
+    note.classList.toggle("hidden", this.view || n <= CONTROLLER_GAMES_NOTE);
     this._setStatus(isSimple() ? "Reconnecting…" : "Waiting for the teacher hub to restart…");
     this.render();
     this.showOverlay("distribute-overlay");
@@ -535,7 +538,9 @@ export class DistributeOverlay {
         const one = deviceNoun(rows).replace(/s$/, "");
         // Partial: some devices from earlier scans did not answer this one.
         const part = heard < total ? `Heard ${heard} of ${total}. ` : "";
-        if (isSimple()) {
+        if (this.view) {
+          this._setStatus(rows.length ? `${part}${rows.length} found.` : "No devices found.");
+        } else if (isSimple()) {
           this._setStatus(rows.length ? `${part}Tap a ${one} to choose it.` : "No devices found.");
         } else {
           this._setStatus(rows.length ? `${part}Pick the ${deviceNoun(rows)} to update.`
@@ -631,8 +636,8 @@ export class DistributeOverlay {
       if (this.expanded.has(k)) this.expanded.delete(k);
       else this.expanded.add(k);
       this.render();
-    } else if (grp === "other") {
-      // view only
+    } else if (grp === "other" || (this.view && !t.closest(".dist-find, .dist-edit"))) {
+      // view only (another controller's device, or the Devices page)
     } else if (t.matches("input.dist-check")) {
       this.state.toggle(mac, t.checked, !isSimple());
       this.render();
@@ -715,7 +720,7 @@ export class DistributeOverlay {
     // whose firmware predates game slots. Nobody picks another controller's.
     const locked = other || ((unfit || old) && isSimple() && !r.selected);
     const card = document.createElement("div");
-    card.className = `dcard${r.selected && !r.status ? " sel" : ""}${r.status ? ` dist-${r.status}` : ""}`
+    card.className = `dcard${r.selected && !r.status && !this.view ? " sel" : ""}${r.status ? ` dist-${r.status}` : ""}`
       + `${(unfit || old) && !r.status ? " dist-unfit" : ""}${other ? " dist-other" : ""}`;
     card.dataset.mac = r.mac;
     const color = r.status === "failed" ? "#b0281c" : r.status === "done" ? "#1c9a82"
@@ -828,18 +833,18 @@ export class DistributeOverlay {
     this._renderPicker();
     const finished = s.allFinished();
     const noun = deviceNoun(s.running || finished ? this._sentRows() : s.rows);
-    this.el("dist-title").textContent = s.running
+    this.el("dist-title").textContent = this.view ? "Devices" : s.running
       ? `Sending to ${noun}…`
       : `Send ${this.pretty || "the game"} to ${noun}`;
     this.el("btn-dist-rescan").disabled = s.scanning || s.running;
     const selNoun = deviceNoun(s.rows.filter((r) => r.selected));
     const send = this.el("btn-dist-send");
-    send.classList.toggle("hidden", this.picking || !!this.edit
+    send.classList.toggle("hidden", this.view || this.picking || !!this.edit
       || (!s.running && !finished && (s.selectedMacs().length === 0 || s.scanning)));
     send.disabled = s.running;
     send.textContent = s.running ? "Sending…" : finished ? "Done" : `Send to ${selNoun}`;
     const starts = s.startMacs(this.slug).length;
-    this.startBtn.classList.toggle("hidden", !starts || s.running || s.scanning || this.picking || !!this.edit);
+    this.startBtn.classList.toggle("hidden", this.view || !starts || s.running || s.scanning || this.picking || !!this.edit);
     this.startBtn.textContent = `Start on ${starts}`;
   }
 }
