@@ -59,3 +59,7 @@ Flasher note (for later): `Live_Page/Flasher/manifests/wand.yml` lists `Bag2/Cod
 - 2.4 (W2) PASS: /device.json `{"cls": "5094"}` before and after reset. Logs: W2-2.4-persist.log, W2-2.4-boot.log.
 - 2.5 (W2) PASS: Dial A device picker lists W-862EA8 under Mine (96 %), with W-8A8FD8 also under Mine; W-8570A0 under Not assigned, "Needs update" (it is powered on; not plugged in). Picker closed without sending. Note: Escape did not close the picker; the X did.
 - 2.2 (W3) PASS: W-8628FC (MAC a0f2628628fc) on MicroPython v1.28.0 (no backup needed). 44 manifest files copied (exit 0), /boot_ok removed by user, reset. Boot log: no ImportError, no incompatible .mpy, ESPNow active, identity version 0.2.0. Logs: W3-2.2-precheck/deploy/boot.log.
+- 2.3 (W3) PASS: user tapped W-8628FC on tag B; log shows `Claimed by controller cd64` at 43 s. Log: W3-2.3-claim.log.
+- 2.4 (W3) PASS: /device.json `{"cls": "cd64"}` before and after reset. Logs: W3-2.4-persist.log, W3-2.4-boot.log.
+- 2.5 (W3) PASS: Box B device picker lists W-8628FC under Mine; W-862EA8 and W-8A8FD8 under Other controller ("Tap tag to claim"); Not assigned: W-8570A0, W-85D114 (an old-firmware wand switched on earlier, not part of the plan), D-861A5C (an Icon Display, Needs update). Picker closed without sending.
+  - Observation: W-8628FC battery shows 6 % while on USB. Not investigated.
