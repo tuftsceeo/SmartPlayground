@@ -12,7 +12,7 @@ Serial events (to the app):
     {"type":"dist_done","done","total","ok"}                  distribution over
 
 ESP-NOW messages (to devices):
-    status_poll, find_device {mac, cls}, set_config {mac, cls, nk/sh/co},
+    status_poll, find_device {mac, cls}, set_config {mac, cls, nk/sh/co/gm},
     start_game {name, cls}, code_push {mac, slug, host, cls[, replace]} (replace: str, or {mac: str} per device)
 
 A device answers code_push with the normal getcode pull (code_req ...
@@ -30,6 +30,8 @@ STAGGER_MS = 2500        # minimum gap between code_push sends
 MAX_INFLIGHT = 3         # pushed but not finished; half of MAX_SESSIONS
 PUSH_TIMEOUT_MS = 30000  # no code_done by then -> failed
 PROGRESS_HOLD_MS = 3000  # final count stays on screen this long
+GM_MAX = 8               # set_config gm: start buttons on a Paper remote
+SLUG_MAX = 16            # the wand's nfc_reader.SLUG_MAX
 
 
 def _norm(mac):
@@ -75,6 +77,19 @@ class Fleet:
     def find(self, mgr, mac):
         self.mgr = mgr
         self._repeat({"type": "find_device", "mac": mac, "cls": HOST_ID})
+
+    def bad_fields(self, fields):
+        """Why set_config's gm (game slugs for start buttons) is refused,
+        or None: at most GM_MAX slugs of 1..SLUG_MAX letters each."""
+        gm = fields.get("gm")
+        if gm is None:
+            return None
+        if not isinstance(gm, list) or len(gm) > GM_MAX:
+            return "gm: a list of at most %d games" % GM_MAX
+        for g in gm:
+            if not isinstance(g, str) or not g or len(g) > SLUG_MAX:
+                return "gm: game names 1..%d letters" % SLUG_MAX
+        return None
 
     def set(self, mgr, mac, fields):
         """set_config one-to-one; the device answers with one status_report."""
