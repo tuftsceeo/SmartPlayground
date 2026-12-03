@@ -110,11 +110,11 @@ Backup companion: the same firmware with `hubtype.txt` = `splat_capsule`. Everyt
 applies (ESP-NOW, Splat link, games, Find Me, `splat_join`, `NullLeds` for games, status kind
 `splat_companion`, letter S); only these differ:
 
-- **One LED:** shows the ID code colours in turn, c1 → c2 → c3, `CYCLE_MS` = 700 ms each, at
-  the same levels as the XIAO's 3 lights (steady 0.60 unpaired, breathing 0.45–0.60 paired,
-  x `FIXED_BRIGHTNESS`). Find Me flashes c1, c2, c3 in turn (250 ms on, 250 ms off). With no
-  start marker the colours read as a loop: a code whose c3 equals c1 shows that colour for
-  1.4 s.
+- **One LED:** shows the ID code colours in turn, c1 → c2 → c3 → dark, `CYCLE_MS` = 700 ms
+  each, at the same levels as the XIAO's 3 lights (steady 0.60 unpaired, breathing 0.45–0.60
+  paired, x `FIXED_BRIGHTNESS`). The dark slot marks where c1 starts, so the code reads in
+  order and two rotated codes (R Y G, Y G R) look different. Find Me flashes c1, c2, c3 in
+  turn (250 ms on, 250 ms off, no dark slot).
 - **No battery level:** no fuel gauge, so `has_battery` is False, `batt` is `None`, status
   `battery` is `null`, a `battery` request flashes amber, and the low-battery blinks never
   run (the rule is the XIAO's: 3 red blinks on the one LED every 10 s at ≤ 10 %).
@@ -215,7 +215,7 @@ including the `tests/games/splatping` files, and the `splatsoak` load test (colo
 timing, press replies, a Splat relink, missed wand messages, stop), the ID code (formula
 examples, steady/breathing, low-battery blinks idle and in game, Splat segments), the
 `NullLeds` games get, and `splatmap`. `boot(hubtype="splat_capsule")` runs the same
-`main.py` as a Capsule: config, no battery, the one-LED c1 → c2 → c3 cycle (paired and
+`main.py` as a Capsule: config, no battery, the one-LED c1 → c2 → c3 → dark cycle (paired and
 unpaired), the forced low-battery blinks, Find Me and a game.
 
 ## Deploy
