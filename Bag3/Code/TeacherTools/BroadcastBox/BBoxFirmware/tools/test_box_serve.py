@@ -66,6 +66,7 @@ srv.nfc = FakeNfc()
 srv._nfc_field_on = False
 srv._share_retry_at = 0
 srv._reader_last_uid = None
+srv._remote = None
 srv._written = {}
 srv._pulls = {}
 srv.fleet = None
