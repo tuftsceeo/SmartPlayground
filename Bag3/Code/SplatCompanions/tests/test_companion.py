@@ -488,10 +488,15 @@ check("splatsoak wand: seq 0,1,2 every 2 s, then exits on stop",
       and se.sent[1][0] - se.sent[0][0] == 2000 and wl.names()[-1] == "off",
       str(se.sent) + str(wl.names()[-3:]))
 
-# S2.16: once linked, the 3 idle lights breathe 30-60% of the full colour, ~3 s sine.
+# S2.16: brightness.MULTIPLIER is a fixed 0.5 (the wand's light sensor stand-in) and the
+# leds wrapper scales every write. Once linked, the 3 idle lights breathe 0.30-0.60 of the
+# full colour on top of that, a ~3 s sine; otherwise a fixed 0.60.
 from leds import GREEN as _G, BLUE as _B, AMBER as _A, battery_color  # noqa: E402
+import brightness  # noqa: E402
 
 b = boot(batt=80)
+check("brightness: MULTIPLIER is 0.5 after boot", brightness.MULTIPLIER == 0.5,
+      str(brightness.MULTIPLIER))
 full = (_G, _B, battery_color(80))
 samples = []
 for _ in range(450):            # 9 s at 20 ms
@@ -500,14 +505,15 @@ for _ in range(450):            # 9 s at 20 ms
 
 
 def _in_band(px, c):
-    return all(int(0.30 * f) <= v <= 0.60 * f for v, f in zip(px, c))
+    return all(int(0.30 * f) // 2 - 1 <= v <= 0.60 * f * 0.5 for v, f in zip(px, c))
 
 
 bad = [(t, px) for t, pxs in samples for px, c in zip(pxs, full) if not _in_band(px, c)]
-check("breathe: all 3 lights stay within 30-60% of full colour", not bad, str(bad[:3]))
+check("breathe: all 3 lights within 30-60% of full colour, x0.5", not bad, str(bad[:3]))
 blue = [(t, pxs[1][2]) for t, pxs in samples]
 lo, hi = min(v for _, v in blue), max(v for _, v in blue)
-check("breathe: swings across the band", lo <= int(0.32 * 255) and hi >= int(0.58 * 255),
+print("  effective light 2 blue: %d..%d of 255" % (lo, hi))
+check("breathe: swings across the band", lo <= int(0.16 * 255) and hi >= int(0.29 * 255),
       "%d..%d" % (lo, hi))
 mid = (lo + hi) / 2
 ups = [t for (t0, v0), (t, v) in zip(blue, blue[1:]) if v0 < mid <= v]
@@ -522,26 +528,29 @@ for _ in range(100):
     b.run(20)
     p0.add(b.m.leds.np[0])
     p1.add(b.m.leds.np[1])
-_60 = lambda c: tuple(int(v * 0.6) for v in c)  # noqa: E731
-check("breathe: not while searching; fixed 0.60, light 2 blinks amber",
+_60 = lambda c: tuple(int(int(v * 0.6) * 0.5) for v in c)  # noqa: E731
+check("breathe: not while searching; fixed 0.60 x0.5, light 2 blinks amber",
       p0 == {_60(_G)} and p1 == {_60(_A), (0, 0, 0)}, str(p0) + str(p1))
 import inspect  # noqa: E402
 src = inspect.getsource(b.m._show_status)
 check("breathe: no _DIM constant in the status-light path", "_DIM" not in src, "")
-# A game sees the library scalar it had before the lights breathed.
+# A game's own pixel writes go through the same 0.5 scalar.
 SCALAR = """
 SPLATS_LOCAL = 1
+import time
 import brightness
 def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
     print("SCALAR=%r" % brightness.MULTIPLIER)
+    leds.fill((200, 100, 50))
+    leds.np.write()
+    while enow.poll()[0] not in ("stop", "start_game"):
+        time.sleep_ms(1)
 """
 b = boot(games={"scalarg": SCALAR})
-import brightness  # noqa: E402
-before = brightness.MULTIPLIER
 b.run(1500)
 b.send({"type": "start_game", "name": "scalarg"})
 b.run(2000)
-check("breathe: a game starts with the scalar it had before",
-      "SCALAR=%r" % before in b.out() and brightness.MULTIPLIER == before,
-      "%r %r" % (before, brightness.MULTIPLIER))
+px = [b.m.leds.np[i] for i in range(3)]
+check("brightness: a game runs at 0.5 and its pixel writes are scaled by it",
+      "SCALAR=0.5" in b.out() and px == [(100, 50, 25)] * 3, str(px))
 check.finish("companion tests passed")

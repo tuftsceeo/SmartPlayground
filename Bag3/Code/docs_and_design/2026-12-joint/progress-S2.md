@@ -4,6 +4,40 @@ Read at the start of each work block. Keep it short: done, open, decisions, less
 
 ## For oversight
 
+### 2026-12-03 — S2.16 rework: fixed 0.5 library scalar, as on the wand
+
+**Outcome:** the companion now sets `brightness.MULTIPLIER = 0.5` at boot. The `leds` wrapper
+scales every pixel write by it, for status lights and games alike. The status lights use
+regular colours and breathe 0.30–0.60 on top once the Splat is linked.
+`tests/test_companion.py` passes 86 of 86, and `py_compile main.py` passes. This replaces
+3b8a0c1 and 09c9ad6 (branch head 1 commit later). Off-device only.
+- **Boot:** `FIXED_BRIGHTNESS = 0.5`, commented as standing in for the wand's OPT3002.
+  `_boot()` calls `brightness.set_multiplier(FIXED_BRIGHTNESS)` right after the radio and
+  `device_cfg`, where the wand calibrates. `brightness` is imported there, lazily.
+- **Status lights:**
+  - Colours are `GREEN`/`AMBER`, `BLUE`/blinking `AMBER`, and `battery_color(soc)`, which is
+    not brightened. `main.py` no longer imports `GREEN_DIM`/`AMBER_DIM`.
+  - Linked: colour × k, with k = 0.30 + 0.30·(sin(2π·t/3000)+1)/2 from `ticks_ms`, redrawn
+    every 40 ms or more. Not linked: k = 0.60 (from your earlier correction; the rework doesn't
+    change it).
+  - The scalar is never touched per write. The per-write save/restore from 09c9ad6 is gone.
+- **`_scale`:** a small helper stays. `leds.py` has no per-colour scale; `Leds.breathe` fills
+  every pixel with one colour and is frame-counted.
+- **Effective range on the fake pixels (raw values written):**
+  - Linked: light 2 blue 38..76 of 255 (0.15–0.30 of 255), light 1 green 34..69 of 230, light 3
+    battery green 18..36 of 120.
+  - Unlinked: light 1 (0,69,0); light 2 (36,24,0) or off.
+- **New tests:** `MULTIPLIER` is 0.5 after boot. A game sees 0.5, and its `leds.fill((200,100,50))`
+  lands as (100,50,25). The band, 3000 ms cycle, 40 ms redraw, unlinked 0.60 and no-`_DIM`
+  checks are updated.
+- **Not changed:** `BLUE_DIM` in the code-pull progress display (not the status path), and the
+  Splat glow.
+
+**What the big goal of this session is:** a Splat companion that stores and runs games, joins a classroom by `splat_join`, and answers status, Find Me and `set_config`.
+**What you were working on last:** the S2.16 rework (wand-style fixed scalar).
+**What has changed since the last reply:** a 0.5 `MULTIPLIER` is set at boot; the status lights breathe the colour under it; tests now 86.
+**What are the next steps:** idle until you message me.
+
 ### 2026-12-03 — S2.16 corrected: status lights use the library scalar, no _DIM
 
 **Outcome:** the 3 status lights now use regular colours with brightness from the leds library

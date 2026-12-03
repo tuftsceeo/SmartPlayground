@@ -52,6 +52,9 @@ PULL_HUB = "splat_companion"
 STATUS_KIND = "splat_companion"
 FIND_MS = 5000          # Find Me: show the ID colour this long
 FIND_SOUND = "duck"
+# No light sensor: a fixed brightness.MULTIPLIER stands in for the wand's
+# OPT3002 calibration. The leds wrapper applies it to every pixel write.
+FIXED_BRIGHTNESS = 0.5
 JOIN_REPEAT_MS = 2000   # splat_join copies (the wand sends 3) ignored this long
 HEARTBEAT_MS = 5000
 SOC_REFRESH_MS = 60_000
@@ -458,11 +461,11 @@ def _find_me(enow):
 
 # ── Idle status on the 3 pixels ──
 # 0: ESP-NOW (green up, amber down). 1: Splat link (blue linked, amber blinking
-# while searching). 2: battery. Regular colours; brightness is the leds library
-# scalar (brightness.MULTIPLIER), set only for this write and restored after, so
-# a game never sees it changed. Linked, radio up: the scalar breathes BREATH_LO..BREATH_HI,
-# a sine of BREATH_MS (as Bag2 leds.breathe), redrawn every BREATH_STEP_MS.
-# Not linked, or radio down: a fixed BREATH_HI.
+# while searching). 2: battery. Regular palette colours; the leds wrapper scales
+# every write by brightness.MULTIPLIER (FIXED_BRIGHTNESS, set in _boot), as on
+# the wand. Splat linked: the colour breathes BREATH_LO..BREATH_HI, a sine of
+# BREATH_MS (as Bag2 leds.breathe, but time-based), redrawn every BREATH_STEP_MS.
+# Not linked: a fixed BREATH_HI.
 BREATH_LO = 0.30
 BREATH_HI = 0.60
 BREATH_MS = 3000
@@ -476,15 +479,16 @@ def _breath_level(now_ms):
     return BREATH_LO + (BREATH_HI - BREATH_LO) * s
 
 
+def _scale(c, k):
+    # leds.py has no per-colour scale helper (Leds.breathe fills one colour).
+    return (int(c[0] * k), int(c[1] * k), int(c[2] * k))
+
+
 def _show_status(enow, soc, now_ms):
     global _last_status, _breath_at
-    import brightness
     linked = splat.connected
     blink = (now_ms // 500) % 2 == 0
-    p0 = GREEN if enow.is_active else AMBER
-    p1 = BLUE if linked else (AMBER if blink else OFF)
-    p2 = battery_color(soc) if soc > 10 or blink else OFF
-    if linked and enow.is_active:
+    if linked:
         if (_last_status is not None
                 and time.ticks_diff(now_ms, _breath_at) < BREATH_STEP_MS):
             return
@@ -492,18 +496,16 @@ def _show_status(enow, soc, now_ms):
         k = _breath_level(now_ms)
     else:
         k = BREATH_HI
-    state = (p0, p1, p2, k)
+    p0 = _scale(GREEN if enow.is_active else AMBER, k)
+    p1 = _scale(BLUE, k) if linked else (_scale(AMBER, k) if blink else OFF)
+    p2 = _scale(battery_color(soc), k) if soc > 10 or blink else OFF
+    state = (p0, p1, p2)
     if state == _last_status:
         return
     _last_status = state
-    m = brightness.MULTIPLIER
-    brightness.MULTIPLIER = m * k
-    try:
-        leds.np[0] = p0
-        leds.np[1] = p1
-        leds.np[2] = p2
-    finally:
-        brightness.MULTIPLIER = m
+    leds.np[0] = p0
+    leds.np[1] = p1
+    leds.np[2] = p2
     leds.np.write()
 
 
@@ -521,6 +523,8 @@ def _boot():
         print("  [WARN] ESP-NOW:")
         sys.print_exception(e)
     import device_cfg    # after the radio claim
+    import brightness
+    brightness.set_multiplier(FIXED_BRIGHTNESS)   # where the wand calibrates
     global cfg
     cfg = device_cfg.load()
     enow.cls = cfg.get("cls")
