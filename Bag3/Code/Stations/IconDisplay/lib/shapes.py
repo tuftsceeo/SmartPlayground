@@ -221,8 +221,14 @@ def draw_cells(panel, cells, clear=True):
     panel.draw_bytes(panel.src)
 
 
+IDLE_SIZE = 6   # idle square edge in panel pixels; centred, so keep it even
+
+
 def idle_default(panel, rgb):
-    """The inner 3x3 lit, static -- what MockWand shows when it is waiting.
+    """A centred IDLE_SIZE x IDLE_SIZE square, static -- the 16x16 stand-in
+    for the inner 3x3 MockWand shows when it is waiting. Drawn in panel
+    pixels rather than through draw_cells(): the 3x scale of a 5x5 cell grid
+    is 15 px wide on a 16 px panel, so it cannot sit exactly in the middle.
 
     The wand colours this square by battery charge (leds.idle_default()).
     This device has no battery, so the caller passes the colour; green means
@@ -232,7 +238,17 @@ def idle_default(panel, rgb):
     panel every frame, and this device shares those 256 pixels with the icon
     editor over USB.
     """
-    draw_cells(panel, [(i, rgb) for i in SHAPE_INNER_3x3])
+    src = panel.src
+    for i in range(len(src)):
+        src[i] = 0
+    r, g, b = rgb
+    lo = (W - IDLE_SIZE) // 2
+    top = (H - IDLE_SIZE) // 2
+    for row in range(top, top + IDLE_SIZE):
+        for col in range(lo, lo + IDLE_SIZE):
+            o = (row * W + col) * 3
+            src[o], src[o + 1], src[o + 2] = r, g, b
+    panel.draw_bytes(src)
 
 
 # ══════════════════════════════════════════════

@@ -45,7 +45,8 @@ goalrace.py        built-in game (the display half of the two-device pair)
 scoreboard.py      built-in game (running tally, the draw16/chart16 demo)
 icons/             named icons, referenced from a game by name
 lib/               espnow_manager, game_store, game_slots, hubtype, display_tags,
-                   nfc_reader, ws1850s, nfc_ws1850s, memprobe, shapes,
+                   nfc_reader, nfc_detect, ws1850s, nfc_ws1850s, pn532
+                   (copy of Wand Module/lib/pn532.py), memprobe, shapes,
                    draw16, chart16, display_station
 games/             picturemoves.py, codebreakers.py: copied to /games/<slug>.py
                    (found at runtime like a pulled game; no main.py entry)
@@ -131,24 +132,32 @@ To add a built-in: add its tag to `GAME_TAGS` in `lib/display_tags.py` and to
 A game starts on a card tap, on an ESP-NOW `start_game`, or straight after a
 pull. A bench game can also be started over USB without a card:
 `{"cmd":"start_game","name":"<slug>"}` through `icon_server.py`. It refuses an
-unknown or uninstalled slug loudly rather than falling back -- see
-`icon_server.py`'s `do_start_game()` docstring.
+unknown or uninstalled slug loudly rather t## Card reader
 
-## Card reader
+Two builds, one tree. `main.py` stage 4 tries each `(sda, scl)` pair in
+`hubtype.py`'s `i2c_pins` and `lib/nfc_detect.py` starts whichever chip answers:
 
-A WS1850S at I2C `0x28` -- the same chip as the Broadcast Box, on the same
-pins as the wand (SDA 22 / SCL 23, 100 kHz). It is **not** a PN532, and that
-driver is not in this tree.
+| Build | Chip | I2C address | SDA / SCL |
+|---|---|---|---|
+| v1 (Seeed LED driver board) | WS1850S, as on the Box | `0x28` | 22 / 23 (D4/D5) |
+| v2 (`Stations/IconDisplayV2/`) | PN532, as on the wands | `0x24` | 16 / 23 (D6/D5) |
+
+v2 is tried first. On v2, D4 (GPIO22) is a push button, and nothing reads it yet.
+`hubtype.txt` stays `icon_display` on both, because the Box/Dial serve games by
+that name.
 
 `lib/nfc_reader.py` was written against a PN532 and calls four methods on its
-reader object; `lib/nfc_ws1850s.py` presents those four on top of the
-WS1850S, so the card-reading logic stays one shared file rather than two that
-drift. The shim also clears Crypto1 before every detection, which the PN532
-never needed: on this chip any MIFARE auth latches encrypted mode and blocks
-every later read until it is cleared.
+reader object. `lib/pn532.py` provides them directly. `lib/nfc_ws1850s.py`
+presents the same four on top of the WS1850S, so the card-reading logic stays one
+shared file rather than two that drift. The shim also clears Crypto1 before every
+detection, which the PN532 never needed: on that chip any MIFARE auth latches
+encrypted mode and blocks every later read until it is cleared.
 
-`main.py` scans the bus before constructing the reader and prints every
-address it found if `nfc_addr` is not among them. A missing reader costs card
+Each pair that finds no reader prints the addresses its scan found. A missing
+reader costs card taps and nothing else -- the rest of the device still boots
+and runs.
+
+d
 taps and nothing else -- the rest of the device still boots and runs.
 
 ## Glyph vocabulary
