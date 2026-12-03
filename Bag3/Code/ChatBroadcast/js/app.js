@@ -31,6 +31,7 @@ import { SerialAdapter } from './device/serialAdapter.js';
 import { NfcStationLink } from './device/nfcStationLink.js';
 import { formatPullEvent } from './device/pullEvent.js';
 import { DistributeOverlay } from './distribute.js';
+import { TagMakerOverlay } from './tagMaker.js';
 import { createWandDeviceLink } from './device/wandDeviceLink.js';
 import { subscribe, getEntries, toText } from './device/serialLog.js';
 import { setWorkspaceHandler } from './markdown.js';
@@ -3314,7 +3315,10 @@ class App {
 
     /** Make tags walkthrough (js/tagMaker.js). */
     openTagMaker() {
-        toast('Make tags: coming soon.');
+        if (!this._tagMaker) {
+            this._tagMaker = new TagMakerOverlay({ app: this, showOverlay, hideOverlay, toast });
+        }
+        this._tagMaker.open();
     }
 
     async openBoxLibrary() {

@@ -454,7 +454,7 @@
                         Games
                     </button>
                     <button class="connect-tile" id="btn-ctl-devices" type="button">
-                        <span class="tile-icon" data-icon="station" data-icon-size="72" data-icon-stroke="1.3"></span>
+                        <span class="tile-icon" data-icon="wand" data-icon-size="72" data-icon-stroke="1.3"></span>
                         Devices
                     </button>
                     <button class="connect-tile" id="btn-ctl-tags" type="button">
@@ -462,6 +462,18 @@
                         Make tags
                     </button>
                 </div>
+            </div>
+        </div>
+
+        <!-- Make tags walkthrough (controller menu): js/tagMaker.js -->
+        <div id="tagmaker-overlay" class="overlay-view hidden">
+            <div class="overlay-card overlay-card-send overlay-card-tagmaker">
+                <button type="button" class="overlay-close-x" id="btn-tm-close-x" title="Close">
+                    <span data-icon="close" data-icon-size="18"></span>
+                </button>
+                <h2 id="tm-title">Make tags</h2>
+                <div id="tm-body"></div>
+                <div id="tm-foot" class="tm-foot"></div>
             </div>
         </div>
 

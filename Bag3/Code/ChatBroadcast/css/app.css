@@ -1925,6 +1925,25 @@ body:not(.ui-advanced) .adv-only { display: none !important; }
 body .connect-tiles.ctl-menu-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ctl-menu-tiles .tile-icon { height: 88px; }
 @media (max-width: 520px) { body .connect-tiles.ctl-menu-tiles { grid-template-columns: minmax(0, 1fr); } }
+/* Make tags walkthrough (js/tagMaker.js). */
+.overlay-card-tagmaker { max-width: 520px; text-align: left; }
+.tm-games, .tm-tags { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; max-height: 50vh; overflow: auto; }
+.tm-game { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 2px solid #e8e6f0;
+    border-radius: 16px; background: #fff; color: #231f2e; text-align: left; cursor: pointer; font-size: 16px; }
+.tm-game:hover, .tm-game:focus-visible { border-color: #6c4cd1; background: #f7f5ff; outline: none; }
+.tm-game b { flex: 1; }
+.tm-game span { color: var(--muted); }
+.tm-tag { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid #e8e6f0; border-radius: 12px; font-size: 16px; cursor: pointer; }
+.tm-tag input { width: 20px; height: 20px; }
+.tm-step { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 0; text-align: center; }
+.tm-glyph { color: var(--purple); }
+.tm-written .tm-glyph { color: #1c9a82; }
+.tm-failed .tm-glyph { color: #b0281c; }
+.tm-label { font-size: 22px; }
+.tm-line { font-size: 18px; margin: 8px 0; }
+.tm-bad { color: #b0281c; }
+.tm-foot { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.tm-foot button { width: auto; min-width: 96px; }
 /* Devices page (distribute overlay with no game): no checkboxes. */
 .dist-view .dist-check { display: none; }
 
