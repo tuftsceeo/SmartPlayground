@@ -66,3 +66,13 @@
 {"rx": {"n": 11, "type": "status_done"}, "n": 32, "ta": 1796280378.465, "c": "B"}
 {"readerr": "read failed: [Errno 9] Bad file descriptor", "ta": 1796280383.203, "c": "A"}
 {"readerr": "read failed: [Errno 9] Bad file descriptor", "ta": 1796280383.204, "c": "B"}
+{"sent": {"cmd": "identify", "id": 3001}, "ta": 1796281279.701, "c": "A"}
+{"sent": {"cmd": "identify", "id": 3002}, "ta": 1796281279.703, "c": "B"}
+{"rx": {"version": "0.1.0", "device": "broadcast_box", "w": 240, "h": 135, "nfc": true, "fleet": 1, "host_id": "51c0", "id": 3002, "type": "identity"}, "n": 143, "ta": 1796281279.751, "c": "B"}
+{"rx": {"nfc": true, "h": 240, "host_id": "004c", "device": "broadcast_dial", "nfc_kind": "click", "upload": 1, "id": 3001, "version": "0.1.0", "w": 240, "type": "identity"}, "n": 166, "ta": 1796281279.755, "c": "A"}
+{"sent": {"cmd": "stats.get", "id": 3003}, "ta": 1796281281.706, "c": "A"}
+{"sent": {"cmd": "stats.get", "id": 3004}, "ta": 1796281281.707, "c": "B"}
+{"rx": {"since": 306490, "id": 3004, "writes": {"claim": 1, "getcode:rhythm_master": 1}, "pulls": {"stresse": 12, "stressd": 12, "rhythm_master": 18, "stressa": 13, "stresshost": 1, "stressc": 12, "stressb": 13}, "type": "stats"}, "n": 222, "ta": 1796281281.802, "c": "B"}
+{"rx": {"since": 268823, "id": 3003, "writes": {"green_splat_hop": 1, "getcode:green_splat_hop": 1, "rest": 1, "red": 1, "getcode:speed36": 2, "color_catch": 1, "codemaker": 1, "stop": 5, "getcode:tilt_tones": 1, "battery": 1, "double_length": 1, "tilt_tones": 1, "bcd": 1, "pass_the_star": 1, "getcode:multi_ice_cream": 1, "getcode:splat_glow": 1, "getcode:pass_the_star": 1, "white": 1, "getcode:color_row": 1, "purple": 1, "blue": 1, "getcode:my_rainbow": 1, "getcode:faulttest": 1, "speed36": 1, "multi_ice_cream": 1, "getcode:color_catch": 1, "halve_length": 1}, "pulls": {"green_splat_hop": 1, "faulttest": 1, "stressc": 4, "stressa": 1, "color_catch": 15, "tilt_tones": 14, "playersmin": 1, "quiet_test": 1, "color_row": 6, "mastermind": 4, "pass_the_star": 21, "mastermind2": 3, "mastermind3": 3, "my_rainbow": 1, "animal_parade": 2, "memory": 4, "splat_glow": 2, "tic_tac_toe": 3, "light_the_splatt": 1, "stressd": 2, "speed36": 61, "multi_ice_cream": 2, "splat_says": 13, "stressb": 1}, "type": "stats"}, "n": 1006, "ta": 1796281281.874, "c": "A"}
+{"readerr": "read failed: [Errno 9] Bad file descriptor", "ta": 1796281287.716, "c": "A"}
+{"readerr": "read failed: [Errno 9] Bad file descriptor", "ta": 1796281287.717, "c": "B"}
