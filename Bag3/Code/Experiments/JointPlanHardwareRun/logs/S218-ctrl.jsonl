@@ -811,3 +811,7 @@
 {"rx": {"battery": 101, "role": "player", "mac": "A0:F2:62:85:D1:14", "g": [["ai_lesson_1", "o"], ["ai_lesson_2", "o"], ["gait_detector", "o"]], "kind": "wand", "rssi": -63, "type": "status_report"}, "n": 191, "ta": 1796263223.553, "c": "B"}
 {"rx": {"n": 7, "type": "status_done"}, "n": 31, "ta": 1796263225.1, "c": "A"}
 {"rx": {"n": 7, "type": "status_done"}, "n": 31, "ta": 1796263225.143, "c": "B"}
+{"sent": {"cmd": "fleet.find", "mac": "B4:3A:45:80:CC:1C", "id": 3005}, "ta": 1796263251.342, "c": "A"}
+{"rx": {"id": 3005, "type": "ok", "mac": "B4:3A:45:80:CC:1C", "cmd": "fleet.find"}, "n": 75, "ta": 1796263251.523, "c": "A"}
+{"sent": {"cmd": "fleet.start", "slug": "jumpin", "macs": ["B4:3A:45:80:CC:1C"], "id": 3006}, "ta": 1796263290.216, "c": "A"}
+{"rx": {"slug": "jumpin", "total": 1, "acked": ["B4:3A:45:80:CC:1C"], "cmd": "fleet.start", "id": 3006, "type": "ok"}, "n": 110, "ta": 1796263290.343, "c": "A"}
