@@ -36,7 +36,7 @@ import os
 
 from hubtype import HUB_TYPE, HUB_CONFIG
 from max17048 import MAX17048
-from leds import Leds, battery_color, OFF, RED, GREEN_DIM, AMBER, AMBER_DIM, BLUE, BLUE_DIM, CYAN, GREEN, WHITE
+from leds import Leds, battery_color, OFF, RED, AMBER, BLUE, BLUE_DIM, CYAN, GREEN, WHITE
 from espnow_manager import ESPNowManager
 from stubs import NullBuzzer, NullNfc, NullAccel
 import game_store
@@ -457,10 +457,12 @@ def _find_me(enow):
 
 
 # ── Idle status on the 3 pixels ──
-# 0: ESP-NOW (dim green up, amber down). 1: Splat link (blue linked, amber
-# blinking while searching). 2: battery.
-# Once the Splat is linked all 3 breathe between BREATH_LO and BREATH_HI of the
-# full colour, a sine of BREATH_MS (as Bag2 leds.breathe), redrawn every BREATH_STEP_MS.
+# 0: ESP-NOW (green up, amber down). 1: Splat link (blue linked, amber blinking
+# while searching). 2: battery. Regular colours; brightness is the leds library
+# scalar (brightness.MULTIPLIER), set only for this write and restored after, so
+# a game never sees it changed. Linked, radio up: the scalar breathes BREATH_LO..BREATH_HI,
+# a sine of BREATH_MS (as Bag2 leds.breathe), redrawn every BREATH_STEP_MS.
+# Not linked, or radio down: a fixed BREATH_HI.
 BREATH_LO = 0.30
 BREATH_HI = 0.60
 BREATH_MS = 3000
@@ -474,34 +476,34 @@ def _breath_level(now_ms):
     return BREATH_LO + (BREATH_HI - BREATH_LO) * s
 
 
-def _scale(c, k):
-    return (int(c[0] * k), int(c[1] * k), int(c[2] * k))
-
-
 def _show_status(enow, soc, now_ms):
     global _last_status, _breath_at
+    import brightness
     linked = splat.connected
     blink = (now_ms // 500) % 2 == 0
-    if linked:
+    p0 = GREEN if enow.is_active else AMBER
+    p1 = BLUE if linked else (AMBER if blink else OFF)
+    p2 = battery_color(soc) if soc > 10 or blink else OFF
+    if linked and enow.is_active:
         if (_last_status is not None
                 and time.ticks_diff(now_ms, _breath_at) < BREATH_STEP_MS):
             return
         _breath_at = now_ms
         k = _breath_level(now_ms)
-        p0 = _scale(GREEN if enow.is_active else AMBER, k)
-        p1 = _scale(BLUE, k)
-        p2 = _scale(battery_color(soc), k) if soc > 10 or blink else OFF
     else:
-        p0 = GREEN_DIM if enow.is_active else AMBER_DIM
-        p1 = AMBER_DIM if blink else OFF
-        p2 = battery_color(soc) if soc > 10 or blink else OFF
-    state = (p0, p1, p2)
+        k = BREATH_HI
+    state = (p0, p1, p2, k)
     if state == _last_status:
         return
     _last_status = state
-    leds.np[0] = p0
-    leds.np[1] = p1
-    leds.np[2] = p2
+    m = brightness.MULTIPLIER
+    brightness.MULTIPLIER = m * k
+    try:
+        leds.np[0] = p0
+        leds.np[1] = p1
+        leds.np[2] = p2
+    finally:
+        brightness.MULTIPLIER = m
     leds.np.write()
 
 

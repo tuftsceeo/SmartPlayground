@@ -489,7 +489,7 @@ check("splatsoak wand: seq 0,1,2 every 2 s, then exits on stop",
       str(se.sent) + str(wl.names()[-3:]))
 
 # S2.16: once linked, the 3 idle lights breathe 30-60% of the full colour, ~3 s sine.
-from leds import GREEN as _G, BLUE as _B, AMBER_DIM as _AD, battery_color  # noqa: E402
+from leds import GREEN as _G, BLUE as _B, AMBER as _A, battery_color  # noqa: E402
 
 b = boot(batt=80)
 full = (_G, _B, battery_color(80))
@@ -517,10 +517,31 @@ changes = [t for (t0, p0), (t, p) in zip(samples, samples[1:]) if p != p0]
 gaps = [b2 - a for a, b2 in zip(changes, changes[1:])]
 check("breathe: redrawn no more than every 40 ms", gaps and min(gaps) >= 40, str(gaps[:5]))
 b = boot(splats=(), batt=80)
-p1 = set()
+p0, p1 = set(), set()
 for _ in range(100):
     b.run(20)
+    p0.add(b.m.leds.np[0])
     p1.add(b.m.leds.np[1])
-check("breathe: not while searching (light 2 blinks amber)", p1 == {_AD, (0, 0, 0)}, str(p1))
-
+_60 = lambda c: tuple(int(v * 0.6) for v in c)  # noqa: E731
+check("breathe: not while searching; fixed 0.60, light 2 blinks amber",
+      p0 == {_60(_G)} and p1 == {_60(_A), (0, 0, 0)}, str(p0) + str(p1))
+import inspect  # noqa: E402
+src = inspect.getsource(b.m._show_status)
+check("breathe: no _DIM constant in the status-light path", "_DIM" not in src, "")
+# A game sees the library scalar it had before the lights breathed.
+SCALAR = """
+SPLATS_LOCAL = 1
+import brightness
+def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
+    print("SCALAR=%r" % brightness.MULTIPLIER)
+"""
+b = boot(games={"scalarg": SCALAR})
+import brightness  # noqa: E402
+before = brightness.MULTIPLIER
+b.run(1500)
+b.send({"type": "start_game", "name": "scalarg"})
+b.run(2000)
+check("breathe: a game starts with the scalar it had before",
+      "SCALAR=%r" % before in b.out() and brightness.MULTIPLIER == before,
+      "%r %r" % (before, brightness.MULTIPLIER))
 check.finish("companion tests passed")

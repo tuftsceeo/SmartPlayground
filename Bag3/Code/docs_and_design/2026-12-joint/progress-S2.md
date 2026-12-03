@@ -4,6 +4,29 @@ Read at the start of each work block. Keep it short: done, open, decisions, less
 
 ## For oversight
 
+### 2026-12-03 — S2.16 corrected: status lights use the library scalar, no _DIM
+
+**Outcome:** the 3 status lights now use regular colours with brightness from the leds library
+scalar. With the Splat paired, the scalar breathes 0.30–0.60 in a 3 s sine; otherwise it is a
+fixed 0.60. `tests/test_companion.py` passes 85 of 85, and `py_compile main.py` passes. Off-device only.
+- **Colours:** `GREEN` or `AMBER` (radio), `BLUE` or blinking `AMBER` (Splat), and `battery_color(soc)`. `_show_status`
+  sets `brightness.MULTIPLIER = m * k` for the three `leds.np[i] =` writes, then restores `m` in a
+  `finally`. The scalar is per write (the preferred option), so a game always starts with the
+  scalar it had.
+- **When it breathes:** only while the Splat is linked and the radio is up. Searching or radio down uses a fixed 0.60.
+  Blinks are unchanged. The Splat glow is not touched.
+- **_DIM:** removed from the status path (`GREEN_DIM`/`AMBER_DIM` are no longer imported by
+  `main.py`). The constants stay in `leds.py`. `BLUE_DIM` is still used by the code-pull progress
+  display (`_pull_progress`, `_pull_and_launch`); that is not the status path, so I left it.
+- **New tests:** unpaired lights are fixed at 0.60 (light 1 `(0,138,0)`, light 2 `(72,48,0)`/off).
+  `_show_status` contains no `_DIM`. A game started after breathing reads the original
+  `MULTIPLIER`. The earlier band, 3 s cycle and 40 ms redraw checks still pass.
+
+**What the big goal of this session is:** a Splat companion that stores and runs games, joins a classroom by `splat_join`, and answers status, Find Me and `set_config`.
+**What you were working on last:** the S2.16 correction (library scalar, no _DIM).
+**What has changed since the last reply:** `_show_status` now scales through `brightness.MULTIPLIER` per write; the unpaired lights are at 0.60; 2 checks were added.
+**What are the next steps:** idle until you message me.
+
 ### 2026-12-03 — S2.16 done: idle lights breathe once the Splat is linked
 
 **Outcome:** after linking, the companion's 3 idle lights now breathe between 30 % and 60 % of
