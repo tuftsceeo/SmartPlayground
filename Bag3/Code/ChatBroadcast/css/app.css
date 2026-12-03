@@ -1628,6 +1628,9 @@ body.no-serial .no-serial-banner { display: block; }
 body.ui-advanced .advanced-only { display: revert !important; }
 body.ui-advanced .mybox-stats.advanced-only { display: block !important; }
 body.ui-advanced .more-item.advanced-only { display: flex !important; }
+body.ui-advanced .connect-tile.advanced-only { display: flex !important; }
+/* Simple mode hides the Wand tile; the Teacher hub tile spans the row. */
+body:not(.ui-advanced) .connect-tiles { grid-template-columns: minmax(0, 1fr); }
 .muted { color: var(--muted); font-size: 13px; }
 
 #toast {
