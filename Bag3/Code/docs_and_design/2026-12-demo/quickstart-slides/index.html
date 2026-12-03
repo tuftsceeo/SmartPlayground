@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChatBroadcast Quick Start</title>
+<!-- Self-contained: no network. Screenshots copied from
+     docs_and_design/2026-12-demo/quickstart/ (joint-hw-run 2c6f3cea); text from its quickstart.md.
+     Same look and controls as ../slides/index.html. -->
+<style>
+  :root { --bg: #10131a; --panel: #1b2030; --ink: #f4f6fb; --muted: #aab2c8;
+    --accent: #ffcf4a; --accent2: #5fd4ff; --good: #6fe39a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(--ink); }
+  #stage { position: absolute; width: 1920px; height: 1080px; left: 50%; top: 50%;
+           transform-origin: 0 0; background: var(--bg); }
+  .slide { position: absolute; inset: 0; padding: 70px 90px; display: none; }
+  .slide.on { display: block; }
+  h1 { font-size: 84px; margin: 0 0 20px; letter-spacing: -1px; }
+  h2 { font-size: 64px; margin: 0 0 30px; }
+  h3 { font-size: 36px; margin: 0 0 14px; color: var(--accent); }
+  p, li { font-size: 34px; line-height: 1.35; }
+  .muted { color: var(--muted); }
+  .card { background: var(--panel); border-radius: 22px; padding: 30px 34px; }
+  .footer { position: absolute; left: 90px; right: 90px; bottom: 34px; font-size: 22px;
+            color: var(--muted); display: flex; justify-content: space-between; }
+  .step { padding-top: 44px; }
+  .head { display: flex; gap: 34px; align-items: center; height: 150px; }
+  .num { flex: none; width: 130px; height: 130px; border-radius: 50%; background: var(--accent); color: #10131a;
+          font-size: 84px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .instr { font-size: 58px; font-weight: 500; line-height: 1.1; }
+  .instr b { color: var(--accent); }
+  .expl { font-size: 30px; color: var(--muted); margin-top: 10px; line-height: 1.3; }
+  .expl b { color: var(--ink); }
+  code { font-family: Consolas, "Courier New", monospace; color: var(--accent2); font-size: .95em; }
+  .win { margin: 22px auto 0; width: fit-content; border-radius: 14px; overflow: hidden; background: #fff;
+          box-shadow: 0 20px 60px rgba(0,0,0,.6); border: 2px solid #3a4360; }
+  .win .bar { height: 38px; background: #2a3146; display: flex; align-items: center; gap: 10px; padding: 0 16px; }
+  .win .bar i { width: 14px; height: 14px; border-radius: 50%; background: #ff5f57; display: block; }
+  .win .bar i:nth-child(2) { background: #febc2e; } .win .bar i:nth-child(3) { background: #28c840; }
+  .win .bar span { margin-left: 14px; font-size: 20px; color: var(--muted); }
+  .win img { display: block; height: 700px; width: auto; }
+  .pair { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 40px; }
+  .pair .win { margin: 0; }
+  .then { font-size: 50px; color: var(--accent); }
+  .illus-wrap { text-align: center; margin-top: 30px; }
+  .illus { width: 1300px; height: auto; }
+  .cap { font-size: 24px; color: var(--muted); }
+  .next { display: flex; gap: 40px; margin-top: 40px; }
+  .next .card { flex: 1; }
+  #nav { position: fixed; right: 16px; bottom: 10px; color: #667; font: 16px sans-serif; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+<section class="slide">
+  <div style="margin-top:250px">
+    <h1>ChatBroadcast Quick Start</h1>
+    <p style="font-size:44px" class="muted">From a game idea to wands in the classroom — in 11 steps</p>
+  </div>
+  <div class="footer"><span>Screenshots of the real app, 3 December 2026</span><span>Use ← → or click</span></div>
+</section>
+
+<section class="slide step">
+  <div class="head"><div class="num">1</div><div><div class="instr">Click <b>Start from scratch</b>.</div><div class="expl">First type your class's magic code, then you'll see the three choices.</div></div></div>
+  <div class="win "><div class="bar"><i></i><i></i><i></i><span>Wand &amp; Station Coder</span></div><img src="01-open-app.png" alt="Step 1 screenshot"></div>
+  <div class="footer"><span>ChatBroadcast Quick Start</span><span>Step 1 of 11</span></div>
+</section>
+<section class="slide step">
+  <div class="head"><div class="num">2</div><div><div class="instr">Plug in, click <b>Connect</b>.</div><div class="expl">Pick <b>Teacher hub</b>, then choose its port from the browser's list.</div></div></div>
+  <div class="win "><div class="bar"><i></i><i></i><i></i><span>Wand &amp; Station Coder</span></div><img src="02-connect.png" alt="Step 2 screenshot"></div>
+  <div class="footer"><span>ChatBroadcast Quick Start</span><span>Step 2 of 11</span></div>
+</section>
+<section class="slide step">
+  <div class="head"><div class="num">3</div><div><div class="instr">Click <b>Teacher hub ready</b>.</div><div class="expl">Three tiles: Games, Devices, Make tags.</div></div></div>
+  <div class="win "><div class="bar"><i></i><i></i><i></i><span>Wand &amp; Station Coder</span></div><img src="03-controller.png" alt="Step 3 screenshot"></div>
+  <div class="footer"><span>ChatBroadcast Quick Start</span><span>Step 3 of 11</span></div>
+</section>
+<section class="slide step">
+  <div class="head"><div class="num">4</div><div><div class="instr">Click <b>Devices</b>.</div><div class="expl">Grouped: Mine, Not assigned, Other controller. <b>Find Me</b> makes a device flash.</div></div></div>
+  <div class="win "><div class="bar"><i></i><i></i><i></i><span>Wand &amp; Station Coder</span></div><img src="04-devices.png" alt="Step 4 screenshot"></div>
+  <div class="footer"><span>ChatBroadcast Quick Start</span><span>Step 4 of 11</span></div>
+</section>
+<section class="slide step">
+  <div class="head"><div class="num">5</div><div><div class="instr">Tap wand on <b>claim tag</b>.</div><div class="expl">On the controller, open Utilities → claim, then tap the wand on it. The wand then shows under Mine.</div></div></div>
+  <div class="illus-wrap"><svg class="illus" viewBox="0 0 1500 690" width="1500" height="690" role="img" aria-label="Tap the wand on the claim tag on the controller">
+  <!-- controller (Broadcast Box) -->
+  <g transform="translate(860,40)">
+    <rect x="0" y="0" width="330" height="560" rx="40" fill="#2a3146" stroke="#5a6488" stroke-width="4"/>
+    <rect x="35" y="40" width="260" height="300" rx="14" fill="#0b0e14"/>
+    <text x="165" y="110" fill="#aab2c8" font-size="30" text-anchor="middle">Utilities</text>
+    <rect x="55" y="150" width="220" height="70" rx="12" fill="#ffcf4a"/>
+    <text x="165" y="197" fill="#10131a" font-size="36" font-weight="700" text-anchor="middle">claim</text>
+    <text x="165" y="290" fill="#6fe39a" font-size="28" text-anchor="middle">tap a wand…</text>
+    <circle cx="165" cy="440" r="60" fill="#3a4360" stroke="#5a6488" stroke-width="4"/>
+    <text x="165" y="620" fill="#aab2c8" font-size="30" text-anchor="middle">controller</text>
+    <!-- tag zone -->
+    <path d="M-30 380 q-20 40 0 80 M-55 360 q-35 60 0 120" stroke="#5fd4ff" stroke-width="6" fill="none" stroke-linecap="round"/>
+  </g>
+  <!-- wand -->
+  <g transform="translate(330,60) rotate(-12 120 260)">
+    <rect x="0" y="0" width="240" height="460" rx="44" fill="#f4f6fb" stroke="#c9b8f0" stroke-width="8"/>
+    <rect x="40" y="50" width="160" height="160" rx="14" fill="#10131a"/>
+    <rect x="52" y="62" width="20" height="20" rx="4" fill="#2a3146"/><rect x="82" y="62" width="20" height="20" rx="4" fill="#2a3146"/><rect x="112" y="62" width="20" height="20" rx="4" fill="#2a3146"/><rect x="142" y="62" width="20" height="20" rx="4" fill="#2a3146"/><rect x="172" y="62" width="20" height="20" rx="4" fill="#2a3146"/><rect x="52" y="92" width="20" height="20" rx="4" fill="#2a3146"/><rect x="82" y="92" width="20" height="20" rx="4" fill="#6fe39a"/><rect x="112" y="92" width="20" height="20" rx="4" fill="#2a3146"/><rect x="142" y="92" width="20" height="20" rx="4" fill="#6fe39a"/><rect x="172" y="92" width="20" height="20" rx="4" fill="#2a3146"/><rect x="52" y="122" width="20" height="20" rx="4" fill="#2a3146"/><rect x="82" y="122" width="20" height="20" rx="4" fill="#2a3146"/><rect x="112" y="122" width="20" height="20" rx="4" fill="#2a3146"/><rect x="142" y="122" width="20" height="20" rx="4" fill="#2a3146"/><rect x="172" y="122" width="20" height="20" rx="4" fill="#2a3146"/><rect x="52" y="152" width="20" height="20" rx="4" fill="#6fe39a"/><rect x="82" y="152" width="20" height="20" rx="4" fill="#2a3146"/><rect x="112" y="152" width="20" height="20" rx="4" fill="#2a3146"/><rect x="142" y="152" width="20" height="20" rx="4" fill="#2a3146"/><rect x="172" y="152" width="20" height="20" rx="4" fill="#6fe39a"/><rect x="52" y="182" width="20" height="20" rx="4" fill="#2a3146"/><rect x="82" y="182" width="20" height="20" rx="4" fill="#6fe39a"/><rect x="112" y="182" width="20" height="20" rx="4" fill="#6fe39a"/><rect x="142" y="182" width="20" height="20" rx="4" fill="#6fe39a"/><rect x="172" y="182" width="20" height="20" rx="4" fill="#2a3146"/>
+    <circle cx="120" cy="340" r="46" fill="#2a3146"/>
+  </g>
+  <text x="450" y="620" fill="#aab2c8" font-size="30" text-anchor="middle">wand</text>
+  <!-- arrow -->
+  <path d="M600 330 L780 330" stroke="#ffcf4a" stroke-width="14" stroke-linecap="round"/>
+  <path d="M760 295 L815 330 L760 365" fill="none" stroke="#ffcf4a" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="705" y="290" fill="#ffcf4a" font-size="34" font-weight="700" text-anchor="middle">tap</text>
+</svg><div class="cap">Illustration — no screenshot of this step yet</div></div>
+  <div class="footer"><span>ChatBroadcast Quick Start</span><span>Step 5 of 11</span></div>
+</section>
+<section class="slide step">
+  <div class="head"><div class="num">6</div><div><div class="instr">Type your <b>game idea</b>.</div><div class="expl">Example: “a wand game where tapping a red card turns the wand red”. Click <b>See the code</b> to view it.</div></div></div>
+  <div class="pair"><div class="win"><div class="bar"><i></i><i></i><i></i><span>Chat reply</span></div><img src="06-make-game-a.png" alt="" style="height:530px"></div><div class="then">→</div><div class="win"><div class="bar"><i></i><i></i><i></i><span>See the code</span></div><img src="06-make-game-b.png" alt="" style="height:530px"></div></div>
+  <div class="footer"><span>ChatBroadcast Quick Start</span><span>Step 6 of 11</span></div>
+</section>
+<section class="slide step">
+  <div class="head"><div class="num">7</div><div><div class="instr">Click the <b>red tag</b>.</div><div class="expl">The simulated wand lights up red.</div></div></div>
+  <div class="win "><div class="bar"><i></i><i></i><i></i><span>Wand &amp; Station Coder</span></div><img src="07-simulator.png" alt="Step 7 screenshot"></div>
+  <div class="footer"><span>ChatBroadcast Quick Start</span><span>Step 7 of 11</span></div>
+</section>
+<section class="slide step">
+  <div class="head"><div class="num">8</div><div><div class="instr">Click <b>Send to teacher hub</b>.</div><div class="expl">Then click Choose devices. Only devices under Mine are ticked. Press <b>Start</b> to play.</div></div></div>
+  <div class="pair"><div class="win"><div class="bar"><i></i><i></i><i></i><span>Send</span></div><img src="08-send-a.png" alt="" style="height:570px"></div><div class="then">→</div><div class="win"><div class="bar"><i></i><i></i><i></i><span>Choose devices</span></div><img src="08-send-b.png" alt="" style="height:570px"></div></div>
+  <div class="footer"><span>ChatBroadcast Quick Start</span><span>Step 8 of 11</span></div>
+</section>
+<section class="slide step">
+  <div class="head"><div class="num">9</div><div><div class="instr"><b>Make tags</b>, pick game.</div><div class="expl">Tick the tags you need, press Start, then tap each blank card when asked.</div></div></div>
+  <div class="win "><div class="bar"><i></i><i></i><i></i><span>Wand &amp; Station Coder</span></div><img src="09-make-tags.png" alt="Step 9 screenshot"></div>
+  <div class="footer"><span>ChatBroadcast Quick Start</span><span>Step 9 of 11</span></div>
+</section>
+<section class="slide step">
+  <div class="head"><div class="num">10</div><div><div class="instr"><b>⋮ → Advanced mode</b>.</div><div class="expl">For experts: adds a Wand tile to Connect, plus tilt and dial controls on the simulator.</div></div></div>
+  <div class="win "><div class="bar"><i></i><i></i><i></i><span>Wand &amp; Station Coder</span></div><img src="11-advanced.png" alt="Step 10 screenshot"></div>
+  <div class="footer"><span>ChatBroadcast Quick Start</span><span>Step 10 of 11</span></div>
+</section>
+<section class="slide step">
+  <div class="head"><div class="num">11</div><div><div class="instr">Pick device, then <b>Upload</b>.</div><div class="expl">To update a device: in the Flasher, type branch <code>demo-12-2</code>, pick the device, Connect, then <b>Upload &amp; Run</b>.</div></div></div>
+  <div class="win "><div class="bar"><i></i><i></i><i></i><span>Flasher — localhost:8000/Live_Page/Flasher/</span></div><img src="12-flasher.png" alt="Step 11 screenshot"></div>
+  <div class="footer"><span>ChatBroadcast Quick Start</span><span>Step 11 of 11</span></div>
+</section>
+
+<section class="slide">
+  <h2>Coming next</h2>
+  <div class="next">
+    <div class="card"><h3>Start after sending</h3><p>Press Start on the devices you just sent a game to, and play.</p></div>
+    <div class="card"><h3>Tap-a-tag writing</h3><p>The controller asks you to tap each blank card, and writes it.</p></div>
+    <div class="card"><h3>Paper remote: Push games</h3><p>Send games to wands from the Paper remote.</p></div>
+  </div>
+  <p class="muted" style="margin-top:50px; font-size:28px">Not shown yet: these steps weren't captured in today's screenshots.</p>
+  <div class="footer"><span>ChatBroadcast Quick Start</span><span>Coming next</span></div>
+</section>
+
+</div>
+<div id="nav"></div>
+<script>
+const slides = [...document.querySelectorAll(".slide")];
+let cur = 0;
+const m = location.hash.match(/^#(\d+)$/); if (m) cur = Math.min(slides.length - 1, Math.max(0, +m[1] - 1));
+function show(i) { cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, k) => s.classList.toggle("on", k === cur));
+  document.getElementById("nav").textContent = `${cur + 1} / ${slides.length}`;
+  history.replaceState(null, "", "#" + (cur + 1)); }
+function fit() { const st = document.getElementById("stage");
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  st.style.transform = `scale(${s}) translate(-50%, -50%)`; }
+addEventListener("resize", fit); fit();
+addEventListener("keydown", e => {
+  if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { show(cur + 1); e.preventDefault(); }
+  if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { show(cur - 1); e.preventDefault(); }
+  if (e.key === "Home") show(0); if (e.key === "End") show(slides.length - 1);
+  if (e.key === "f") document.documentElement.requestFullscreen?.();
+});
+addEventListener("click", e => show(e.clientX < innerWidth / 3 ? cur - 1 : cur + 1));
+show(cur);
+</script>
+</body>
+</html>
