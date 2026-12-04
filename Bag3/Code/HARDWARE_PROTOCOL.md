@@ -52,6 +52,8 @@ python3 -m mpremote connect $PORT reset
 2. `mpremote connect $PORT reset` and run the copy immediately after it.
 3. Copy them all in **one** `mpremote ... resume` invocation as above.
 4. `reset` to start the new code.
+5. Record the device's MAC and the commit in [DEVICE_VERSIONS.md](DEVICE_VERSIONS.md), under its
+   device type. Do this after every flash, including failed or partial ones (say what failed).
 
 The cost is breaking into the running program, not the transfer. Measured
 2026-10-20 on the Dial:
