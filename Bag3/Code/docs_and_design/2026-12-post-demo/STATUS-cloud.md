@@ -1,10 +1,10 @@
 # Cloud status (12_3_fixes)
 
-Updated: 2026-12-04 10:22 UTC
+Updated: 2026-12-04 10:25 UTC
 
 | Task | State | Notes |
 |---|---|---|
-| C1 game tags check | in progress | sub-session, branch pd-c1-tags |
+| C1 game tags check | done | merged; `tools/check_game_tags.py` reports drift in NFC Station and Live_Page copies (not fixed) |
 | C2 add an ingredient (corn) | in progress | sub-session, branch pd-c2-ingredient |
 | C3 Find Me keeps running game | in progress | sub-session, branch pd-c3-findme. **Not ready for H5.** |
 | C4 check_tags fix | done | merged; check_tags.mjs passes |
