@@ -56,9 +56,9 @@ complete. It's fixed now (`DEVICE_VERSIONS.md`). Other demo wands may be in the 
 **Dial tag-writing exit:** passed on hardware at 14:13 UTC (`hw_bench/STATUS.md`).
 
 ## Decisions (recorded at pack-up, 2026-12-04 ~15:55 UTC)
-1. **ChatBroadcast: serve `12_3_fixes`.** You reported the Cooking + Corn test "worked" on 12/4 with Dial `50:94` and a wand
-   (full report on the local Mac as `REPORT2_final.md`, not pushed). Not confirmed: whether that run came after the last
-   app merges (reload unlock `fcbf54ce`, send check `6a65f3e1`, both merged ~15:05 UTC). If not, run the 5-step check below once.
+1. **ChatBroadcast: serve `12_3_fixes`.** You reported the Cooking + Corn quick test worked (~15:45 UTC, Dial `50:94`
+   and a wand), after the last app merges (reload unlock `fcbf54ce`, send check `6a65f3e1`, ~15:05 UTC). Full report on
+   the local Mac as `REPORT2_final.md`, not pushed.
 2. **Dial `3C:DC:75:EE:50:94`: keep the working-branch `bdial_server.py`** and use this Dial for the corn recipe. Tag-writing
    exit passed; 16/20 restarts clean, the 4 misses blamed on the host reset tool (hw_bench, not re-checked). Its test games
    stay (extra list entries only). The second Dial is not recorded; don't use it.
@@ -73,8 +73,8 @@ complete. It's fixed now (`DEVICE_VERSIONS.md`). Other demo wands may be in the 
 ## Morning checklist (2026-12-05)
 1. **Charge** wands, companions, Splats, both remotes, Dial `50:94`.
 2. **Scan** every demo wand from ChatBroadcast through the Dial: any "Needs update" wand is set aside (see "Wand update check").
-3. **Quick test** if decision 1 is unconfirmed: unlock, connect the Dial, send Cooking + Corn, distribute to one wand, tap corn,
-   then corn + butter + cheese. Any failure: serve `demo-12-2` and generate the corn recipe live.
+3. **Quick test:** not needed (done 12/4 ~15:45 UTC). Only if anything changes: unlock, connect the Dial, send Cooking + Corn,
+   distribute to one wand, tap. Any failure: serve `demo-12-2` and generate the corn recipe live.
 4. **Wake** the Splats shortly before Splat Piano.
 5. **Glance** at the v2 display: slow fade while idle; a ring, then a flash, when a known tag is tapped.
 
