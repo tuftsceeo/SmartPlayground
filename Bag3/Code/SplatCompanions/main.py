@@ -143,10 +143,21 @@ class _StartGameCapture:
     def __init__(self, enow):
         self._enow = enow
         self.pending_name = None
+        self._found = None
 
     def poll(self, timeout_ms=0):
         _status_tick(time.ticks_ms())   # the ID code keeps running in games
         mt, data, mac = self._enow.poll(timeout_ms)
+        if mt == "start_game" and isinstance(data, dict) and data.get("name") == "finddevice":
+            # Find Me during a game: Splat sound, keep the game (copies within 3 s ignored).
+            now = time.ticks_ms()
+            if self._found is None or time.ticks_diff(now, self._found) > 3000:
+                self._found = now
+                print(f"findme: kept {_running}")
+                u = splat.group.unit(0)
+                if u.connected:
+                    u.sound(FIND_SOUND)
+            return None, None, None
         if mt == "set_config":
             _apply_config(self._enow, data, mac)
             return None, None, None

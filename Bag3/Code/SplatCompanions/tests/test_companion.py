@@ -216,9 +216,10 @@ check("find me: another class's find dropped", b.out().count("Find Me") == 0 and
 for _ in range(3):
     b.bcast({"type": "find_device", "mac": MY, "cls": OWN})
 b.run(7000)
-check("find me in game: shown once", b.out().count("Find Me") == 1, str(b.out().count("Find Me")))
-check("find me in game: game relaunched from its start", starts(b) == ["jumpin", "jumpin"]
-      and len(b.emitted("game_end")) == 1, str(starts(b)))
+check("find me in game: one 'findme: kept jumpin' line, no Find Me takeover",
+      b.out().count("findme: kept jumpin") == 1 and b.out().count("Find Me") == 0, b.out()[-300:])
+check("find me in game: game not exited or restarted", starts(b) == ["jumpin"]
+      and len(b.emitted("game_end")) == 0, str(starts(b)))
 b.bcast({"type": "status_poll"})
 b.run(4000)
 check("find me in game: status shows the game running again", last_report(b).get("r") == "jumpin")

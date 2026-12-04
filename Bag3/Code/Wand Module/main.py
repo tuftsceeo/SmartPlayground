@@ -389,9 +389,19 @@ class _StartGameCapture:
     def __init__(self, enow):
         self._enow = enow
         self.pending_name = None
+        self._found = None
 
     def poll(self, timeout_ms=0):
         mt, data, mac = self._enow.poll(timeout_ms)
+        if (mt == "start_game" and _RUNNING and _RUNNING != "finddevice"
+                and isinstance(data, dict) and data.get("name") == "finddevice"):
+            # Find Me during a game: beep, keep the game (copies within 3 s ignored).
+            now = time.ticks_ms()
+            if self._found is None or time.ticks_diff(now, self._found) > 3000:
+                self._found = now
+                print(f"findme: kept {_RUNNING}")
+                buz.beep(1500, 60)
+            return None, None, None
         if mt == "start_game":
             self.pending_name = data.get("name") if isinstance(data, dict) else None
         elif mt == "code_push":
@@ -538,7 +548,7 @@ def _launch_game(name, nfc, leds, buz, accel, i2c, enow, batt_ref):
 
 def _run_games(name, nfc, leds, buz, accel, i2c, enow, batt_ref):
     """Run a game and chain force-switches without returning to idle.
-    Find Me (finddevice) interrupting a game relaunches that game after it."""
+    Find Me during a game is handled by _StartGameCapture and keeps the game."""
     global _RUNNING
     resume = None
     while is_game(name):
