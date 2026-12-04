@@ -18,7 +18,7 @@ except ImportError:
 
 SPLATS_LOCAL = 1
 LOOP_MS = 20
-HOLD_MS = 2000
+HOLD_MS = 3000       # longest a held note plays; restarts on each press
 SAY_MS = 1000        # "here" and the note list, about once a second
 GONE_MS = 2000       # a src not heard for this long is dropped
 NOTES = ("note_c", "note_d", "note_e", "note_f",
@@ -26,6 +26,17 @@ NOTES = ("note_c", "note_d", "note_e", "note_f",
 # The wand Melody game's note colours (Wand Module/melody.py NOTE_COLOR).
 COLORS = ("turnred", "turnorange", "turnyellow", "turngreen",
           "turnblue", "turnpurple", "turnpink", "turnwhite")
+
+
+def _stop(pad):
+    """Stop the note and LEDs, then send the noteOff a second time so a
+    lost write cannot leave the note sounding."""
+    n = pad._active_note
+    pad.off()
+    if n is not None and pad.connected:
+        import splat_api
+        time.sleep_ms(30)
+        pad.link.noteOff(n[0], splat_api.NOTE_VELOCITY, n[1], splat_api.NOTE_INSTRUMENT)
 
 
 def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
@@ -92,12 +103,12 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
                 down_at = time.ticks_ms()
                 shown = -1
         elif ev and ev[0] == "release":
-            pad.off()
+            _stop(pad)
             down_at = None
             shown = -1                       # back to the hint
 
         if down_at is not None and time.ticks_diff(time.ticks_ms(), down_at) > HOLD_MS:
-            pad.off()
+            _stop(pad)
             down_at = None
             shown = -1
 
