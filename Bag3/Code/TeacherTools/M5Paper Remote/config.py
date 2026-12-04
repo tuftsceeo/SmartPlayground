@@ -121,6 +121,7 @@ ALL_GAMES = [
     {"id": "movemixer", "label": "Move Mixer"},
     {"id": "colorsays", "label": "Color Says"},
     {"id": "picturemoves", "label": "Picture Moves"},
+    {"id": "splat_piano", "label": "Splat Piano"},
 ]
 
 DEFAULT_ENABLED_IDS = [
