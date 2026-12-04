@@ -55,6 +55,14 @@ worktree (12_3_fixes) on :8001 in Chrome; Dial = M5 Dial 3C:DC:75:EE:50:94 on /d
   attach them here.
 - For comparison, game 5 Rainbow Steps (Splat-led) matched: user reports Splat red with red waiting animation and wand screen off, which is what the sim showed before the first press.
 - Blocks a demo piece: yes if Color Match-style games are demoed (the wand doesn't show the color the kid is meant to match).
+- **Update 14:58 UTC: files attached** under `logs/dial_games/`: `color_match.py` (2355 B, the same size the wand pulled) and `color_match_splat.py`
+  (1244 B, the same size the companion pulled), copied from the Dial's /flash/games with `mpremote resume fs cp`. I did not stop the wand; its copy came
+  from this file.
+  - Reading the code: the wand picks `cur = random.choice(CHOICES)` at the start (heart/red, circle/blue, star/yellow, triangle/purple) and shows it
+    until a shake. The Splat file starts with `pad.waiting("turnwhite")` and only changes on a wand "send". So what the user saw on hardware (yellow star,
+    Splat waiting white) is one of the four states this code starts in; the sim's blue circle is another. The sim and the hardware may not disagree at all:
+    the random pick just differed. The sim's Splat dot turning blue was after my Shake; on hardware nobody shook.
+  - Still open for cloud: whether the sim's Splat should show the white waiting animation before the first send (my sim notes don't say what it showed then).
 
 ## 5. A page reload loses the magic-code unlock (and the teacher-hub link)
 - Time: 14:46 UTC 2026-12-04
@@ -81,6 +89,10 @@ worktree (12_3_fixes) on :8001 in Chrome; Dial = M5 Dial 3C:DC:75:EE:50:94 on /d
 - Guess (not checked on the device): the file went in as countdown_smiley<designator>.py and the Dial's catalog only lists slugs that have a base
   (wand) file, so a game with no wand file is invisible to fleet.distribute. I'll list /flash/games during H4 when the port is free.
 - Blocks a demo piece: yes for any display-only game sent through the Dial.
+- **Update 14:57 UTC: checked on the Dial** (`mpremote resume exec os.listdir('/flash/games')`, after Disconnect in the app):
+  `countdown_smiley_icon.py` and `countdown_smiley_icon.tags.json` are there, `countdown_smiley.py` is not, and `index.json` has no `countdown_smiley`
+  entry (copy in `logs/dial_games/index.json`; the tags file is `["getcode:countdown_smiley","countdown_smiley"]`). So the guess holds: the file
+  was stored, but the Dial's catalog only knows slugs with a base (wand) file.
 
 ## 7. First distribute of a wand game failed with `ESP_ERR_ESPNOW_NO_MEM` on the Dial; the retry a minute later worked
 - Time: 14:53 UTC 2026-12-04 (retry 14:54 UTC)
