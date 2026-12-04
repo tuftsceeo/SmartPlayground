@@ -49,3 +49,11 @@ In progress: none. **Done.** See REPORT.md.
 - Sim 60 s: the radio log shows the wand broadcasting {"type":"show","icon":"star"} 4x; sim display stayed green square, no error line. Chat not told.
 - Send to Dial: Send click returns with toast "The wand file sends "show" messages, but no file of the game reads them. Use the same message type in every file."
   (send-time cross-file check in confirmSend). Not sent; no hardware run. Sim and the send check disagree: the sim showed no error.
+
+### H7 game 2 "Heart Colors" (wand+display) — sent, started; card input not exercised
+- Prompt: "Each wand picks a random color. When a kid taps a card, the big display shows a heart in that color." Chat gave wand + display files, card "heart".
+- Sim 60 s: tapping the heart tag → wand tag "heart", broadcast {"type":"heart_colors","from":"wand","c":"blue"}; sim display drew a blue heart. No error lines. Chat not told anything (nothing to tell).
+- Send 14:30 UTC: Dial games.rescan ok (games: 1 active=heart_colors), Dial → mode WRITE. Distribute to only D-868748 + W-80C3E8 (others unticked to keep it quiet):
+  dist_done ok 2/2; fleet.start → D-868748 acked. Wand C3:E8 log (logs/h7_g2_wand_C3E8.txt): getcode via espnow, [ENX] OK heart_colors.py 1871 B in 832 ms,
+  game_start, "heart_colors does not take 8 arguments; trying 7", then 60 s of heartbeats only, no Traceback. Display not on USB: only its start ack is visible.
+- Sim vs hardware: no disagreement seen, but no card was tapped on hardware (I can't), so the heart path is unexercised there.

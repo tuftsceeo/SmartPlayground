@@ -19,3 +19,14 @@ worktree (12_3_fixes) on :8001 in Chrome; Dial = M5 Dial 3C:DC:75:EE:50:94 on /d
 - Blocks a demo piece: yes if a teacher asks for a wand→display picture game in these words (the game can't be sent). Heart
   Colors (game 2, wand+display with a display file) sent fine.
 - Toast persists: the same toast was still in the DOM when game 2 was sent (cosmetic, may just be stale).
+
+## 2. Chat names a Splat game "Frog Splat"; the Send dialog refuses the name
+- Time: 14:35 UTC 2026-12-04
+- Device: none reached; target Dial 3C:DC:75:EE:50:94.
+- Step: H7 game 3 (wand+Splat), prompt "When a kid taps the frog card with their wand, the Splat lights up green and makes a frog sound."
+- What the log shows: chat titled the game "Frog Splat" (wand file uses message type "frog_splat", exit_tags_excluding("frog_splat")).
+  Send to teacher hub → Send: inline error `"Frog Splat" ends in "_splat", reserved for device staging — pick another name.` Nothing sent.
+- The generator's own naming produces a name the send path rejects; a teacher has to know to rename it. Any "<X> Splat" title hits this.
+- Workaround used: renamed to "Frog Tap" in the Send dialog (no code change).
+- User saw: nothing reported.
+- Blocks a demo piece: not blocking (rename works), but it's a confusing first send for any wand+Splat game a teacher names "... Splat".
