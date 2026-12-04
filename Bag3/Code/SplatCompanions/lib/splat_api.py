@@ -165,8 +165,7 @@ class SplatAPI:
     def waiting(self, color="turnblue"):
         """Show that the game waits for a press: one LED of card color
         `color` steps around the inner ring every SPIN_MS, from poll(). The
-        first step turns every LED off, so nothing lit before (a color, the
-        last game) shows under the spin. Stopped by color, sound, note,
+        outer LEDs are left as they are. Stopped by color, sound, note,
         play or off; call it again when a press's effect ends."""
         if not self.link.ready:
             return False
@@ -181,13 +180,10 @@ class SplatAPI:
     def _spin_step(self, now):
         ring = LED_PARTS["inner"]
         self._spin_at = now
-        first = self._spin_i < 0
+        prev = ring if self._spin_i < 0 else (ring[self._spin_i],)
         self._spin_i = (self._spin_i + 1) % len(ring)
         r, g, b = self._spin
-        if first:
-            a = self._check(self.link.allLEDsOff(), "waiting")
-        else:
-            a = self._check(self.link.setLEDs((ring[self._spin_i - 1],), 0, 0, 0), "waiting")
+        a = self._check(self.link.setLEDs(prev, 0, 0, 0), "waiting")
         ok = self._check(self.link.setLEDs((ring[self._spin_i],), r, g, b), "waiting") and a
         self._spin_at = time.ticks_ms()     # after the paced writes: >= SPIN_MS apart
         return ok
