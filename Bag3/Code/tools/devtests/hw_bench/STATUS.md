@@ -38,3 +38,8 @@ In progress: none. **Done.** See REPORT.md.
   The log shows no Find Me during its melody game, so H5b has no result yet.
 - User asked to update 80:C3:E8 to current code. deploy.py, mpremote, esptool hard reset + Ctrl-C, and wand_breakin.py all failed to get a REPL:
   the log shows the old firmware ignores Ctrl-C. Waiting for the user to stop it by hand.
+- 14:25 UTC wand B4:3A:45:80:C3:E8 updated (user's request): user stopped it with Thonny during boot; one mpremote resume call copied all 44
+  flash_manifest files from origin/12_3_fixes (incl. wand_main.mpy abe4618e…); hash check: all 44 match; 15 old non-manifest files left in place
+  (lib/wand.py, lib/program_runtime.py, jumpin.py, ...). After reset the log shows Boot complete + identity with the current games list, no traceback.
+  For DEVICE_VERSIONS (cloud agent): 80:C3:E8 = 12_3_fixes wand bundle. Logs: logs/c3e8_*.
+- PROMPT_update_agent_questions.md written for the user (files missing on 80:C3:E8; game_tags behind on 97:58 / 8F:D8).
