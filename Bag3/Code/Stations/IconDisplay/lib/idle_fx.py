@@ -20,6 +20,14 @@ FAIL_RGB = (120, 0, 0)
 
 _t0 = None          # breathing phase origin; None = not breathing
 need_repaint = True  # the idle picture was overwritten by tap feedback
+quiet = False       # this read is the same card still on the reader
+
+
+def detect(uid, last_uid, last_ms, repeat_ms):
+    """on_detect hook: a card still on the reader gets no feedback again."""
+    global quiet
+    quiet = uid == last_uid and \
+        time.ticks_diff(time.ticks_ms(), last_ms) < repeat_ms
 
 
 def breathe(panel, peak):
@@ -61,6 +69,8 @@ def _square(panel, half, rgb):
 def scan(panel, frame, peak):
     """One frame of the scan ripple, like leds.scan_animate()."""
     global _t0, need_repaint
+    if quiet:
+        return
     _t0 = None
     need_repaint = True
     panel.set_intensity(peak)
@@ -70,6 +80,8 @@ def scan(panel, frame, peak):
 def done(panel, ok, peak):
     """End of a read: a short flash, or a brief red X when nothing came of it."""
     global _t0, need_repaint
+    if quiet:
+        return
     _t0 = None
     need_repaint = True
     panel.set_intensity(peak)

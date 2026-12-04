@@ -81,10 +81,11 @@ class FakeNfc:
         return self.data[o:o + 4]
 
 
-def _tap(panel, text, commands=("stop",)):
+def _tap(panel, text, commands=("stop",), last_uid=None, last_ms=0):
     reader = nfc_reader.NfcReader(FakeNfc(text), set(commands))
     log = []
     cmd, uid = reader.read_command(
+        on_detect=lambda u, k: idle_fx.detect(u, last_uid, last_ms, 1200),
         on_progress=lambda f: idle_fx.scan(panel, f, PEAK),
         on_complete=lambda c: (log.append(len(panel.draws)), idle_fx.done(
             panel, c is not None or nfc_reader.is_valid_slug(reader.last_text), PEAK)))
@@ -147,3 +148,15 @@ def test_tap_ends_breathing_and_stop_restores_peak():
     idle_fx.breathe(p, PEAK)
     idle_fx.stop(p, PEAK)
     assert p.intensity == PEAK
+
+
+def test_same_card_within_repeat_window_feeds_back_once():
+    p = FakePanel()
+    _, uid, _ = _tap(p, None)
+    first = len(p.draws)
+    assert first
+    _tap(p, None, last_uid=uid, last_ms=_clock[0])
+    assert len(p.draws) == first
+    _clock[0] += 5000                    # card lifted and tapped again later
+    _tap(p, None, last_uid=uid, last_ms=_clock[0] - 5000)
+    assert len(p.draws) > first

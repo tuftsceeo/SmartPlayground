@@ -791,6 +791,7 @@ def main():
                 continue
             import idle_fx
             cmd, uid = reader.read_command(
+                on_detect=lambda u, k: idle_fx.detect(u, last_uid, last_uid_ms, UID_REPEAT_MS),
                 on_progress=lambda f: idle_fx.scan(panel, f, ALERT_INTENSITY),
                 on_complete=lambda c: idle_fx.done(
                     panel, c is not None or is_valid_slug(reader.last_text), ALERT_INTENSITY))
