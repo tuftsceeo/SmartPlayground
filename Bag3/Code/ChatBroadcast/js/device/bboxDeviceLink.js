@@ -299,8 +299,8 @@ export class BboxDeviceLink {
     const device = this.deviceInfo?.device;
     this._detachJson();
     try {
-      // Prefer the identity we already saw; default Box when none yet
-      // (serial_protocol_notes: never gate on an awaited handshake).
+      // Uses the identity already seen; with none, the installer refuses
+      // rather than guessing Box (Box firmware once landed on a Dial).
       await installBoxFirmware(
         this.repl, this.adapter, onProgress, device);
       return true;

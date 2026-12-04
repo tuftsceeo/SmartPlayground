@@ -188,7 +188,9 @@ export function createKit({ brain, device, knowledgeBase, files, exampleCode = l
     const safe = (fn, fallback) => { try { return fn(); } catch (e) { log(`Could not use saved games here: ${e.message}`, 'error'); return fallback; } };
 
     // ---------- controller link ----------
+    let hostId = null;   // the controller's host_id from its identity: Distribute's "Mine"
     const goLive = (obj) => {
+        if (obj?.host_id) hostId = String(obj.host_id).toLowerCase();
         if (obj?.device) state.deviceName = deviceShortName(obj);
         if (state.link === 'opening') {
             log(`Connected to ${state.deviceName || 'the controller'}${obj?.version ? ` (firmware ${obj.version})` : ''}.`, 'ok');
@@ -249,7 +251,7 @@ export function createKit({ brain, device, knowledgeBase, files, exampleCode = l
 
     // ---------- chat ----------
     /** One model turn. hidden: not shown as a user message (automatic follow-ups). */
-    async function ask(text, { onText, hidden = false, chain = 0 } = {}) {
+    async function ask(text, { onText, hidden = false, chain = 0, written = [] } = {}) {
         if (!hidden) state.messages.push({ role: 'user', text });
         history.push({ role: 'user', content: text });
         set({ busy: true, error: null, choices: [] });
@@ -281,13 +283,15 @@ export function createKit({ brain, device, knowledgeBase, files, exampleCode = l
             if (res.stopReason === 'max_tokens') log('The reply was cut off. Ask for a shorter version.', 'error');
             // A multi-device game is written one device per reply (app.js callClaude).
             const next = r.nextDevice;
-            const nextOk = roles.length && next && roleInfo(next) && !roles.includes(next) && chain < ROLES.length - 1;
+            // A device written earlier in this chain is done: asking again could overwrite it.
+            const done = [...written, ...roles];
+            const nextOk = roles.length && next && roleInfo(next) && !done.includes(next) && chain < ROLES.length - 1;
             if (next && !nextOk) log(`[NEXT_DEVICE: ${next}] ignored.`, 'device');
             set({ busy: false, choices: nextOk ? [] : r.choices });
             if (nextOk) {
                 const lbl = roleInfo(next).label.toLowerCase();
                 return ask(`Now write the ${lbl} file ([DEVICE: ${next}]) for this game, matching the files already in the editor.`,
-                    { onText, hidden: true, chain: chain + 1 });
+                    { onText, hidden: true, chain: chain + 1, written: done });
             }
             return { reply: r.text, code: state.code, gameName: state.gameName, choices: r.choices };
         } catch (e) {
@@ -479,7 +483,7 @@ export function createKit({ brain, device, knowledgeBase, files, exampleCode = l
         async open(slug) {
             const target = slug ? { slug, pretty: slug, kinds: null } : lastSent;
             if (!target) { log('Send a game to the controller first.', 'error'); return; }
-            dist = new DistributeState(target.kinds);
+            dist = new DistributeState(target.kinds, hostId ?? link.deviceInfo?.host_id ?? null);
             state.distribute = { open: true, slug: target.slug, pretty: target.pretty, status: '', rows: [], slots: [] };
             paintDist();
             await distribute.scan();
