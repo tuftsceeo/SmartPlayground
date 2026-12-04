@@ -1049,6 +1049,26 @@ class App {
             // carry `where`, so this never toasts for the Box path.
             if (obj?.where === 'game_load') {
                 toast(`The wand couldn't start "${obj.slug}": ${obj.err || 'unknown error'}`, true);
+                // Fix in chat: the same sendProblemToChat path as a
+                // simulator failure, offered as a "Fix it" chip.
+                const ask = `The wand on USB couldn't load the game "${obj.slug}". `
+                    + 'Please find the problem in the current wand code and fix it.';
+                addMsg(`The wand on USB couldn't start "${obj.slug}".`, 'system');
+                this.renderChoiceChips([]);
+                const wrap = document.querySelector('#chat-box .choice-chips:last-child');
+                if (wrap) {
+                    const fix = document.createElement('button');
+                    fix.type = 'button';
+                    fix.className = 'starter-chip starter-chip-guided';
+                    fix.dataset.wandLoadFix = '';
+                    fix.textContent = 'Fix it in chat';
+                    fix.addEventListener('click', () => {
+                        if (this.isGenerating) return;
+                        wrap.remove();
+                        this.sendProblemToChat(ask, `${obj.err || 'unknown error'}`);
+                    });
+                    wrap.appendChild(fix);
+                }
             }
         });
         this.device.on('wrong_device', (obj) => {
@@ -2628,11 +2648,18 @@ class App {
                     this._simRecentLog.push(e.detail.text);
                     if (this._simRecentLog.length > SIM_LOG_FOR_CHAT) this._simRecentLog.shift();
                 });
-                this._sim.addEventListener('display-print', (e) => this.appendLog('sim', `display ${e.detail.text}`));
+                this._simPeerLog = { display: [], splat: [] };
+                this._sim.addEventListener('display-print', (e) => {
+                    this.appendLog('sim', `display ${e.detail.text}`);
+                    this._notePeerPrint('display', e.detail);
+                });
                 this._sim.addEventListener('sim-error', (e) => {
                     this.appendLog('sim', `error   ${e.detail.phase}: ${e.detail.message}`);
                 });
-                this._sim.addEventListener('companion-print', (e) => this.appendLog('sim', `splat   ${e.detail.text}`));
+                this._sim.addEventListener('companion-print', (e) => {
+                    this.appendLog('sim', `splat   ${e.detail.text}`);
+                    this._notePeerPrint('splat', e.detail);
+                });
                 this._sim.addEventListener('sim-enow-sent', (e) => {
                     const { kind, mac, data } = e.detail;
                     this.appendLog('radio', `wand → ${mac || 'all'}: ${kind} ${data}`);
@@ -2758,6 +2785,47 @@ class App {
         }
     }
 
+    /** A print from the simulated icon display or Splat companion. Their
+     * hosts (Simulator/py/icon_host.py, companion_host.py) report a failed
+     * game as an optional JSON error line, then "[FAIL] game load" /
+     * "[FAIL] game_load", then the traceback. The first of those opens one
+     * failure (one pop-up); the lines after it are its traceback. */
+    _notePeerPrint(kind, { text, mac } = {}) {
+        const log = this._simPeerLog?.[kind];
+        if (!log) return;
+        text = String(text ?? '');
+        log.push(text);
+        if (log.length > SIM_LOG_FOR_CHAT) log.shift();
+        const t = text.trim();
+        let isJsonErr = false;
+        if (t.startsWith('{') && t.includes('"error"')) {
+            try { isJsonErr = JSON.parse(t)?.type === 'error'; } catch { /* not JSON */ }
+        }
+        const isFail = /\[FAIL\] game[ _]load/.test(t);
+        const cur = this._simPeerFail;
+        const same = cur && cur.kind === kind && cur.mac === mac;
+        if (isJsonErr || (isFail && !(same && cur.open && !cur.sawFail))) {
+            const device = kind === 'display' ? 'icon display' : 'Splat companion';
+            this._simPeerFail = { kind, mac, device, lines: [text], sawFail: isFail, open: true };
+            this._simLastError = { phase: 'run', device, mac, kind, message: t };
+            this._sim?.showOverlay?.('cant-simulate', {
+                title: `The ${device} hit an error`,
+                message: `the ${device}'s part of this game stopped with an error`,
+                buttons: [
+                    { action: 'close', label: 'Got it', style: 'ghost' },
+                    { action: 'debug-in-chat', label: 'Send problem to chat →', style: 'pink' },
+                ],
+            });
+            return;
+        }
+        if (same && cur.open) {
+            if (isFail) cur.sawFail = true;
+            if (cur.lines.length < SIM_LOG_FOR_CHAT) cur.lines.push(text);
+            const last = text.trim().split('\n').filter(Boolean).pop();
+            if (last) this._simLastError.message = last;
+        }
+    }
+
     /** Ask the chat to fix the game the simulator could not run. The
      * editor's code already travels in the system blocks, so the message
      * carries the phase and the simulator's error text. From the first
@@ -2767,6 +2835,16 @@ class App {
     async sendSimProblemToChat() {
         const err = this._simLastError;
         if (!err || this.isGenerating) return;
+        if (err.device) {
+            const fail = this._simPeerFail;
+            const recent = this._simPeerLog?.[err.kind] || [];
+            const lines = fail?.kind === err.kind && fail?.mac === err.mac ? fail.lines.join('\n') : err.message;
+            const ask = `The simulated ${err.device}${err.mac ? ` (${err.mac})` : ''} failed while running the game. `
+                + `The error is in the ${err.device}'s code, not the wand's. Please find the problem and fix it.`;
+            await this.sendProblemToChat(ask,
+                `${lines}\n\nRecent ${err.device} log:\n${recent.join('\n')}`);
+            return;
+        }
         const when = err.phase === 'load' ? 'loading the game' : 'running the game';
         // A run-phase error carries only the traceback's last line; the
         // full traceback is in the recent log.
