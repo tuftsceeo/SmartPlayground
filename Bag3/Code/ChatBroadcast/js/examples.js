@@ -130,6 +130,24 @@ export const EXAMPLES = [
             motion: ["shake"],
         },
     },
+    {
+        id: "splat_piano",
+        name: "Splat Piano",
+        icon: "music",
+        category: "sound",
+        description: "Each Splat plays its own note while pressed.",
+        tagNote: null,
+        tags: ["splat_piano"],
+        starterPrompt: "Start from Splat Piano — one note per Splat.",
+        // Two files, not a vendored game: the wand half only shows an icon
+        // and passes Splat taps on; the companion half plays the notes.
+        wandFile: "ChatBroadcast/examples/splat_piano.py",
+        splatFile: "SplatCompanions/splat_piano.py",
+        simProfile: {
+            button: "none",
+            motion: [],
+        },
+    },
 ];
 
 export const CATEGORIES = [
@@ -156,13 +174,22 @@ export function findExample(id) {
  * code as text — remix, use as-is, the code drawer, Save, Send to Box.
  */
 export async function loadExampleCode(ex) {
-    const name = ex && ex.vendorGame;
+    const name = ex && (ex.wandFile || ex.vendorGame);
     if (!name) throw new Error(`example "${ex && ex.id}" has no vendorGame`);
-    const url = new URL(`../../Simulator/vendor/games/${name}.py`, import.meta.url);
+    const url = ex.wandFile ? new URL(`../../${ex.wandFile}`, import.meta.url)
+        : new URL(`../../Simulator/vendor/games/${name}.py`, import.meta.url);
     // Same reason as wand-sim.js's fetchText: a static server sends no
     // Cache-Control, and a stale game file here would silently show the
     // teacher last week's code.
     const res = await fetch(url, { cache: "no-cache" });
     if (!res.ok) throw new Error(`fetch ${name}.py: ${res.status}`);
+    return res.text();
+}
+
+/** The companion half of a two-file Splat example (`splatFile`), or null. */
+export async function loadExampleSplatCode(ex) {
+    if (!ex || !ex.splatFile) return null;
+    const res = await fetch(new URL(`../../${ex.splatFile}`, import.meta.url), { cache: "no-cache" });
+    if (!res.ok) throw new Error(`fetch ${ex.splatFile}: ${res.status}`);
     return res.text();
 }
