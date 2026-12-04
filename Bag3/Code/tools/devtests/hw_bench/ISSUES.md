@@ -41,3 +41,17 @@ worktree (12_3_fixes) on :8001 in Chrome; Dial = M5 Dial 3C:DC:75:EE:50:94 on /d
 - So a teacher who presses Start after sending restarts a game already running (any state lost; Splat start sound twice if it has one).
 - User saw: nothing reported.
 - Blocks a demo piece: no.
+
+## 4. Color Match: real wand shows a yellow star and real Splat waits white; sim showed the wand's color (blue)
+- Time: 14:40-14:44 UTC 2026-12-04 (game running 14:40:16-14:44:16)
+- Devices: wand W-80C3E8 B4:3A:45:80:C3:E8 (/dev/cu.usbmodem101), Splat companion SPLAT1 B4:3A:45:80:CC:1C (/dev/cu.usbmodem1101). Both on the 12_3_fixes wand/companion code.
+- Step: H7 game 4 (wand+Splat), prompt "Kids shake their wand to send a color to the Splat. Then they run and press the Splat to see if it matches their wand."
+- What the log shows: both pulled color_match and printed game_start, no Traceback (logs/h7_g4_wand_C3E8.txt, logs/h7_g4_comp_CC1C.txt). No shake or press on hardware.
+- What the sim showed (before any input): wand 5x5 showed a blue 4x4 square (its picked color); Splat had a small cyan/blue waiting dot.
+  After Shake: wand broadcast {"type":"color_match","from":"wand","e":"send","c":"turnblue"}; Splat press → Splat blue.
+- What the user saw (user report, before any input): **wand shows a yellow star; Splat shows the white waiting animation.**
+- So sim and hardware disagree on the idle screen of both devices. Code isn't kept in the app (game discarded for the next one); copies are on the
+  Dial at /flash/games/color_match*.py and on the wand at /games/color_match.py — I'll pull the Dial copies during H4 (when its port is free) and
+  attach them here.
+- For comparison, game 5 Rainbow Steps (Splat-led) matched: user reports Splat red with red waiting animation and wand screen off, which is what the sim showed before the first press.
+- Blocks a demo piece: yes if Color Match-style games are demoed (the wand doesn't show the color the kid is meant to match).
