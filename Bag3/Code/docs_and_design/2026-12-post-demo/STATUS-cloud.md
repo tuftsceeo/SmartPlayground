@@ -44,6 +44,7 @@ Local agent done (H1-H4 and end check pass; H5 skipped, no spare, so C3 is untes
 - `known_issues/2026-11-14-dial-keyboard-send-stall.md`: Dial DRAM after boot section added.
 
 ## Repeat runs (13:40-13:55 UTC, 5 rounds on 12_3_fixes)
+- **Repeat runs after the error pop-up merge (14:21-14:27 UTC, 2 rounds, head bb0bf44e):** 20/20 pass, now including the error pop-up test and the remote's off-device tests. Readiness check: `docs_and_design/2026-12-demo/2026-12-04-demo-readiness.md`.
 
 40/40 pass, no flaky result: preview_no_wand, corn_example_preview, distribute_screens, tag_maker_screens,
 Simulator pytest, DemoGames run.sh, companion tests, Dial test_fleet.
