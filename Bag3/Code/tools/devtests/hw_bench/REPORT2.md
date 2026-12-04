@@ -14,7 +14,7 @@ Details are in STATUS.md, issues in ISSUES.md, and logs in `logs/`. "The log sho
 | Task | Result |
 |---|---|
 | H6 Dial C7 server | Copied bdial_server.py (C7 card.exit) to the Dial; the file stays there. The H2 memory figures are unchanged from H1 (free 2228 / largest 1536 / minfree 212). Card mode PASS on the 2nd try: card.exit → ok, then fleet.scan ok, with no "press back". |
-| H6 step 5 / H4 again (Dial, 20 resets) | H4_RESULT |
+| H6 step 5 / H4 again (Dial, 20 resets) | 16/20 boots reached the main loop (identity + mode in 5.9–6.2 s); 0 Tracebacks, no beep lines (`logs/h4r2_dial.txt`). In the other 4, `mpremote reset` gave up after 10 s (rc=1) and the Dial was not reset: the log shows its heartbeats going on (up 19.6 s → 59.8 s). That's a host-tool miss, not a boot failure. Round 1 had 20/20 with 3 slow resets. |
 | H5b Find Me on 97:58 | **Not run.** The user swapped 97:58 out for 80:C3:E8 before a Find Me happened. 97:58 still has the 12_3_fixes `wand_main.mpy` and has **not been restored**; the backup is in `logs/backup_wand101/`. |
 | H7, 7 generated games | 5 of 7 reached hardware and started with 0 Tracebacks. 1 was refused at send (#1, now fixed app-side). 1 was stored on the Dial but couldn't be distributed (#6). |
 | Wand 80:C3:E8 update | Done on the user's request (all 44 manifest files, hashes match). Needs a DEVICE_VERSIONS row; cloud owns that file. |

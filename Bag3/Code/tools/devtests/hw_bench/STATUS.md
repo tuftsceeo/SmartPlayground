@@ -97,3 +97,8 @@ In progress: none. **Done.** See REPORT.md.
 - Send ok. First distribute (slot 1, removes Heart Colors) → Dial `code_link send failed: ESP_ERR_ESPNOW_NO_MEM`, "Failed" (ISSUES #7).
   Retry → pull ok 1724 B; wand (logs/h7_g7_wand_C3E8.txt) game_start at 14:54:5x UTC, 60 s with 0 Tracebacks. Start not pressed.
 - Sim vs hardware: nothing to compare; no flip on hardware (I can't flip it). The wand now holds flip_rainbow, color_match, rainbow_steps.
+
+### H6 step 5 / H4 again (Dial, after H7)
+- 14:56 UTC Disconnect in the app (no reload). `mpremote resume`: listed /flash/games (#6 confirmed); copied color_match*.py and index.json to logs/dial_games/ (#4).
+- 14:57–15:02 UTC `h4_bootloop.py /dev/cu.usbmodem3101 dial 20`: 16/20 marker in ~6 s; in 4 cycles `mpremote reset` failed (rc=1, 10 s) and the log shows the Dial
+  running on (heartbeats), not rebooting. 0 Tracebacks, no beeps. logs/h4r2_dial.txt. The Dial is still on C7 bdial_server.py; the app is disconnected.
