@@ -104,3 +104,11 @@ Two Mini Splat companions (ESP32-C6): usbmodem101 (B4:3A:45:80:C0:20, /splat_mac
 | reset | plain reset of both companions | 1101: log shows `Splat: pinned AB:42:00:00:7C:34`, `SplatLink: ready ... (connects=1)`. 101: log shows heartbeats (program running); still pinned to 71:7E, which is not on the bench | logs/splat-reset-1101.log, logs/splat-reset-101.log |
 
 These are the first notes these two Splats have played (the user reported).
+
+## Splat tone check, 2026-12-03 (demo-12-2 @ 7f78493f, companion usbmodem1101 → blue Splat 7C:34)
+
+| Step | What | Result | Logs |
+|---|---|---|---|
+| 1 | Copied SplatCompanions/lib/splat_api.py (b8e1d11e note values 1 3 6 7 10 13 15, velocity 255, instrument 16) to 1101 `:/lib/`, reset | Read-back identical; `/splat_mac.txt` still AB:42:00:00:7C:34 (unchanged) | logs/splat-tone-copy-1101.log |
+| 2a | `fleet.start splat_piano` via the Box (3101) to B4:3A:45:86:1C:8C | Box acked; companion refused: "needs 1 Splat(s), 0 connected". The Splat had gone to sleep. The user reports Splats sleep after about 2 min with no BLE traffic, so long idle periods need a heartbeat (note for later). | logs/splat-tone-box.log, logs/splat-tone-piano-1101.log |
+| 2b | User power-cycled both Splats; link came up at 201 s; `fleet.start` resent | Box acked; log shows `game_start splat_piano` at 351 s. User pressed 10 times: **note on first press only**, then silent. The log has no per-press lines. | same |
