@@ -51,3 +51,6 @@ Simulator pytest, DemoGames run.sh, companion tests, Dial test_fleet.
 ## Repeat runs after the error pop-up merge (14:21-14:27 UTC, 2 rounds, head bb0bf44e)
 20/20 pass, now including the error pop-up test and the remote's off-device tests.
 Readiness check: `docs_and_design/2026-12-demo/2026-12-04-demo-readiness.md`.
+
+## Issue replies (14:30-15:30 UTC)
+Cloud owns fixes for hardware issues in this hour; see the shared plan, "Issue handoff". None yet.

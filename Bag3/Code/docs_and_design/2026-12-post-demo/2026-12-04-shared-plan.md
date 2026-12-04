@@ -124,3 +124,16 @@ failed at or just after game start. Those errors went only to the footer log, ne
 - **Dial:** ask the user whether to keep the new `bdial_server.py` or restore the backup in `logs/backup_dial/`.
   Suggest keeping it only if the H6 tag-writing check and the 20 restarts passed.
 - **Report** each device's final state (hashes against H1) in REPORT2.md. Cloud updates `DEVICE_VERSIONS.md`.
+
+### Issue handoff, 14:30-15:30 UTC (user's instruction)
+
+The cloud agent owns fixes for anything the hardware tests find in this hour. The local agent does **not** fix code.
+- **Write each issue** in `Bag3/Code/tools/devtests/hw_bench/ISSUES.md`, one block per issue: a number, the time (UTC),
+  the device (name + MAC), the game or step, what the log shows (excerpt, or the log file path), what the user saw (only
+  if they said so), and whether it blocks a demo piece. Commit and push right away.
+- **Cloud checks** `ISSUES.md` about every 15 minutes. For each issue it answers in `STATUS-cloud.md` under "Issue
+  replies" with the issue number and: fix commit on `12_3_fixes`, the exact files to copy to which device, and what to
+  re-test. It may also answer "known issue, no fix (note link)" or "after the demo".
+- **The local agent then** copies only the files named, re-tests as written, and records the result in `ISSUES.md`.
+- **Fixes stay small.** Demo devices change only if the user agrees.
+
