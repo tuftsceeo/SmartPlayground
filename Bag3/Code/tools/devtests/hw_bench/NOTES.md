@@ -38,3 +38,12 @@ Run 3 result (02:31-03:46, 75 min, 22500 pings per peer, logs/h3_*.txt):
 | Dial (EE:50:94) | 22500 | 22340 | 160 (0.71%) | 502 | 2439 | 42 ms | 1189 ms |
 The log shows all losses and no-acks came in the first ~20 min (lost count stops changing by t=1200 s); none after.
 No responder reset or traceback in the logs (both echo scripts ran to t=4500 s). Dial gc free steady at ~56.8 KB.
+
+## H4 boot loop
+Each cycle: plain `mpremote reset`, then read the port until the main-loop line (wand: identity JSON; Dial: mode JSON) or 45 s.
+- Dial (03:46-03:52): **20/20 boots reached the main loop**, boot 4.0-6.8 s after the reset, no traceback, no beep line.
+  Three resets (cycles 11, 17, 19) took 62 s to break into the running program; the others took 0.2-0.7 s.
+  Per-cycle lines: logs/h4_dial_3101_summary.txt. Raw boot lines survive only for cycles 1-3 (logs/h4_dial_3101.txt):
+  my 03:47 status push rebased the worktree and replaced the open log file. Logs are now written outside the
+  worktree and copied in afterwards.
+- Wands: the first parallel run (03:47) lost its log the same way and was stopped after a few cycles; rerun from 03:53.
