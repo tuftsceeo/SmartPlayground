@@ -60,8 +60,8 @@ M5Paper, `hubtype.txt` = `paper_remote`. Source: `TeacherTools/M5Paper Remote/` 
 
 | MAC | Commit | Flashed | Files changed | Boot log | Notes |
 |---|---|---|---|---|---|
-| `5C:01:3B:0D:B9:9C` | `de3404fe` | 2026-12-03 | 6: `main.py` `config.py` `ui.py` `remote_games.py` `espnow_manager.py` `game_tags.py` | ESP-NOW active, no traceback in 30 s | |
-| `5C:01:3B:0D:BE:94` | `de3404fe` | 2026-12-03 | 2: `config.py` `game_tags.py` | ESP-NOW active, no traceback in 30 s | |
+| `5C:01:3B:0D:B9:9C` | `1e310156` (`origin/splat-piano-builtin`) | 2026-12-03 | 2: `config.py` `game_tags.py` (sizes match after copy) | ESP-NOW active, no traceback; Stop tap logged, no error. User saw Splat Piano in list | Kept `settings.json`; no `remote_games.json` on device |
+| `5C:01:3B:0D:BE:94` | `1e310156` (`origin/splat-piano-builtin`) | 2026-12-03 | 2: `config.py` `game_tags.py` (sizes match after copy) | ESP-NOW active, no traceback; Stop tap logged, no error. User saw Splat Piano in list | Kept `settings.json`; no `remote_games.json` on device |
 
 ## Broadcast Boxes
 
@@ -81,3 +81,20 @@ M5 Dial. Source: `TeacherTools/BroadcastDial/BDialFirmware/` on `origin/demo-12-
 | MAC | Commit | Flashed | Files changed | Boot log | Notes |
 |---|---|---|---|---|---|
 | `3C:DC:75:EE:50:94` | `de3404fe` | 2026-12-03 | 2: `fleet.py` `bdial_server.py` | Identity (PN532), 0 games, heartbeats for 25 s | All custom games removed first (storage was full, copy had failed). `/flash/tools/` still on device |
+
+## Splat companions
+
+XIAO ESP32-C6, hub type `splat_mini`. Source: `SplatCompanions/` on `origin/splat-piano-builtin`.
+`main.py`, `jumpin.py`, `stubs.py`, `mini_splat.py`, `splat_piano.py` copied to `/`, `lib/*.py` to `/lib`.
+`hubtype.txt` and `games/` left as found.
+
+| MAC | Commit | Flashed | Files changed | Boot log | Notes |
+|---|---|---|---|---|---|
+| `98:A3:16:8F:E6:28` | `30959d32` | 2026-12-04 | main.py (full set at 1e310156 earlier) | 0.2.0 identity, games jumpin/splat_piano, Splat AB:42:00:00:20:60 linked at 11.4 s (71:7E at 1e310156) | Old extras on device (lego_ble.py, program_cards.py, behaviors/ …); 30959d32: splat_piano.py only (main.py = 6a60dbf1), hashes checked, boot capture interrupted; /games/splat_piano.py backed up to wand_backups/2026-12-04_companion_games/ and removed |
+| `B4:3A:45:86:1C:8C` | `30959d32` | 2026-12-04 | main.py (full set at 1e310156 earlier) | 0.2.0 identity, games jumpin/splat_piano, Splat AB:42:00:00:88:ED linked at 12.1 s | Same extras as above, plus splat_volume.txt; 30959d32: splat_piano.py only (main.py = 6a60dbf1), /games/splat_piano.py backed up to wand_backups/2026-12-04_companion_games/ and removed |
+| `98:A3:16:8F:E6:D4` | `30959d32` | 2026-12-04 | main.py (full set at 1e310156 earlier) | 0.2.0 identity, games jumpin/splat_piano, Splat AB:42:00:00:6D:27 linked at 10.3 s (7C:34 at 1e310156) | Bag2 leftovers on device (boot_bag2.py, games_bag2/, hubname, utilities/); 30959d32: splat_piano.py only (main.py = 6a60dbf1), /games/splat_piano.py backed up to wand_backups/2026-12-04_companion_games/ and removed |
+| `B4:3A:45:80:CC:1C` | `30959d32` | 2026-12-04 | main.py (full set at 1e310156 earlier) | 0.2.0 identity, games jumpin/splat_piano/splatmap, Splat AB:42:00:00:64:2A linked at 12.8 s | Batch 2; 30959d32: splat_piano.py only (main.py = 6a60dbf1), /games/splat_piano.py backed up to wand_backups/2026-12-04_companion_games/ and removed |
+| `B4:3A:45:80:C0:20` | `30959d32` | 2026-12-04 | main.py (24 full set at 1e310156 earlier) | 0.2.0 identity, games jumpin/splat_piano, Splat AB:42:00:00:20:60 linked at 11.2 s; at 6a60dbf1: Splat AB:42:00:00:7C:34 linked at 11.3 s | Batch 2; 30959d32: splat_piano.py only (main.py = 6a60dbf1), /games/splat_piano.py backed up to wand_backups/2026-12-04_companion_games/ and removed |
+| `B4:3A:45:80:33:A4` | `30959d32` | 2026-12-04 | main.py (full set at 1e310156 earlier) | 0.2.0 identity, games jumpin/splat_piano, Splat AB:42:00:00:71:7E linked at 11.6 s (at 1e310156: clash on 20:60, then 6D:27) | Batch 2; first clash is the known pairing issue (known_issues/2026-12-04-splat-pairing-and-sleep.md); 30959d32: splat_piano.py only (main.py = 6a60dbf1), /games/splat_piano.py backed up to wand_backups/2026-12-04_companion_games/ and removed |
+| `B4:3A:45:80:AA:10` | `30959d32` | 2026-12-04 | 24 (full set) | 0.2.0 identity; games jumpin, splat_piano, splat_piano | Batch 3; no Splat found by 30 s ("Waiting: Splat link", no SplatHub line); after one reset with free Splats awake: Splat AB:42:00:00:89:29 linked at 10.1 s; 30959d32: splat_piano.py only (main.py = 6a60dbf1), /games/splat_piano.py backed up to wand_backups/2026-12-04_companion_games/ and removed |
+| `E4:B3:23:AD:96:5C` | `30959d32` | 2026-12-04 | 24 (full set) | 0.2.0 identity; games jumpin, splat_piano, splat_piano | Batch 3; no Splat found by 30 s ("Waiting: Splat link", no SplatHub line); after one reset with free Splats awake: Splat AB:42:00:00:81:CD linked at 9.2 s; 30959d32: splat_piano.py only (main.py = 6a60dbf1), /games/splat_piano.py backed up to wand_backups/2026-12-04_companion_games/ and removed |
