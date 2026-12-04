@@ -65,6 +65,27 @@ FREEZE_DANCE_LABELS = {
     "fd_reset": "Ready",
 }
 
+# Cooking: the paired wand (Wand Module/lib/narrator_link.py) unicasts
+# {"type": "narrate", "game": "cooking", "text": <key>} with these keys;
+# each has a clip at assets/speech/<key>.wav. corn has a clip but is not
+# in the wand's cooking.py ingredient list.
+COOKING_LABELS = {
+    "ing_tomato": "Tomato",
+    "ing_milk": "Milk",
+    "ing_cheese": "Cheese",
+    "ing_flour": "Flour",
+    "ing_egg": "Egg",
+    "ing_butter": "Butter",
+    "ing_sugar": "Sugar",
+    "ing_corn": "Corn",
+    "recipe_egg": "Fried egg",
+    "recipe_pancakes": "Pancakes",
+    "recipe_pizza": "Pizza",
+    "recipe_pasta": "Pasta",
+    "recipe_cupcake": "Cupcake",
+    "recipe_unknown": "Not a recipe",
+}
+
 
 # LCD text color per tag, matched to the wand's LED matrix. Hand-copied
 # from ../lib/leds.py's palette (not imported -- leds.py pulls in
@@ -126,6 +147,8 @@ def color_for_tag(tag):
     """0xRRGGBB for `tag`, or None for the UI's neutral default."""
     if tag in GAME_ICON_COLORS:
         return GAME_ICON_COLORS[tag]
+    if tag in COOKING_LABELS:
+        return GAME_ICON_COLORS["cooking"]
     return FREEZE_DANCE_CALL_COLORS.get(tag)
 
 
@@ -136,7 +159,10 @@ def _wav_path(key):
 def tag_for_raw_bytes(data):
     """Tag for a raw (non-JSON) ESP-NOW payload, or None if not a
     recognized Freeze Dance call."""
-    return FREEZE_DANCE_CALLS.get(bytes(data)) if data is not None else None
+    # poll() also returns "raw" with parsed JSON (dict/str) -- never a call.
+    if not isinstance(data, (bytes, bytearray)):
+        return None
+    return FREEZE_DANCE_CALLS.get(bytes(data))
 
 
 def phrase_for_tag(tag):
@@ -146,7 +172,8 @@ def phrase_for_tag(tag):
     "stop"), or a Freeze Dance call tag ("fd_go", "fd_freeze", "fd_dance",
     "fd_reset").
     """
-    if tag in SPECIAL_LABELS or tag in GAME_LABELS or tag in FREEZE_DANCE_LABELS:
+    if (tag in SPECIAL_LABELS or tag in GAME_LABELS or tag in FREEZE_DANCE_LABELS
+            or tag in COOKING_LABELS):
         return _wav_path(tag)
     return None
 
@@ -157,6 +184,8 @@ def label_for_tag(tag):
         return SPECIAL_LABELS[tag]
     if tag in FREEZE_DANCE_LABELS:
         return FREEZE_DANCE_LABELS[tag]
+    if tag in COOKING_LABELS:
+        return COOKING_LABELS[tag]
     return GAME_LABELS.get(tag, tag)
 
 

@@ -26,6 +26,7 @@ try:
 except Exception as _err:
     print("  [WARN] radio prewarm failed; ESPNowManager.init() will retry:", _err)
 
+import os
 import time
 
 import M5
@@ -53,6 +54,18 @@ LOOP_SLEEP_MS = 100  # loop() pacing; enow.poll() itself is non-blocking
 PRE_PLAY_DELAY_MS = 400
 
 RECONNECT_GRACE_S = 5  # countdown in _reconnect_grace() after radio bring-up
+
+# "narrate" text with no clip on /flash: show it and beep instead.
+NARRATE_TONE_HZ = 1200
+NARRATE_TONE_MS = 120
+
+
+def _file_exists(path):
+    try:
+        os.stat(path)
+        return True
+    except OSError:
+        return False
 
 
 def _reconnect_grace(ui):
@@ -127,6 +140,23 @@ def loop(enow, ui, debounce):
             time.sleep_ms(PRE_PLAY_DELAY_MS)
             enow.drain()
             _play_phrase("melody")
+    elif msg_type == "raw" and isinstance(data, dict) and data.get("type") == "narrate":
+        # Unicast from the paired wand (Wand Module/lib/narrator_link.py).
+        # Debounce keys on the text, so two different ingredients in a row
+        # both play; only a resend of the same text is collapsed.
+        text = data.get("text")
+        if isinstance(text, str) and text and debounce.should_announce(text):
+            ui.paint_game(text[:24])
+            path = phrase_for_tag(text)
+            if path and _file_exists(path):
+                time.sleep_ms(PRE_PLAY_DELAY_MS)
+                enow.drain()
+                _play_phrase(text)
+            else:
+                try:
+                    M5.Speaker.tone(NARRATE_TONE_HZ, NARRATE_TONE_MS)
+                except Exception as e:
+                    print("  tone err: %s" % str(e))
     elif msg_type == "raw":
         tag = tag_for_raw_bytes(data)
         if tag and debounce.should_announce(tag):
