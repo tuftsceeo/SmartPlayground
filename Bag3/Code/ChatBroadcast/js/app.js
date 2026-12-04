@@ -3275,6 +3275,7 @@ class App {
             deviceShort: this.deviceShort(),
             role: primaryRole,
             meta,
+            files: Object.fromEntries(ROLE_TABLE.map(r => [r.key, getCode(r.key)])),
         });
         dbg('app', 'uploadPayload() result', result);
 
