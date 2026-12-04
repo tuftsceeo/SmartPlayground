@@ -77,6 +77,7 @@ text and radio control from `bdial_server.py` (the host); its `station_ui.py` bu
 on first use and uses the Dial's beeps. `dial_input.py` is identical in both trees.
 `BDialFirmware/` also holds `pn532.py` (from `Stations/SplatCompanion/Companion/lib/`) and
 `nt3h2111.py` (from `Experiments/EmulatedTagDial/`; its `tag_emulator.py` has diverged).
+`Bag3/Code/TeacherTools/StickS3Narrator/` holds copies of `espnow_manager.py` and `game_tags.py` from `Wand Module/lib/` at commit `de3404fe`.
 
 Game tags are consumed in four places, with nothing enforcing consistency: each Bag's
 `lib/game_tags.py`, `Live_Page/WebApp2/hubCode2/game_tags.py`,
