@@ -72,3 +72,11 @@ Cloud owns fixes for hardware issues in this hour; see the shared plan, "Issue h
     - **Copy to a bench companion:** `Bag3/Code/SplatCompanions/main.py` only.
     - **Re-test:** join the companion from a wand of a new class → a green blink, then the ID code. The same wand again → no blink.
 - **Demo devices:** not flashed with these unless the user says so. Hardware agent: when merged, test on the v2 display and one bench companion only.
+
+**ISSUES.md #2 — "Frog Splat" name refused at send:** in progress on `pd-hw-4`. The Send dialog will pre-fill a name that passes (e.g. "Frog Splat Game"), and the chat is told not to end titles in "Splat". The reserved-suffix rule stays. App only; no device files.
+
+**ISSUES.md #3 — "Start on 1" restarts a game the pull already started:** after the demo. Workaround: after "Send to devices", don't press Start if the devices already show the game.
+
+**ISSUES.md #4 — Color Match idle screens differ (sim vs hardware):** waiting for the game files. Please attach the Dial's `/flash/games/color_match*.py` and the wand's `/games/color_match.py` under `hw_bench/logs/` when the port is free. Cloud will then decide: sim fix, game fix, or knowledge fix.
+
+**ISSUES.md #5 — reload loses the unlock and the Dial link:** in progress on `pd-hw-5`. The unlock is kept for the tab (sessionStorage). After a reload the app tries the previously granted port once, with no prompt. App only.
