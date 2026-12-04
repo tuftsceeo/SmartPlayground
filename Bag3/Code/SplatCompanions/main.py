@@ -64,9 +64,9 @@ ID_CODE_COLORS = ("RED", "YELLOW", "GREEN", "CYAN", "BLUE", "PURPLE", "WHITE", "
 ID_RGB = {"RED": (119, 0, 0), "YELLOW": (119, 85, 0), "GREEN": (0, 119, 0),
           "CYAN": (0, 119, 102), "BLUE": (0, 0, 136), "PURPLE": (85, 0, 136),
           "WHITE": (119, 136, 102), "PINK": (136, 17, 51)}
-# The same code on the Splat: splat_api.COLOR_RGB, except red (read orange,
-# 2026-12-04: a little blue pulls it off orange) and purple (read pink: less red).
-SPLAT_ID_RGB = {"RED": (255, 0, 24), "PURPLE": (50, 0, 255)}
+# The same code on the Splat: splat_api.COLOR_RGB, the values tuned against the
+# wand. No overrides (user 2026-12-04: 255,0,24 red read hot pink).
+SPLAT_ID_RGB = {}
 JOIN_REPEAT_MS = 2000   # splat_join copies (the wand sends 3) ignored this long
 HEARTBEAT_MS = 5000
 SOC_REFRESH_MS = 60_000
