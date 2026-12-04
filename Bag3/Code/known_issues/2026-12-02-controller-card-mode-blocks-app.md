@@ -1,7 +1,7 @@
 ---
 title: A Box or Dial left on a card screen refuses the app's scans; the app can't bring it back
 date: 2026-12-02
-status: partly resolved (code; hardware unconfirmed)
+status: partly resolved (Dial confirmed on hardware 2026-12-04; Box unconfirmed)
 devices: [Broadcast Box (M5 StickS3), Broadcast Dial (M5 Dial)]
 components: [bbox_server.py _fleet_ready, bdial_server.py _fleet_ready, ChatBroadcast distribute.js scan]
 code:
@@ -9,7 +9,7 @@ code:
   - Bag3/Code/TeacherTools/BroadcastDial/BDialFirmware/bdial_server.py
   - Bag3/Code/ChatBroadcast/js/distribute.js
 resolved:
-  - "card.exit" serial command takes the controller off a card screen to home with the radio back (2026-12-04, code only; hardware unconfirmed).
+  - "card.exit" serial command takes the controller off a card screen to home with the radio back (2026-12-04; on the Dial `3C:DC:75:EE:50:94` the log shows card.exit ok, radio back, then fleet.scan ok with 13 devices: `tools/devtests/hw_bench/STATUS.md` 14:13 UTC; Box untested).
   - The app sends card.exit once on not_serving and retries the scan once; if it still fails it says the controller is on a card screen and to press back (2026-12-04, code only).
 open:
   - The chat model assumes ChatBroadcast can fully remote-control the Box and Dial; that control is not complete. Its knowledge files should not promise it until it is.

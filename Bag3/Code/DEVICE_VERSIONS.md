@@ -38,7 +38,8 @@ Picking the config from how a wand is described:
 | `B4:3A:45:8A:BB:84` | `de3404fe` | old | 2026-12-03 | all OK | shown |  |
 | `B4:3A:45:80:AF:20` | `de3404fe` | old | 2026-12-03 | all OK | shown |  |
 | `B4:3A:45:80:AB:20` | `de3404fe` | old | 2026-12-03 | all OK | shown |  |
-| `B4:3A:45:8A:97:58` | `de3404fe` | old | 2026-12-03 | all OK | shown | hw_bench 2026-12-04 (`tools/devtests/hw_bench/REPORT.md`, read-only): files = `de3404fe` except `lib/hubtype.py`; 50/50 reset boots, one NFC Bad ACK self-reset |
+| `B4:3A:45:8A:97:58` | `de3404fe` | old | 2026-12-03 | all OK | shown | hw_bench 2026-12-04 (`tools/devtests/hw_bench/REPORT.md`, read-only): files = `de3404fe` except `lib/hubtype.py`; 50/50 reset boots, one NFC Bad ACK self-reset; 2026-12-04 Find Me test: `/wand_main.mpy` replaced with `12_3_fixes` (`abe4618e…`), backup in `hw_bench/logs/backup_wand101/`, **not restored yet** |
+| `B4:3A:45:80:C3:E8` | `12_3_fixes` wand bundle | ? | 2026-12-04 | Boot complete + identity, current games list, no traceback | — | Was never updated: old "PlaygroundV5" firmware that ignores Ctrl-C, shown in the app as "Needs update". You stopped it with Thonny; all 44 manifest files copied and hash-checked; 15 old non-manifest files left (`lib/wand.py`, `lib/program_runtime.py`, …). Logs `hw_bench/logs/c3e8_*` |
 | `A0:85:E3:DF:C3:4C` | `de3404fe` | old | 2026-12-03 | all OK | shown | Old/new type not confirmed by the team |
 | `B4:3A:45:8A:36:F4` | `de3404fe` | old | 2026-12-03 | not captured after config change | not confirmed | "Middle" model (new shape, no power LED). Earlier boot: NFC `ENODEV`. **Check NFC** |
 | `A0:85:E3:DF:ED:84` | `de3404fe` | old | 2026-12-03 | light sensor `ENODEV` (brightness x1.00); NFC ready | shown | **Check light sensor** |
@@ -80,7 +81,7 @@ M5 Dial. Source: `TeacherTools/BroadcastDial/BDialFirmware/` on `origin/demo-12-
 
 | MAC | Commit | Flashed | Files changed | Boot log | Notes |
 |---|---|---|---|---|---|
-| `3C:DC:75:EE:50:94` | `de3404fe` | 2026-12-03 | 2: `fleet.py` `bdial_server.py` | Identity (PN532), 0 games, heartbeats for 25 s | All custom games removed first (storage was full, copy had failed). `/flash/tools/` still on device. hw_bench 2026-12-04 (`tools/devtests/hw_bench/REPORT.md`, read-only): every DIAL_FILES entry = `dbb274ea`; 20/20 reset boots; main DRAM 2236 B free after boot (min 216) |
+| `3C:DC:75:EE:50:94` | `de3404fe` | 2026-12-03 | 2: `fleet.py` `bdial_server.py` | Identity (PN532), 0 games, heartbeats for 25 s | All custom games removed first (storage was full, copy had failed). `/flash/tools/` still on device. hw_bench 2026-12-04 (`tools/devtests/hw_bench/REPORT.md`, read-only): every DIAL_FILES entry = `dbb274ea`; 20/20 reset boots; main DRAM 2236 B free after boot (min 216); 2026-12-04: `bdial_server.py` replaced with `12_3_fixes` (card.exit, sha `05379f21…`), backup in `hw_bench/logs/backup_dial/`; after: 2228 B free (largest 1536, min 212); tag-writing screen exit **passed** with the app |
 
 ## Splat companions
 

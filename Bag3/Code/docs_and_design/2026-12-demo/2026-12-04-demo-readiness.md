@@ -43,9 +43,21 @@ Today's hardware tests changed some demo devices. Each must be put back, or deli
 - **Teacher-path test:** generated games are sent to a wand, the Dial, and an Icon Display or companion. They may
   take game slots on demo devices.
 
+## Wand update check (added 14:35 UTC)
+
+The bench found that wand `B4:3A:45:80:C3:E8` had **never been updated**, although the wand update was reported
+complete. It's fixed now (`DEVICE_VERSIONS.md`). Other demo wands may be in the same state.
+- **Cheap check before the demo:** turn on every demo wand, and scan from ChatBroadcast through the Dial. A wand on old
+  firmware shows as **"Needs update"** and can't be claimed.
+- `hw_bench/PROMPT_update_agent_questions.md` holds questions for the agent that did the update, so you can find which wands it really updated.
+- The two bench wands carry an older `lib/game_tags.py`. The only difference is the `splat_piano` tag, which the demo
+  doesn't use (Splat Piano starts from the remote).
+
+**Dial tag-writing exit:** passed on hardware at 14:13 UTC (`hw_bench/STATUS.md`).
+
 ## Decisions for the user
 1. **Which ChatBroadcast to serve tomorrow:**
    - `12_3_fixes` has the ready-made corn example and the new error pop-up. All tests pass, and its one controller change works with older Dial firmware.
    - `demo-12-2` means generating the corn recipe live in the chat.
-2. **Dial:** keep the new file (only if the tag-writing check and 20 restarts pass), or restore the backup.
+2. **Dial:** keep the new file (the tag-writing check passed; 20 restarts still to run), or restore the backup.
 3. **Games left by the teacher-path test:** remove them from demo devices, or leave them.
