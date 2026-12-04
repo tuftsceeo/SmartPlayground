@@ -101,6 +101,9 @@ class SplatLink:
     def readSwitches(self):
         return self.ready
 
+    def setVolume(self, vol):
+        return self.ready
+
     def setLEDsON(self, rgb):
         return self._w("leds", rgb)
 
