@@ -118,3 +118,9 @@ These are the first notes these two Splats have played (the user reported).
 | R3 | Red LEDs, plain ground-truth scale (no playSound) | **Heard** the scale; sound stays restored | logs/splat-recover3.log, logs/splat-recover3-script.py |
 
 Working reading (not yet confirmed by a direct soundOff-then-scale test): soundOff leaves the Splat's note engine silent; setVolume does not undo it, but playSound does. splat_api.py sends soundOff after every note (_note_off) and in off(), which fits splat_piano playing only the first press.
+| C1 | Blue LEDs scale; soundOff; purple LEDs scale | User: **blue heard, purple silent**. soundOff mutes notes: **confirmed**. | logs/splat-confirm-soundoff.log, logs/splat-confirm-soundoff-script.py |
+| C2 | Green LEDs, playSound(1,255), scale (restore) | No answer; the user asked for a less abrasive unmute instead | logs/splat-restore.log, logs/splat-restore-script.py |
+| C3 | Purple soundOff; cyan playSound(19 cat, vol 0); scale | User: cat heard, then scale, **both quiet but audible**. playSound unmutes; vol 0 doesn't silence it and appears to lower the overall volume. | logs/splat-unmute0.log, logs/splat-unmute0-script.py |
+| C4 | White LEDs, setVolume(255), scale | User: **loud again**. setVolume restores loudness but (R1) doesn't unmute after soundOff. | logs/splat-vol255.log, logs/splat-vol255-script.py |
+
+Finding: `soundOff` (02 00) mutes notes until the next `playSound`. `setVolume` sets loudness only. The companion's splat_api.py sends soundOff after every note and in off(), which is why splat_piano plays only its first press.
