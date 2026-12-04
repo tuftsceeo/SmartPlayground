@@ -142,7 +142,9 @@ export function validateGameCode(code, role) {
 /** Message types the devices themselves use (platform knowledge); a game
  * never needs a file of its own to read them. */
 const RESERVED_TYPES = new Set(["stop", "start_game", "score", "splat_config", "battery",
-    "scan_request", "find_device", "status_poll", "status_report"]);
+    "scan_request", "find_device", "status_poll", "status_report",
+    // Icon Display station mode obeys these with no game file (lib/display_station.py).
+    "show", "dance"]);
 
 /** Python source with comments and docstrings blanked, so a word in them
  * neither triggers nor satisfies a check. */
