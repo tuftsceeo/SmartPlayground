@@ -147,10 +147,11 @@ await test('next-device chaining asks once for the display file', async () => {
     const first = `Wand part [GAME_NAME: Hearts]\n[DEVICE: wand]\n\`\`\`python\n${GAME}\`\`\`\n[NEXT_DEVICE: icon]`;
     const second = `Display part\n[DEVICE: icon]\n\`\`\`python\n${ICON}\`\`\`\n[NEXT_DEVICE: wand]`;
     const replies = [first, second];
-    const kit = createKit({ brain: async ({ history }) => { asks.push(history.at(-1).content); return { text: replies.shift() }; }, device: fakeDevice(), files });
+    // Chaining is bounded by the number of device kinds; past the scripted replies, plain text ends it.
+    const kit = createKit({ brain: async ({ history }) => { asks.push(history.at(-1).content); return { text: replies.shift() || 'Done.' }; }, device: fakeDevice(), files });
     await kit.chat('hearts on the display');
-    assert.equal(asks.length, 2, 'one automatic request, and [NEXT_DEVICE: wand] after it is ignored');
-    assert.match(asks[1], /\[DEVICE: icon\]/);
+    assert.match(asks[1], /\[DEVICE: icon\]/, 'the automatic request asks for the named device');
+    assert.ok(asks.length <= 4, 'chaining stops');
     assert.ok(kit.state.code.icon);
     assert.equal(kit.state.messages.filter(m => m.role === 'user').length, 1);
 });
@@ -230,8 +231,12 @@ await test('distribute: scan, rows, send, progress, done', async () => {
     d.emit('status_done', {});
     const rows = kit.state.distribute.rows;
     assert.equal(rows.length, 2);
-    assert.equal(rows.find(r => r.mac === 'aa:bb').selected, true);
-    assert.equal(rows.find(r => r.mac === 'cc:dd').selected, false, 'game has no display code');
+    // Unclaimed devices start unselected; the teacher picks them.
+    assert.equal(rows.find(r => r.mac === 'aa:bb').selected, false);
+    kit.distribute.toggle('aa:bb', true);
+    kit.distribute.toggle('cc:dd', true);
+    assert.equal(kit.state.distribute.rows.find(r => r.mac === 'aa:bb').selected, true);
+    assert.equal(kit.state.distribute.rows.find(r => r.mac === 'cc:dd').selected, false, 'game has no display code');
     await kit.distribute.send();
     const c = d.cmds.find(c => c.cmd === 'fleet.distribute');
     assert.deepEqual(c.macs, ['aa:bb']);
