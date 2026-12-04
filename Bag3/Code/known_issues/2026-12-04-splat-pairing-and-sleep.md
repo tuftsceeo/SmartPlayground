@@ -1,20 +1,23 @@
 ---
 title: Splats pair first come, first served, and sleep without Bluetooth traffic
 date: 2026-12-04
-status: open; play-session workaround only
+status: pairing order by design (user decision 2026-12-04); sleep open
 devices: [SplatCompanions, Splat]
 components: [pairing, BLE, Splat sleep]
 code:
   - Bag3/Code/SplatCompanions/mini_splat.py
   - Bag3/Code/SplatCompanions/lib/splat_api.py
 open:
-  - no way to choose which Splat a companion takes after a reset
   - whether keepAlive (splat_api KEEPALIVE_MS) stops a linked Splat sleeping is untested
   - a Splat that sleeps during pairing is skipped and another may be taken
 keywords: [pairing, first come, sleep, keepAlive, Splat, companion, reset, BLE]
 ---
 
 # Splats pair first come, first served, and sleep without Bluetooth traffic
+
+**Decision (user, 2026-12-04):** first come, first served is the intended pairing and replaced
+pairing by address; a classroom gets no benefit from choosing which Splat a companion takes. Don't
+add address pairing. Sleep remains open.
 
 **Seen:** Splat Piano rerun, 2026-12-04
 (`Experiments/JointPlanHardwareRun/2026-12-04-splat-piano-report.md`, problem 14; fix-plan
