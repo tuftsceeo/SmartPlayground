@@ -226,6 +226,12 @@ check("find me in game: status shows the game running again", last_report(b).get
 
 # splat_join
 b = boot(cfg={"cls": OTHER})
+claims = [0]
+_claimed0 = b.m._claimed
+def _count_claim(now_ms):
+    claims[0] += 1
+    _claimed0(now_ms)
+b.m._claimed = _count_claim
 b.bcast({"type": "splat_join", "s": SPLAT_B, "name": "jumpin", "cls": OWN})
 b.run(500)
 check("splat_join: another Splat's join ignored", starts(b) == [] and compboot.read_cfg()["cls"] == OTHER)
@@ -235,9 +241,13 @@ b.run(1000)
 check("splat_join: my Splat -> takes the wand's cls (exempt from the cls rule)",
       compboot.read_cfg()["cls"] == OWN and b.comp.enow.cls == OWN, str(compboot.read_cfg()))
 check("splat_join: game started once for 3 copies", starts(b) == ["jumpin"], str(starts(b)))
+check("splat_join: new cls -> claim signal once", claims == [1], str(claims))
+check("splat_join: lights back to status after the claim signal",
+      b.m._claim_until is None and b.m._last_status not in (None, "claim"), repr(b.m._last_status))
 b.bcast({"type": "splat_join", "s": SPLAT_A, "name": "jumpin", "cls": OWN})
 b.run(3000)
 check("splat_join: same game running is not restarted", starts(b) == ["jumpin"], str(starts(b)))
+check("splat_join: same cls again -> no claim signal", claims == [1], str(claims))
 b.bcast({"type": "stop"})
 b.run(3000)
 b.bcast({"type": "splat_join", "s": SPLAT_A, "name": "notthere", "cls": OWN})
