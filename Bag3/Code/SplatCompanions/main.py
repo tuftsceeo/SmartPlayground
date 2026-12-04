@@ -64,6 +64,9 @@ ID_CODE_COLORS = ("RED", "YELLOW", "GREEN", "CYAN", "BLUE", "PURPLE", "WHITE", "
 ID_RGB = {"RED": (119, 0, 0), "YELLOW": (119, 85, 0), "GREEN": (0, 119, 0),
           "CYAN": (0, 119, 102), "BLUE": (0, 0, 136), "PURPLE": (85, 0, 136),
           "WHITE": (119, 136, 102), "PINK": (136, 17, 51)}
+# The same code on the Splat: splat_api.COLOR_RGB, except red (read orange,
+# 2026-12-04: a little blue pulls it off orange) and purple (read pink: less red).
+SPLAT_ID_RGB = {"RED": (255, 0, 24), "PURPLE": (50, 0, 255)}
 JOIN_REPEAT_MS = 2000   # splat_join copies (the wand sends 3) ignored this long
 HEARTBEAT_MS = 5000
 SOC_REFRESH_MS = 60_000
@@ -240,11 +243,10 @@ def _run_games(name, enow, batt):
         wrapper = _StartGameCapture(enow)
         net = None
         if local is not None:
-            if local > 1 or not splat.connected:
-                have = 1 if splat.connected else 0
-                print("  [FAIL] %s needs %d Splat(s), %d connected" % (name, local, have))
+            if local > 1:   # no Splat connected yet: start anyway, it joins later
+                print("  [FAIL] %s needs %d Splats, the mini has 1" % (name, local))
                 _emit({"type": "error", "where": "game_load", "slug": name,
-                       "err": "needs %d Splat(s), %d connected" % (local, have)})
+                       "err": "needs %d Splats, the mini has 1" % local})
                 _flash(AMBER)
                 _unload_game(name)
                 return
@@ -464,11 +466,13 @@ def _id_code():
 
 def _splat_id_code():
     """The ID code in the Splat's calibrated colours (splat_api.COLOR_RGB,
-    set by eye on a Splat 2026-12-03); ID_RGB is tuned for the 3 lights."""
+    set by eye on a Splat 2026-12-03, with SPLAT_ID_RGB over it); ID_RGB is
+    tuned for the 3 lights."""
     from espnow_manager import get_own_mac
     from splat_api import COLOR_RGB
     b = [int(x, 16) for x in get_own_mac().split(":")]
-    return tuple(COLOR_RGB["turn" + name.lower()] for name in _id_code_names(b))
+    return tuple(SPLAT_ID_RGB.get(name) or COLOR_RGB["turn" + name.lower()]
+                 for name in _id_code_names(b))
 
 
 def _find_me(enow):

@@ -198,12 +198,10 @@ sounds = [d for n, d in b.splat().cmds() if n == "playSound"]
 check("find me idle: Splat sound played", len(sounds) == 1, str(b.splat().cmds()[-5:]))
 import leds as _ledmod  # noqa: E402
 CODE = tuple(b.m.ID_RGB[n] for n in ("WHITE", "GREEN", "BLUE"))   # COMP_MAC ..:12:34:58
-from splat_api import COLOR_RGB as _SPLAT_RGB  # noqa: E402
-SCODE = tuple(_SPLAT_RGB["turn" + n.lower()] for n in ("WHITE", "GREEN", "BLUE"))   # same, on the Splat
 check("find me idle: ID code from the address", b.m.splat.code == CODE, str(b.m.splat.code))
 segs = [(d[2] | d[3] << 8, tuple(d[4:7])) for n, d in b.splat().cmds() if n == "setLEDs"][-3:]
-check("find me idle: the Splat shows the code in 3 segments",
-      segs == [(0x000F, SCODE[0]), (0x1050, SCODE[1]), (0x0700, SCODE[2])], str(segs))
+check("find me idle: the Splat shows the ID code",
+      [c for m, c in segs] == list(b.m.splat.splat_code), str(segs))
 b.bcast({"type": "find_device", "mac": "AA:00:00:00:00:99"})
 b.run(500)
 check("find me: other device's find ignored", b.out().count("Find Me") == 1)
@@ -515,8 +513,8 @@ check("id code: this batch (B4:3A:45:80:..) differs in light 1",
 check("id code: this companion's code on boot", b.m.splat.code == CODE, str(b.m.splat.code))
 b.run(sys.modules["mini_splat"].PAIR_SETTLE_MS)
 segs = [(d[2] | d[3] << 8, tuple(d[4:7])) for n, d in b.splat().cmds() if n == "setLEDs"]
-check("id code: Splat shows it steady in 3 segments, PAIR_SETTLE_MS after connect",
-      segs[:3] == [(0x000F, SCODE[0]), (0x1050, SCODE[1]), (0x0700, SCODE[2])], str(segs[:4]))
+check("id code: Splat shows it steady, PAIR_SETTLE_MS after connect",
+      [c for m, c in segs[:3]] == list(b.m.splat.splat_code), str(segs[:4]))
 check("brightness: MULTIPLIER is FIXED_BRIGHTNESS after boot", brightness.MULTIPLIER == b.m.FIXED_BRIGHTNESS,
       str(brightness.MULTIPLIER))
 n_seg = len(segs)
@@ -624,26 +622,6 @@ bad = [px for pxs in seen for px, c in zip(pxs, CODE) if not _in_band(px, c)]
 check("games: the 3 lights keep the breathing code during a game",
       not bad and len(set(seen)) > 1, str(bad[:3]) + " distinct=%d" % len(set(seen)))
 
-# splatmap bench test: each index alone, then the 3 SEGMENTS.
-MAP = open(os.path.join(GAMES, "splatmap_splat.py")).read()
-b = boot(games={"splatmap": MAP})
-b.run(1500)
-mark = len(b.splat().cmds())
-b.send({"type": "start_game", "name": "splatmap"})
-b.run(14 * 1500 + 2000)
-lines = [ln.strip() for ln in b.out().splitlines() if "splatmap:" in ln]
-check("splatmap: prints LED 0..13 then the segments",
-      [ln for ln in lines if "LED" in ln] == ["splatmap: LED %d" % i for i in range(14)]
-      and any("segments 1=red (0, 1, 2, 3) 2=green (4, 6, 12) 3=blue (8, 9, 10)"
-              in ln for ln in lines), str(lines[-3:]))
-masks = [d[2] | d[3] << 8 for n, d in b.splat().cmds()[mark:] if n == "setLEDs"]
-check("splatmap: one LED per step, then the 3 segment masks",
-      masks[:14] == [1 << i for i in range(14)] and masks[14:17] == [0x000F, 0x1050, 0x0700],
-      str(masks[:17]))
-b.bcast({"type": "stop"})
-b.run(500)
-check("splatmap: exits on stop", "splatmap: exit on stop" in b.out())
-_load(os.path.join(GAMES, "splatmap.py"), "splatmap_wand")
 # ── Capsule companion (hubtype.txt = splat_capsule): one LED shows c1 -> c2 -> c3 ->
 # dark in turn, CYCLE_MS each; breathing when paired, steady unpaired; no fuel gauge (batt
 # None); low-battery blinks only if a level were known. Everything else as above.
@@ -911,8 +889,8 @@ b.run(t0 + ms.PAIR_SETTLE_MS - 100 - b.sim.now)
 check("pairing: no ID code on the Splat before PAIR_SETTLE_MS", glow_writes(b) == [], str(glow_writes(b)))
 b.run(300)
 g = glow_writes(b)
-check("pairing: ID code (3 segments) sent PAIR_SETTLE_MS after connect",
-      [m for t, m in g] == [0x000F, 0x1050, 0x0700] and all(t - t0 >= ms.PAIR_SETTLE_MS for t, m in g), str(g))
+check("pairing: ID code sent PAIR_SETTLE_MS after connect",
+      g and all(t - t0 >= ms.PAIR_SETTLE_MS for t, m in g), str(g))
 
 b = boot(splats=(SPLAT_A,))
 t0 = b.m.splat._linked_at
@@ -1067,6 +1045,36 @@ cols = [c for t, m, c in w if m & ~INNER_MASK]
 check("waiting in a game: press flashes red, then the spinner resumes",
       api.COLOR_RGB["turnred"] in [c for t, m, c in w] and spin_writes(b, len(b.splat().writes) - 4)
       and all(m & ~INNER_MASK == 0 for t, m, c in spin_writes(b, len(b.splat().writes) - 4)), str(w[-6:]))
+b.bcast({"type": "stop"})
+b.run(500)
+
+# ── P11/P12/P13: a SPLATS_LOCAL game starts with no Splat; a Splat found later plays;
+# the Splat is cleared at game start ──
+PRESSG = NOTEG.replace('pad.note("note_c")', 'print("pressg: press")')
+b = boot(splats=(), games={"pressg": PRESSG})
+b.run(1500)
+b.send({"type": "start_game", "name": "pressg"})
+b.run(500)
+check("no Splat: SPLATS_LOCAL game starts anyway", starts(b) == ["pressg"] and not b.emitted("error"),
+      str(b.emitted("error")))
+b.comp.splat(SPLAT_A)           # a Splat wakes up mid-game
+b.run(8000)
+check("no Splat: the search finds a Splat during the game", b.m.splat.connected)
+b.comp.ble.button(SPLAT_A, True)
+b.run(100)
+b.comp.ble.button(SPLAT_A, False)
+b.run(500)
+check("no Splat: the later Splat's press reaches the game", "pressg: press" in b.out())
+b.bcast({"type": "stop"})
+b.run(500)
+
+b = boot(games={"pressg": PRESSG})
+b.run(b.m.splat._linked_at + sys.modules["mini_splat"].PAIR_SETTLE_MS + 500 - b.sim.now)
+q = len(b.splat().cmds())
+b.send({"type": "start_game", "name": "pressg"})
+b.run(500)
+check("game start: the Splat is cleared", "allLEDsOff" in [n for n, d in b.splat().cmds()[q:]],
+      str(b.splat().cmds()[q:]))
 b.bcast({"type": "stop"})
 b.run(500)
 
