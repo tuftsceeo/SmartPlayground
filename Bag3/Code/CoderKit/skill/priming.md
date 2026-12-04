@@ -568,6 +568,22 @@ else:
     pass                                 # another decider: ignore
 ```
 
+### Splats: one note per Splat
+
+When each Splat gets its own note, the Splat with the lowest `src` (the decider above, `src`
+from `get_unique_id()`) hands the notes out and the others play the note it gives them. It deals
+from all eight notes in order: `note_c`, `note_d`, `note_e`, `note_f`, `note_g`, `note_a`,
+`note_b`, `note_c_high`, one per `src` it has heard, lowest first, and repeats the list about once
+a second. Never pick a note from a MAC or ID byte modulo N (`KEYS[mac[-1] % 7]`): the last MAC
+byte is a multiple of 4 on these boards, so several Splats get the same note.
+
+```python
+NOTES = ["note_c", "note_d", "note_e", "note_f", "note_g", "note_a", "note_b", "note_c_high"]
+# Decider: srcs = sorted set of every src heard in the last 2 s, plus me
+# enow.broadcast({"type": "<slug>", "src": me, "notes": {str(s): NOTES[i % 8] for i, s in enumerate(srcs)}})
+# Every Splat: my_note = data["notes"].get(str(me), my_note)
+```
+
 ## Pattern E — waiting screen for N players
 
 Use only when the game cannot start with fewer than N wands (a pass-the-ball game needs 2).
