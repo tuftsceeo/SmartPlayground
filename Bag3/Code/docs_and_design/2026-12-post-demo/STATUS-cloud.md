@@ -11,7 +11,7 @@ Updated: 2026-12-04 13:50 UTC
 | C5 remote pages | done | merged daa5feda; remote off-device tests 0 failures |
 | C6 pairing doc | done | first come, first served recorded as the design |
 | C7 (stretch) card-mode scans | done | merged; `card.exit` on Box and Dial, app retries scan once; not on hardware |
-| C8 Splat cap 4 → 8 (user ask) | in progress | sub-session, branch `pd-c8-splatcap`; chat limits, sim-room, knowledge docs; checks 8 companions boot |
+| C8 Splat cap 4 → 8 (user ask) | held until after the demo (user choice, 14:05 UTC) | Branch `pd-c8-splatcap` (not merged; `12_3_fixes` stays at 4). The cap change and tests pass, but `tools/splat_cap_eight.mjs` timed out: 8 simulated companions (one Pyodide each) did not all reach ready in 600 s headless. How many booted is unknown. After the demo: log boot progress, find the highest count that boots, set the cap to that |
 | C9 display/companion errors to chat (user ask) | done, merged 73fc9e9a | `js/app.js`: an icon display or Splat companion sim error (JSON error line or `[FAIL] game load`) opens the Can't-simulate pop-up; "Send problem to chat" names the device and sends its log. USB wand `game_load` error adds a "Fix it in chat" chip. Test: `tools/peer_error_chat_test.mjs` pass; all other browser/node tests and Simulator pytest (99) pass. Not tested: USB wand chip (no test), look in a real browser, pop-up sits on the wand panel |
 | Corn preview test | done | `ChatBroadcast/tools/corn_example_preview.mjs` (8270f389) |
 
