@@ -23,12 +23,16 @@ SAY_MS = 1000        # "here" and the note list, about once a second
 GONE_MS = 2000       # a src not heard for this long is dropped
 NOTES = ("note_c", "note_d", "note_e", "note_f",
          "note_g", "note_a", "note_b", "note_c_high")
-COLORS = ("turnred", "turnyellow", "turngreen", "turnblue",
-          "turnpurple", "turnwhite", "turnred", "turnyellow")
+# The wand Melody game's note colours (Wand Module/melody.py NOTE_COLOR).
+COLORS = ("turnred", "turnorange", "turnyellow", "turngreen",
+          "turnblue", "turnpurple", "turnpink", "turnwhite")
 
 
 def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
     pad = splats.unit(0)
+    import splat_api
+    splat_api.SOUND_VOLUME = 255     # full volume, whatever /splat_volume.txt says
+    pad._vol_sent = False            # resent on the next poll and every reconnect
     me = int.from_bytes(get_unique_id()[-3:], "big") + 1
     seen = {}            # src -> when last heard
     lead_src, lead_at = me, 0    # lowest src handing out notes, when heard
