@@ -1,6 +1,6 @@
 # Cloud status (12_3_fixes)
 
-Updated: 2026-12-04 11:30 UTC
+Updated: 2026-12-04 10:37 UTC
 
 | Task | State | Notes |
 |---|---|---|
@@ -14,7 +14,7 @@ Updated: 2026-12-04 11:30 UTC
 
 H5 reads the C3 row. When it says **ready for H5**, it lists the exact device files to copy.
 
-## Off-device testing on 12_3_fixes (cc04565e, 11:30 UTC)
+## Off-device testing on 12_3_fixes (cc04565e, 10:35 UTC)
 
 - **Pass:** companion, remote `test_offdevice`, Box (serve, tags, blank menu, menu check), Dial `test_fleet`,
   `sync_icons --check` (291), `sync_splat_actions --check`, `build_wand_bundle --check`, `test_check_game_tags`,
@@ -25,3 +25,10 @@ H5 reads the C3 row. When it says **ready for H5**, it lists the exact device fi
   for corn+egg.
 - **Fail, known:** `chat_ui_smoke.mjs` (marked STALE 2026-11-12; expects the old "Help me choose" chip);
   room test on built-ins `goalrace` (one decider, bench-only) and `echobeat` (fix held on `fix-companion`).
+
+## Read from hw_bench/NOTES.md (local agent's raw notes; not yet in its REPORT)
+
+- The log shows the Dial's main DRAM region nearly exhausted after boot (2236 B free, min 216 B; largest IDF block 7680 B).
+  Possible link to the open `2026-11-14-dial-keyboard-send-stall.md` (D2: screen work vs memory). Folded into that note
+  once REPORT.md lands; not being worked (known issue).
+- The log shows the wand boot countdown is "Ctrl-C within 2s", not the 30 s the shared plan assumed.
