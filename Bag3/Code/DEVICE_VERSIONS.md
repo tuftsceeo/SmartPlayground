@@ -70,7 +70,8 @@ list in its `manifest.js`, copied to `/flash`.
 
 | MAC | Commit | Flashed | Files changed | Boot log | Notes |
 |---|---|---|---|---|---|
-| `14:C1:9F:D5:51:C0` | `de3404fe` | 2026-12-03 | 2: `fleet.py` `bbox_server.py` | Identity, 12 games, heartbeats for 25 s | |
+| `14:C1:9F:D5:51:C0` | `de3404fe` | 2026-12-03 | 2: `fleet.py` `bbox_server.py` | Identity, heartbeats after reset | All 12 custom games removed 2026-12-03 |
+| `14:C1:9F:D4:CD:64` | `de3404fe` | 2026-12-03 | 2: `fleet.py` `bbox_server.py` | Heartbeats for 25 s | All custom games removed 2026-12-03 (10 files) |
 
 ## Broadcast Dials
 
@@ -79,4 +80,4 @@ M5 Dial. Source: `TeacherTools/BroadcastDial/BDialFirmware/` on `origin/demo-12-
 
 | MAC | Commit | Flashed | Files changed | Boot log | Notes |
 |---|---|---|---|---|---|
-| `3C:DC:75:EE:50:94` | not updated | 2026-12-03 attempt | none | Old code runs: heartbeats for 20 s after reset | Copy of `de3404fe` failed: `No space left on device`. `fleet.py` and `bdial_server.py` still differ |
+| `3C:DC:75:EE:50:94` | `de3404fe` | 2026-12-03 | 2: `fleet.py` `bdial_server.py` | Identity (PN532), 0 games, heartbeats for 25 s | All custom games removed first (storage was full, copy had failed). `/flash/tools/` still on device |
