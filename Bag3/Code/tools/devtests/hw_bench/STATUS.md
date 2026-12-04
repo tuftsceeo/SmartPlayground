@@ -16,3 +16,11 @@ In progress: none. **Done.** See REPORT.md.
 | H4 boot loop | done: Dial 20/20, wands 50/50 and 49/50 (one NFC Bad ACK self-reboot each; see REPORT.md) |
 | H5 Find Me on spare | skipped: no spare wand connected (MACs B4:3A:45:8A:97:58, B4:3A:45:8A:8F:D8) |
 | End check | done: all devices hash-identical to H1, running firmware |
+
+## Round 2 (addendum 2026-12-04)
+- 13:50 UTC H6 started. Dial 3C:DC:75:EE:50:94: backed up /flash/bdial_server.py (sha 04df98b4…, matches H1) to logs/backup_dial/;
+  copied origin/12_3_fixes bdial_server.py (C7 card.exit, sha 05379f21…, 40326 B; device hash matches). File stays on the Dial.
+- H6 H2 again: the log shows boot to identity+mode, 10 heartbeats/60 s, no traceback. 240264-byte region: free 2228, largest 1536,
+  minfree 212 (H1: 2236 / 1536 / 216). logs/h6_boot_3101.txt, logs/h6_h2_3101.txt.
+- H5b: user said yes, wand B4:3A:45:8A:97:58 (port 101). Wand 1101 (8F:D8) being swapped for a Splat companion for H7.
+- Now: H6 card mode with the user (ChatBroadcast from this worktree on :8001).
