@@ -56,3 +56,20 @@ file, and reads the other's with `git fetch`.
 - Both status files say done or list what failed.
 - `12_3_fixes` passes the off-device tests.
 - The local `REPORT.md` has H1–H4 numbers and shows that every device hash-matches `dbb274ea`.
+
+## Decisions after the local review (2026-12-04)
+- **End check:** each device is compared with its own H1 baseline, not `dbb274ea`. Expected differences are
+  listed (Boxes and wands were flashed at `de3404fe`; wands carry a local `lib/hubtype.py`). Wand `.mpy`
+  files are compared with `flash_bundle/wand_main.mpy`.
+- **H2:** "before the radio" comes from the boot log only. The script reads the largest free block after
+  boot. A radio start-up that fails is a finding, not retried.
+- **Silent testing:** H3 sends one-to-one messages in a format the firmware ignores; no stop, send-code or
+  Find Me. H5 sends at most 3 Find Me, to the spare only. A beep in the log during H4 stops H4.
+- **Wands:** interrupted only after the 30 s boot countdown (`known_issues/2026-11-17-wand-ctrlc-boot-crash.md`).
+- **H5 pass:** C3 prints one line, `findme: kept <game>`, when Find Me arrives during a game. Pass = that
+  line appears and the log shows no `finddevice` start and no exit of the running game. Restore = the
+  spare's own H1 backup; MAC and commit go in `REPORT.md`.
+- **Devices:** the Broadcast Dial (3C:DC:75:EE:50:94, H3 peer, Find Me sender; not used in tomorrow's demo),
+  one demo wand (A0:F2:62:85:81:D8), the spare wand B4:3A:45:8A:9F:84 for H5. The user confirms ports.
+- **Time (about 3 h):** H3 cut to 75 min. Wand H4 runs on the spare during H3; Dial H4 is 20 resets;
+  demo-wand H4 after H3. Order: H1, H2, H3 (+ spare H4), Dial H4, demo-wand H4, H5, end check.
