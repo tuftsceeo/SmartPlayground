@@ -1,6 +1,6 @@
 # Cloud status (12_3_fixes)
 
-Updated: 2026-12-04 10:30 UTC
+Updated: 2026-12-04 10:35 UTC
 
 | Task | State | Notes |
 |---|---|---|
@@ -10,6 +10,6 @@ Updated: 2026-12-04 10:30 UTC
 | C4 check_tags fix | done | merged; check_tags.mjs passes |
 | C5 remote pages | done | merged daa5feda; remote off-device tests 0 failures |
 | C6 pairing doc | done | first come, first served recorded as the design |
-| C7 (stretch) card-mode scans | in progress | sub-session, branch pd-c7-cardmode |
+| C7 (stretch) card-mode scans | done | merged; `card.exit` on Box and Dial, app retries scan once; not on hardware |
 
 H5 reads the C3 row. When it says **ready for H5**, it lists the exact device files to copy.
