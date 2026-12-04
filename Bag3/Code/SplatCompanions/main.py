@@ -56,15 +56,14 @@ FIND_SOUND = "cat"      # the user's pick (2026-12-02); notes droned on hardware
 # No light sensor: a fixed brightness.MULTIPLIER stands in for the wand's
 # OPT3002 calibration. The leds wrapper applies it to every pixel write.
 FIXED_BRIGHTNESS = 0.1   # user 2026-12-02: 0.5 was far too bright
-# ID code: 8 colours, not the 12 ID_COLORS. At 0.1 x 0.45-0.60 each channel
-# gets 0-15 of 255, so leds.py's colours merged (purple read as blue, yellow as
-# pale green, orange as red). These are set for that level: full-scale, with more
-# red in purple and yellow (the green die is brighter per step). Not yet
-# checked by eye (2026-12-02).
+# ID code: 8 colours, not the 12 ID_COLORS. Set by eye against a wand
+# 2026-12-03 (two companions, a gap between lights): each value is the tuned
+# peak pixel x 17, so 0.6 (BREATH_HI) x 0.1 (FIXED_BRIGHTNESS) brings it back to
+# that pixel (red 7, 0, 0; purple 5, 0, 8). Dimmer than before by design.
 ID_CODE_COLORS = ("RED", "YELLOW", "GREEN", "CYAN", "BLUE", "PURPLE", "WHITE", "PINK")
-ID_RGB = {"RED": (240, 0, 0), "YELLOW": (240, 90, 0), "GREEN": (0, 240, 0),
-          "CYAN": (0, 150, 240), "BLUE": (0, 0, 255), "PURPLE": (150, 0, 255),
-          "WHITE": (200, 230, 170), "PINK": (240, 45, 80)}   # WHITE, PINK not yet checked by eye
+ID_RGB = {"RED": (119, 0, 0), "YELLOW": (119, 85, 0), "GREEN": (0, 119, 0),
+          "CYAN": (0, 119, 102), "BLUE": (0, 0, 136), "PURPLE": (85, 0, 136),
+          "WHITE": (119, 136, 102), "PINK": (136, 17, 51)}
 JOIN_REPEAT_MS = 2000   # splat_join copies (the wand sends 3) ignored this long
 HEARTBEAT_MS = 5000
 SOC_REFRESH_MS = 60_000
