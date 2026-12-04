@@ -68,5 +68,7 @@ Cloud owns fixes for hardware issues in this hour; see the shared plan, "Issue h
 - **Claim signal:**
   - wand: already shows a green check and beeps (no change);
   - Icon Display: already shows a green check;
-  - companions: green check on a new `cls` from `splat_join`, in progress on `pd-hw-3`.
+  - companions: **merged into 12_3_fixes as `f9b851fa`** (`pd-hw-3`, `569a828`). All status lights go solid green for ~600 ms when `splat_join` sets a new class, then status resumes. There's no check shape, because companions have 1-3 LEDs. Companion tests 161/161 ok; DemoGames pass.
+    - **Copy to a bench companion:** `Bag3/Code/SplatCompanions/main.py` only.
+    - **Re-test:** join the companion from a wand of a new class → a green blink, then the ID code. The same wand again → no blink.
 - **Demo devices:** not flashed with these unless the user says so. Hardware agent: when merged, test on the v2 display and one bench companion only.
