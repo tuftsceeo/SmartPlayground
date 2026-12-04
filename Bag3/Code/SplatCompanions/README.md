@@ -30,7 +30,7 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
 | `capsule_boot.py` | Capsule only, deployed as `/boot.py`: drives the power hold (G46) high |
 | `lib/device_cfg.py` | `/device.json` (`cls`, `nk`, `sh`, `co`): load, temp-file + rename save, `set_config` checks. This tree's own copy (plan §2) |
 | `tests/` | Off-device test: `compboot.py` (harness over `tools/devtests/wandsim.py`) and `test_companion.py`. Not deployed |
-| `tests/games/` | `splatping_splat.py` + `splatping.py`: hardware-run test game (step 8), copied to a controller's `/games` and pulled by the companion. `splatsoak_splat.py` + `splatsoak.py`: phase 6 load test (colour every 1 s, sound every 20 s, flash and note per press, a stats line a minute; the wand file sends a numbered message every 2 s). `splatmap_splat.py` + `splatmap.py`: bench test of the Splat's LED layout (each index, then the 3 `SEGMENTS`). Not deployed |
+| `tests/games/` | `splatping_splat.py` + `splatping.py`: hardware-run test game (step 8), copied to a controller's `/games` and pulled by the companion. `splatsoak_splat.py` + `splatsoak.py`: phase 6 load test (colour every 1 s, sound every 20 s, flash and note per press, a stats line a minute; the wand file sends a numbered message every 2 s). `splatmap_splat.py` + `splatmap.py`: bench test of the Splat's LED layout (each index, then the 3 `SEGMENTS`). `splat_piano.py`: bench note test (held note per press, no soundOff/allTasksOff), stored on a companion as `/games/splat_piano.py` and started with the Box's `fleet.start splat_piano`. Not deployed |
 | `lib/*.py` | Byte copies from `Wand Module/lib/` (except as noted) |
 
 `lib/` copies: `espnow_manager`, `espnow_code`, `game_store`, `game_slots`, `splat_hub`,
