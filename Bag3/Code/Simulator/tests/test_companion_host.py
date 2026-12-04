@@ -79,8 +79,8 @@ async def test_press_colors_splat_and_broadcasts(host):
         _send(h, {"type": "start_game", "name": "comp"})
         assert await _until(lambda: h.running_game == "comp")
         assert await _until(lambda: h.status and h.status[-1]["paired"])
-        assert h.status[0] == {"code": ["CYAN", "BLUE", "CYAN"], "paired": False}
-        assert h.status[-1]["code"] == ["CYAN", "BLUE", "CYAN"]   # the game's leds.fill changed nothing
+        assert h.status[0] == {"code": ["RED", "YELLOW", "WHITE"], "paired": False}
+        assert h.status[-1]["code"] == ["RED", "YELLOW", "WHITE"]   # the game's leds.fill changed nothing
         sys.modules["splat_hub"].press(h.splat_mac)
         assert await _until(lambda: any(b'"hit"' in p for _, _, p in h.sent))
         assert len([w for w in h.writes if w[1] in ("leds", "ledsIdx")]) >= 2
@@ -108,10 +108,10 @@ async def test_refuses_game_without_splats_local(host):
 def test_id_code_formula():
     from companion_host import id_code
     # last 3 bytes as one number, 3 base-6 digits, lowest first (same cases as distribute_test.mjs)
-    assert id_code("00:00:00:00:00:00") == ["RED", "YELLOW", "RED"]        # c2 steps on
-    assert id_code("00:00:00:00:00:24") == ["RED", "YELLOW", "GREEN"]      # c2 and c3 step on
-    assert id_code("AA:BB:CC:3A:0E:29") == ["PURPLE", "GREEN", "CYAN"]
-    assert id_code("B4:3A:45:80:C0:20") == ["BLUE", "RED", "PURPLE"]
+    assert id_code("00:00:00:00:00:00") == ["RED", "YELLOW", "RED"]
+    assert id_code("00:00:00:00:01:00") == ["RED", "YELLOW", "GREEN"]      # c2 and c3 step on
+    assert id_code("AA:BB:CC:3A:0E:29") == ["GREEN", "YELLOW", "WHITE"]
+    assert id_code("B4:3A:45:80:C0:20") == ["RED", "YELLOW", "RED"]
 
 
 NOTE_GAME = GAME.replace('pad.color("turnred")', 'pad.note("note_c")')

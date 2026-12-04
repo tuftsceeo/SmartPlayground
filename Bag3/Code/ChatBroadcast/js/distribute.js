@@ -74,11 +74,11 @@ export const ID_COLORS = ["RED", "ORANGE", "YELLOW", "LIME", "GREEN", "TEAL", "C
  * A Splat companion's 3-colour ID code from its address, as its 3 lights and
  * its paired Splat show it (message-format.md, "Splat companion ID code").
  */
-export const ID_CODE_COLORS = ["RED", "YELLOW", "GREEN", "CYAN", "BLUE", "PURPLE"];
+export const ID_CODE_COLORS = ["RED", "YELLOW", "GREEN", "CYAN", "BLUE", "PURPLE", "WHITE", "PINK"];
 export function companionCode(mac) {
   const b = String(mac || "").split(/[:-]/).map((h) => parseInt(h, 16) || 0);
   const n = ID_CODE_COLORS.length;
-  let v = (b.at(-3) << 16) | (b.at(-2) << 8) | b.at(-1);
+  let v = ((b.at(-3) << 16) | (b.at(-2) << 8) | b.at(-1)) >> 2;   // ESP32 MACs end in a multiple of 4
   const i1 = v % n; v = Math.floor(v / n);
   let i2 = v % n; v = Math.floor(v / n);
   let i3 = v % n;

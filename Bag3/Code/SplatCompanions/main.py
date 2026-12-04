@@ -56,14 +56,15 @@ FIND_SOUND = "cat"      # the user's pick (2026-12-02); notes droned on hardware
 # No light sensor: a fixed brightness.MULTIPLIER stands in for the wand's
 # OPT3002 calibration. The leds wrapper applies it to every pixel write.
 FIXED_BRIGHTNESS = 0.1   # user 2026-12-02: 0.5 was far too bright
-# ID code: 6 colours, not the 12 ID_COLORS. At 0.1 x 0.45-0.60 each channel
+# ID code: 8 colours, not the 12 ID_COLORS. At 0.1 x 0.45-0.60 each channel
 # gets 0-15 of 255, so leds.py's colours merged (purple read as blue, yellow as
 # pale green, orange as red). These are set for that level: full-scale, with more
 # red in purple and yellow (the green die is brighter per step). Not yet
 # checked by eye (2026-12-02).
-ID_CODE_COLORS = ("RED", "YELLOW", "GREEN", "CYAN", "BLUE", "PURPLE")
+ID_CODE_COLORS = ("RED", "YELLOW", "GREEN", "CYAN", "BLUE", "PURPLE", "WHITE", "PINK")
 ID_RGB = {"RED": (240, 0, 0), "YELLOW": (240, 90, 0), "GREEN": (0, 240, 0),
-          "CYAN": (0, 150, 240), "BLUE": (0, 0, 255), "PURPLE": (150, 0, 255)}
+          "CYAN": (0, 150, 240), "BLUE": (0, 0, 255), "PURPLE": (150, 0, 255),
+          "WHITE": (200, 230, 170), "PINK": (240, 45, 80)}   # WHITE, PINK not yet checked by eye
 JOIN_REPEAT_MS = 2000   # splat_join copies (the wand sends 3) ignored this long
 HEARTBEAT_MS = 5000
 SOC_REFRESH_MS = 60_000
@@ -438,11 +439,11 @@ def _take_join(enow, data):
 
 def _id_code_names(b):
     """The companion ID code from address bytes b (message-format.md, "Splat
-    companion ID code"): the last 3 bytes as one number, read as 3 base-6
+    companion ID code"): the last 3 bytes as one number, read as 3 base-8
     digits (lowest first) over ID_CODE_COLORS. All of a batch share b[-3], so
     the old per-byte rule gave every companion the same light 1 (2026-12-02)."""
     n = len(ID_CODE_COLORS)
-    v = (b[-3] << 16) | (b[-2] << 8) | b[-1]
+    v = ((b[-3] << 16) | (b[-2] << 8) | b[-1]) >> 2   # ESP32 MACs end in a multiple of 4
     i1 = v % n
     v //= n
     i2 = v % n

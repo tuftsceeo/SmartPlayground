@@ -197,9 +197,9 @@ check("find me idle: shown once for 3 copies", b.out().count("Find Me") == 1, st
 sounds = [d for n, d in b.splat().cmds() if n == "playSound"]
 check("find me idle: Splat sound played", len(sounds) == 1, str(b.splat().cmds()[-5:]))
 import leds as _ledmod  # noqa: E402
-CODE = tuple(b.m.ID_RGB[n] for n in ("GREEN", "YELLOW", "GREEN"))   # COMP_MAC ..:12:34:58
+CODE = tuple(b.m.ID_RGB[n] for n in ("WHITE", "GREEN", "BLUE"))   # COMP_MAC ..:12:34:58
 from splat_api import COLOR_RGB as _SPLAT_RGB  # noqa: E402
-SCODE = tuple(_SPLAT_RGB["turn" + n.lower()] for n in ("GREEN", "YELLOW", "GREEN"))   # same, on the Splat
+SCODE = tuple(_SPLAT_RGB["turn" + n.lower()] for n in ("WHITE", "GREEN", "BLUE"))   # same, on the Splat
 check("find me idle: ID code from the address", b.m.splat.code == CODE, str(b.m.splat.code))
 segs = [(d[2] | d[3] << 8, tuple(d[4:7])) for n, d in b.splat().cmds() if n == "setLEDs"][-3:]
 check("find me idle: the Splat shows the code in 3 segments",
@@ -505,13 +505,13 @@ b = boot(batt=80)
 names = b.m._id_code_names
 check("id code: formula, ..:00:00:00 -> RED, YELLOW (c2 stepped), RED",
       names([0, 0, 0, 0, 0, 0]) == ("RED", "YELLOW", "RED"), str(names([0, 0, 0, 0, 0, 0])))
-check("id code: formula, ..:00:00:24 -> RED, YELLOW, GREEN (c2 and c3 stepped)",
-      names([0, 0, 0, 0, 0, 0x24]) == ("RED", "YELLOW", "GREEN"), str(names([0, 0, 0, 0, 0, 0x24])))
-check("id code: formula, ..:FF:FF:FF -> CYAN, BLUE, YELLOW",
-      names([0, 0, 0, 255, 255, 255]) == ("CYAN", "BLUE", "YELLOW"), str(names([0, 0, 0, 255, 255, 255])))
+check("id code: formula, ..:00:01:00 -> RED, YELLOW, GREEN (c2 and c3 stepped)",
+      names([0, 0, 0, 0, 1, 0]) == ("RED", "YELLOW", "GREEN"), str(names([0, 0, 0, 0, 1, 0])))
+check("id code: formula, ..:FF:FF:FF -> PINK, RED, PINK",
+      names([0, 0, 0, 255, 255, 255]) == ("PINK", "RED", "PINK"), str(names([0, 0, 0, 255, 255, 255])))
 check("id code: this batch (B4:3A:45:80:..) differs in light 1",
       [names([0xB4, 0x3A, 0x45, 0x80, x, y])[0] for x, y in ((0xC0, 0x20), (0xAA, 0x10), (0xCC, 0x1C))]
-      == ["BLUE", "GREEN", "RED"])
+      == ["RED", "BLUE", "PINK"])
 check("id code: this companion's code on boot", b.m.splat.code == CODE, str(b.m.splat.code))
 b.run(sys.modules["mini_splat"].PAIR_SETTLE_MS)
 segs = [(d[2] | d[3] << 8, tuple(d[4:7])) for n, d in b.splat().cmds() if n == "setLEDs"]
@@ -688,10 +688,10 @@ def runs(samples, match):
 
 
 def code_index(px):
-    """'off', 'G' (CODE c1 = c3 = GREEN) or 'Y' (c2), else None."""
+    """'off', '1', '2' or '3' (CODE c1..c3), else None."""
     if px == (0, 0, 0):
         return "off"
-    for name, c in (("G", CODE[0]), ("Y", CODE[1])):
+    for name, c in (("1", CODE[0]), ("2", CODE[1]), ("3", CODE[2])):
         if _in_band(px, c):
             return name
     return None
@@ -702,11 +702,10 @@ r = [x for x in runs(s, code_index)][1:-1]      # drop the partial first and las
 seq = [i for i, _ in r]
 check("capsule paired: the LED is a code colour in the breathing band, or dark",
       all(code_index(px) is not None for _, px in s), str([px for _, px in s if code_index(px) is None][:3]))
-# CODE here is GREEN, YELLOW, GREEN: the dark slot after c3 keeps c3 and the next c1
-# apart, so the order reads G Y G, dark.
+# CODE here is WHITE, GREEN, BLUE: the order reads 1 2 3, dark.
 k0 = seq.index("off")
 check("capsule paired: c1 -> c2 -> c3 -> dark in turn, about 0.7 s each",
-      len(seq) >= 8 and seq[k0 + 1:k0 + 9] == ["G", "Y", "G", "off"] * 2
+      len(seq) >= 8 and seq[k0 + 1:k0 + 9] == ["1", "2", "3", "off"] * 2
       and all(abs(d - b.m.CYCLE_MS) <= 60 for i, d in r), str(r))
 g = [px[1] for t, px in s]
 check("capsule paired: breathes across the band",
@@ -724,12 +723,12 @@ check("capsule: rotated codes (R Y G vs Y G R) show differently, dark after c3",
 
 b = boot(hubtype="splat_capsule", splats=())
 s = one_px(b, 6000)
-r = runs(s, lambda px: {_60(CODE[0]): "G", _60(CODE[1]): "Y", (0, 0, 0): "off"}.get(px))[1:-1]
+r = runs(s, lambda px: {_60(CODE[0]): "1", _60(CODE[1]): "2", _60(CODE[2]): "3", (0, 0, 0): "off"}.get(px))[1:-1]
 seq = [i for i, _ in r]
 k0 = seq.index("off")
-check("capsule unpaired: steady 0.60, G Y G dark, 0.7 s each",
+check("capsule unpaired: steady 0.60, c1 c2 c3 dark, 0.7 s each",
       {px for _, px in s} == {_60(c) for c in CODE} | {(0, 0, 0)}
-      and seq[k0 + 1:k0 + 5] == ["G", "Y", "G", "off"]
+      and seq[k0 + 1:k0 + 5] == ["1", "2", "3", "off"]
       and all(abs(d - b.m.CYCLE_MS) <= 40 for i, d in r), str(r))
 
 # No battery level on the Capsule, so no blinks; the rule itself is the XIAO's.
@@ -769,7 +768,7 @@ b.run(500)
 s = one_px(b, 2000)
 check("capsule games: NullLeds; the LED keeps the code during a game",
       "LEDS=NullLeds" in b.out() and all(code_index(px) is not None for _, px in s)
-      and {"G", "Y"} <= {code_index(px) for _, px in s}, str(s[:3]))
+      and {"1", "2", "3"} <= {code_index(px) for _, px in s}, str(s[:3]))
 check("capsule_boot.py drives the power hold G46 high, nothing else",
       "Pin(46, Pin.OUT, value=1)" in open(os.path.join(compboot.COMP_DIR, "capsule_boot.py")).read())
 
