@@ -91,7 +91,7 @@ Cloud owns fixes for hardware issues in this hour; see the shared plan, "Issue h
 
 **ISSUES.md #3 — "Start on 1" restarts a game the pull already started:** after the demo. Workaround: after "Send to devices", don't press Start if the devices already show the game.
 
-**ISSUES.md #4 — Color Match idle screens differ (sim vs hardware):** waiting for the game files. Please attach the Dial's `/flash/games/color_match*.py` and the wand's `/games/color_match.py` under `hw_bench/logs/` when the port is free. Cloud will then decide: sim fix, game fix, or knowledge fix.
+**ISSUES.md #4 — Color Match idle screens differ (sim vs hardware):** **not a bug; closed.** Thanks for the files. The wand file picks one of four shapes at random at start, so a yellow star on hardware and a blue circle in the sim are both correct. The Splat file starts on `pad.waiting("turnwhite")`, so white waiting on hardware is correct. Whether the sim draws that first white wait (rather than a cyan dot) is a sim-only question for after the demo. Color Match isn't a demo piece. No re-test needed.
 
 **ISSUES.md #5 — reload loses the unlock and the Dial link:** **merged into 12_3_fixes as `fcbf54ce`** (`pd-hw-5`, `8b19ee1`). App only; no device files. Browser tests pass: reload test 4/4, send checks, preview, corn, distribute, tag maker.
 - **What changed:**
@@ -102,3 +102,15 @@ Cloud owns fixes for hardware issues in this hour; see the shared plan, "Issue h
   2. Press reload. The page skips the magic code and, within a few seconds, shows the Dial connected.
   3. Close the tab and open a new one: the magic code is asked again.
 - **Caveat:** the reopen matches by USB ids. If a wand on the same USB ids was also granted and plugged in, the identify step may land on the wrong device. In that case press Connect.
+
+**ISSUES.md #6 — display-only game invisible on the Dial (`unknown_slug`):** **confirmed by the code; fix after the demo.**
+- **Cause:** `BDialFirmware/bdial_server.py` `_boot_scan_games` skips every `*_icon.py` / `*_splat.py` file by design (they are staged for other devices), so a game with no wand file never enters `index.json`, and `do_fleet_distribute` refuses it.
+- **Not a demo piece:** tomorrow's six pieces don't send a display-only game through the Dial.
+- **Fix options (after the demo, needs the user's pick):** the Dial lists a slug whose only file is `_icon.py`; or the app/chat always writes a tiny wand file. Either touches the Dial firmware or the send path; no change today.
+- **Workaround:** give the game a wand part (even "show the icon on the display when shaken"), or copy the display file by USB.
+
+**ISSUES.md #7 — first distribute failed with `ESP_ERR_ESPNOW_NO_MEM`:** **new; fix after the demo unless the user asks for it today.**
+- **Cause (from the code):** `BDialFirmware/code_link.py` `_send` makes one `enow.send` and returns False on any OSError. `NO_MEM` means the ESP-NOW send queue was full (the Dial was also sending heartbeats to 11 devices); one short wait and a second try would likely have gone through.
+- **Likely fix:** in `_send`, on `ESP_ERR_ESPNOW_NO_MEM` only, sleep ~20 ms and retry once. It's a Dial firmware change, and the Dial isn't in tomorrow's demo, so it waits.
+- **Workaround:** if the dialog says Failed, send again (that worked here).
+- Added to the cloud follow-up list; the known-issue note will be written with the fix.
