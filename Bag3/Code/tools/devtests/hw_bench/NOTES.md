@@ -20,3 +20,14 @@ Note: the log shows the wand boot countdown is "Ctrl-C within 2s", not 30 s.
 | Dial | boot log has no IDF figure (only GC: `mem[after _init_nfc]: free=60448`) | largest 7680 (8 KB region); main 240264-byte region free=2236 largest=1536 minfree=216; gc free 60416 |
 The log shows the wand's largest block is the same before and after the radio is up. The Dial's main DRAM region is nearly exhausted after boot (2236 B free, min 216 B); its boot log shows mode IDLE.
 Logs: logs/h2_boot_*.txt.
+
+## H3 ESP-NOW loss and delay
+Setup: wand 101 pings the Dial and wand 1101 every 200 ms (unicast, `HWB` payload, sync send = waits for MAC ack);
+each responder echoes back. All three run scripts from RAM; device firmware is stopped, so nothing beeps.
+- Run 1 (02:28, `*_run1_pm_default.txt`): test-setup fault. The pinger got 3-5 echoes per minute, ~80% no-ack.
+- Run 2 (02:30, `*_run2_pm_off.txt`): power-save off; still 0 echoes at the pinger, responders heard ~45%.
+- Run 3 (02:31-03:47, main run): also re-applies the 4096-byte ESP-NOW rxbuf the firmware uses (`ESPNOW_RXBUF`)
+  and the wand antenna pins (the log shows they were already 0/1 = external). First minute: 297/300 echoed per peer.
+  The log shows the scripts' first two runs failed because, after Ctrl-C, ESP-NOW was left with what the test took
+  to be the default rxbuf (~2 frames): restarting with rxbuf=4096 fixed it. Not a firmware finding.
+Caveat: round-trip times include the pinger's blocking sync send and 5 ms recv poll; compare runs, not absolutes.

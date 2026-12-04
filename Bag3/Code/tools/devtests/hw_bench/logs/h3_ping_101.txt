@@ -1,0 +1,6 @@
+Fri Dec  4 02:31:39 PST 2026
+ANT before 0 1
+ESPNOW was active True
+H3PING start ch 1 pm 0 peers 2
+H3PING t=60 peer=8A:8F:D8 sent=300 noack=33 echo=297 lost=3 late=227 avg=194 max=938
+H3PING t=60 peer=EE:50:94 sent=300 noack=27 echo=297 lost=3 late=216 avg=174 max=740

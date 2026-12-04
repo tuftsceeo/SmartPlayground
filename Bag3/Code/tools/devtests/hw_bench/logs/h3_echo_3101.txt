@@ -1,0 +1,3 @@
+ESPNOW was active True
+H3ECHO start ch 1 pm 0
+H3ECHO t=60 echoed=296 free=56064

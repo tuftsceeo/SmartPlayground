@@ -3,11 +3,27 @@
 # Packets are unicast and start with b'HWB', which no device firmware parses.
 import time, network, espnow, gc
 RUN_S = 4800          # host overwrites this line per run
+import sys
+from machine import Pin
+if 'c6' in sys.platform.lower() or 'C6' in sys.implementation._machine:
+    # Same antenna choice as the wand firmware (lib/espnow_manager.py, EXTERNAL_ANTENNA = True):
+    # GPIO3 = 0 enables the RF switch, GPIO14 = 1 selects the u.FL antenna. Wands only.
+    print("ANT before", Pin(3).value(), Pin(14).value())
+    Pin(3, Pin.OUT).value(0)
+    Pin(14, Pin.OUT).value(1)
 sta = network.WLAN(network.STA_IF)
 sta.active(True)
+sta.disconnect()
+try:
+    sta.config(pm=sta.PM_NONE)   # modem sleep drops ESP-NOW frames
+except Exception as ex:
+    print('pm config failed', ex)
 e = espnow.ESPNow()
+print("ESPNOW was active", e.active())
+e.active(False)
+e.config(rxbuf=4096)
 e.active(True)
-print("H3ECHO start ch", sta.config('channel'))
+print("H3ECHO start ch", sta.config('channel'), "pm", sta.config('pm'))
 peers = set()
 n = 0
 t0 = time.ticks_ms()

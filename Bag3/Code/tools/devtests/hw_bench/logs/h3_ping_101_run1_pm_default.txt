@@ -1,0 +1,4 @@
+Fri Dec  4 02:28:27 PST 2026
+H3PING start ch 1 peers 2
+H3PING t=60 peer=8A:8F:D8 sent=261 noack=210 echo=3 lost=255 late=3 avg=711 max=879
+H3PING t=60 peer=EE:50:94 sent=261 noack=207 echo=5 lost=253 late=5 avg=828 max=1098
