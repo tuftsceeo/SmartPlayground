@@ -1,0 +1,27 @@
+[   0.0s] # monitor: port opened
+[   0.1s] ESP-ROM:esp32c6-20220919
+[   0.1s] Build:Sep 19 2022
+[   0.1s] rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+[   0.1s] Saved PC:0x4001975a
+[   0.1s] SPIWP:0xee
+[   0.1s] mode:DIO, clock div:2
+[   0.1s] load:0x40875730,len:0xdbc
+[   0.1s] load:0x4086b910,len:0xc34
+[   0.1s] load:0x4086e610,len:0x2e3c
+[   0.1s] entry 0x4086b910
+[   4.6s] # booting -- Ctrl-C within 2s to stay at the REPL
+[   6.6s] 
+[   6.6s] ==================================================
+[   6.6s]   Mini Splat Companion 0.2.0  (hub type splat_mini)
+[   6.6s] ==================================================
+[   6.8s]   ESPNow: active (MAC: 98:A3:16:8F:E6:D4)
+[   7.2s]   Battery: 3.92V, 63.7%
+[   9.6s]   Splat: removed old pairing /splat_mac.txt
+[   9.6s]   Splat: first Splat found by name (no pairing kept)
+[   9.7s] {"hub": "splat_mini", "games": ["jumpin", "splat_piano"], "version": "0.2.0", "device": "splat_mini", "type": "identity"}
+[   9.7s] 
+[   9.7s]   Waiting: Splat link, start_game / code_push over ESP-NOW
+[   9.7s] 
+[  14.7s] {"up": 13829, "type": "heartbeat"}
+[  19.7s] {"up": 18829, "type": "heartbeat"}
+[  22.2s] # monitor: done
