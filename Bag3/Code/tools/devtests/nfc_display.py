@@ -14,10 +14,10 @@ test is the shim and the decode path, not the driver.
 import os, sys, tempfile, shutil
 
 import os
-# BroadcastBox/, two levels up from tools/devtests/.
+# Bag3/Code/, two levels up from tools/devtests/.
 _BB = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-DEV = _BB + "/IconDisplay"
-DIAL = os.path.dirname(_BB) + "/BroadcastDial/BDialFirmware"
+DEV = _BB + "/Stations/IconDisplay"
+DIAL = _BB + "/TeacherTools/BroadcastDial/BDialFirmware"
 SCRATCH = os.path.dirname(os.path.abspath(__file__))
 
 import time as _time
@@ -181,12 +181,11 @@ check("...but the card was still seen", uid == "04:AA:BB:CC", repr(uid))
 # ── main.py's boot wiring ───────────────────────────────────────
 from hubtype import HUB_CONFIG
 check("hubtype says a reader is fitted", HUB_CONFIG["has_nfc"] is True)
-check("...at the WS1850S address, not the PN532's",
-      HUB_CONFIG["nfc_addr"] == 0x28, hex(HUB_CONFIG["nfc_addr"]))
-check("...on the wand's I2C pins",
-      (HUB_CONFIG["i2c_sda"], HUB_CONFIG["i2c_scl"]) == (22, 23))
-check("the PN532 driver is gone from this tree",
-      not os.path.exists(os.path.join(FLASH, "lib", "pn532.py")))
+check("...tried on the v2 pins, then v1's (sda, scl)",
+      tuple(HUB_CONFIG["i2c_pins"]) == ((16, 23), (22, 23)), repr(HUB_CONFIG["i2c_pins"]))
+check("both drivers and the detector are in this tree (v1 WS1850S, v2 PN532)",
+      all(os.path.exists(os.path.join(FLASH, "lib", f))
+          for f in ("pn532.py", "nfc_ws1850s.py", "nfc_detect.py")))
 
 os.chdir(SCRATCH)
 
