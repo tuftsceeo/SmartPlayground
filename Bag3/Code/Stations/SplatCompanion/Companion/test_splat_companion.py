@@ -397,7 +397,7 @@ def test_idle_stop_silences(r):
     inject(WAND2_MAC, {"type": "stop"})
     assert r.run(500, lambda: r.comp.counters["stops"] == s0 + 1)
     r.run(50)
-    assert [n for n, _ in ble.cmds(w0)] == ["allTasksOff", "allLEDsOff"], ble.cmds(w0)
+    assert [n for n, _ in ble.cmds(w0)] == ["allLEDsOff"], ble.cmds(w0)  # no allTasksOff: persistent mute
 
 
 def test_ble_drop_espnow_keeps_flowing(r):
@@ -418,7 +418,7 @@ def test_ble_drop_espnow_keeps_flowing(r):
     w0 = len(ble.writes)
     inject(WAND_MAC, {"type": "stop"})
     r.run(200)
-    assert [n for n, _ in ble.cmds(w0)] == ["allTasksOff", "allLEDsOff"], ble.cmds(w0)
+    assert [n for n, _ in ble.cmds(w0)] == ["allLEDsOff"], ble.cmds(w0)  # no allTasksOff: persistent mute
 
 
 def test_connect_timeout_retries(r):

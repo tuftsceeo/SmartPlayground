@@ -119,7 +119,7 @@ NOTE_GAME = GAME.replace('pad.color("turnred")', 'pad.note("note_c")')
 
 async def test_note_on_every_press_and_stops_itself(host):
     """splat_api note(): each press plays (noteOn), and the note stops
-    (noteOff + soundOff) within 1 s without the game stopping it."""
+    (noteOff, never soundOff: it mutes later notes) within 1 s without the game stopping it."""
     h = host
     h.set_game("comp", NOTE_GAME)
     await h.start()
@@ -130,9 +130,9 @@ async def test_note_on_every_press_and_stops_itself(host):
         for k in (1, 2):
             sys.modules["splat_hub"].press(h.splat_mac)
             assert await _until(lambda: [op for _, op, _ in h.writes].count("noteOn") == k)
-            assert await _until(lambda: [op for _, op, _ in h.writes].count("soundOff") == k)
+            assert await _until(lambda: [op for _, op, _ in h.writes].count("noteOff") == k)
         notes = [op for _, op, _ in h.writes if op in ("noteOn", "noteOff", "soundOff")]
-        assert notes == ["noteOn", "noteOff", "soundOff"] * 2
+        assert notes == ["noteOn", "noteOff"] * 2
     finally:
         await h.stop()
 
