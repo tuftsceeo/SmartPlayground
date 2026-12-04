@@ -132,6 +132,8 @@ async function openPreview(browser, origin, pyDir, role, src, errors) {
 
 
 async function check(page, device, lastLine) {
+  // The app opens on the splash; show the workspace the preview lives in.
+  await page.evaluate(async () => (await import("./js/router.js")).showView("workspace"));
   // The pop-up appears, names the device, and offers Fix in chat.
   const btn = page.locator("#wand-sim").locator('[data-action="debug-in-chat"]');
   await btn.waitFor({ timeout: 180000 });
@@ -142,7 +144,7 @@ async function check(page, device, lastLine) {
   await page.waitForFunction((l) => (window.__app._simPeerFail?.lines || []).join("\n").includes(l),
     lastLine, { timeout: 30000 });
   await page.evaluate(() => { window.__app.callClaude = async (m) => { window.__sent = m; }; });
-  await btn.click();
+  await btn.dispatchEvent("click");  // the API-key modal sits over the page in tests
   await page.waitForFunction(() => window.__sent, null, { timeout: 30000 });
   const sent = await page.evaluate(() => window.__sent);
   assert.match(sent, new RegExp(device, "i"), "chat message names the device");
