@@ -52,6 +52,8 @@ python3 -m mpremote connect $PORT reset
 2. `mpremote connect $PORT reset` and run the copy immediately after it.
 3. Copy them all in **one** `mpremote ... resume` invocation as above.
 4. `reset` to start the new code.
+5. Record the device's MAC and the commit in [DEVICE_VERSIONS.md](DEVICE_VERSIONS.md), under its
+   device type. Do this after every flash, including failed or partial ones (say what failed).
 
 The cost is breaking into the running program, not the transfer. Measured
 2026-10-20 on the Dial:
@@ -171,8 +173,8 @@ A slug ending in one of these is refused client-side
 boot-time menu scan on-device (`STAGING_SUFFIXES` in `bbox_server.py` /
 `bdial_server.py`) — both lists must agree. The Box/Dial `code_sender.py`
 (`ROLE_FILES`: role -> file suffix, serves icons) serves `wand` (suffix `''`)
-and `icon_display` (`_icon`, with icons); `splat_companion` is not served
-over ESP-NOW yet.
+and `icon_display` (`_icon`, with icons) and `splat_companion` (`_splat`):
+companion games are sent over ESP-NOW.
 
 An `icon_display` game's icons are staged in `games/<slug>_icons/` and served
 by name with the game: `.py` files only, at most 64 per game, names without
@@ -181,7 +183,7 @@ by name with the game: `.py` files only, at most 64 per game, names without
 | Suffix | Role | Device |
 |---|---|---|
 | `_icon` | `icon_display` | `Stations/IconDisplay/` |
-| `_splat` | `splat_companion` | `Stations/SplatCompanion/Companion/` (+ `ESPNowModem/`) |
+| `_splat` | `splat_companion` | `SplatCompanions/` |
 
 The wand's own suffix is `''`: no designator, since it is what a v1 request
 (no hubtype at all) resolves to.

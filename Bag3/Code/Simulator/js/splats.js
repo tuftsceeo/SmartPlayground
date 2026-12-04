@@ -26,8 +26,13 @@
  */
 
 export const COLOR_RGB = {
-  turnred: [255, 0, 0], turngreen: [0, 255, 0], turnblue: [0, 0, 255],
-  turnpurple: [160, 0, 200], turnyellow: [255, 180, 0], turnwhite: [200, 200, 200],
+  turnred: [255, 0, 0], turnorange: [255, 66, 0],
+  turnyellow: [255, 230, 0], turngreen: [0, 255, 0],
+  turncyan: [0, 255, 200], turnblue: [0, 5, 255],
+  turnpurple: [110, 0, 255], turnmagenta: [255, 0, 170],
+  turnpink: [255, 49, 85], turnwhite: [232, 255, 197],
+  turnamber: [255, 140, 0], turnlime: [150, 255, 0],
+  turnteal: [0, 255, 110],
   turnoff: [0, 0, 0],
 };
 

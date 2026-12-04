@@ -136,4 +136,7 @@ games, not classroom games. The Bag3 wand (`Bag3/Code/Wand Module/`, the Mock Wa
 
 ## Hardware Testing Rules
 
-Read `Bag3/Code/HARDWARE_PROTOCOL.md` for rules and  instructions to follow when working with physical hardware prototypes on USB ports, includes caveats for using `mpremote`. 
+Read `Bag3/Code/HARDWARE_PROTOCOL.md` for rules and  instructions to follow when working with physical hardware prototypes on USB ports, includes caveats for using `mpremote`.
+
+After flashing any Bag3 device, record its MAC address and the flashed commit in
+[Bag3/Code/DEVICE_VERSIONS.md](Bag3/Code/DEVICE_VERSIONS.md) (one section per device type). 

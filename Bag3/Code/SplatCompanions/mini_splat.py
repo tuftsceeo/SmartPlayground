@@ -188,7 +188,15 @@ class GameSplats:
     def __init__(self, ctl):
         self._ctl = ctl
         self._pending = []
-        ctl.pause_search()
+        ctl.group.off()                # no leftover ID code in the game
+        self._paused = False
+        self._pause()
+
+    def _pause(self):
+        # The game runs with no Splat yet: search until one connects.
+        if not self._paused and self._ctl.connected:
+            self._ctl.pause_search()
+            self._paused = True
 
     @property
     def count(self):
@@ -199,6 +207,7 @@ class GameSplats:
 
     def poll(self):
         if not self._pending:
+            self._pause()
             for i, ev in self._ctl.poll():
                 self._pending.append((ev, i))
         if self._pending:

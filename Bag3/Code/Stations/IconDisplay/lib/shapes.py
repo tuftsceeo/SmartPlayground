@@ -9,8 +9,9 @@ planned for after the MVP is proven, not before.
 
 Data only below the shape table: no LED/NeoPixel driver. draw_shape() and
 wifi_animate() give the display the same glyph vocabulary the wand uses for
-pull-mode status, built on icon_store.scale_into(), which already does the
-integer 3x centred scale from a 5x5 frame onto this 16x16 panel.
+pull-mode status, built on icon_store.scale_into() at GLYPH_SCALE: each 5x5
+cell is a 2x2 block, so a glyph is 10x10 with 3 px of margin on every side --
+exactly centred, which the 3x scale (15x15 on 16x16) could not be.
 """
 
 # ══════════════════════════════════════════════
@@ -158,6 +159,7 @@ from icon_matrix import W, H
 _GLYPH_W = 5
 _GLYPH_H = 5
 _glyph_buf = bytearray(_GLYPH_W * _GLYPH_H * 3)
+GLYPH_SCALE = 2     # 5x5 -> 10x10, centred
 
 
 def draw_shape(panel, shape, rgb):
@@ -176,7 +178,7 @@ def draw_shape(panel, shape, rgb):
             buf[o] = r
             buf[o + 1] = g
             buf[o + 2] = b
-    icon_store.scale_into(buf, _GLYPH_W, _GLYPH_H, panel.src, W, H)
+    icon_store.scale_into(buf, _GLYPH_W, _GLYPH_H, panel.src, W, H, GLYPH_SCALE)
     panel.draw_bytes(panel.src)
 
 
@@ -217,12 +219,13 @@ def draw_cells(panel, cells, clear=True):
         if 0 <= idx < _GLYPH_W * _GLYPH_H:
             o = idx * 3
             buf[o], buf[o + 1], buf[o + 2] = rgb
-    icon_store.scale_into(buf, _GLYPH_W, _GLYPH_H, panel.src, W, H)
+    icon_store.scale_into(buf, _GLYPH_W, _GLYPH_H, panel.src, W, H, GLYPH_SCALE)
     panel.draw_bytes(panel.src)
 
 
 def idle_default(panel, rgb):
     """The inner 3x3 lit, static -- what MockWand shows when it is waiting.
+    At GLYPH_SCALE 2 that is a 6x6 square in the middle of the panel.
 
     The wand colours this square by battery charge (leds.idle_default()).
     This device has no battery, so the caller passes the colour; green means

@@ -82,6 +82,7 @@ class GameSplats:
 
     def __init__(self, group):
         self._group = group
+        group.off()             # mini_splat: no leftover ID code in the game
 
     @property
     def count(self):
@@ -172,7 +173,9 @@ class CompanionHost(IconHost):
                     mod = self._exec_transformed(name, None, None, src=self._games[name])
                     play_func = getattr(mod, "play")
                     bad = [k for k in _LOBBY_KEYS if hasattr(mod, k)]
-                    if bad or getattr(mod, "SPLATS_LOCAL", None) != 1:
+                    # main.py: refused only for more than 1 Splat; with none
+                    # connected yet the game starts and the Splat joins later.
+                    if bad or (getattr(mod, "SPLATS_LOCAL", None) or 0) > 1:
                         raise ValueError("%s: needs SPLATS_LOCAL = 1 and no %s"
                                          % (name, ",".join(_LOBBY_KEYS)))
                 except Exception as e:

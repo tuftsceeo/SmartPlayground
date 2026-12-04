@@ -92,7 +92,7 @@ t("splats.unit(i) color/note/sound names are checked", () => {
 });
 t("waiting(color) is accepted and its color name checked", () => {
   assert.deepEqual(unknownSplatActionsIn("pad = splats.unit(0)\npad.waiting('turnblue')\npad.waiting()\n"), []);
-  assert.deepEqual(unknownSplatActionsIn("splats.unit(0).waiting('turnpink')"), ["turnpink"]);
+  assert.deepEqual(unknownSplatActionsIn("splats.unit(0).waiting('turnpinc')"), ["turnpinc"]);
   assert.deepEqual(unknownSplatActionsIn("splats.unit(0).waiting('note_c')"), ["note_c"]);
 });
 t("splats.unit(i).play([...]) names are checked", () => {
