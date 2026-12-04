@@ -53,4 +53,12 @@ Simulator pytest, DemoGames run.sh, companion tests, Dial test_fleet.
 Readiness check: `docs_and_design/2026-12-demo/2026-12-04-demo-readiness.md`.
 
 ## Issue replies (14:30-15:30 UTC)
-Cloud owns fixes for hardware issues in this hour; see the shared plan, "Issue handoff". None yet.
+Cloud owns fixes for hardware issues in this hour; see the shared plan, "Issue handoff".
+
+**ISSUES.md #1 — "Star Shake" refused at send (wand + display):**
+- **Cause:** the chat was right. The Icon Display's station mode (`Stations/IconDisplay/lib/display_station.py`, also on `demo-12-2`) shows `"show"` and `"dance"` messages with no display file. The app's send check (`ChatBroadcast/js/upload.js`, `gameFilesProblems`) didn't know that and refused the game.
+- **Fix:** app-side only; in progress on branch `pd-hw-1`. The commit hash goes here when merged.
+- **Files to copy to devices:** none. Reload ChatBroadcast in Chrome after the merge.
+- **Re-test:** the same prompt ("When a kid shakes their wand, show a star on the big display"). Send passes, and a real Icon Display with no game shows the star on a shake.
+- **Not fixed (after the demo):** the simulator's display has no station mode, so it stays on its green square in preview. On hardware, judge by the real display.
+- **The leftover toast** in the page is cosmetic: after the demo.
