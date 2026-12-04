@@ -57,7 +57,7 @@ Cloud owns fixes for hardware issues in this hour; see the shared plan, "Issue h
 
 **ISSUES.md #1 — "Star Shake" refused at send (wand + display):**
 - **Cause:** the chat was right. The Icon Display's station mode (`Stations/IconDisplay/lib/display_station.py`, also on `demo-12-2`) shows `"show"` and `"dance"` messages with no display file. The app's send check (`ChatBroadcast/js/upload.js`, `gameFilesProblems`) didn't know that and refused the game.
-- **Fix:** app-side only; in progress on branch `pd-hw-1`. The commit hash goes here when merged.
+- **Fix:** app-side only. **Merged into 12_3_fixes as `6a65f3e1`** (`pd-hw-1`, `ae473b0`). Send check, preview, corn example and distribute browser tests pass.
 - **Files to copy to devices:** none. Reload ChatBroadcast in Chrome after the merge.
 - **Re-test:** the same prompt ("When a kid shakes their wand, show a star on the big display"). Send passes, and a real Icon Display with no game shows the star on a shake.
 - **Not fixed (after the demo):** the simulator's display has no station mode, so it stays on its green square in preview. On hardware, judge by the real display.
