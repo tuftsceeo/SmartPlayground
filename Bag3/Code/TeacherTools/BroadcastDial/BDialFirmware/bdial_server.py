@@ -812,10 +812,10 @@ class BdialServer:
             self.fleet = Fleet(self.link, self.ui)
         return self.fleet
 
+    # Go to home, as a hold (back) on the Dial would, and bring the
+    # radio back so a retried fleet.* is served. go_home() drops the
+    # field (and closes an open app scan) before _serve() raises it.
     def do_card_exit(self, cmd, rid):
-        """Go to home, as a hold (back) on the Dial would, and bring the
-        radio back so a retried fleet.* is served. go_home() drops the
-        field (and closes an open app scan) before _serve() raises it."""
         st = self.st
         if st.mode != "home" or st._wait_until is not None:
             st._wait_until = None

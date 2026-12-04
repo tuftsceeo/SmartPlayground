@@ -863,10 +863,10 @@ class BboxServer:
             self.fleet = Fleet(self.link, self.ui)
         return self.fleet
 
+    # Leave a card screen for the menu, as BtnB then "< back" would,
+    # and bring the radio back so a retried fleet.* is served. The field
+    # goes off in _to_menu() before _serve() raises the radio.
     def do_card_exit(self, cmd, rid):
-        """Leave a card screen for the menu, as BtnB then "< back" would,
-        and bring the radio back so a retried fleet.* is served. The field
-        goes off in _to_menu() before _serve() raises the radio."""
         if self._write_state == W_SCAN:
             self._tag_event("failed", "cancelled")
         if self._write_state != W_MENU:
