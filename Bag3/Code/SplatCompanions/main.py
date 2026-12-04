@@ -462,6 +462,15 @@ def _id_code():
     return tuple(ID_RGB[name] for name in _id_code_names(b))
 
 
+def _splat_id_code():
+    """The ID code in the Splat's calibrated colours (splat_api.COLOR_RGB,
+    set by eye on a Splat 2026-12-03); ID_RGB is tuned for the 3 lights."""
+    from espnow_manager import get_own_mac
+    from splat_api import COLOR_RGB
+    b = [int(x, 16) for x in get_own_mac().split(":")]
+    return tuple(COLOR_RGB["turn" + name.lower()] for name in _id_code_names(b))
+
+
 def _find_me(enow):
     """Flash the ID code brightly on the 3 lights, show it on the Splat and play
     a Splat sound for FIND_MS. Repeat find_device copies are ignored meanwhile;
@@ -596,6 +605,7 @@ def _boot():
     import mini_splat
     splat = mini_splat.MiniSplat()
     splat.code = _id_code()
+    splat.splat_code = _splat_id_code()
     print("  Splat: first Splat found by name (no pairing kept)")
     _emit({"type": "identity", "device": "splat_mini", "version": MINI_VERSION,
            "hub": HUB_TYPE, "games": sorted(list(BUILTIN_GAMES) + game_store.slugs())})

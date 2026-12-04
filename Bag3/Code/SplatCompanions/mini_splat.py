@@ -27,11 +27,12 @@ PAIR_SETTLE_MS = 5000          # link up this long before the ID code is shown
 UNIT_DRAIN = 8                 # events taken per poll(), as splatpair.UNIT_DRAIN
 GLOW = (0, 12, 24)             # dim blue on the Splat when no ID code is set
 # The Splat's 14 LEDs in 3 segments for the companion's ID code (c1, c2, c3).
-# Left / middle / right bands of about equal area, per the user's marked photo
-# (2026-12-02). splatmap on hardware: indexes run clockwise from the lower-left
+# Left / middle / right bands, 4/3/3 LEDs, chosen on hardware 2026-12-03 so
+# neighbouring colours do not blend in the diffuser (bottom and lower-right
+# tips, upper-right and top tips left dark). splatmap on hardware: indexes run clockwise from the lower-left
 # arm, each arm an inner (even) + outer (odd) pair: 0-1 lower-left, 2-3 left,
 # 4-5 top, 6-7 upper-right, 8-9 right, 10-11 lower-right, 12-13 bottom.
-SEGMENTS = ((0, 1, 2, 3, 13), (4, 5, 6, 11, 12), (7, 8, 9, 10))
+SEGMENTS = ((0, 1, 2, 3), (4, 6, 12), (8, 9, 10))
 
 
 def _forget_pin():
@@ -53,6 +54,7 @@ class MiniSplat:
         self._go_at = None             # ticks when the next attempt may start
         self._in_game = False          # pause_search .. resume_search
         self.code = None               # ID code, 3 RGB tuples (main.py)
+        self.splat_code = None         # the same 3 colours in splat_api.COLOR_RGB
         self._base_gate = self.hub._may_scan
         for link in self.hub.links:
             link.scan_gate = self._gate
@@ -144,7 +146,7 @@ class MiniSplat:
         if not self.code:
             u._check(u.link.setLEDsON(GLOW), "glow")
             return
-        for seg, c in zip(SEGMENTS, self.code):
+        for seg, c in zip(SEGMENTS, self.splat_code or self.code):
             u._check(u.link.setLEDs(seg, c[0], c[1], c[2]), "glow")
 
     def after_game(self):

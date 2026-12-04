@@ -198,10 +198,12 @@ sounds = [d for n, d in b.splat().cmds() if n == "playSound"]
 check("find me idle: Splat sound played", len(sounds) == 1, str(b.splat().cmds()[-5:]))
 import leds as _ledmod  # noqa: E402
 CODE = tuple(b.m.ID_RGB[n] for n in ("GREEN", "YELLOW", "GREEN"))   # COMP_MAC ..:12:34:58
+from splat_api import COLOR_RGB as _SPLAT_RGB  # noqa: E402
+SCODE = tuple(_SPLAT_RGB["turn" + n.lower()] for n in ("GREEN", "YELLOW", "GREEN"))   # same, on the Splat
 check("find me idle: ID code from the address", b.m.splat.code == CODE, str(b.m.splat.code))
 segs = [(d[2] | d[3] << 8, tuple(d[4:7])) for n, d in b.splat().cmds() if n == "setLEDs"][-3:]
 check("find me idle: the Splat shows the code in 3 segments",
-      segs == [(0x200F, CODE[0]), (0x1870, CODE[1]), (0x0780, CODE[2])], str(segs))
+      segs == [(0x000F, SCODE[0]), (0x1050, SCODE[1]), (0x0700, SCODE[2])], str(segs))
 b.bcast({"type": "find_device", "mac": "AA:00:00:00:00:99"})
 b.run(500)
 check("find me: other device's find ignored", b.out().count("Find Me") == 1)
@@ -414,7 +416,7 @@ check("splatsoak: press answered without a note (notes droned on hardware)",
       len([n for n, d in b.splat().cmds() if n == "noteOn"]) == n_note,
       str(b.splat().cmds()[-4:]))
 check("splatsoak: press answered with a white flash",
-      b.splat().colors()[-1] == (200, 200, 200),
+      b.splat().colors()[-1] == (232, 255, 197),
       str(b.splat().colors()[-2:]))
 # Mash: 8 quick presses (about 4 a second; under 80 ms is one debounced press).
 for _ in range(8):
@@ -514,7 +516,7 @@ check("id code: this companion's code on boot", b.m.splat.code == CODE, str(b.m.
 b.run(sys.modules["mini_splat"].PAIR_SETTLE_MS)
 segs = [(d[2] | d[3] << 8, tuple(d[4:7])) for n, d in b.splat().cmds() if n == "setLEDs"]
 check("id code: Splat shows it steady in 3 segments, PAIR_SETTLE_MS after connect",
-      segs[:3] == [(0x200F, CODE[0]), (0x1870, CODE[1]), (0x0780, CODE[2])], str(segs[:4]))
+      segs[:3] == [(0x000F, SCODE[0]), (0x1050, SCODE[1]), (0x0700, SCODE[2])], str(segs[:4]))
 check("brightness: MULTIPLIER is FIXED_BRIGHTNESS after boot", brightness.MULTIPLIER == b.m.FIXED_BRIGHTNESS,
       str(brightness.MULTIPLIER))
 n_seg = len(segs)
@@ -631,11 +633,11 @@ b.run(14 * 1500 + 2000)
 lines = [ln.strip() for ln in b.out().splitlines() if "splatmap:" in ln]
 check("splatmap: prints LED 0..13 then the segments",
       [ln for ln in lines if "LED" in ln] == ["splatmap: LED %d" % i for i in range(14)]
-      and any("segments 1=red (0, 1, 2, 3, 13) 2=green (4, 5, 6, 11, 12) 3=blue (7, 8, 9, 10)"
+      and any("segments 1=red (0, 1, 2, 3) 2=green (4, 6, 12) 3=blue (8, 9, 10)"
               in ln for ln in lines), str(lines[-3:]))
 masks = [d[2] | d[3] << 8 for n, d in b.splat().cmds()[mark:] if n == "setLEDs"]
 check("splatmap: one LED per step, then the 3 segment masks",
-      masks[:14] == [1 << i for i in range(14)] and masks[14:17] == [0x200F, 0x1870, 0x0780],
+      masks[:14] == [1 << i for i in range(14)] and masks[14:17] == [0x000F, 0x1050, 0x0700],
       str(masks[:17]))
 b.bcast({"type": "stop"})
 b.run(500)
@@ -910,7 +912,7 @@ check("pairing: no ID code on the Splat before PAIR_SETTLE_MS", glow_writes(b) =
 b.run(300)
 g = glow_writes(b)
 check("pairing: ID code (3 segments) sent PAIR_SETTLE_MS after connect",
-      [m for t, m in g] == [0x200F, 0x1870, 0x0780] and all(t - t0 >= ms.PAIR_SETTLE_MS for t, m in g), str(g))
+      [m for t, m in g] == [0x000F, 0x1050, 0x0700] and all(t - t0 >= ms.PAIR_SETTLE_MS for t, m in g), str(g))
 
 b = boot(splats=(SPLAT_A,))
 t0 = b.m.splat._linked_at
@@ -1000,7 +1002,7 @@ b.run(sys.modules["mini_splat"].PAIR_SETTLE_MS + 500)      # past the ID-code gl
 u = b.m.splat.group.unit(0)
 api = sys.modules[type(u).__module__]
 q = len(b.splat().writes)
-check("waiting: unknown colour refused", u.waiting("turnpink") is False)
+check("waiting: unknown colour refused", u.waiting("turnbrown") is False)
 check("waiting: starts", u.waiting("turnblue") is True)
 b.run(3600)
 w = spin_writes(b, q)
