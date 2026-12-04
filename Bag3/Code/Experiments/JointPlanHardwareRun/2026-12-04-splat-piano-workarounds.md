@@ -101,3 +101,7 @@ These are in the working tree on demo-12-2 only, for the other agent to review a
 - `Bag3/Code/SplatCompanions/tests/test_companion.py`: updated to match. The companion tests pass.
 - `Bag3/Code/ChatBroadcast/knowledge/game_patterns.md`: the MAC-for-ID workaround (entry 1). Revert it
   once `unique_id` is fixed.
+- Update: commit 85acd28b, from the other agent, adds `espnow_manager.get_unique_id()` (the radio address) and
+  changes `game_patterns.md` to use it. My MAC workaround in that file conflicted, so I dropped it and
+  kept 85acd28b's version. The workaround is still in `git stash` (autostash). The `splat_api.py` and
+  `test_companion.py` LED changes stay uncommitted.
