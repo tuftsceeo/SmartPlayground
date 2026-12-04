@@ -4,6 +4,7 @@
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 node "$HERE/check_games.mjs"
+python3 "$HERE/hot_potato_multi.py"
 for t in test_wand.py test_displays.py test_companion.py; do
   (cd "$HERE" && python3 -m pytest -q -p no:cacheprovider -o asyncio_mode=auto \
      -o pythonpath="$HERE/../../Simulator/py" "$t")

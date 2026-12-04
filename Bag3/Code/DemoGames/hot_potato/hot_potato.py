@@ -1,5 +1,6 @@
 """
 Hot Potato — the leader starts each round; pass the potato; at the pop the holder plays a tune.
+With several displays, only the one with the lowest src is obeyed.
 """
 import time
 import machine
@@ -18,6 +19,7 @@ COMMANDS = _EXIT_TAGS | {"leader"}
 NFC_EVERY = 10
 LOOP_MS = 50
 HOLD_FRAMES = 20
+LEAD_MS = 2000          # obey the lowest display src heard this recently
 
 HEAT_SHAPES = (SHAPE_SNOWFLAKE, SHAPE_RAINDROP, SHAPE_FLAME)
 HEAT_COLORS = (SKY, BLUE, ORANGE)
@@ -41,6 +43,8 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None):
     shown = None
     held = 0
     filling = False
+    lead = 0            # src of the display we obey
+    lead_at = time.ticks_add(time.ticks_ms(), -LEAD_MS)
 
     leds.show_shape(GAME_ICON[0], GAME_ICON[1])
     for freq, ms in ((440, 80), (587, 80), (880, 120)):
@@ -56,6 +60,13 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None):
             if (msg_type == "raw" and isinstance(data, dict)
                     and data.get("type") == "hot_potato"):
                 e = data.get("e")
+                src = data.get("src", 0)
+                if e in ("s", "boom"):
+                    if src <= lead or time.ticks_diff(now, lead_at) >= LEAD_MS:
+                        lead = src
+                        lead_at = now
+                    else:
+                        e = None            # another display: ignore it
                 if e == "s":
                     last_state = now
                     holder = (data.get("h") == myid

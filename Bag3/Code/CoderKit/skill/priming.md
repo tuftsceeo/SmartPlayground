@@ -518,6 +518,24 @@ the slug-as-type rule and uses the types `"goal"` and `"winner"`; new games use 
 - Wands: on the winner message, the winning team celebrates and the others show a friendly
   "next round" color. Nobody is out.
 
+**Several displays: exactly one decides.** Teachers often run the same game on two displays so
+more children can see it. If every display decides (picks a holder, a winner, a turn), two
+children get the potato at once. So whenever a display decides:
+
+- Every message a display sends carries `"src"`: `int.from_bytes(machine.unique_id()[-3:], "big") + 1`.
+- A display that heard a lower `src` in the last 2 s decides nothing and sends nothing: it copies
+  that display's state onto its own screen. If the lower one goes quiet for 2 s, it decides again.
+- Wands obey only the lowest `src` heard in the last 2 s and ignore the other displays.
+
+```python
+# Wand: obey one display
+src = data.get("src", 0)
+if src <= lead or time.ticks_diff(now, lead_at) >= 2000:
+    lead, lead_at = src, now      # this display decides; act on the message
+else:
+    pass                          # another display: ignore
+```
+
 ## Pattern E — waiting screen for N players
 
 Use only when the game cannot start with fewer than N wands (a pass-the-ball game needs 2).

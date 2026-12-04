@@ -1,8 +1,11 @@
 """
 Hot Potato — the big screen picks the holder and shows snowflake, water drop, flame, then sparkles.
+Several displays may run it: the one with the lowest src decides, the others
+copy its screen (the wands obey only that display).
 """
 import time
 import random
+import machine
 
 from display_tags import exit_tags_excluding
 import icon_store
@@ -17,6 +20,8 @@ NFC_EVERY = 12
 LOOP_MS = 40
 STAGE_ICONS = ("snowflake", "water_drop", "flame")
 STAGE_LEVELS = (0.15, 0.15, 0.25)
+LEAD_MS = 2000          # a lower src heard this recently decides; we copy it
+PHASES = ("wait", "idle", "play", "boom")
 
 
 def _icon(panel, name, level):
@@ -37,6 +42,9 @@ def play(nfc, panel, enow):
     boom_end = 0
     last_send = 0
     shown = None
+    me = int.from_bytes(machine.unique_id()[-3:], "big") + 1
+    lead_at = time.ticks_add(time.ticks_ms(), -LEAD_MS)   # a lower display last heard
+    follow = False
     try:
         _icon(panel, GAME_ICON_NAME, BIG)
         time.sleep_ms(1000)
@@ -57,6 +65,15 @@ def play(nfc, panel, enow):
                     seen[wid] = now
                 elif e == "go":
                     go = True
+                elif e in ("s", "boom") and data.get("src", 0) < me:
+                    lead_at = now                   # a lower display decides
+                    if e == "s":
+                        phase = PHASES[min(3, data.get("p", 0))]
+                        t = min(2, data.get("t", 0))
+                        holder = data.get("h", 0)
+                    else:
+                        rnd = max(rnd, data.get("r", 0))
+                        phase = "boom"
                 elif e == "pass" and phase == "play" and wid == holder:
                     seen[wid] = now
                     others = [i for i in seen if i != holder]
@@ -68,7 +85,18 @@ def play(nfc, panel, enow):
                 if time.ticks_diff(now, seen[i]) > 5000:
                     del seen[i]
 
-            if phase != "boom":
+            if time.ticks_diff(now, lead_at) < LEAD_MS:
+                follow = True               # copy the lower display; decide nothing
+            elif follow:
+                follow = False              # it went quiet: take over from here
+                start = now
+                dur = random.randint(20000, 40000)
+                t = 0
+                boom_end = time.ticks_add(now, 2500)
+                changed = True
+            if follow:
+                pass
+            elif phase != "boom":
                 if len(seen) < 2:
                     if phase != "wait":
                         phase = "wait"
@@ -88,7 +116,9 @@ def play(nfc, panel, enow):
                     holder = random.choice(list(seen))
                     changed = True
 
-            if phase == "play":
+            if follow:
+                pass
+            elif phase == "play":
                 el = time.ticks_diff(now, start)
                 t = min(2, el * 3 // dur)
                 if el >= dur:
@@ -96,18 +126,18 @@ def play(nfc, panel, enow):
                     phase = "boom"
                     boom_end = time.ticks_add(now, 2500)
                     enow.broadcast({"type": "hot_potato", "e": "boom",
-                                    "h": holder, "r": rnd})
+                                    "h": holder, "r": rnd, "src": me})
                     changed = True
             elif phase == "boom":
                 if frame % 12 == 0:
                     enow.broadcast({"type": "hot_potato", "e": "boom",
-                                    "h": holder, "r": rnd})
+                                    "h": holder, "r": rnd, "src": me})
                 if time.ticks_diff(now, boom_end) >= 0:
                     phase = "idle"
                     holder = 0
                     changed = True
 
-            if changed or time.ticks_diff(now, last_send) > 400:
+            if not follow and (changed or time.ticks_diff(now, last_send) > 400):
                 last_send = now
                 p = 0
                 if phase == "idle":
@@ -118,7 +148,7 @@ def play(nfc, panel, enow):
                     p = 3
                 enow.broadcast({"type": "hot_potato", "e": "s",
                                 "h": holder if phase == "play" else 0,
-                                "t": t, "p": p})
+                                "t": t, "p": p, "src": me})
 
             key = (phase, t)
             if key != shown:
