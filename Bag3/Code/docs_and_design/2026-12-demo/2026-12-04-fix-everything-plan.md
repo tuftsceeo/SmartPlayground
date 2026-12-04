@@ -87,8 +87,8 @@ Abbreviations:
 
 ### G. Oversight
 - **Fold this list into** `2026-12-04-fix-plan.md` and mark it approved.
-- **Add known-issue notes** for P14 (pairing first come, first served) and R15 (Splat sleep).
-- **Merge the slides branch** (`f4e9010a` on `demo-slides`).
+- **Known-issue note** for P14 and R15: `known_issues/2026-12-04-splat-pairing-and-sleep.md` (done).
+- **Slides branch** `demo-slides` (f4e9010a and later) is already in `demo-12-2`.
 - **Review and merge** each branch.
 
 ## Defaults taken unless you say otherwise
@@ -135,3 +135,13 @@ Abbreviations:
 - **M5Paper remote:** `M5Paper Remote/tests/test_offdevice.py`.
 - **Room test:** passes on every DemoGames game and on the saved Splat Piano reply. It fails on the old `mac[-1] % 7` version.
 - **Hardware results** are reported as "you reported" or "the log shows" and feed the register; they do not gate code.
+
+## Sessions (started 2026-12-04)
+| Part | Session | Branch | Effort |
+|---|---|---|---|
+| A Companion | session_014nmW9idYWrevrn5UMstasp | fix-companion | low |
+| B App + knowledge | session_014nmW9iG8u26XiXzcwfkeaZ | fix-app | low |
+| C Controllers | session_014nmW9iwoN8NKALjeSYMv3S | fix-ctrl | low |
+| D M5Paper remote | session_014nmW9jGU1gWN8tBDSVAqvC | fix-remote | low |
+| E Room test + send checks | session_014nmW9nvNPvFG65LsUZwqDF | fix-roomtest | medium |
+| F Preview | session_014nmW9nJRvKgFq7Tyc245bg | fix-preview | low |
