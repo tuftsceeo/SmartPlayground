@@ -1,7 +1,7 @@
 """
 Splat Piano - Splat Companion built-in game (one Splat). Each Splat gets
-its own note and plays it held while pressed (note(name, hold=True); off()
-on release, or after HOLD_MS held). From tests/games/splat_piano.py
+its own note: one press plays it for NOTE_MS (250 ms, as Melody), whatever the release
+does. (Held-while-pressed sustain is set aside for later.) From tests/games/splat_piano.py
 (companion usbmodem1101, 2026-12-03).
 
 Notes are handed out as in ChatBroadcast/knowledge/game_patterns.md ("One
@@ -18,7 +18,7 @@ except ImportError:
 
 SPLATS_LOCAL = 1
 LOOP_MS = 20
-HOLD_MS = 3000       # longest a held note plays; restarts on each press
+NOTE_MS = 250        # every press plays the note this long (Wand melody.py SCAN_NOTE_MS); release is ignored
 SAY_MS = 1000        # "here" and the note list, about once a second
 GONE_MS = 2000       # a src not heard for this long is dropped
 NOTES = ("note_c", "note_d", "note_e", "note_f",
@@ -97,17 +97,12 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
             if mine >= 0:
                 pad.off()                    # reset so the note plays again
                 time.sleep_ms(150)           # longer gap after the reset
-                pad.note(NOTES[mine], hold=True)   # held until release (off())
+                pad.note(NOTES[mine], hold=True)   # stopped after NOTE_MS
                 time.sleep_ms(30)
                 pad.color(COLORS[mine])
                 down_at = time.ticks_ms()
                 shown = -1
-        elif ev and ev[0] == "release":
-            _stop(pad)
-            down_at = None
-            shown = -1                       # back to the hint
-
-        if down_at is not None and time.ticks_diff(time.ticks_ms(), down_at) > HOLD_MS:
+        if down_at is not None and time.ticks_diff(time.ticks_ms(), down_at) > NOTE_MS:
             _stop(pad)
             down_at = None
             shown = -1
