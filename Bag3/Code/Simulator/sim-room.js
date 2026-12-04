@@ -35,7 +35,7 @@
  *   autostart, profile   passed to the inner <wand-sim>
  *   settings       the game's simulator settings, or null: { wands (how
  *                  many wands the game is for, 1..4, default 1), splats
- *                  (Splat companions for the splat file, 0..4, default 1) }.
+ *                  (Splat companions for the splat file, 0..8, default 1) }.
  *
  * Methods passed to the inner <wand-sim>: start(), stop(), restart(),
  * showOverlay(), hideOverlay().
@@ -126,7 +126,7 @@ class SimRoom extends HTMLElement {
   /** Splat companions for the splat file (settings.splats, default 1). */
   get splatCount() {
     const n = this._settings?.splats;
-    return Number.isInteger(n) && n >= 0 ? Math.min(n, 4) : 1;
+    return Number.isInteger(n) && n >= 0 ? Math.min(n, 8) : 1;
   }
 
   get autostart() { return this.wand ? this.wand.autostart : !!this._autostart; }

@@ -27,7 +27,7 @@ None, a team **NFC card**, or a **teacher command**. Never assigned by join orde
 | # | Example | Who decides | Stations | Notes |
 |---|---|---|---|---|
 | 1 | solo wand game | alone | none | default |
-| 2 | press the Splat, the wand reacts | alone or equal | 1-4 Splats, each with its companion | default when Splats are mentioned: a wand file plus a splat file |
+| 2 | press the Splat, the wand reacts | alone or equal | 1-8 Splats, each with its companion | default when Splats are mentioned: a wand file plus a splat file |
 | 3 | melody | alone | shared station, last write wins | not available yet: do not write |
 | 4 | freeze dance | leader (teacher wand) | none | |
 | 5 | freeze dance with music | equal, or the station leads | speaker or display | |

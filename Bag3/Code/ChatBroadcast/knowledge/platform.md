@@ -24,7 +24,7 @@ The app reads these marker lines out of your reply and hides them from the teach
   and **`[GAME_SETTINGS: {"splats": 2, "wands": 1}]`** for a game with a `[DEVICE: splat]` file,
   as one line of JSON. Only the practice window reads it; no device sees it. `wands` is how many
   children's wands the game is meant for (1 to 4), 1 for a game one child plays alone; `splats` is
-  how many Splats, each with its own companion, the game is meant for (1 to 4), only when the game
+  how many Splats, each with its own companion, the game is meant for (1 to 8), only when the game
   has a splat file. The practice window shows that many wands, so a game that sends
   messages between wands needs `wands` of at least 2.
 - **`[CHOICES: "option one", "option two", "option three"]`** optionally, as the very last line.

@@ -30,7 +30,7 @@ Read this whenever a game involves more than one wand, or a wand plus the icon d
   says "hold until the light fills".
 - **Say how many wands it is for.** A game played on more than one wand writes
   `[GAME_SETTINGS: {"wands": N}]` after the code (platform rules), N from 2 to 4, so the practice
-  window starts with that many wands. A game with a splat file also gives `splats` (1-4).
+  window starts with that many wands. A game with a splat file also gives `splats` (1-8).
 
 ## Designing the messages
 
