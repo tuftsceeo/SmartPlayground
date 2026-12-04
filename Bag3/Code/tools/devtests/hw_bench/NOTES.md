@@ -13,12 +13,12 @@ Note: on the C6, machine.unique_id() reads B4:3A:45:FF:FE:8A (EUI-64 style), not
 Note: the log shows the wand boot countdown is "Ctrl-C within 2s", not 30 s.
 
 ## H2 radio memory (IDF HEAP_DATA largest free block)
-| Device | Before radio (boot log) | After boot (program stopped, h1 script) |
+| Device | Boot log `MEM after-imports` (taken AFTER main.py's radio prewarm, main.py:16-33, so not a pre-radio figure) | After boot (program stopped, h1 script) |
 |---|---|---|
 | wand 101 | `MEM tag=after-imports idf=183472 idfmax=172032` | largest 172032 (371648-byte region), gc free 201024 |
 | wand 1101 | `MEM tag=after-imports idf=183472 idfmax=172032` | largest 172032, gc free 200720 |
 | Dial | boot log has no IDF figure (only GC: `mem[after _init_nfc]: free=60448`) | largest 7680 (8 KB region); main 240264-byte region free=2236 largest=1536 minfree=216; gc free 60416 |
-The log shows the wand's largest block is the same before and after the radio is up. The Dial's main DRAM region is nearly exhausted after boot (2236 B free, min 216 B); its boot log shows mode IDLE.
+Correction: no boot log here gives a pre-radio figure; the wand prewarms the radio before any import. The Dial's main DRAM region is nearly exhausted after boot (2236 B free, min 216 B); its boot log shows mode IDLE.
 Logs: logs/h2_boot_*.txt.
 
 ## H3 ESP-NOW loss and delay
@@ -49,9 +49,9 @@ Each cycle: plain `mpremote reset`, then read the port until the main-loop line 
 - Wands: the first parallel run (03:47) lost its log the same way and was stopped after a few cycles; rerun from 03:53.
 - Wands rerun (03:52-04:00, 50 resets each; logs/h4_wand_*.out per cycle, *.txt raw):
   - wand 101: 50/50 reached the main loop. Cycle 5: first boot hit `[FAIL] NFC: RuntimeError: Bad ACK`
-    (pn532.py `_read_ack`, from `_boot` line 983), the firmware rebooted itself (rst:0xc) and the second boot
+    (pn532.py `_read_ack`, from `_boot` line 983), the log then shows a ROM banner (rst:0xc) and the second boot
     completed (16.7 s).
-  - wand 1101: 49/50. Cycle 3: the same NFC Bad ACK and self-reboot, then boot completed (17.8 s).
+  - wand 1101: 49/50. Cycle 3: the same NFC Bad ACK, ROM banner (rst:0xc), then boot complete (17.8 s).
     Cycle 16: `mpremote reset` returned rc=1 after 10 s; the log shows heartbeats continuing, so the wand never
     reset and that cycle tested no boot. Cycle 17 reset and booted normally.
   - No beep line, no other traceback. Normal boots: 7-9 s from reset to the identity line.
