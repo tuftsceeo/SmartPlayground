@@ -987,4 +987,85 @@ ms.CONNECT_JITTER_MS = 0
 check("pairing: the wait before an attempt is random in 0..1500 ms",
       min(draws) >= 0 and max(draws) <= 1500 and max(draws) - min(draws) > 1000, str((min(draws), max(draws))))
 
+# ── waiting(): a spinner on the inner ring while a game waits (user 2026-12-03) ──
+INNER = (0, 2, 4, 6, 8, 10, 12)
+INNER_MASK = sum(1 << i for i in INNER)
+
+
+def spin_writes(b, since):
+    return [(t, d[2] | d[3] << 8, tuple(d[4:7])) for t, n, d in b.splat().writes[since:] if n == "setLEDs"]
+
+
+b = boot()
+b.run(sys.modules["mini_splat"].PAIR_SETTLE_MS + 500)      # past the ID-code glow
+u = b.m.splat.group.unit(0)
+api = sys.modules[type(u).__module__]
+q = len(b.splat().writes)
+check("waiting: unknown colour refused", u.waiting("turnpink") is False)
+check("waiting: starts", u.waiting("turnblue") is True)
+b.run(3600)
+w = spin_writes(b, q)
+lit = [(t, m) for t, m, c in w if c != (0, 0, 0)]
+check("waiting: writes only inner-ring LEDs", w and all(m & ~INNER_MASK == 0 for t, m, c in w),
+      str([hex(m) for t, m, c in w][:6]))
+check("waiting: first step clears the ring, then one lit LED steps around it in order",
+      w[0][1] == INNER_MASK and w[0][2] == (0, 0, 0)
+      and [m for t, m in lit][:8] == [1 << i for i in INNER] + [1 << INNER[0]]
+      and all(c == api.COLOR_RGB["turnblue"] for t, m, c in w if c != (0, 0, 0)), str(lit[:8]))
+gaps = [t2 - t1 for (t1, _), (t2, _) in zip(lit, lit[1:])]
+check("waiting: steps no faster than SPIN_MS (>= 300), at most 2 writes a step",
+      api.SPIN_MS >= 300 and gaps and min(gaps) >= api.SPIN_MS
+      and len(w) <= 2 * (len(lit) + 1), "SPIN_MS %d gaps %s writes %d lit %d" % (api.SPIN_MS, gaps[:4], len(w), len(lit)))
+for stop in (lambda: u.color("turnred"), lambda: u.sound("cat"), lambda: u.off(),
+             lambda: u.note("note_c"), lambda: u.play(["turngreen"])):
+    u.waiting("turngreen")
+    b.run(1000)
+    stop()
+    q = len(b.splat().writes)
+    b.run(2000)
+    left = [x for x in spin_writes(b, q)]
+    check("waiting: stopped by color/sound/off/note/play (no spinner writes after)", left == [], str(left[:3]))
+
+WAITG = """
+SPLATS_LOCAL = 1
+import time
+
+def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
+    pad = splats.unit(0)
+    pad.waiting("turnblue")
+    flash_end = None
+    while True:
+        mt, d, mac = enow.poll()
+        if mt in ("stop", "start_game"):
+            return
+        ev = splats.poll()
+        if ev and ev[0] == "press":
+            pad.color("turnred")
+            flash_end = time.ticks_add(time.ticks_ms(), 500)
+        if flash_end is not None and time.ticks_diff(time.ticks_ms(), flash_end) >= 0:
+            flash_end = None
+            pad.color("turnoff")
+            pad.waiting("turnblue")
+        time.sleep_ms(1)
+"""
+b = boot(games={"waitg": WAITG})
+b.run(1000)
+b.send({"type": "start_game", "name": "waitg"})
+b.run(500)
+q = len(b.splat().writes)
+b.run(2000)
+check("waiting in a game: the spinner runs from the game's splats.poll()",
+      len([1 for t, m, c in spin_writes(b, q) if c != (0, 0, 0)]) >= 4)
+b.comp.ble.button(SPLAT_A, True)
+b.run(100)
+b.comp.ble.button(SPLAT_A, False)
+b.run(1500)
+w = spin_writes(b, q)
+cols = [c for t, m, c in w if m & ~INNER_MASK]
+check("waiting in a game: press flashes red, then the spinner resumes",
+      api.COLOR_RGB["turnred"] in [c for t, m, c in w] and spin_writes(b, len(b.splat().writes) - 4)
+      and all(m & ~INNER_MASK == 0 for t, m, c in spin_writes(b, len(b.splat().writes) - 4)), str(w[-6:]))
+b.bcast({"type": "stop"})
+b.run(500)
+
 check.finish("companion tests passed")
