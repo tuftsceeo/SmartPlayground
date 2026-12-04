@@ -55,10 +55,10 @@ complete. It's fixed now (`DEVICE_VERSIONS.md`). Other demo wands may be in the 
 
 **Dial tag-writing exit:** passed on hardware at 14:13 UTC (`hw_bench/STATUS.md`).
 
-## Decisions (recorded at pack-up, 2026-12-04 ~10:55 local / 15:55 UTC)
+## Decisions (recorded at pack-up, 2026-12-04 ~15:55 UTC)
 1. **ChatBroadcast: serve `12_3_fixes`.** You reported the Cooking + Corn test "worked" on 12/4 with Dial `50:94` and a wand
    (full report on the local Mac as `REPORT2_final.md`, not pushed). Not confirmed: whether that run came after the last
-   app merges (reload unlock `fcbf54ce`, send check `6a65f3e1`, both ~10:05 local). If not, run the 5-step check below once.
+   app merges (reload unlock `fcbf54ce`, send check `6a65f3e1`, both merged ~15:05 UTC). If not, run the 5-step check below once.
 2. **Dial `3C:DC:75:EE:50:94`: keep the working-branch `bdial_server.py`** and use this Dial for the corn recipe. Tag-writing
    exit passed; 16/20 restarts clean, the 4 misses blamed on the host reset tool (hw_bench, not re-checked). Its test games
    stay (extra list entries only). The second Dial is not recorded; don't use it.
