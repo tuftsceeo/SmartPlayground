@@ -1,7 +1,7 @@
 ---
 title: Splat soundOff and allTasksOff are persistent mutes
 date: 2026-12-03
-status: fixed in SplatCompanions/lib/splat_api.py (5d7fc3b9); other copies still send allTasksOff (see open)
+status: fixed in all Bag3 splat_api copies (SplatCompanions, Wand Module, Stations/SplatCompanion, Experiments/SplatAuthoringRows, Simulator/vendor); Bag2 open
 devices: [Splat (OpenSplat BLE), Mini Splat companion (ESP32-C6)]
 components: [splat_api, ble_splat, Splat Piano]
 code:
@@ -12,7 +12,6 @@ code:
   - Bag3/Code/Simulator/vendor/lib/splat_api.py
   - Bag2/Code/Splat Companion/ble_splat.py
 open:
-  - Wand Module, Stations/SplatCompanion, Experiments/SplatAuthoringRows and Simulator/vendor copies of splat_api.py still send allTasksOff in off() (Simulator also soundOff). Not changed; per-tree copies.
   - Bag2 Splat Companion sends soundOff (main.py, ble_splat.py). Fielded; not changed.
   - Other commands untested (identifySplat, playRecordedSound, LEDS_OFF 04 20, playLEDSequence, flashLEDs, readBattery); readSwitches/allLEDsOff/keepAlive side effects unknown.
   - Splats sleep after ~2 min with no BLE traffic (user report); whether keepAlive prevents it is untested.

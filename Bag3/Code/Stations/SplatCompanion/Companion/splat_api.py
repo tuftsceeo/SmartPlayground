@@ -189,14 +189,14 @@ class SplatAPI:
         return ok
 
     def off(self):
-        """Stop everything: the held note (if any), then allTasksOff and
-        allLEDsOff (allTasksOff alone can leave a static color lit)."""
+        """Stop everything: the held note (if any), then allLEDsOff.
+        Never soundOff or allTasksOff: both are PERSISTENT mutes -- the Splat
+        plays no notes after either until a playSound (setVolume does not undo
+        it). See known_issues/2026-12-03-splat-soundoff-alltasksoff-mute.md."""
         self._note_off()
         if not self.link.ready:
             return False
-        a = self._check(self.link.allTasksOff(), "off(allTasksOff)")
-        b = self._check(self.link.allLEDsOff(), "off(allLEDsOff)")
-        return a and b
+        return self._check(self.link.allLEDsOff(), "off(allLEDsOff)")
 
 
 EVENT_QUEUE_MAX = 16    # SplatGroup press/release events held between polls
