@@ -43,7 +43,7 @@ Today's hardware tests changed some demo devices. Each must be put back, or deli
 - **Teacher-path test:** generated games are sent to a wand, the Dial, and an Icon Display or companion. They may
   take game slots on demo devices.
 
-## Wand update check (added 14:35 UTC)
+## Wand update check (added 14:23 UTC)
 
 The bench found that wand `B4:3A:45:80:C3:E8` had **never been updated**, although the wand update was reported
 complete. It's fixed now (`DEVICE_VERSIONS.md`). Other demo wands may be in the same state.
