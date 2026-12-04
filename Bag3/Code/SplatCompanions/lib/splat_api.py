@@ -67,6 +67,14 @@ NOTE_OCTAVE = 4
 NOTE_VELOCITY = 255
 NOTE_INSTRUMENT = 16
 SOUND_VOLUME = 255
+# Bench testing: a file /splat_volume.txt on the companion (e.g. "0") sets
+# the volume instead; delete it for games. The volume is sent (setVolume) on
+# every connect. Note: volume 0 is quiet, not silent.
+try:
+    with open("/splat_volume.txt") as _f:
+        SOUND_VOLUME = max(0, min(255, int(_f.read().strip())))
+except (OSError, ValueError):
+    pass
 # note(): every call plays a short note. The previous one is stopped first and
 # each note is stopped (noteOff) NOTE_MS after it starts, from poll(), so a
 # game never needs to stop it. User rule: a note off within 1 s.
@@ -100,6 +108,7 @@ class SplatAPI:
         now = time.ticks_ms()
         self._last_ka = now
         self._last_sw = now
+        self._vol_sent = False         # setVolume sent on this connection
 
     @property
     def connected(self):
@@ -119,7 +128,11 @@ class SplatAPI:
                 and time.ticks_diff(now, self._note_end) >= 0):
             self._note_off()
         if not self.link.ready:
+            self._vol_sent = False
             return None
+        if not self._vol_sent:
+            self._vol_sent = True
+            self._check(self.link.setVolume(SOUND_VOLUME), "setVolume")
         if (self._spin is not None
                 and time.ticks_diff(now, self._spin_at) >= SPIN_MS):
             self._spin_step(now)

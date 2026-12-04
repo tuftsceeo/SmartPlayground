@@ -129,3 +129,4 @@ Finding: `soundOff` (02 00) mutes notes until the next `playSound`. `setVolume` 
 | F2 | Unmuted (cat vol 40, setVolume 255). OFF_SENDS_ALLTASKS=False deployed (read-back identical), reset, splat_piano | User: **notes on every press** | logs/splat-unmute-quiet.log, logs/splat-fix2-copy-1101.log, logs/splat-fix2-piano-1101.log |
 
 Report: 2026-12-03-splat-soundoff-report.md
+| V0 | splat_api.py sends setVolume(SOUND_VOLUME) on each connect; `/splat_volume.txt` = 0 on 1101 (bench only; delete it for games → 255). splat_piano | User: **quiet note on every press**; note does not sustain while held (expected: NOTE_MS 400). | logs/splat-vol0-copy-1101.log, logs/splat-vol0-piano-1101.log |
