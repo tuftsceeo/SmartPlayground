@@ -33,3 +33,36 @@ Logs: `logs/2026-12-04-splat-piano-console.log`, `logs/2026-12-04-splat-piano-ch
 ## Not done
 - No companion serial log: no port was given.
 - S-80AA10 was not sent the game, because it is under Not assigned.
+
+## Root cause of problem 1 (found after the first run)
+On both companions tested (ports 101 and 1101), `machine.unique_id()` returned `b'b43a45fffe80'`:
+the MAC prefix B4:3A:45, then FF:FE, then 80. So every B4:3A:45:80 companion got the same ID and
+led itself. The other agent's commit 85acd28b fixes this with `espnow_manager.get_unique_id()`.
+
+## Rerun (teacher path, same prompt)
+Every workaround and out-of-path step is in `2026-12-04-splat-piano-workarounds.md`.
+
+| Step | Result | Evidence |
+|---|---|---|
+| Make the game | **Passed** | Regenerated from the original prompt. The Splat file sets its key with `KEYS[mac[-1] % 7]`, from the radio MAC. It has no leader. With 8 Splats and 7 notes, at least two share a note. |
+| Send to Mine (6) | **Passed** | All 6 showed Ready, after "Replace existing game". |
+| Start | **Partly passed** | ChatBroadcast showed "Started on 6 of 6". You reported 5 playing: red, green, blue, orange and cyan, which fits the MAC prediction. You reported S-80CC1C as not playing, although its `/games/splat_piano.py` was the new file. |
+| Second Start, after my resets | **Not judged** | You reported that two Splats fell asleep while the companions were pairing. Two companions stay in the game with no Splat, and you can't tell which Splat belongs to which companion while the game runs. |
+| Stop | Not run in the rerun | |
+
+## New problems (rerun)
+11. **A "Started" companion was not running the game** (S-80CC1C). The log does not show why.
+12. **A companion that loses its Splat mid-game stays in the game.** The start check (`SplatCompanions/main.py:242-250`) refuses to start only when no Splat is connected at Start. Nothing reconnects the Splat or ends the game when the link drops.
+13. **Leftover ID lights:** you reported that 3 of the 5 playing Splats (blue, orange, cyan) still show ID colours on the outer ring. Cyan, S-80C020, has the uncommitted LED fix, so that fix does not cover this game's path.
+14. **Splats pair first come, first served.** A companion reset in a room of Splats takes whichever Splat it finds, and Splats sleep if pairing takes too long.
+15. While a game runs the ID lights are hidden, so a teacher cannot tell which Splat belongs to which companion.
+
+## My own errors in the rerun
+- Sending a debug game through ChatBroadcast was out of scope. Both sends failed, and "Splat Piano Debug" is still on the hub.
+- `mpremote exec` stopped S-80C020's game, and I did not reset it until you asked.
+- Editing the knowledge file conflicted with 85acd28b. I dropped my edit; it is in `git stash`.
+- The LED fix in `splat_api.py` and its test are uncommitted, and on 2 of the 8 companions only.
+
+## Not done
+- No round where all Splats played, each with its own companion.
+- No stop in the rerun.
