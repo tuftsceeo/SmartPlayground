@@ -114,6 +114,7 @@ _pending_push = None    # (slug, host, replace) from a Dial/Box code_push
 cfg = {}                # /device.json (device_cfg), loaded in _boot()
 _running = None         # slug of the game running now (status "r")
 _join_at = None         # ((cls, name), ticks_ms) of the last splat_join acted on
+_claim_until = None     # ticks_ms end of the green "claimed" hold, or None
 
 
 _last_status = None     # cache for _status_tick; cleared by anything that draws
@@ -430,11 +431,14 @@ def _take_join(enow, data):
         return None
     _join_at = (key, now)
     import device_cfg
+    old = cfg.get("cls")
     try:
         cfg = device_cfg.set_cls(cfg, data.get("cls"))
     except OSError as e:
         print("  [WARN] splat_join cls not saved: %s" % e)
     enow.cls = cfg.get("cls")
+    if cfg.get("cls") and cfg.get("cls") != old:
+        _claimed(now)
     name = data.get("name")
     if not name:
         return None
@@ -555,8 +559,24 @@ def _status_pixels(code, linked, soc, now_ms):
     return tuple(_scale(c, k) for c in code)
 
 
+def _claimed(now_ms):
+    """New cls taken: hold the lights green ~600 ms (the wand's claim check),
+    drawn by _status_tick so nothing blocks; status resumes after."""
+    global _claim_until
+    _claim_until = time.ticks_add(now_ms, 600)
+    _invalidate()
+
+
 def _status_tick(now_ms):
-    global _last_status, _breath_at, _soc, _soc_ms
+    global _last_status, _breath_at, _soc, _soc_ms, _claim_until
+    if _claim_until is not None:
+        if time.ticks_diff(_claim_until, now_ms) > 0:
+            if _last_status != "claim":
+                _last_status = "claim"
+                leds.fill(GREEN)
+            return
+        _claim_until = None
+        _invalidate()
     if (_last_status is not None
             and time.ticks_diff(now_ms, _breath_at) < BREATH_STEP_MS):
         return
