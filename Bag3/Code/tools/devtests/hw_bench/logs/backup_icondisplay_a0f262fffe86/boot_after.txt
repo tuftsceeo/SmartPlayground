@@ -1,0 +1,27 @@
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4001975a
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40875730,len:0xdbc
+load:0x4086b910,len:0xc34
+load:0x4086e610,len:0x2e3c
+entry 0x4086b910
+MEM tag=boot gct=334336 gcu=8464 gcf=325872 idf=291036 idfmax=270336
+[hubtype] icon_display (256 LEDs)
+MEM tag=after-imports gct=299968 gcu=66224 gcf=233744 idf=183516 idfmax=172032
+
+==================================================
+  Icon display
+  Hub type: icon_display
+  Boot: fast
+==================================================
+  ESPNow: active (MAC: A0:F2:62:86:87:48)
+  Flash free: 424 KB of 2048 KB
+{"serpentine": true, "max_intensity": 0.5, "intensity": 0.15, "version": "1.0.0", "id": null, "type": "hello", "h": 16, "fast": true, "mirror_x": true, "flip_y": false, "w": 16, "model": "trunc"}
+  NFC reader ready: pn532 (50, 1, 6) on sda=16 scl=23 (10 commands)
+  Boot complete -- all systems OK (4639 ms)
+  Icon display idle. 2 built-in, 8 pulled.
+{"mem": 208096, "up": 11662, "type": "heartbeat"}
+
