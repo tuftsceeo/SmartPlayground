@@ -1,0 +1,50 @@
+TAGREAD launcher: read_ndef_text wrapped; starting wand_main
+[hubtype] wand (25 LEDs)
+MEM tag=after-imports gct=299968 gcu=108080 gcf=191888 idf=183328 idfmax=172032
+# booting -- Ctrl-C within 2s to stay at the REPL
+# 2...
+# 1...
+
+==================================================
+  PlaygroundV5 -- Multi-Trigger Event Engine
+  Hub type: wand
+  Boot: fast
+==================================================
+  ESPNow: active (MAC: B4:3A:45:8A:8F:D8)
+  Battery: 4.01V, 73.9%
+  PN532 firmware 1.6 (IC 0x32) -- NFC ready
+  Accelerometer OK
+  Accel wake-up (INT1) armed
+  Light: 23 lux -> brightness x0.06
+  Boot complete — all systems OK (1237 ms)
+{"hub": "wand", "games": ["ai_lesson_1", "ai_lesson_2", "colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gait_detector", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simonstomp", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+
+  Tap a TRIGGER tag to start programming
+
+TAGREAD idle read_command -> ('splat-ab4200005dd0', '89:D6:4B:91') last_text='splat-ab4200005dd0'
+{"up": 670273, "type": "heartbeat"}
+{"up": 675526, "type": "heartbeat"}
+{"up": 680764, "type": "heartbeat"}
+{"up": 686020, "type": "heartbeat"}
+{"up": 691259, "type": "heartbeat"}
+{"up": 696490, "type": "heartbeat"}
+  NFC sleeping (30s idle) — move or press button to wake
+{"up": 701544, "type": "heartbeat"}
+{"up": 706547, "type": "heartbeat"}
+{"up": 711549, "type": "heartbeat"}
+{"up": 716639, "type": "heartbeat"}
+{"up": 721641, "type": "heartbeat"}
+{"up": 726648, "type": "heartbeat"}
+{"up": 731651, "type": "heartbeat"}
+{"up": 736742, "type": "heartbeat"}
+{"up": 741744, "type": "heartbeat"}
+{"up": 746747, "type": "heartbeat"}
+{"up": 751750, "type": "heartbeat"}
+{"up": 756841, "type": "heartbeat"}
+{"up": 761843, "type": "heartbeat"}
+{"up": 766846, "type": "heartbeat"}
+{"up": 771848, "type": "heartbeat"}
+{"up": 776939, "type": "heartbeat"}
+{"up": 781941, "type": "heartbeat"}
+{"up": 786949, "type": "heartbeat"}
+{"up": 791952, "type": "heartbeat"}

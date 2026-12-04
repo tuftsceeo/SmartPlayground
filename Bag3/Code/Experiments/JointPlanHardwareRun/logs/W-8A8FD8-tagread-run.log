@@ -1,0 +1,35 @@
+TAGREAD launcher: read_ndef_text wrapped; starting wand_main
+[hubtype] wand (25 LEDs)
+MEM tag=after-imports gct=299968 gcu=107152 gcf=192816 idf=183328 idfmax=172032
+# booting -- Ctrl-C within 2s to stay at the REPL
+# 2...
+# 1...
+
+==================================================
+  PlaygroundV5 -- Multi-Trigger Event Engine
+  Hub type: wand
+  Boot: fast
+==================================================
+  ESPNow: active (MAC: B4:3A:45:8A:8F:D8)
+  Battery: 3.97V, 73.2%
+  PN532 firmware 1.6 (IC 0x32) -- NFC ready
+  Accelerometer OK
+  Accel wake-up (INT1) armed
+  Light: 28 lux -> brightness x0.06
+  Boot complete — all systems OK (1235 ms)
+{"hub": "wand", "games": ["ai_lesson_1", "ai_lesson_2", "colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gait_detector", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simonstomp", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+
+  Tap a TRIGGER tag to start programming
+
+{"up": 295174, "type": "heartbeat"}
+MEM tag=pre-import:jumpin gct=299968 gcu=125408 gcf=174560 idf=183280 idfmax=172032
+MEMSPAN tag=import:jumpin ms=250 dgcu=-15696 gcf=190032 idf=183280
+{"slug": "jumpin", "type": "game_start"}
+  jumpin does not take 8 arguments; trying 7
+  jumpin does not take 7 arguments; trying 6
+
+  === BUTTON BLINK MODE ===
+  Press button to blink green LEDs!
+  Tap STOP tag or station stop to exit
+
+  Button pressed!

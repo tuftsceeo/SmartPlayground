@@ -1,0 +1,45 @@
+[   0.0s] # monitor: port opened
+[   0.1s] ESP-ROM:esp32c6-20220919
+[   0.1s] Build:Sep 19 2022
+[   0.1s] rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+[   0.1s] Saved PC:0x4001975a
+[   0.1s] SPIWP:0xee
+[   0.1s] mode:DIO, clock div:2
+[   0.1s] load:0x40875730,len:0xdbc
+[   0.1s] load:0x4086b910,len:0xc34
+[   0.1s] load:0x4086e610,len:0x2e3c
+[   0.1s] entry 0x4086b910
+[   1.6s] [hubtype] wand (25 LEDs)
+[   5.0s] MEM tag=after-imports gct=300032 gcu=106688 gcf=193344 idf=183472 idfmax=172032
+[   5.3s] # booting -- Ctrl-C within 2s to stay at the REPL
+[   5.6s] # 2...
+[   6.6s] # 1...
+[   7.6s] 
+[   7.6s] ==================================================
+[   7.6s]   PlaygroundV5 -- Multi-Trigger Event Engine
+[   7.6s]   Hub type: wand
+[   7.6s]   Boot: fast
+[   7.6s] ==================================================
+[   7.8s]   ESPNow: active (MAC: B4:3A:45:8A:8F:D8)
+[   8.7s]   Battery: 4.05V, 77.5%
+[   8.7s]   PN532 firmware 1.6 (IC 0x32) -- NFC ready
+[   8.8s]   Accelerometer OK
+[   8.8s]   Accel wake-up (INT1) armed
+[   8.8s]   Light: 30 lux -> brightness x0.06
+[   8.8s]   Boot complete — all systems OK (1207 ms)
+[   9.1s] {"hub": "wand", "games": ["ai_lesson_1", "ai_lesson_2", "colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gait_detector", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simonstomp", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+[   9.2s] 
+[   9.2s]   Tap a TRIGGER tag to start programming
+[   9.2s] 
+[  14.4s] {"up": 13582, "type": "heartbeat"}
+[  19.6s] {"up": 18810, "type": "heartbeat"}
+[  24.9s] {"up": 24060, "type": "heartbeat"}
+[  30.1s] {"up": 29302, "type": "heartbeat"}
+[  35.4s] {"up": 34539, "type": "heartbeat"}
+[  39.5s]   NFC sleeping (30s idle) — move or press button to wake
+[  39.7s]   Movement detected — waking NFC
+[  40.8s] {"up": 39975, "type": "heartbeat"}
+[  46.2s] {"up": 45342, "type": "heartbeat"}
+[  51.4s] {"up": 50579, "type": "heartbeat"}
+[  56.6s] {"up": 55810, "type": "heartbeat"}
+[  61.9s] {"up": 61048, "type": "heartbeat"}
