@@ -37,8 +37,12 @@
             color: var(--muted); display: flex; justify-content: space-between; }
   canvas.px { image-rendering: pixelated; border-radius: 10px; background: #000; display: block; }
   .cap { font-size: 26px; color: var(--muted); text-align: center; margin-top: 10px; }
-  .grid-icons { display: grid; grid-template-columns: repeat(26, 58px); gap: 8px; margin-top: 10px; }
-  .grid-icons canvas { width: 58px; height: 58px; border-radius: 4px; }
+  .icon-groups { display: flex; flex-direction: column; gap: 14px; }
+  .icon-group { display: flex; gap: 24px; align-items: flex-start; }
+  .icon-group h4 { flex: none; width: 230px; margin: 14px 0 0; font-size: 28px; line-height: 1.15; }
+  .icon-group h4 small { display: block; font-size: 20px; font-weight: 700; color: var(--muted); }
+  .icon-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .icon-row canvas { width: 60px; height: 60px; border-radius: 5px; }
   .swatches { display: flex; gap: 14px; flex-wrap: wrap; }
   .sw { width: 118px; text-align: center; font-size: 24px; color: var(--muted); }
   .sw i { display: block; width: 92px; height: 92px; margin: 0 auto 8px; border-radius: 50%;
@@ -90,11 +94,17 @@
   <div class="footer"><span>Icons shown as the lights show them (icon editor colour model)</span><span>Icon Display</span></div>
 </section>
 
-<!-- 3. Icon set -->
-<section class="slide" style="padding-top:50px">
-  <h2 style="margin-bottom:10px">Icon Display: all <span id="icon-count"></span> icons <span class="tag">ready to use in any game</span></h2>
-  <div class="grid-icons" id="icon-grid"></div>
-  <div class="footer"><span>From Stations/IconDisplay/icons/</span><span>Icon Display</span></div>
+<!-- 3. Icon set, grouped as the app's icon library groups them
+     (ChatBroadcast/js/ledicons/iconCategories.js), over two slides -->
+<section class="slide" style="padding-top:44px">
+  <h2 style="margin-bottom:14px">Icon Display: <span class="icon-count"></span> icons <span class="tag">ready to use in any game (1 of 2)</span></h2>
+  <div class="icon-groups" data-groups="0-4"></div>
+  <div class="footer"><span>Stations/IconDisplay/icons/ · groups: ChatBroadcast/js/ledicons/iconCategories.js</span><span>Icon Display</span></div>
+</section>
+<section class="slide" style="padding-top:44px">
+  <h2 style="margin-bottom:14px">Icon Display: <span class="icon-count"></span> icons <span class="tag">ready to use in any game (2 of 2)</span></h2>
+  <div class="icon-groups" data-groups="5-99"></div>
+  <div class="footer"><span>Stations/IconDisplay/icons/ · groups: ChatBroadcast/js/ledicons/iconCategories.js</span><span>Icon Display</span></div>
 </section>
 
 <!-- 4. Text, numbers, graphs -->
@@ -269,9 +279,18 @@ bigWanted.slice(2).forEach(n => { const d = document.createElement("div");
 bigRow.parentNode.append(bigRow2);
 
 const names = Object.keys(ICON);
-document.getElementById("icon-count").textContent = names.length;
-const grid = document.getElementById("icon-grid");
-names.forEach(n => grid.append(iconCanvas(n, 58)));
+document.querySelectorAll(".icon-count").forEach(el => el.textContent = names.length);
+// Grouped as the app's icon library groups them (icons.js ICON_GROUPS, from iconCategories.js).
+const GROUPS = window.ICON_GROUPS || [{ title: "All icons", names }];
+document.querySelectorAll(".icon-groups").forEach(box => {
+  const [from, to] = box.dataset.groups.split("-").map(Number);
+  GROUPS.slice(from, to + 1).forEach(g => {
+    const row = document.createElement("div"); row.className = "icon-group";
+    row.innerHTML = `<h4>${g.title}<small>${g.names.length} icons</small></h4><div class="icon-row"></div>`;
+    g.names.forEach(n => row.lastChild.append(iconCanvas(n, 60)));
+    box.append(row);
+  });
+});
 
 // words/numbers/graphs
 (() => { const p = panel("d-number"); p.text("42", 5, 4, "#4cff7a"); })();
