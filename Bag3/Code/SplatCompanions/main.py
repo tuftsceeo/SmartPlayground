@@ -243,7 +243,7 @@ def _run_games(name, enow, batt):
         wrapper = _StartGameCapture(enow)
         net = None
         if local is not None:
-            if local > 1:   # no Splat connected yet: start anyway, it joins later
+            if local > 1:   # the mini drives one Splat: refuse games needing more
                 print("  [FAIL] %s needs %d Splats, the mini has 1" % (name, local))
                 _emit({"type": "error", "where": "game_load", "slug": name,
                        "err": "needs %d Splats, the mini has 1" % local})
