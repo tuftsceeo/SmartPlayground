@@ -807,9 +807,9 @@ w = [(t, n) for t, n, d in b.splat().writes[p0:] if n in ("noteOn", "noteOff", "
 ons = [t for t, n in w if n == "noteOn"]
 offs = [t for t, n in w if n == "noteOff"]
 check("notes: every press sends noteOn (3 presses, 3 notes)", len(ons) == 3, str(w))
-check("notes: each noteOn is followed by noteOff + soundOff within 1 s",
+check("notes: each noteOn is followed by noteOff within 1 s, never soundOff (it mutes later notes)",
       len(offs) == 3 and all(0 < off - on <= 1000 for on, off in zip(ons, offs))
-      and [n for t, n in w] == ["noteOn", "noteOff", "soundOff"] * 3, str(w))
+      and [n for t, n in w] == ["noteOn", "noteOff"] * 3, str(w))
 print("  note lengths (ms): %s" % [off - on for on, off in zip(ons, offs)])
 p1 = len(b.splat().writes)
 press_at()                      # two presses 250 ms apart: the second stops the first
@@ -817,16 +817,16 @@ b.run(150)
 press_at()
 b.run(1500)
 w = [(t, n, tuple(d[2:4])) for t, n, d in b.splat().writes[p1:] if n in ("noteOn", "noteOff", "soundOff")]
-check("notes: a second press of the same note sends noteOff, soundOff, then noteOn again",
-      [n for t, n, _ in w] == ["noteOn", "noteOff", "soundOff", "noteOn", "noteOff", "soundOff"]
-      and w[0][2] == w[3][2] and w[4][0] - w[3][0] <= 1000, str(w))
+check("notes: a second press of the same note sends noteOff, then noteOn again",
+      [n for t, n, _ in w] == ["noteOn", "noteOff", "noteOn", "noteOff"]
+      and w[0][2] == w[2][2] and w[3][0] - w[2][0] <= 1000, str(w))
 u = b.m.splat.group.unit(0)
 check("notes: nothing held after the automatic stop", u._active_note is None)
 b.bcast({"type": "stop"})
 b.run(500)
 check("notes: game ended", starts(b) == ["noteg"] and len(b.emitted("game_end")) == 1)
 
-# off() also sends soundOff; sound() stops a playing note first.
+# off() never sends soundOff (persistent mute); sound() stops a playing note first.
 p2 = len(b.splat().writes)
 u.note("note_e")
 u.sound("cat")
@@ -834,14 +834,14 @@ b.run(2000)
 u.off()
 w = [n for t, n, d in b.splat().writes[p2:] if n in ("noteOn", "noteOff", "soundOff", "playSound",
                                                      "allTasksOff", "allLEDsOff")]
-check("notes: sound() after a note stops it first; off() sends soundOff",
-      w == ["noteOn", "noteOff", "soundOff", "playSound", "soundOff", "allTasksOff", "allLEDsOff"], str(w))
+check("notes: sound() after a note stops it first; off() sends no soundOff",
+      w == ["noteOn", "noteOff", "playSound", "allLEDsOff"], str(w))
 import splat_api  # noqa: E402  (the flash copy)
 check("notes: NOTE_MS at most 1000", 0 < splat_api.NOTE_MS <= 1000, str(splat_api.NOTE_MS))
 
 # Splat Piano (the user's failing ChatBroadcast game, 2026-12-03): press = off(), 150 ms,
 # note() + color(); release = off(). The second press of the same note must send noteOn
-# again, with noteOff and soundOff between the two noteOns.
+# again, with noteOff (and no soundOff) between the two noteOns.
 PIANO = """
 SPLATS_LOCAL = 1
 import time
@@ -878,9 +878,8 @@ for hold in (200, 1500):        # release before / after the automatic stop
     names = [n for t, n in w]
     ons = [i for i, n in enumerate(names) if n == "noteOn"]
     between = names[ons[0] + 1:ons[1]] if len(ons) == 2 else []
-    check("piano (hold %d ms): press, release, press sends noteOn twice, noteOff then soundOff between"
-          % hold, len(ons) == 2 and "noteOff" in between and "soundOff" in between
-          and between.index("noteOff") < between.index("soundOff"), str(names))
+    check("piano (hold %d ms): press, release, press sends noteOn twice, noteOff between, no soundOff"
+          % hold, len(ons) == 2 and "noteOff" in between and "soundOff" not in names, str(names))
     t_on = [t for t, n in w if n == "noteOn"]
     t_off = [t for t, n in w if n == "noteOff"]
     check("piano (hold %d ms): every noteOn stopped within 1 s" % hold,
@@ -891,9 +890,9 @@ api.OFF_SENDS_ALLTASKS = False
 q = len(b.splat().writes)
 u.off()
 check("off(): OFF_SENDS_ALLTASKS = False drops allTasksOff only",
-      [n for t, n, d in b.splat().writes[q:] if n in SOUNDISH] == ["soundOff", "allLEDsOff"],
+      [n for t, n, d in b.splat().writes[q:] if n in SOUNDISH] == ["allLEDsOff"],
       str(b.splat().cmds()[-3:]))
-api.OFF_SENDS_ALLTASKS = True
+api.OFF_SENDS_ALLTASKS = False   # default: allTasksOff mutes notes
 
 # ── Pairing (user 2026-12-03): nothing kept; first Splat seen, after a random wait;
 # a failed attempt or a drop forgets it and searches again; the ID code goes to the

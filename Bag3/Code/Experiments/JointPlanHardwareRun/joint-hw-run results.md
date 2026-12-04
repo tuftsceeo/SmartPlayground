@@ -124,3 +124,8 @@ Working reading (not yet confirmed by a direct soundOff-then-scale test): soundO
 | C4 | White LEDs, setVolume(255), scale | User: **loud again**. setVolume restores loudness but (R1) doesn't unmute after soundOff. | logs/splat-vol255.log, logs/splat-vol255-script.py |
 
 Finding: `soundOff` (02 00) mutes notes until the next `playSound`. `setVolume` sets loudness only. The companion's splat_api.py sends soundOff after every note and in off(), which is why splat_piano plays only its first press.
+| F1 | splat_api.py without soundOff, deployed to 1101 (read-back identical), reset, splat_piano | User: silent. Plain scale afterwards also silent, so the Splat was muted. | logs/splat-fix-copy-1101.log, logs/splat-fix-piano-1101.log, logs/splat-fix-checkscale.log |
+| T | Green: playSound(19,40) + setVolume(255) + scale; allTasksOff; purple: scale (run twice) | 2nd run, user: **green yes, purple silent**. allTasksOff is also a persistent mute. | logs/splat-alltasks.log, logs/splat-alltasks-2.log, logs/splat-alltasks-script.py |
+| F2 | Unmuted (cat vol 40, setVolume 255). OFF_SENDS_ALLTASKS=False deployed (read-back identical), reset, splat_piano | User: **notes on every press** | logs/splat-unmute-quiet.log, logs/splat-fix2-copy-1101.log, logs/splat-fix2-piano-1101.log |
+
+Report: 2026-12-03-splat-soundoff-report.md

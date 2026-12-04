@@ -1,0 +1,10 @@
+  SplatHub: unit 0 closed (was not connected)
+pace 50
+  SplatHub: unit 0 -> AB:42:00:00:7C:34
+  SplatLink: ready, Splat AB:42:00:00:7C:34 (connects=1)
+ready True direct True connects 1 234974
+234975 setLEDsON green True
+235177 playSound 19 vol 40 True
+237178 setVolume 255 True
+unmuted
+  SplatHub: unit 0 closed (disconnected)

@@ -1,0 +1,44 @@
+  SplatHub: unit 0 closed (was not connected)
+pace 50
+  SplatHub: unit 0 -> AB:42:00:00:7C:34
+  SplatLink: ready, Splat AB:42:00:00:7C:34 (connects=1)
+ready True direct True connects 1 185346
+185346 setLEDsON green True
+185548 playSound 19 vol 40 True
+187550 setVolume 255 True
+188552 noteOn C 1 4 True
+188955 noteOff C True
+189106 noteOn D 3 4 True
+189507 noteOff D True
+189658 noteOn E 6 4 True
+190059 noteOff E True
+190210 noteOn F 7 4 True
+190612 noteOff F True
+190763 noteOn G 10 4 True
+191164 noteOff G True
+191315 noteOn A 13 4 True
+191716 noteOff A True
+191867 noteOn B 15 4 True
+192268 noteOff B True
+192419 noteOn C5 1 5 True
+192821 noteOff C5 True
+193973 allTasksOff True
+194474 setLEDsON purple True
+195476 noteOn C 1 4 True
+195877 noteOff C True
+196028 noteOn D 3 4 True
+196431 noteOff D True
+196582 noteOn E 6 4 True
+196984 noteOff E True
+197136 noteOn F 7 4 True
+197538 noteOff F True
+197689 noteOn G 10 4 True
+198090 noteOff G True
+198241 noteOn A 13 4 True
+198642 noteOff A True
+198793 noteOn B 15 4 True
+199194 noteOff B True
+199345 noteOn C5 1 5 True
+199748 noteOff C5 True
+events ()
+  SplatHub: unit 0 closed (disconnected)
