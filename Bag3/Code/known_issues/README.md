@@ -79,6 +79,7 @@ filenames). Search front matter with `grep -l '<term>' Bag3/Code/known_issues/*.
 | M5Paper Remote (Bag3) | 2026-10-23 |
 | IPS096 Display (bench) | 2026-10-28 (ips096) |
 | M5Capsule + PN5180 (bench) | 2026-10-28 (capsule-pn5180) |
+| [2026-12-03-splat-soundoff-alltasksoff-mute.md](2026-12-03-splat-soundoff-alltasksoff-mute.md) | Splat BLE commands: soundOff/allTasksOff mute all later notes | fixed in SplatCompanions; other copies open | — |
 
 ## Firmware comments
 

@@ -1,5 +1,18 @@
 # Splat notes: soundOff and allTasksOff are persistent mutes (2026-12-03)
 
+> **Remember this.** `soundOff` (02 00) and `allTasksOff` (04 00) **mute every later note** on a Splat until it receives a `playSound`. They are not "stop this note". End notes with `noteOff` only. This cost most of a day of debugging: the symptom (the first note plays, then silence, while every BLE write returns True) looked like broken pairing, a corrupted library or wrong note bytes. Known-issue note: `Bag3/Code/known_issues/2026-12-03-splat-soundoff-alltasksoff-mute.md`.
+
+## How the day went
+
+1. Morning: power-cycle and Bag2-recipe note tests were all silent or unconfirmed. They were addressed to 71:7E, a Splat not on the bench.
+2. Bench Splats identified by colour (blue 7C:34, yellow 88:ED). Bag2 lib, Bag3 lib and companion link-path scales all played. These used noteOn/noteOff only.
+3. splat_piano through the Box: first press only.
+4. A round test added the game's commands one at a time. Afterwards the Splat was silent everywhere, including the known-good scale.
+5. The user suspected soundOff. setVolume did not recover it; playSound did.
+6. Direct test: scale, soundOff, scale. The second scale was silent. Fix 1 removed soundOff; the game was still silent.
+7. Direct test: scale, allTasksOff, scale. The second scale was silent. Fix 2 removed allTasksOff; a note played on every press.
+8. Added: setVolume on connect, a bench volume of 0 via `/splat_volume.txt`, and held notes (`note(name, hold=True)`). All confirmed by the user.
+
 For oversight. Bench: companion usbmodem1101 (B4:3A:45:86:1C:8C), pinned to the blue Splat AB:42:00:00:7C:34. Branch demo-12-2. Everything heard was reported by the user; logs are in `logs/`, and the table rows are in `joint-hw-run results.md`.
 
 ## Result
@@ -47,7 +60,8 @@ The second byte of `playSound` appears to set the Splat's overall volume, not ju
 
 ## Not done / open
 
-- Held notes (start on press, stop on release) aren't supported: `note()` always stops after `NOTE_MS` (400 ms). It would need a hold/release call that sends `noteOff` on release. The user asked for this.
+- Held notes: done (`note(name, hold=True)`, 3 s safety stop); the user heard notes hold and stop on release. The game change is on the device only.
+- Other repo copies still send allTasksOff (Wand Module, Stations/SplatCompanion, Experiments/SplatAuthoringRows, Simulator/vendor, which also sends soundOff) and Bag2 sends soundOff. None changed; listed in the known-issue note.
 - Other copies were not changed: `Wand Module/lib/splat_api.py` (if any) and Bag2. The game code is a device-only file, `/games/splat_piano.py` on 1101, which is not in the repo.
 - Only one Splat (7C:34) was tested. The yellow Splat (88:ED) and companion 101 were not.
 - 1101 runs the fixed api; the repo copy differs from it only by a comment reflow.
