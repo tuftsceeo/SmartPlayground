@@ -12,7 +12,7 @@ Updated: 2026-12-04 13:50 UTC
 | C6 pairing doc | done | first come, first served recorded as the design |
 | C7 (stretch) card-mode scans | done | merged; `card.exit` on Box and Dial, app retries scan once; not on hardware |
 | C8 Splat cap 4 → 8 (user ask) | in progress | sub-session, branch `pd-c8-splatcap`; chat limits, sim-room, knowledge docs; checks 8 companions boot |
-| C9 display/companion errors to chat (user ask) | in progress | sub-session, branch `pd-c9-simerrors`; app-only: Fix in chat for icon display and companion failures; USB wand load error |
+| C9 display/companion errors to chat (user ask) | done, merged 73fc9e9a | `js/app.js`: an icon display or Splat companion sim error (JSON error line or `[FAIL] game load`) opens the Can't-simulate pop-up; "Send problem to chat" names the device and sends its log. USB wand `game_load` error adds a "Fix it in chat" chip. Test: `tools/peer_error_chat_test.mjs` pass; all other browser/node tests and Simulator pytest (99) pass. Not tested: USB wand chip (no test), look in a real browser, pop-up sits on the wand panel |
 | Corn preview test | done | `ChatBroadcast/tools/corn_example_preview.mjs` (8270f389) |
 
 H5 reads the C3 row. When it says **ready for H5**, it lists the exact device files to copy.
