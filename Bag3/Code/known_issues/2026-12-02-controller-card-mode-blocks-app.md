@@ -1,18 +1,19 @@
 ---
 title: A Box or Dial left on a card screen refuses the app's scans; the app can't bring it back
 date: 2026-12-02
-status: open
+status: partly resolved (code; hardware unconfirmed)
 devices: [Broadcast Box (M5 StickS3), Broadcast Dial (M5 Dial)]
 components: [bbox_server.py _fleet_ready, bdial_server.py _fleet_ready, ChatBroadcast distribute.js scan]
 code:
   - Bag3/Code/TeacherTools/BroadcastBox/BBoxFirmware/bbox_server.py
   - Bag3/Code/TeacherTools/BroadcastDial/BDialFirmware/bdial_server.py
   - Bag3/Code/ChatBroadcast/js/distribute.js
+resolved:
+  - "card.exit" serial command takes the controller off a card screen to home with the radio back (2026-12-04, code only; hardware unconfirmed).
+  - The app sends card.exit once on not_serving and retries the scan once; if it still fails it says the controller is on a card screen and to press back (2026-12-04, code only).
 open:
-  - The app needs a serial command to take the controller out of read/write card mode (and back to home), or to switch modes itself before a fleet command.
-  - The app shows only "Scan failed." in simple mode; it should say the controller is on a card screen and what to do.
   - The chat model assumes ChatBroadcast can fully remote-control the Box and Dial; that control is not complete. Its knowledge files should not promise it until it is.
-keywords: [read card, write card, card mode, not_serving, radio off, Scan failed, remote control, fleet.scan, mode]
+keywords: [card.exit, read card, write card, card mode, not_serving, radio off, Scan failed, remote control, fleet.scan, mode]
 ---
 
 # A controller left on a card screen refuses the app's scans
@@ -32,3 +33,16 @@ for NFC. That is intended: NFC and the radio never run together (`2026-09-01-bbo
 Nothing lets ChatBroadcast leave card mode, so a teacher must walk to the controller. The user's
 chat model assumes the app can fully remote-control the Box and Dial as needed, and that is not
 yet true.
+
+## Fix (2026-12-04, code only — not yet run on hardware)
+- **Firmware:** new `card.exit` command in `bbox_server.py` and `bdial_server.py` (separate
+  copies). It reuses the on-device back path — the Box's `_to_menu()` (cancelling an open app scan
+  as BtnB does), the Dial's `Station.go_home()` (clearing a held result) — then calls `_serve()`,
+  which raises the radio only once the field is off. Replies `{"type":"ok","cmd":"card.exit","radio":<bool>}`.
+  The `not_serving` reply is unchanged, so older apps behave as before.
+- **App:** `distribute.js` `scanLeavingCardScreen()` — on `not_serving`, `card.exit` once, then
+  `fleet.scan` once more. If that also fails with `not_serving` (e.g. older firmware without
+  `card.exit`), the status reads "The Box (or Dial) is on a card screen — press back on it."
+- **Tests:** `BBoxFirmware/tools/test_box_serve.py`, `BDialFirmware/tools/test_fleet.py`
+  (`CardExitTest`), `ChatBroadcast/tools/distribute_test.mjs`.
+- Only `fleet.scan` retries; other `fleet.*` commands still just show the error.

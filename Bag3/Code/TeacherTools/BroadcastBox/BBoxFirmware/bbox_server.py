@@ -227,6 +227,7 @@ class BboxServer:
             "fleet.stop": self.do_fleet_stop,
             "fleet.distribute": self.do_fleet_distribute,
             "fleet.cancel": self.do_fleet_cancel,
+            "card.exit": self.do_card_exit,
             "reboot": self.do_reboot,
             "games.list": self.do_games_list,
             "games.select": self.do_games_select,
@@ -861,6 +862,18 @@ class BboxServer:
             from fleet import Fleet
             self.fleet = Fleet(self.link, self.ui)
         return self.fleet
+
+    # Leave a card screen for the menu, as BtnB then "< back" would,
+    # and bring the radio back so a retried fleet.* is served. The field
+    # goes off in _to_menu() before _serve() raises the radio.
+    def do_card_exit(self, cmd, rid):
+        if self._write_state == W_SCAN:
+            self._tag_event("failed", "cancelled")
+        if self._write_state != W_MENU:
+            self._to_menu()
+        self._serve()
+        self.link.send({"type": "ok", "id": rid, "cmd": "card.exit",
+                        "radio": self.code.is_on})
 
     def do_fleet_scan(self, cmd, rid):
         fl = self._fleet_ready(rid)
