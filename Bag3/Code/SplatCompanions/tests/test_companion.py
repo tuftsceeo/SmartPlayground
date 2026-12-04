@@ -987,9 +987,8 @@ w = spin_writes(b, q)
 lit = [(t, m) for t, m, c in w if c != (0, 0, 0)]
 check("waiting: writes only inner-ring LEDs", w and all(m & ~INNER_MASK == 0 for t, m, c in w),
       str([hex(m) for t, m, c in w][:6]))
-first_off = [n for t, n, d in b.splat().writes[q:]][:1] == ["allLEDsOff"]
-check("waiting: first step turns every LED off, then one lit LED steps around the inner ring in order",
-      first_off
+check("waiting: first step clears the ring, then one lit LED steps around it in order",
+      w[0][1] == INNER_MASK and w[0][2] == (0, 0, 0)
       and [m for t, m in lit][:8] == [1 << i for i in INNER] + [1 << INNER[0]]
       and all(c == api.COLOR_RGB["turnblue"] for t, m, c in w if c != (0, 0, 0)), str(lit[:8]))
 gaps = [t2 - t1 for (t1, _), (t2, _) in zip(lit, lit[1:])]
