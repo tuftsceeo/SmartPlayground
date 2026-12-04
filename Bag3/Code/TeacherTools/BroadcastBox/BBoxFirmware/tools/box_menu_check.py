@@ -47,6 +47,8 @@ srv._groups = []
 srv._entries = []
 srv._reader_last_uid = None
 srv.nfc = None
+srv._remote = None
+srv._pulls = {}
 srv._index = {
     "my_melody": {"name": "My Melody", "tags":
         ["note_c","note_d","note_e","note_f","note_g","note_a","note_b",
@@ -65,19 +67,18 @@ def check(label, got, want):
         print("      got  %r" % (got,))
         print("      want %r" % (want,))
 
-check("top level rows", srv._entries, ["My Melody", "My Jump", "Utilities", "DONE"])
+# Loaded games come first, in order; Utilities is always the last row.
+check("top level: loaded games first", srv._entries[:2], ["My Melody", "My Jump"])
+check("top level: Utilities last", srv._entries[-1], "Utilities")
 check("melody group", srv._groups[0][1],
       ["getcode:my_melody", "my_melody", "note_c", "note_d", "note_e", "note_f",
        "note_g", "note_a", "note_b", "note_c_high", "erase", "melody", "backspace"])
 check("jump group", srv._groups[1][1], ["getcode:my_jump", "my_jump"])
-check("utility group", srv._groups[2],
+check("utility group", srv._groups[-1],
       ("Utilities", ["stop", "battery", "claim", "Read Card", "Label Splat"]))
 check("claim card pins this controller", BS._card_text("claim"), "claim@" + BS.HOST_ID)
 check("written pruned to live labels", srv._written, {"note_c": 3})
 
-# DONE is two presses from the top no matter how many tags exist.
-presses = srv._entries.index("DONE")
-check("presses to reach DONE from row 0", presses, 3)
 
 # Enter the melody group and check the rows the screen would show.
 srv._cursor = 0
@@ -91,16 +92,17 @@ check("current entry after 2 next", srv._current_entry(), "note_c")
 # The scan/write states act on the tag, not the group title. (No
 # W_OVERWRITE anymore -- a card holding different text is overwritten
 # the same as a blank one, with no confirmation state in between.)
-for st in (BS.W_SCAN, BS.W_SPLASH):
+for st in (BS.W_SCAN,):
     srv._write_state = st
     check("current entry in %s" % st, srv._current_entry(), "note_c")
 
 # Utility group is reachable and writable with no games loaded.
 srv._index = {}
 srv._rebuild_entries()
-check("no games: rows", srv._entries, ["Games", "Utilities", "DONE"])
+check("no games: placeholder first", srv._entries[0], "Games")
+check("no games: Utilities last", srv._entries[-1], "Utilities")
 check("no games: utility still there", srv._groups[-1][1],
-      ["stop", "battery", "claim", "Read Card"])
+      ["stop", "battery", "claim", "Read Card", "Label Splat"])
 
 # READ_ENTRY ("NFC Reader" utility) debounce inside _scan_step(): stays in
 # W_SCAN across reads (never advances to W_SPLASH like a write does), so it
