@@ -1,0 +1,89 @@
+"""
+Splat Piano - Splat Companion built-in game (one Splat). Each Splat gets
+its own note and plays it held while pressed (note(name, hold=True); off()
+on release, or after HOLD_MS held). From tests/games/splat_piano.py
+(companion usbmodem1101, 2026-12-03).
+
+Notes are handed out as in ChatBroadcast/knowledge/game_patterns.md ("One
+note per Splat"): every companion says "here" about once a second; the one
+with the lowest src heard in the last 2 s deals NOTES in order, one per
+src, lowest first, and repeats the list about once a second. The others
+play the note it gives them.
+"""
+import time
+try:
+    from espnow_manager import get_unique_id    # the radio address
+except ImportError:
+    from machine import unique_id as get_unique_id   # devices not yet updated
+
+SPLATS_LOCAL = 1
+LOOP_MS = 20
+HOLD_MS = 2000
+SAY_MS = 1000        # "here" and the note list, about once a second
+GONE_MS = 2000       # a src not heard for this long is dropped
+NOTES = ("note_c", "note_d", "note_e", "note_f",
+         "note_g", "note_a", "note_b", "note_c_high")
+COLORS = ("turnred", "turnyellow", "turngreen", "turnblue",
+          "turnpurple", "turnwhite", "turnred", "turnyellow")
+
+
+def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
+    pad = splats.unit(0)
+    me = int.from_bytes(get_unique_id()[-3:], "big") + 1
+    seen = {}            # src -> when last heard
+    lead_src, lead_at = me, 0    # lowest src handing out notes, when heard
+    mine = -1            # my note number, -1 = none yet
+    said_at = None
+    down_at = None       # when the Splat was pressed, None = not pressed
+    while True:
+        now = time.ticks_ms()
+        msg_type, data, _mac = enow.poll()
+        if msg_type in ("stop", "start_game"):
+            return
+        if (msg_type == "raw" and isinstance(data, dict)
+                and data.get("type") == "splat_piano"):
+            src = data.get("src")
+            if isinstance(src, int) and src != me:
+                seen[src] = now
+                notes = data.get("notes")
+                if isinstance(notes, dict) and src < me and (
+                        src <= lead_src or time.ticks_diff(now, lead_at) > GONE_MS):
+                    lead_src, lead_at = src, now
+                    n = notes.get(str(me))
+                    if n in NOTES:
+                        mine = NOTES.index(n)
+
+        for s in list(seen):
+            if time.ticks_diff(now, seen[s]) > GONE_MS:
+                del seen[s]
+        if lead_src != me and time.ticks_diff(now, lead_at) > GONE_MS:
+            lead_src = me                    # the dealer went quiet: deal again
+
+        if said_at is None or time.ticks_diff(now, said_at) >= SAY_MS:
+            said_at = now
+            msg = {"type": "splat_piano", "from": "splat", "src": me}
+            if all(s > me for s in seen):    # lowest src: hand out the notes
+                srcs = sorted(list(seen) + [me])
+                msg["notes"] = {str(s): NOTES[i % len(NOTES)] for i, s in enumerate(srcs)}
+                mine = srcs.index(me) % len(NOTES)   # own broadcast is not heard
+                lead_src = me
+            enow.broadcast(msg)
+
+        ev = splats.poll()
+        if ev and ev[0] == "press":
+            if mine >= 0:
+                pad.off()                    # reset so the note plays again
+                time.sleep_ms(150)           # longer gap after the reset
+                pad.note(NOTES[mine], hold=True)   # held until release (off())
+                time.sleep_ms(30)
+                pad.color(COLORS[mine])
+                down_at = time.ticks_ms()
+        elif ev and ev[0] == "release":
+            pad.off()
+            down_at = None
+
+        if down_at is not None and time.ticks_diff(time.ticks_ms(), down_at) > HOLD_MS:
+            pad.off()
+            down_at = None
+
+        time.sleep_ms(LOOP_MS)

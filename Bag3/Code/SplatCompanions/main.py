@@ -71,7 +71,7 @@ JOIN_REPEAT_MS = 2000   # splat_join copies (the wand sends 3) ignored this long
 HEARTBEAT_MS = 5000
 SOC_REFRESH_MS = 60_000
 
-BUILTIN_GAMES = ("jumpin",)
+BUILTIN_GAMES = ("jumpin", "splat_piano")
 
 
 def _emit(obj):
