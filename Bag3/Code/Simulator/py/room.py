@@ -30,8 +30,8 @@ limits):
                  state about once a second, so two in charge always do).
                  A decision is any message except presence (e "here" /
                  "seen"), reports (sent during or within 600 ms after an
-                 input to that device) and repeats of that device's own
-                 reports
+                 input to that device) and later repeats of a report (a
+                 message the device first sent during an input)
   notes off      every Splat noteOn has its noteOff within 1 s
   notes play     no soundOff or allTasksOff (both mute later notes)
   splat lit      each Splat is lit within 2 s of its game starting
@@ -375,16 +375,17 @@ class Room:
             if len(copies) < 2:
                 continue
             decisions = []        # (t, device label, what)
-            reports = {}          # device label -> payloads sent as reports
+            first = {}            # (device label, payload) -> first sent during an input
             for d, e in sorted(self.evs("tx"), key=lambda x: x[1]["t"]):
                 if d.kind != kind:
                     continue
                 payload = bytes.fromhex(e["p"])
                 if any(a <= e["t"] <= b for a, b in d.inputs):
-                    reports.setdefault(d.label, set()).add(payload)
+                    first.setdefault((d.label, payload), True)
                     continue
-                if (e["t"] < DECIDE_AFTER_MS or (self.stop_at and e["t"] >= self.stop_at)
-                        or payload in reports.get(d.label, ())):
+                if first.setdefault((d.label, payload), False):
+                    continue      # a repeat of this device's own report
+                if e["t"] < DECIDE_AFTER_MS or (self.stop_at and e["t"] >= self.stop_at):
                     continue
                 try:
                     msg = json.loads(payload)

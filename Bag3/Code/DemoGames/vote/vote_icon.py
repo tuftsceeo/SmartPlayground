@@ -3,6 +3,10 @@ Class Vote — the display counts apple and banana votes as two bars
 """
 import time
 
+try:
+    from espnow_manager import get_unique_id    # the radio address
+except ImportError:
+    from machine import unique_id as get_unique_id   # devices not yet updated
 from display_tags import exit_tags_excluding
 import draw16
 import shapes
@@ -38,6 +42,8 @@ def play(nfc, panel, enow):
     frame = 0
     r = 0
     votes = {}         # wand MAC -> "apple" / "banana", one vote per wand
+    me = int.from_bytes(get_unique_id()[-3:], "big") + 1
+    lead_src, lead_at = me, 0   # a second display with a lower src repeats the round
     try:
         panel.set_intensity(0.30)
         shapes.draw_shape(panel, GAME_ICON[0], GAME_ICON[1])
@@ -52,6 +58,9 @@ def play(nfc, panel, enow):
             if msg_type == "raw" and isinstance(data, dict) and data.get("type") == "vote":
                 e = data.get("e")
                 mr = data.get("r", 0)
+                s = data.get("src", 0)
+                if s and s < me:
+                    lead_src, lead_at = s, time.ticks_ms()
                 changed = False
                 if mr > r:
                     r = mr
@@ -68,8 +77,9 @@ def play(nfc, panel, enow):
                             apple += 1
                     _draw(panel, apple, len(votes) - apple)
 
-            if frame % REPEAT_EVERY == 0:
-                enow.broadcast({"type": "vote", "from": "icon", "e": "round", "r": r})
+            following = lead_src < me and time.ticks_diff(time.ticks_ms(), lead_at) < 2000
+            if frame % REPEAT_EVERY == 0 and not following:
+                enow.broadcast({"type": "vote", "from": "icon", "e": "round", "r": r, "src": me})
 
             if nfc is not None and frame % NFC_EVERY == 0:
                 cmd, _uid = nfc.read_command(timeout=100)
