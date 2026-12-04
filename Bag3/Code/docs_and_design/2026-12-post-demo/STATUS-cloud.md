@@ -1,6 +1,6 @@
 # Cloud status (12_3_fixes)
 
-Updated: 2026-12-04 12:50 UTC
+Updated: 2026-12-04 13:50 UTC
 
 | Task | State | Notes |
 |---|---|---|
@@ -11,6 +11,9 @@ Updated: 2026-12-04 12:50 UTC
 | C5 remote pages | done | merged daa5feda; remote off-device tests 0 failures |
 | C6 pairing doc | done | first come, first served recorded as the design |
 | C7 (stretch) card-mode scans | done | merged; `card.exit` on Box and Dial, app retries scan once; not on hardware |
+| C8 Splat cap 4 → 8 (user ask) | in progress | sub-session, branch `pd-c8-splatcap`; chat limits, sim-room, knowledge docs; checks 8 companions boot |
+| C9 display/companion errors to chat (user ask) | in progress | sub-session, branch `pd-c9-simerrors`; app-only: Fix in chat for icon display and companion failures; USB wand load error |
+| Corn preview test | done | `ChatBroadcast/tools/corn_example_preview.mjs` (8270f389) |
 
 H5 reads the C3 row. When it says **ready for H5**, it lists the exact device files to copy.
 
