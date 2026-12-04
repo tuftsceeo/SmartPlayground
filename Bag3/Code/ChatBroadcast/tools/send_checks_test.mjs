@@ -102,6 +102,18 @@ await t("reserved types need no reader", () => {
   assert.deepEqual(gameFilesProblems({ wand: `${WAND}    enow.broadcast({"type": "score", "n": 1})\n` }), []);
 });
 
+await t("wand-only game sending display station-mode show passes", () => {
+  assert.deepEqual(gameFilesProblems({ wand: `${WAND}    enow.broadcast({"type": "show", "icon": "star"})\n` }), []);
+});
+
+await t("wand-only game sending display station-mode dance passes", () => {
+  assert.deepEqual(gameFilesProblems({ wand: `${WAND}    enow.broadcast({"type": "dance", "s": ["star", "heart"]})\n` }), []);
+});
+
+await t("wand-only game sending an unread made-up type is still refused", () => {
+  assert.ok(gameFilesProblems({ wand: `${WAND}    enow.broadcast({"type": "zap"})\n` }).length > 0);
+});
+
 await t("every demo game passes the checks across its files", () => {
   for (const [slug, roles] of Object.entries({
     hot_potato: { wand: "hot_potato.py", icon: "hot_potato_icon.py" },
