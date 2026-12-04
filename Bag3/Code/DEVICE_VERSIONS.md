@@ -38,7 +38,7 @@ Picking the config from how a wand is described:
 | `B4:3A:45:8A:BB:84` | `de3404fe` | old | 2026-12-03 | all OK | shown |  |
 | `B4:3A:45:80:AF:20` | `de3404fe` | old | 2026-12-03 | all OK | shown |  |
 | `B4:3A:45:80:AB:20` | `de3404fe` | old | 2026-12-03 | all OK | shown |  |
-| `B4:3A:45:8A:97:58` | `de3404fe` | old | 2026-12-03 | all OK | shown |  |
+| `B4:3A:45:8A:97:58` | `de3404fe` | old | 2026-12-03 | all OK | shown | hw_bench 2026-12-04 (`tools/devtests/hw_bench/REPORT.md`, read-only): files = `de3404fe` except `lib/hubtype.py`; 50/50 reset boots, one NFC Bad ACK self-reset |
 | `A0:85:E3:DF:C3:4C` | `de3404fe` | old | 2026-12-03 | all OK | shown | Old/new type not confirmed by the team |
 | `B4:3A:45:8A:36:F4` | `de3404fe` | old | 2026-12-03 | not captured after config change | not confirmed | "Middle" model (new shape, no power LED). Earlier boot: NFC `ENODEV`. **Check NFC** |
 | `A0:85:E3:DF:ED:84` | `de3404fe` | old | 2026-12-03 | light sensor `ENODEV` (brightness x1.00); NFC ready | shown | **Check light sensor** |
@@ -47,7 +47,7 @@ Picking the config from how a wand is described:
 | `A0:F2:62:86:2E:A8` | `de3404fe` | new | 2026-12-03 | all OK | shown |  |
 | `A0:F2:62:85:81:D8` | `de3404fe` | new | 2026-12-03 | all OK | shown |  |
 | `A0:F2:62:85:D6:14` | `de3404fe` | new | 2026-12-03 | not confirmed (log has ROM lines only) | shown |  |
-| `B4:3A:45:8A:8F:D8` | `de3404fe` | new | 2026-12-03 | all OK | shown |  |
+| `B4:3A:45:8A:8F:D8` | `de3404fe` | new | 2026-12-03 | all OK | shown | hw_bench 2026-12-04 (`tools/devtests/hw_bench/REPORT.md`, read-only): files = `de3404fe` except `lib/hubtype.py`; 23 old extra files (Splat host/lobby libs, `games/`); 49/50 reset boots (1 failed `mpremote reset`), one NFC Bad ACK self-reset |
 | `B4:3A:45:80:A6:D8` | `de3404fe` | new | 2026-12-03 | all OK | shown |  |
 | `A0:F2:62:85:D1:14` | `de3404fe` | new | 2026-12-03 | all OK | shown |  |
 | `A0:F2:62:85:70:A0` | `de3404fe` | new | 2026-12-03 | all OK | shown |  |
@@ -80,7 +80,7 @@ M5 Dial. Source: `TeacherTools/BroadcastDial/BDialFirmware/` on `origin/demo-12-
 
 | MAC | Commit | Flashed | Files changed | Boot log | Notes |
 |---|---|---|---|---|---|
-| `3C:DC:75:EE:50:94` | `de3404fe` | 2026-12-03 | 2: `fleet.py` `bdial_server.py` | Identity (PN532), 0 games, heartbeats for 25 s | All custom games removed first (storage was full, copy had failed). `/flash/tools/` still on device |
+| `3C:DC:75:EE:50:94` | `de3404fe` | 2026-12-03 | 2: `fleet.py` `bdial_server.py` | Identity (PN532), 0 games, heartbeats for 25 s | All custom games removed first (storage was full, copy had failed). `/flash/tools/` still on device. hw_bench 2026-12-04 (`tools/devtests/hw_bench/REPORT.md`, read-only): every DIAL_FILES entry = `dbb274ea`; 20/20 reset boots; main DRAM 2236 B free after boot (min 216) |
 
 ## Splat companions
 

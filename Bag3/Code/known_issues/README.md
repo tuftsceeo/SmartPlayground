@@ -57,7 +57,7 @@ filenames). Search front matter with `grep -l '<term>' Bag3/Code/known_issues/*.
 | Heap fragmentation, IDF memory, radio bring-up | 2026-09-01 |
 | Resets, brownout, watchdog | 2026-09-01, 2026-11-17 (wand-ctrlc-boot-crash) |
 | RGB panels, touch, native USB pins | 2026-10-28 (CrowPanel5) |
-| NFC reader (PN532, WS1850S, PN5180) | 2026-09-01, 2026-10-28 (PN5180) |
+| NFC reader (PN532, WS1850S, PN5180) | 2026-09-01, 2026-10-28 (PN5180), 2026-12-04 (wand-nfc-bad-ack-at-boot) |
 | Dial / Box code serving, wand pull | 2026-09-30, 2026-09-29, 2026-10-23, 2026-11-02 |
 | ChatBroadcast example gallery and remixing | 2026-09-04, 2026-09-29 |
 | Game start signature (GAME_ICON) | 2026-11-11 |
@@ -74,7 +74,7 @@ filenames). Search front matter with `grep -l '<term>' Bag3/Code/known_issues/*.
 |---|---|
 | BroadcastBox | 2026-09-01, 2026-09-29, 2026-09-30, 2026-11-02 |
 | BroadcastDial | 2026-09-29, 2026-09-30, 2026-10-23, 2026-11-02 |
-| Wands / MockWand (XIAO ESP32-C6) | 2026-11-11 (simple-mode-large-changes), 2026-09-04, 2026-09-29, 2026-09-30, 2026-10-23, 2026-10-28 (mockwand-idle-power), 2026-11-17 (wand-ctrlc-boot-crash, wand-ctrlc-stdin-full) |
+| Wands / MockWand (XIAO ESP32-C6) | 2026-11-11 (simple-mode-large-changes), 2026-09-04, 2026-09-29, 2026-09-30, 2026-10-23, 2026-10-28 (mockwand-idle-power), 2026-11-17 (wand-ctrlc-boot-crash, wand-ctrlc-stdin-full), 2026-12-04 (wand-nfc-bad-ack-at-boot) |
 | IconDisplay | 2026-09-30, 2026-10-23 |
 | M5Paper Remote (Bag3) | 2026-10-23 |
 | IPS096 Display (bench) | 2026-10-28 (ips096) |
@@ -84,6 +84,7 @@ filenames). Search front matter with `grep -l '<term>' Bag3/Code/known_issues/*.
 | [2026-12-03-companion-id-code-collisions.md](2026-12-03-companion-id-code-collisions.md) | SplatCompanions ID code: duplicates, light 1 limited to 3 colours | mitigated (>> 2, 8 colours) | — |
 | [2026-12-04-c6-unique-id-shared.md](2026-12-04-c6-unique-id-shared.md) | ESP32-C6 `machine.unique_id()` shared across boards; games' `src` clashed | fixed in code (`get_unique_id`); untested on hardware | — |
 | [2026-12-04-splat-pairing-and-sleep.md](2026-12-04-splat-pairing-and-sleep.md) | SplatCompanions: Splats pair first come, first served; Splats sleep without BLE traffic | pairing order by design; sleep open (wake Splats, then reset companions) | — |
+| [2026-12-04-wand-nfc-bad-ack-at-boot.md](2026-12-04-wand-nfc-bad-ack-at-boot.md) | Wand: PN532 "Bad ACK" at boot (1 in 50 quick resets per wand); wand resets itself and recovers | open (low) | — |
 
 ## Firmware comments
 

@@ -1,6 +1,6 @@
 # Cloud status (12_3_fixes)
 
-Updated: 2026-12-04 10:37 UTC
+Updated: 2026-12-04 12:50 UTC
 
 | Task | State | Notes |
 |---|---|---|
@@ -32,3 +32,10 @@ H5 reads the C3 row. When it says **ready for H5**, it lists the exact device fi
   Possible link to the open `2026-11-14-dial-keyboard-send-stall.md` (D2: screen work vs memory). Folded into that note
   once REPORT.md lands; not being worked (known issue).
 - The log shows the wand boot countdown is "Ctrl-C within 2s", not the 30 s the shared plan assumed.
+
+## hw_bench REPORT folded in (12:50 UTC)
+
+Local agent done (H1-H4 and end check pass; H5 skipped, no spare, so C3 is untested on hardware).
+- `DEVICE_VERSIONS.md`: bench results added to wands B4:3A:45:8A:97:58, B4:3A:45:8A:8F:D8 and Dial 3C:DC:75:EE:50:94.
+- New note `known_issues/2026-12-04-wand-nfc-bad-ack-at-boot.md` (1 in 50 quick resets per wand; recovers by design).
+- `known_issues/2026-11-14-dial-keyboard-send-stall.md`: Dial DRAM after boot section added.
