@@ -55,3 +55,13 @@ worktree (12_3_fixes) on :8001 in Chrome; Dial = M5 Dial 3C:DC:75:EE:50:94 on /d
   attach them here.
 - For comparison, game 5 Rainbow Steps (Splat-led) matched: user reports Splat red with red waiting animation and wand screen off, which is what the sim showed before the first press.
 - Blocks a demo piece: yes if Color Match-style games are demoed (the wand doesn't show the color the kid is meant to match).
+
+## 5. A page reload loses the magic-code unlock (and the teacher-hub link)
+- Time: 14:46 UTC 2026-12-04
+- Device: ChatBroadcast (12_3_fixes, :8001) in Chrome; Dial 3C:DC:75:EE:50:94 on /dev/cu.usbmodem3101.
+- Step: between H7 games 5 and 6; the user mis-clicked and the tab reloaded.
+- What the page showed after the reload: the "Welcome! Enter the magic code to get started." screen; the WebSerial link to the Dial was gone, so
+  the user had to type the code again and reconnect. The work in progress was lost too (game already sent, so no harm this time).
+- User request: "have a refresh not lose the login" — keep the unlock across a reload (e.g. remember it for the session) and, if possible,
+  reconnect to the previously granted port without asking.
+- Blocks a demo piece: no, but in a classroom one stray click costs the teacher the code and the hub connection.
