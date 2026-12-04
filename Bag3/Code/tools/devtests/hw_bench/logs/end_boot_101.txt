@@ -1,0 +1,10 @@
+[   0.0s] # monitor: port opened
+[   1.9s] {"up": 12354, "type": "heartbeat"}
+[   7.2s] {"up": 17615, "type": "heartbeat"}
+[  12.4s] {"up": 22847, "type": "heartbeat"}
+[  17.7s] {"up": 28102, "type": "heartbeat"}
+[  22.9s] {"up": 33358, "type": "heartbeat"}
+[  27.0s]   NFC sleeping (30s idle) — move or press button to wake
+[  27.3s]   Movement detected — waking NFC
+[  28.4s] {"up": 38819, "type": "heartbeat"}
+[  30.4s] # monitor: done

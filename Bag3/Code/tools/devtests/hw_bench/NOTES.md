@@ -47,3 +47,16 @@ Each cycle: plain `mpremote reset`, then read the port until the main-loop line 
   my 03:47 status push rebased the worktree and replaced the open log file. Logs are now written outside the
   worktree and copied in afterwards.
 - Wands: the first parallel run (03:47) lost its log the same way and was stopped after a few cycles; rerun from 03:53.
+- Wands rerun (03:52-04:00, 50 resets each; logs/h4_wand_*.out per cycle, *.txt raw):
+  - wand 101: 50/50 reached the main loop. Cycle 5: first boot hit `[FAIL] NFC: RuntimeError: Bad ACK`
+    (pn532.py `_read_ack`, from `_boot` line 983), the firmware rebooted itself (rst:0xc) and the second boot
+    completed (16.7 s).
+  - wand 1101: 49/50. Cycle 3: the same NFC Bad ACK and self-reboot, then boot completed (17.8 s).
+    Cycle 16: `mpremote reset` returned rc=1 after 10 s; the log shows heartbeats continuing, so the wand never
+    reset and that cycle tested no boot. Cycle 17 reset and booted normally.
+  - No beep line, no other traceback. Normal boots: 7-9 s from reset to the identity line.
+
+## End check (04:01-04:03)
+Every device re-hashed with h1_baseline.py, then reset: all files byte-identical to the H1 baseline
+(101: 50 files, 1101: 67, Dial: 47; logs/end_*.txt). A 30 s capture after the reset shows heartbeats and no
+traceback on all three (logs/end_boot_*.txt). Nothing was written to any device.
