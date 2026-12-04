@@ -70,13 +70,13 @@ def _bootstrap(cfg):
         rt.bootstrap(workdir=wd)
         rt.sim_state.set_own_mac(cfg["mac"])
         rt.load_game(cfg["src"])
-        cards = []
         try:
             import game_tags
             exits = set(game_tags.exit_tags_excluding(cfg["slug"]))
         except Exception:
             exits = set()
-        cards = [c for c in rt.get_commands() if c not in exits and c != "stop"]
+        cmds = rt.get_commands() or sorted(getattr(rt._game_mod, "GAME_COMMANDS", ()))
+        cards = [c for c in cmds if c not in exits and c != "stop"]
         rt.sim_state.set_print_callback(lambda text: emit("print", text=str(text)))
         rt.sim_state.set_error_callback(lambda text: emit("error", text=str(text)))
         return rt, rt.sim_state, cards

@@ -29,7 +29,7 @@ limits):
                  750 ms of each other (a device in charge repeats its
                  state about once a second, so two in charge always do).
                  A decision is any message except presence (e "here" /
-                 "seen"), reports (sent during or within 600 ms after an
+                 "seen", a type ending "hello"), reports (sent during or within 600 ms after an
                  input to that device) and later repeats of a report (a
                  message the device first sent during an input)
   notes off      every Splat noteOn has its noteOff within 1 s
@@ -392,7 +392,7 @@ class Room:
                 except ValueError:
                     msg = None
                 if isinstance(msg, dict):
-                    if msg.get("e") in PRESENCE:
+                    if msg.get("e") in PRESENCE or str(msg.get("type", "")).endswith("hello"):
                         continue
                     what = "%s/%s" % (msg.get("type"), msg.get("e", msg.get("from", "")))
                 else:
