@@ -111,3 +111,16 @@ failed at or just after game start. Those errors went only to the footer log, ne
   whether the chat was told (it should not be, today); then Send to the Dial, start it on hardware, and record
   what the serial logs show per device for 60 s (same fields). Note any game where sim and hardware disagree.
 - **Don't:** fix games by hand, ask the chat to fix them, or flash devices other than as H6 says.
+- **Since 14:00 UTC** `12_3_fixes` includes the error pop-up for icon display and companion failures in the practice
+  window. If you re-serve ChatBroadcast, record whether the pop-up shows for each failing game. For the first one only,
+  take a screenshot and press "Send problem to chat" once, then record whether the chat got the device's error. Don't
+  apply the fix it suggests.
+
+### H8 put the demo devices back (added 14:20 UTC; after H7, before the user leaves)
+
+- **List** the games on each device used in H6/H7 and compare with the H1 baseline. Report any games H7 added. Remove
+  them only if the user says so.
+- **Wand `B4:3A:45:8A:97:58`:** restore the H5b backup, reset, and confirm the hash matches H1.
+- **Dial:** ask the user whether to keep the new `bdial_server.py` or restore the backup in `logs/backup_dial/`.
+  Suggest keeping it only if the H6 tag-writing check and the 20 restarts passed.
+- **Report** each device's final state (hashes against H1) in REPORT2.md. Cloud updates `DEVICE_VERSIONS.md`.
