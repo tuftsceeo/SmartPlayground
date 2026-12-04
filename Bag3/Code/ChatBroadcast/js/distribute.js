@@ -274,9 +274,10 @@ export class DistributeState {
     if (Array.isArray(fields.gm)) row.gm = fields.gm;
   }
 
-  /** Selected Mine rows that hold `slug` (or just got it): fleet.start targets. */
+  /** Selected Mine rows that hold `slug` (or just got it): fleet.start targets.
+   *  A row whose send failed in this run is left out, even if it held an older copy. */
   startMacs(slug) {
-    return this.rows.filter((r) => r.selected && this.group(r) === "mine"
+    return this.rows.filter((r) => r.selected && this.group(r) === "mine" && r.status !== "failed"
       && (r.status === "done" || (Array.isArray(r.games) && r.games.some((e) => e[0] === slug))))
       .map((r) => r.mac);
   }

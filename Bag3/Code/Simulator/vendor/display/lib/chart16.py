@@ -54,7 +54,7 @@ def glyph5(src, row, col, shape, color):
 
     `shape` is a flat index tuple into a 5x5 grid -- the SHAPE_* constants in
     shapes.py, exactly as the wand's show_shape() reads them. Unscaled on
-    purpose: shapes.draw_shape() blows one up 3x to fill the panel, which is
+    purpose: shapes.draw_shape() blows one up 2x to the middle of the panel, which is
     the opposite of what counting several of them needs.
     """
     for idx in shape:

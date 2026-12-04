@@ -117,6 +117,15 @@ function primaryRoleCode() {
 }
 
 
+/** Wand file the preview runs for a game that has none: it does nothing,
+ * so the room's displays and Splats run the game's own files. */
+const STAND_IN_WAND = `import time
+
+def play(nfc, leds, buz, accel, i2c, enow, batt=None):
+    while True:
+        time.sleep_ms(100)
+`;
+
 /** Leading words of the user turn remixCurrentExample() sends. */
 const REMIX_PREFIX = 'I would like to remix';
 
@@ -2508,10 +2517,11 @@ class App {
         const primary = primaryRoleCode();
         this.refreshHardware(primary?.code ?? wandCode);
 
-        // The preview shows the wand simulator whenever there is wand code,
-        // whichever role the code drawer is editing. A display-only game
-        // falls to the placeholder; its icons are in the Icons view.
-        const runnable = isRunnableCode(wandCode);
+        // The preview runs the game's own files. A game with no wand file
+        // (display-only, Splat-only) gets an idle stand-in wand so the room
+        // can run its other devices.
+        const simSource = isRunnableCode(wandCode) ? wandCode : (primary ? STAND_IN_WAND : null);
+        const runnable = !!simSource;
 
         document.getElementById('preview-panel').classList.toggle('hidden', !runnable);
         document.querySelector('.ws-body')?.classList.toggle('no-sim', !runnable);
@@ -2530,7 +2540,7 @@ class App {
         if (this.iconsViewOpen()) this.renderIconsList();
         if (runnable) {
             this.setupSim();
-            this.pushSimSource(wandCode, opts);
+            this.pushSimSource(simSource, opts);
         }
     }
 
@@ -2933,8 +2943,11 @@ class App {
 
     /** Recompute the hardware requirements from the current code + declared tags. */
     refreshHardware(code) {
+        // Built from the files the game has: no wand file, no wand or tags.
+        const wand = !!getCode(DEFAULT_ROLE).trim();
         this.hardware = buildHardwareReqs({
-            code: code !== undefined ? code : getCode(DEFAULT_ROLE),
+            code: wand ? (code !== undefined ? code : getCode(DEFAULT_ROLE)) : '',
+            wand,
             gameName: this.gameName,
             declared: this.declaredTags,
             minWands: this.simSettings?.wands,

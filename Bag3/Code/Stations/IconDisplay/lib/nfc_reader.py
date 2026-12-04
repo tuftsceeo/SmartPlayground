@@ -3,8 +3,9 @@ NFC Reader — Tag scanning and command extraction (Icon Display)
 ==============================================================
 PEER: MockWand/lib/nfc_reader.py, itself ported verbatim from
 Bag2/Code/lib/nfc_reader.py. This copy differs from the wand's in one
-line -- the MIFARE_AUTH_* import above the class -- because this device's
-reader is a WS1850S behind lib/nfc_ws1850s.py rather than a PN532.
+place -- MIFARE_AUTH_* are defined above the class instead of imported --
+because this device's reader may be a WS1850S (lib/nfc_ws1850s.py) or a
+PN532 (lib/pn532.py), whichever lib/nfc_detect.py found.
 
 Cards carry plain NDEF text -- what card_writer.py on the Box and the Dial
 writes, and what Bag2/Utilities/writetoNFCcards.py has always written. The
@@ -34,11 +35,13 @@ Usage:
 
 import sys
 import time
-# The display's one divergence from the wand's copy of this file: its
-# reader is a WS1850S, not a PN532, so the two key-type constants come
-# from the shim that drives it. The values are identical (0x60/0x61) --
-# they are MIFARE command bytes, not a property of either chip.
-from nfc_ws1850s import MIFARE_AUTH_A, MIFARE_AUTH_B
+# The display's one divergence from the wand's copy of this file: the
+# reader may be a WS1850S or a PN532, so the two key-type constants are
+# defined here rather than imported from either driver (which would load
+# that driver even when the other chip is fitted). They are MIFARE command
+# bytes, the same in pn532.py and nfc_ws1850s.py.
+MIFARE_AUTH_A = 0x60
+MIFARE_AUTH_B = 0x61
 
 COMMON_KEYS = [
     b'\xFF\xFF\xFF\xFF\xFF\xFF',

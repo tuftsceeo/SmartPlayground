@@ -1,0 +1,40 @@
+port at backup: /dev/cu.usbmodem101
+USB serial (MAC): B4:3A:45:80:A1:C4
+
+F 15251fedce19815c1d6441f4ad41225da44e3fdeaa3961f668bf6b5805259273 /boot.py
+F 2a1d30e25e8e100160906ef5d3c46ee177c9fd9a9770b68467f8785b5780e1bb /color_quest.py
+F 5d5a22f81d7eeeeb39b560920bbd00a4618b24c622f757069227c9dc8ef1771c /color_test.py
+F 2282f23ddebe7587402ee8b0e1b6cdd9cb858f9034ae947fe03a0d1e40deee2b /cooking.py
+F 5134929c1edfc2b12687d15791e0955e6f29c54aab94b03362854a90c31a1355 /encrypted_key.txt
+F 07cea00f0f88dac4b29ec3cb27216a354a626501302d0789dd6bd8e90f32a373 /finddevice.py
+F 220770aaa10bf25fdceb842aa010bc557fb2fc40cc411d2d6d717df14e0c5611 /freeze_dance.py
+F 97e2711affd64313bc95ebf32aa6edb1c674bddd676cbaa6b27e0e9b1b4583ca /gestures.py
+F 04224b1d2fb402314a8dfc9d03e00937aae352fd20d3070181209a66c5127fb2 /hubtype.txt
+F ab1fa25d8ae8a0eb3be6187e633ce3936f384440860ad27c0baad7f564147ca9 /improved_gestures.py
+F a8ce4344b32c53ac8aa7a734822bf5d45daa78b592e762632067667a950a8d00 /jump.py
+F fbbb110578a5e4b9ff310ab77e859904ea9b9f3e5771cb745bc1bf6d31519d0f /jumpin.py
+F a87aa4f444041b9eefcf26089711aff492b58b2c1219d7d250ec6fa8e65e5c79 /lib/actions.py
+F adde1eef9e23414d1842d91df91c272411b5989de4c8edd818dd391f968fe415 /lib/battery.py
+F 4d714bfadfae77f0daff75bbbaaa34ca868153807c0b8d93dcaf48922109e5a9 /lib/ble_splat.py
+F 38a8b83336690c2c7b900af2f45eba150feaf5e58b09c1aa542add3d6613bf7d /lib/brightness.py
+F 3e0323536f40974b7cb01abaef7ce4b4efc9bd6d84c0c0c5a4e65a6a62f6581e /lib/buzzer.py
+F f30e0af988e6257e7fc9d2066d7c3f33b9b3c6ee536da400d14653ae2a442db7 /lib/espnow_manager.py
+F 16edd3105cb7d262eb9f6cd8b036d15714dcf1805605b0e08838d0905dda4c0b /lib/game_tags.py
+F 7571da59b5262082e609e77e330de3d47bc374a2cff7b266a50c444d5bbe2fa6 /lib/hubtype.py
+F 31d21b55c096e0daa154625ef533a44979145b8bc25549531e8687ebaee6ed81 /lib/leds.py
+F 9ffd5334e8030235860edba84f15927647d707577bc2575b09d669c2865a60b5 /lib/lis2dw12.py
+F f5a59c94328f8bc42267f31f61ff278345acabc74b561823c3b78d07c086abf6 /lib/max17048.py
+F d0dfe94eb8ad353891e4636672d078ad34ac665c01ba2d4ff0c40f402514d39f /lib/nfc_reader.py
+F 9bd29a846e49865c107358e723add85a54b417470cd13a16730205d7d29a571e /lib/opt3002.py
+F 37c9a3c333de9a213e84e418bd7d5ca57ee6022ba269ba5e67f99db54313751b /lib/pn532.py
+F bde3ce18e8e817d0622e4260636aa661ace15b47c6bc4af9cb9b5b57260d21dc /main.py
+F 67363ec998b3492a037f856070acfc3b8f374b8b6e048b2738042209f4846e4e /melody.py
+F 5dc2ead7a828f4c88e5c4ca5fad4609beefdf7ebce69be64054e728cba91aba6 /multiicecream.py
+F 859577d4f943e028d2cead0c6983da0a8b84217decb6289daa71cfd4f480756e /nfc_sound.py
+F e5e2d177579e824bc667159add8f5592b81291975f7416b5d8a3556057e13126 /rainbow.py
+F b4838cecadedf65b1003bd4bc0eb4d9fd127b6ac18a8aeb8f5494bd2c6007935 /shake.py
+F 0ca48ec9865e13fe9f582abfcac4dd30558ee0424df4b2ea47b9a25ecce411bd /shake_rainbow.py
+F 829dda50a2c990ecc884aa3c194f6fee66f303907e12886d6811332f861bae5b /simpleicecream.py
+F ea77207e8fa076f1003697cc697e1296fdb7407fe5af78552fd881a07f85c721 /sound.py
+F fcdcf809792b7d0cea85367511ab89a9b32c0707021ab87de9af972c475c5c36 /target.py
+VER (name='micropython', version=(1, 27, 0, ''), _machine='ESP32C6 module with ESP32C6', _mpy=12038, _build='ESP32_GENERIC_C6', _thread='GIL') (sysname='esp32', nodename='esp32', release='1.27.0', version='v1.27.0 on 2025-12-09', machine='ESP32C6 module with ESP32C6')

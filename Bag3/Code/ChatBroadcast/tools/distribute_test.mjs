@@ -296,6 +296,15 @@ t("fleet.start: selected Mine rows holding the game (or just sent it)", () => {
   s.toggle(A, false);                                                    // running: locked
   assert.deepEqual(s.startMacs("tag"), [A, C]);
 });
+t("fleet.start: leaves out a row whose send failed in this run", () => {
+  const s = new DistributeState(null, H);
+  s.upsertReport({ mac: A, kind: "wand", g: [["tag", "o"]], cls: H });  // holds an old copy
+  s.upsertReport({ mac: C, kind: "wand", g: [], cls: H });
+  s.startDistribute();
+  s.applyProgress({ mac: A, ok: false, why: "timeout", done: 1, total: 2 });
+  s.applyProgress({ mac: C, ok: true, done: 2, total: 2 });
+  assert.deepEqual(s.startMacs("tag"), [C]);
+});
 t("fleet.stop: selected Mine rows only", () => {
   const s = new DistributeState(null, H);
   s.upsertReport({ mac: A, kind: "wand", g: [], cls: H });
