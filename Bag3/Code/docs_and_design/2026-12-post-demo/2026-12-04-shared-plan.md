@@ -94,3 +94,20 @@ Same ground rules. Write only `hw_bench/` (logs, NOTES, REPORT2.md, STATUS). The
   send Find Me from the Dial/app. Pass = the log shows `findme: kept <game>`, no `finddevice` start, no game exit.
   Then restore the backup, reset, and confirm the hash matches H1. Skip if no answer.
 - **Don't:** flash wands without that answer, touch companions, or work the NFC Bad ACK / Dial stall notes.
+
+### H7 teacher path, ChatBroadcast in Chrome to hardware (added 13:50 UTC; after H6, about 1 h)
+
+Why: yesterday many generated games ran in the simulator, then the icon display (red X) or a Splat companion
+failed at or just after game start. Those errors went only to the footer log, never back to the chat agent
+(only a wand error gets "Fix in chat"). Goal: count how often this happens and whether hardware fails the same way.
+
+- **Setup:** ChatBroadcast served locally from origin/12_3_fixes, driven with Claude in Chrome. The user picks the
+  serial port when Chrome asks and enters the API key. Ports: Dial + one wand + either the Icon Display or one
+  Splat companion with its Splat (the user says which; 3 ports).
+- **Games (generate each from a plain teacher prompt, no code edits):** 2 wand+display, 2 wand+Splat, 1 Splat-only,
+  1 display-only, 1 wand-only. Let each run in the practice window for 60 s and press/tap as a teacher would.
+- **Per game, record in REPORT2.md:** the prompt; for each device in the practice window, ok or error, with the
+  footer-log error line (`{"type":"error"...}`, `[FAIL] game load`, traceback last line) and seconds after start;
+  whether the chat was told (it should not be, today); then Send to the Dial, start it on hardware, and record
+  what the serial logs show per device for 60 s (same fields). Note any game where sim and hardware disagree.
+- **Don't:** fix games by hand, ask the chat to fix them, or flash devices other than as H6 says.
