@@ -55,9 +55,30 @@ complete. It's fixed now (`DEVICE_VERSIONS.md`). Other demo wands may be in the 
 
 **Dial tag-writing exit:** passed on hardware at 14:13 UTC (`hw_bench/STATUS.md`).
 
-## Decisions for the user
-1. **Which ChatBroadcast to serve tomorrow:**
-   - `12_3_fixes` has the ready-made corn example and the new error pop-up. All tests pass, and its one controller change works with older Dial firmware.
-   - `demo-12-2` means generating the corn recipe live in the chat.
-2. **Dial:** keep the new file (the tag-writing check passed; 20 restarts still to run), or restore the backup.
-3. **Games left by the teacher-path test:** remove them from demo devices, or leave them.
+## Decisions (recorded at pack-up, 2026-12-04 ~10:55 local / 15:55 UTC)
+1. **ChatBroadcast: serve `12_3_fixes`.** You reported the Cooking + Corn test "worked" on 12/4 with Dial `50:94` and a wand
+   (full report on the local Mac as `REPORT2_final.md`, not pushed). Not confirmed: whether that run came after the last
+   app merges (reload unlock `fcbf54ce`, send check `6a65f3e1`, both ~10:05 local). If not, run the 5-step check below once.
+2. **Dial `3C:DC:75:EE:50:94`: keep the working-branch `bdial_server.py`** and use this Dial for the corn recipe. Tag-writing
+   exit passed; 16/20 restarts clean, the 4 misses blamed on the host reset tool (hw_bench, not re-checked). Its test games
+   stay (extra list entries only). The second Dial is not recorded; don't use it.
+3. **Wands: no update tonight.** 20 are on `de3404fe`. Set aside:
+   - `97:58` (still on the working-branch test file; backup in `hw_bench/logs/backup_wand101/`);
+   - `36:F4` (NFC not found), `ED:84` (light sensor not found), `9F:84` (NFC and light sensor not found);
+   - `80:C3:E8` only if its game list lacks a demo game (test games replaced some slots).
+4. **Icon Displays:** the v2 display `A0:F2:62:FF:FE:86` now has the breathing idle and tap feedback (`1aff836d`); the
+   log shows a clean boot, but nobody has seen it on screen. Use the other display unless the morning glance looks right.
+5. **Companions:** none has the claim-blink change; it stays on the bench.
+
+## Morning checklist (2026-12-05)
+1. **Charge** wands, companions, Splats, both remotes, Dial `50:94`.
+2. **Scan** every demo wand from ChatBroadcast through the Dial: any "Needs update" wand is set aside (see "Wand update check").
+3. **Quick test** if decision 1 is unconfirmed: unlock, connect the Dial, send Cooking + Corn, distribute to one wand, tap corn,
+   then corn + butter + cheese. Any failure: serve `demo-12-2` and generate the corn recipe live.
+4. **Wake** the Splats shortly before Splat Piano.
+5. **Glance** at the v2 display: slow fade while idle; a ring, then a flash, when a known tag is tapped.
+
+## After the demo
+Hardware issues #2 (Frog Splat name; its sub-session waits for your OK), #3, #6, #7, #8/#9 (NFC Bad ACK at boot), the
+`BATTERY_EMPTY` label on wand `8F:D8`, the Splat cap of 8, echobeat, and restoring wand `97:58`. Replies in
+`docs_and_design/2026-12-post-demo/STATUS-cloud.md`.
