@@ -1,0 +1,140 @@
+[   0.0s] # monitor: port opened
+[   0.1s] ESP-ROM:esp32c6-20220919
+[   0.1s] Build:Sep 19 2022
+[   0.1s] rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+[   0.1s] Saved PC:0x4001975a
+[   0.1s] SPIWP:0xee
+[   0.1s] mode:DIO, clock div:2
+[   0.1s] load:0x40875730,len:0xdbc
+[   0.1s] load:0x4086b910,len:0xc34
+[   0.1s] load:0x4086e610,len:0x2e3c
+[   0.1s] entry 0x4086b910
+[   1.5s] [hubtype] wand (25 LEDs)
+[   4.5s] MEM tag=after-imports gct=300032 gcu=106848 gcf=193184 idf=183472 idfmax=172032
+[   4.6s] # booting -- Ctrl-C within 2s to stay at the REPL
+[   4.8s] # 2...
+[   5.8s] # 1...
+[   6.8s] 
+[   6.8s] ==================================================
+[   6.8s]   PlaygroundV5 -- Multi-Trigger Event Engine
+[   6.8s]   Hub type: wand
+[   6.8s]   Boot: fast
+[   6.8s] ==================================================
+[   7.0s]   ESPNow: active (MAC: B4:3A:45:8A:97:58)
+[   7.7s]   Battery: 4.04V, 81.2%
+[   7.8s]   PN532 firmware 1.6 (IC 0x32) -- NFC ready
+[   7.8s]   Accelerometer OK
+[   7.8s]   Accel wake-up (INT1) armed
+[   7.8s]   Light: 4 lux -> brightness x0.05
+[   7.9s]   Boot complete — all systems OK (1064 ms)
+[   8.0s] {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+[   8.0s] 
+[   8.0s]   Tap a TRIGGER tag to start programming
+[   8.0s] 
+[  13.2s] {"up": 12407, "type": "heartbeat"}
+[  18.5s] {"up": 17645, "type": "heartbeat"}
+[  23.7s] {"up": 22876, "type": "heartbeat"}
+[  28.9s] {"up": 28115, "type": "heartbeat"}
+[  34.2s] {"up": 33351, "type": "heartbeat"}
+[  38.3s]   NFC sleeping (30s idle) — move or press button to wake
+[  39.2s] {"up": 38382, "type": "heartbeat"}
+[  44.3s] {"up": 43467, "type": "heartbeat"}
+[  49.4s] {"up": 48564, "type": "heartbeat"}
+[  54.5s] {"up": 53661, "type": "heartbeat"}
+[  59.6s] {"up": 58746, "type": "heartbeat"}
+[  64.7s] {"up": 63843, "type": "heartbeat"}
+[  69.8s] {"up": 68942, "type": "heartbeat"}
+[  74.9s] {"up": 74026, "type": "heartbeat"}
+[  79.9s] {"up": 79124, "type": "heartbeat"}
+[  85.0s] {"up": 84221, "type": "heartbeat"}
+[  90.1s] {"up": 89318, "type": "heartbeat"}
+[  95.2s] {"up": 94403, "type": "heartbeat"}
+[ 100.3s] {"up": 99500, "type": "heartbeat"}
+[ 105.4s] {"up": 104597, "type": "heartbeat"}
+[ 110.5s] {"up": 109682, "type": "heartbeat"}
+[ 115.6s] {"up": 114779, "type": "heartbeat"}
+[ 120.7s] {"up": 119876, "type": "heartbeat"}
+[ 125.8s] {"up": 124961, "type": "heartbeat"}
+[ 130.9s] {"up": 130060, "type": "heartbeat"}
+[ 136.0s] {"up": 135157, "type": "heartbeat"}
+[ 141.1s] {"up": 140241, "type": "heartbeat"}
+[ 146.2s] {"up": 145338, "type": "heartbeat"}
+[ 151.3s] {"up": 150435, "type": "heartbeat"}
+[ 156.3s] {"up": 155520, "type": "heartbeat"}
+[ 161.4s] {"up": 160617, "type": "heartbeat"}
+[ 166.5s] {"up": 165714, "type": "heartbeat"}
+[ 171.6s] {"up": 170798, "type": "heartbeat"}
+[ 176.7s] {"up": 175895, "type": "heartbeat"}
+[ 181.8s] {"up": 180992, "type": "heartbeat"}
+[ 186.9s] {"up": 186077, "type": "heartbeat"}
+[ 192.0s] {"up": 191175, "type": "heartbeat"}
+[ 197.1s] {"up": 196273, "type": "heartbeat"}
+[ 202.2s] {"up": 201357, "type": "heartbeat"}
+[ 207.3s] {"up": 206454, "type": "heartbeat"}
+[ 212.4s] {"up": 211551, "type": "heartbeat"}
+[ 217.5s] {"up": 216636, "type": "heartbeat"}
+[ 222.6s] {"up": 221733, "type": "heartbeat"}
+[ 223.9s]   Movement detected — waking NFC
+[ 227.9s] {"up": 227031, "type": "heartbeat"}
+[ 233.1s] {"up": 232281, "type": "heartbeat"}
+[ 238.3s] {"up": 237508, "type": "heartbeat"}
+[ 243.6s] {"up": 242740, "type": "heartbeat"}
+[ 248.8s] {"up": 247978, "type": "heartbeat"}
+[ 254.0s] {"up": 253210, "type": "heartbeat"}
+[ 254.3s]   NFC sleeping (30s idle) — move or press button to wake
+[ 255.2s]   Movement detected — waking NFC
+[ 259.1s] {"up": 258312, "type": "heartbeat"}
+[ 264.4s] {"up": 263563, "type": "heartbeat"}
+[ 269.6s] {"up": 268800, "type": "heartbeat"}
+[ 272.2s] MEM tag=pre-import:melody gct=300032 gcu=113648 gcf=186384 idf=183312 idfmax=172032
+[ 272.6s] MEMSPAN tag=import:melody ms=402 dgcu=4880 gcf=178208 idf=52268
+[ 272.6s] {"slug": "melody", "type": "game_start"}
+[ 272.6s]   melody does not take 8 arguments; trying 7
+[ 273.3s] 
+[ 273.3s]   === MELODY BUILDER ===
+[ 273.3s]   Scan note tags (C, D, E, F, G, A, B, C high)
+[ 273.3s]   Tap ERASE to clear, press button to play back
+[ 273.3s]   Tap STOP or station stop to exit
+[ 273.3s] 
+[ 273.3s]   ESP-NOW stop
+[ 273.7s] 
+[ 273.7s]   === RETURNING TO PROGRAMMING MODE ===
+[ 273.7s] 
+[ 273.7s] {"slug": "melody", "type": "game_end"}
+[ 273.7s] MEM tag=post-game:melody gct=296960 gcu=128096 gcf=168864 idf=52268 idfmax=40960
+[ 273.8s] MEM tag=post-unload:melody gct=300032 gcu=104112 gcf=195920 idf=183312 idfmax=172032
+[ 273.8s] MEM tag=pre-import:melody gct=300032 gcu=107712 gcf=192320 idf=183312 idfmax=172032
+[ 274.2s] MEMSPAN tag=import:melody ms=398 dgcu=11072 gcf=177952 idf=52268
+[ 274.3s] {"slug": "melody", "type": "game_start"}
+[ 274.3s]   melody does not take 8 arguments; trying 7
+[ 275.0s] 
+[ 275.0s]   === MELODY BUILDER ===
+[ 275.0s]   Scan note tags (C, D, E, F, G, A, B, C high)
+[ 275.0s]   Tap ERASE to clear, press button to play back
+[ 275.0s]   Tap STOP or station stop to exit
+[ 275.0s] 
+[ 447.0s]   Exit tag detected: stop
+[ 447.3s] 
+[ 447.3s]   === RETURNING TO PROGRAMMING MODE ===
+[ 447.3s] 
+[ 447.4s] {"slug": "melody", "type": "game_end"}
+[ 447.4s] MEM tag=post-game:melody gct=296960 gcu=180784 gcf=116176 idf=52268 idfmax=40960
+[ 447.4s] MEM tag=post-unload:melody gct=296960 gcu=105216 gcf=191744 idf=52268 idfmax=40960
+[ 447.6s] {"up": 446809, "type": "heartbeat"}
+[ 452.9s] {"up": 452128, "type": "heartbeat"}
+[ 458.2s] {"up": 457349, "type": "heartbeat"}
+[ 463.4s] {"up": 462588, "type": "heartbeat"}
+[ 468.6s] {"up": 467817, "type": "heartbeat"}
+[ 473.9s] {"up": 473039, "type": "heartbeat"}
+[ 477.9s]   NFC sleeping (30s idle) — move or press button to wake
+[ 478.9s] {"up": 478063, "type": "heartbeat"}
+[ 482.5s]   Movement detected — waking NFC
+[ 484.2s]   Claimed by controller 5094
+[ 485.2s] {"up": 484418, "type": "heartbeat"}
+[ 490.3s] # monitor: port dropped (read failed: [Errno 6] Device not configured) -- retrying
+[ 491.3s] # monitor: port dropped ([Errno 2] could not open port /dev/cu.usbmodem101: [Errno 2] No such file or directory: '/dev/cu.usbmodem101') -- retrying
+[ 492.3s] # monitor: port dropped ([Errno 2] could not open port /dev/cu.usbmodem101: [Errno 2] No such file or directory: '/dev/cu.usbmodem101') -- retrying
+[ 493.3s] # monitor: port dropped ([Errno 2] could not open port /dev/cu.usbmodem101: [Errno 2] No such file or directory: '/dev/cu.usbmodem101') -- retrying
+[ 494.3s] # monitor: port opened
+[ 510.2s]   NFC sleeping (30s idle) — move or press button to wake
+[ 533.7s]   Movement detected — waking NFC

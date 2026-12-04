@@ -30,3 +30,11 @@ In progress: none. **Done.** See REPORT.md.
   Waiting for the user to start a game on it.
 - Companion on 1101 = B4:3A:45:80:CC:1C (SPLAT1). One `mpremote run h1_baseline.py` read (logs/h7_h1_companion.txt), then reset; serial_monitor only from here.
 - Order change: H6 step 5 (20 Dial resets) moved after H7 because Chrome holds the Dial port for H7.
+- 14:13 UTC H6 card mode PASS (user held the Dial on a card-writing screen of an example game): console shows tx card.exit id 25 ->
+  rx {"type":"ok","radio":true,"cmd":"card.exit"}, then fleet.scan id 26 ok, 13 devices listed, no "press back" text.
+  The Dial's not_serving reply to the first scan is not in the captured console (app sends card.exit only after it).
+- Device swap: user replaced wand 97:58 on port 101 with B4:3A:45:80:C3:E8 (old "PlaygroundV5" firmware, source main.py, no wand_main.mpy;
+  app shows it as X-80C3E8 "Needs update", cannot be claimed). 97:58 left with the 12_3_fixes wand_main.mpy (NOT restored yet; backup in logs/backup_wand101/).
+  The log shows no Find Me during its melody game, so H5b has no result yet.
+- User asked to update 80:C3:E8 to current code. deploy.py, mpremote, esptool hard reset + Ctrl-C, and wand_breakin.py all failed to get a REPL:
+  the log shows the old firmware ignores Ctrl-C. Waiting for the user to stop it by hand.
