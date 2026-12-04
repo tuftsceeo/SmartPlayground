@@ -47,13 +47,13 @@ LED_PARTS = {
     "right": (7, 8, 9, 10, 11, 12, 13),
 }
 
-# name -> (note value, octave offset). Values from the Bag2 companion's
-# NOTE_MIDI; the Jan 2026 wand-side controller used different values
-# (see README "Drift").
+# name -> (note value, octave offset). Values from the Jan 2026 wand-side
+# controller (Bag2 SP_NOTE_MAP), which played a scale on bench Splats
+# 2026-12-03; the Bag2 companion's NOTE_MIDI values were never heard there.
 NOTE_VALUES = {
-    "note_c": (0, 0), "note_d": (2, 0), "note_e": (4, 0), "note_f": (5, 0),
-    "note_g": (7, 0), "note_a": (9, 0), "note_b": (11, 0),
-    "note_c_high": (0, 1), "playnote": (0, 0),
+    "note_c": (1, 0), "note_d": (3, 0), "note_e": (6, 0), "note_f": (7, 0),
+    "note_g": (10, 0), "note_a": (13, 0), "note_b": (15, 0),
+    "note_c_high": (1, 1), "playnote": (1, 0),
 }
 
 ANIMAL_SOUNDS = {
@@ -64,8 +64,8 @@ ANIMAL_SOUNDS = {
 # ─── Splat write settings ─────────────────────
 
 NOTE_OCTAVE = 4
-NOTE_VELOCITY = 127
-NOTE_INSTRUMENT = 17
+NOTE_VELOCITY = 255
+NOTE_INSTRUMENT = 16
 SOUND_VOLUME = 255
 # note(): every call plays a short note. The previous one is stopped first and
 # each note is stopped (noteOff + soundOff) NOTE_MS after it starts, from
