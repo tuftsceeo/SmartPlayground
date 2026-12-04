@@ -65,3 +65,19 @@ worktree (12_3_fixes) on :8001 in Chrome; Dial = M5 Dial 3C:DC:75:EE:50:94 on /d
 - User request: "have a refresh not lose the login" — keep the unlock across a reload (e.g. remember it for the session) and, if possible,
   reconnect to the previously granted port without asking.
 - Blocks a demo piece: no, but in a classroom one stray click costs the teacher the code and the hub connection.
+
+## 6. Display-only game: Send says it's on the teacher hub, but the Dial doesn't list it and distribute fails `unknown_slug`
+- Time: 14:56 UTC 2026-12-04
+- Device: Dial 3C:DC:75:EE:50:94 (/dev/cu.usbmodem3101, C7 bdial_server.py); target icon display D-868748 (A0:F2:62:86:87:48, not on USB).
+- Step: H7 game 6, prompt "For the big display only: count down from 10 to 0, one number each second, then show a smiley face." → "Countdown Smiley",
+  icon-display code only (wand tab empty, Splat tab disabled).
+- Sim 60 s: display counted 10→0 and showed an orange smiley, repeating. No error lines. Chat not told anything.
+- What the log shows:
+  - Send to teacher hub → Send: success screen ("... is on the teacher hub!") after ~5 s. (The app's serial pane is a ~5 KB ring buffer, so the
+    file.* lines had scrolled out by the time I looked.)
+  - Distribute ("Send to stations", D-868748 only): `OUT {"cmd":"fleet.distribute","slug":"countdown_smiley","macs":["A0:F2:62:86:87:48"],"id":10}` →
+    `IN {"code": "unknown_slug", "id": 10, "type": "error"}`; dialog "Failed. D-868748 Failed".
+  - games.list right after (Games panel): color_match, rainbow_steps, heart_colors, frog_tap — no countdown_smiley; active still rainbow_steps.
+- Guess (not checked on the device): the file went in as countdown_smiley<designator>.py and the Dial's catalog only lists slugs that have a base
+  (wand) file, so a game with no wand file is invisible to fleet.distribute. I'll list /flash/games during H4 when the port is free.
+- Blocks a demo piece: yes for any display-only game sent through the Dial.
