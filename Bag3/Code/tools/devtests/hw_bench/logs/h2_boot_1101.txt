@@ -1,0 +1,45 @@
+[   0.0s] # monitor: port opened
+[   0.1s] ESP-ROM:esp32c6-20220919
+[   0.1s] Build:Sep 19 2022
+[   0.1s] rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+[   0.1s] Saved PC:0x4001975a
+[   0.1s] SPIWP:0xee
+[   0.1s] mode:DIO, clock div:2
+[   0.1s] load:0x40875730,len:0xdbc
+[   0.1s] load:0x4086b910,len:0xc34
+[   0.1s] load:0x4086e610,len:0x2e3c
+[   0.1s] entry 0x4086b910
+[   1.7s] [hubtype] wand (25 LEDs)
+[   5.6s] MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+[   6.1s] # booting -- Ctrl-C within 2s to stay at the REPL
+[   6.5s] # 2...
+[   7.5s] # 1...
+[   8.5s] 
+[   8.5s] ==================================================
+[   8.5s]   PlaygroundV5 -- Multi-Trigger Event Engine
+[   8.5s]   Hub type: wand
+[   8.5s]   Boot: fast
+[   8.5s] ==================================================
+[   8.7s]   ESPNow: active (MAC: B4:3A:45:8A:8F:D8)
+[   9.8s]   Battery: 4.07V, 82.9%
+[   9.9s]   PN532 firmware 1.6 (IC 0x32) -- NFC ready
+[   9.9s]   Accelerometer OK
+[   9.9s]   Accel wake-up (INT1) armed
+[  10.0s]   Light: 0 lux -> brightness x0.05
+[  10.0s]   Boot complete — all systems OK (1489 ms)
+[  10.4s] {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gait_detector", "gestures", "goalrace", "hot_potato", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "quiet_test", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+[  10.5s] 
+[  10.5s]   Tap a TRIGGER tag to start programming
+[  10.5s] 
+[  15.8s] {"up": 14949, "type": "heartbeat"}
+[  21.1s] {"up": 20238, "type": "heartbeat"}
+[  26.3s] {"up": 25493, "type": "heartbeat"}
+[  31.6s] {"up": 30762, "type": "heartbeat"}
+[  36.8s] {"up": 36018, "type": "heartbeat"}
+[  40.5s]   NFC sleeping (30s idle) — move or press button to wake
+[  40.7s]   Movement detected — waking NFC
+[  42.3s] {"up": 41469, "type": "heartbeat"}
+[  47.5s] {"up": 46702, "type": "heartbeat"}
+[  52.8s] {"up": 51977, "type": "heartbeat"}
+[  58.1s] {"up": 57235, "type": "heartbeat"}
+[  60.1s] # monitor: done

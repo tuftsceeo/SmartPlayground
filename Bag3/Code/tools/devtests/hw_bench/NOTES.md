@@ -1,0 +1,22 @@
+# hw_bench working notes (raw; REPORT.md is the summary)
+
+## H1 baseline (2026-12-04 02:21-02:26)
+| Port | Device | MAC | vs repo |
+|---|---|---|---|
+| /dev/cu.usbmodem101 | wand (old) | B4:3A:45:8A:97:58 | all manifest files = de3404fe except lib/hubtype.py (local config); lib/game_tags.py differs from dbb274ea (expected) |
+| /dev/cu.usbmodem1101 | wand (new) | B4:3A:45:8A:8F:D8 | same as above; 23 extra files not in the manifest (old Splat host / lobby libs, games/) |
+| /dev/cu.usbmodem3101 | Broadcast Dial | 3C:DC:75:EE:50:94 | all DIAL_FILES = dbb274ea; 21 extra files (UIFlow res/, tools/, stats.log, active.txt) |
+
+Neither wand is B4:3A:45:8A:9F:84, the spare named in the shared plan, and the user named no spare, so H5 is skipped.
+Logs: logs/h1_*.txt (every file's sha256). Compare: `python3 h1_compare.py logs/h1_101.txt wand dbb274ea de3404fe`.
+Note: on the C6, machine.unique_id() reads B4:3A:45:FF:FE:8A (EUI-64 style), not the MAC; the script now reads the MAC from network.
+Note: the log shows the wand boot countdown is "Ctrl-C within 2s", not 30 s.
+
+## H2 radio memory (IDF HEAP_DATA largest free block)
+| Device | Before radio (boot log) | After boot (program stopped, h1 script) |
+|---|---|---|
+| wand 101 | `MEM tag=after-imports idf=183472 idfmax=172032` | largest 172032 (371648-byte region), gc free 201024 |
+| wand 1101 | `MEM tag=after-imports idf=183472 idfmax=172032` | largest 172032, gc free 200720 |
+| Dial | boot log has no IDF figure (only GC: `mem[after _init_nfc]: free=60448`) | largest 7680 (8 KB region); main 240264-byte region free=2236 largest=1536 minfree=216; gc free 60416 |
+The log shows the wand's largest block is the same before and after the radio is up. The Dial's main DRAM region is nearly exhausted after boot (2236 B free, min 216 B); its boot log shows mode IDLE.
+Logs: logs/h2_boot_*.txt.
