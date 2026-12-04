@@ -242,3 +242,28 @@ Needs MicroPython **v1.28.0** for the C6. Copy `main.py`, `jumpin.py`, `stubs.py
 `mini_splat.py`, `hubtype.txt` to the root and `lib/` to `/lib` (not `tests/`). `main.py` runs on boot
 (no `boot.py`); a 2 s Ctrl-C window opens at boot, and `stdin_drain` keeps Ctrl-C
 working in the main loop.
+
+## Calibrated colours: wand, Splat, companion
+
+Set by eye 2026-12-03 from photos, with the wand treated as correct (its values were not changed).
+Wand: `Wand Module/lib/leds.py` code values, before light-sensor scaling. Splat: `splat_api.COLOR_RGB`.
+Companion: `main.py` `ID_RGB`, shown as the peak pixel (stored value x 0.6 x 0.1); ID colours only.
+
+| Colour | Wand | Splat | Companion peak |
+|---|---|---|---|
+| red | 130, 0, 0 | 255, 0, 0 | 7, 0, 0 |
+| orange | 120, 40, 0 | 255, 66, 0 | |
+| amber | 120, 80, 0 | 255, 140, 0 | |
+| yellow | 110, 120, 0 | 255, 230, 0 | 7, 5, 0 |
+| lime | 50, 210, 0 | 150, 255, 0 | |
+| green | 0, 230, 0 | 0, 255, 0 | 0, 7, 0 |
+| teal | 0, 180, 100 | 0, 255, 110 | |
+| cyan | 0, 180, 240 | 0, 255, 200 | 0, 7, 6 |
+| blue | 0, 20, 255 | 0, 5, 255 | 0, 0, 8 |
+| purple | 50, 0, 250 | 110, 0, 255 | 5, 0, 8 |
+| magenta | 120, 0, 160 | 255, 0, 170 | |
+| pink | 200, 80, 120 | 255, 49, 85 | 8, 1, 3 |
+| white | 140, 150, 150 | 232, 255, 197 | 7, 8, 6 |
+
+Amber, lime and teal were accepted as "ok" without fine tuning. When the Splat shows a companion's
+ID code, `SPLAT_ID_RGB` overrides red (255, 0, 24) and purple (50, 0, 255).
