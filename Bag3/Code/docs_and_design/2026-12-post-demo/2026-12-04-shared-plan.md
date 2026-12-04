@@ -73,3 +73,24 @@ file, and reads the other's with `git fetch`.
   one demo wand (A0:F2:62:85:81:D8), the spare wand B4:3A:45:8A:9F:84 for H5. The user confirms ports.
 - **Time (about 3 h):** H3 cut to 75 min. Wand H4 runs on the spare during H3; Dial H4 is 20 resets;
   demo-wand H4 after H3. Order: H1, H2, H3 (+ spare H4), Dial H4, demo-wand H4, H5, end check.
+
+## Addendum 2026-12-04 12:55 UTC: round 2 for the local agent (about 1 h)
+
+Same ground rules. Write only `hw_bench/` (logs, NOTES, REPORT2.md, STATUS). The cloud agent folds results in.
+
+- **H6 Dial on 12_3_fixes** (Dial 3C:DC:75:EE:50:94; not in tomorrow's demo, so it may be written).
+  1. Back up the Dial's `/flash/bdial_server.py` to `hw_bench/logs/backup_dial/`.
+  2. Copy only `TeacherTools/BroadcastDial/BDialFirmware/bdial_server.py` from origin/12_3_fixes (C7 `card.exit`)
+     per HARDWARE_PROTOCOL.md, then a plain reset. Record it in `hw_bench/` (cloud updates DEVICE_VERSIONS.md).
+  3. **H2 again:** the same after-boot DRAM reading as H1/H2. Compare with 2236 B free / min 216 B. Pass = boots,
+     heartbeats, no traceback; report the numbers whatever they are.
+  4. **Card mode** (needs the user and ChatBroadcast in Chrome on 12_3_fixes): the user puts the Dial on a card
+     screen (e.g. tag writing), then scans from the app. Pass = the log shows `card.exit` handled and the scan
+     lists the Dial with no "press back" message. If the user is away, mark "not run (needs user)".
+  5. **H4 again:** 20 resets. Pass = 20/20 reach the main loop.
+  6. Leave the C7 file on the Dial (it's the branch's code); note it in STATUS.
+- **H5b Find Me (optional, only if the user says a bench wand may be changed).** On ONE wand: back up its
+  `/wand_main.mpy`, copy `Wand Module/flash_bundle/wand_main.mpy` from origin/12_3_fixes, reset, start a game,
+  send Find Me from the Dial/app. Pass = the log shows `findme: kept <game>`, no `finddevice` start, no game exit.
+  Then restore the backup, reset, and confirm the hash matches H1. Skip if no answer.
+- **Don't:** flash wands without that answer, touch companions, or work the NFC Bad ACK / Dial stall notes.
