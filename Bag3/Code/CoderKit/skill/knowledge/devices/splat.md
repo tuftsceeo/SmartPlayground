@@ -44,8 +44,13 @@ It holds this companion's one Splat:
 
 | Member | Meaning |
 |---|---|
-| `splats.unit(0)` | the Splat: `color(name)`, `color(name, part)`, `note(name)`, `sound(name)`, `play([name, ...])`, `off()` |
+| `splats.unit(0)` | the Splat: `color(name)`, `color(name, part)`, `note(name)`, `sound(name)`, `play([name, ...])`, `waiting(color)`, `off()` |
 | `splats.poll()` | call every loop: `("press", 0)`, `("release", 0)` or `None` |
+
+Never leave the Splat dark while a game runs. When it is waiting for a press, call
+`pad.waiting(color)` (a color name such as `"turnblue"`): one light spins around the inner ring
+until the next `color`, `sound`, `note`, `play` or `off`. Call it again when a press's effect
+ends (for example after the color flash). It changes only the inner ring.
 
 Sounds: `note(name)` plays a short note (about 0.4 s) every time it is called and stops by
 itself. Never hold, time or stop a note (no sleeps or timers around it, no `off()` for it). Call
@@ -76,11 +81,13 @@ import time
 
 SPLATS_LOCAL = 1
 LOOP_MS = 20
+FLASH_MS = 500
 
 
 def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
     pad = splats.unit(0)
-    pad.color("turngreen")
+    pad.waiting("turngreen")       # never dark: spin while waiting for a press
+    flash_end = None
     while True:
         msg_type, data, _mac = enow.poll()
         if msg_type in ("stop", "start_game"):
@@ -90,8 +97,13 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
 
         ev = splats.poll()
         if ev and ev[0] == "press":
+            pad.color("turnblue")
             pad.sound("dog")
+            flash_end = time.ticks_add(time.ticks_ms(), FLASH_MS)
             enow.broadcast({"type": "your_game", "from": "splat", "e": "press"})
+        if flash_end is not None and time.ticks_diff(time.ticks_ms(), flash_end) >= 0:
+            flash_end = None
+            pad.waiting("turngreen")   # the press's effect is over: spin again
 
         time.sleep_ms(LOOP_MS)
 ```
@@ -108,4 +120,5 @@ Splat names it, for example by a color the wand chose. Keep each file short: und
 - `SPLATS_LOCAL = 1` and the eight-argument `play()` above.
 - `enow.poll()` every loop; return on `"stop"` / `"start_game"`.
 - `splats.poll()` every loop; only SPLAT ACTION NAMES.
+- The Splat is never dark during the game: `pad.waiting(color)` while it waits for a press.
 - No NFC, sound, motion, shapes or Bluetooth code, and no `leds` calls: show everything on the Splat.
