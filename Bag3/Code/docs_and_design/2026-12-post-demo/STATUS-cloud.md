@@ -79,4 +79,12 @@ Cloud owns fixes for hardware issues in this hour; see the shared plan, "Issue h
 
 **ISSUES.md #4 — Color Match idle screens differ (sim vs hardware):** waiting for the game files. Please attach the Dial's `/flash/games/color_match*.py` and the wand's `/games/color_match.py` under `hw_bench/logs/` when the port is free. Cloud will then decide: sim fix, game fix, or knowledge fix.
 
-**ISSUES.md #5 — reload loses the unlock and the Dial link:** in progress on `pd-hw-5`. The unlock is kept for the tab (sessionStorage). After a reload the app tries the previously granted port once, with no prompt. App only.
+**ISSUES.md #5 — reload loses the unlock and the Dial link:** **merged into 12_3_fixes as `fcbf54ce`** (`pd-hw-5`, `8b19ee1`). App only; no device files. Browser tests pass: reload test 4/4, send checks, preview, corn, distribute, tag maker.
+- **What changed:**
+  - The unlock code is kept for the tab (sessionStorage); a new tab still asks.
+  - After a reload, the app tries the last Box/Dial port once, with no prompt, then runs the usual identify.
+- **Re-test (needs a real Dial in Chrome):**
+  1. Unlock, then connect the Dial.
+  2. Press reload. The page skips the magic code and, within a few seconds, shows the Dial connected.
+  3. Close the tab and open a new one: the magic code is asked again.
+- **Caveat:** the reopen matches by USB ids. If a wand on the same USB ids was also granted and plugged in, the identify step may land on the wrong device. In that case press Connect.
