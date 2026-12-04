@@ -33,8 +33,9 @@ export function baselineTags(slug) {
  * @param {string[]} opts.stations    station names; empty until stations are implemented
  * @param {number}   opts.displays    icon displays the game needs; defaults to 0
  * @param {number}   opts.splats      Splats the game needs; defaults to 0
+ * @param {boolean}  opts.wand        false when the game has no wand file: no wand, no game tags
  */
-export function buildHardwareReqs({ code, gameName, declared, minWands, stations, displays, splats } = {}) {
+export function buildHardwareReqs({ code, gameName, declared, minWands, stations, displays, splats, wand = true } = {}) {
     const slug = slugify(gameName || "") || "game";
 
     // The code's own COMMANDS set outranks everything: it is what the wand
@@ -43,7 +44,9 @@ export function buildHardwareReqs({ code, gameName, declared, minWands, stations
     // neither.
     const fromCode = extractGameTags(code);
     let specific;
-    if (fromCode.declared) {
+    if (!wand) {
+        specific = [];
+    } else if (fromCode.declared) {
         specific = fromCode.tags;
     } else if (declared && declared.length) {
         specific = dropWandBuiltins(declared);
@@ -57,7 +60,7 @@ export function buildHardwareReqs({ code, gameName, declared, minWands, stations
     }
     return {
         slug,
-        minWands: minWands || 1,
+        minWands: wand ? (minWands || 1) : 0,
         displays: displays || 0,
         splats: splats || 0,
         stations: stations || [],
@@ -104,8 +107,7 @@ const DEVICE_ICONS = { wand: "wand", display: "iconDisplay", station: "station",
  * The devices a game needs, in words: [{kind, label}], in the order wands,
  * icon displays, stations, Splats, NFC tags. One device is named without a
  * number ("wand", "icon display"); two or more are counted ("3 wands").
- * Wands are always listed.
- * The rest are listed only at 1 or more.
+ * Each kind is listed only at 1 or more.
  *
  * Shared by the send overlay's pills and the My games / Example games
  * cards, so both say the same thing.
@@ -114,7 +116,7 @@ const DEVICE_ICONS = { wand: "wand", display: "iconDisplay", station: "station",
 export function deviceNeeds({ wands = 1, displays = 0, stations = 0, splats = 0, nfcTags = 0 } = {}) {
     const say = (count, one, many) => (count === 1 ? one : `${count} ${many}`);
     const out = [];
-    out.push({ kind: "wand", label: wands >= 2 ? `${wands} wands` : "wand" });
+    if (wands >= 1) out.push({ kind: "wand", label: say(wands, "wand", "wands") });
     if (displays >= 1) out.push({ kind: "display", label: say(displays, "icon display", "icon displays") });
     if (stations >= 1) out.push({ kind: "station", label: say(stations, "station", "stations") });
     if (splats >= 1) out.push({ kind: "splat", label: say(splats, "Splat", "Splats") });
@@ -133,7 +135,7 @@ export function requirementPills(reqs) {
     if (!reqs) return [];
     const baseline = baselineTags(reqs.slug);
     const needs = deviceNeeds({
-        wands: reqs.minWands || 1,
+        wands: reqs.minWands ?? 1,
         displays: reqs.displays || 0,
         stations: (reqs.stations || []).length,
         splats: reqs.splats || 0,

@@ -2933,8 +2933,11 @@ class App {
 
     /** Recompute the hardware requirements from the current code + declared tags. */
     refreshHardware(code) {
+        // Built from the files the game has: no wand file, no wand or tags.
+        const wand = !!getCode(DEFAULT_ROLE).trim();
         this.hardware = buildHardwareReqs({
-            code: code !== undefined ? code : getCode(DEFAULT_ROLE),
+            code: wand ? (code !== undefined ? code : getCode(DEFAULT_ROLE)) : '',
+            wand,
             gameName: this.gameName,
             declared: this.declaredTags,
             minWands: this.simSettings?.wands,
