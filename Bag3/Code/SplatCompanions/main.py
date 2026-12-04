@@ -596,8 +596,7 @@ def _boot():
     import mini_splat
     splat = mini_splat.MiniSplat()
     splat.code = _id_code()
-    print("  Splat: %s" % ("pinned " + mini_splat._read_mac() if mini_splat._read_mac()
-                           else "first Splat found by name"))
+    print("  Splat: first Splat found by name (no pairing kept)")
     _emit({"type": "identity", "device": "splat_mini", "version": MINI_VERSION,
            "hub": HUB_TYPE, "games": sorted(list(BUILTIN_GAMES) + game_store.slugs())})
     leds.off()
@@ -652,8 +651,9 @@ def main():
 
             if splat.take_connect():
                 print("  Splat connected")
-                splat.glow()
                 _flash(BLUE, 2)
+            if splat.take_settled():     # ID code on the Splat once the link holds
+                splat.glow()
             for i, ev in splat.poll():
                 if ev == "press":
                     _invalidate()

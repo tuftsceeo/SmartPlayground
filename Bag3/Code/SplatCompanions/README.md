@@ -60,13 +60,19 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
 - **Boot:** prewarm ESP-NOW (onboard antenna), then BLE, **before any other import**; then
   `ESPNowManager.init()`, MAX17048 (optional), then the Splat link. BLE-first fails with
   `WiFi Out of Memory` (see `known_issues/2026-11-12-splat-host-v129-firmware.md`).
-- **Splat link:** first Splat advertising by name, or the one in `/splat_mac.txt`
-  (`AB:42:00:00:7E:B6`, optional). Reconnects by address if dropped. Discovery scanning is
-  paused while a game runs (it starved ESP-NOW on the C6).
-- **Splat pin:** the first Splat found is saved to `/splat_mac.txt`, so the companion stays
-  tied to it; delete the file to re-pair. With several unpinned companions in range, the first
-  to connect to a Splat wins it and pins it, so power companions up one at a time near their
-  own Splat, or write `/splat_mac.txt` at flash time.
+- **Splat link, no permanent pairing (user 2026-12-03):** every boot starts unpaired; nothing
+  is saved. The companion takes the first Splat it sees advertising by name, first come first
+  served, after a random wait of 0–`CONNECT_JITTER_MS` (1500 ms) before each attempt so
+  companions switched on together do not all try one Splat at once (`mini_splat.py`). A failed
+  or timed-out attempt (up to `splat_link.CONNECT_TIMEOUT_MS`, 20 s) or a dropped link forgets
+  the Splat and searches again, so a battery swap needs nothing. A connected Splat stops
+  advertising (`splat_hub.close_all` notes it), so a second companion does not find it; one
+  that found it before it connected fails its attempt and searches again. Discovery scanning
+  is paused while a game runs (it starved ESP-NOW on the C6), so a link dropped in a game
+  retries its own Splat by address until the game ends, then searches. Older builds saved
+  `/splat_mac.txt`; it is deleted at boot and never read.
+- **Pairing settle:** `PAIR_SETTLE_MS` (5 s) after a connect, if the link held, the
+  companion shows its ID code on the Splat (`glow()`); a drop before then sends nothing.
 - **Brightness:** `FIXED_BRIGHTNESS = 0.1` (was 0.5: far too bright, user 2026-12-02) is set as `brightness.MULTIPLIER` in `_boot()` after the
   radio, where the wand calibrates from its OPT3002 (the companion has no light sensor). The
   `leds.Leds` wrapper scales every pixel write by it.
@@ -81,7 +87,7 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
   pull progress, pull ok/fail, game refused, Splat connected, an idle Splat press, `battery`.
 - **ID code on the Splat:** shown steady (one `setLEDs` per segment, no breathing over BLE) in
   3 left / middle / right bands of about equal area, `mini_splat.SEGMENTS` = LEDs 0–3 + 13,
-  4–6 + 11–12, 7–10, on connect, after a game and in
+  4–6 + 11–12, 7–10, 5 s after connect, after a game and in
   Find Me. A game owns the Splat while it runs. Layout from `tests/games/splatmap` on hardware
   (2026-12-02): indexes run clockwise from the lower-left arm, inner/outer per arm.
 - **Idle:** answers ESP-NOW `stop`, `start_game` (by name), `battery`, `code_push`,
@@ -160,7 +166,7 @@ released.
 Read `Bag3/Code/HARDWARE_PROTOCOL.md` first. To the root: `main.py`, `jumpin.py`, `stubs.py`,
 `mini_splat.py`, `capsule_boot.py` **as `boot.py`**, and a `hubtype.txt` containing
 `splat_capsule` (not the repo's `hubtype.txt`, which says `splat_mini`). `lib/` to `/lib`.
-Not `tests/`. Optional `/splat_mac.txt` to pin its Splat.
+Not `tests/`.
 
 ## Pull hub and status kind
 
@@ -215,7 +221,7 @@ Run at bring-up, only if a u.FL antenna is physically fitted to the board.
 
 `python3 Bag3/Code/SplatCompanions/tests/test_companion.py` boots the real `main.py` on a
 fake radio and fake Splat and checks boot order, status fields and size, the `cls` rule,
-`set_config`, `CLASS_ONLY`, Find Me (idle and in game), `splat_join`, the Splat pin, a lobby
+`set_config`, `CLASS_ONLY`, Find Me (idle and in game), `splat_join`, pairing (no pin, stale pin file removed, 5 s settle, drop, battery swap, two companions and one Splat), a lobby
 refusal, and `code_push` pulls served by the Dial's real `code_sender.py` (`_splat` file),
 including the `tests/games/splatping` files, and the `splatsoak` load test (colour and sound
 timing, press replies, a Splat relink, missed wand messages, stop), the ID code (formula

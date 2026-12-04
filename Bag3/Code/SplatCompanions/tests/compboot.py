@@ -75,7 +75,8 @@ _WATCH = (FLASH, wandsim.STUBS)
 _PATHS = {
     "game_store": {"GAMES_DIR": GAMES_DIR, "LAST_PULLED": GAMES_DIR + "/last_pulled.txt"},
     "game_slots": {"GAMES_DIR": GAMES_DIR, "SLOTS": GAMES_DIR + "/slots.json"},
-    "mini_splat": {"MAC_PATH": MAC_PATH},
+    # CONNECT_JITTER_MS 0: boots connect as before; the pairing tests set it.
+    "mini_splat": {"MAC_PATH": MAC_PATH, "CONNECT_JITTER_MS": 0},
     "device_cfg": {"PATH": CFG_PATH},
     "stdin_drain": {"select": _Select},
 }

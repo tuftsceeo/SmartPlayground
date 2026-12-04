@@ -79,8 +79,11 @@ r = last_report(b)
 check("status: kind is splat_companion", r.get("kind") == "splat_companion", str(r))
 check("status: v reported, no cls/r when unassigned and idle",
       r.get("v") == b.m.MINI_VERSION and "cls" not in r and "r" not in r, str(r))
-check("pin: first Splat found saved to /splat_mac.txt", compboot.read_pin() == SPLAT_A,
-      str(compboot.read_pin()))
+check("no pin: the Splat found is not saved", compboot.read_pin() is None, str(compboot.read_pin()))
+b = boot(pin=SPLAT_B, splats=(SPLAT_A,))
+check("no pin: a stale /splat_mac.txt (another Splat) is deleted and ignored",
+      compboot.read_pin() is None and b.m.splat.connected and b.m.splat.address() == SPLAT_A
+      and "removed old pairing" in b.out(), str(b.m.splat.address()))
 
 # cls rule: unassigned accepts another controller's message
 b.send({"type": "start_game", "name": "jumpin", "cls": OTHER})
@@ -245,7 +248,7 @@ check("splat_join: game not installed -> error flash, no start", len(errs) == 1 
 b = boot(pin=SPLAT_B, splats=(SPLAT_B,))
 b.bcast({"type": "splat_join", "s": SPLAT_B, "name": None})
 b.run(500)
-check("splat_join: pinned Splat, no name, no cls -> nothing started, stays unassigned",
+check("splat_join: (stale pin file), no name, no cls -> nothing started, stays unassigned",
       starts(b) == [] and compboot.read_cfg() is None, str(compboot.read_cfg()))
 b.bcast({"type": "splat_join", "s": SPLAT_B, "name": None, "cls": OWN})
 b.run(2500)
@@ -508,8 +511,9 @@ check("id code: this batch (B4:3A:45:80:..) differs in light 1",
       [names([0xB4, 0x3A, 0x45, 0x80, x, y])[0] for x, y in ((0xC0, 0x20), (0xAA, 0x10), (0xCC, 0x1C))]
       == ["BLUE", "GREEN", "RED"])
 check("id code: this companion's code on boot", b.m.splat.code == CODE, str(b.m.splat.code))
+b.run(sys.modules["mini_splat"].PAIR_SETTLE_MS)
 segs = [(d[2] | d[3] << 8, tuple(d[4:7])) for n, d in b.splat().cmds() if n == "setLEDs"]
-check("id code: Splat shows it steady in 3 segments on connect",
+check("id code: Splat shows it steady in 3 segments, PAIR_SETTLE_MS after connect",
       segs[:3] == [(0x200F, CODE[0]), (0x1870, CODE[1]), (0x0780, CODE[2])], str(segs[:4]))
 check("brightness: MULTIPLIER is FIXED_BRIGHTNESS after boot", brightness.MULTIPLIER == b.m.FIXED_BRIGHTNESS,
       str(brightness.MULTIPLIER))
@@ -890,5 +894,97 @@ check("off(): OFF_SENDS_ALLTASKS = False drops allTasksOff only",
       [n for t, n, d in b.splat().writes[q:] if n in SOUNDISH] == ["soundOff", "allLEDsOff"],
       str(b.splat().cmds()[-3:]))
 api.OFF_SENDS_ALLTASKS = True
+
+# ── Pairing (user 2026-12-03): nothing kept; first Splat seen, after a random wait;
+# a failed attempt or a drop forgets it and searches again; the ID code goes to the
+# Splat PAIR_SETTLE_MS after connect, only if the link held. ──
+def glow_writes(b, since=0):
+    return [(t, d[2] | d[3] << 8) for t, n, d in b.splat().writes[since:] if n == "setLEDs"]
+
+
+b = boot(splats=(SPLAT_A,))
+ms = sys.modules["mini_splat"]
+t0 = b.m.splat._linked_at
+check("pairing: connected, settle timer running", b.m.splat.connected and t0 is not None, str(t0))
+b.run(t0 + ms.PAIR_SETTLE_MS - 100 - b.sim.now)
+check("pairing: no ID code on the Splat before PAIR_SETTLE_MS", glow_writes(b) == [], str(glow_writes(b)))
+b.run(300)
+g = glow_writes(b)
+check("pairing: ID code (3 segments) sent PAIR_SETTLE_MS after connect",
+      [m for t, m in g] == [0x200F, 0x1870, 0x0780] and all(t - t0 >= ms.PAIR_SETTLE_MS for t, m in g), str(g))
+
+b = boot(splats=(SPLAT_A,))
+t0 = b.m.splat._linked_at
+b.run(t0 + 3000 - b.sim.now)
+disc = b.m.splat.hub.discoveries
+b.comp.ble.drop(SPLAT_A)               # drop at 3 s; the Splat advertises again
+b.run(2500)
+check("pairing: a drop at 3 s sends no ID code", glow_writes(b) == [], str(glow_writes(b)))
+check("pairing: after the drop it forgets the Splat and searches again (no reconnect by address)",
+      "forgetting AB:42:00:00:7E:B6" in b.out() and b.m.splat.hub.discoveries > disc,
+      "discoveries %d -> %d" % (disc, b.m.splat.hub.discoveries))
+t1 = b.m.splat._linked_at
+b.run(ms.PAIR_SETTLE_MS + 500)
+check("pairing: found again; ID code PAIR_SETTLE_MS after the new connect",
+      b.m.splat.connected and t1 is not None and t1 > t0 + 3000
+      and glow_writes(b) and all(t - t1 >= ms.PAIR_SETTLE_MS for t, m in glow_writes(b)),
+      str((t0, t1, glow_writes(b))))
+
+# Battery swap: the Splat goes away, another is switched on; the companion takes it.
+b.comp.ble.periph(SPLAT_A).available = False
+b.comp.ble.drop(SPLAT_A)
+b.comp.splat(SPLAT_B)
+b.run(12000)
+check("pairing: battery swap -> the new Splat is found and connected",
+      b.m.splat.connected and b.m.splat.address() == SPLAT_B, str(b.m.splat.address()))
+
+# Two companions, one Splat: one connects; the other's attempt fails, it keeps no
+# address and goes back to searching (a connected Splat stops advertising).
+ms = sys.modules["mini_splat"]          # this boot's copy (boot() re-imports the tree)
+sim2, bus2 = wandsim.new_sim()
+w1 = wandsim.Wand(sim2, bus2, "AA:00:00:00:00:01", "c1")
+w2 = wandsim.Wand(sim2, bus2, "AA:00:00:00:00:02", "c2")
+shared = w1.ble.periph(SPLAT_A) or w1.splat(SPLAT_A)
+w2.ble.periphs.append(shared)
+pair = {}
+
+
+def companion(name, jitter):
+    def run():
+        import time as _t
+        m = ms.MiniSplat()
+        m._jitter = lambda: jitter
+        pair[name] = m
+        while True:
+            m.take_connect()
+            m.poll()
+            _t.sleep_ms(5)
+    return run
+
+
+old = sys.stdout
+sys.stdout = buf2 = __import__("io").StringIO()
+try:
+    sim2.spawn("c1", companion("c1", 0), w1)
+    sim2.spawn("c2", companion("c2", 1500), w2)
+    sim2.run(1400)
+    both = [pair[n].hub.links[0].mac_address for n in ("c1", "c2")]
+    sim2.run(30000)
+finally:
+    sys.stdout = old
+c1, c2 = pair["c1"], pair["c2"]
+check("two companions: both found the one Splat before either connected", both == [SPLAT_A, SPLAT_A], str(both))
+check("two companions: the first (no wait) holds the Splat",
+      c1.connected and c1.address() == SPLAT_A, str(c1.address()))
+check("two companions: the second's attempt failed; it keeps no address and searches again",
+      not c2.connected and c2.address() is None and c2.hub.links[0].failed_attempts >= 1
+      and c2.hub.discoveries >= 2, "addr %s failed %d discoveries %d" % (
+          c2.address(), c2.hub.links[0].failed_attempts, c2.hub.discoveries))
+check("two companions: nothing pinned or saved", compboot.read_pin() is None)
+ms.CONNECT_JITTER_MS = 1500
+draws = [ms.MiniSplat._jitter(c1) for _ in range(300)]
+ms.CONNECT_JITTER_MS = 0
+check("pairing: the wait before an attempt is random in 0..1500 ms",
+      min(draws) >= 0 and max(draws) <= 1500 and max(draws) - min(draws) > 1000, str((min(draws), max(draws))))
 
 check.finish("companion tests passed")
