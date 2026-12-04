@@ -450,6 +450,31 @@ function swatch(name) {
  * `link.state`; `toast` reports errors. Status lines are short in simple
  * mode and full sentences in advanced mode.
  */
+/** The controller refused a fleet.* because it is on a read/write card
+ *  screen (radio off for NFC). See known_issues/2026-12-02-controller-card-mode-blocks-app.md. */
+export function isNotServing(e) {
+  return /^not_serving\b/.test(e?.message ?? "");
+}
+
+export function cardScreenText(name = "Box") {
+  return `The ${name} is on a card screen — press back on it.`;
+}
+
+/** fleet.scan; on not_serving, send card.exit once (back to home, radio on)
+ *  and retry the scan once. Firmware without card.exit answers it with an
+ *  error, and the retry's not_serving is what the caller sees. */
+export async function scanLeavingCardScreen(sendCmd) {
+  try {
+    return await sendCmd({ cmd: "fleet.scan" });
+  } catch (e) {
+    if (!isNotServing(e)) throw e;
+  }
+  try {
+    await sendCmd({ cmd: "card.exit" });
+  } catch (_) { /* older firmware: fall through to the retry */ }
+  return await sendCmd({ cmd: "fleet.scan" });
+}
+
 export class DistributeOverlay {
   constructor({ app, showOverlay, hideOverlay, toast }) {
     this.app = app;
@@ -611,10 +636,12 @@ export class DistributeOverlay {
     this._setStatus(isSimple() ? "Looking…" : "Looking for wands and stations…");
     this.render();
     try {
-      await this.device.sendCmd({ cmd: "fleet.scan" });
+      await scanLeavingCardScreen((cmd) => this.device.sendCmd(cmd));
     } catch (e) {
       this.state.endScan();
-      this._setStatus(isSimple() ? "Scan failed." : `Scan failed: ${e.message}`);
+      const name = this.device?.deviceInfo?.device === "broadcast_dial" ? "Dial" : "Box";
+      this._setStatus(isNotServing(e) ? cardScreenText(name)
+        : isSimple() ? "Scan failed." : `Scan failed: ${e.message}`);
       this.toast(`Scan failed: ${e.message}`, true);
       this.render();
     }

@@ -139,6 +139,26 @@ srv.fleet = None
 srv.do_fleet_scan({}, 7)
 check("fleet.scan during a scan: not_serving",
       srv.link.sent[-1].get("code"), "not_serving")
+
+# card.exit (known issue 2026-12-02): from a card screen, back to the menu
+# with the field off and the radio up, the open app scan closed, ok sent.
+_ev = []
+srv._tag_event = lambda state, why=None, end=True: _ev.append((state, why))
+srv.do_card_exit({}, 8)
+r = srv.link.sent[-1]
+check("card.exit replies ok", (r.get("type"), r.get("id"), r.get("cmd")), ("ok", 8, "card.exit"))
+check("card.exit: menu", srv._write_state, BS.W_MENU)
+check("card.exit: field off", srv._nfc_field_on, False)
+check("card.exit: radio back on", srv.code.is_on)
+check("card.exit reports radio", r.get("radio"), True)
+check("card.exit cancels the open app scan", _ev, [("failed", "cancelled")])
+check("card.exit in handlers", '"card.exit": self.do_card_exit,' in open(os.path.join(BB, "bbox_server.py")).read())
+srv.do_card_exit({}, 9)
+check("card.exit at the menu: ok, no cancel", (srv.link.sent[-1].get("type"), len(_ev)), ("ok", 1))
+del srv._tag_event
+n = len(srv.link.sent)
+check("fleet.* after card.exit: served", srv._fleet_ready(10) is not None and len(srv.link.sent) == n)
+srv.fleet = None
 srv._to_menu()
 
 # arm / disarm: accepted no-ops (reply ok, change nothing).
