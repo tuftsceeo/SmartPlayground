@@ -1,0 +1,21 @@
+host 16:24:38
+Connected successfully!
+connect True 616420
+616421 setLEDsON blue True
+617422 noteOn C 1 4 True
+617823 noteOff C True
+617975 noteOn D 3 4 True
+618376 noteOff D True
+618528 noteOn E 6 4 True
+618929 noteOff E True
+619080 noteOn F 7 4 True
+619482 noteOff F True
+619633 noteOn G 10 4 True
+620035 noteOff G True
+620186 noteOn A 13 4 True
+620587 noteOff A True
+620739 noteOn B 15 4 True
+621140 noteOff B True
+621292 noteOn C5 1 5 True
+621693 noteOff C5 True
+disconnected

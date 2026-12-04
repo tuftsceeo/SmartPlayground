@@ -85,3 +85,21 @@ Finding: the same companion and Splat play a note with Bag2's ble_splat.py and d
 | Bag3 ble_splat only | Bag3/Code/SplatCompanions/lib/ble_splat.py verbatim (no splat_link/splat_hub), same script shape; first disconnected the Bag2 test object (its disconnect() turns BLE off, so this connect started a fresh stack). User power-cycled. connect True 3437792; setLEDsON red 3437792; 25 s wait; noteOn(1,255,4,16) 3462794 → True; noteOff 3463295 → True; setLEDsON green 3463597 → True | **heard**: the user reported red, a note, then green | logs/splat-bag3lib.log, logs/splat-bag3lib-test.py |
 
 Finding: Bag3's ble_splat.py plays the note too. The silent path is the companion's SplatLink/SplatHub link, or the BLE stack state it runs on (both library tests ran on a freshly restarted BLE stack; the silent runs used the stack the companion brought up at boot).
+| link test (71:7E) | companion's MiniSplat on the fresh stack; ready (direct) 3630739; red, 25 s, noteOn(1,255,4,16) 3655741, noteOff, green: all True | no answer: the user redirected (below) | logs/splat-linktest.log |
+
+**Correction (found after the rows above):** companion 101 is pinned to AB:42:00:00:71:7E, and that Splat was **not on the bench**. Every test in this section and the three sections before it went to 71:7E. Its silent results say nothing about whether notes work. The three "heard" reports above were also sent to 71:7E by MAC and can't be explained; treat them as unconfirmed.
+
+# Splat identification and note tests on bench Splats — demo-12-2 @ c51ec601 (2026-12-03)
+
+Two Mini Splat companions (ESP32-C6): usbmodem101 (B4:3A:45:80:C0:20, /splat_mac.txt AB:42:00:00:71:7E) and usbmodem1101 (B4:3A:45:86:1C:8C, /splat_mac.txt AB:42:00:00:7C:34).
+
+| Step | What was done | Result | Evidence |
+|---|---|---|---|
+| scan | 15 s passive BLE scan from 101 | 4 Splats advertising: 7C:34 (RSSI −46), 88:ED (−51), 20:60 (−76), 71:7E (−84) | logs/splat-scan-1.log, logs/splat-scan-script.py |
+| colour ID | connected to each in turn from 101 and lit 7C:34 blue, 88:ED yellow, 20:60 magenta, 71:7E cyan | 7C:34, 88:ED, 20:60 connected; 71:7E timed out (15 s). The user reported seeing blue and yellow: **bench Splats are 7C:34 (blue) and 88:ED (yellow)** | logs/splat-colourid.log |
+| round 1, Bag2 lib | user power-cycled both; both re-lit (blue/yellow). Bag2/Code/lib/ble_splat.py verbatim + red, 25 s, noteOn(1,255,4,16), 0.5 s, noteOff, green, disconnect. Blue via 1101: noteOn 474527, noteOff 475028; yellow via 101: noteOn 506206, noteOff 506708; all True | **heard on both**: the user reported red, a note, green on each | logs/splat-r1-bag2-blue.log, logs/splat-r1-bag2-yellow.log |
+| round 2, Bag3 lib | blue via 1101: connected, red 556226; stopped by the user during the 25 s wait; no note sent | not run | logs/splat-r2-bag3-blue.log |
+| scale, Bag3 lib | blue via 1101. Bag3 SplatCompanions/lib/ble_splat.py verbatim (20 ms pace, no SplatLink/SplatHub, no readSwitches/keepAlive). connect 616420, blue, 1 s, then C D E F G A B C5 = notes 1 3 6 7 10 13 15 (oct 4), 1 (oct 5), velocity 255, instrument 16: each noteOn, 400 ms, noteOff, 150 ms. First noteOn 617422, last noteOff 621693; all True | **heard**: the user reported "perfect" | logs/splat-scale-blue.log, logs/splat-scale-blue-script.py |
+| reset | plain reset of both companions | 1101: log shows `Splat: pinned AB:42:00:00:7C:34`, `SplatLink: ready ... (connects=1)`. 101: log shows heartbeats (program running); still pinned to 71:7E, which is not on the bench | logs/splat-reset-1101.log, logs/splat-reset-101.log |
+
+These are the first notes these two Splats have played (the user reported).
