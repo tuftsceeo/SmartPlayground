@@ -43,3 +43,9 @@ In progress: none. **Done.** See REPORT.md.
   (lib/wand.py, lib/program_runtime.py, jumpin.py, ...). After reset the log shows Boot complete + identity with the current games list, no traceback.
   For DEVICE_VERSIONS (cloud agent): 80:C3:E8 = 12_3_fixes wand bundle. Logs: logs/c3e8_*.
 - PROMPT_update_agent_questions.md written for the user (files missing on 80:C3:E8; game_tags behind on 97:58 / 8F:D8).
+
+### H7 game 1 "Star Shake" (wand+display) — send refused
+- Prompt: "When a kid shakes their wand, show a star on the big display". Chat: "The display needs no game file for this."
+- Sim 60 s: the radio log shows the wand broadcasting {"type":"show","icon":"star"} 4x; sim display stayed green square, no error line. Chat not told.
+- Send to Dial: Send click returns with toast "The wand file sends "show" messages, but no file of the game reads them. Use the same message type in every file."
+  (send-time cross-file check in confirmSend). Not sent; no hardware run. Sim and the send check disagree: the sim showed no error.
