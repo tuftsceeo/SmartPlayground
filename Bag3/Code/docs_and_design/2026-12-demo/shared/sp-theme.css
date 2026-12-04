@@ -1,0 +1,110 @@
+/* Smart Playground design system, applied to the 2026-12 demo decks.
+   Tokens copied from docs_and_design/Smart Playground Design System/tokens/
+   (identical to Live_Page/.design_system/Sept 2026/tokens/). Fonts are the
+   system's own Nunito + Patrick Hand (SIL OFL), vendored as woff2 so the decks
+   work offline; the system itself loads them from Google Fonts.
+   Linked AFTER each deck's inline <style>, so these rules win.
+   LED pictures (icon grids, 5x5 grids, Splat drawings) keep their dark panels:
+   they show lights, and lights read on black. */
+
+@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 200 1000; font-display: swap;
+  src: url(fonts/nunito-latin.woff2) format('woff2'); }
+@font-face { font-family: 'Patrick Hand'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(fonts/patrickhand-latin.woff2) format('woff2'); }
+
+:root {
+  /* tokens/colors.css */
+  --pink: #ef4d92; --pink-dark: #d13a7c; --purple: #6c4cd1; --teal: #22c3a6; --teal-dark: #1c9a82;
+  --yellow: #ffd23f;
+  --pink-50: #fff0f6; --pink-100: #ffe3f0; --purple-50: #f2eefc; --purple-75: #fbfaff;
+  --purple-100: #f4f2fa; --purple-200: #e8e6f0; --purple-300: #c2b8d6; --teal-50: #e9fbf6;
+  --yellow-50: #fff8e0;
+  --ink-strong: #231f2e; --ink-2: #3a3345; --ink-3: #5b5468; --muted-2: #a8a4b5;
+  --border: #e8e6f0; --border-soft: #f4f2fa; --surface: #ffffff;
+  /* tokens/gradients.css */
+  --grad-pink: linear-gradient(135deg, #ef4d92, #d13a7c);
+  --grad-gem: linear-gradient(135deg, #ef4d92, #6c4cd1);
+  --grad-teal: linear-gradient(135deg, #22c3a6, #1c9a82);
+  --grad-playground:
+    radial-gradient(circle at 6% 10%, #ffd23f22, transparent 40%),
+    radial-gradient(circle at 94% 6%, #ef4d9218, transparent 38%),
+    radial-gradient(circle at 90% 94%, #22c3a61c, transparent 42%),
+    radial-gradient(circle at 8% 92%, #6c4cd11a, transparent 40%);
+  /* tokens/elevation.css */
+  --shadow-shell: 0 18px 40px rgba(108, 76, 209, 0.18);
+  --shadow-pink: 0 10px 22px rgba(239, 77, 146, 0.35);
+  /* the decks' own variable names, remapped onto the system */
+  --bg: #f7f7fb;
+  --panel: #ffffff;
+  --ink: #231f2e;
+  --muted: #8b859a;
+  --accent: #ef4d92;
+  --accent2: #6c4cd1;
+  --good: #1c9a82;
+  --font-ui: 'Nunito', sans-serif;
+  --font-hand: 'Patrick Hand', cursive;
+  --font-mono: ui-monospace, 'SF Mono', Consolas, monospace;
+}
+
+/* ── Ground and type ── */
+html, body { background: #e9e6f2; }
+body { font-family: var(--font-ui); color: var(--ink); }
+#stage { background: var(--grad-playground), #f7f7fb; }
+h1 { font-weight: 900; color: var(--ink); letter-spacing: -0.5px; }
+h2 { font-weight: 800; color: var(--ink); }
+h3 { font-weight: 800; color: var(--purple); }
+b, strong { font-weight: 800; }
+p, li { color: var(--ink-2); }
+.muted, .cap, .expl { color: var(--muted); }
+code { font-family: var(--font-mono); color: var(--purple); }
+#nav { color: var(--muted-2); font-family: var(--font-ui); }
+
+/* Taglines: Patrick Hand, lowercase-friendly, never for controls */
+h2 .tag, .tagline { font-family: var(--font-hand); font-weight: 400; color: var(--purple); font-size: 34px; }
+
+/* ── Surfaces: white, 1.5px border, 16px radius, no shadow ── */
+.card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 16px; box-shadow: none; }
+.card h3 { color: var(--purple); }
+.footer { color: var(--muted); font-weight: 700; }
+.footer span:first-child { font-family: var(--font-mono); font-weight: 400; font-size: 18px; }
+
+/* Brand mark: gem with ✦, then the name in Nunito 800 (readme "Brand mark") */
+.brand { display: inline-flex; align-items: center; gap: 18px; font-weight: 800; font-size: 34px; color: var(--ink); margin-bottom: 34px; }
+.brand .gem { width: 64px; height: 64px; border-radius: 19px; background: var(--grad-gem); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 34px; box-shadow: var(--shadow-pink); }
+
+/* ── Device capabilities deck (slides/) ── */
+.chip { background: var(--pink-50); border: 1.5px solid #f9d3e4; color: var(--pink-dark); font-weight: 700; border-radius: 20px; }
+.sw { color: var(--muted); font-weight: 700; }
+.sw i { border-color: var(--border); }
+canvas.px { box-shadow: 0 6px 16px rgba(108, 76, 209, 0.14); }
+.idcode span { color: var(--ink-2); font-weight: 700; }
+
+/* ── Quick Start deck (quickstart-slides/) ── */
+.num { background: var(--grad-gem); color: #fff; font-weight: 900; box-shadow: var(--shadow-pink); }
+.instr { font-weight: 700; color: var(--ink); }
+.instr b { color: var(--pink); font-weight: 900; }
+.expl b { color: var(--ink); }
+.win { background: #fff; border: 1.5px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-shell); }
+.win .bar { background: var(--purple-75); border-bottom: 1px solid var(--border); }
+.win .bar span { color: var(--ink-3); font-weight: 700; }
+.then { color: var(--pink); font-weight: 900; }
+.next .card h3 { color: var(--pink); }
+
+/* ── Wand status page (wand-status/) ── */
+table.st th { color: var(--muted); font-weight: 700; }
+table.st td { background: var(--surface); border-top: 1.5px solid var(--border); border-bottom: 1.5px solid var(--border); color: var(--ink); }
+table.st td:first-child { border-left: 1.5px solid var(--border); }
+table.st td:last-child { border-right: 1.5px solid var(--border); color: var(--teal-dark); font-weight: 800; }
+table.st td .sub { color: var(--muted); }
+.badge { background: var(--pink-50); color: var(--pink-dark); border: 1.5px solid #f9d3e4; font-weight: 800; }
+.g { border-color: #3a3345; }
+.key span { color: var(--ink-2); font-weight: 700; }
+.key b { border: 1.5px solid var(--border); }
+.ladder-labels div { color: var(--ink); font-weight: 700; }
+.ladder-labels div b { color: var(--pink); font-weight: 900; }
+
+/* Fit fixes for the light theme */
+table.st { border-spacing: 0 6px; }
+table.st td { height: 108px; padding-top: 4px; padding-bottom: 4px; }
+.sw i { border: 3px solid var(--purple-300); }

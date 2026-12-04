@@ -51,6 +51,7 @@
   .idcode i { width: 60px; height: 60px; border-radius: 50%; display: block; }
   #nav { position: fixed; right: 16px; bottom: 10px; color: #667; font: 16px sans-serif; }
 </style>
+<link rel="stylesheet" href="../shared/sp-theme.css">
 </head>
 <body>
 <div id="stage">
@@ -58,8 +59,9 @@
 <!-- 1. Title -->
 <section class="slide">
   <div style="margin-top:220px">
-    <h1>Smart Playground</h1>
-    <p style="font-size:44px" class="muted">What each device can do</p>
+    <div class="brand"><span class="gem">✦</span>Smart Playground</div>
+    <h1>What each device can do</h1>
+    <p class="tagline" style="font-size:48px; margin:0">wands, Splats, the Icon Display and the controllers</p>
     <div class="row" style="margin-top:60px; gap:30px" id="title-icons"></div>
   </div>
   <div class="footer"><span>Icon Display · Splats · Wands · Controllers &amp; ChatBroadcast</span><span>Use ← → or click</span></div>
@@ -123,7 +125,7 @@
     </div>
     <div class="col">
       <h3>Sounds</h3>
-      <p style="margin:0 0 8px" class="small muted">Notes</p>
+      <p style="margin:0 0 8px" class="small muted">Notes (C to high C)</p>
       <div class="chips" id="splat-notes"></div>
       <p style="margin:18px 0 8px" class="small muted">Animals</p>
       <div class="chips" id="splat-animals"></div>
@@ -296,7 +298,7 @@ function splatSVG(colorOf, label) {
     const a = (i / 14) * 2 * Math.PI - Math.PI / 2, r = i % 2 ? 80 : 45;
     s += `<circle cx="${(r * Math.cos(a)).toFixed(1)}" cy="${(r * Math.sin(a)).toFixed(1)}" r="${i % 2 ? 15 : 12}" fill="${colorOf(i)}" stroke="#333" stroke-width="2"/>`;
   }
-  return s + `<text x="0" y="122" fill="#aab2c8" font-size="24" text-anchor="middle">${label}</text></svg>`;
+  return s + `<text x="0" y="122" fill="#8b859a" font-size="24" font-weight="700" text-anchor="middle">${label}</text></svg>`;
 }
 const pats = document.getElementById("splat-patterns");
 pats.innerHTML =
@@ -305,7 +307,7 @@ pats.innerHTML =
   splatSVG(i => i < 7 ? "#ff0000" : "#a000c8", "left / right");
 // Notes and animals (NOTE_VALUES, ANIMAL_SOUNDS)
 ["C", "D", "E", "F", "G", "A", "B", "high C"].forEach(n => { const c = document.createElement("span");
-  c.className = "chip"; c.textContent = "♪ " + n; document.getElementById("splat-notes").append(c); });
+  c.className = "chip"; c.textContent = n; document.getElementById("splat-notes").append(c); });
 ["cat", "chicken", "cow", "dog", "pig", "duck", "elephant", "horse", "goat"].forEach(n => {
   const c = document.createElement("span"); c.className = "chip"; c.textContent = n;
   document.getElementById("splat-animals").append(c); });
