@@ -289,12 +289,12 @@ class App {
         dbg('app', 'loading encrypted key…');
         await loadEncryptedKey();
         this.showSerialWarning();
-        initAuthModal();
-        dbg('app', 'auth modal initialized — waiting for app:unlocked');
-
-        document.addEventListener('app:unlocked', () => {
+        document.addEventListener('app:unlocked', (e) => {
             dbg('app', 'received app:unlocked event');
+            if (e.detail?.restored) this.restoreLinkAfterReload();
         });
+        initAuthModal(); // may dispatch app:unlocked at once on a reload, so listen first
+        dbg('app', 'auth modal initialized — waiting for app:unlocked');
 
         document.addEventListener('uimode:change', (e) => {
             this.applyUiMode(e.detail.mode);
@@ -2979,6 +2979,26 @@ class App {
             showOverlay('connect-overlay');
             if (errEl) errEl.textContent = `Couldn't find a ${this.deviceProduct()} — check the cable.`;
             this.setLinkState('idle');
+        }
+    }
+
+    /**
+     * After a reload restored the unlock: reopen the last Box/Dial port once,
+     * without a prompt, from the ports Chrome already granted. Same path as a
+     * manual connect from 'waiting' on (identify nudges, identity handling).
+     * On nothing to reopen or any failure, stay idle with the normal Connect
+     * button and no error.
+     */
+    async restoreLinkAfterReload() {
+        if (this.device.kind === 'wand' || this.link.state !== 'idle') return;
+        if (!this.device.adapter?.loadSavedPortInfo?.()) return;
+        try {
+            if (await this.device.reconnect()) {
+                this.setLinkState('waiting');
+                toast(`Reconnected — waking up the ${this.deviceShort()}…`);
+            }
+        } catch (e) {
+            dbgWarn('device', `restoreLinkAfterReload() failed: ${e.message}`);
         }
     }
 

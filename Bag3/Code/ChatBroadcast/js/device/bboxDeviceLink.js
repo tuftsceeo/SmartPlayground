@@ -186,6 +186,7 @@ export class BboxDeviceLink {
     this.atRepl = false;
     this.wrongDevice = false;
     await this.adapter.connect();
+    this.adapter.saveLastPortInfo(); // lets a page reload reopen it (App.restoreLinkAfterReload)
     this._attachJson();
     // Fire the first identify without awaiting it. The reply arrives as an
     // ordinary `identity` event either way, so awaiting bought nothing and cost
