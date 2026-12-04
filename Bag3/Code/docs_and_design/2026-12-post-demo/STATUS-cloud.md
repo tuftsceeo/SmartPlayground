@@ -62,3 +62,11 @@ Cloud owns fixes for hardware issues in this hour; see the shared plan, "Issue h
 - **Re-test:** the same prompt ("When a kid shakes their wand, show a star on the big display"). Send passes, and a real Icon Display with no game shows the star on a shake.
 - **Not fixed (after the demo):** the simulator's display has no station mode, so it stays on its green square in preview. On hardware, judge by the real display.
 - **The leftover toast** in the page is cosmetic: after the demo.
+
+**User requests (14:38 UTC), not from ISSUES.md:**
+- **Icon Display breathing idle + wand-style tap feedback** (incl. v2 / PN532, where the user saw no reaction to any tap): in progress on `pd-hw-2`. Station mode, claim check, "?" and not-installed signals stay.
+- **Claim signal:**
+  - wand: already shows a green check and beeps (no change);
+  - Icon Display: already shows a green check;
+  - companions: green check on a new `cls` from `splat_join`, in progress on `pd-hw-3`.
+- **Demo devices:** not flashed with these unless the user says so. Hardware agent: when merged, test on the v2 display and one bench companion only.
