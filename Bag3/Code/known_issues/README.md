@@ -81,6 +81,7 @@ filenames). Search front matter with `grep -l '<term>' Bag3/Code/known_issues/*.
 | M5Capsule + PN5180 (bench) | 2026-10-28 (capsule-pn5180) |
 | [2026-12-03-splat-soundoff-alltasksoff-mute.md](2026-12-03-splat-soundoff-alltasksoff-mute.md) | Splat BLE commands: soundOff/allTasksOff mute all later notes | fixed in Bag3; Bag2 open | — |
 | [2026-12-03-companion-id-code-collisions.md](2026-12-03-companion-id-code-collisions.md) | SplatCompanions ID code: duplicates, light 1 limited to 3 colours | mitigated (>> 2, 8 colours) | — |
+| [2026-12-04-c6-unique-id-shared.md](2026-12-04-c6-unique-id-shared.md) | ESP32-C6 `machine.unique_id()` shared across boards; games' `src` clashed | fixed in code (`get_unique_id`); untested on hardware | — |
 
 ## Firmware comments
 

@@ -6,6 +6,10 @@ copy its screen (the wands obey only that display).
 import time
 import random
 import machine
+try:
+    from espnow_manager import get_unique_id    # the radio address
+except ImportError:
+    from machine import unique_id as get_unique_id   # devices not yet updated
 
 from display_tags import exit_tags_excluding
 import icon_store
@@ -42,7 +46,7 @@ def play(nfc, panel, enow):
     boom_end = 0
     last_send = 0
     shown = None
-    me = int.from_bytes(machine.unique_id()[-3:], "big") + 1
+    me = int.from_bytes(get_unique_id()[-3:], "big") + 1
     lead_at = time.ticks_add(time.ticks_ms(), -LEAD_MS)   # a lower display last heard
     follow = False
     try:

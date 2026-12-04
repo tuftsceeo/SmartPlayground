@@ -296,6 +296,15 @@ t("fleet.start: selected Mine rows holding the game (or just sent it)", () => {
   s.toggle(A, false);                                                    // running: locked
   assert.deepEqual(s.startMacs("tag"), [A, C]);
 });
+t("fleet.stop: selected Mine rows only", () => {
+  const s = new DistributeState(null, H);
+  s.upsertReport({ mac: A, kind: "wand", g: [], cls: H });
+  s.upsertReport({ mac: B, kind: "wand", g: [] });                       // not assigned
+  s.upsertReport({ mac: C, kind: "splat", g: [["tag", "o"]], cls: H });
+  assert.deepEqual(s.stopMacs(), [A, C]);
+  s.toggle(A, false);
+  assert.deepEqual(s.stopMacs(), [C]);
+});
 t("companionCode: last 3 bytes >> 2 as 3 base-8 digits, a repeat steps on (same as the companion)", () => {
   assert.deepEqual(companionCode("00:00:00:00:00:00"), ["RED", "YELLOW", "RED"]);
   assert.deepEqual(companionCode("00:00:00:00:01:00"), ["RED", "YELLOW", "GREEN"]);

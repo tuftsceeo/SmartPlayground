@@ -149,6 +149,12 @@ class Joint(unittest.TestCase):
                                           "cls": fleet.HOST_ID})
         self.assertEqual(mgr._peers, {})
 
+    def test_stop_unicasts_each_with_cls(self):
+        fl, link, ui, mgr = make(nack=(B,))
+        self.assertEqual(fl.stop(mgr, [A, B, C]), [A, C])
+        self.assertEqual([s[0] for s in mgr.sent], [A, B, C])
+        self.assertEqual(mgr.sent[0][1], {"type": "stop", "cls": fleet.HOST_ID})
+
 
 class Distribute(unittest.TestCase):
     @unittest.skipIf(os.environ.get("FLEET_DIR"), "per-device replace is Dial-only")

@@ -183,12 +183,16 @@ class Panel:
 def main():
     bus = Bus()
     threads, wands, displays = [], [], []
-    for i, uid in enumerate((b"\x00\x00\x00\x10\x20\x30", b"\x00\x00\x00\x10\x20\x40")):
+    # Every board reports the same machine.unique_id(), as ESP32-C6 boards do
+    # (B4:3A:45:FF:FE:80); only the radio address (get_unique_id) differs.
+    c6_uid = b"\xb4\x3a\x45\xff\xfe\x80"
+    for i, mac in enumerate((b"\xb4\x3a\x45\x80\x20\x30", b"\xb4\x3a\x45\x80\x20\x40")):
         panel = Panel()
         icon_store = stub("icon_store")
         icon_store.read_icon = (lambda p: lambda name, into=None: setattr(p, "icon", name))(panel)
         mod = load(os.path.join(GAME_DIR, "hot_potato_icon.py"), "hp_icon_%d" % i, {
-            "time": make_time(), "machine": make_machine(uid, {"down": False}),
+            "time": make_time(), "machine": make_machine(c6_uid, {"down": False}),
+            "espnow_manager": stub("espnow_manager", get_unique_id=(lambda m: lambda: m)(mac)),
             "display_tags": stub("display_tags", exit_tags_excluding=exit_tags),
             "icon_store": icon_store})
         enow = Enow(bus, "d%d" % i)
@@ -196,9 +200,10 @@ def main():
         threads.append(threading.Thread(target=mod.play, args=(None, panel, enow), daemon=True))
     for i in range(3):
         button = {"down": False}
-        uid = bytes([0, 0, 0, 0xA0, 0x10, 4 * (i + 1)])
+        mac = bytes([0xB4, 0x3A, 0x45, 0x80, 0x10, 4 * (i + 1)])
         mod = load(os.path.join(GAME_DIR, "hot_potato.py"), "hp_wand_%d" % i, {
-            "time": make_time(), "machine": make_machine(uid, button),
+            "time": make_time(), "machine": make_machine(c6_uid, button),
+            "espnow_manager": stub("espnow_manager", get_unique_id=(lambda m: lambda: m)(mac)),
             "nfc_reader": stub("nfc_reader", NfcReader=NfcReader),
             "game_tags": stub("game_tags", exit_tags_excluding=exit_tags),
             "leds": leds_mod})

@@ -121,7 +121,8 @@ picks, a wand that makes the round's `random` pick in Pattern E). Write it into 
 decides and every file that obeys, even if the teacher asked for only one display or one caller.
 
 - Every message a deciding device sends carries `"src"`:
-  `int.from_bytes(machine.unique_id()[-3:], "big") + 1`.
+  `int.from_bytes(get_unique_id()[-3:], "big") + 1`, with `get_unique_id` imported as in the
+  code below. Never use `machine.unique_id()` alone: on many boards it is the same on every device.
 - A deciding device that heard a lower `src` in the last 2 s decides nothing and sends nothing:
   it copies that device's state onto its own lights or screen. If the lower one goes quiet for
   2 s, it takes over and decides again.
@@ -131,7 +132,11 @@ decides and every file that obeys, even if the teacher asked for only one displa
 
 ```python
 # Deciding device (display, caller wand, Splat): stand down while a lower src is in charge
-me = int.from_bytes(machine.unique_id()[-3:], "big") + 1
+try:
+    from espnow_manager import get_unique_id    # the radio address
+except ImportError:
+    from machine import unique_id as get_unique_id   # devices not yet updated
+me = int.from_bytes(get_unique_id()[-3:], "big") + 1
 lead_src, lead_at = me, 0
 ...
 if msg_type == "raw" and isinstance(data, dict) and data.get("type") == "<slug>":

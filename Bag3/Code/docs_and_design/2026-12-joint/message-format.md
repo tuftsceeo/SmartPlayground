@@ -96,6 +96,7 @@ Reply-timing fixes in `_schedule_status_reply`:
 | `fleet.distribute` | unchanged | Adds `cls: HOST_ID` to each `code_push` |
 | `fleet.set` | `mac`, any of `nk` `sh` `co` | Sends `set_config` with `cls: HOST_ID` |
 | `fleet.start` | `slug`, `macs` | Sends `start_game` with `cls: HOST_ID` to each |
+| `fleet.stop` | `macs` | Sends `stop` with `cls: HOST_ID` to each; old firmware ignores `cls` and stops |
 
 The app compares each device's `cls` with the controller's `host_id` (from `identity`) to place it
 under **Mine**, **Not assigned** or **Other controller**.

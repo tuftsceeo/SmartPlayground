@@ -101,6 +101,12 @@ def get_own_mac():
     return mac
 
 
+# Games use this, not machine.unique_id(): on the ESP32-C6 that returns the
+# 802.15.4 address cut to 6 bytes (B4:3A:45:FF:FE:80), the same on many boards.
+def get_unique_id():
+    return bytes(network.WLAN(network.STA_IF).config('mac'))
+
+
 class ESPNowManager:
     def __init__(self):
         self.enow = None

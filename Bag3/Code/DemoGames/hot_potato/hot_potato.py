@@ -4,6 +4,10 @@ With several displays, only the one with the lowest src is obeyed.
 """
 import time
 import machine
+try:
+    from espnow_manager import get_unique_id    # the radio address
+except ImportError:
+    from machine import unique_id as get_unique_id   # devices not yet updated
 from machine import Pin
 
 from nfc_reader import NfcReader
@@ -32,7 +36,7 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None):
     motor = Pin(21, Pin.OUT, value=0)
     btn_was_down = (btn.value() == 0)
     frame = 0
-    myid = int.from_bytes(machine.unique_id()[-3:], "big") + 1
+    myid = int.from_bytes(get_unique_id()[-3:], "big") + 1
     leader = False
     holder = False
     stage = 0

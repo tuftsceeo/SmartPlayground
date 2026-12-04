@@ -224,6 +224,7 @@ class BboxServer:
             "fleet.find": self.do_fleet_find,
             "fleet.set": self.do_fleet_set,
             "fleet.start": self.do_fleet_start,
+            "fleet.stop": self.do_fleet_stop,
             "fleet.distribute": self.do_fleet_distribute,
             "fleet.cancel": self.do_fleet_cancel,
             "reboot": self.do_reboot,
@@ -949,6 +950,17 @@ class BboxServer:
             return
         self.link.send({"type": "ok", "id": rid, "cmd": "fleet.start", "slug": slug,
                         "total": len(macs), "acked": fl.start(self.code.mgr, slug, macs)})
+
+    def do_fleet_stop(self, cmd, rid):
+        macs = cmd.get("macs")
+        if not isinstance(macs, list) or not macs:
+            self.link.send({"type": "error", "id": rid, "code": "no_macs"})
+            return
+        fl = self._fleet_ready(rid)
+        if fl is None:
+            return
+        self.link.send({"type": "ok", "id": rid, "cmd": "fleet.stop",
+                        "total": len(macs), "acked": fl.stop(self.code.mgr, macs)})
 
     def do_fleet_cancel(self, cmd, rid):
         self._fleet_cancel("cancelled")

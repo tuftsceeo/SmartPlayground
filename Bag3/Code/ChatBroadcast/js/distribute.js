@@ -281,6 +281,11 @@ export class DistributeState {
       .map((r) => r.mac);
   }
 
+  /** Selected Mine rows: fleet.stop targets. */
+  stopMacs() {
+    return this.rows.filter((r) => r.selected && this.group(r) === "mine").map((r) => r.mac);
+  }
+
   /** Selected rows whose slots are full and do not already hold `slug`. */
   fullRows(slug) {
     return this.rows.filter((r) => r.selected && Array.isArray(r.games)
@@ -468,6 +473,13 @@ export class DistributeOverlay {
     this.startBtn.className = "btn-secondary hidden";
     send.before(this.startBtn);
     this.startBtn.addEventListener("click", () => this.start());
+    // Stop: fleet.stop to the chosen Mine devices; their running game exits.
+    this.stopBtn = document.createElement("button");
+    this.stopBtn.type = "button";
+    this.stopBtn.id = "btn-dist-stop";
+    this.stopBtn.className = "btn-secondary hidden";
+    send.before(this.stopBtn);
+    this.stopBtn.addEventListener("click", () => this.stop());
     this.el("btn-dist-close-x").addEventListener("click", () => this.close());
     this.el("btn-dist-rescan").addEventListener("click", () => this.scan());
     send.addEventListener("click", () => {
@@ -643,6 +655,21 @@ export class DistributeOverlay {
     } catch (e) {
       this._setStatus(isSimple() ? "Start failed." : `Start failed: ${e.message}`);
       this.toast(`Start failed: ${e.message}`, true);
+    }
+  }
+
+  /** fleet.stop: the chosen Mine devices stop their game. */
+  async stop() {
+    const macs = this.state.stopMacs();
+    if (!macs.length) return;
+    try {
+      const res = await this.device.sendCmd({ cmd: "fleet.stop", macs },
+        { timeoutMs: 5000 + 500 * macs.length });
+      const n = Array.isArray(res?.acked) ? res.acked.length : macs.length;
+      this._setStatus(`Stopped on ${n} of ${macs.length}.`);
+    } catch (e) {
+      this._setStatus(isSimple() ? "Stop failed." : `Stop failed: ${e.message}`);
+      this.toast(`Stop failed: ${e.message}`, true);
     }
   }
 
@@ -975,5 +1002,8 @@ export class DistributeOverlay {
     const starts = s.startMacs(this.slug).length;
     this.startBtn.classList.toggle("hidden", this.view || !starts || s.running || s.scanning || this.picking || !!this.edit || !!this.push);
     this.startBtn.textContent = `Start on ${starts}`;
+    const stops = s.stopMacs().length;
+    this.stopBtn.classList.toggle("hidden", this.view || !stops || s.running || s.scanning || this.picking || !!this.edit || !!this.push);
+    this.stopBtn.textContent = `Stop on ${stops}`;
   }
 }

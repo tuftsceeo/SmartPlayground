@@ -247,6 +247,7 @@ files may still send several blocks in one reply.
 - Import only modules named in the device section or in the standard list below.
 - Standard modules available: `machine`, `time`, `math`, `random`, `json`, `struct`, `sys`, `gc`.
   `network` and `espnow` exist but belong to the ESP-NOW manager — never use them directly.
+  From `espnow_manager`, import only `get_unique_id` (see "One decider" in game patterns).
 
 ## Size budget
 
@@ -532,7 +533,8 @@ picks, a wand that makes the round's `random` pick in Pattern E). Write it into 
 decides and every file that obeys, even if the teacher asked for only one display or one caller.
 
 - Every message a deciding device sends carries `"src"`:
-  `int.from_bytes(machine.unique_id()[-3:], "big") + 1`.
+  `int.from_bytes(get_unique_id()[-3:], "big") + 1`, with `get_unique_id` imported as in the
+  code below. Never use `machine.unique_id()` alone: on many boards it is the same on every device.
 - A deciding device that heard a lower `src` in the last 2 s decides nothing and sends nothing:
   it copies that device's state onto its own lights or screen. If the lower one goes quiet for
   2 s, it takes over and decides again.
@@ -542,7 +544,11 @@ decides and every file that obeys, even if the teacher asked for only one displa
 
 ```python
 # Deciding device (display, caller wand, Splat): stand down while a lower src is in charge
-me = int.from_bytes(machine.unique_id()[-3:], "big") + 1
+try:
+    from espnow_manager import get_unique_id    # the radio address
+except ImportError:
+    from machine import unique_id as get_unique_id   # devices not yet updated
+me = int.from_bytes(get_unique_id()[-3:], "big") + 1
 lead_src, lead_at = me, 0
 ...
 if msg_type == "raw" and isinstance(data, dict) and data.get("type") == "<slug>":
@@ -1358,7 +1364,7 @@ Splat names it, for example by a color the wand chose. Keep each file short: und
 
 For the Splat from splats.unit(0) (in a [DEVICE: splat] file only):
 
-- colors (.color): turnblue, turngreen, turnoff, turnpurple, turnred, turnwhite, turnyellow; .color(name, part) sets only that part: "inner" (middle ring), "outer" (points in the arms), "left" or "right" (that half); the other lights keep their color
+- colors (.color): turnamber, turnblue, turncyan, turngreen, turnlime, turnmagenta, turnoff, turnorange, turnpink, turnpurple, turnred, turnteal, turnwhite, turnyellow; .color(name, part) sets only that part: "inner" (middle ring), "outer" (points in the arms), "left" or "right" (that half); the other lights keep their color
 - notes (.note): note_a, note_b, note_c, note_c_high, note_d, note_e, note_f, note_g, playnote
 - sounds (.sound): cat, chicken, cow, dog, duck, elephant, goat, horse, pig
 
