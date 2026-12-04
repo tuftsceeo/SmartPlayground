@@ -1,15 +1,27 @@
 # Cloud status (12_3_fixes)
 
-Updated: 2026-12-04 10:45 UTC
+Updated: 2026-12-04 11:30 UTC
 
 | Task | State | Notes |
 |---|---|---|
 | C1 game tags check | done | merged; `tools/check_game_tags.py` reports drift in NFC Station and Live_Page copies (not fixed) |
 | C2 add an ingredient (corn) | done | merged; corn icon (291 icons), Cooking + Corn example, room test OK; icon not seen on hardware |
-| C3 Find Me keeps running game | **ready for H5** | merged. Copy ONLY `Bag3/Code/Wand Module/flash_bundle/wand_main.mpy` (from origin/12_3_fixes) to the spare wand as `/wand_main.mpy`; keep its one-line `/main.py` stub. Don't copy `main.py` source (compiling on the wand fragments the radio's memory). sha256 starts `abe4618e642f9cd3`. Pass = log shows `findme: kept <game>`, no `finddevice` start, no game exit. Companion `main.py` also changed; not part of H5. |
+| C3 Find Me keeps running game | **ready for H5** (local STATUS: H5 skipped, no spare connected; C3 untested on hardware) | merged. Copy ONLY `Bag3/Code/Wand Module/flash_bundle/wand_main.mpy` (from origin/12_3_fixes) to the spare wand as `/wand_main.mpy`; keep its one-line `/main.py` stub. Don't copy `main.py` source (compiling on the wand fragments the radio's memory). sha256 starts `abe4618e642f9cd3`. Pass = log shows `findme: kept <game>`, no `finddevice` start, no game exit. Companion `main.py` also changed; not part of H5. |
 | C4 check_tags fix | done | merged; check_tags.mjs passes |
 | C5 remote pages | done | merged daa5feda; remote off-device tests 0 failures |
 | C6 pairing doc | done | first come, first served recorded as the design |
 | C7 (stretch) card-mode scans | done | merged; `card.exit` on Box and Dial, app retries scan once; not on hardware |
 
 H5 reads the C3 row. When it says **ready for H5**, it lists the exact device files to copy.
+
+## Off-device testing on 12_3_fixes (cc04565e, 11:30 UTC)
+
+- **Pass:** companion, remote `test_offdevice`, Box (serve, tags, blank menu, menu check), Dial `test_fleet`,
+  `sync_icons --check` (291), `sync_splat_actions --check`, `build_wand_bundle --check`, `test_check_game_tags`,
+  `DemoGames/tests/run.sh`, Simulator pytest (99), every ChatBroadcast node test (incl. `check_tags`, `ingredient_example_test`).
+- **Pass, browser (headless Chromium):** `preview_no_wand`, `distribute_screens`, `tag_maker_screens`.
+- **Pass, ad-hoc browser smoke (not committed):** the app loads with no page or console errors; the Cooking + Corn
+  detail preview prints "Recipe matched!" on hold for corn and for corn+butter+cheese, and "No matching recipe"
+  for corn+egg.
+- **Fail, known:** `chat_ui_smoke.mjs` (marked STALE 2026-11-12; expects the old "Help me choose" chip);
+  room test on built-ins `goalrace` (one decider, bench-only) and `echobeat` (fix held on `fix-companion`).
