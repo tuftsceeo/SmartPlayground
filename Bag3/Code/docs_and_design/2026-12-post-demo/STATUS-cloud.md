@@ -42,3 +42,8 @@ Local agent done (H1-H4 and end check pass; H5 skipped, no spare, so C3 is untes
 - `DEVICE_VERSIONS.md`: bench results added to wands B4:3A:45:8A:97:58, B4:3A:45:8A:8F:D8 and Dial 3C:DC:75:EE:50:94.
 - New note `known_issues/2026-12-04-wand-nfc-bad-ack-at-boot.md` (1 in 50 quick resets per wand; recovers by design).
 - `known_issues/2026-11-14-dial-keyboard-send-stall.md`: Dial DRAM after boot section added.
+
+## Repeat runs (13:40-13:55 UTC, 5 rounds on 12_3_fixes)
+
+40/40 pass, no flaky result: preview_no_wand, corn_example_preview, distribute_screens, tag_maker_screens,
+Simulator pytest, DemoGames run.sh, companion tests, Dial test_fleet.
