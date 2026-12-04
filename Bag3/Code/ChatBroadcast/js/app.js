@@ -24,7 +24,7 @@ import { ROLES as ROLE_TABLE, roleInfo, DEFAULT_ROLE } from './roles.js';
 import { listSplatActions, unknownSplatActionsIn } from './splat/splatActionCheck.js';
 import { splatGameProblems, companionGameProblems } from './splat/splatGameCheck.js';
 import { updateTagChecklist, setCardWriter, cardWriteEnded } from './nfc.js';
-import { EXAMPLES, CATEGORIES, findExample, loadExampleCode } from './examples.js';
+import { EXAMPLES, CATEGORIES, findExample, loadExampleCode, loadExampleSplatCode } from './examples.js';
 import { showView, showOverlay, hideOverlay, setConnectionBadge, toast, setSendProgress, showConnectToast, syncNavTabs } from './router.js';
 import { createDeviceLink, deviceShortName, deviceProductName } from './device/bboxDeviceLink.js';
 import { SerialAdapter } from './device/serialAdapter.js';
@@ -2068,8 +2068,20 @@ class App {
                 // needed here, unlike a generated game.
                 sim.profile = null;
                 sim.source = null;
-                sim.game = ex.vendorGame;
+                if (ex.vendorGame) sim.game = ex.vendorGame;
                 host.appendChild(sim);
+                // A two-file example (wandFile + splatFile) has no vendored
+                // game: run its own files as source, the Splat half beside it.
+                if (!ex.vendorGame) {
+                    sim.profile = ex.simProfile || null;
+                    Promise.all([loadExampleCode(ex), loadExampleSplatCode(ex)])
+                        .then(([wand, splat]) => {
+                            if (token !== this._detailSimToken) return;
+                            sim.splatSource = splat;
+                            sim.source = wand;
+                        })
+                        .catch((err) => dbgError('sim', `example ${ex.id}: ${err.message}`));
+                }
                 host.classList.add('has-sim');
                 this._detailSim = sim;
                 if (empty) empty.classList.add('hidden');
@@ -2437,6 +2449,8 @@ class App {
         if (!code) return;
 
         setCode(code);
+        const splat = await this.fetchExampleSplatCode(ex);
+        if (splat) setCode(splat, 'splat');
         saveVersion(code, `${ex.name} (remix base)`);
         this.dirty = true;
 
@@ -2449,6 +2463,7 @@ class App {
             '```python',
             code,
             '```',
+            ...(splat ? ['', `And the ${ex.name} Splat companion code:`, '', '```python', splat, '```'] : []),
         ].join('\n');
 
         this.openWorkspace();
@@ -2463,8 +2478,20 @@ class App {
         try {
             return await loadExampleCode(ex);
         } catch (err) {
-            dbgError('app', `could not read ${ex.vendorGame}.py: ${err.message}`);
+            dbgError('app', `could not read ${ex.wandFile || ex.vendorGame + '.py'}: ${err.message}`);
             toast("Couldn't read that game's code — check the Simulator folder is being served.", true);
+            return null;
+        }
+    }
+
+    /** The companion half of a two-file Splat example, or null (none, or
+     * unreadable: surfaced, since the game would be sent without it). */
+    async fetchExampleSplatCode(ex) {
+        try {
+            return await loadExampleSplatCode(ex);
+        } catch (err) {
+            dbgError('app', `could not read ${ex.splatFile}: ${err.message}`);
+            toast("Couldn't read that game's Splat code.", true);
             return null;
         }
     }
@@ -2500,6 +2527,8 @@ class App {
         }
 
         setCode(code);
+        const splat = await this.fetchExampleSplatCode(ex);
+        if (splat) setCode(splat, 'splat');
         saveVersion(code, `${ex.name} as-is`);
         this.dirty = true;
         showView('workspace');

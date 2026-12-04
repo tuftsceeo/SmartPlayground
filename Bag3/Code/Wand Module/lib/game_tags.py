@@ -50,6 +50,7 @@ EXAMPLE_TAGS = {
     "movemixer",
     "colorsays",
     "picturemoves",
+    "splat_piano",   # pulled from ChatBroadcast, not shipped in games/
 }
 
 EXIT_TAGS = GAME_TAGS | EXAMPLE_TAGS | {"stop"}

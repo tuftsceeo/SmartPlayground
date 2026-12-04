@@ -64,14 +64,11 @@ ID_CODE_COLORS = ("RED", "YELLOW", "GREEN", "CYAN", "BLUE", "PURPLE", "WHITE", "
 ID_RGB = {"RED": (119, 0, 0), "YELLOW": (119, 85, 0), "GREEN": (0, 119, 0),
           "CYAN": (0, 119, 102), "BLUE": (0, 0, 136), "PURPLE": (85, 0, 136),
           "WHITE": (119, 136, 102), "PINK": (136, 17, 51)}
-# The same code on the Splat: splat_api.COLOR_RGB, except red (read orange,
-# 2026-12-04: a little blue pulls it off orange) and purple (read pink: less red).
-SPLAT_ID_RGB = {"RED": (255, 0, 24), "PURPLE": (50, 0, 255)}
 JOIN_REPEAT_MS = 2000   # splat_join copies (the wand sends 3) ignored this long
 HEARTBEAT_MS = 5000
 SOC_REFRESH_MS = 60_000
 
-BUILTIN_GAMES = ("jumpin",)
+BUILTIN_GAMES = ("jumpin", "splat_piano")
 
 
 def _emit(obj):
@@ -465,13 +462,13 @@ def _id_code():
 
 
 def _splat_id_code():
-    """The ID code in the Splat's calibrated colours (splat_api.COLOR_RGB,
-    set by eye on a Splat 2026-12-03, with SPLAT_ID_RGB over it); ID_RGB is
-    tuned for the 3 lights."""
+    """The ID code in the Splat's calibrated colours, always taken from the
+    library (splat_api.COLOR_RGB, tuned against the wand); ID_RGB is tuned
+    for the companion's 3 lights."""
     from espnow_manager import get_own_mac
     from splat_api import COLOR_RGB
     b = [int(x, 16) for x in get_own_mac().split(":")]
-    return tuple(SPLAT_ID_RGB.get(name) or COLOR_RGB["turn" + name.lower()]
+    return tuple(COLOR_RGB["turn" + name.lower()]
                  for name in _id_code_names(b))
 
 
