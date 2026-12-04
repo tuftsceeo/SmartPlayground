@@ -81,6 +81,7 @@ on first use and uses the Dial's beeps. `dial_input.py` is identical in both tre
 Game tags are consumed in four places, with nothing enforcing consistency: each Bag's
 `lib/game_tags.py`, `Live_Page/WebApp2/hubCode2/game_tags.py`,
 `Live_Page/WebApp2/js/utils/commands.json`, and `Live_Page/wand_icons.html`.
+`python3 Bag3/Code/tools/check_game_tags.py` reports drift of the first three against Bag3's `Wand Module/lib/game_tags.py` (read-only; exit 1 on drift).
 
 The 16x16 icon set is the same shape of problem. `Stations/IconDisplay/icons/` is the
 source of truth, and three things copy from it by hand or by script:
