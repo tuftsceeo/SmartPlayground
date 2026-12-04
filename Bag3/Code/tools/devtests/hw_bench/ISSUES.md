@@ -67,7 +67,7 @@ worktree (12_3_fixes) on :8001 in Chrome; Dial = M5 Dial 3C:DC:75:EE:50:94 on /d
 - Blocks a demo piece: no, but in a classroom one stray click costs the teacher the code and the hub connection.
 
 ## 6. Display-only game: Send says it's on the teacher hub, but the Dial doesn't list it and distribute fails `unknown_slug`
-- Time: 14:56 UTC 2026-12-04
+- Time: about 14:48 UTC 2026-12-04 (corrected 14:55; I first wrote 14:56, which was later than the entry was written)
 - Device: Dial 3C:DC:75:EE:50:94 (/dev/cu.usbmodem3101, C7 bdial_server.py); target icon display D-868748 (A0:F2:62:86:87:48, not on USB).
 - Step: H7 game 6, prompt "For the big display only: count down from 10 to 0, one number each second, then show a smiley face." → "Countdown Smiley",
   icon-display code only (wand tab empty, Splat tab disabled).
@@ -81,3 +81,19 @@ worktree (12_3_fixes) on :8001 in Chrome; Dial = M5 Dial 3C:DC:75:EE:50:94 on /d
 - Guess (not checked on the device): the file went in as countdown_smiley<designator>.py and the Dial's catalog only lists slugs that have a base
   (wand) file, so a game with no wand file is invisible to fleet.distribute. I'll list /flash/games during H4 when the port is free.
 - Blocks a demo piece: yes for any display-only game sent through the Dial.
+
+## 7. First distribute of a wand game failed with `ESP_ERR_ESPNOW_NO_MEM` on the Dial; the retry a minute later worked
+- Time: 14:53 UTC 2026-12-04 (retry 14:54 UTC)
+- Device: Dial 3C:DC:75:EE:50:94 (/dev/cu.usbmodem3101, bdial_server.py); target wand W-80C3E8 (B4:3A:45:80:C3:E8, on /dev/cu.usbmodem101).
+- Step: H7 game 7 "Flip Rainbow" (wand-only). Send to teacher hub ok; distribute to W-80C3E8 only; the wand was full, so I picked slot 1 (Heart Colors).
+- What the log shows (app serial pane):
+  - `OUT {"cmd":"fleet.distribute","slug":"flip_rainbow","macs":["B4:3A:45:80:C3:E8"],"replace":{"B4:3A:45:80:C3:E8":"heart_colors"},"id":24}`
+  - `IN {"total": 1, "id": 24, ... "type": "ok"}`
+  - `# code_link send failed: (-12391, 'ESP_ERR_ESPNOW_NO_MEM')`
+  - The dialog showed "W-80C3E8 Failed". The wand log (logs/h7_wand_101.txt) has no line between 06:44 and the retry: the wand got nothing.
+- Retry (Send to teacher hub again → distribute → slot 1), id 27: `[ENX] DONE /flash/games/flip_rainbow.py -> B4:3A:45:80:C3:E8: 1724 B in 415 ms ... send_fail=0`,
+  pull ok; wand log (logs/h7_g7_wand_C3E8.txt): rainbow_steps game_end, getcode flip_rainbow 1724 B in 496 ms, game_start. 0 Tracebacks.
+- Context: the Dial had been up for ~4.5 min of heartbeats with 11 devices in status_report; earlier in this run one pull had an ESP-NOW ETIMEDOUT
+  (game 4) and recovered by itself. This one didn't retry by itself: the dialog stayed at Failed.
+- Not known before: no match for NO_MEM in known_issues/.
+- Blocks a demo piece: partly. A teacher sees "Failed" and has to send again. One more send worked here.

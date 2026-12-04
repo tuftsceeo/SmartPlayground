@@ -84,3 +84,16 @@ In progress: none. **Done.** See REPORT.md.
 - User saw (user report): Splat red with red waiting animation, wand screen off — the same as the sim before the first press.
 - 14:50 UTC user report: "the color game looks great" (said while Rainbow Steps was the game running on SPLAT1 + W-80C3E8).
 - 14:46 UTC my :8001 tab reloaded to the magic-code screen (user: mis-click); Dial WebSerial link dropped; waiting for the user to unlock + reconnect.
+
+### H7 game 6 "Countdown Smiley" (display-only) — Send ok, distribute failed: ISSUES #6
+- Sim 60 s: the display counted 10→0, then an orange smiley, repeating. No error lines. Chat not told anything.
+- Hardware: distribute → `unknown_slug`; not on the Dial's games.list. No hardware run.
+
+### H7 game 7 "Flip Rainbow" (wand-only) — sent on the 2nd try (ISSUES #7), started
+- Prompt: "Just the wand: when a kid flips the wand upside down, it shows a rainbow and plays a short happy tune."
+  The chat reply says "Type 1: solo wand game." — internal wording shown to a teacher (minor; not filed).
+- Sim (single wand view; ~90 s): first Flip press, the screen stayed dark; second Flip (back upright), dark; third Flip (upside down) → the 5x5 lit purple.
+  I can't tell from one frame whether it was cycling rainbow colors. The sim log has only the ESPNow active lines; no errors. Chat not told anything.
+- Send ok. First distribute (slot 1, removes Heart Colors) → Dial `code_link send failed: ESP_ERR_ESPNOW_NO_MEM`, "Failed" (ISSUES #7).
+  Retry → pull ok 1724 B; wand (logs/h7_g7_wand_C3E8.txt) game_start at 14:54:5x UTC, 60 s with 0 Tracebacks. Start not pressed.
+- Sim vs hardware: nothing to compare; no flip on hardware (I can't flip it). The wand now holds flip_rainbow, color_match, rainbow_steps.
