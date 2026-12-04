@@ -31,3 +31,10 @@ each responder echoes back. All three run scripts from RAM; device firmware is s
   The log shows the scripts' first two runs failed because, after Ctrl-C, ESP-NOW was left with what the test took
   to be the default rxbuf (~2 frames): restarting with rxbuf=4096 fixed it. Not a firmware finding.
 Caveat: round-trip times include the pinger's blocking sync send and 5 ms recv poll; compare runs, not absolutes.
+Run 3 result (02:31-03:46, 75 min, 22500 pings per peer, logs/h3_*.txt):
+| Peer | Sent | Echoed | Lost | No MAC ack | Late (>100 ms) | Avg RTT | Max RTT |
+|---|---|---|---|---|---|---|---|
+| wand 1101 (8A:8F:D8) | 22500 | 22362 | 138 (0.61%) | 496 | 3510 | 61 ms | 1258 ms |
+| Dial (EE:50:94) | 22500 | 22340 | 160 (0.71%) | 502 | 2439 | 42 ms | 1189 ms |
+The log shows all losses and no-acks came in the first ~20 min (lost count stops changing by t=1200 s); none after.
+No responder reset or traceback in the logs (both echo scripts ran to t=4500 s). Dial gc free steady at ~56.8 KB.
