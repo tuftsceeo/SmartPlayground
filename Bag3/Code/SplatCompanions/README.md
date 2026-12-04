@@ -51,6 +51,10 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
   while `OFF_SENDS_ALLTASKS` is True; Bag2's working stop never sent it) and `allLEDsOff`. A held note droned on hardware and `noteOff`
   alone did not reliably stop it. The action names are unchanged: the Wand's copy is still the
   source for `ChatBroadcast/tools/sync_splat_actions.py`; change names there and copy them here.
+  It also adds `waiting(color="turnblue")` (and `SplatGroup.waiting`): one lit LED steps around
+  the inner ring every `SPIN_MS` (400 ms), two `setLEDs` writes a step, from `poll()`; any
+  `color`/`sound`/`note`/`play`/`off` stops it. Games call it so a Splat is never dark while
+  it waits for a press (user 2026-12-03).
   The Simulator's companion vendors this copy (`Simulator/tools/sync_sources.py`).
 - `nfc_reader.py` / `pn532.py` are carried only because `game_store.py` imports from
   `nfc_reader`. `memprobe.py` and `signals.py` are copied but nothing in `main.py` calls them.

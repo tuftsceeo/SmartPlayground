@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COLOR_RGB, NOTE_VALUES, ANIMAL_SOUNDS, createSplat } from "../../js/splats.js";
+import { spinnerLed } from "../../js/panels/splats.js";
 
 const SIM = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
@@ -40,4 +41,16 @@ test("a companion's note writes: noteOn sets the note, soundOff clears it", () =
   s.applyWrite("noteOn", [0, 4]);
   assert.equal(s.note, "note_c");
   assert.equal(s.sounds, 2);
+});
+
+test("waiting(): one lit inner-ring LED is drawn as the spinner; more than one is not", () => {
+  const s = createSplat({ mac: "5A:00:0E:01:00:00" });
+  s.applyWrite("ledsIdx", [[0, 2, 4, 6, 8, 10, 12], 0, 0, 0]);
+  s.applyWrite("ledsIdx", [[4], 0, 0, 255]);
+  assert.equal(spinnerLed(s), 4);
+  s.applyWrite("ledsIdx", [[4], 0, 0, 0]);
+  s.applyWrite("ledsIdx", [[6], 0, 0, 255]);
+  assert.equal(spinnerLed(s), 6);
+  s.applyWrite("leds", [0, 0, 255]);
+  assert.equal(spinnerLed(s), null);
 });

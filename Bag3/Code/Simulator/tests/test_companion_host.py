@@ -135,3 +135,25 @@ async def test_note_on_every_press_and_stops_itself(host):
         assert notes == ["noteOn", "noteOff", "soundOff"] * 2
     finally:
         await h.stop()
+
+
+WAIT_GAME = GAME.replace('pad.color("turnred")', 'pad.color("turnred")\n            pad.waiting("turnblue")').replace(
+    '    leds.fill((0, 40, 0))', '    pad.waiting("turnblue")')
+
+
+async def test_waiting_spins_one_inner_led(host):
+    """splat_api waiting(): one lit inner-ring LED steps around (ledsIdx
+    writes through the shim) until the next color call."""
+    h = host
+    h.set_game("comp", WAIT_GAME)
+    await h.start()
+    try:
+        _send(h, {"type": "start_game", "name": "comp"})
+        assert await _until(lambda: h.running_game == "comp")
+        lit = lambda: [a[0][0] for _, op, a in h.writes if op == "ledsIdx" and len(a[0]) == 1 and any(a[1:])]
+        assert await _until(lambda: len(lit()) >= 3, timeout=6.0)
+        steps = lit()
+        assert all(i in (0, 2, 4, 6, 8, 10, 12) for i in steps)
+        assert steps[:3] == [0, 2, 4]
+    finally:
+        await h.stop()

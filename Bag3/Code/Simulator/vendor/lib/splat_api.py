@@ -75,6 +75,11 @@ NOTE_MS = 400
 # off() sends allTasksOff (stops Splat animations) after noteOff + soundOff.
 # Bag2's working stop never sent it: set False to test a Splat without it.
 OFF_SENDS_ALLTASKS = True
+# waiting(): one lit LED steps around the inner ring every SPIN_MS (>= 300),
+# 2 setLEDs writes per step, from poll(). Any color/sound/note/play/off
+# stops it. Shows that a game is running and waiting for a press (user
+# 2026-12-03: a Splat in a game is never dark).
+SPIN_MS = 400
 KEEPALIVE_MS = 2500
 SWITCH_POLL_MS = 150         # readSwitches cadence while ready; 0 = off
 
@@ -85,6 +90,9 @@ class SplatAPI:
         self.write_failures = 0
         self._active_note = None       # (value, octave), or None
         self._note_end = 0             # ticks_ms when poll() stops it
+        self._spin = None              # waiting() rgb, or None
+        self._spin_i = 0
+        self._spin_at = 0
         now = time.ticks_ms()
         self._last_ka = now
         self._last_sw = now
@@ -108,6 +116,9 @@ class SplatAPI:
             self._note_off()
         if not self.link.ready:
             return None
+        if (self._spin is not None
+                and time.ticks_diff(now, self._spin_at) >= SPIN_MS):
+            self._spin_step(now)
         if time.ticks_diff(now, self._last_ka) >= KEEPALIVE_MS:
             self._last_ka = now
             self._check(self.link.keepAlive(), "keepAlive")
@@ -126,10 +137,37 @@ class SplatAPI:
                 print("  [ERR] splat.%s write failed" % what)
         return ok
 
+    def waiting(self, color="turnblue"):
+        """Show that the game waits for a press: one LED of card color
+        `color` steps around the inner ring every SPIN_MS, from poll(). The
+        outer LEDs are left as they are. Stopped by color, sound, note,
+        play or off; call it again when a press's effect ends."""
+        if not self.link.ready:
+            return False
+        rgb = COLOR_RGB.get(color)
+        if rgb is None:
+            print("  [ERR] splat.waiting: unknown name %r" % color)
+            return False
+        self._spin = rgb
+        self._spin_i = -1              # first step clears the whole ring
+        return self._spin_step(time.ticks_ms())
+
+    def _spin_step(self, now):
+        ring = LED_PARTS["inner"]
+        self._spin_at = now
+        prev = ring if self._spin_i < 0 else (ring[self._spin_i],)
+        self._spin_i = (self._spin_i + 1) % len(ring)
+        r, g, b = self._spin
+        a = self._check(self.link.setLEDs(prev, 0, 0, 0), "waiting")
+        ok = self._check(self.link.setLEDs((ring[self._spin_i],), r, g, b), "waiting") and a
+        self._spin_at = time.ticks_ms()     # after the paced writes: >= SPIN_MS apart
+        return ok
+
     def color(self, name, part=None):
         """Set the Splat's LEDs to a card color name, e.g. "turnred".
         part "inner", "outer", "left" or "right" sets only those LEDs (LED_PARTS) and leaves
         the others as they are; None sets all 14."""
+        self._spin = None
         if not self.link.ready:
             return False
         rgb = COLOR_RGB.get(name)
@@ -147,6 +185,7 @@ class SplatAPI:
     def sound(self, name):
         """Play an animal sound card name, e.g. "cat". Stops a playing note
         first, so the note's automatic stop cannot cut the sound short."""
+        self._spin = None
         if not self.link.ready:
             return False
         idx = ANIMAL_SOUNDS.get(name)
@@ -160,6 +199,7 @@ class SplatAPI:
         """Play a short note card name, e.g. "note_c", on every call: stops
         the previous note, sends noteOn, and poll() stops it NOTE_MS later.
         Only one note plays at a time through this call."""
+        self._spin = None
         if not self.link.ready:
             return False
         v = NOTE_VALUES.get(name)
@@ -196,6 +236,7 @@ class SplatAPI:
         sounds may all be named in one call, same as one AND-group in a
         wand action chain. Unknown names print [ERR] and are skipped;
         returns True only if every write in the group succeeded."""
+        self._spin = None
         ok = True
         for name in names:
             if name in COLOR_RGB:
@@ -213,6 +254,7 @@ class SplatAPI:
         """Stop everything: noteOff for the playing note (if any), soundOff,
         allTasksOff (if OFF_SENDS_ALLTASKS) and allLEDsOff (allTasksOff
         alone can leave a static color lit)."""
+        self._spin = None
         had_note = self._active_note is not None
         self._note_off()
         if not self.link.ready:
@@ -308,6 +350,9 @@ class SplatGroup:
 
     def play(self, names):
         return self._each(lambda u: u.play(names))
+
+    def waiting(self, color="turnblue"):
+        return self._each(lambda u: u.waiting(color))
 
     def off(self):
         """Stop everything on every Splat, connected or not (each unit's
