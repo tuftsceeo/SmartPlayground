@@ -82,3 +82,5 @@ In progress: none. **Done.** See REPORT.md.
 - Send ok. Distribute: dialog "2 devices are full. Each device holds 3 games. Pick a slot" — picked slot 2 (Frog Tap, my test game; slot 1 would have removed
   Splatmap from SPLAT1). dist_done 2/2. "Start on 1" NOT pressed this time: both started on the pull alone (wand game_start 14:43:39, companion 14:43:41). 0 Tracebacks.
 - User saw (user report): Splat red with red waiting animation, wand screen off — the same as the sim before the first press.
+- 14:50 UTC user report: "the color game looks great" (said while Rainbow Steps was the game running on SPLAT1 + W-80C3E8).
+- 14:46 UTC my :8001 tab reloaded to the magic-code screen (user: mis-click); Dial WebSerial link dropped; waiting for the user to unlock + reconnect.
