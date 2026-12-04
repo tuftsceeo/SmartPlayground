@@ -57,3 +57,20 @@ In progress: none. **Done.** See REPORT.md.
   dist_done ok 2/2; fleet.start → D-868748 acked. Wand C3:E8 log (logs/h7_g2_wand_C3E8.txt): getcode via espnow, [ENX] OK heart_colors.py 1871 B in 832 ms,
   game_start, "heart_colors does not take 8 arguments; trying 7", then 60 s of heartbeats only, no Traceback. Display not on USB: only its start ack is visible.
 - Sim vs hardware: no disagreement seen, but no card was tapped on hardware (I can't), so the heart path is unexercised there.
+
+### H7 game 3 "Frog Splat" → sent as "Frog Tap" (wand+Splat) — ISSUES #2
+- Prompt: "When a kid taps the frog card with their wand, the Splat lights up green and makes a frog sound." Chat: no frog sound, so it quacks; wand also shows a happy face.
+- Sim 60 s: frog tag → wand broadcast {"type":"frog_splat","from":"wand","e":"frog"}; multi-device view: sim Splat turned green. No error lines. Chat not told anything.
+  (Single-device view shows only the wand; the Splat reaction is visible only in "View Multiple Device Simulation".)
+- Send: name refused (ISSUES #2); renamed "Frog Tap" in the dialog, sent ok (Dial games: 2). Distribute to SPLAT1 (B4:3A:45:80:CC:1C) + W-80C3E8 only: dist_done 2/2.
+  Wand log (logs/h7_g3_wand_C3E8.txt): heart_colors game_end, getcode frog_tap 1650 B in 733 ms, game_start. Companion log (logs/h7_g3_comp_CC1C.txt):
+  getcode frog_tap 1088 B in 1955 ms, game_start; Start on 1 → game_end + game_start (restart, 22 s later). 60 s: heartbeats only, 0 Tracebacks on either.
+- Sim vs hardware: no disagreement seen; no card tap or Splat press on hardware (I can't), so the frog path is unexercised there.
+
+### H7 game 4 "Color Match" (wand+Splat) — sent, started on both
+- Prompt: "Kids shake their wand to send a color to the Splat. Then they run and press the Splat to see if it matches their wand."
+- Sim 60 s (multi-device view): Shake → wand broadcast {"type":"color_match","from":"wand","e":"send","c":"turnblue"}; Splat dot turned blue; Splat press → Splat showed blue. No error lines. Chat not told anything.
+- Send ok first try. Distribute SPLAT1 + W-80C3E8: dist_done 2/2, fleet.start acked by SPLAT1.
+  Wand (logs/h7_g4_wand_C3E8.txt): frog_tap game_end, getcode color_match 2355 B in 1060 ms (one "ESPNow: send err ... ETIMEDOUT" mid-pull, gets=2, pull OK), game_start.
+  Companion (logs/h7_g4_comp_CC1C.txt): getcode 1244 B in 620 ms, game_start, then Start → game_end + game_start 20 s later (same restart as game 3). 0 Tracebacks.
+- Sim vs hardware: no disagreement seen; no shake/press on hardware.

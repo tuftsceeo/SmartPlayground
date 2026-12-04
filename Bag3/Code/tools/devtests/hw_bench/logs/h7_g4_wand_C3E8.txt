@@ -1,0 +1,19 @@
+[ 866.2s] MEM tag=pre-import:frog_tap gct=296896 gcu=114592 gcf=182304 idf=51836 idfmax=40960
+[ 866.4s] MEMSPAN tag=import:frog_tap ms=159 dgcu=2272 gcf=179808 idf=51836
+[ 866.4s] {"slug": "frog_tap", "type": "game_start"}
+[ 866.4s]   frog_tap does not take 8 arguments; trying 7
+[1151.4s] {"slug": "frog_tap", "type": "game_end"}
+[1151.5s] MEM tag=post-game:frog_tap gct=296896 gcu=117120 gcf=179776 idf=51836 idfmax=40960
+[1151.5s] MEM tag=post-unload:frog_tap gct=296896 gcu=112208 gcf=184688 idf=51836 idfmax=40960
+[1151.5s] {"up": 1195482, "type": "heartbeat"}
+[1151.8s] # getcode (slug='color_match' host='5094') via espnow
+[1152.7s]   ESPNow: added peer 3C:DC:75:EE:50:94
+[1152.7s] [ENX] receiving /games/color_match.py from 3C:DC:75:EE:50:94: 2355 bytes, 10 chunks
+[1153.0s]   ESPNow: send err to 3C:DC:75:EE:50:94: [Errno 116] ETIMEDOUT
+[1153.2s] [ENX] pre-compile: 2355 B source, gc free 182016, idf largest 40960
+[1153.3s] [ENX] OK color_match.py: 2355 B total 1060 ms (offer 502, body 324, verify 201) 7.1 KB/s body, gets=2 frames=10 dup=0 min_gc_free=162032
+[1153.4s] {"type": "pull", "result": "True", "slug": "color_match", "why": "", "host": "5094", "total_ms": 1060, "bytes": 2355}
+[1154.6s] MEM tag=pre-import:color_match gct=296896 gcu=114736 gcf=182160 idf=51836 idfmax=40960
+[1155.0s] MEMSPAN tag=import:color_match ms=369 dgcu=5584 gcf=176352 idf=51836
+[1155.0s] {"slug": "color_match", "type": "game_start"}
+[1155.0s]   color_match does not take 8 arguments; trying 7

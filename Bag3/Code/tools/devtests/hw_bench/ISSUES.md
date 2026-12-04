@@ -30,3 +30,14 @@ worktree (12_3_fixes) on :8001 in Chrome; Dial = M5 Dial 3C:DC:75:EE:50:94 on /d
 - Workaround used: renamed to "Frog Tap" in the Send dialog (no code change).
 - User saw: nothing reported.
 - Blocks a demo piece: not blocking (rename works), but it's a confusing first send for any wand+Splat game a teacher names "... Splat".
+
+## 3. "Start on 1" restarts a Splat game the getcode pull already started (low)
+- Time: 14:36 and 14:40 UTC 2026-12-04
+- Device: Splat companion SPLAT1 B4:3A:45:80:CC:1C (/dev/cu.usbmodem1101, serial_monitor only)
+- Step: H7 games 3 and 4, Distribute → "Send to devices" → "Start on 1".
+- What the log shows (logs/h7_g3_comp_CC1C.txt, logs/h7_g4_comp_CC1C.txt): after the pull the companion prints `game_start` by itself; ~20 s later
+  the Start button's fleet.start gives `game_end` then `game_start` again for the same slug. The wand W-80C3E8 (unassigned) also starts on pull
+  and isn't counted by "Start on 1".
+- So a teacher who presses Start after sending restarts a game already running (any state lost; Splat start sound twice if it has one).
+- User saw: nothing reported.
+- Blocks a demo piece: no.

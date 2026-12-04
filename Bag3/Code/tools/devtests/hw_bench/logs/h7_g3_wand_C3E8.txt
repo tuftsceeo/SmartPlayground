@@ -1,0 +1,19 @@
+[ 594.6s] {"type": "pull", "result": "True", "slug": "heart_colors", "why": "", "host": "5094", "total_ms": 832, "bytes": 1871}
+[ 595.8s] MEM tag=pre-import:heart_colors gct=296896 gcu=114480 gcf=182416 idf=51836 idfmax=40960
+[ 596.1s] MEMSPAN tag=import:heart_colors ms=220 dgcu=2672 gcf=179520 idf=51836
+[ 596.1s] {"slug": "heart_colors", "type": "game_start"}
+[ 596.1s]   heart_colors does not take 8 arguments; trying 7
+[ 863.4s] {"slug": "heart_colors", "type": "game_end"}
+[ 863.4s] MEM tag=post-game:heart_colors gct=296896 gcu=228896 gcf=68000 idf=51836 idfmax=40960
+[ 863.5s] MEM tag=post-unload:heart_colors gct=296896 gcu=112096 gcf=184800 idf=51836 idfmax=40960
+[ 863.5s] {"up": 907502, "type": "heartbeat"}
+[ 863.8s] # getcode (slug='frog_tap' host='5094') via espnow
+[ 864.6s]   ESPNow: added peer 3C:DC:75:EE:50:94
+[ 864.6s] [ENX] receiving /games/frog_tap.py from 3C:DC:75:EE:50:94: 1650 bytes, 7 chunks
+[ 864.8s] [ENX] pre-compile: 1650 B source, gc free 182096, idf largest 40960
+[ 865.0s] [ENX] OK frog_tap.py: 1650 B total 733 ms (offer 400, body 135, verify 164) 11.9 KB/s body, gets=1 frames=7 dup=0 min_gc_free=167968
+[ 865.0s] {"type": "pull", "result": "True", "slug": "frog_tap", "why": "", "host": "5094", "total_ms": 733, "bytes": 1650}
+[ 866.2s] MEM tag=pre-import:frog_tap gct=296896 gcu=114592 gcf=182304 idf=51836 idfmax=40960
+[ 866.4s] MEMSPAN tag=import:frog_tap ms=159 dgcu=2272 gcf=179808 idf=51836
+[ 866.4s] {"slug": "frog_tap", "type": "game_start"}
+[ 866.4s]   frog_tap does not take 8 arguments; trying 7
