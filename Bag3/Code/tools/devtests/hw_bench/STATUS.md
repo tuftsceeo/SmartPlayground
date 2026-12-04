@@ -74,3 +74,11 @@ In progress: none. **Done.** See REPORT.md.
   Wand (logs/h7_g4_wand_C3E8.txt): frog_tap game_end, getcode color_match 2355 B in 1060 ms (one "ESPNow: send err ... ETIMEDOUT" mid-pull, gets=2, pull OK), game_start.
   Companion (logs/h7_g4_comp_CC1C.txt): getcode 1244 B in 620 ms, game_start, then Start → game_end + game_start 20 s later (same restart as game 3). 0 Tracebacks.
 - Sim vs hardware: no disagreement seen; no shake/press on hardware.
+
+### H7 game 5 "Rainbow Steps" (Splat-only request) — sent, running
+- Prompt: "A Splat game: each time a kid presses the Splat it changes to the next rainbow color and plays a higher note." Chat also wrote a wand file
+  (the wand copies the color; "Tap the game card on your wand").
+- Sim 60 s (multi view): Splat red at start; press → orange (wand 5x5 orange), press → yellow-orange. Sim log shows no Splat lines (Splat sends aren't logged) and no errors.
+- Send ok. Distribute: dialog "2 devices are full. Each device holds 3 games. Pick a slot" — picked slot 2 (Frog Tap, my test game; slot 1 would have removed
+  Splatmap from SPLAT1). dist_done 2/2. "Start on 1" NOT pressed this time: both started on the pull alone (wand game_start 14:43:39, companion 14:43:41). 0 Tracebacks.
+- User saw (user report): Splat red with red waiting animation, wand screen off — the same as the sim before the first press.
