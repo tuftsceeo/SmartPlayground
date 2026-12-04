@@ -1,0 +1,27 @@
+Splat Piano: chat reply, first attempt (2026-12-03). Page text as shown; the reply appeared twice in the chat.
+Generated code NOT captured: the tab moved to a data: URL and the session was lost before I copied it.
+
+USER: Make a Splat piano. Each Splat plays a different note when a child presses it and lights up in its own colour. Use real musical notes, not animal sounds.
+
+REPLY:
+Type 2: the Splats and a wand. Children press a Splat, which plays its own note and lights up its own colour. The wand shows the same colour.
+[See the code]
+How to play
+Tap the game card on your wand.
+Press a Splat with a hand or foot.
+Listen for its note and watch it light up.
+Press the Splats in any order to make a tune.
+Watch the wand: it glows the same colour.
+
+REPLY (second copy):
+Each Splat has its own note and colour. When a child presses it, it plays the note, lights up, and tells the wand to show the same colour.
+[See the code]
+How to play
+Tap the game card on your wand.
+Press a Splat.
+Listen to its note and watch it light up.
+Press the other Splats to make a tune.
+Watch your wand show the same colour.
+Each Splat picks its note and colour from its own ID, so two Splats could end up with the same one. If that happens, I don't know a way to set this from here, so ask the SmartPlayground team.
+
+Suggestion chips: Make the lights stay on longer | Add a different shape on the wand for each note | Our class only

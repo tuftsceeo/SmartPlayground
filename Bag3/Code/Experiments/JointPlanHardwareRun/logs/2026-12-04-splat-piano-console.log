@@ -1,0 +1,210 @@
+=== Setup: open ChatBroadcast (2026-12-03, branch demo-12-2 up to date with origin) ===
+Server: existing python3 -m http.server 8000 from repo root (PID 22449, not started by this agent).
+[7:55:56 PM] [EXCEPTION] (js/app.js:49:58) SyntaxError: The requested module './ledicons/iconLibrary.js' does not provide an export named 'isDefaultIcon'
+  Note: disk and served copies both export isDefaultIcon (iconLibrary.js:162). Stale browser cache; after a hard reload (cmd+shift+r) no new console messages; page shows the "magic code" unlock dialog.
+
+=== Setup: unlock (user entered code) — console after reload ===
+(the console reader returned lines 2-24 twice, once for the reload and once replayed at unlock; recorded once)
+[7:56:02 PM] [LOG] [WandCoder] +9ms [app] init() starting
+[7:56:02 PM] [LOG] [WandCoder] +16ms [app] editor initialized
+[7:56:02 PM] [LOG] [WandCoder] +17ms [app] event listeners bound
+[7:56:02 PM] [LOG] [WandCoder] +19ms [app] UI mode: simple
+[7:56:02 PM] [LOG] [WandCoder] +19ms [router] showView("splash")
+[7:56:02 PM] [LOG] [WandCoder] +19ms [router] showView("splash") skipping persistent overlay #modal-overlay
+[7:56:02 PM] [LOG] [WandCoder] +19ms [app] initial view: splash (modal-overlay is persistent — showView must not touch it)
+[7:56:02 PM] [LOG] [WandCoder] +19ms [app] loading encrypted key…
+[7:56:02 PM] [LOG] [WandCoder] +19ms [auth] fetching encrypted key from https://raw.githubusercontent.com/tuftsceeo/SmartPlayground/refs/heads/beta_January_2026/Bag2/Utilities/encrypted_key.txt
+[7:56:02 PM] [LOG] [WandCoder] +298ms [auth] encrypted key loaded (144 chars, base64)
+[7:56:02 PM] [LOG] [WandCoder] +299ms [auth] initAuthModal() wiring unlock button + Enter key Object
+[7:56:02 PM] [LOG] [WandCoder] +299ms [app] auth modal initialized — waiting for app:unlocked
+[7:56:02 PM] [LOG] [WandCoder] +308ms [app] knowledge base loaded (11 file(s))
+[7:56:02 PM] [LOG] [WandCoder] +309ms [app] init() complete
+[7:56:20 PM] [DEBUG] (serialLog.js:76) [serial:info] navigator.serial 'connect' event Object
+[7:56:20 PM] [LOG] [WandCoder] +18030ms [device] navigator.serial connect event fired
+[7:56:24 PM] [LOG] [WandCoder] +22481ms [auth] unlock attempt (passphrase length 9)
+[7:56:24 PM] [LOG] [WandCoder] +22481ms [auth] unlock succeeded — hiding modal, dispatching app:unlocked
+[7:56:24 PM] [LOG] [WandCoder] +22481ms [app] received app:unlocked event
+[7:56:34 PM] [LOG] [WandCoder] +31853ms [app] resetGameContext() — clearing name/tags/example
+[7:56:34 PM] [LOG] [WandCoder] +31861ms [app] openWorkspace(no starter message)
+[7:56:34 PM] [LOG] [WandCoder] +31861ms [router] showView("workspace")
+[7:56:34 PM] [LOG] [WandCoder] +31861ms [router] showView("workspace") skipping persistent overlay #modal-overlay
+
+=== Step 1: make the game (first attempt) ===
+Prompt typed: "Make a Splat piano. Each Splat plays a different note when a child presses it and lights up in its own colour. Use real musical notes, not animal sounds."
+Game named "Splat Piano". The Simulator was already running it in the background: these errors came before any preview was opened (first seen at 7:57:09; the reader returned the same message 4 times):
+[7:57:09 PM] [ERROR] splat write Error: unknown Splat write: volume
+    at s.applyWrite (Simulator/js/splats.js:209:18)
+    at Simulator/js/panels/companion.js:139:15
+    at JsvFunction_CallBound (pyodide v0.27.0 pyodide.asm.js:10:34660) ... (wasm frames)
+(x4 identical)
+Incident: while I was reading the code, the tab moved away from ChatBroadcast to a data: URL showing one of my earlier screenshots (title "Z (620×379)"). Cause: you reported a misclick in the browser (not an app fault). "Back" reloaded ChatBroadcast at the unlock dialog, so the chat and code were lost before I copied the code. The chat reply text was saved first (see 2026-12-04-splat-piano-chat-v1.txt).
+
+=== Step 4 (early): connect device over WebSerial (user picked the port, 7:58) ===
+[7:58:03 PM] [LOG] [app] onConnect(box) — requesting serial port
+[7:58:03 PM] [LOG] [device] link state idle → opening
+[serial:info] === connect() begin ===
+[serial:info] requestPort() -- 1 port(s) already granted to this origin
+[7:58:07 PM] [serial:info] port selected / port.open({ baudRate: 115200 }) OK / signals (after open) / read loop starting
+[serial:rx] (UIFlow banner fragment) then {"mem": 8171440, "up": 91559, "type": "heartbeat"} ... (heartbeats every ~5 s)
+[serial:info] bboxLink attached (JSON line mode)
+[serial:tx] {"cmd":"identify","proto":1,"id":1}
+[serial:info] === connect() returned (port open; awaiting device messages) ===
+[serial:drop] eartbeat"}    (partial line from before attach; expected)
+[serial:in] {"mem": 8169968, "up": 111620, "type": "heartbeat"}
+[LOG] [device] link state opening → live → waiting; toast: Connected — waking up the Device…
+[serial:in] {"version": "0.1.0", "device": "broadcast_box", "w": 240, "h": 135, "nfc": true, "fleet": 1, "host_id": "cd64", "id": 1, "type": "identity"}
+[LOG] [device] event: identity; link state waiting → live
+[7:58:11–16 PM] heartbeats continue (up 116628, 121649)
+FINDING: identity says "broadcast_box" (240x135, nfc true). The Dial firmware reports "broadcast_dial" (BDialFirmware/bdial_server.py:257). So the device connected is a Broadcast Box, or a Dial running Box firmware. Header shows "Teacher hub ready".
+
+=== Step 1: make the game (second session, ~8:00 PM) ===
+The first typed attempt did not send (my click missed the input); the second attempt sent.
+Console (errors/warnings filter): none.
+Reply: "Type 2: Splats only, one file for every Splat Companion." Workspace shows "no preview for this device" next to "Send to teacher hub →".
+Code saved: 2026-12-04-splat-piano-game-v1.py (60 lines, 1939 chars; py_compile OK).
+
+=== Step 2: rules check, v1 (against Bag3/Code/SplatCompanions/lib/splat_api.py) ===
+PASS uses notes: NOTES = note_c, note_d, note_e, note_f, note_g, note_a (no note_b/note_c_high; no animal sounds).
+PASS every note stops within 1 s: pad.note() once per press, no hold=True; splat_api.py:89 NOTE_MS = 400, stopped from poll().
+PASS no soundOff / allTasksOff: not in the game file.
+PASS never dark: pad.waiting(COLORS[mine]) at start and when each 400 ms flash ends; pad.color() in between.
+FAIL one device decides anything shared: each Splat broadcasts {"type":"splat_piano","e":"here","src":me} every 1 s and works out its own rank from the src ids it has heard in the last 3 s (rank % 6). No device decides who gets which note. A lost packet or a late joiner gives two Splats different views, so they can pick the same note, and notes repeat with 7 or more Splats.
+Send-time refusal message: none shown so far (not sent yet).
+
+=== Step 1/2 console, 7:59–8:00 PM (heartbeats every ~5 s omitted; all [serial:in] {"type":"heartbeat"} with mem ~8.17 MB) ===
+[7:59:34 PM] [LOG] [chat] onSend(): "Make a Splat piano. ..."
+[7:59:34 PM] [LOG] [chat] callClaude() — passphrase field length 9, hasEncryptedKey=true
+[7:59:34 PM] [LOG] [chat] passphrase accepted — API key derived, calling Claude
+[7:59:34 PM] [LOG] [chat] POST /v1/messages (stream) — 1 history message(s)
+[7:59:35 PM] [LOG] [chat] response status: 200
+[7:59:49 PM] [LOG] [chat] stream done: stop_reason=end_turn, first text 8079 ms
+[7:59:49 PM] [LOG] [chat] reply received (2765 chars)
+[7:59:49 PM] [LOG] [chat] game name from marker: Splat Piano
+[7:59:49 PM] [LOG] [chat] [splat] game file extracted (1939 chars)
+[7:59:49 PM] [LOG] [chat] (hidden in simple mode) Code updated (v1)
+[7:59:49 PM] [LOG] [chat] declared tags from [NFC_CARDS]: []
+[7:59:49 PM] [LOG] [chat] callClaude() finished
+[8:00:09 PM] [LOG] [markdown] "See the code" clicked (1940 chars)
+No errors or warnings in this window.
+
+=== Step 2: operator error while asking for the correction (~8:01 PM) ===
+After "See the code" opened the code panel, the element I targeted as the chat box was the code editor, so my correction text and an Enter went into the Splat code at line 24 (inside time.ticks_ms()). I pressed cmd+z x5 to remove it; that undid past the generated version, and the Splat code tab now shows only "# AI-generated code will appear here". Redo (cmd+shift+z) and clicking "See the code" again did not restore it.
+UX note (not an app fault I caused deliberately): once undo clears the editor, neither redo nor "See the code" brings the generated file back; version arrows show v1/1.
+v1 text is safe in 2026-12-04-splat-piano-game-v1.py (copied before the mistake). Nothing was sent to a device.
+
+=== Step 2: correction request (8:02–8:03 PM; heartbeats omitted) ===
+[8:02:54 PM] [LOG] [chat] onSend(): "Two Splats could end up with the same note if they don't hear each other. Please make one Splat decide ..."
+[8:02:54 PM] [LOG] [chat] callClaude() — passphrase field length 9, hasEncryptedKey=true
+[8:02:54 PM] [LOG] [chat] passphrase accepted — API key derived, calling Claude
+[8:02:54 PM] [LOG] [chat] POST /v1/messages (stream) — 3 history message(s)
+[8:02:55 PM] [LOG] [chat] response status: 200
+[8:03:17 PM] [LOG] [chat] stream done: stop_reason=end_turn, first text 13271 ms
+[8:03:17 PM] [LOG] [chat] reply received (4312 chars)
+[8:03:17 PM] [LOG] [chat] [splat] game file extracted (3267 chars)
+[8:03:17 PM] [LOG] [chat] (hidden in simple mode) Code updated (v2)
+[8:03:17 PM] [LOG] [chat] declared tags from [NFC_CARDS]: []
+[8:03:17 PM] [LOG] [chat] callClaude() finished
+No errors or warnings.
+v2 saved as 2026-12-04-splat-piano-game-v2.py (94 lines, 3267 chars, matches the editor exactly; py_compile OK).
+The reply says "My last reply did not include the code", which is untrue (see chat-v3-correction.txt).
+
+=== Step 2: rules check, v2 ===
+PASS uses notes: note_c, d, e, f, g, a, b, note_c_high; no animal sounds.
+PASS every note stops within 1 s: pad.note() once per press, no hold; NOTE_MS = 400.
+PASS no soundOff / allTasksOff.
+PASS never dark: pad.waiting(COLORS[i]) whenever no flash is running (redrawn when the note slot changes), pad.color() during the 500 ms flash.
+PASS (with caveat) one device decides: the Splat with the lowest ID it can hear acts as leader, builds `order` and broadcasts {"e":"map","ids":order} every 1 s; the others copy it. Caveat: two Splats that cannot hear each other each become a leader of their own group (inherent to radio range).
+All colour/note names are in ChatBroadcast/js/splat/splatActions.js.
+
+=== Step 3: preview in the Simulator (8:04 PM) ===
+NOT POSSIBLE from ChatBroadcast for this game. The preview pane shows "no preview for this device" (screenshot: ../screenshots/2026-12-04-splat-piano-step3-no-preview.jpg).
+Why (code, read only): ChatBroadcast/js/roles.js:83 the Splat Companion role has hasPreview: false; js/app.js:2511 "The preview shows the wand simulator whenever there is wand code" — v2 is Splats-only (no wand file), so the Simulator never starts and there are no simulated Splats to press.
+(The first session's game had a wand file, so the Simulator did run then, and logged "unknown Splat write: volume" x4 from Simulator/js/splats.js:209.)
+Console in this window (the reader also re-delivered all earlier lines with an 8:04:22 timestamp; not repeated here). New lines only:
+[8:03:58 PM] [LOG] [markdown] "See the code" clicked (3268 chars)
+[8:04:40 PM] [EXCEPTION] (index.html:0:0) Error: A listener indicated an asynchronous response by returning true, but the message channel closed before a response was received   (x3; this is the Chrome extension messaging error text, probably the browser-automation extension, not ChatBroadcast)
+
+===== STEP 4: Dial connected, device list =====
+Devices panel: "Looking... 28 heard".
+MINE (7): S-AD965C 35%, S-8FE6D4 55%, S-80C020 70%, S-8033A4 0%, SPLAT1 (S-80CC1C) 1%, S-8FE628 0%, S-861C8C 71% (all "Splat companion")
+NOT ASSIGNED (15): 14 x "X-... Needs update / Unknown" (X-80AB20, X-80AF20, X-8A9694, X-8AB104, X-8ABB84, X-8AB224,
+  X-8A9758, X-80C3E8, X-80A6D8, X-80A1C4, X-DFC34C, X-DFED84, X-80A7CC, X-8A95AC; some show battery >100%: 107%, 101%),
+  plus S-80AA10 Splat companion 0%.
+OTHER CONTROLLER (6) "Tap tag to claim": W-85D114, W-862EA8, W-85D614, HEART (W-86DFE4), W-8570A0, ABCDEFGH (W-8A8FD8).
+Screenshots: screenshots/2026-12-04-splat-piano-step4-devices-{mine-top,mine-bottom,not-assigned,other-controller}.jpg
+
+Console (1183 messages since last read; my read used clear=true with limit 60, so only the first 60 were captured
+and the rest were cleared unread -- my mistake). Captured, summarised:
+- heartbeat lines every ~5 s: {"mem": ~8170000, "up": ..., "type": "heartbeat"}
+- [router] showOverlay("controller-menu-overlay"), hideOverlay, showOverlay("distribute-overlay")
+- [serial:out] {"cmd":"fleet.scan","id":2} -> {"cmd": "fleet.scan", "id": 2, "type": "ok"}
+- status_report lines, e.g.
+  {"kind": null, "battery": 107, "mac": "B4:3A:45:80:AF:20", "rssi": -63, "type": "status_report"}   (the X-... "Unknown" devices report kind null)
+  {"battery": 35, "cls": "cd64", "mac": "E4:B3:23:AD:96:5C", "g": [["splat_piano", "s"]], "v": "0.2.0", "kind": "splat_companion", "rssi": -80, "type": "status_report"}
+  NOTE: S-AD965C already reports a game "splat_piano" in "g" BEFORE step 5 sent anything this session.
+- Many "[serial:info] holding NB partial line (no newline yet)" debug lines (lines arrive split across reads; reassembled OK).
+No errors or warnings in the captured 60.
+
+===== STEP 5: Send to companions under Mine =====
+User (mid-step): "there are 8 splat companions nearby". List shows 8: 7 under Mine + S-80AA10 under Not assigned (0%).
+Per task, sent to Mine only; S-80AA10 not sent.
+Send dialog "To play you need": Wand, 4 Splats, 8 NFC tags  -- does not match a Splats-only game (no wand, no tags used).
+Hub already had "Splat Piano": dialog said '"Splat Piano" is already on the teacher hub. Click Replace to overwrite it'. I pressed Replace.
+  (Companions already reported "g": [["splat_piano","s"]] before this send -- an earlier copy exists.)
+Upload: "uploaded: splat_piano_splat.py" -> "Splat Piano is on the teacher hub!"
+[app] send succeeded -- showing success screen ; [device] link state sending -> live
+No refusal or send-time rule message was shown.
+Choose devices: all 7 Mine ticked (list first showed MINE (6), settled at 7). Not-assigned X-... rows: "This game has no code for this device."
+[serial:out] {"cmd":"fleet.distribute","slug":"splat_piano","macs":[7 macs],"id":5} -> {"total": 7, ..., "type": "ok"}
+[ENX] DONE /flash/games/splat_piano_splat.py -> E4:B3:23:AD:96:5C: 3267 B in 1192 ms, gets=2 frames=14 send_fail=0
+[ENX] DONE ... -> 98:A3:16:8F:E6:D4: 3267 B in 1068 ms
+[ENX] DONE ... -> B4:3A:45:80:C0:20: 3267 B in 1116 ms
+[ENX] DONE ... -> B4:3A:45:80:33:A4: 3267 B in 971 ms
+[ENX] DONE ... -> B4:3A:45:80:CC:1C: 3267 B in 1269 ms
+[ENX] DONE ... -> B4:3A:45:86:1C:8C: 3267 B in 1047 ms
+FAIL: {"mac": "98:A3:16:8F:E6:28", "total": 7, "ok": false, "done": 5, "why": "no_ack", "type": "dist_progress"}   (S-8FE628, battery 0%)
+UI result: 6 Ready, S-8FE628 Failed.
+NOTE: HARDWARE_PROTOCOL.md says splat_companion is "not served over ESP-NOW yet"; the log shows it was served (ENX DONE x6). Doc looks stale.
+No errors/warnings in console for this step.
+--- Start ---
+Pressed "Start on 7" (the UI showed no visible change after the press).
+[serial:out] {"cmd":"fleet.start","slug":"splat_piano","macs":[7 macs incl. failed 98:A3:16:8F:E6:28],"id":6}
+[serial:in] {"slug": "splat_piano", "total": 7, "acked": [E4:B3:23:AD:96:5C, 98:A3:16:8F:E6:D4, B4:3A:45:80:C0:20, B4:3A:45:80:33:A4, B4:3A:45:80:CC:1C, B4:3A:45:86:1C:8C], "cmd": "fleet.start", "id": 6, "type": "ok"}
+=> 6 of 7 acked start; S-8FE628 (failed send) did not ack. It still holds an older splat_piano ("g" in its status), so it may run old code if it starts later.
+Observation: "Start on 7" includes the device whose send failed.
+--- After Start, you reported (user, verbatim) ---
+"two are blinking yellow blue, three have a red circle animation, two are unchanged."
+(7 Splats described; 8 are nearby, so which device shows which is not yet mapped to IDs.)
+--- Expected ID lights (user-supplied table) ---
+S-80AA10 B4:3A:45:80:AA:10 BLUE, RED, GREEN      (Not assigned; not sent)
+S-8033A4 B4:3A:45:80:33:A4 YELLOW, PURPLE, CYAN  (sent, start acked)
+S-80CC1C B4:3A:45:80:CC:1C PINK, RED, BLUE       (SPLAT1; sent, start acked)
+S-80C020 B4:3A:45:80:C0:20 RED, YELLOW, RED      (sent, start acked)
+S-8FE628 98:A3:16:8F:E6:28 GREEN, YELLOW, WHITE  (send FAILED no_ack; no start ack)
+S-861C8C B4:3A:45:86:1C:8C CYAN, BLUE, PURPLE    (sent, start acked)
+S-AD965C E4:B3:23:AD:96:5C PINK, GREEN, WHITE    (sent, start acked)
+S-8FE6D4 98:A3:16:8F:E6:D4 PURPLE, WHITE, PINK   (sent, start acked)
+Expected after Start: 6 running Splat Piano; S-8FE628 and S-80AA10 unchanged (= the "two unchanged" you reported, if those are the two).
+
+===== STEP 6: Press each Splat =====
+Question asked: "Press each Splat. Does each play a different note, light its colour, and go quiet after you let go?"
+You reported: "the three showing the red animation are all doing the same note"
+(No report on the two blinking yellow/blue, on colours, or on going quiet. Which IDs are which is not known.)
+=> FAIL: notes are not different across Splats.
+
+===== STEP 7: Send stop =====
+ChatBroadcast has no stop control: no Stop button in the page (accessibility search), and js/ + index.html contain
+no fleet stop command (only fleet.scan / fleet.distribute / fleet.start were sent this run).
+On the Dial, "stop" exists only as a utility tag (bdial_server.py:55-59: UTILITY_TAGS = ("stop", "battery", "claim")).
+=> Stop can't be sent from the browser; it needs a physical step by the user.
+--- Step 6 follow-up, you reported ---
+"the three red ones are pink red blue, red yellow orange and yellow pink cyan"
+Closest match in the ID table: PINK,RED,BLUE = S-80CC1C (exact); RED,YELLOW,RED = S-80C020 (3rd light seen as orange);
+YELLOW,PURPLE,CYAN = S-8033A4 (2nd light seen as pink). All three got the file and acked start.
+Inference (not verified): in game v2, slot 0 is COLORS[0]=red / NOTES[0]=note_c. Three Splats all red + same note fits each
+one placing itself at slot 0, i.e. each acting as its own leader and not taking the others' "map" broadcast.
+Last ID light read as orange/pink against table red/purple: possible colour-calibration mismatch on those LEDs.
+--- User suggestion (recorded, not acted on; this run is no-code-edits) ---
+"I think we need to update the code to clear all leds before starting the animation"
+You reported (after stopping with the Dial's stop tag): "they stopped"
+=> Step 7 PASS for stopping via the Dial tag; sending stop from ChatBroadcast not possible (no control).

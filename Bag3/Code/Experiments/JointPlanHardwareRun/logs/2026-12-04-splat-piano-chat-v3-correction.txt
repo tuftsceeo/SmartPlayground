@@ -1,0 +1,18 @@
+Splat Piano: correction request and reply (v2 code: 2026-12-04-splat-piano-game-v2.py)
+
+USER: Two Splats could end up with the same note if they don't hear each other. Please make one Splat decide which Splat gets which note and tell the others, instead of each Splat working it out by itself.
+
+REPLY:
+Each Splat plays its own piano note and shows its own colour, and one Splat decides which is which.
+Type 2: Splats only. My last reply did not include the code, so here is the full file. The Splat with the lowest ID is the leader. It hands out the notes and repeats the list every second, and the others copy it. If the leader switches off, the next Splat takes over and keeps the same notes.
+[See the code]
+How to play
+Turn on the Splats and wait a few seconds.
+Each Splat spins in its own colour.
+Press a Splat to hear its note.
+Press different Splats to make a song.
+Take turns, or play together.
+Note: the notes go from low to high in the order the Splats were switched on. If you want the colours to be easy to tell apart for everyone, the first four are red, blue, yellow and purple.
+Chips: Our class only | Add a wand that shows the colour pressed | Make the note last a little longer
+
+(The line "My last reply did not include the code" is wrong; v1 did include it. It may come from my editor mistake, which left the Splat code tab blank before this request was sent.)
