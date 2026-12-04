@@ -1,11 +1,11 @@
 # Cloud status (12_3_fixes)
 
-Updated: 2026-12-04 10:25 UTC
+Updated: 2026-12-04 10:30 UTC
 
 | Task | State | Notes |
 |---|---|---|
 | C1 game tags check | done | merged; `tools/check_game_tags.py` reports drift in NFC Station and Live_Page copies (not fixed) |
-| C2 add an ingredient (corn) | in progress | sub-session, branch pd-c2-ingredient |
+| C2 add an ingredient (corn) | done | merged; corn icon (291 icons), Cooking + Corn example, room test OK; icon not seen on hardware |
 | C3 Find Me keeps running game | in progress | sub-session, branch pd-c3-findme. **Not ready for H5.** |
 | C4 check_tags fix | done | merged; check_tags.mjs passes |
 | C5 remote pages | done | merged daa5feda; remote off-device tests 0 failures |
