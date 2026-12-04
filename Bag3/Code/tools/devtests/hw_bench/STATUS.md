@@ -24,3 +24,9 @@ In progress: none. **Done.** See REPORT.md.
   minfree 212 (H1: 2236 / 1536 / 216). logs/h6_boot_3101.txt, logs/h6_h2_3101.txt.
 - H5b: user said yes, wand B4:3A:45:8A:97:58 (port 101). Wand 1101 (8F:D8) being swapped for a Splat companion for H7.
 - Now: H6 card mode with the user (ChatBroadcast from this worktree on :8001).
+- 13:57 UTC H6 card mode, first try: NOT exercised. Console shows fleet.scan id 2 answered ok directly (no not_serving, no card.exit, no "press back").
+  Retrying with the user holding the Dial on the tag-writing screen.
+- H5b started: wand 101 (97:58) backed up (sha 2593fece…, = H1) to logs/backup_wand101/, 12_3_fixes wand_main.mpy copied (abe4618e…); booted, no [ERR].
+  Waiting for the user to start a game on it.
+- Companion on 1101 = B4:3A:45:80:CC:1C (SPLAT1). One `mpremote run h1_baseline.py` read (logs/h7_h1_companion.txt), then reset; serial_monitor only from here.
+- Order change: H6 step 5 (20 Dial resets) moved after H7 because Chrome holds the Dial port for H7.
