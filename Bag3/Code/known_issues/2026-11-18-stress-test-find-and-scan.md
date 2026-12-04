@@ -1,15 +1,18 @@
 ---
 title: Find Me ends a running game; device list varies wildly with many controllers
 date: 2026-11-18
-status: open (no change made)
+status: open (Find Me fixed in code 2026-12-04, hardware not confirmed; device list open)
 devices: [MockWand, BroadcastDial, BroadcastBox]
 components: [espnow_manager find_device / status_poll, fleet.py scan, ChatBroadcast distribute overlay]
 code:
   - Bag3/Code/Wand Module/lib/espnow_manager.py
+  - Bag3/Code/Wand Module/main.py
+  - Bag3/Code/SplatCompanions/main.py
   - Bag3/Code/TeacherTools/BroadcastDial/BDialFirmware/fleet.py
   - Live_Page/ChatBroadcast/js/distribute.js
+resolved:
+  - Find Me no longer ends a running game (code 2026-12-04, branch pd-c3-findme; off-device tests only, hardware not confirmed)
 open:
-  - Find Me force-switches the target into the finddevice game, ending whatever is running (confirmed from the code; reported in the room)
   - Device list returned 12, 2, then 5 devices on refresh with 8 controllers in the room (reported); cause not confirmed
 keywords: [find_device, finddevice, Find Me, status_poll, status_report, scan, roulette, stress test, multiple controllers, _schedule_status_reply, slot]
 related:
@@ -23,6 +26,14 @@ Stress test setup: 8 teacher controllers, more than 15 wands and stations in one
 full debrief and the ideas are in `docs_and_design/2026-11-18-stress-test-debrief.md`.
 
 ## Find Me ends a running game
+
+**Resolved in code (2026-12-04), hardware not confirmed.** During a game, the wand's and the
+companion's `_StartGameCapture.poll` (`Wand Module/main.py`, `SplatCompanions/main.py`) swallow
+the rewritten `finddevice` start_game. The game keeps running. The device prints one
+`findme: kept <game>` line, and copies within 3 s are ignored. The wand beeps once (1500 Hz,
+60 ms) and the companion plays its Splat Find Me sound; neither touches the LEDs. When no game
+is running, Find Me runs as before. Tests: `tools/devtests/test_joint_wand.py`,
+`SplatCompanions/tests/test_companion.py`. The text below is the original record.
 
 **Reported.** Someone used Find Me to look for their own wand, and it ended a game in play.
 
