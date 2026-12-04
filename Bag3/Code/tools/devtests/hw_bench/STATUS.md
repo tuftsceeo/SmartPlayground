@@ -102,3 +102,13 @@ In progress: none. **Done.** See REPORT.md.
 - 14:56 UTC Disconnect in the app (no reload). `mpremote resume`: listed /flash/games (#6 confirmed); copied color_match*.py and index.json to logs/dial_games/ (#4).
 - 14:57–15:02 UTC `h4_bootloop.py /dev/cu.usbmodem3101 dial 20`: 16/20 marker in ~6 s; in 4 cycles `mpremote reset` failed (rc=1, 10 s) and the log shows the Dial
   running on (heartbeats), not rebooting. 0 Tracebacks, no beeps. logs/h4r2_dial.txt. The Dial is still on C7 bdial_server.py; the app is disconnected.
+
+## Wrap-up (15:10 UTC)
+- Passed: H1–H3; H4 round 1 (Dial 20/20, wands 50/50 and 49/50 with one NFC Bad ACK reboot each, #8/#9); H6 C7 card mode; H4 round 2 Dial 16/20 boots (4 misses were failed `mpremote reset`s);
+  H7: 5 of 7 games ran on hardware with 0 Tracebacks.
+- Failed: H7 Star Shake refused at send (#1, fixed, not re-tested); Countdown Smiley can't be distributed (#6); first Flip Rainbow distribute NO_MEM (#7).
+- Not run: H5b Find Me on 97:58; #1 re-test; companion green-blink re-test.
+- Device state: wand 97:58 **still on the 12_3_fixes wand_main.mpy, NOT restored** (backup logs/backup_wand101/). Dial 3C:DC:75:EE:50:94 on 12_3_fixes C7
+  bdial_server.py (not the H1 file; backup logs/backup_dial/) with the H7 test games in /flash/games. Wand 80:C3:E8 on the 12_3_fixes bundle (user's request) with test games
+  flip_rainbow, color_match, rainbow_steps. SPLAT1 and display D-868748 got H7 test games over the radio (Splatmap kept on SPLAT1). Nothing is mid-flash.
+- Safe to pack for the demo as they were this morning: wand 8F:D8 (untouched de3404fe). The others work but are not in their demo state: 97:58, the Dial, 80:C3:E8 (test games / 12_3_fixes code).

@@ -109,3 +109,54 @@ worktree (12_3_fixes) on :8001 in Chrome; Dial = M5 Dial 3C:DC:75:EE:50:94 on /d
   (game 4) and recovered by itself. This one didn't retry by itself: the dialog stayed at Failed.
 - Not known before: no match for NO_MEM in known_issues/.
 - Blocks a demo piece: partly. A teacher sees "Failed" and has to send again. One more send worked here.
+
+## 8. Wand B4:3A:45:8A:97:58: NFC `Bad ACK` at boot, then a self-reset (1 boot in 50)
+- Time: round 1 H4, 2026-12-04 (before 13:50 UTC). Written up at 15:10 UTC.
+- Device: wand B4:3A:45:8A:97:58 on /dev/cu.usbmodem101 (the "old" wand).
+- Code: during H4 it ran the **de3404fe demo bundle** (NOTES.md H1: all manifest files = de3404fe, except the local hubtype.py). **Now it runs the 12_3_fixes
+  wand_main.mpy (abe4618e…)**, which H5b copied and nobody has restored; backup in logs/backup_wand101/. Whether it's a demo wand: I don't know.
+  The user swapped it off port 101 at 14:2x UTC.
+- Step: H4 boot loop, cycle 5 of 50 (`mpremote reset`, then read to identity).
+- What the log shows (logs/h4_wand_101.txt, lines 142-153):
+  ```
+    ESPNow: active (MAC: B4:3A:45:8A:97:58)
+    Battery: 4.03V, 83.4%
+    [FAIL] NFC:
+  Traceback (most recent call last):
+    File "wand_main.py", line 983, in _boot
+    File "/lib/pn532.py", line 132, in begin
+    File "/lib/pn532.py", line 118, in _send_command
+    File "/lib/pn532.py", line 91, in _read_ack
+  RuntimeError: Bad ACK
+  ESP-ROM:esp32c6-20220919
+  rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+  ```
+  then "Boot complete — all systems OK", identity (16.7 s). The other 49 cycles have no error lines. H5b on this wand (logs/h5b_101.txt): no result.
+- You reported: nothing about this wand's NFC or boot.
+- Best guess: **a code/timing bug that could hit other wands**, not a fault in this board. The same error at the same line (the first PN532 ACK in `_boot`)
+  shows on wand 8F:D8 at the same rate (#9). The battery was at 4.03 V, and the error was not ENODEV (the reader answered, just not with a valid ACK).
+  Likely cause: right after a quick reset the PN532 isn't ready yet, and `_boot` turns the failed ACK into a full CPU reset. It recovered by itself in one reboot.
+- Logs: logs/h4_wand_101.txt, logs/h4_wand_101.out, logs/h1_101.txt, logs/h5b_101.txt, logs/backup_wand101/.
+
+## 9. Wand B4:3A:45:8A:8F:D8: the same NFC `Bad ACK` at boot (1 boot in 50); its status_report says BATTERY_EMPTY at battery 104
+- Time: round 1 H4, 2026-12-04 (before 13:50 UTC); status_report seen during H7, about 14:40 UTC. Written up at 15:10 UTC.
+- Device: wand B4:3A:45:8A:8F:D8 on /dev/cu.usbmodem1101 (the "new" wand), until the user swapped it out for SPLAT1 before H7.
+- Code: the **de3404fe demo bundle** (NOTES.md H1), plus 23 extra files from older code not in the manifest. Not changed by me. Whether it's a demo wand: I don't know.
+- Step: H4 boot loop, cycle 3 of 50. The second miss (49/50) was an `mpremote reset` that failed; the wand kept running.
+- What the log shows (logs/h4_wand_1101.txt, lines 82-93): the same Traceback as #8, after `Battery: 4.04V, 86.8%`:
+  ```
+    [FAIL] NFC:
+  Traceback (most recent call last):
+    File "wand_main.py", line 983, in _boot
+    File "/lib/pn532.py", line 132, in begin
+    File "/lib/pn532.py", line 118, in _send_command
+    File "/lib/pn532.py", line 91, in _read_ack
+  RuntimeError: Bad ACK
+  rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+  ```
+  then boot complete (17.8 s). Separately, during H7 the app's serial pane (not saved to a file) showed this wand's status_report over the radio with
+  `"sh": "BATTERY_EMPTY"` and battery 104.
+- You reported: nothing about this wand.
+- Best guess: the Bad ACK is the same code/timing bug as #8 (two boards, same line, same rate), so it could hit other wands. BATTERY_EMPTY next to a
+  battery reading of 104 looks like a status/threshold bug in the code rather than a power fault (the boot log read 4.04 V); one sighting, not checked again.
+- Logs: logs/h4_wand_1101.txt, logs/h4_wand_1101.out, logs/h1_1101.txt, logs/end_1101.txt.
