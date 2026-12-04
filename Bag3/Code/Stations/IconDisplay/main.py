@@ -384,15 +384,16 @@ def check_broadcast(enow):
 # ─────────────────────────────────────────────
 def show_idle(idle_frame):
     """Station mode while it shows something, else the wand's waiting
-    display: a static green square (no battery here, so always green),
+    display: a breathing green square (no battery here, so always green),
     repainted every IDLE_REPAINT_FRAMES."""
     if _station is not None and _station.tick(panel):
         return
-    if idle_frame % IDLE_REPAINT_FRAMES:
-        return
-    import shapes
-    panel.set_intensity(IDLE_INTENSITY)
-    shapes.idle_default(panel, IDLE_GREEN)
+    import idle_fx
+    if idle_fx.need_repaint or not idle_frame % IDLE_REPAINT_FRAMES:
+        import shapes
+        idle_fx.need_repaint = False
+        shapes.idle_default(panel, IDLE_GREEN)
+    idle_fx.breathe(panel, IDLE_INTENSITY)
 
 
 def _end_station():
@@ -780,12 +781,20 @@ def main():
             # ── Idle display ── yields to the editor once it has drawn.
             if not server.owns_panel(time.ticks_ms(), USB_QUIET_MS):
                 show_idle(idle_frame)
+            else:
+                import idle_fx
+                idle_fx.stop(panel, IDLE_INTENSITY)
 
             # ── NFC every NFC_POLL_FRAMES ── a read is 200-500 ms.
             if reader is None or idle_frame % NFC_POLL_FRAMES:
                 time.sleep_ms(IDLE_FRAME_MS)
                 continue
-            cmd, uid = reader.read_command()
+            import idle_fx
+            cmd, uid = reader.read_command(
+                on_detect=lambda u, k: idle_fx.detect(u, last_uid, last_uid_ms, UID_REPEAT_MS),
+                on_progress=lambda f: idle_fx.scan(panel, f, ALERT_INTENSITY),
+                on_complete=lambda c: idle_fx.done(
+                    panel, c is not None or is_valid_slug(reader.last_text), ALERT_INTENSITY))
             now = time.ticks_ms()
             if uid is not None and uid == last_uid and \
                     time.ticks_diff(now, last_uid_ms) < UID_REPEAT_MS:
