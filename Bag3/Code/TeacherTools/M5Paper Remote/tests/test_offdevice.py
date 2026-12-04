@@ -200,5 +200,72 @@ FakeESPNow.inbox.append((POLLER, json.dumps({"type": "set_config", "mac": OWN_MA
 drain(enow, ui)
 check(ui.pushed == [] and remote_games.load() == [], "gm [] clears")
 
+# 6. Settings pages: every game reachable once, in-screen, toggles survive paging.
+import config  # noqa: E402
+import ui as ui_mod  # noqa: E402
+
+
+def settings_pages(u):
+    u.open_settings()
+    seen = []
+    for p in range(u._settings_pages):
+        u._settings_page = p
+        u.paint_settings()
+        seen.append([r["id"] for r in u._settings_rows])
+    u._settings_page = 0
+    u.paint_settings()
+    return seen
+
+
+def in_screen(x, y, w, h):
+    return x >= 0 and y >= 0 and x + w <= config.SCREEN_W and y + h <= config.SCREEN_H
+
+
+real_games = list(config.ALL_GAMES)
+for n in (len(real_games), 40):
+    games = (real_games + [{"id": "g%d" % i, "label": "G%d" % i} for i in range(n)])[:n]
+    config.ALL_GAMES[:] = games
+    ui_mod.ALL_GAMES[:] = games
+    su = RemoteUI(OWN_MAC_STR, build_commands(DEFAULT_ENABLED_IDS))
+    pages = settings_pages(su)
+    flat = [g for p in pages for g in p]
+    check(sorted(flat) == sorted(g["id"] for g in games) and len(flat) == len(set(flat)),
+          "%d games: each on exactly one page (%d pages)" % (n, len(pages)))
+    ok = True
+    for p in range(len(pages)):
+        su.page_settings(p - su._settings_page)
+        for r in su._settings_rows:
+            ok = ok and in_screen(r["x"], r["y"], r["w"], r["h"]) and r["h"] >= 48
+            ok = ok and r["y"] + r["h"] <= su._save_y
+        if su._settings_pages > 1:
+            for rect in (su._settings_prev_rect, su._settings_next_rect):
+                ok = ok and in_screen(*rect)
+                ok = ok and all(not (r["y"] < rect[1] + rect[3] and rect[1] < r["y"] + r["h"])
+                                for r in su._settings_rows)
+    check(ok, "%d games: rows and arrows on screen, no overlap" % n)
+    if n == 40:
+        check(len(pages) > 1, "40 games -> multiple pages")
+        su.page_settings(0 - su._settings_page)
+        px, py, pw, ph = su._settings_next_rect
+        su.on_touch(px + 1, py + 1)
+        check(su._settings_page == 1, "> arrow goes to page 2")
+        row = su._settings_rows[0]
+        was = row["id"] in su._settings_enabled
+        su._toggle_settings_row(row["id"])
+        su.page_settings(-1)
+        su.page_settings(1)
+        check((row["id"] in su._settings_enabled) != was, "page-2 toggle survives paging")
+        saved = {}
+        orig = ui_mod.save_enabled_ids
+        ui_mod.save_enabled_ids = lambda ids: saved.setdefault("ids", set(ids))
+        su._save_settings()
+        ui_mod.save_enabled_ids = orig
+        check(saved.get("ids") == set(c["id"] for c in su.commands) and row["id"] in saved["ids"],
+              "Save writes the full enabled set")
+config.ALL_GAMES[:] = real_games
+ui_mod.ALL_GAMES[:] = real_games
+check(any(g == "splat_piano" for p in settings_pages(RemoteUI(OWN_MAC_STR, build_commands(DEFAULT_ENABLED_IDS))) for g in p),
+      "Splat Piano reachable in settings")
+
 print("\n%d failure(s)" % len(failures))
 sys.exit(1 if failures else 0)
