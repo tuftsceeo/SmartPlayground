@@ -64,7 +64,21 @@ Cloud owns fixes for hardware issues in this hour; see the shared plan, "Issue h
 - **The leftover toast** in the page is cosmetic: after the demo.
 
 **User requests (14:38 UTC), not from ISSUES.md:**
-- **Icon Display breathing idle + wand-style tap feedback** (incl. v2 / PN532, where the user saw no reaction to any tap): in progress on `pd-hw-2`. Station mode, claim check, "?" and not-installed signals stay.
+- **Icon Display breathing idle + wand-style tap feedback:** **merged into 12_3_fixes as `fbdec665`** (`pd-hw-2`, `a28a843` + `3ab227f`). Display tests 7/7, Simulator 99/99, DemoGames pass.
+  - **What changed:**
+    - The idle green square fades to off and back, about 4 s per cycle.
+    - On a tap: a growing ring while reading, then a short flash (read OK) or a red X for 0.3 s (read failed).
+    - A card left on the reader reacts once only.
+    - The claim check, amber "?", not-installed signal and station mode are unchanged.
+    - v1 and v2 share the reader code. It already supported feedback; the idle loop just didn't ask for it. No reader change.
+  - **Copy to the v2 display:** `Bag3/Code/Stations/IconDisplay/main.py` and `lib/idle_fx.py` (new).
+  - **Re-test:**
+    1. Idle fade is smooth and doesn't stall during reads.
+    2. Tap a known tag → ring then flash.
+    3. Tap a blank or unknown tag → red X (an unknown command also shows the amber "?").
+    4. Leave a card on the reader → no repeat.
+    5. Tap a claim tag → the green check.
+    6. A wand "show" still displays.
 - **Claim signal:**
   - wand: already shows a green check and beeps (no change);
   - Icon Display: already shows a green check;
