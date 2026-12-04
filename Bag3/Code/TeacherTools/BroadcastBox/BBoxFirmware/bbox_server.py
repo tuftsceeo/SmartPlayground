@@ -309,18 +309,17 @@ class BboxServer:
         self.link.send(self._mode_payload(rid))
 
     def _repaint(self):
-        if self._mode == MODE_WRITE:
-            if self._write_state == W_GROUP:
-                group = self._current_group()
-                self.ui.paint_tag_group(
-                    group[0] if group else "", self._group_rows(),
-                    self._group_cursor, self._written,
-                    read_only=(self._current_entry() == READ_ENTRY))
-            else:
-                self.ui.paint_tag_list(self._entries, self._cursor,
-                                      self._pulls.get(self._active, 0))
+        # The menu shows in both modes: Utilities and the built-in games
+        # need no loaded game. The mode still reports to the app unchanged.
+        if self._write_state == W_GROUP:
+            group = self._current_group()
+            self.ui.paint_tag_group(
+                group[0] if group else "", self._group_rows(),
+                self._group_cursor, self._written,
+                read_only=(self._current_entry() == READ_ENTRY))
         else:
-            self.ui.paint_idle(self.linked)
+            self.ui.paint_tag_list(self._entries, self._cursor,
+                                  self._pulls.get(self._active, 0))
 
     # tags.* -- the app's Make-tags walkthrough; tag_cmds.py has the steps.
     def do_tags(self, cmd, rid):
@@ -1311,8 +1310,7 @@ class BboxServer:
             while self.running:
                 self.link.pump(idle_ms=20, drain_ms=40)
                 self._buttons.update()
-                if self._mode == MODE_WRITE:
-                    self._poll_write()
+                self._poll_write()     # menu works with no game loaded too
                 self._serve()
                 now = time.ticks_ms()
                 if time.ticks_diff(now, last_hb) > HEARTBEAT_MS:
