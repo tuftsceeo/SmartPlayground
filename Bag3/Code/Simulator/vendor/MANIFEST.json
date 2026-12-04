@@ -66,9 +66,9 @@
       "vendor_sha256": "930c1b7c6a78c2d8190650c1de0058c1c5620207fdadb381c0a3c63b1b2b1df6"
     },
     "games/echobeat.py": {
-      "sha256": "01886a9533bfa38ebe64dc0edb2ae98cb212c27b770765150418c6303810ed36",
+      "sha256": "2312c4af6b1d49df04588141cd80ac4d27f5825066977b8368650190718c561e",
       "source": "Bag3/Code/Wand Module/games/echobeat.py",
-      "vendor_sha256": "01886a9533bfa38ebe64dc0edb2ae98cb212c27b770765150418c6303810ed36"
+      "vendor_sha256": "2312c4af6b1d49df04588141cd80ac4d27f5825066977b8368650190718c561e"
     },
     "games/finddevice.py": {
       "sha256": "098f1c48191bf6be5f1420b4b38d5b5c79046568cd1afe9f309009a5f7379b66",

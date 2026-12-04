@@ -52,10 +52,17 @@ def _mag(accel):
         return 0
 
 
-def _buzz_rhythm(leds, buz, rhythm):
+def _stopped(enow):
+    msg_type, _data, _mac = enow.poll()
+    return msg_type in ("stop", "start_game")
+
+
+def _buzz_rhythm(leds, buz, rhythm, enow):
     # Each beat lights the matrix for exactly as long as it sounds: a short
-    # beat the centre square, a long beat the whole matrix.
+    # beat the centre square, a long beat the whole matrix. True on stop.
     for b in rhythm:
+        if _stopped(enow):
+            return True
         if b == "L":
             leds.fill(WHITE)
             buz.beep(BEAT_HZ, LONG_MS)
@@ -88,7 +95,8 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None):
             rhythm = RHYTHMS[beats][variant % len(RHYTHMS[beats])]
             leds.show_shape(DIGITS[beats], CYAN)
             time.sleep_ms(700)
-            _buzz_rhythm(leds, buz, rhythm)
+            if _buzz_rhythm(leds, buz, rhythm, enow) or _stopped(enow):
+                return
             signals.turn(leds, buz)
 
             # Record shakes: wait for the first, then ANSWER_MS more.
