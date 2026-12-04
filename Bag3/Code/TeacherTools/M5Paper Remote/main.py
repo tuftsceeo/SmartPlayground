@@ -238,6 +238,9 @@ def loop(ctx):
         if ui.mode == "status" and btn in ("up", "down"):
             ui.scroll_status(btn)
             return
+        if ui.mode == "settings" and btn in ("up", "down"):
+            ui.page_settings(1 if btn == "down" else -1)
+            return
 
     touch = ui.poll_touch()
     if touch is None:
