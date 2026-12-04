@@ -83,6 +83,10 @@ except (OSError, ValueError):
 # (setVolume does not undo it), so games played only their first note. Confirmed on 7C:34, 2026-12-03 (see
 # Experiments/JointPlanHardwareRun/2026-12-03-splat-soundoff-report.md).
 NOTE_MS = 400
+# note(name, hold=True): the note keeps sounding until off(), note_off() or
+# the next note -- e.g. press starts it, release stops it. HOLD_MAX_MS is a
+# safety stop for a game that never releases it.
+HOLD_MAX_MS = 3000
 # allTasksOff (04 00) is ALSO a persistent mute: after it, no notes until the
 # next playSound (confirmed on 7C:34, 2026-12-03). Bag2's working stop never
 # sent it. Keep False; off() then sends noteOff + allLEDsOff only.
@@ -212,7 +216,7 @@ class SplatAPI:
         self._note_off()
         return self._check(self.link.playSound(idx, SOUND_VOLUME), "sound")
 
-    def note(self, name):
+    def note(self, name, hold=False):
         """Play a short note card name, e.g. "note_c", on every call: stops
         the previous note, sends noteOn, and poll() stops it NOTE_MS later.
         Only one note plays at a time through this call."""
@@ -231,8 +235,13 @@ class SplatAPI:
             "note")
         if ok:
             self._active_note = (value, octave)
-            self._note_end = time.ticks_add(time.ticks_ms(), NOTE_MS)
+            self._note_end = time.ticks_add(time.ticks_ms(),
+                                            HOLD_MAX_MS if hold else NOTE_MS)
         return ok
+
+    def note_off(self):
+        """Stop a held (or short) note now, with noteOff only."""
+        self._note_off()
 
     def _note_off(self):
         """Stop the playing note with noteOff only (soundOff is persistent:
@@ -362,8 +371,11 @@ class SplatGroup:
     def sound(self, name):
         return self._each(lambda u: u.sound(name))
 
-    def note(self, name):
-        return self._each(lambda u: u.note(name))
+    def note(self, name, hold=False):
+        return self._each(lambda u: u.note(name, hold))
+
+    def note_off(self):
+        return self._each(lambda u: u.note_off())
 
     def play(self, names):
         return self._each(lambda u: u.play(names))

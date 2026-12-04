@@ -1,0 +1,5 @@
+cp SplatCompanions/lib/splat_api.py :/lib/splat_api.py
+cp Experiments/JointPlanHardwareRun/logs/splat_piano-device-held.py :/games/splat_piano.py
+cp :/lib/splat_api.py /private/tmp/claude-505/s/652858374481/scratchpad/rb.py
+cp :/games/splat_piano.py /private/tmp/claude-505/s/652858374481/scratchpad/rbg.py
+readback identical
