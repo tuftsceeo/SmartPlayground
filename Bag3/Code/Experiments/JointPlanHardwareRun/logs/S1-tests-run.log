@@ -1,0 +1,9 @@
+[   0.0s] # monitor: port opened
+[   1.4s] {"up": 521566, "type": "heartbeat"}
+[   6.2s] {"slug": "jumpin", "type": "game_start"}
+[   6.2s]   jumpin: Splat -> turnblue, cat
+[ 184.8s]   jumpin: exit on start_game
+[ 184.8s] {"slug": "jumpin", "type": "game_end"}
+[ 184.8s]   Find Me
+[ 190.2s] {"slug": "jumpin", "type": "game_start"}
+[ 190.2s]   jumpin: Splat -> turnyellow, cat

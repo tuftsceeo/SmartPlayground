@@ -1,0 +1,26 @@
+[  0.0] 
+[  0.0] >>>
+[  0.0] >>>
+[  0.0] >>> import machine; machine.reset()
+[  0.0] ESP-ROM:esp32c6-20220919
+[  0.0] Build:Sep 19 2022
+[  0.0] rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+[  0.0] Saved PC:0x4001975a
+[  0.0] SPIWP:0xee
+[  0.0] mode:DIO, clock div:2
+[  0.0] load:0x40875730,len:0xdbc
+[  0.0] load:0x4086b910,len:0xc34
+[  0.0] load:0x4086e610,len:0x2e3c
+[  0.0] entry 0x4086b910
+[  3.3] # booting -- Ctrl-C within 2s to stay at the REPL
+[  5.3] 
+[  5.3] ==================================================
+[  5.3]   Mini Splat Companion 0.2.0  (hub type splat_mini)
+[  5.3] ==================================================
+[  5.5]   ESPNow: active (MAC: B4:3A:45:80:AA:10)
+[  5.7]   Battery: 4.20V, 103.0%
+[  7.0]   Splat: first Splat found by name
+[  7.0] {"hub": "splat_mini", "games": ["jumpin"], "version": "0.2.0", "device": "splat_mini", "type": "identity"}
+[  7.0] 
+[  7.0]   Waiting: Splat link, start_game / code_push over ESP-NOW
+[  7.0] 
