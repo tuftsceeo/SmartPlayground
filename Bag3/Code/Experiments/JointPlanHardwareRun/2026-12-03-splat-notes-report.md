@@ -4,7 +4,7 @@ Branch demo-12-2 @ c51ec601. Evidence: `joint-hw-run results.md` (last three sec
 
 ## Result
 
-A Bag3 Mini Splat companion (usbmodem1101, ESP32-C6) played a full C-major scale on Splat AB:42:00:00:7C:34 (the user reported "perfect"). It used Bag3's own `SplatCompanions/lib/ble_splat.py`, unchanged, driven directly from the REPL. Bag2's `ble_splat.py` also played a note on both bench Splats (7C:34 and 88:ED). These are the first notes these two Splats have played (the user reported).
+A Bag3 Mini Splat companion (usbmodem1101, ESP32-C6) played a full C-major scale twice on Splat AB:42:00:00:7C:34 (the user reported "perfect"). First with Bag3's own `SplatCompanions/lib/ble_splat.py`, unchanged, driven directly from the REPL; then through the companion's own `SplatHub`/`SplatLink` (50 ms pacing, direct connect) with no button polling or keep-alive. The user reported both played. Bag2's `ble_splat.py` also played a note on both bench Splats (7C:34 and 88:ED). These are the first notes these two Splats have played (the user reported).
 
 ## How the working runs differ from the failed ones
 
@@ -23,19 +23,20 @@ Bag2 (Mar–May 2026, worked) never polled the Splat's buttons and never trigger
 ## What this does and does not show
 
 - Shown: Bag3's `ble_splat.py` command bytes and write path play notes and a scale on a present Splat. The library itself is not corrupted, and the companion's `/lib` copies match the repo.
+- Shown: the companion's `SplatHub`/`SplatLink` connection path and its 50 ms pacing play the scale. They are not the cause.
 - Shown: today's silent REPL results came from a Splat that wasn't on the bench. They are not evidence about Bag3's code.
 - Not shown: which layer silenced notes in the earlier game runs (Splat Piano on 71:7E and 5D:D0, when the Splats were present). Candidates, most likely first:
   1. Button polling (`readSwitches` every 150 ms) or presses triggering notes. This matches the Bag2 note; Bag2 recipe steps 6–7 test it directly.
   2. `SplatAPI.note()`'s off sequence (`allTasksOff` after each note).
-  3. `SplatLink`/`SplatHub` connection path or 50 ms pacing (the companion-link test on a bench Splat was not run).
 - Unexplained: three runs addressed to 71:7E were reported heard (Bag2 lib, Bag3 lib, and red/green). With 71:7E not on the bench, these can't be explained and are marked unconfirmed.
 
 ## Suggested next tests (one Splat, blue 7C:34 via usbmodem1101)
 
-1. Companion link path, no polling: the scale through a `SplatHub` pinned to 7C:34 (script ready: `link_7C34.py` shape).
+1. Done: companion link path, no polling, played (`logs/splat-linkscale-blue-script.py`).
 2. Same, plus `readSwitches` every 150 ms during and before the scale.
 3. Same, with the user pressing the Splat before the scale.
-4. Splat Piano as shipped.
+4. Same, with each note ended by `SplatAPI`'s off sequence (`allTasksOff` after the note-off).
+5. Splat Piano as shipped.
 
 The first of these that goes silent names the layer.
 
