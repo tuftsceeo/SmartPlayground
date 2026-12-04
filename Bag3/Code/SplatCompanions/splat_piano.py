@@ -39,6 +39,7 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
     mine = -1            # my note number, -1 = none yet
     said_at = None
     down_at = None       # when the Splat was pressed, None = not pressed
+    shown = -1           # note whose hint is lit (inner ring), -1 = none
     while True:
         now = time.ticks_ms()
         msg_type, data, _mac = enow.poll()
@@ -73,6 +74,13 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
                 lead_src = me
             enow.broadcast(msg)
 
+        if not pad.connected:
+            shown = -1                       # relight the hint on reconnect
+        elif mine >= 0 and down_at is None and shown != mine:
+            pad.color("turnoff")             # outer points off
+            pad.color(COLORS[mine], "inner")   # inner ring: the note's colour
+            shown = mine
+
         ev = splats.poll()
         if ev and ev[0] == "press":
             if mine >= 0:
@@ -82,12 +90,15 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
                 time.sleep_ms(30)
                 pad.color(COLORS[mine])
                 down_at = time.ticks_ms()
+                shown = -1
         elif ev and ev[0] == "release":
             pad.off()
             down_at = None
+            shown = -1                       # back to the hint
 
         if down_at is not None and time.ticks_diff(time.ticks_ms(), down_at) > HOLD_MS:
             pad.off()
             down_at = None
+            shown = -1
 
         time.sleep_ms(LOOP_MS)
