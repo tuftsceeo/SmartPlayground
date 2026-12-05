@@ -3,6 +3,9 @@
 Tester: local hardware agent. Times are UTC. Logs are in this folder. "The log shows" = what I read; "you reported" = what the user saw.
 
 Read coordinator entry 1 (13:2x, "no change, run v3").
+Read coordinator entry 2 (13:50 UTC entry, read 13:38 UTC by my clock): C-R, then M1.
+
+**BLOCKED: 3101 held by a Chrome tab outside my group; needs the user to close it.** lsof 13:38:11 UTC: `Google 22951` (Google Chrome) holds /dev/cu.usbmodem3101. My Claude-in-Chrome tab group is empty. C-R and M1 not started. I re-check lsof on each 10-minute coordinator poll. I won't close tabs or kill Chrome.
 
 ## Status (13:30): S, P, C done. Stage A v3 blocked (another Chrome tab holds port 3101). End written. Polling the coordinator channel for RETEST READY.
 
