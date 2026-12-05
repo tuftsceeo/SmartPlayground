@@ -51,3 +51,35 @@ Boot 1: hard reboot 17:46:32.767 (`bye`), identity 17:46:40.091, heartbeat 17:46
 - **Tab A restore after reload:** the page came up on "Welcome! Enter the magic code to get started. Unlock", with pill "Device" and no port open. No error text: neither "Teacher hub" nor "Broadcast Device" appeared. Not unlocked again by the agent; tab A left locked.
 
 **D2: tab B didn't take the port.**
+
+## D2'
+
+Same app (915e92de) and Dial. Tab A was not connected, and the user unlocked it again. A fresh tab B was opened at 17:59:26; the user unlocked it and connected it to the Dial through the picker. Physical steps were done by the user; the agent read the tabs with `javascript_tool` and `read_console_messages`.
+
+| Step | Time | lsof 3101 | Tab A | Tab B | Notes |
+|---|---|---|---|---|---|
+| 1 setup | 18:00:15 | Google 22951 fd 294u | "Device" (not connected), unlocked | "Teacher hub ready", heartbeat 18:00:13.915 `up` 315925 | — |
+| 2 unplug | 18:00:24.715 | port gone at 18:00:37 (`No such file or directory`) | "Device" | **lost**: chip `lost the Device` | tab B pane, verbatim below |
+| 3 replug | 18:01:02.116 | Google 22951 fd 300u at 18:01:03 | "Device" (not connected) | **reopened by itself**; link `waiting → live` at 18:01:04 | tab B pane, verbatim below |
+| 4 real Connect in A | ~18:01:44 | (tab B holding) | message: **"Couldn't find a Broadcast Device — check the cable."** (user reported; `connect-error` element) | live | see the error-name note below |
+| 5 close B | closed ~18:02:17 | empty at 18:02:23 | — | closed | — |
+| 5 Connect A again | ~18:02:50 | Google 22951 fd 197u at 18:02:57 | **"Teacher hub ready"**; `port.open({ baudRate: 115200 }) OK`, `bboxLink attached (JSON line mode)` | — | no error |
+
+- **Step 2, toast:** the toast element held `Broadcast Device disconnected — check the cable.` It was already hidden when read at 18:00:37; it wasn't seen on screen.
+- **Step 2, tab B pane:** `WARN navigator.serial 'disconnect' event -- device went away` / `INFO bboxLink detached` / `INFO disconnect() requested` / `WARN read loop: stream reported done (port closed by the other side)` / `INFO disconnected (session totals: tx 37B, rx 775B)`.
+- **Step 3, tab B pane:** `INFO navigator.serial 'connect' event` / `INFO === reconnect() begin (reopening previously granted port) ===` / `INFO reopenLastPort: reopened without prompting` / `INFO bboxLink attached (JSON line mode)` / 18:01:04.116 `WARN TIMEOUT after 2000ms waiting for reply to 'identify' (id 2)`. Tab B console 18:01:04: `[device] link state waiting → live`.
+- **Step 3, console search:** tab B's console had no line containing `tryAutoReconnect` or `Reconnected`. Tab A logged only `navigator.serial 'connect' event` (18:01:02).
+- **Step 4, tab A pane:** `INFO === connect() begin ===` / `INFO requestPort() -- 1 port(s) already granted to this origin` / `INFO port selected`. There is no `port.open … OK`, and the console shows `[device] link state opening → idle` (10:01:44 local = 18:01:44).
+- **Step 4, error name:** not captured. The extension's console reader returned no error-level line for tab A. The app shows this message from the `catch` of `device.connect()` (app.js:2980), after `requestPort()` returned the port.
+
+**Lock screen on reload:**
+- **Tab A in D2 (17:55:24):** a reload left it on the lock screen ("Enter the magic code to get started").
+- **D2':** no tab was reloaded (not in the steps).
+
+**Storage key names (no values):**
+- **localStorage**, read 17:59:27 and 18:02:56: `wandcoder.devMode`, `wandcoder.savedGames`, `wandcoder.uiMode`.
+- **sessionStorage, tab A:** `__rl`, a marker the agent set before the D2 reload.
+- **sessionStorage, tab B** while unlocked and live (18:00:14): none.
+- **Unlock key:** the app's unlock key name `cb.unlockPassphrase` (auth.js) was absent from sessionStorage in both tabs while unlocked.
+
+**D2': tab B took the port.** It reopened the port by itself on replug. Tab A's real Connect then failed with the "Broadcast Device" message, and succeeded after tab B was closed.
