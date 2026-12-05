@@ -1,0 +1,35 @@
+# Memory diagnostic: first send after a Dial boot — STOPPED, needs user
+
+Prompt: `mem-diag-prompt.md` (origin/Chat_to_Tap_Doggle 3b8d6d10). Times UTC, 2026-12-05. "The log shows" = what I read.
+
+**Status:** stopped in V0 trial 1, before any reading or distribute. No variant has run. Nothing was copied to the Dial, so its files are as they were at 18:23 (R4 state).
+
+## Setup
+
+- **18:19:48:** Chrome (pid 22951) held `/dev/cu.usbmodem3101`. My tab group no longer existed, so I stopped and reported `needs user`. The user closed the tab.
+- **18:23:32:** captures started on 101 and 1101 (`MD_wand_101.txt`, `MD_wand_1101.txt`). Both stayed at 0 bytes until they were stopped at 18:26:40. The earlier captures end with both wands in `game_start` glow_shake at 14:43 and no later lines.
+- **18:23:33:** `mpremote … resume exec` of a hash script (`MD_setup_hash.txt`), rc=0:
+  - `sys.implementation`: MicroPython 1.27.0, `M5STACK Dial with ESP32-S3-FN8`, `_mpy=11014`;
+  - `code_sender.py` 7d4568030613, `fleet.py` c343ce7762f6, `bdial_server.py` 05379f2164df; all other files as in the R0 list.
+
+## V0 trial 1 (`MD_trials.txt`, `MD_V0_t1.jsonl`)
+
+| Time | Step | Log shows |
+|---|---|---|
+| 18:24:26.591 | `mpremote connect … resume reset` | rc=0 after 0.16 s |
+| 18:24:31.107 | port node back | |
+| 18:24:31–18:25:11 | port open, wait for first heartbeat (40 s) | 0 lines; `MD_V0_t1.jsonl` is 0 bytes |
+| 18:25:30–18:25:40 | passive read, 10 s | `0 bytes b''` |
+| 18:25:40 | retry: `mpremote … resume reset` | `mpremote.transport.TransportError: could not enter raw repl` (the `rc=0` in `MD_trials.txt` is the `tee` exit status, not mpremote's) |
+| 18:25:52–18:26:32 | port open, wait for a heartbeat (40 s) | 0 bytes |
+| 18:26:40 | ioreg / lsof (`MD_stop_usb.txt`) | `"USB Product Name" = "Dial_UiFlow2_"`, idVendor 12346, idProduct 33245, serial `1051db56004c0000`; 3101 not held by any process; all three port nodes present |
+
+The step before the first reset was an `exec` (18:23:33), and the reset followed it about 53 s later. At 14:27 the log shows the same sequence: `exec` of a hash script at 14:27:05, `resume reset` at 14:27:43, then `could not enter raw repl` and 0 bytes until the user unplugged and replugged the Dial (14:33:31).
+
+## Not run
+
+V0, V1, V2 and V3: no trials. The temporary V1 `fleet.py` (sha256 621649e1…) and V2 `code_sender.py` (5d6f6166…) are prepared in a scratch folder outside the repo and were not copied.
+
+## Needs user
+
+Unplug and replug the Dial's USB cable (the user's 14:33 replug brought it back last time). Then I can restart the run from V0 trial 1.

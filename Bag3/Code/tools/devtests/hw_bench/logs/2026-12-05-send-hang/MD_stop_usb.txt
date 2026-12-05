@@ -1,0 +1,8 @@
+18:26:40
+          "idProduct" = 33245
+          "USB Product Name" = "Dial_UiFlow2_"
+          "idVendor" = 12346
+          "USB Serial Number" = "1051db56004c0000"
+/dev/cu.usbmodem101
+/dev/cu.usbmodem1101
+/dev/cu.usbmodem3101

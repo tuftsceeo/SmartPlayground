@@ -1,0 +1,27 @@
+18:24:26.591 V0_t1 TRIAL start rerun=True
+18:24:26.591 V0_t1 reset start (mpremote resume reset)
+18:24:26.749 V0_t1 reset rc=0 
+18:24:31.107 V0_t1 port back
+18:25:40.673 V0_t1 passive read 10 s: 0 bytes b''
+18:25:40 V0_t1 retry: second resume reset
+Traceback (most recent call last):
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 197, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 87, in _run_code
+    exec(code, run_globals)
+  File "/Users/jcross04/Library/Python/3.9/lib/python/site-packages/mpremote/__main__.py", line 6, in <module>
+    sys.exit(main.main())
+  File "/Users/jcross04/Library/Python/3.9/lib/python/site-packages/mpremote/main.py", line 622, in main
+    handler_func(state, args)
+  File "/Users/jcross04/Library/Python/3.9/lib/python/site-packages/mpremote/commands.py", line 500, in do_exec
+    _do_execbuffer(state, args.expr[0], args.follow)
+  File "/Users/jcross04/Library/Python/3.9/lib/python/site-packages/mpremote/commands.py", line 483, in _do_execbuffer
+    state.ensure_raw_repl()
+  File "/Users/jcross04/Library/Python/3.9/lib/python/site-packages/mpremote/main.py", line 552, in ensure_raw_repl
+    self.transport.enter_raw_repl(soft_reset=soft_reset)
+  File "/Users/jcross04/Library/Python/3.9/lib/python/site-packages/mpremote/transport_serial.py", line 210, in enter_raw_repl
+    raise TransportError("could not enter raw repl")
+mpremote.transport.TransportError: could not enter raw repl
+b''
+18:25:50 retry reset rc=0
+18:26:32.736 V0_t1 retry: bytes 0 first heartbeat None head b''
