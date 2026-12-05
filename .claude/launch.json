@@ -1,0 +1,25 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "flasher",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["serve", "Live_Page/Flasher", "--no-clipboard"],
+      "port": 8766,
+      "autoPort": true
+    },
+    {
+      "name": "repo-root",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "8768"],
+      "port": 8768
+    },
+    {
+      "name": "chatbroadcast",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["serve", "Bag3/Code", "--no-clipboard"],
+      "port": 8767,
+      "autoPort": true
+    }
+  ]
+}

@@ -1,0 +1,225 @@
+{
+  "files": {
+    "display/games/goalrace.py": {
+      "sha256": "bd93f2d0437461b4649e4758f1ec60a731401b977737fca319cfdcd13cb3324f",
+      "source": "Bag3/Code/Stations/IconDisplay/games/goalrace.py",
+      "vendor_sha256": "bd93f2d0437461b4649e4758f1ec60a731401b977737fca319cfdcd13cb3324f"
+    },
+    "display/games/goalrace_icons/ready_green_check.py": {
+      "sha256": "bc1ffc79abd56be0921d940afe7995c87fb14fa53390311aaf18740173c76ed5",
+      "source": "Bag3/Code/Stations/IconDisplay/icons/ready_green_check.py",
+      "vendor_sha256": "bc1ffc79abd56be0921d940afe7995c87fb14fa53390311aaf18740173c76ed5"
+    },
+    "display/games/goalrace_icons/tree.py": {
+      "sha256": "361a9e69217bee33ec5cc0d45c571244c14c13b23b7e57cfe6bc6bc8232e5390",
+      "source": "Bag3/Code/Stations/IconDisplay/icons/tree.py",
+      "vendor_sha256": "361a9e69217bee33ec5cc0d45c571244c14c13b23b7e57cfe6bc6bc8232e5390"
+    },
+    "display/games/goalrace_icons/whale.py": {
+      "sha256": "584c2395a2bc8d7f2d7e9278c5e242a69fd07e6169f9649fb034f5d5e067f279",
+      "source": "Bag3/Code/Stations/IconDisplay/icons/whale.py",
+      "vendor_sha256": "584c2395a2bc8d7f2d7e9278c5e242a69fd07e6169f9649fb034f5d5e067f279"
+    },
+    "display/lib/chart16.py": {
+      "sha256": "119a3bfbde37faf8910b78def1fc32a48b408813e9fb082ad7aaf79086af2188",
+      "source": "Bag3/Code/Stations/IconDisplay/lib/chart16.py",
+      "vendor_sha256": "119a3bfbde37faf8910b78def1fc32a48b408813e9fb082ad7aaf79086af2188"
+    },
+    "display/lib/display_tags.py": {
+      "sha256": "fd62d01096600608065556914b432d7cb980c57f1a1fdabfc9bf38196a447e9c",
+      "source": "Bag3/Code/Stations/IconDisplay/lib/display_tags.py",
+      "vendor_sha256": "fd62d01096600608065556914b432d7cb980c57f1a1fdabfc9bf38196a447e9c"
+    },
+    "display/lib/draw16.py": {
+      "sha256": "1accb0b54a27f57bd98cd5abdc6905e3bbcd02808278bfc6786b229d8d9f1a53",
+      "source": "Bag3/Code/Stations/IconDisplay/lib/draw16.py",
+      "vendor_sha256": "1accb0b54a27f57bd98cd5abdc6905e3bbcd02808278bfc6786b229d8d9f1a53"
+    },
+    "display/lib/espnow_manager.py": {
+      "sha256": "7cbd9c1d599621281effc8669f8c069dbf66021fcdf15a86ea0f22347d47265b",
+      "source": "Bag3/Code/Stations/IconDisplay/lib/espnow_manager.py",
+      "vendor_sha256": "7cbd9c1d599621281effc8669f8c069dbf66021fcdf15a86ea0f22347d47265b"
+    },
+    "display/lib/icon_store.py": {
+      "sha256": "aae285fd6d4fe67e58d45aacecff69e501fcdd6f44120e62adb8b5a059f282f8",
+      "source": "Bag3/Code/Stations/IconDisplay/icon_store.py",
+      "vendor_sha256": "aae285fd6d4fe67e58d45aacecff69e501fcdd6f44120e62adb8b5a059f282f8"
+    },
+    "display/lib/shapes.py": {
+      "sha256": "c5417994e767b1d060dbdfa4017e341c56ef02b8fe5ef5a013af18a62789fe3d",
+      "source": "Bag3/Code/Stations/IconDisplay/lib/shapes.py",
+      "vendor_sha256": "c5417994e767b1d060dbdfa4017e341c56ef02b8fe5ef5a013af18a62789fe3d"
+    },
+    "games/color_quest.py": {
+      "sha256": "f17d77040042eb355084b3e131732dfb5d18d27bd5e262af81618b18d1117416",
+      "source": "Bag3/Code/Wand Module/color_quest.py",
+      "vendor_sha256": "f17d77040042eb355084b3e131732dfb5d18d27bd5e262af81618b18d1117416"
+    },
+    "games/colorsays.py": {
+      "sha256": "59b0d8a328a4415f5f880f618bb84dceb2e5e96cfd2bb71c5d5a8fe60ec6a5d4",
+      "source": "Bag3/Code/Wand Module/games/colorsays.py",
+      "vendor_sha256": "59b0d8a328a4415f5f880f618bb84dceb2e5e96cfd2bb71c5d5a8fe60ec6a5d4"
+    },
+    "games/cooking.py": {
+      "sha256": "930c1b7c6a78c2d8190650c1de0058c1c5620207fdadb381c0a3c63b1b2b1df6",
+      "source": "Bag3/Code/Wand Module/cooking.py",
+      "vendor_sha256": "930c1b7c6a78c2d8190650c1de0058c1c5620207fdadb381c0a3c63b1b2b1df6"
+    },
+    "games/echobeat.py": {
+      "sha256": "01886a9533bfa38ebe64dc0edb2ae98cb212c27b770765150418c6303810ed36",
+      "source": "Bag3/Code/Wand Module/games/echobeat.py",
+      "vendor_sha256": "01886a9533bfa38ebe64dc0edb2ae98cb212c27b770765150418c6303810ed36"
+    },
+    "games/finddevice.py": {
+      "sha256": "098f1c48191bf6be5f1420b4b38d5b5c79046568cd1afe9f309009a5f7379b66",
+      "source": "Bag3/Code/Wand Module/finddevice.py",
+      "vendor_sha256": "098f1c48191bf6be5f1420b4b38d5b5c79046568cd1afe9f309009a5f7379b66"
+    },
+    "games/freeze_dance.py": {
+      "sha256": "827db8331b0aaaa322b0ed2acc9494d7d48ff8657272bfc02c5174c784c55671",
+      "source": "Bag3/Code/Wand Module/freeze_dance.py",
+      "vendor_sha256": "827db8331b0aaaa322b0ed2acc9494d7d48ff8657272bfc02c5174c784c55671"
+    },
+    "games/gestures.py": {
+      "sha256": "294ab22856abb1674debf443dd468fe4ce4a8c7cf9f2744d4f73397e4c984825",
+      "source": "Bag3/Code/Wand Module/gestures.py",
+      "vendor_sha256": "294ab22856abb1674debf443dd468fe4ce4a8c7cf9f2744d4f73397e4c984825"
+    },
+    "games/goalrace.py": {
+      "sha256": "093694991a931de1cee2e03aab35fba74f4481b6e814668b6f4020f864145add",
+      "source": "Bag3/Code/Wand Module/goalrace.py",
+      "vendor_sha256": "093694991a931de1cee2e03aab35fba74f4481b6e814668b6f4020f864145add"
+    },
+    "games/jump.py": {
+      "sha256": "6a88173105f8162747ebbceb5cf91069f785f0a2f5e05f165fa7ac4bbcfaf49c",
+      "source": "Bag3/Code/Wand Module/jump.py",
+      "vendor_sha256": "6a88173105f8162747ebbceb5cf91069f785f0a2f5e05f165fa7ac4bbcfaf49c"
+    },
+    "games/jumpin.py": {
+      "sha256": "119533f2d7174ea9de58c40dba2591de03e1931edf3c2c0c86c1082c0c23e979",
+      "source": "Bag3/Code/Wand Module/jumpin.py",
+      "vendor_sha256": "119533f2d7174ea9de58c40dba2591de03e1931edf3c2c0c86c1082c0c23e979"
+    },
+    "games/melody.py": {
+      "sha256": "9301a1f461aa2d9e45cabbf016df430ea8339cf1402a92bbca2ff4d1244ffda9",
+      "source": "Bag3/Code/Wand Module/melody.py",
+      "vendor_sha256": "9301a1f461aa2d9e45cabbf016df430ea8339cf1402a92bbca2ff4d1244ffda9"
+    },
+    "games/movemixer.py": {
+      "sha256": "7244a4e4943d28a7f13318a7cbfb68a8ac8a675c0acd65719ff68657c0213e62",
+      "source": "Bag3/Code/Wand Module/games/movemixer.py",
+      "vendor_sha256": "7244a4e4943d28a7f13318a7cbfb68a8ac8a675c0acd65719ff68657c0213e62"
+    },
+    "games/multiicecream.py": {
+      "sha256": "338499fca22accbc16249a4ef9b8c5b62b9660e636cc68e6201f782185ff9ec0",
+      "source": "Bag3/Code/Wand Module/multiicecream.py",
+      "vendor_sha256": "338499fca22accbc16249a4ef9b8c5b62b9660e636cc68e6201f782185ff9ec0"
+    },
+    "games/nfc_sound.py": {
+      "sha256": "6cb7858cc228f4f017f11f693c4a2a6837eadfe31e8b48bd58d8ab32b16eb24b",
+      "source": "Bag3/Code/Wand Module/nfc_sound.py",
+      "vendor_sha256": "6cb7858cc228f4f017f11f693c4a2a6837eadfe31e8b48bd58d8ab32b16eb24b"
+    },
+    "games/picturemoves.py": {
+      "sha256": "e1f78e6f5d8da85f3e04ae2e85560f479d7151c9f040c3528a9104165b1ef1bb",
+      "source": "Bag3/Code/Wand Module/games/picturemoves.py",
+      "vendor_sha256": "e1f78e6f5d8da85f3e04ae2e85560f479d7151c9f040c3528a9104165b1ef1bb"
+    },
+    "games/rainbow.py": {
+      "sha256": "e5e2d177579e824bc667159add8f5592b81291975f7416b5d8a3556057e13126",
+      "source": "Bag3/Code/Wand Module/rainbow.py",
+      "vendor_sha256": "e5e2d177579e824bc667159add8f5592b81291975f7416b5d8a3556057e13126"
+    },
+    "games/shake.py": {
+      "sha256": "42f6616dc367e0e99875f702526ec70f12e0ef3603cae7cff622cf22e25725eb",
+      "source": "Bag3/Code/Wand Module/shake.py",
+      "vendor_sha256": "42f6616dc367e0e99875f702526ec70f12e0ef3603cae7cff622cf22e25725eb"
+    },
+    "games/shake_rainbow.py": {
+      "sha256": "64b5fb77225cfab43a2606d7c71d50b042767f68acf6616a6101b37a99c7eb2d",
+      "source": "Bag3/Code/Wand Module/shake_rainbow.py",
+      "vendor_sha256": "64b5fb77225cfab43a2606d7c71d50b042767f68acf6616a6101b37a99c7eb2d"
+    },
+    "games/simpleicecream.py": {
+      "sha256": "15a9965bbecf9ecdcb4f021daaf0ebe261e4e0353b59c47467511e22494ba43e",
+      "source": "Bag3/Code/Wand Module/simpleicecream.py",
+      "vendor_sha256": "15a9965bbecf9ecdcb4f021daaf0ebe261e4e0353b59c47467511e22494ba43e"
+    },
+    "games/sound.py": {
+      "sha256": "42852e2c90691a0453267346fb731d14ffb815d014230d88b244359c1460700a",
+      "source": "Bag3/Code/Wand Module/sound.py",
+      "vendor_sha256": "42852e2c90691a0453267346fb731d14ffb815d014230d88b244359c1460700a"
+    },
+    "games/splatecho.py": {
+      "sha256": "93971f6b626bec32944704be661ac902a08937753cd356dcb5e0909f2178fa97",
+      "source": "Bag3/Code/Wand Module/splatecho.py",
+      "vendor_sha256": "93971f6b626bec32944704be661ac902a08937753cd356dcb5e0909f2178fa97"
+    },
+    "games/target.py": {
+      "sha256": "fcdcf809792b7d0cea85367511ab89a9b32c0707021ab87de9af972c475c5c36",
+      "source": "Bag3/Code/Wand Module/target.py",
+      "vendor_sha256": "fcdcf809792b7d0cea85367511ab89a9b32c0707021ab87de9af972c475c5c36"
+    },
+    "hubtype.txt": {
+      "sha256": "04224b1d2fb402314a8dfc9d03e00937aae352fd20d3070181209a66c5127fb2",
+      "source": "Bag3/Code/Wand Module/hubtype.txt",
+      "vendor_sha256": "04224b1d2fb402314a8dfc9d03e00937aae352fd20d3070181209a66c5127fb2"
+    },
+    "lib/actions.py": {
+      "sha256": "e73bbc3e07416eb420896663cf88045698790eccd7c4b8e02d05d3ac29a4a048",
+      "source": "Bag3/Code/Wand Module/lib/actions.py",
+      "vendor_sha256": "e73bbc3e07416eb420896663cf88045698790eccd7c4b8e02d05d3ac29a4a048"
+    },
+    "lib/battery.py": {
+      "sha256": "adde1eef9e23414d1842d91df91c272411b5989de4c8edd818dd391f968fe415",
+      "source": "Bag3/Code/Wand Module/lib/battery.py",
+      "vendor_sha256": "adde1eef9e23414d1842d91df91c272411b5989de4c8edd818dd391f968fe415"
+    },
+    "lib/brightness.py": {
+      "sha256": "810bfce723d5be20597b4b9e643f96954d7db51b332d2add5a9767008fac4033",
+      "source": "Bag3/Code/Wand Module/lib/brightness.py",
+      "vendor_sha256": "810bfce723d5be20597b4b9e643f96954d7db51b332d2add5a9767008fac4033"
+    },
+    "lib/buzzer.py": {
+      "sha256": "ef86aab78ffdf1df1b265604988050f72b2fadb764d8ca7d26774943458830bb",
+      "source": "Bag3/Code/Wand Module/lib/buzzer.py",
+      "vendor_sha256": "ef86aab78ffdf1df1b265604988050f72b2fadb764d8ca7d26774943458830bb"
+    },
+    "lib/device_cfg.py": {
+      "sha256": "3095d8e73be297ce6e1411402d9b9686f223a393e2611dad219e5f48077b80da",
+      "source": "Bag3/Code/Wand Module/lib/device_cfg.py",
+      "vendor_sha256": "3095d8e73be297ce6e1411402d9b9686f223a393e2611dad219e5f48077b80da"
+    },
+    "lib/espnow_manager.py": {
+      "sha256": "b77d41263a9fc6c5121cea597cb3091102888cd892754fcaa295adf5c25b07f4",
+      "source": "Bag3/Code/Wand Module/lib/espnow_manager.py",
+      "vendor_sha256": "b77d41263a9fc6c5121cea597cb3091102888cd892754fcaa295adf5c25b07f4"
+    },
+    "lib/game_tags.py": {
+      "sha256": "2b4c4efffb677893c1fc8e53d0f4115cc3aea9041e5ca590710aa359456a081e",
+      "source": "Bag3/Code/Wand Module/lib/game_tags.py",
+      "vendor_sha256": "2b4c4efffb677893c1fc8e53d0f4115cc3aea9041e5ca590710aa359456a081e"
+    },
+    "lib/hubtype.py": {
+      "sha256": "96537a3f8eff7a860044e2c6ae273c8bb5b07d613f498dc9a54d05e454630432",
+      "source": "Bag3/Code/Wand Module/lib/hubtype.py",
+      "vendor_sha256": "96537a3f8eff7a860044e2c6ae273c8bb5b07d613f498dc9a54d05e454630432"
+    },
+    "lib/leds.py": {
+      "sha256": "8e7070c993e2728000522e1249fe557aa47730f2d340bb3f9a853b112ee23c91",
+      "source": "Bag3/Code/Wand Module/lib/leds.py",
+      "vendor_sha256": "8e7070c993e2728000522e1249fe557aa47730f2d340bb3f9a853b112ee23c91"
+    },
+    "lib/signals.py": {
+      "sha256": "ca9e2988accc1d026cc824a38d0e68df287be8b010254a297718839c890cd7e2",
+      "source": "Bag3/Code/Wand Module/lib/signals.py",
+      "vendor_sha256": "ca9e2988accc1d026cc824a38d0e68df287be8b010254a297718839c890cd7e2"
+    },
+    "lib/splat_api.py": {
+      "sha256": "a326f068d555d730c13009e41445efe5bcabfd394dcf7cbc2edecb0ffa20a86f",
+      "source": "Bag3/Code/SplatCompanions/lib/splat_api.py",
+      "vendor_sha256": "a326f068d555d730c13009e41445efe5bcabfd394dcf7cbc2edecb0ffa20a86f"
+    }
+  },
+  "version": 1
+}

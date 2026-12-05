@@ -1,0 +1,21 @@
+{
+    "name": "Smart Playground Control",
+    "short_name": "Playground Control",
+    "description": "Control system for Smart Playground modules",
+    "start_url": "/SmartPlayground/",
+    "display": "standalone",
+    "background_color": "#ffffff",
+    "theme_color": "#3b82f6",
+    "icons": [
+        {
+            "src": "../icon/cropped-Icon-1-192x192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "../icon/cropped-Icon-1-270x270.png",
+            "sizes": "270x270",
+            "type": "image/png"
+        }
+    ]
+}
