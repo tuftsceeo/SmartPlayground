@@ -1,0 +1,5 @@
+Stage P app-side pass check, 13:16:25 UTC. Teacher hub -> Devices (app sends {"cmd":"fleet.scan","id":2}).
+Console shows: ok; status_report B4:3A:45:8A:96:94 battery 82 rssi -35; status_report B4:3A:45:8A:36:F4 (stub wand) battery 81 rssi -70
+(each reported twice); status_done n=2 at 13:16:31 (~6 s after scan). Panel: "2 found", W-8A9694 and W-8A36F4, Not assigned.
+Both wands list g: [["tilt_tones","o"],["quiet_test","o"]].
+Verdict: PASS (stub wand appears in the app's wand scan).
