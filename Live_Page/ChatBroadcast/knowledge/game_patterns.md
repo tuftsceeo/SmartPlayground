@@ -12,9 +12,13 @@ Read this whenever a game involves more than one wand, or a wand plus the icon d
   (`"green"`, `"blue"`) after the game starts. Show the chosen role on the lights straight away
   (a color or a shape) so the teacher can see who is what. Give every wand a **default role** so a
   child who taps nothing can still play.
-- **One device is in charge.** When several wands could decide the same thing at once ("who won?"),
-  let one device decide and announce it: the caller wand, or the icon display as referee. The
-  first message of a round wins; later ones are ignored until the next round.
+- **Exactly one device decides.** Every decision (who holds the potato, whose turn, who won, any
+  `random` pick, when a round starts) is made by one device and broadcast; every other device
+  copies it. Never let two devices each pick: they pick differently and two children get the
+  potato. Teachers often switch on **two displays**, tap **two caller cards**, or start the game
+  on **several Splats**, so always assume more than one device of the deciding kind is running
+  and use the lowest-`src` rule (section "One decider among several" below). Within a round, the
+  first decision heard wins; later ones are ignored until the next round.
 - **A device does not hear its own broadcast.** Update your own state directly when you send.
 - **Messages can be missed.** A device in charge that sets the state ("everyone freeze") should
   repeat that state about once a second, so a wand that missed it, or joined late, catches up.
@@ -58,7 +62,8 @@ needed. This is the simplest multi-player game: each child holds a wand running 
 One wand leads and the others follow (Freeze Dance: the caller starts and freezes; players dance
 or hold still), or wands play on teams. **Roles come from cards, never from join order or a
 lobby**: whoever taps the `"caller"` card is the caller, and every other wand stays a player.
-A second caller card simply makes a second caller; the game still works.
+A second caller card makes a second caller; the callers use the lowest-`src` rule (section
+"One decider among several") so only one of them leads at a time.
 
 ```python
 # Inside the wand's play(): the role is chosen by card, with a default.
@@ -107,6 +112,66 @@ the slug-as-type rule and uses the types `"goal"` and `"winner"`; new games use 
 - Wands: on the winner message, the winning team celebrates and the others show a friendly
   "next round" color. Nobody is out.
 
+Two displays running this game is normal; the section below keeps them from both refereeing.
+
+## One decider among several (every game with a deciding device)
+
+Applies whenever a device decides (Pattern B caller, Pattern D referee, a Splat or display that
+picks, a wand that makes the round's `random` pick in Pattern E). Write it into every file that
+decides and every file that obeys, even if the teacher asked for only one display or one caller.
+
+- Every message a deciding device sends carries `"src"`:
+  `int.from_bytes(get_unique_id()[-3:], "big") + 1`, with `get_unique_id` imported as in the
+  code below. Never use `machine.unique_id()` alone: on many boards it is the same on every device.
+- A deciding device that heard a lower `src` in the last 2 s decides nothing and sends nothing:
+  it copies that device's state onto its own lights or screen. If the lower one goes quiet for
+  2 s, it takes over and decides again.
+- Devices that obey act only on the lowest `src` heard in the last 2 s and ignore the others.
+- Because it repeats its state about once a second (above), a device that takes over is never
+  more than a second behind.
+
+```python
+# Deciding device (display, caller wand, Splat): stand down while a lower src is in charge
+try:
+    from espnow_manager import get_unique_id    # the radio address
+except ImportError:
+    from machine import unique_id as get_unique_id   # devices not yet updated
+me = int.from_bytes(get_unique_id()[-3:], "big") + 1
+lead_src, lead_at = me, 0
+...
+if msg_type == "raw" and isinstance(data, dict) and data.get("type") == "<slug>":
+    s = data.get("src", 0)
+    if s and s < me:
+        lead_src, lead_at = s, now
+        state = data.get("e")            # copy its state onto this device
+following = lead_src < me and time.ticks_diff(now, lead_at) < 2000
+if not following:
+    pass                                 # decide (random picks too) and broadcast with "src": me
+
+# Device that obeys (wand): act on one decider only
+src = data.get("src", 0)
+if src <= lead or time.ticks_diff(now, lead_at) >= 2000:
+    lead, lead_at = src, now             # this device decides; act on the message
+else:
+    pass                                 # another decider: ignore
+```
+
+### Splats: one note per Splat
+
+When each Splat gets its own note, the Splat with the lowest `src` (the decider above, `src`
+from `get_unique_id()`) hands the notes out and the others play the note it gives them. It deals
+from all eight notes in order: `note_c`, `note_d`, `note_e`, `note_f`, `note_g`, `note_a`,
+`note_b`, `note_c_high`, one per `src` it has heard, lowest first, and repeats the list about once
+a second. Never pick a note from a MAC or ID byte modulo N (`KEYS[mac[-1] % 7]`): the last MAC
+byte is a multiple of 4 on these boards, so several Splats get the same note.
+
+```python
+NOTES = ["note_c", "note_d", "note_e", "note_f", "note_g", "note_a", "note_b", "note_c_high"]
+# Decider: srcs = sorted set of every src heard in the last 2 s, plus me
+# enow.broadcast({"type": "<slug>", "src": me, "notes": {str(s): NOTES[i % 8] for i, s in enumerate(srcs)}})
+# Every Splat: my_note = data["notes"].get(str(me), my_note)
+```
+
 ## Pattern E — waiting screen for N players
 
 Use only when the game cannot start with fewer than N wands (a pass-the-ball game needs 2).
@@ -118,6 +183,8 @@ There is no lobby and no host: every wand runs the same rule, so they all start 
   and buttons and motion do nothing.
 - As soon as N are present, every wand starts the round. If the count drops below N later, go
   back to the waiting screen; never end the game.
+- If the round needs a choice (who starts, a `random` pick), only one wand makes it: the
+  lowest-`src` rule (section "One decider among several"). The others wait for its message.
 
 ```python
 NEED = 2                               # wands this game needs

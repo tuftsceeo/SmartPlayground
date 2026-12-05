@@ -5,7 +5,8 @@
  */
 import assert from "node:assert/strict";
 import { DistributeState, deviceLabel, signalLevel, deviceNoun, slotsText, displayName,
-  cleanNick, versionOld, companionCode, cleanSlug } from "../js/distribute.js";
+  cleanNick, versionOld, companionCode, cleanSlug,
+  scanLeavingCardScreen, isNotServing, cardScreenText } from "../js/distribute.js";
 
 let failed = 0;
 function t(name, fn) {
@@ -296,13 +297,78 @@ t("fleet.start: selected Mine rows holding the game (or just sent it)", () => {
   s.toggle(A, false);                                                    // running: locked
   assert.deepEqual(s.startMacs("tag"), [A, C]);
 });
-t("companionCode: last 3 bytes as 3 base-6 digits, a repeat steps on (same as the companion)", () => {
+t("fleet.start: leaves out a row whose send failed in this run", () => {
+  const s = new DistributeState(null, H);
+  s.upsertReport({ mac: A, kind: "wand", g: [["tag", "o"]], cls: H });  // holds an old copy
+  s.upsertReport({ mac: C, kind: "wand", g: [], cls: H });
+  s.startDistribute();
+  s.applyProgress({ mac: A, ok: false, why: "timeout", done: 1, total: 2 });
+  s.applyProgress({ mac: C, ok: true, done: 2, total: 2 });
+  assert.deepEqual(s.startMacs("tag"), [C]);
+});
+t("fleet.stop: selected Mine rows only", () => {
+  const s = new DistributeState(null, H);
+  s.upsertReport({ mac: A, kind: "wand", g: [], cls: H });
+  s.upsertReport({ mac: B, kind: "wand", g: [] });                       // not assigned
+  s.upsertReport({ mac: C, kind: "splat", g: [["tag", "o"]], cls: H });
+  assert.deepEqual(s.stopMacs(), [A, C]);
+  s.toggle(A, false);
+  assert.deepEqual(s.stopMacs(), [C]);
+});
+t("companionCode: last 3 bytes >> 2 as 3 base-8 digits, a repeat steps on (same as the companion)", () => {
   assert.deepEqual(companionCode("00:00:00:00:00:00"), ["RED", "YELLOW", "RED"]);
-  assert.deepEqual(companionCode("00:00:00:00:00:24"), ["RED", "YELLOW", "GREEN"]);
-  assert.deepEqual(companionCode("00:00:00:FF:FF:FF"), ["CYAN", "BLUE", "YELLOW"]);
-  assert.deepEqual(companionCode("AA:BB:CC:3A:0E:29"), ["PURPLE", "GREEN", "CYAN"]);
-  assert.deepEqual(companionCode("aa:bb:cc:55:66:77"), ["CYAN", "GREEN", "RED"]);
-  assert.deepEqual(companionCode("B4:3A:45:80:C0:20"), ["BLUE", "RED", "PURPLE"]);
+  assert.deepEqual(companionCode("00:00:00:00:01:00"), ["RED", "YELLOW", "GREEN"]);
+  assert.deepEqual(companionCode("00:00:00:FF:FF:FF"), ["PINK", "RED", "PINK"]);
+  assert.deepEqual(companionCode("AA:BB:CC:3A:0E:29"), ["GREEN", "YELLOW", "WHITE"]);
+  assert.deepEqual(companionCode("aa:bb:cc:55:66:77"), ["PURPLE", "CYAN", "WHITE"]);
+  assert.deepEqual(companionCode("B4:3A:45:80:C0:20"), ["RED", "YELLOW", "RED"]);
+});
+
+// Known issue 2026-12-02: a controller on a card screen answers not_serving.
+// Requirements: card.exit once, scan once more; anything else is not retried.
+async function at(name, fn) {
+  try { await fn(); console.log(`ok   ${name}`); }
+  catch (e) { failed++; console.log(`FAIL ${name}\n     ${e.message}`); }
+}
+const NS = () => new Error("not_serving: radio is off: the Box is reading or writing a card");
+function fakeSend(replies) {
+  const sent = [];
+  const fn = async (cmd) => {
+    sent.push(cmd.cmd);
+    const r = replies.shift();
+    if (r instanceof Error) throw r;
+    return r;
+  };
+  return { sent, fn };
+}
+await at("scan ok first time: no card.exit", async () => {
+  const d = fakeSend([{ type: "ok" }]);
+  await scanLeavingCardScreen(d.fn);
+  assert.deepEqual(d.sent, ["fleet.scan"]);
+});
+await at("not_serving: card.exit once, scan retried once, succeeds", async () => {
+  const d = fakeSend([NS(), { type: "ok", cmd: "card.exit" }, { type: "ok" }]);
+  await scanLeavingCardScreen(d.fn);
+  assert.deepEqual(d.sent, ["fleet.scan", "card.exit", "fleet.scan"]);
+});
+await at("still not_serving after retry: rejects not_serving (no loop)", async () => {
+  const d = fakeSend([NS(), { type: "ok" }, NS()]);
+  await assert.rejects(scanLeavingCardScreen(d.fn), (e) => isNotServing(e));
+  assert.deepEqual(d.sent, ["fleet.scan", "card.exit", "fleet.scan"]);
+});
+await at("older firmware rejects card.exit: scan still retried once", async () => {
+  const d = fakeSend([NS(), new Error("unknown_cmd: card.exit"), NS()]);
+  await assert.rejects(scanLeavingCardScreen(d.fn), (e) => isNotServing(e));
+  assert.deepEqual(d.sent, ["fleet.scan", "card.exit", "fleet.scan"]);
+});
+await at("other errors: no card.exit, no retry", async () => {
+  const d = fakeSend([new Error("timed out waiting for reply to fleet.scan (id 3)")]);
+  await assert.rejects(scanLeavingCardScreen(d.fn), /timed out/);
+  assert.deepEqual(d.sent, ["fleet.scan"]);
+});
+t("card-screen message tells the teacher what to do", () => {
+  assert.equal(cardScreenText("Box"), "The Box is on a card screen — press back on it.");
+  assert.equal(cardScreenText("Dial"), "The Dial is on a card screen — press back on it.");
 });
 
 if (failed) { console.log(`\n${failed} failed`); process.exit(1); }

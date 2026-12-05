@@ -8,11 +8,18 @@
  * check.
  */
 export const COLORS = [
+    'turnamber',
     'turnblue',
+    'turncyan',
     'turngreen',
+    'turnlime',
+    'turnmagenta',
     'turnoff',
+    'turnorange',
+    'turnpink',
     'turnpurple',
     'turnred',
+    'turnteal',
     'turnwhite',
     'turnyellow',
 ];

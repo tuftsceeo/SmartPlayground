@@ -19,6 +19,8 @@
  *     which includes the wand size limit)
  *   - icon display games name only existing icons
  *   - no f-strings; no reserved ESP-NOW message types used as game messages
+ *   - every message type a file sends is read by some file (gameFilesProblems)
+ *   - the room test: python3 ../Simulator/py/room.py on a saved reply (.txt)
  *   - the case's own expectations: code expected or not, phrases required or forbidden
  * Exit code: 0 when every check passed, 1 otherwise, 2 on setup errors.
  */
@@ -32,7 +34,7 @@ import {
 } from "../js/prompt/buildRequest.js";
 import { readMessageStream } from "../js/prompt/stream.js";
 import { extractCodeBlocks, parseNfcCards, parseGameName, parseChoices, stripAllMarkers } from "../js/chat.js";
-import { validateGameCode } from "../js/upload.js";
+import { validateGameCode, gameFilesProblems } from "../js/upload.js";
 import { listSplatActions } from "../js/splat/splatActionCheck.js";
 import { listIcons, missingIconsIn } from "../js/ledicons/iconLibrary.js";
 
@@ -131,6 +133,7 @@ function autoChecks(c, raw) {
         }
         if (/broadcast\(\s*\{[^}]*["']cls["']\s*:/.test(b.code)) problems.push(`[${b.role}] sets the reserved key "cls"`);
     }
+    for (const p of gameFilesProblems(Object.fromEntries(blocks.map(b => [b.role, b.code])))) problems.push(p);
     if (blocks.length && !parseGameName(raw)) problems.push("no [GAME_NAME:] marker");
     if (e.choices && !parseChoices(raw)) problems.push("no [CHOICES:] marker");
     for (const re of e.must || []) if (!re.test(shown)) problems.push(`missing ${re}`);

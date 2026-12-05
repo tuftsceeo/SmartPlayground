@@ -29,6 +29,12 @@ t("one of a device is named, two or more are counted", () => {
 t("deviceLine joins the same words", () => {
   assert.equal(deviceLine(deviceNeeds({ wands: 2, displays: 1, nfcTags: 3 })), "2 wands · icon display · 3 NFC tags");
 });
+t("Splat-only game (no wand file): no wand, no NFC tags", () => {
+  const r = buildHardwareReqs({ code: "", gameName: "Piano", splats: 4, wand: false,
+    declared: ["note_c", "note_d"] });
+  assert.ok(!labels(r).some((l) => /wand|nfc/i.test(l)), labels(r).join(","));
+  assert.ok(labels(r).some((l) => /splat/i.test(l)));
+});
 
 if (failed) { console.log(`\n${failed} failed`); process.exit(1); }
 console.log("\nall passed");

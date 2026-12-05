@@ -102,7 +102,8 @@ export function validateGameSignature(code, role) {
  * wand the size the wand can load, no lobby or Splat declarations or
  * use of `net` / `splats`
  * (splatGameCheck.js), and its Splat action names (splatActionCheck.js);
- * for the Splat companion, its SPLATS_LOCAL = 1.
+ * for the Splat companion, its SPLATS_LOCAL = 1; for every role,
+ * oneFileProblems (deciding without "src", MAC modulo handout).
  * @param {string} code
  * @param {string} role  a key of ROLE_SIGNATURES
  * @returns {[boolean, string|null]} [ok, error message]
@@ -133,7 +134,83 @@ export function validateGameCode(code, role) {
         const problems = companionGameProblems(code);
         if (problems.length) return [false, problems.join('\n')];
     }
+    const rules = oneFileProblems(code, role);
+    if (rules.length) return [false, rules.join('\n')];
     return [true, null];
+}
+
+/** Message types the devices themselves use (platform knowledge); a game
+ * never needs a file of its own to read them. */
+const RESERVED_TYPES = new Set(["stop", "start_game", "score", "splat_config", "battery",
+    "scan_request", "find_device", "status_poll", "status_report",
+    // Icon Display station mode obeys these with no game file (lib/display_station.py).
+    "show", "dance"]);
+
+/** Python source with comments and docstrings blanked, so a word in them
+ * neither triggers nor satisfies a check. */
+function codeOnly(code) {
+    return (code || '')
+        .replace(/("""|\'\'\')[\s\S]*?\1/g, '""')
+        .replace(/(^|[^"'\w])#.*$/gm, '$1');
+}
+
+/**
+ * Per-file rules a game can break whatever its other files say.
+ *  - A display or Splat file that picks with `random` and broadcasts is a
+ *    deciding device; two of them pick differently unless their messages
+ *    carry "src" (game_patterns.md, "One decider among several"). The same
+ *    for a wand file with a caller or leader card.
+ *  - A note, colour or turn taken from a MAC byte modulo N: ESP32 MACs end in
+ *    a multiple of 4, so devices collide (Splat Piano, 12-04).
+ * @returns {string[]} problems, empty when none
+ */
+export function oneFileProblems(code, role) {
+    const src = codeOnly(code);
+    const out = [];
+    const decides = /\brandom\s*\./.test(src) || /\bfrom\s+random\s+import\b/.test(src);
+    const sends = /\.(broadcast|send_to|send)\s*\(/.test(src);
+    const hasSrc = /["']src["']\s*:/.test(src);
+    const caller = role === 'wand' && /["'](caller|leader)["']/.test(src);
+    if (decides && sends && !hasSrc && (role === 'icon' || role === 'splat' || caller)) {
+        const who = { icon: 'display', splat: 'Splat' }[role] || 'caller wand';
+        out.push(`The ${who} file picks with random and broadcasts, but its messages carry no "src". `
+            + `Two of them would each pick. Every deciding device sends "src" and the lowest src decides.`);
+    }
+    if (/(\bmac\w*|unique_id\(\s*\)|config\(\s*["']mac["']\s*\))\s*\[\s*-?\d+\s*\]\s*%\s*\w/.test(src)) {
+        out.push(`The ${role} file picks something from a MAC byte modulo a number. `
+            + `ESP32 addresses end in a multiple of 4, so devices get the same one. `
+            + `Let the lowest src hand them out.`);
+    }
+    return out;
+}
+
+/**
+ * Rules across a game's files ({role: code}): every message type one file
+ * sends is read by some file of the game (the sender's own file counts: its
+ * other copies hear it). Reserved types are left out.
+ * @returns {string[]} problems, empty when none
+ */
+export function gameFilesProblems(files) {
+    const roles = Object.keys(files || {}).filter(r => (files[r] || '').trim());
+    const srcs = Object.fromEntries(roles.map(r => [r, codeOnly(files[r])]));
+    const out = [];
+    for (const role of roles) {
+        const sent = new Set();
+        for (const m of srcs[role].matchAll(/["']type["']\s*:\s*["']([A-Za-z0-9_]+)["']/g)) sent.add(m[1]);
+        for (const type of sent) {
+            if (RESERVED_TYPES.has(type)) continue;
+            const read = roles.some(r => {
+                const all = srcs[r].match(new RegExp(`["']${type}["']`, 'g')) || [];
+                const asSent = srcs[r].match(new RegExp(`["']type["']\\s*:\\s*["']${type}["']`, 'g')) || [];
+                return all.length > asSent.length;
+            });
+            if (!read) {
+                out.push(`The ${role} file sends "${type}" messages, but no file of the game reads them. `
+                    + `Use the same message type in every file.`);
+            }
+        }
+    }
+    return out;
 }
 
 /** Wand-role shorthand, kept for callers that only ever send wand code. */
@@ -154,6 +231,11 @@ export async function uploadPayload(device, code, onProgress, opts = {}) {
     const [valid, err] = validateGameCode(code, opts.role || 'wand');
     if (!valid) {
         return { ok: false, error: err };
+    }
+    // opts.files: every file of the game, {role: code}, for the checks across files.
+    const across = opts.files ? gameFilesProblems(opts.files) : [];
+    if (across.length) {
+        return { ok: false, error: across.join('\n') };
     }
     try {
         const meta = { ...(opts.meta || {}) };
