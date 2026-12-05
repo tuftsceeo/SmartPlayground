@@ -1,4 +1,4 @@
-# Memory diagnostic: first send after a Dial boot — STOPPED, needs user
+# Memory diagnostic: first send after a Dial boot — STOPPED twice, needs user
 
 Prompt: `mem-diag-prompt.md` (origin/Chat_to_Tap_Doggle 3b8d6d10). Times UTC, 2026-12-05. "The log shows" = what I read.
 
@@ -25,6 +25,19 @@ Prompt: `mem-diag-prompt.md` (origin/Chat_to_Tap_Doggle 3b8d6d10). Times UTC, 20
 | 18:26:40 | ioreg / lsof (`MD_stop_usb.txt`) | `"USB Product Name" = "Dial_UiFlow2_"`, idVendor 12346, idProduct 33245, serial `1051db56004c0000`; 3101 not held by any process; all three port nodes present |
 
 The step before the first reset was an `exec` (18:23:33), and the reset followed it about 53 s later. At 14:27 the log shows the same sequence: `exec` of a hash script at 14:27:05, `resume reset` at 14:27:43, then `could not enter raw repl` and 0 bytes until the user unplugged and replugged the Dial (14:33:31).
+
+## Restart after the user's replug (`MD_trials.txt`)
+
+| Time | Step | Log shows |
+|---|---|---|
+| 18:54:03.039 | passive read after the user reported the replug | `{"mem": 50240, "up": 10441, "type": "heartbeat"}` |
+| 18:54:08 | wand captures restarted | both 0 bytes when stopped at 18:55 |
+| 18:54:08.388 | V0_t1 `mpremote connect … resume reset` (no `exec` since the replug) | rc=0 after 0.18 s |
+| 18:54:12.922 | port node back | |
+| 18:54:13–18:54:53 | port open, wait for first heartbeat (40 s) | 0 lines; `MD_V0_t1.jsonl` still 0 bytes |
+| 18:55:04–18:55:14 | passive read, 10 s | `0 bytes b''`; ioreg still lists `Dial_UiFlow2_`; 3101 not held |
+
+No second reset was sent after this failure.
 
 ## Not run
 

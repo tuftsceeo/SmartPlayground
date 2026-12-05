@@ -25,3 +25,10 @@ mpremote.transport.TransportError: could not enter raw repl
 b''
 18:25:50 retry reset rc=0
 18:26:32.736 V0_t1 retry: bytes 0 first heartbeat None head b''
+18:54:03.039 after user replug: heartbeat {"mem": 50240, "up": 10441, "type": "heartbeat"}
+18:54:08 RESTART after user replug; wand captures restarted
+18:54:08.388 V0_t1 TRIAL start rerun=True
+18:54:08.388 V0_t1 reset start (mpremote resume reset)
+18:54:08.570 V0_t1 reset rc=0 
+18:54:12.922 V0_t1 port back
+18:55:14.399 V0_t1 (after restart) passive read 10 s: 0 bytes b''
