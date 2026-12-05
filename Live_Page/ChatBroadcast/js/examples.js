@@ -116,23 +116,6 @@ export const EXAMPLES = [
         },
     },
     {
-        id: "cooking_corn",
-        name: "Cooking + Corn",
-        icon: "chef-hat",
-        category: "multi",
-        description: "Cooking with a new corn ingredient: tortilla and elote recipes.",
-        tagNote: "Multi-tag",
-        tags: ["corn", "butter", "cheese"],
-        starterPrompt: "Start from Cooking + Corn — add an ingredient and its recipes.",
-        // Cooking with one ingredient added; see the file's docstring.
-        wandFile: "ChatBroadcast/examples/cooking_corn.py",
-        simProfile: {
-            button: "tap",
-            motion: [],
-            nfcTags: ["butter", "cheese", "cooking", "corn", "egg", "flour", "milk", "sugar", "tomato"],
-        },
-    },
-    {
         id: "jumpin",
         name: "Jump In",
         icon: "brain-circuit",

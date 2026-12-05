@@ -47,7 +47,7 @@ collisions, Splat sound-off/all-tasks-off mute (12-03), C6 unique ID shared, Spl
 | Item | What changed | Where |
 |---|---|---|
 | C1 game tags check | `tools/check_game_tags.py` reports drift between the game-tag copies (reports only) | Bag3/Code/tools |
-| C2 corn | Corn icon (291 icons), Cooking + Corn example, room test | IconDisplay icons, ChatBroadcast |
+| C2 corn | Corn icon kept (291 icons); the premade Cooking + Corn example was removed after the demo (user: it was meant to be built live in chat) | IconDisplay icons, ChatBroadcast |
 | C3 Find Me | Find Me keeps the running game | Wand Module, SplatCompanions |
 | C4 check_tags | `check_tags.mjs` passes (`note_c_high`) | ChatBroadcast |
 | C5 remote pages | Remote catalog pages, daa5feda | M5Paper Remote |
