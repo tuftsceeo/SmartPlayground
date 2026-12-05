@@ -193,3 +193,10 @@ Read `retest-prompt.md` (COORDINATOR entries 3 and 4). Gate (a) met: C-R and M1 
 - **State:** the copy never entered the raw REPL, so nothing was written. The Dial should still hold the September_2026 `code_sender.py`. Not flashed; no DEVICE_VERSIONS row.
 - **Needs the user:** press the Dial's reset, or unplug and replug it. Then I re-check heartbeats and redo R4 from the copy step.
 - 14:31:41 the Dial enumerates as "Dial_UiFlow2_" (0x303A:0x81DD, serial 1051db56004c0000). That is the running firmware's USB, not the ROM bootloader, so the firmware is up but hung. No esptool or other reset tried. When it is back I will wait for its first heartbeat before the single `resume fs cp` (the failed copy ran about 4 s after the reset, before boot finished).
+
+**R4 flash (after the user replugged the Dial, ~14:33 UTC):**
+- 14:33:40 heartbeat `up` 35 s (the firmware came back after the replug).
+- 14:33:46 one `resume fs cp code_sender.py` into the running program, rc=0.
+- The re-hash on the Dial: `code_sender.py` 7d456803; `fleet.py` and `bdial_server.py` unchanged.
+- 14:33:56 plain `mpremote reset`; first heartbeat 14:34:07 (`up` 10053).
+- DEVICE_VERSIONS row added: "bench retest of fix-sendhang-dial 2216c9f6, not field firmware".
