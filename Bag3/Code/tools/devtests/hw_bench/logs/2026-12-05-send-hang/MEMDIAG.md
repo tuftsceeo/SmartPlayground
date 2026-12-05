@@ -45,4 +45,4 @@ V0, V1, V2 and V3: no trials. The temporary V1 `fleet.py` (sha256 621649e1…) a
 
 ## Needs user
 
-Unplug and replug the Dial's USB cable (the user's 14:33 replug brought it back last time). Then I can restart the run from V0 trial 1.
+Both stops came on the first `mpremote … resume reset` of the run, once after an `exec` and once straight after a replug. A replug brings the Dial back, but the trials need about 18 resets each way, so a replug alone does not let the run continue. Needs the user: say what the Dial's screen shows now, and whether to go on with a different reset method (none is named in the prompt).
