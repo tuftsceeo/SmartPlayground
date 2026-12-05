@@ -1,0 +1,22 @@
+14:09:04.559 M1a mem read start
+M1a H c343ce7762f6 fleet.py
+M1a H 05379f2164df bdial_server.py
+M1a H ac63153683f5 builtin_games.py
+M1a H 52d0af051766 tag_cmds.py
+M1a H2GC free 63648
+M1a H2IDF total=8096 free=7716 largest=7680 minfree=7716
+M1a H2IDF total=22308 free=4 largest=0 minfree=4
+M1a H2IDF total=32768 free=284 largest=272 minfree=284
+M1a H2IDF total=240264 free=1992 largest=1536 minfree=216
+14:09:04.966 M1a mem read end
+14:10:58.159 M1b mem read start
+M1b H c343ce7762f6 fleet.py
+M1b H 05379f2164df bdial_server.py
+M1b H ac63153683f5 builtin_games.py
+M1b H 52d0af051766 tag_cmds.py
+M1b H2GC free 60352
+M1b H2IDF total=8096 free=7716 largest=7680 minfree=7716
+M1b H2IDF total=22308 free=4 largest=0 minfree=4
+M1b H2IDF total=32768 free=284 largest=272 minfree=284
+M1b H2IDF total=240264 free=3796 largest=1792 minfree=76
+14:10:58.533 M1b mem read end

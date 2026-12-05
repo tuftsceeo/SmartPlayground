@@ -3,6 +3,11 @@
 Tester: local hardware agent. Times are UTC. Logs are in this folder. "The log shows" = what I read; "you reported" = what the user saw.
 
 Read coordinator entry 1 (13:2x, "no change, run v3").
+**M1 paused (14:11:06 UTC) at the coordinator's request, to run C-R while the user is here.** Runner: `m1.sh` (local), glow_shake, the d1_verify_mem method. Files: `M1_mem.txt`, `M1b.jsonl`, `trials.txt`.
+- **(a) done:** fresh boot 14:08:43, no distribute, read 14:09:04. GC free 63648; IDF heap 4 (the 240264 region): free 1992, largest 1536, minfree 216. The other regions: 7716/7680, 4/0, 284/272.
+- **(b) done:** fresh boot 14:09:05, A1 sequence (scan, 7 s, distribute). The first distribute failed: 21 NO_MEM, `pull` 96:94 "stalled at chunk 0/8", both `dist_progress` "timeout", `dist_done ok 0`. Longest heartbeat gap 14.8 s; no Traceback. Read 14:10:58: GC free 60352; region 4 free 3796, largest 1792, **minfree 76**. Other regions unchanged.
+- **(c) to do:** the runner reset the Dial at 14:10:58 (M1c first heartbeat 14:11:09), then I stopped it before the distribute. No reading taken. CR2's hard reboot gives a fresh boot anyway. Redo (c) from a fresh reset after C-R.
+
 **C-R: needs user (14:08 UTC).** 3101 came free at 14:07:30 UTC (lsof empty; the tab outside my group was closed). CR1: a new tab in my group at http://localhost:8000/Bag3/Code/ChatBroadcast/ showed the "Welcome! Enter the magic code" unlock, so the unlock did not carry over. The user must enter the code. I closed my tab and am running M1 in the terminal meanwhile. C-R stays pending until the user unlocks a tab in my group.
 
 Read coordinator entry 3 (pushed 13:39:15 UTC): RETEST READY for `fix-sendhang-dial` @ 2216c9f6 (H4a), gated on entry 2. With 3101 held, gate (c) opens at 14:39:15 UTC. R0 pre-check (local, 13:40): `backup_dial_1051DB56004C/` holds the pre-Stage-S `fleet.py` (bf427359…) and `bdial_server.py` (7f654c55…), not the September_2026 ones (c343ce77…, 05379f21…). R0 must back up the Dial's current `fleet.py`, `bdial_server.py` and `code_sender.py` before R4.

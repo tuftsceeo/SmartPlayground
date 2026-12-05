@@ -63,3 +63,22 @@ mpremote: failed to access /dev/cu.usbmodem3101 (it may be in use by another pro
  ~13:21:25 and lsof showed the port free at 13:21:29/34/40. drive_hb could not open the port (GA1_t1.jsonl empty, GA2_t1 empty),
  GA1_t2 mpremote reset "failed to access ... in use by another program". Runner killed. No distribute was sent in Stage A v3.
 13:23:33 GA1_t1.jsonl and GA2_t1.jsonl are empty: drive_hb could not open 3101 (held by Chrome). Probe from a fresh localhost:8000 page: 1 granted port, open() -> NetworkError: Failed to open serial port.
+14:08:43.772 TRIAL M1a mode=fresh_nodistribute
+14:08:43.974 M1a reset rc=0
+14:08:54.539 M1a first heartbeat {"mem": 53696, "up": 9261, "type": "heartbeat"}
+14:09:04.559 M1a mem read start
+14:09:04.966 M1a mem read end
+14:09:04.987 TRIAL M1b mode=fresh_scan
+14:09:04.996 M1b reset start (reset, not power cycle)
+14:09:05.165 M1b reset rc=0
+14:09:09.257 M1b port back
+14:09:15.716 M1b first heartbeat {"mem": 52864, "up": 9247, "type": "heartbeat"}
+14:09:15.731 M1b drive start
+14:10:58.147 M1b drive end rc=0
+14:10:58.159 M1b mem read start
+14:10:58.533 M1b mem read end
+14:10:58.555 TRIAL M1c mode=fresh_scan
+14:10:58.562 M1c reset start (reset, not power cycle)
+14:10:58.721 M1c reset rc=0
+14:11:02.808 M1c port back
+14:11:09.476 M1c first heartbeat {"mem": 52832, "up": 9451, "type": "heartbeat"}
