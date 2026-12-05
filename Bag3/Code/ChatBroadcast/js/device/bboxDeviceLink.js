@@ -61,17 +61,14 @@ export function deviceShortName(infoOrDevice) {
   return "Device";
 }
 
-/** Product name for UI copy: "Teacher hub" (Box or Dial) or "Wand".
- *  Same generic-until-known rule as deviceShortName() above. */
+/** Product name for UI copy: "Wand", else "Teacher hub" (every other
+ *  device, and before the identity arrives). */
 export function deviceProductName(infoOrDevice) {
   const d = typeof infoOrDevice === "string"
     ? infoOrDevice
     : infoOrDevice?.device;
   if (d === "wand") return "Wand";
-  if (d === "broadcast_dial" || d === "broadcast_box") return "Teacher hub";
-  if (d === "emulated_tag_dial") return "Emulated Tag Dial";
-  if (d === "crowpanel") return "CrowPanel";
-  return "Broadcast Device";
+  return "Teacher hub";
 }
 
 function sleep(ms) {

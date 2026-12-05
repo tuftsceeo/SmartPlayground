@@ -59,6 +59,7 @@ export class SerialAdapter {
     this._rxBytes = 0;
     this._txBytes = 0;
     this._closeFired = false;
+    this.lastOpenError = null; // {name, message, port} of the last failed open() -- App tells a busy port apart (portBusy.js)
     this._lastPortInfo = null; // {usbVendorId, usbProductId} of the last port opened via connect() -- lets reopenLastPort() find it again in getPorts() without a new requestPort() prompt
     this._wireGlobalDisconnect();
   }
@@ -105,6 +106,7 @@ export class SerialAdapter {
   }
 
   async connect(opts = {}) {
+    this.lastOpenError = null;
     if (!("serial" in navigator)) {
       throw new Error("Web Serial isn't available in this browser (Chrome/Edge only).");
     }
@@ -117,7 +119,12 @@ export class SerialAdapter {
 
     const baudRate = opts.baudRate ?? 115200;
     await this._staleClose;
-    await openPort(port, baudRate);
+    try {
+      await openPort(port, baudRate);
+    } catch (e) {
+      this.lastOpenError = { name: e.name, message: e.message, port: describePort(port) };
+      throw e;
+    }
     logInfo(`port.open({ baudRate: ${baudRate} }) OK`, {
       readable: !!port.readable,
       writable: !!port.writable,
@@ -169,6 +176,7 @@ export class SerialAdapter {
    * what decides how long to keep hoping.
    */
   async reopenLastPort(opts = {}) {
+    this.lastOpenError = null;
     if (!("serial" in navigator) || !this._lastPortInfo) return false;
     let granted;
     try {
@@ -192,6 +200,7 @@ export class SerialAdapter {
       await openPort(match, baudRate);
     } catch (e) {
       logWarn(`reopenLastPort: open() failed: ${e.message}`);
+      this.lastOpenError = { name: e.name, message: e.message, port: describePort(match) };
       return false;
     }
     logInfo("reopenLastPort: reopened without prompting", describePort(match));
