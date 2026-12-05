@@ -1,0 +1,10 @@
+S3 (13:15:31 UTC approx): user reported "chrome tab is signed in and connected".
+Console shows: requestPort() 0 granted -> port selected -> open OK -> identity host_id 004c broadcast_dial nfc_kind click
+-> link state waiting -> live. Heartbeats every ~5 s (Dial up ~2758-2883 s). First rx chunk contained a stale buffered
+heartbeat with up=168625 (older buffered bytes) before the current ones.
+Two "A listener indicated an asynchronous response..." exceptions at connect (extension messaging, not app).
+S4 control reload (H1c), no send. 13:15:43 UTC lsof 3101: Google (pid 22951) holds it (app connected, expected).
+13:15:47 UTC navigate (reload) same URL. Console shows: reconnect() begin -> "reopenLastPort: reopened without prompting"
+-> link idle -> waiting -> toast "Reconnected — waking up the Device…" -> identity 004c -> link live (+339 ms after load).
+After reload: home screen; Start from scratch opened chat with no code prompt (unlock kept); header "Teacher hub ready", "Disconnect".
+Verdict H1c (reload recovery fails with no send): NOT SUPPORTED in this control.
