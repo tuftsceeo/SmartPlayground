@@ -12,6 +12,12 @@ You are a hardware TEST agent for Bag3 in /Users/jcross04/Documents/GitHub/Smart
   - **After closing a tab,** check that `lsof` shows the port free before you go on.
 - **No browser is needed,** so there's no magic code.
 
+**Reset method (changed 19:05 UTC):**
+- **Don't use `mpremote ... reset` on the Dial.** It left the Dial silent at 14:27, 18:24 and 18:54.
+- **Reboot over the JSON link instead:** open 3101 at 115200 and send the line `{"cmd":"bye","reboot":"hard"}`, the same command C-R and D2 used. Then wait for the port to come back and for the first heartbeat.
+- **Readings and temporary-file copies** may still use `mpremote ... resume exec` and `resume fs cp`. After any of them, reboot with `bye` before the trial.
+- **If a `bye` reboot leaves the Dial silent** for 40 s, stop and report `needs user`.
+
 **Devices:**
 - **Dial:** 10:51:DB:56:00:4C on 3101. It runs `code_sender.py` 7d456803 (R4).
 - **Wands:** 96:94 on 1101, and 36:F4 on 101 (NFC reader skipped by a temporary test-only change).
@@ -30,7 +36,7 @@ You are a hardware TEST agent for Bag3 in /Users/jcross04/Documents/GitHub/Smart
 
 Take them at two points: (r1) after boot, just before the distribute; (r2) right after `dist_done`.
 
-**Variants** (3 trials each). Each trial is a fresh `mpremote ... resume reset`, then the distribute. Record the re-run only in V0.
+**Variants** (3 trials each). Each trial is a fresh `bye` hard reboot (see Reset method), then the distribute. Record the re-run only in V0.
 1. **V0, baseline:** the Dial as it is.
 2. **V1, collect first:** a temporary `fleet.py` with `import gc; gc.collect()` as the first statement of the distribute entry point, before any push.
 3. **V2, wait and retry:** a temporary `code_sender.py` (from 7d456803) where a frame send that raises an `OSError` containing `ESP_ERR_ESPNOW_NO_MEM` waits `time.sleep_ms(5)` and retries, up to 3 times, before it counts `send_fail`.
