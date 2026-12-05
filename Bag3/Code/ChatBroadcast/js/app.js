@@ -28,6 +28,7 @@ import { EXAMPLES, CATEGORIES, findExample, loadExampleCode, loadExampleSplatCod
 import { showView, showOverlay, hideOverlay, setConnectionBadge, toast, setSendProgress, showConnectToast, syncNavTabs } from './router.js';
 import { createDeviceLink, deviceShortName, deviceProductName } from './device/bboxDeviceLink.js';
 import { SerialAdapter } from './device/serialAdapter.js';
+import { isPortBusyError, askOtherTabs, answerPortQuestions, portBusyMessage } from './device/portBusy.js';
 import { NfcStationLink } from './device/nfcStationLink.js';
 import { formatPullEvent } from './device/pullEvent.js';
 import { DistributeOverlay } from './distribute.js';
@@ -1135,6 +1136,18 @@ class App {
                 dbg('device', 'navigator.serial connect event fired');
                 this.tryAutoReconnect();
             });
+            // A hidden tab never reopens the port (see tryAutoReconnect());
+            // it tries once it is shown again.
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) this.tryAutoReconnect();
+            });
+            // Tell another tab whose open() failed that this tab holds the port.
+            answerPortQuestions(() => {
+                const s = this.link.state;
+                const adapter = this.device.adapter;
+                if (s === 'idle' || s === 'lost' || !adapter?.port) return null;
+                return adapter._lastPortInfo || {};
+            });
         }
     }
 
@@ -1153,6 +1166,12 @@ class App {
      */
     async tryAutoReconnect() {
         if (this.link.state !== 'rebooting' && this.link.state !== 'lost') return;
+        // A hidden tab must not take the port from the tab the teacher is
+        // using; the visibilitychange listener retries when it is shown.
+        if (document.hidden) {
+            dbg('device', 'tryAutoReconnect(): tab is hidden — not reopening');
+            return;
+        }
         if (this._reconnecting) return;
         if (this._reconnectAttempts >= MAX_AUTO_RECONNECT_ATTEMPTS) {
             dbg('device', `tryAutoReconnect(): already made ${this._reconnectAttempts} attempt(s) — not retrying again`);
@@ -2977,9 +2996,26 @@ class App {
             showConnectToast(false);
             // Header connect: show overlay so the error is visible; send-flow already has it open.
             showOverlay('connect-overlay');
-            if (errEl) errEl.textContent = `Couldn't find a ${this.deviceProduct()} — check the cable.`;
+            const noun = this.deviceNoun();
+            const busy = await this._portBusyMessage();
+            if (errEl) errEl.textContent = busy || `Couldn't find the ${noun} — check the cable.`;
             this.setLinkState('idle');
         }
+    }
+
+    /** "teacher hub" or "Wand", for mid-sentence UI copy. */
+    deviceNoun() {
+        return this.device.kind === 'wand' ? 'Wand' : 'teacher hub';
+    }
+
+    /** If the last open() failed because the port is busy, the message to
+     *  show (asks the other tabs first, ~300 ms); otherwise null. */
+    async _portBusyMessage() {
+        const failed = this.device.adapter?.lastOpenError;
+        if (!failed || !isPortBusyError(failed)) return null;
+        const heldByTab = await askOtherTabs(failed.port);
+        dbg('device', `port busy (${failed.message}) — another tab ${heldByTab ? 'answered' : 'did not answer'}`);
+        return portBusyMessage(heldByTab, this.deviceNoun());
     }
 
     /**
@@ -2987,7 +3023,7 @@ class App {
      * without a prompt, from the ports Chrome already granted. Same path as a
      * manual connect from 'waiting' on (identify nudges, identity handling).
      * On nothing to reopen or any failure, stay idle with the normal Connect
-     * button and no error.
+     * button and no error -- except a busy port, which gets a toast saying so.
      */
     async restoreLinkAfterReload() {
         if (this.device.kind === 'wand' || this.link.state !== 'idle') return;
@@ -2996,10 +3032,13 @@ class App {
             if (await this.device.reconnect()) {
                 this.setLinkState('waiting');
                 toast(`Reconnected — waking up the ${this.deviceShort()}…`);
+                return;
             }
         } catch (e) {
             dbgWarn('device', `restoreLinkAfterReload() failed: ${e.message}`);
         }
+        const busy = await this._portBusyMessage();
+        if (busy) toast(busy, true);
     }
 
     /** Standalone header "Connect"/"Disconnect"/"Cancel" toggle. */
