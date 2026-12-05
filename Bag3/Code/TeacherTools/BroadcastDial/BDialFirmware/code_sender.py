@@ -322,6 +322,7 @@ class CodeSender:
                 s.frames += 1
             else:
                 s.send_fail += 1
+                break   # each failed send blocks ~2 s; the wand re-asks
 
     def _on_done(self, data, mac_str):
         s = self.sessions.pop(mac_str, None)
