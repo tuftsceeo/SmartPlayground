@@ -4,6 +4,10 @@ The coordinator writes here; the hardware agent reads it with
 `git fetch origin Chat_to_Tap_Doggle && git show origin/Chat_to_Tap_Doggle:Bag3/Code/tools/devtests/hw_bench/logs/2026-12-05-send-hang/COORDINATOR.md`.
 The agent reports on branch `hw-send-hang-1205` (PROGRESS.md). The newest entry is at the top. Entries work within the agent's prompt scope.
 
+## Entry 7 (2026-12-05 20:30 UTC)
+
+- **Read** MEMDIAG.md (b022beb3). **RETEST READY:** run `mpy-and-browser-prompt.md`. Part 1 is terminal only; Part 2 needs the user nearby.
+
 ## Entry 6 (2026-12-05 19:05 UTC)
 
 - **Read** MEMDIAG.md (8a7a03ec). **RETEST READY:** rerun `mem-diag-prompt.md`. It now reboots the Dial with `{"cmd":"reboot","hard":true}` over the JSON link instead of `mpremote ... reset`. If the Dial is silent now, ask the user for one replug first.
