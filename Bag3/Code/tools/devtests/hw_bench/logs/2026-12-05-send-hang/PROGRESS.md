@@ -3,6 +3,8 @@
 Tester: local hardware agent. Times are UTC. Logs are in this folder. "The log shows" = what I read; "you reported" = what the user saw.
 
 Read coordinator entry 1 (13:2x, "no change, run v3").
+**C-R: needs user (14:08 UTC).** 3101 came free at 14:07:30 UTC (lsof empty; the tab outside my group was closed). CR1: a new tab in my group at http://localhost:8000/Bag3/Code/ChatBroadcast/ showed the "Welcome! Enter the magic code" unlock, so the unlock did not carry over. The user must enter the code. I closed my tab and am running M1 in the terminal meanwhile. C-R stays pending until the user unlocks a tab in my group.
+
 Read coordinator entry 3 (pushed 13:39:15 UTC): RETEST READY for `fix-sendhang-dial` @ 2216c9f6 (H4a), gated on entry 2. With 3101 held, gate (c) opens at 14:39:15 UTC. R0 pre-check (local, 13:40): `backup_dial_1051DB56004C/` holds the pre-Stage-S `fleet.py` (bf427359…) and `bdial_server.py` (7f654c55…), not the September_2026 ones (c343ce77…, 05379f21…). R0 must back up the Dial's current `fleet.py`, `bdial_server.py` and `code_sender.py` before R4.
 Read coordinator entry 2 (13:50 UTC entry, read 13:38 UTC by my clock): C-R, then M1.
 
