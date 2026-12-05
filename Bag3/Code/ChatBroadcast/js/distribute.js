@@ -507,6 +507,12 @@ export class DistributeOverlay {
     send.before(this.stopBtn);
     this.stopBtn.addEventListener("click", () => this.stop());
     this.el("btn-dist-close-x").addEventListener("click", () => this.close());
+    // Esc and a click on the backdrop close it the same way as X.
+    const ov = this.el("distribute-overlay");
+    ov.addEventListener("click", (e) => { if (e.target === ov) this.close(); });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !ov.classList.contains("hidden") && !e.target?.closest?.("input")) this.close();
+    });
     this.el("btn-dist-rescan").addEventListener("click", () => this.scan());
     send.addEventListener("click", () => {
       if (this.state.allFinished()) this.close();
@@ -570,13 +576,19 @@ export class DistributeOverlay {
   }
 
   close() {
-    if (this.state.running) {
-      this.device?.sendCmd({ cmd: "fleet.cancel" }).catch(() => {});
+    try {
+      // After the link drops, sendCmd throws; the overlay must still close.
+      if (this.state.running && this.app.link?.state === "live") {
+        this.device?.sendCmd({ cmd: "fleet.cancel" }).catch(() => {});
+      }
+      for (const off of this._unsub) off();
+    } catch {
+      // best effort
+    } finally {
+      this._unsub = [];
+      this._listening = null;
+      this.hideOverlay("distribute-overlay");
     }
-    for (const off of this._unsub) off();
-    this._unsub = [];
-    this._listening = null;
-    this.hideOverlay("distribute-overlay");
   }
 
   async _waitLive() {
