@@ -1,0 +1,42 @@
+Stage C-R (COORDINATOR entry 2). Tab in my Claude-in-Chrome group, http://localhost:8000/Bag3/Code/ChatBroadcast/ (served from the main checkout, branch 12_3_fixes).
+The user unlocked it (magic code) and connected the Dial (3101) by the picker, about 14:13-14:14 UTC.
+Deviations:
+ - Mouse/key input from the extension timed out on this tab (CDP Input.dispatchMouseEvent 30 s timeout, probably the docked DevTools). All clicks below are DOM .click() / dispatched events from javascript_tool.
+ - To call reboot through the app's own link I imported js/device/bboxLink.js in the page (same module instance) and wrapped BboxLink.prototype._emit with a capture-only wrapper: it records [time, type, json] into window.__ev and calls the original. No source file was edited.
+ - glow_shake is not in this tab's saved games (the C0 chat was in the Stage C tab), so the send used the Dial's own Games list -> "Distribute" on Glow Shake (app.js openDistribute), the app's path for a game already on the Dial. The upload step (Send to teacher hub) was not repeated; /flash/games/glow_shake.py from C0 was still on the Dial.
+
+CR2 boot 1:
+ 14:17:13.333 reboot({hard:true}) via the app's BboxLink instance; 14:17:13.352 bye {"reboot":"hard"}.
+ 14:17:19.023 identity (host_id 004c) -> my tab got the port back (no other tab; lsof Google 22951 fd 258 = this tab's Chrome).
+ 14:17:24.060 first heartbeat, up 9489 ms -> hard reset confirmed.
+CR3 boot 1 (first distribute since boot, 21 s after the first heartbeat):
+ 14:17:25.6 Teacher hub -> Games; 14:17:26.510 Distribute on Glow Shake; 14:17:26.882 fleet.scan ok; 14:17:32.776 status_done n=2.
+ 14:17:45.016 checkboxes: W-8A9694 checked, W-8A36F4 NOT checked (my second DOM click was lost to a re-render) -> distribute to 96:94 only. DEVIATION: one wand, not two.
+ 14:17:45.023 Send to wands; 14:17:45.050 ok fleet.distribute total 1; 14:17:45.324 dist_progress 96:94 pushed.
+ Heartbeats (app): ... 14:17:39.097, 14:17:44.111, then none.
+ Serial pane: >=5 "code_link send failed: (-12391, 'ESP_ERR_ESPNOW_NO_MEM')" lines visible (pane keeps 80 lines), then
+   INFO bboxLink detached / INFO disconnect() requested / WARN read loop: stream reported done (port closed by the other side) / INFO read loop exited cleanly / INFO disconnected (session totals: tx 207B, rx 25661B)
+ Console 14:18:00 (6:18:00 AM local) [serial:info] disconnected (session totals: tx 207B, rx 25661B). Longest heartbeat gap: >=15.9 s (14:17:44.111 -> port closed 14:18:00, no heartbeat after).
+ "Lost" toast: the DOM holds DIV.error "Lost the Device — check the cable." (now hidden); not seen live (my observer's selector missed it). Time: at the 14:18:00 disconnect (app.js:1312 fires on the link drop).
+ NFC wand 96:94 log (stageC_wand_1101.txt): 14:17:46.138 getcode glow_shake via espnow; 14:17:51.576 FAILED stalled at chunk 0/8; pull result False gets=12 frames=0; wand heartbeats continue.
+ Stub wand 36:F4: not sent to (see deviation).
+ UI 14:18:17: overlay "Sending to wands… / Sending code… / W-8A9694 Getting it", progress bar mid-way, Send button "Sending…" (CR3_b1_stuck.jpg).
+ lsof 14:18:28: 3101 free (nothing holds it). Full close: "disconnect() requested" has its matching "disconnected (session totals".
+CR4:
+ C3 14:18:50.7 before: distribute-overlay open, "Sending code…".
+   X (btn-dist-close-x) 14:18:52: Uncaught Error: not connected — call connect() first. Overlay stays.
+   Esc (keydown on document) 14:18:53: overlay stays.
+   Click outside (click on the overlay backdrop) 14:18:55: overlay stays. (CR4_C3_after.jpg)
+ C5 14:19:05 header Connect: opens the app's "What did you plug in?" dialog (connect-overlay), behind the stuck distribute overlay. No InvalidStateError.
+   14:19:13 "Teacher hub" in that dialog: log "=== connect() begin ===", "requestPort() -- 1 port(s) already granted to this origin", then the dialog shows "Couldn't find a Broadcast Device — check the cable." No picker appeared (a synthetic click has no user gesture). No heartbeats; port not open. (CR4_C5_connect.jpg)
+   lsof 14:19:35: 3101 free; /dev/cu.usbmodem3101 present.
+C7 tab closed by 14:20:39.861
+14:20:39.870 lsof#1: 
+14:20:45.062 lsof#2: 
+14:20:50.277 lsof#3: 
+C6:
+ 14:20:03.004 reload (location.reload()): no magic-code prompt (unlock kept), no picker; the app reopened 3101 by itself (port readable). Dial heartbeats up 169505 -> the Dial never reset; it came out of the stall on its own. lsof 14:20:13: Google 22951 fd 293.
+ 14:20:18.562 hard reload (cmd+shift+r, navigation type "reload"): same: unlocked, no picker, port reopened, "bboxLink attached (JSON line mode)", heartbeats up 184555/189578. lsof 14:20:28: Google 22951.
+ chrome://device-log: NOT READ. The extension can't open chrome:// pages (navigation ended without a page). Needs the user.
+C7: tab closed 14:20:39; lsof x3 (14:20:39.9, 14:20:45.1, 14:20:50.3): all empty.
+CR5: not needed (boot 1 hung).

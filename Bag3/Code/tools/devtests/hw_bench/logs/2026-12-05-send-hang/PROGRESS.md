@@ -8,7 +8,7 @@ Read coordinator entry 1 (13:2x, "no change, run v3").
 - **(b) done:** fresh boot 14:09:05, A1 sequence (scan, 7 s, distribute). The first distribute failed: 21 NO_MEM, `pull` 96:94 "stalled at chunk 0/8", both `dist_progress` "timeout", `dist_done ok 0`. Longest heartbeat gap 14.8 s; no Traceback. Read 14:10:58: GC free 60352; region 4 free 3796, largest 1792, **minfree 76**. Other regions unchanged.
 - **(c) to do:** the runner reset the Dial at 14:10:58 (M1c first heartbeat 14:11:09), then I stopped it before the distribute. No reading taken. CR2's hard reboot gives a fresh boot anyway. Redo (c) from a fresh reset after C-R.
 
-**C-R: needs user (14:08 UTC).** 3101 came free at 14:07:30 UTC (lsof empty; the tab outside my group was closed). CR1: a new tab in my group at http://localhost:8000/Bag3/Code/ChatBroadcast/ showed the "Welcome! Enter the magic code" unlock, so the unlock did not carry over. The user must enter the code. I closed my tab and am running M1 in the terminal meanwhile. C-R stays pending until the user unlocks a tab in my group.
+**C-R: done 14:21 UTC (see `## C-R`).** Earlier, 14:08 UTC: 3101 came free at 14:07:30 UTC (lsof empty; the tab outside my group was closed). CR1: a new tab in my group at http://localhost:8000/Bag3/Code/ChatBroadcast/ showed the "Welcome! Enter the magic code" unlock, so the unlock did not carry over. The user must enter the code. I closed my tab and am running M1 in the terminal meanwhile. C-R stays pending until the user unlocks a tab in my group.
 
 Read coordinator entry 3 (pushed 13:39:15 UTC): RETEST READY for `fix-sendhang-dial` @ 2216c9f6 (H4a), gated on entry 2. With 3101 held, gate (c) opens at 14:39:15 UTC. R0 pre-check (local, 13:40): `backup_dial_1051DB56004C/` holds the pre-Stage-S `fleet.py` (bf427359…) and `bdial_server.py` (7f654c55…), not the September_2026 ones (c343ce77…, 05379f21…). R0 must back up the Dial's current `fleet.py`, `bdial_server.py` and `code_sender.py` before R4.
 Read coordinator entry 2 (13:50 UTC entry, read 13:38 UTC by my clock): C-R, then M1.
@@ -47,6 +47,35 @@ Read coordinator entry 2 (13:50 UTC entry, read 13:38 UTC by my clock): C-R, the
 **Finding that fits no hypothesis exactly (issue 1):** closing the ChatBroadcast tab released 3101, but after the Dial reset re-enumerated the port, a Chrome page outside my tab group reopened it within ~4 s (Google pid 22951). A second open ChatBroadcast tab, probably the user's own, silently takes the Dial when it reappears. This blocked Stage A.
 
 Stage A deviations (earlier runs): sleep 7 between scan and distribute, not 4 (4 gave `{"code":"busy"}`, `A1_t1_busy.jsonl`); slugs tilt_tones / quiet_test, not glow_shake.
+
+## C-R (14:13-14:21 UTC) — hang reproduced in the app on boot 1
+
+Detail: `CR_stage.txt`; screenshots `CR3_b1_stuck.jpg`, `CR4_C3_after.jpg`, `CR4_C5_connect.jpg`; wand log `stageC_wand_1101.txt`.
+**Deviations:**
+- Extension mouse/key input to the tab timed out, so the clicks are DOM clicks from javascript_tool.
+- The reboot went through the app's own BboxLink instance, reached by a capture-only wrap of `BboxLink.prototype._emit` (no source edit).
+- The send used the Dial's Games list → Distribute (glow_shake was already on the Dial from C0).
+- **Only W-8A9694 (96:94) was selected:** my second checkbox click was lost to a re-render.
+
+**What happened (the log shows):**
+- **Hard reset:** `bye {"reboot":"hard"}` at 14:17:13; my tab got the port back (identity at 14:17:19). First heartbeat at 14:17:24.060, `up` 9489.
+- **First distribute since boot:** Send to wands at 14:17:45.0, 21 s after the first heartbeat.
+- **Dial:** `code_link send failed … NO_MEM` repeated (at least 5 lines in the 80-line pane).
+- **Wand 96:94:** "stalled at chunk 0/8" at 14:17:51, gets=12, frames=0; the wand's heartbeats continued.
+- **App heartbeats:** the last at 14:17:44.111. The app closed the port at 14:18:00 (`disconnect() requested` → `disconnected (session totals: tx 207B, rx 25661B)`). Gap of at least 15.9 s.
+- **"Lost the Device — check the cable." toast:** fired with that drop. The log shows its DOM element; I didn't catch it on screen.
+- **Overlay stuck:** "Sending to wands… / W-8A9694 Getting it".
+
+| ID | Verdict | Evidence |
+|---|---|---|
+| H1a | **ruled out for this hang** | After the drop lsof was empty (14:18:28, 14:19:35). Connect opened the app's dialog; its Teacher hub button logged `requestPort()` then "Couldn't find a Broadcast Device". No InvalidStateError, no heartbeats. (The real picker path wasn't exercised: a synthetic click has no gesture.) |
+| H1b | **ruled out** | `disconnect() requested` has its matching `disconnected (session totals`. The port was free right after. Reload and hard reload both reopened 3101 with no picker and no unlock prompt. C7 lsof ×3 empty |
+| H3a | **confirmed** | After the watchdog, X → `Uncaught Error: not connected — call connect() first`, and the overlay stays. Esc and a click on the backdrop don't close it either |
+| H4a | consistent | Heartbeat gap of at least 15.9 s during NO_MEM; the drop came about 16 s after the last heartbeat (15 s watchdog) |
+| H2a | consistent | The first distribute after a hard reboot failed with NO_MEM again |
+
+- **Recovery that works today:** reload the page. The unlock survives a reload and the port reopens without the picker; the Dial recovers on its own (`up` 169 s, no reset).
+- **Not done:** `chrome://device-log` (the extension can't open chrome:// pages; needs the user). The stub wand 36:F4 wasn't in the send.
 
 ## Final report
 

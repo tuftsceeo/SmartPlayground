@@ -88,3 +88,159 @@
 13:20:47.463 MEMSPAN tag=import:glow_shake ms=197 dgcu=2224 gcf=180880 idf=51872
 13:20:47.491 {"slug": "glow_shake", "type": "game_start"}
 13:20:47.493   glow_shake does not take 8 arguments; trying 7
+14:09:25.319 {"slug": "glow_shake", "type": "game_end"}
+14:09:25.329 MEM tag=post-game:glow_shake gct=296960 gcu=180112 gcf=116848 idf=51872 idfmax=40960
+14:09:25.381 MEM tag=post-unload:glow_shake gct=296960 gcu=111328 gcf=185632 idf=51872 idfmax=40960
+14:09:25.388 {"up": 7049709, "type": "heartbeat"}
+14:09:25.710 # getcode (slug='glow_shake' host='004c') via espnow
+14:09:26.376   ESPNow: added peer 10:51:DB:56:00:4C
+14:09:26.381 [ENX] receiving /games/glow_shake.py from 10:51:DB:56:00:4C: 1797 bytes, 8 chunks
+14:09:31.712 [ENX] FAILED: /games/glow_shake.py: stalled at chunk 0/8
+14:09:31.770 [ENX] FAIL glow_shake.py: 1797 B total 5609 ms (offer 258, body 5304, verify 14) 0.3 KB/s body, gets=12 frames=0 dup=0 min_gc_free=175344
+14:09:31.780 {"type": "pull", "result": "False", "slug": "glow_shake", "why": "stalled at chunk 0/8", "host": "004c", "total_ms": 5609, "bytes": 1797}
+14:09:33.224 {"up": 7057545, "type": "heartbeat"}
+14:09:38.451 {"up": 7062772, "type": "heartbeat"}
+14:09:43.684 {"up": 7068005, "type": "heartbeat"}
+14:09:48.910 {"up": 7073231, "type": "heartbeat"}
+14:09:54.142 {"up": 7078463, "type": "heartbeat"}
+14:09:59.368 {"up": 7083689, "type": "heartbeat"}
+14:10:03.441   NFC sleeping (30s idle) — move or press button to wake
+14:10:04.393 {"up": 7088714, "type": "heartbeat"}
+14:10:09.491 {"up": 7093812, "type": "heartbeat"}
+14:10:14.521 {"up": 7098842, "type": "heartbeat"}
+14:10:19.606 {"up": 7103927, "type": "heartbeat"}
+14:10:24.692 {"up": 7109012, "type": "heartbeat"}
+14:10:29.776 {"up": 7114097, "type": "heartbeat"}
+14:10:34.863 {"up": 7119184, "type": "heartbeat"}
+14:10:39.948 {"up": 7124269, "type": "heartbeat"}
+14:10:45.033 {"up": 7129354, "type": "heartbeat"}
+14:10:50.118 {"up": 7134439, "type": "heartbeat"}
+14:10:55.219 {"up": 7139539, "type": "heartbeat"}
+14:11:00.304 {"up": 7144625, "type": "heartbeat"}
+14:11:05.389 {"up": 7149709, "type": "heartbeat"}
+14:11:10.474 {"up": 7154794, "type": "heartbeat"}
+14:11:15.559 {"up": 7159879, "type": "heartbeat"}
+14:11:20.643 {"up": 7164964, "type": "heartbeat"}
+14:11:25.728 {"up": 7170049, "type": "heartbeat"}
+14:11:30.813 {"up": 7175133, "type": "heartbeat"}
+14:11:35.814 {"up": 7180134, "type": "heartbeat"}
+14:11:40.899 {"up": 7185219, "type": "heartbeat"}
+14:11:45.984 {"up": 7190304, "type": "heartbeat"}
+14:11:51.069 {"up": 7195389, "type": "heartbeat"}
+14:11:56.154 {"up": 7200474, "type": "heartbeat"}
+14:12:01.238 {"up": 7205558, "type": "heartbeat"}
+14:12:06.323 {"up": 7210643, "type": "heartbeat"}
+14:12:11.408 {"up": 7215728, "type": "heartbeat"}
+14:12:16.509 {"up": 7220829, "type": "heartbeat"}
+14:12:21.594 {"up": 7225914, "type": "heartbeat"}
+14:12:26.679 {"up": 7230999, "type": "heartbeat"}
+14:12:31.764 {"up": 7236084, "type": "heartbeat"}
+14:12:36.851 {"up": 7241171, "type": "heartbeat"}
+14:12:41.936 {"up": 7246256, "type": "heartbeat"}
+14:12:47.021 {"up": 7251341, "type": "heartbeat"}
+14:12:52.106 {"up": 7256426, "type": "heartbeat"}
+14:12:57.206 {"up": 7261526, "type": "heartbeat"}
+14:13:02.292 {"up": 7266611, "type": "heartbeat"}
+14:13:07.376 {"up": 7271696, "type": "heartbeat"}
+14:13:12.461 {"up": 7276781, "type": "heartbeat"}
+14:13:17.546 {"up": 7281865, "type": "heartbeat"}
+14:13:22.631 {"up": 7286950, "type": "heartbeat"}
+14:13:27.716 {"up": 7292035, "type": "heartbeat"}
+14:13:32.801 {"up": 7297120, "type": "heartbeat"}
+14:13:37.802 {"up": 7302121, "type": "heartbeat"}
+14:13:42.887 {"up": 7307206, "type": "heartbeat"}
+14:13:47.972 {"up": 7312291, "type": "heartbeat"}
+14:13:53.057 {"up": 7317376, "type": "heartbeat"}
+14:13:58.141 {"up": 7322460, "type": "heartbeat"}
+14:14:03.226 {"up": 7327545, "type": "heartbeat"}
+14:14:08.311 {"up": 7332630, "type": "heartbeat"}
+14:14:13.412 {"up": 7337731, "type": "heartbeat"}
+14:14:18.497 {"up": 7342816, "type": "heartbeat"}
+14:14:23.582 {"up": 7347901, "type": "heartbeat"}
+14:14:28.666 {"up": 7352985, "type": "heartbeat"}
+14:14:33.753 {"up": 7358072, "type": "heartbeat"}
+14:14:38.838 {"up": 7363157, "type": "heartbeat"}
+14:14:43.924 {"up": 7368242, "type": "heartbeat"}
+14:14:49.008 {"up": 7373327, "type": "heartbeat"}
+14:14:54.110 {"up": 7378428, "type": "heartbeat"}
+14:14:59.195 {"up": 7383513, "type": "heartbeat"}
+14:15:04.280 {"up": 7388599, "type": "heartbeat"}
+14:15:09.365 {"up": 7393683, "type": "heartbeat"}
+14:15:14.450 {"up": 7398768, "type": "heartbeat"}
+14:15:19.535 {"up": 7403854, "type": "heartbeat"}
+14:15:24.620 {"up": 7408939, "type": "heartbeat"}
+14:15:29.705 {"up": 7414023, "type": "heartbeat"}
+14:15:34.706 {"up": 7419024, "type": "heartbeat"}
+14:15:39.791 {"up": 7424109, "type": "heartbeat"}
+14:15:44.876 {"up": 7429194, "type": "heartbeat"}
+14:15:49.961 {"up": 7434279, "type": "heartbeat"}
+14:15:55.046 {"up": 7439364, "type": "heartbeat"}
+14:16:00.131 {"up": 7444449, "type": "heartbeat"}
+14:16:05.216 {"up": 7449534, "type": "heartbeat"}
+14:16:10.301 {"up": 7454619, "type": "heartbeat"}
+14:16:15.401 {"up": 7459719, "type": "heartbeat"}
+14:16:20.487 {"up": 7464805, "type": "heartbeat"}
+14:16:25.572 {"up": 7469889, "type": "heartbeat"}
+14:16:30.657 {"up": 7474974, "type": "heartbeat"}
+14:16:35.743 {"up": 7480061, "type": "heartbeat"}
+14:16:40.828 {"up": 7485146, "type": "heartbeat"}
+14:16:45.913 {"up": 7490231, "type": "heartbeat"}
+14:16:50.998 {"up": 7495316, "type": "heartbeat"}
+14:16:56.099 {"up": 7500416, "type": "heartbeat"}
+14:17:01.183 {"up": 7505501, "type": "heartbeat"}
+14:17:06.269 {"up": 7510586, "type": "heartbeat"}
+14:17:11.353 {"up": 7515671, "type": "heartbeat"}
+14:17:16.438 {"up": 7520756, "type": "heartbeat"}
+14:17:21.523 {"up": 7525840, "type": "heartbeat"}
+14:17:26.609 {"up": 7530925, "type": "heartbeat"}
+14:17:31.611 {"up": 7535928, "type": "heartbeat"}
+14:17:36.697 {"up": 7541015, "type": "heartbeat"}
+14:17:41.782 {"up": 7546100, "type": "heartbeat"}
+14:17:45.723   Reset via broadcast
+14:17:46.138 # getcode (slug='glow_shake' host='004c') via espnow
+14:17:46.644   ESPNow: added peer 10:51:DB:56:00:4C
+14:17:46.649 [ENX] receiving /games/glow_shake.py from 10:51:DB:56:00:4C: 1797 bytes, 8 chunks
+14:17:51.576 [ENX] FAILED: /games/glow_shake.py: stalled at chunk 0/8
+14:17:52.194 [ENX] FAIL glow_shake.py: 1797 B total 5636 ms (offer 96, body 4900, verify 607) 0.4 KB/s body, gets=12 frames=0 dup=0 min_gc_free=175296
+14:17:52.204 {"type": "pull", "result": "False", "slug": "glow_shake", "why": "stalled at chunk 0/8", "host": "004c", "total_ms": 5636, "bytes": 1797}
+14:17:53.647 {"up": 7557964, "type": "heartbeat"}
+14:17:58.871 {"up": 7563188, "type": "heartbeat"}
+14:18:04.097 {"up": 7568413, "type": "heartbeat"}
+14:18:09.320 {"up": 7573636, "type": "heartbeat"}
+14:18:14.560 {"up": 7578876, "type": "heartbeat"}
+14:18:19.786 {"up": 7584102, "type": "heartbeat"}
+14:18:23.858   NFC sleeping (30s idle) — move or press button to wake
+14:18:24.810 {"up": 7589127, "type": "heartbeat"}
+14:18:29.913 {"up": 7594229, "type": "heartbeat"}
+14:18:34.941 {"up": 7599258, "type": "heartbeat"}
+14:18:40.026 {"up": 7604343, "type": "heartbeat"}
+14:18:45.112 {"up": 7609428, "type": "heartbeat"}
+14:18:50.197 {"up": 7614514, "type": "heartbeat"}
+14:18:55.282 {"up": 7619598, "type": "heartbeat"}
+14:19:00.368 {"up": 7624684, "type": "heartbeat"}
+14:19:05.453 {"up": 7629769, "type": "heartbeat"}
+14:19:10.537 {"up": 7634854, "type": "heartbeat"}
+14:19:15.638 {"up": 7639955, "type": "heartbeat"}
+14:19:20.724 {"up": 7645040, "type": "heartbeat"}
+14:19:25.809 {"up": 7650125, "type": "heartbeat"}
+14:19:30.894 {"up": 7655210, "type": "heartbeat"}
+14:19:35.980 {"up": 7660296, "type": "heartbeat"}
+14:19:41.065 {"up": 7665381, "type": "heartbeat"}
+14:19:46.150 {"up": 7670466, "type": "heartbeat"}
+14:19:51.235 {"up": 7675551, "type": "heartbeat"}
+14:19:56.336 {"up": 7680652, "type": "heartbeat"}
+14:20:01.421 {"up": 7685737, "type": "heartbeat"}
+14:20:06.506 {"up": 7690822, "type": "heartbeat"}
+14:20:11.591 {"up": 7695907, "type": "heartbeat"}
+14:20:16.676 {"up": 7700992, "type": "heartbeat"}
+14:20:21.761 {"up": 7706076, "type": "heartbeat"}
+14:20:26.846 {"up": 7711161, "type": "heartbeat"}
+14:20:31.931 {"up": 7716247, "type": "heartbeat"}
+14:20:36.931 {"up": 7721247, "type": "heartbeat"}
+14:20:42.017 {"up": 7726332, "type": "heartbeat"}
+14:20:47.102 {"up": 7731418, "type": "heartbeat"}
+14:20:52.187 {"up": 7736502, "type": "heartbeat"}
+14:20:57.272 {"up": 7741587, "type": "heartbeat"}
+14:21:02.356 {"up": 7746672, "type": "heartbeat"}
+14:21:07.441 {"up": 7751757, "type": "heartbeat"}
+14:21:12.526 {"up": 7756842, "type": "heartbeat"}
