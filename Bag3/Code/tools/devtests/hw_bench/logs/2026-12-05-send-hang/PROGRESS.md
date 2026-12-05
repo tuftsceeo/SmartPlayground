@@ -48,6 +48,28 @@ Read coordinator entry 2 (13:50 UTC entry, read 13:38 UTC by my clock): C-R, the
 
 Stage A deviations (earlier runs): sleep 7 between scan and distribute, not 4 (4 gave `{"code":"busy"}`, `A1_t1_busy.jsonl`); slugs tilt_tones / quiet_test, not glow_shake.
 
+## M1 (H2a memory, terminal) — done 14:25 UTC
+
+**Method:** `d1_verify_mem` (mpremote resume exec, read after the named step); glow_shake; `mpremote resume reset` (reset, not power cycle).
+**Files:** `M1_mem.txt`, `M1b.jsonl`, `M1c2.jsonl`, `M1c2_rerun.jsonl`, `trials.txt`. The (c) boot was redone as `M1c2`, because the first (c) boot was paused before its distribute.
+
+| Reading | IDF region 4 (240264 B): free / largest / minfree | GC free | First distribute | Re-run |
+|---|---|---|---|---|
+| (a) after boot, no distribute (14:09:04) | 1992 / 1536 / 216 | 63648 | — | — |
+| (b) after a failed first distribute (14:10:58) | 3796 / 1792 / **76** | 60352 | **21 NO_MEM**, `dist_done ok 0`, gap 14.8 s | — |
+| (c) after a failed first distribute + clean re-run (14:25:01) | 3796 / 1792 / **76** | 59664 | **21 NO_MEM**, `dist_done ok 0`, gap 15.0 s | 0 NO_MEM, `dist_done ok 2`, gap 5.1 s |
+
+- The other three IDF regions are identical in all readings: 7716/7680, 4/0, 284/272.
+- **H2a, by first distributes after a reset:**
+  - M1 2 of 2;
+  - C-R 1 of 1 (in the app);
+  - earlier A1/A3 3 of 4.
+- **Every re-run was clean.**
+- **What the readings show (no interpretation beyond this):**
+  - The minimum free drops from 216 to 76 during the first distribute.
+  - After that first distribute, region 4 has *more* free (3796 vs 1992) and a larger largest block (1792 vs 1536) than after boot.
+  - (b) and (c) are identical, so the clean re-run leaves no further trace.
+
 ## C-R (14:13-14:21 UTC) — hang reproduced in the app on boot 1
 
 Detail: `CR_stage.txt`; screenshots `CR3_b1_stuck.jpg`, `CR4_C3_after.jpg`, `CR4_C5_connect.jpg`; wand log `stageC_wand_1101.txt`.

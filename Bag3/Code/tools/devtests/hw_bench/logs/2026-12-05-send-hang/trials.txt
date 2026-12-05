@@ -82,3 +82,16 @@ mpremote: failed to access /dev/cu.usbmodem3101 (it may be in use by another pro
 14:10:58.721 M1c reset rc=0
 14:11:02.808 M1c port back
 14:11:09.476 M1c first heartbeat {"mem": 52832, "up": 9451, "type": "heartbeat"}
+14:21:24.796 TRIAL M1c2 mode=fresh_scan
+14:21:24.802 M1c2 reset start (reset, not power cycle)
+14:21:24.997 M1c2 reset rc=0
+14:21:29.317 M1c2 port back
+14:21:35.922 M1c2 first heartbeat {"mem": 53008, "up": 9622, "type": "heartbeat"}
+14:21:35.942 M1c2 drive start
+14:23:18.372 M1c2 drive end rc=0
+14:23:18.397 TRIAL M1c2_rerun mode=rerun_scan
+14:23:18.409 M1c2_rerun drive start
+14:25:00.836 M1c2_rerun drive end rc=0
+14:25:00.849 M1c mem read start
+14:25:01.290 M1c mem read end
+14:25:01.301 M1c done

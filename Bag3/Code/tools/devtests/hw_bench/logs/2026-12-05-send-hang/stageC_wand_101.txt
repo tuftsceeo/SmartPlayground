@@ -232,3 +232,45 @@
 14:21:01.962 {"up": 7776846, "type": "heartbeat"}
 14:21:07.047 {"up": 7781931, "type": "heartbeat"}
 14:21:12.132 {"up": 7787016, "type": "heartbeat"}
+14:21:17.216 {"up": 7792101, "type": "heartbeat"}
+14:21:22.318 {"up": 7797202, "type": "heartbeat"}
+14:21:27.403 {"up": 7802287, "type": "heartbeat"}
+14:21:32.487 {"up": 7807372, "type": "heartbeat"}
+14:21:37.573 {"up": 7812457, "type": "heartbeat"}
+14:21:42.606 {"up": 7817491, "type": "heartbeat"}
+14:21:47.696 {"up": 7822581, "type": "heartbeat"}
+14:21:52.782 {"up": 7827666, "type": "heartbeat"}
+14:21:57.866 {"up": 7832750, "type": "heartbeat"}
+14:22:01.357   Reset via broadcast
+14:22:01.773 # getcode (slug='glow_shake' host='004c') via espnow
+14:22:05.069 [ENX] no sender answered code_req for 'glow_shake' (host '004c')
+14:22:05.077 {"type": "pull", "result": "nohost", "slug": "glow_shake", "why": null, "host": "004c", "total_ms": null, "bytes": null}
+14:22:06.521 {"up": 7841405, "type": "heartbeat"}
+14:22:11.621 {"up": 7846505, "type": "heartbeat"}
+14:22:16.650 {"up": 7851534, "type": "heartbeat"}
+14:22:21.677 {"up": 7856560, "type": "heartbeat"}
+14:22:26.704 {"up": 7861587, "type": "heartbeat"}
+14:22:31.738 {"up": 7866621, "type": "heartbeat"}
+14:22:36.564   NFC sleeping (30s idle) — move or press button to wake
+14:22:36.786 {"up": 7871669, "type": "heartbeat"}
+14:22:41.871 {"up": 7876755, "type": "heartbeat"}
+14:22:46.958 {"up": 7881842, "type": "heartbeat"}
+14:22:52.043 {"up": 7886927, "type": "heartbeat"}
+14:22:57.128 {"up": 7892012, "type": "heartbeat"}
+14:23:02.213 {"up": 7897097, "type": "heartbeat"}
+14:23:07.298 {"up": 7902181, "type": "heartbeat"}
+14:23:12.383 {"up": 7907266, "type": "heartbeat"}
+14:23:17.468 {"up": 7912351, "type": "heartbeat"}
+14:23:22.507 {"up": 7917390, "type": "heartbeat"}
+14:23:27.604 {"up": 7922486, "type": "heartbeat"}
+14:23:30.980   Reset via broadcast
+14:23:31.396 # getcode (slug='glow_shake' host='004c') via espnow
+14:23:32.115   ESPNow: added peer 10:51:DB:56:00:4C
+14:23:32.122 [ENX] receiving /games/glow_shake.py from 10:51:DB:56:00:4C: 1797 bytes, 8 chunks
+14:23:32.363 [ENX] pre-compile: 1797 B source, gc free 182528, idf largest 40960
+14:23:32.838 [ENX] OK glow_shake.py: 1797 B total 1020 ms (offer 304, body 116, verify 564) 15.1 KB/s body, gets=1 frames=8 dup=0 min_gc_free=167376
+14:23:32.848 {"type": "pull", "result": "True", "slug": "glow_shake", "why": "", "host": "004c", "total_ms": 1020, "bytes": 1797}
+14:23:34.331 MEM tag=pre-import:glow_shake gct=296960 gcu=114176 gcf=182784 idf=51872 idfmax=40960
+14:23:34.634 MEMSPAN tag=import:glow_shake ms=294 dgcu=2224 gcf=180336 idf=51872
+14:23:34.669 {"slug": "glow_shake", "type": "game_start"}
+14:23:34.670   glow_shake does not take 8 arguments; trying 7
