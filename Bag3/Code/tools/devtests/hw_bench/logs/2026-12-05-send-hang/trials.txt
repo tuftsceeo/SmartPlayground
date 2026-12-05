@@ -95,3 +95,36 @@ mpremote: failed to access /dev/cu.usbmodem3101 (it may be in use by another pro
 14:25:00.849 M1c mem read start
 14:25:01.290 M1c mem read end
 14:25:01.301 M1c done
+14:34:30.302 R4 mem read start (after boot 14:33:56, fix flashed)
+14:34:30.692 R4 mem read end
+14:34:30.712 TRIAL R4_A1_t1 mode=fresh_scan
+14:34:30.721 R4_A1_t1 reset start (reset, not power cycle)
+14:34:30.910 R4_A1_t1 reset rc=0
+14:34:35.434 R4_A1_t1 port back
+14:34:42.275 R4_A1_t1 first heartbeat {"mem": 52880, "up": 10061, "type": "heartbeat"}
+14:34:42.291 R4_A1_t1 drive start
+14:36:24.702 R4_A1_t1 drive end rc=0
+14:36:24.724 TRIAL R4_A2_t1 mode=rerun_scan
+14:36:24.734 R4_A2_t1 drive start
+14:38:07.146 R4_A2_t1 drive end rc=0
+14:38:07.167 TRIAL R4_A1_t2 mode=fresh_scan
+14:38:07.178 R4_A1_t2 reset start (reset, not power cycle)
+14:38:07.387 R4_A1_t2 reset rc=0
+14:38:11.468 R4_A1_t2 port back
+14:38:17.986 R4_A1_t2 first heartbeat {"mem": 51104, "up": 9296, "type": "heartbeat"}
+14:38:18.002 R4_A1_t2 drive start
+14:40:00.423 R4_A1_t2 drive end rc=0
+14:40:00.447 TRIAL R4_A2_t2 mode=rerun_scan
+14:40:00.458 R4_A2_t2 drive start
+14:41:42.873 R4_A2_t2 drive end rc=0
+14:41:42.897 TRIAL R4_A1_t3 mode=fresh_scan
+14:41:42.907 R4_A1_t3 reset start (reset, not power cycle)
+14:41:43.125 R4_A1_t3 reset rc=0
+14:41:47.442 R4_A1_t3 port back
+14:41:54.286 R4_A1_t3 first heartbeat {"mem": 52976, "up": 9857, "type": "heartbeat"}
+14:41:54.303 R4_A1_t3 drive start
+14:43:36.724 R4_A1_t3 drive end rc=0
+14:43:36.751 TRIAL R4_A2_t3 mode=rerun_scan
+14:43:36.763 R4_A2_t3 drive start
+14:45:19.175 R4_A2_t3 drive end rc=0
+14:45:19.185 R4 trials done

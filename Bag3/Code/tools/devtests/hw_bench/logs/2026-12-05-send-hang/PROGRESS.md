@@ -207,12 +207,12 @@ Read `retest-prompt.md` (COORDINATOR entries 3 and 4). Gate (a) met: C-R and M1 
 
 | Trial | NO_MEM | Longest hb gap | Traceback | dist_done | 96:94 pull (wand log) | 36:F4 pull (wand log) |
 |---|---|---|---|---|---|---|
-| A1_t1 | 12 | 6.2 s | 0 | ok 0 | FAIL stalled at chunk 0/8, gets=12 frames=0 | `nohost`: no sender answered code_req (14:34:59) |
+| A1_t1 | 12 | 6.2 s | 0 | ok 0 | FAIL stalled at chunk 0/8, gets=12 frames=0, 6390 ms (14:34:59.0) | `nohost`: no sender answered code_req (14:34:59) |
 | A2_t1 | 0 | 5.1 s | 0 | ok 2 | OK 607 ms | OK 1650 ms |
-| A1_t2 | 12 | 6.2 s | 0 | ok 0 | FAIL stalled at chunk 0/8, gets=12 | `nohost` (14:38:35) |
+| A1_t2 | 12 | 6.2 s | 0 | ok 0 | FAIL stalled at chunk 0/8, gets=12, 6069 ms (14:38:34.8) | `nohost` (14:38:35) |
 | A2_t2 | 0 | 5.0 s | **1: `schedule queue full`** (m5ui/port.py:41 timer_cb, 14:40:12) | ok 2 | OK 693 ms | OK 583 ms |
-| A1_t3 | 12 | 6.7 s | 0 | ok 0 | FAIL stalled at chunk 0/8, gets=12 | `nohost` (from the Dial's side, timeout) |
-| A2_t3 | 0 | 5.1 s | 0 | ok 2 | OK | OK |
+| A1_t3 | 12 | 6.7 s | 0 | ok 0 | FAIL stalled at chunk 0/8, gets=12, 5548 ms (14:42:10.2) | `nohost` (14:42:10.6) |
+| A2_t3 | 0 | 5.1 s | 0 | ok 2 | OK 975 ms | OK 617 ms |
 
 **The same trials before the fix:**
 - M1b: 21 NO_MEM, gap 14.8 s.
@@ -226,7 +226,17 @@ Read `retest-prompt.md` (COORDINATOR entries 3 and 4). Gate (a) met: C-R and M1 
   - 96:94 stalls at chunk 0/8 after 12 failed gets (about 25 s on the Dial).
   - The stub wand's code_req gets no answer while the Dial is busy with 96:94.
   - The re-run right after succeeds 3/3, as before the fix (H2a: NO_MEM only on the first send after boot).
+- **The Dial keeps serving gets the wand has already abandoned.**
+  - The wand gives up after about 6 s, but the Dial goes on failing a send every ~2 s until 24.7 s.
+    - t1: the wand FAILed at 14:34:59.0, the Dial's `[ENX] FAILED` came at 14:35:17.96.
+    - t2: 14:38:34.8 → 14:38:53.7.
+    - t3: 14:42:10.2 → 14:42:29.6.
+    - That is about 19 s of busy time after the wand quit, in all 3 trials.
+  - The stub wand's `nohost` and the 33.7 s `dist_done` fall inside that window.
+  - So the `break` fixes the heartbeat but not the Dial's busy time. A likely follow-on: drop or dedupe gets for a transfer the wand has abandoned.
 - **The `schedule queue full` Traceback** (A2_t2, during a successful re-run, with no NO_MEM) breaks the expected result. It isn't new: the pre-fix baseline `A3.jsonl` has one too. It is in the m5ui UI timer, not in code_sender.
+
+**Pause:** 14:45-16:21 UTC, a usage-limit pause on my side. No bench activity; the Dial sat idle on the fix.
 
 **R5 (end to end in the app): not run, `needs user (magic code)`.** My tab was closed at 14:20, and the user left after the replug. Per the brief, I don't get past the unlock.
 
@@ -245,15 +255,16 @@ Read `retest-prompt.md` (COORDINATOR entries 3 and 4). Gate (a) met: C-R and M1 
 | H4a mechanism: one NO_MEM per code_get | about 12, not 21 | 12 / 12 / 12 | **pass** | wand gets=12 in stageC_wand_1101.txt |
 | No `schedule queue full` | none | 1 (A2_t2, m5ui timer_cb); baseline A3 also had 1 | **fail, pre-existing** | R4_A2_t2.jsonl line 18-20, A3.jsonl |
 | First distribute after boot succeeds | not claimed by the fix | ok 0 in 3/3; 96:94 stalled, 36:F4 nohost | not fixed (H2a still open) | R4_A1_t*.jsonl, wand captures |
+| Dial busy after the wand abandons | stops when the wand gives up | the Dial is busy about 19 s past the wand's FAIL in 3/3 | **not fixed** (follow-on) | wand FAIL vs Dial `[ENX] FAILED` times, R4_A1_t*.jsonl + stageC_wand_1101.txt |
 | Re-run after a failed first send | ok 2 | ok 2 in 3/3, 0 NO_MEM | pass | R4_A2_t*.jsonl |
 | Dial memory after boot (H2a) | — | region 4 1984 / 1536 / 188 (M1 a: 1992 / 1536 / 216) | unchanged by the fix | R4_mem.txt, M1_mem.txt |
 | R5 end to end in the app | no drop, overlay closes | not run | **needs user** (magic code) | — |
 | H3a: overlay stuck after the drop | — | C-R confirmed; the coordinator is working on fixes | not retested | C-R section |
 
 **Summary:**
-1. Fix 2216c9f6 removes the hang. On 3 fresh boots that each hit 12 NO_MEM, the longest heartbeat gap was 6.2-6.7 s, against 14.8-15.9 s before.
+1. Fix 2216c9f6 keeps the heartbeat gap under the 15 s watchdog in terminal trials (the log shows; not shown in the app, R5 not run). On 3 fresh boots that each hit 12 NO_MEM, the longest heartbeat gap was 6.2-6.7 s, against 14.8-15.9 s before.
 2. NO_MEM fell from 21 to 12 per first distribute, one per wand get, which is what the `break` should do.
-3. The first distribute after boot still fails every time (ok 0): 96:94 stalls at chunk 0/8, and the stub wand gets no answer. H2a (IDF memory at boot) is the open cause.
+3. The first distribute after boot still fails every time (ok 0): 96:94 stalls at chunk 0/8, and the stub wand gets no answer. H2a (IDF memory at boot) is the open cause. The Dial also stays busy about 19 s after the wand gives up.
 4. Re-runs succeed 3/3 with no NO_MEM.
 5. One `schedule queue full` Traceback (UI timer) on a re-run. It is pre-existing (also in baseline A3) and not on the send path.
 6. R5 in the app was not run (needs the user for the magic code), so the watchdog drop with the fix is shown only by heartbeat timing, not in the app.
