@@ -1,0 +1,11 @@
+14:34:30.302 R4 mem read start (after boot 14:33:56, fix flashed)
+R4 H c343ce7762f6 fleet.py
+R4 H 05379f2164df bdial_server.py
+R4 H ac63153683f5 builtin_games.py
+R4 H 52d0af051766 tag_cmds.py
+R4 H2GC free 64128
+R4 H2IDF total=8096 free=7716 largest=7680 minfree=7716
+R4 H2IDF total=22308 free=4 largest=0 minfree=4
+R4 H2IDF total=32768 free=284 largest=272 minfree=284
+R4 H2IDF total=240264 free=1984 largest=1536 minfree=188
+14:34:30.692 R4 mem read end

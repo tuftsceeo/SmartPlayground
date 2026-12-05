@@ -98,6 +98,7 @@ Detail: `CR_stage.txt`; screenshots `CR3_b1_stuck.jpg`, `CR4_C3_after.jpg`, `CR4
 
 - **Recovery that works today:** reload the page. The unlock survives a reload and the port reopens without the picker; the Dial recovers on its own (`up` 169 s, no reset).
 - **Not done:** `chrome://device-log` (the extension can't open chrome:// pages; needs the user). The stub wand 36:F4 wasn't in the send.
+- **H1a caveat:** the Connect evidence came from a synthetic click (no user gesture), so the real picker path is untested. The "Lost" toast time is only bounded (shown before 14:18:38), not measured.
 
 ## Final report
 
@@ -200,3 +201,60 @@ Read `retest-prompt.md` (COORDINATOR entries 3 and 4). Gate (a) met: C-R and M1 
 - The re-hash on the Dial: `code_sender.py` 7d456803; `fleet.py` and `bdial_server.py` unchanged.
 - 14:33:56 plain `mpremote reset`; first heartbeat 14:34:07 (`up` 10053).
 - DEVICE_VERSIONS row added: "bench retest of fix-sendhang-dial 2216c9f6, not field firmware".
+
+**R4 trials (14:34-14:45 UTC):** `R4_A1_t1..3.jsonl`, `R4_A2_t1..3.jsonl`, `R4_mem.txt`, `R4_run.out`; wands `stageC_wand_101.txt` (stub 36:F4), `stageC_wand_1101.txt` (96:94). Driven from the terminal (`drive_hb.py`), glow_shake to both wands. Each A1 is a plain reset, the first heartbeat, scan, 7 s, distribute. Each A2 is the re-run right after it, with no reset.
+- **Memory after the fix flash (14:34:30):** GC 64128; IDF region 4 free 1984 / largest 1536 / minfree 188. That is the same as M1 (a) 1992 / 1536 / 216.
+
+| Trial | NO_MEM | Longest hb gap | Traceback | dist_done | 96:94 pull (wand log) | 36:F4 pull (wand log) |
+|---|---|---|---|---|---|---|
+| A1_t1 | 12 | 6.2 s | 0 | ok 0 | FAIL stalled at chunk 0/8, gets=12 frames=0 | `nohost`: no sender answered code_req (14:34:59) |
+| A2_t1 | 0 | 5.1 s | 0 | ok 2 | OK 607 ms | OK 1650 ms |
+| A1_t2 | 12 | 6.2 s | 0 | ok 0 | FAIL stalled at chunk 0/8, gets=12 | `nohost` (14:38:35) |
+| A2_t2 | 0 | 5.0 s | **1: `schedule queue full`** (m5ui/port.py:41 timer_cb, 14:40:12) | ok 2 | OK 693 ms | OK 583 ms |
+| A1_t3 | 12 | 6.7 s | 0 | ok 0 | FAIL stalled at chunk 0/8, gets=12 | `nohost` (from the Dial's side, timeout) |
+| A2_t3 | 0 | 5.1 s | 0 | ok 2 | OK | OK |
+
+**The same trials before the fix:**
+- M1b: 21 NO_MEM, gap 14.8 s.
+- M1c2: 21 NO_MEM, gap 15.0 s.
+- C-R in the app: gap of at least 15.9 s, and the app dropped the port.
+
+**Reading:**
+- **The fix does what it was built to do.** NO_MEM drops from 21 to 12, one per wand `code_get` (the wand logs gets=12). The heartbeat gap during NO_MEM falls to the normal 5-7 s interval.
+  - A 15 s watchdog would not fire on any of these trials, so the app would not have dropped the port.
+- **It doesn't fix the failure itself.** The first distribute after each fresh boot still fails 3/3 (ok 0):
+  - 96:94 stalls at chunk 0/8 after 12 failed gets (about 25 s on the Dial).
+  - The stub wand's code_req gets no answer while the Dial is busy with 96:94.
+  - The re-run right after succeeds 3/3, as before the fix (H2a: NO_MEM only on the first send after boot).
+- **The `schedule queue full` Traceback** (A2_t2, during a successful re-run, with no NO_MEM) breaks the expected result. It isn't new: the pre-fix baseline `A3.jsonl` has one too. It is in the m5ui UI timer, not in code_sender.
+
+**R5 (end to end in the app): not run, `needs user (magic code)`.** My tab was closed at 14:20, and the user left after the replug. Per the brief, I don't get past the unlock.
+
+**End state:**
+- **Dial 10:51:DB:56:00:4C:** on the fix (`code_sender.py` 7d456803; `game_upload.py` and `station.py` still predate 2026-12-03, see R0).
+- **Stub wand 36:F4:** still on the TEMPORARY TEST-ONLY stub.
+- **96:94:** unchanged.
+- **Ports:** all three free (16:22).
+- **Wand captures:** ended at 15:44.
+
+## Retest final report
+
+| Item | Expected | Measured | Result | Evidence |
+|---|---|---|---|---|
+| H4a: blocking send stalls the Dial's loop | gap < 15 s in every trial | A1 6.2 / 6.2 / 6.7 s; A2 5.0-5.1 s (baseline 14.8 / 15.0 / ≥15.9) | **pass** (exercised: 12 NO_MEM per A1) | R4_A1_t*.jsonl, M1b, M1c2, CR_stage.txt |
+| H4a mechanism: one NO_MEM per code_get | about 12, not 21 | 12 / 12 / 12 | **pass** | wand gets=12 in stageC_wand_1101.txt |
+| No `schedule queue full` | none | 1 (A2_t2, m5ui timer_cb); baseline A3 also had 1 | **fail, pre-existing** | R4_A2_t2.jsonl line 18-20, A3.jsonl |
+| First distribute after boot succeeds | not claimed by the fix | ok 0 in 3/3; 96:94 stalled, 36:F4 nohost | not fixed (H2a still open) | R4_A1_t*.jsonl, wand captures |
+| Re-run after a failed first send | ok 2 | ok 2 in 3/3, 0 NO_MEM | pass | R4_A2_t*.jsonl |
+| Dial memory after boot (H2a) | — | region 4 1984 / 1536 / 188 (M1 a: 1992 / 1536 / 216) | unchanged by the fix | R4_mem.txt, M1_mem.txt |
+| R5 end to end in the app | no drop, overlay closes | not run | **needs user** (magic code) | — |
+| H3a: overlay stuck after the drop | — | C-R confirmed; the coordinator is working on fixes | not retested | C-R section |
+
+**Summary:**
+1. Fix 2216c9f6 removes the hang. On 3 fresh boots that each hit 12 NO_MEM, the longest heartbeat gap was 6.2-6.7 s, against 14.8-15.9 s before.
+2. NO_MEM fell from 21 to 12 per first distribute, one per wand get, which is what the `break` should do.
+3. The first distribute after boot still fails every time (ok 0): 96:94 stalls at chunk 0/8, and the stub wand gets no answer. H2a (IDF memory at boot) is the open cause.
+4. Re-runs succeed 3/3 with no NO_MEM.
+5. One `schedule queue full` Traceback (UI timer) on a re-run. It is pre-existing (also in baseline A3) and not on the send path.
+6. R5 in the app was not run (needs the user for the magic code), so the watchdog drop with the fix is shown only by heartbeat timing, not in the app.
+7. Only `code_sender.py` was flashed. `game_upload.py` and `station.py` on the Dial predate 2026-12-03 (R0 deviation).
