@@ -76,7 +76,7 @@ def _send(h, payload):
 
 async def test_goal_shows_team_icon_and_announces_winner(host):
     h = host
-    ready = _icon_bytes(os.path.join(h.game_dir, "goalrace_icons", "ready.py"))
+    ready = _icon_bytes(os.path.join(h.game_dir, "goalrace_icons", "ready_green_check.py"))
     whale = _icon_bytes(os.path.join(h.game_dir, "goalrace_icons", "whale.py"))
     await h.start()
     try:

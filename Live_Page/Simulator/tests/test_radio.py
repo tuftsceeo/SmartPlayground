@@ -167,9 +167,7 @@ def test_capabilities_new_fields(runtime):
     rt = runtime
     rt.load_game("goalrace")
     caps = rt.get_capabilities()
-    assert caps["lobby_game"] is False
-    assert caps["local_splats"] == 1 and caps["splats_min"] is None
-    assert caps["splats_max"] is None
+    assert not {"lobby_game", "local_splats", "splats_min", "splats_max"} & set(caps)
     assert caps["uses_display"] is True
     assert caps["has_display_file"] is True
 
@@ -178,21 +176,3 @@ def test_capabilities_new_fields(runtime):
     assert caps["uses_display"] is False and caps["has_display_file"] is False
     rt.set_display_source("def play(nfc, panel, enow):\n    pass\n")
     assert rt.get_capabilities()["has_display_file"] is True
-
-
-def test_capabilities_splat_declarations(runtime):
-    rt = runtime
-    rt.load_game(
-        "import time\nSPLATS_MIN = 2\nSPLATS_MAX = 4\n"
-        "def play(nfc, leds, buz, accel, i2c, enow, batt=None, net=None):\n"
-        "    time.sleep_ms(10)\n")
-    caps = rt.get_capabilities()
-    assert caps["lobby_game"] is True
-    assert (caps["splats_min"], caps["splats_max"]) == (2, 4)
-
-    # There is no solo Splat path: SPLATS_LOCAL is not a declaration.
-    rt.load_game("import time\nSPLATS_LOCAL = 1\n"
-                 "def play(nfc, leds, buz, accel, i2c, enow, batt=None):\n"
-                 "    time.sleep_ms(10)\n")
-    caps = rt.get_capabilities()
-    assert caps["lobby_game"] is False and caps["splats_min"] is None
