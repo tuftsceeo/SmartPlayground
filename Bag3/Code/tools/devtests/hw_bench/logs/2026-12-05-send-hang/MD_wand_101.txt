@@ -1,0 +1,265 @@
+19:16:34.817   Stop detected
+19:16:34.823 
+19:16:34.823   === RETURNING TO PROGRAMMING MODE ===
+19:16:34.823 
+19:16:34.824 {"slug": "my_rainbow", "type": "game_end"}
+19:16:34.835 MEM tag=post-game:my_rainbow gct=296960 gcu=233744 gcf=63216 idf=51872 idfmax=40960
+19:16:34.894 MEM tag=post-unload:my_rainbow gct=296960 gcu=112064 gcf=184896 idf=51872 idfmax=40960
+19:16:34.905 {"up": 10116138, "type": "heartbeat"}
+19:16:35.222 # getcode (slug='glow_shake' host='004c') via espnow
+19:16:38.547 [ENX] no sender answered code_req for 'glow_shake' (host '004c')
+19:16:38.557 {"type": "pull", "result": "nohost", "slug": "glow_shake", "why": null, "host": "004c", "total_ms": null, "bytes": null}
+19:16:40.001 {"up": 10121235, "type": "heartbeat"}
+19:16:45.098 {"up": 10126331, "type": "heartbeat"}
+19:16:50.129 {"up": 10131362, "type": "heartbeat"}
+19:16:55.155 {"up": 10136388, "type": "heartbeat"}
+19:17:00.182 {"up": 10141415, "type": "heartbeat"}
+19:17:05.209 {"up": 10146442, "type": "heartbeat"}
+19:17:10.187   NFC sleeping (30s idle) — move or press button to wake
+19:17:10.399 {"up": 10151632, "type": "heartbeat"}
+19:17:15.403 {"up": 10156636, "type": "heartbeat"}
+19:17:19.594   Reset via broadcast
+19:17:20.009 # getcode (slug='glow_shake' host='004c') via espnow
+19:17:20.687   ESPNow: added peer 10:51:DB:56:00:4C
+19:17:20.695 [ENX] receiving /games/glow_shake.py from 10:51:DB:56:00:4C: 1797 bytes, 8 chunks
+19:17:20.965 [ENX] pre-compile: 1797 B source, gc free 182416, idf largest 40960
+19:17:21.558 [ENX] OK glow_shake.py: 1797 B total 1123 ms (offer 259, body 141, verify 683) 12.4 KB/s body, gets=1 frames=8 dup=0 min_gc_free=167264
+19:17:21.567 {"type": "pull", "result": "True", "slug": "glow_shake", "why": "", "host": "004c", "total_ms": 1123, "bytes": 1797}
+19:17:23.059 MEM tag=pre-import:glow_shake gct=296960 gcu=114256 gcf=182704 idf=51872 idfmax=40960
+19:17:23.363 MEMSPAN tag=import:glow_shake ms=296 dgcu=2224 gcf=180256 idf=51872
+19:17:23.398 {"slug": "glow_shake", "type": "game_start"}
+19:17:23.400   glow_shake does not take 8 arguments; trying 7
+19:18:31.375 {"slug": "glow_shake", "type": "game_end"}
+19:18:31.386 MEM tag=post-game:glow_shake gct=296960 gcu=171216 gcf=125744 idf=51872 idfmax=40960
+19:18:31.446 MEM tag=post-unload:glow_shake gct=296960 gcu=111952 gcf=185008 idf=51872 idfmax=40960
+19:18:31.456 {"up": 10232688, "type": "heartbeat"}
+19:18:31.773 # getcode (slug='glow_shake' host='004c') via espnow
+19:18:35.196 [ENX] no sender answered code_req for 'glow_shake' (host '004c')
+19:18:35.208 {"type": "pull", "result": "nohost", "slug": "glow_shake", "why": null, "host": "004c", "total_ms": null, "bytes": null}
+19:18:36.652 {"up": 10237885, "type": "heartbeat"}
+19:18:41.748 {"up": 10242981, "type": "heartbeat"}
+19:18:46.777 {"up": 10248009, "type": "heartbeat"}
+19:18:51.804 {"up": 10253036, "type": "heartbeat"}
+19:18:56.829 {"up": 10258062, "type": "heartbeat"}
+19:19:01.856 {"up": 10263089, "type": "heartbeat"}
+19:19:06.835   NFC sleeping (30s idle) — move or press button to wake
+19:19:07.046 {"up": 10268279, "type": "heartbeat"}
+19:19:12.051 {"up": 10273283, "type": "heartbeat"}
+19:19:17.055   Reset via broadcast
+19:19:17.157 {"up": 10278390, "type": "heartbeat"}
+19:19:17.471 # getcode (slug='glow_shake' host='004c') via espnow
+19:19:18.171   ESPNow: added peer 10:51:DB:56:00:4C
+19:19:18.179 [ENX] receiving /games/glow_shake.py from 10:51:DB:56:00:4C: 1797 bytes, 8 chunks
+19:19:19.292 [ENX] pre-compile: 1797 B source, gc free 182448, idf largest 40960
+19:19:19.458 [ENX] OK glow_shake.py: 1797 B total 1564 ms (offer 284, body 1002, verify 239) 1.8 KB/s body, gets=1 frames=8 dup=0 min_gc_free=167296
+19:19:19.468 {"type": "pull", "result": "True", "slug": "glow_shake", "why": "", "host": "004c", "total_ms": 1564, "bytes": 1797}
+19:19:20.782 MEM tag=pre-import:glow_shake gct=296960 gcu=114256 gcf=182704 idf=51872 idfmax=40960
+19:19:21.059 MEMSPAN tag=import:glow_shake ms=269 dgcu=2224 gcf=180256 idf=51872
+19:19:21.086 {"slug": "glow_shake", "type": "game_start"}
+19:19:21.087   glow_shake does not take 8 arguments; trying 7
+19:20:26.329 {"slug": "glow_shake", "type": "game_end"}
+19:20:26.339 MEM tag=post-game:glow_shake gct=296960 gcu=151920 gcf=145040 idf=51872 idfmax=40960
+19:20:26.390 MEM tag=post-unload:glow_shake gct=296960 gcu=111952 gcf=185008 idf=51872 idfmax=40960
+19:20:26.401 {"up": 10347632, "type": "heartbeat"}
+19:20:26.717 # getcode (slug='glow_shake' host='004c') via espnow
+19:20:29.694 [ENX] no sender answered code_req for 'glow_shake' (host '004c')
+19:20:29.699 {"type": "pull", "result": "nohost", "slug": "glow_shake", "why": null, "host": "004c", "total_ms": null, "bytes": null}
+19:20:31.601 {"up": 10352833, "type": "heartbeat"}
+19:20:36.708 {"up": 10357940, "type": "heartbeat"}
+19:20:41.736 {"up": 10362967, "type": "heartbeat"}
+19:20:46.764 {"up": 10367996, "type": "heartbeat"}
+19:20:51.794 {"up": 10373026, "type": "heartbeat"}
+19:20:56.821 {"up": 10378053, "type": "heartbeat"}
+19:21:01.325   NFC sleeping (30s idle) — move or press button to wake
+19:21:01.847 {"up": 10383079, "type": "heartbeat"}
+19:21:06.849 {"up": 10388081, "type": "heartbeat"}
+19:21:11.141   Reset via broadcast
+19:21:11.557 # getcode (slug='glow_shake' host='004c') via espnow
+19:21:12.326   ESPNow: added peer 10:51:DB:56:00:4C
+19:21:12.333 [ENX] receiving /games/glow_shake.py from 10:51:DB:56:00:4C: 1797 bytes, 8 chunks
+19:21:12.558 [ENX] pre-compile: 1797 B source, gc free 182448, idf largest 40960
+19:21:12.789 [ENX] OK glow_shake.py: 1797 B total 817 ms (offer 361, body 112, verify 304) 15.7 KB/s body, gets=1 frames=8 dup=0 min_gc_free=167296
+19:21:12.799 {"type": "pull", "result": "True", "slug": "glow_shake", "why": "", "host": "004c", "total_ms": 817, "bytes": 1797}
+19:21:14.148 MEM tag=pre-import:glow_shake gct=296960 gcu=114256 gcf=182704 idf=51872 idfmax=40960
+19:21:14.429 MEMSPAN tag=import:glow_shake ms=274 dgcu=2224 gcf=180256 idf=51872
+19:21:14.458 {"slug": "glow_shake", "type": "game_start"}
+19:21:14.459   glow_shake does not take 8 arguments; trying 7
+19:25:01.460 {"slug": "glow_shake", "type": "game_end"}
+19:25:01.470 MEM tag=post-game:glow_shake gct=296960 gcu=145520 gcf=151440 idf=51872 idfmax=40960
+19:25:01.522 MEM tag=post-unload:glow_shake gct=296960 gcu=112032 gcf=184928 idf=51872 idfmax=40960
+19:25:01.533 {"up": 10622764, "type": "heartbeat"}
+19:25:01.850 # getcode (slug='glow_shake' host='004c') via espnow
+19:25:02.530   ESPNow: added peer 10:51:DB:56:00:4C
+19:25:02.537 [ENX] receiving /games/glow_shake.py from 10:51:DB:56:00:4C: 1797 bytes, 8 chunks
+19:25:02.767 [ENX] pre-compile: 1797 B source, gc free 182416, idf largest 40960
+19:25:03.060 [ENX] OK glow_shake.py: 1797 B total 794 ms (offer 270, body 112, verify 372) 15.7 KB/s body, gets=1 frames=8 dup=0 min_gc_free=167264
+19:25:03.070 {"type": "pull", "result": "True", "slug": "glow_shake", "why": "", "host": "004c", "total_ms": 794, "bytes": 1797}
+19:25:04.464 MEM tag=pre-import:glow_shake gct=296960 gcu=114288 gcf=182672 idf=51872 idfmax=40960
+19:25:04.752 MEMSPAN tag=import:glow_shake ms=279 dgcu=2224 gcf=180224 idf=51872
+19:25:04.782 {"slug": "glow_shake", "type": "game_start"}
+19:25:04.783   glow_shake does not take 8 arguments; trying 7
+19:26:36.955 {"slug": "glow_shake", "type": "game_end"}
+19:26:36.966 MEM tag=post-game:glow_shake gct=296960 gcu=198976 gcf=97984 idf=51872 idfmax=40960
+19:26:37.020 MEM tag=post-unload:glow_shake gct=296960 gcu=111984 gcf=184976 idf=51872 idfmax=40960
+19:26:37.031 {"up": 10718261, "type": "heartbeat"}
+19:26:37.348 # getcode (slug='glow_shake' host='004c') via espnow
+19:26:40.555 [ENX] no sender answered code_req for 'glow_shake' (host '004c')
+19:26:40.561 {"type": "pull", "result": "nohost", "slug": "glow_shake", "why": null, "host": "004c", "total_ms": null, "bytes": null}
+19:26:42.463 {"up": 10723693, "type": "heartbeat"}
+19:26:47.516 {"up": 10728745, "type": "heartbeat"}
+19:26:52.545 {"up": 10733775, "type": "heartbeat"}
+19:26:57.572 {"up": 10738801, "type": "heartbeat"}
+19:27:02.599 {"up": 10743828, "type": "heartbeat"}
+19:27:07.625 {"up": 10748855, "type": "heartbeat"}
+19:27:12.010   NFC sleeping (30s idle) — move or press button to wake
+19:27:12.627 {"up": 10753857, "type": "heartbeat"}
+19:27:17.713 {"up": 10758942, "type": "heartbeat"}
+19:27:22.797 {"up": 10764027, "type": "heartbeat"}
+19:27:27.882 {"up": 10769112, "type": "heartbeat"}
+19:27:32.967 {"up": 10774197, "type": "heartbeat"}
+19:27:38.052 {"up": 10779281, "type": "heartbeat"}
+19:27:43.138 {"up": 10784368, "type": "heartbeat"}
+19:27:48.223 {"up": 10789453, "type": "heartbeat"}
+19:27:53.324 {"up": 10794554, "type": "heartbeat"}
+19:27:58.409 {"up": 10799639, "type": "heartbeat"}
+19:28:03.494 {"up": 10804724, "type": "heartbeat"}
+19:28:08.531 {"up": 10809760, "type": "heartbeat"}
+19:28:13.619 {"up": 10814849, "type": "heartbeat"}
+19:28:15.264   Reset via broadcast
+19:28:15.680 # getcode (slug='glow_shake' host='004c') via espnow
+19:28:18.957 [ENX] no sender answered code_req for 'glow_shake' (host '004c')
+19:28:18.961 {"type": "pull", "result": "nohost", "slug": "glow_shake", "why": null, "host": "004c", "total_ms": null, "bytes": null}
+19:28:20.405 {"up": 10821634, "type": "heartbeat"}
+19:28:25.497 {"up": 10826726, "type": "heartbeat"}
+19:28:30.526 {"up": 10831756, "type": "heartbeat"}
+19:28:35.557 {"up": 10836786, "type": "heartbeat"}
+19:28:40.587 {"up": 10841816, "type": "heartbeat"}
+19:28:45.611 {"up": 10846841, "type": "heartbeat"}
+19:28:50.453   NFC sleeping (30s idle) — move or press button to wake
+19:28:50.663 {"up": 10851892, "type": "heartbeat"}
+19:28:55.748 {"up": 10856978, "type": "heartbeat"}
+19:29:00.834 {"up": 10862063, "type": "heartbeat"}
+19:29:05.918 {"up": 10867147, "type": "heartbeat"}
+19:29:11.003 {"up": 10872232, "type": "heartbeat"}
+19:29:16.088 {"up": 10877317, "type": "heartbeat"}
+19:29:21.173 {"up": 10882402, "type": "heartbeat"}
+19:29:26.257 {"up": 10887487, "type": "heartbeat"}
+19:29:31.358 {"up": 10892587, "type": "heartbeat"}
+19:29:36.443 {"up": 10897672, "type": "heartbeat"}
+19:29:41.528 {"up": 10902757, "type": "heartbeat"}
+19:29:46.614 {"up": 10907844, "type": "heartbeat"}
+19:29:51.699 {"up": 10912928, "type": "heartbeat"}
+19:29:56.784 {"up": 10918013, "type": "heartbeat"}
+19:30:01.869 {"up": 10923098, "type": "heartbeat"}
+19:30:06.969 {"up": 10928198, "type": "heartbeat"}
+19:30:12.055 {"up": 10933284, "type": "heartbeat"}
+19:30:17.140 {"up": 10938368, "type": "heartbeat"}
+19:30:22.224 {"up": 10943453, "type": "heartbeat"}
+19:30:27.309 {"up": 10948538, "type": "heartbeat"}
+19:30:32.394 {"up": 10953623, "type": "heartbeat"}
+19:30:37.479 {"up": 10958708, "type": "heartbeat"}
+19:30:42.564 {"up": 10963792, "type": "heartbeat"}
+19:30:47.564 {"up": 10968793, "type": "heartbeat"}
+19:30:52.649 {"up": 10973878, "type": "heartbeat"}
+19:30:57.734 {"up": 10978962, "type": "heartbeat"}
+19:31:02.818 {"up": 10984047, "type": "heartbeat"}
+19:31:07.904 {"up": 10989132, "type": "heartbeat"}
+19:31:12.989 {"up": 10994217, "type": "heartbeat"}
+19:31:18.074 {"up": 10999302, "type": "heartbeat"}
+19:31:23.174 {"up": 11004402, "type": "heartbeat"}
+19:31:28.210 {"up": 11009439, "type": "heartbeat"}
+19:31:33.296 {"up": 11014524, "type": "heartbeat"}
+19:31:38.384 {"up": 11019612, "type": "heartbeat"}
+19:31:41.757   Reset via broadcast
+19:31:42.173 # getcode (slug='glow_shake' host='004c') via espnow
+19:31:45.498 [ENX] no sender answered code_req for 'glow_shake' (host '004c')
+19:31:45.502 {"type": "pull", "result": "nohost", "slug": "glow_shake", "why": null, "host": "004c", "total_ms": null, "bytes": null}
+19:31:46.946 {"up": 11028174, "type": "heartbeat"}
+19:31:52.041 {"up": 11033269, "type": "heartbeat"}
+19:31:57.070 {"up": 11038298, "type": "heartbeat"}
+19:32:02.097 {"up": 11043325, "type": "heartbeat"}
+19:32:07.124 {"up": 11048352, "type": "heartbeat"}
+19:32:12.158 {"up": 11053386, "type": "heartbeat"}
+19:32:17.000   NFC sleeping (30s idle) — move or press button to wake
+19:32:17.210 {"up": 11058438, "type": "heartbeat"}
+19:32:22.296 {"up": 11063524, "type": "heartbeat"}
+19:32:27.381 {"up": 11068609, "type": "heartbeat"}
+19:32:32.466 {"up": 11073694, "type": "heartbeat"}
+19:32:37.551 {"up": 11078779, "type": "heartbeat"}
+19:32:42.637 {"up": 11083864, "type": "heartbeat"}
+19:32:47.723 {"up": 11088951, "type": "heartbeat"}
+19:32:52.808 {"up": 11094036, "type": "heartbeat"}
+19:32:57.909 {"up": 11099137, "type": "heartbeat"}
+19:33:02.995 {"up": 11104222, "type": "heartbeat"}
+19:33:08.007 {"up": 11109234, "type": "heartbeat"}
+19:33:13.015 {"up": 11114242, "type": "heartbeat"}
+19:33:18.103 {"up": 11119331, "type": "heartbeat"}
+19:33:23.189 {"up": 11124416, "type": "heartbeat"}
+19:33:23.715   Reset via broadcast
+19:33:24.131 # getcode (slug='glow_shake' host='004c') via espnow
+19:33:27.197 [ENX] no sender answered code_req for 'glow_shake' (host '004c')
+19:33:27.203 {"type": "pull", "result": "nohost", "slug": "glow_shake", "why": null, "host": "004c", "total_ms": null, "bytes": null}
+19:33:28.646 {"up": 11129874, "type": "heartbeat"}
+19:33:33.739 {"up": 11134966, "type": "heartbeat"}
+19:33:38.768 {"up": 11139995, "type": "heartbeat"}
+19:33:43.795 {"up": 11145022, "type": "heartbeat"}
+19:33:48.820 {"up": 11150047, "type": "heartbeat"}
+19:33:53.854 {"up": 11155082, "type": "heartbeat"}
+19:33:58.697   NFC sleeping (30s idle) — move or press button to wake
+19:33:58.906 {"up": 11160133, "type": "heartbeat"}
+19:34:03.992 {"up": 11165219, "type": "heartbeat"}
+19:34:09.077 {"up": 11170304, "type": "heartbeat"}
+19:34:14.162 {"up": 11175389, "type": "heartbeat"}
+19:34:19.247 {"up": 11180474, "type": "heartbeat"}
+19:34:24.332 {"up": 11185559, "type": "heartbeat"}
+19:34:29.416 {"up": 11190644, "type": "heartbeat"}
+19:34:34.501 {"up": 11195729, "type": "heartbeat"}
+19:34:39.602 {"up": 11200829, "type": "heartbeat"}
+19:34:44.687 {"up": 11205914, "type": "heartbeat"}
+19:34:49.700 {"up": 11210927, "type": "heartbeat"}
+19:34:54.708 {"up": 11215935, "type": "heartbeat"}
+19:34:59.797 {"up": 11221024, "type": "heartbeat"}
+19:35:04.882 {"up": 11226109, "type": "heartbeat"}
+19:35:06.019   Reset via broadcast
+19:35:06.434 # getcode (slug='glow_shake' host='004c') via espnow
+19:35:09.784 [ENX] no sender answered code_req for 'glow_shake' (host '004c')
+19:35:09.794 {"type": "pull", "result": "nohost", "slug": "glow_shake", "why": null, "host": "004c", "total_ms": null, "bytes": null}
+19:35:11.237 {"up": 11232464, "type": "heartbeat"}
+19:35:16.329 {"up": 11237556, "type": "heartbeat"}
+19:35:21.359 {"up": 11242585, "type": "heartbeat"}
+19:35:26.385 {"up": 11247612, "type": "heartbeat"}
+19:35:31.415 {"up": 11252641, "type": "heartbeat"}
+19:35:36.447 {"up": 11257674, "type": "heartbeat"}
+19:35:41.288   NFC sleeping (30s idle) — move or press button to wake
+19:35:41.498 {"up": 11262725, "type": "heartbeat"}
+19:35:46.584 {"up": 11267810, "type": "heartbeat"}
+19:35:51.670 {"up": 11272897, "type": "heartbeat"}
+19:35:56.755 {"up": 11277982, "type": "heartbeat"}
+19:36:01.841 {"up": 11283067, "type": "heartbeat"}
+19:36:06.926 {"up": 11288152, "type": "heartbeat"}
+19:36:12.011 {"up": 11293238, "type": "heartbeat"}
+19:36:17.096 {"up": 11298323, "type": "heartbeat"}
+19:36:22.197 {"up": 11303424, "type": "heartbeat"}
+19:36:27.282 {"up": 11308509, "type": "heartbeat"}
+19:36:32.367 {"up": 11313594, "type": "heartbeat"}
+19:36:37.452 {"up": 11318679, "type": "heartbeat"}
+19:36:42.537 {"up": 11323764, "type": "heartbeat"}
+19:36:47.624 {"up": 11328851, "type": "heartbeat"}
+19:36:52.709 {"up": 11333936, "type": "heartbeat"}
+19:36:57.810 {"up": 11339036, "type": "heartbeat"}
+19:37:02.896 {"up": 11344122, "type": "heartbeat"}
+19:37:07.981 {"up": 11349207, "type": "heartbeat"}
+19:37:13.066 {"up": 11354292, "type": "heartbeat"}
+19:37:18.151 {"up": 11359377, "type": "heartbeat"}
+19:37:23.236 {"up": 11364463, "type": "heartbeat"}
+19:37:28.321 {"up": 11369548, "type": "heartbeat"}
+19:37:33.407 {"up": 11374633, "type": "heartbeat"}
+19:37:38.508 {"up": 11379734, "type": "heartbeat"}
+19:37:43.594 {"up": 11384820, "type": "heartbeat"}
+19:37:48.680 {"up": 11389906, "type": "heartbeat"}
+19:37:53.766 {"up": 11394992, "type": "heartbeat"}
+19:37:58.851 {"up": 11400077, "type": "heartbeat"}
+19:38:03.936 {"up": 11405162, "type": "heartbeat"}
+19:38:09.021 {"up": 11410247, "type": "heartbeat"}
+19:38:14.021 {"up": 11415247, "type": "heartbeat"}
+19:38:19.106 {"up": 11420332, "type": "heartbeat"}

@@ -1,0 +1,300 @@
+19:16:31.520   Stop detected
+19:16:31.526 
+19:16:31.527   === RETURNING TO PROGRAMMING MODE ===
+19:16:31.527 
+19:16:31.528 {"slug": "my_rainbow", "type": "game_end"}
+19:16:31.538 MEM tag=post-game:my_rainbow gct=296960 gcu=226304 gcf=70656 idf=51872 idfmax=40960
+19:16:31.585 MEM tag=post-unload:my_rainbow gct=296960 gcu=111728 gcf=185232 idf=51872 idfmax=40960
+19:16:31.592 {"up": 25475924, "type": "heartbeat"}
+19:16:31.916 # getcode (slug='glow_shake' host='004c') via espnow
+19:16:32.727   ESPNow: added peer 10:51:DB:56:00:4C
+19:16:32.732 [ENX] receiving /games/glow_shake.py from 10:51:DB:56:00:4C: 1797 bytes, 8 chunks
+19:16:36.720   ESPNow: send err to 10:51:DB:56:00:4C: [Errno 116] ETIMEDOUT
+19:16:38.020 [ENX] FAILED: /games/glow_shake.py: stalled at chunk 0/8
+19:16:38.039 [ENX] FAIL glow_shake.py: 1797 B total 5710 ms (offer 403, body 5261, verify 12) 0.3 KB/s body, gets=12 frames=0 dup=0 min_gc_free=173264
+19:16:38.058 {"type": "pull", "result": "False", "slug": "glow_shake", "why": "stalled at chunk 0/8", "host": "004c", "total_ms": 5710, "bytes": 1797}
+19:16:39.503 {"up": 25483836, "type": "heartbeat"}
+19:16:44.735 {"up": 25489067, "type": "heartbeat"}
+19:16:49.958 {"up": 25494290, "type": "heartbeat"}
+19:16:55.180 {"up": 25499513, "type": "heartbeat"}
+19:17:00.401 {"up": 25504733, "type": "heartbeat"}
+19:17:05.624 {"up": 25509957, "type": "heartbeat"}
+19:17:09.775   NFC sleeping (30s idle) — move or press button to wake
+19:17:10.630 {"up": 25514962, "type": "heartbeat"}
+19:17:15.730 {"up": 25520063, "type": "heartbeat"}
+19:17:17.026   Reset via broadcast
+19:17:17.442 # getcode (slug='glow_shake' host='004c') via espnow
+19:17:18.168   ESPNow: added peer 10:51:DB:56:00:4C
+19:17:18.173 [ENX] receiving /games/glow_shake.py from 10:51:DB:56:00:4C: 1797 bytes, 8 chunks
+19:17:18.392 [ENX] pre-compile: 1797 B source, gc free 182640, idf largest 40960
+19:17:18.798 [ENX] OK glow_shake.py: 1797 B total 941 ms (offer 317, body 117, verify 474) 15.0 KB/s body, gets=1 frames=8 dup=0 min_gc_free=167488
+19:17:18.808 {"type": "pull", "result": "True", "slug": "glow_shake", "why": "", "host": "004c", "total_ms": 941, "bytes": 1797}
+19:17:20.181 MEM tag=pre-import:glow_shake gct=296960 gcu=114032 gcf=182928 idf=51872 idfmax=40960
+19:17:20.377 MEMSPAN tag=import:glow_shake ms=187 dgcu=2224 gcf=180480 idf=51872
+19:17:20.401 {"slug": "glow_shake", "type": "game_start"}
+19:17:20.403   glow_shake does not take 8 arguments; trying 7
+19:18:27.971 {"slug": "glow_shake", "type": "game_end"}
+19:18:27.981 MEM tag=post-game:glow_shake gct=296960 gcu=247264 gcf=49696 idf=51872 idfmax=40960
+19:18:28.030 MEM tag=post-unload:glow_shake gct=296960 gcu=111728 gcf=185232 idf=51872 idfmax=40960
+19:18:28.037 {"up": 25592369, "type": "heartbeat"}
+19:18:28.356 # getcode (slug='glow_shake' host='004c') via espnow
+19:18:29.112   ESPNow: added peer 10:51:DB:56:00:4C
+19:18:29.118 [ENX] receiving /games/glow_shake.py from 10:51:DB:56:00:4C: 1797 bytes, 8 chunks
+19:18:29.270   ESPNow: send err to 10:51:DB:56:00:4C: [Errno 116] ETIMEDOUT
+19:18:34.411 [ENX] FAILED: /games/glow_shake.py: stalled at chunk 0/8
+19:18:34.438 [ENX] FAIL glow_shake.py: 1797 B total 5663 ms (offer 350, body 5266, verify 13) 0.3 KB/s body, gets=12 frames=0 dup=0 min_gc_free=173296
+19:18:34.448 {"type": "pull", "result": "False", "slug": "glow_shake", "why": "stalled at chunk 0/8", "host": "004c", "total_ms": 5663, "bytes": 1797}
+19:18:35.893 {"up": 25600226, "type": "heartbeat"}
+19:18:41.126 {"up": 25605458, "type": "heartbeat"}
+19:18:46.348 {"up": 25610680, "type": "heartbeat"}
+19:18:51.571 {"up": 25615903, "type": "heartbeat"}
+19:18:56.791 {"up": 25621123, "type": "heartbeat"}
+19:19:02.015 {"up": 25626347, "type": "heartbeat"}
+19:19:06.169   NFC sleeping (30s idle) — move or press button to wake
+19:19:07.023 {"up": 25631355, "type": "heartbeat"}
+19:19:12.124 {"up": 25636456, "type": "heartbeat"}
+19:19:13.522   Reset via broadcast
+19:19:13.938 # getcode (slug='glow_shake' host='004c') via espnow
+19:19:14.679   ESPNow: added peer 10:51:DB:56:00:4C
+19:19:14.684 [ENX] receiving /games/glow_shake.py from 10:51:DB:56:00:4C: 1797 bytes, 8 chunks
+19:19:14.906 [ENX] pre-compile: 1797 B source, gc free 182672, idf largest 40960
+19:19:15.399 [ENX] OK glow_shake.py: 1797 B total 1047 ms (offer 334, body 116, verify 564) 15.1 KB/s body, gets=1 frames=8 dup=0 min_gc_free=167520
+19:19:15.409 {"type": "pull", "result": "True", "slug": "glow_shake", "why": "", "host": "004c", "total_ms": 1047, "bytes": 1797}
+19:19:16.826 MEM tag=pre-import:glow_shake gct=296960 gcu=114032 gcf=182928 idf=51872 idfmax=40960
+19:19:17.028 MEMSPAN tag=import:glow_shake ms=193 dgcu=2224 gcf=180480 idf=51872
+19:19:17.055 {"slug": "glow_shake", "type": "game_start"}
+19:19:17.056   glow_shake does not take 8 arguments; trying 7
+19:20:23.049 {"slug": "glow_shake", "type": "game_end"}
+19:20:23.059 MEM tag=post-game:glow_shake gct=296960 gcu=234352 gcf=62608 idf=51872 idfmax=40960
+19:20:23.110 MEM tag=post-unload:glow_shake gct=296960 gcu=111728 gcf=185232 idf=51872 idfmax=40960
+19:20:23.117 {"up": 25707449, "type": "heartbeat"}
+19:20:23.453 # getcode (slug='glow_shake' host='004c') via espnow
+19:20:24.223   ESPNow: added peer 10:51:DB:56:00:4C
+19:20:24.228 [ENX] receiving /games/glow_shake.py from 10:51:DB:56:00:4C: 1797 bytes, 8 chunks
+19:20:26.891   ESPNow: send err to 10:51:DB:56:00:4C: [Errno 116] ETIMEDOUT
+19:20:29.511 [ENX] FAILED: /games/glow_shake.py: stalled at chunk 0/8
+19:20:29.589 [ENX] FAIL glow_shake.py: 1797 B total 5666 ms (offer 363, body 5256, verify 14) 0.3 KB/s body, gets=12 frames=0 dup=0 min_gc_free=173296
+19:20:29.599 {"type": "pull", "result": "False", "slug": "glow_shake", "why": "stalled at chunk 0/8", "host": "004c", "total_ms": 5666, "bytes": 1797}
+19:20:31.044 {"up": 25715376, "type": "heartbeat"}
+19:20:36.277 {"up": 25720608, "type": "heartbeat"}
+19:20:41.499 {"up": 25725830, "type": "heartbeat"}
+19:20:46.721 {"up": 25731053, "type": "heartbeat"}
+19:20:51.942 {"up": 25736273, "type": "heartbeat"}
+19:20:57.165 {"up": 25741496, "type": "heartbeat"}
+19:21:01.320   NFC sleeping (30s idle) — move or press button to wake
+19:21:02.176 {"up": 25746507, "type": "heartbeat"}
+19:21:07.277 {"up": 25751608, "type": "heartbeat"}
+19:21:08.471   Reset via broadcast
+19:21:08.886 # getcode (slug='glow_shake' host='004c') via espnow
+19:21:09.610   ESPNow: added peer 10:51:DB:56:00:4C
+19:21:09.615 [ENX] receiving /games/glow_shake.py from 10:51:DB:56:00:4C: 1797 bytes, 8 chunks
+19:21:09.841 [ENX] pre-compile: 1797 B source, gc free 182672, idf largest 40960
+19:21:10.409 [ENX] OK glow_shake.py: 1797 B total 1107 ms (offer 314, body 115, verify 644) 15.3 KB/s body, gets=1 frames=8 dup=0 min_gc_free=167520
+19:21:10.419 {"type": "pull", "result": "True", "slug": "glow_shake", "why": "", "host": "004c", "total_ms": 1107, "bytes": 1797}
+19:21:11.883 MEM tag=pre-import:glow_shake gct=296960 gcu=114032 gcf=182928 idf=51872 idfmax=40960
+19:21:12.089 MEMSPAN tag=import:glow_shake ms=199 dgcu=2224 gcf=180480 idf=51872
+19:21:12.118 {"slug": "glow_shake", "type": "game_start"}
+19:21:12.119   glow_shake does not take 8 arguments; trying 7
+19:24:58.967 {"slug": "glow_shake", "type": "game_end"}
+19:24:58.977 MEM tag=post-game:glow_shake gct=296960 gcu=130144 gcf=166816 idf=51872 idfmax=40960
+19:24:59.029 MEM tag=post-unload:glow_shake gct=296960 gcu=111872 gcf=185088 idf=51872 idfmax=40960
+19:24:59.036 {"up": 25983366, "type": "heartbeat"}
+19:24:59.142   ESPNow: send err to 10:51:DB:56:00:4C: [Errno 116] ETIMEDOUT
+19:24:59.455 # getcode (slug='glow_shake' host='004c') via espnow
+19:25:00.501   ESPNow: added peer 10:51:DB:56:00:4C
+19:25:00.506 [ENX] receiving /games/glow_shake.py from 10:51:DB:56:00:4C: 1797 bytes, 8 chunks
+19:25:00.662   ESPNow: send err to 10:51:DB:56:00:4C: [Errno 116] ETIMEDOUT
+19:25:00.853 [ENX] pre-compile: 1797 B source, gc free 182576, idf largest 40960
+19:25:02.652   ESPNow: send err to 10:51:DB:56:00:4C: [Errno 116] ETIMEDOUT
+19:25:02.660 [ENX] OK glow_shake.py: 1797 B total 2679 ms (offer 636, body 234, verify 1775) 7.5 KB/s body, gets=1 frames=8 dup=0 min_gc_free=167232
+19:25:02.670 {"type": "pull", "result": "True", "slug": "glow_shake", "why": "", "host": "004c", "total_ms": 2679, "bytes": 1797}
+19:25:03.908 MEM tag=pre-import:glow_shake gct=296960 gcu=114128 gcf=182832 idf=51872 idfmax=40960
+19:25:04.089 MEMSPAN tag=import:glow_shake ms=173 dgcu=2224 gcf=180384 idf=51872
+19:25:04.109 {"slug": "glow_shake", "type": "game_start"}
+19:25:04.110   glow_shake does not take 8 arguments; trying 7
+19:26:32.948 {"slug": "glow_shake", "type": "game_end"}
+19:26:32.957 MEM tag=post-game:glow_shake gct=296960 gcu=139568 gcf=157392 idf=51872 idfmax=40960
+19:26:33.001 MEM tag=post-unload:glow_shake gct=296960 gcu=111824 gcf=185136 idf=51872 idfmax=40960
+19:26:33.008 {"up": 26077338, "type": "heartbeat"}
+19:26:33.354 # getcode (slug='glow_shake' host='004c') via espnow
+19:26:34.406   ESPNow: added peer 10:51:DB:56:00:4C
+19:26:34.411 [ENX] receiving /games/glow_shake.py from 10:51:DB:56:00:4C: 1797 bytes, 8 chunks
+19:26:34.562   ESPNow: send err to 10:51:DB:56:00:4C: [Errno 116] ETIMEDOUT
+19:26:35.072   ESPNow: send err to 10:51:DB:56:00:4C: [Errno 116] ETIMEDOUT
+19:26:35.582   ESPNow: send err to 10:51:DB:56:00:4C: [Errno 116] ETIMEDOUT
+19:26:36.582   ESPNow: send err to 10:51:DB:56:00:4C: [Errno 116] ETIMEDOUT
+19:26:37.972   ESPNow: send err to 10:51:DB:56:00:4C: [Errno 116] ETIMEDOUT
+19:26:38.482   ESPNow: send err to 10:51:DB:56:00:4C: [Errno 116] ETIMEDOUT
+19:26:38.992   ESPNow: send err to 10:51:DB:56:00:4C: [Errno 116] ETIMEDOUT
+19:26:39.502   ESPNow: send err to 10:51:DB:56:00:4C: [Errno 116] ETIMEDOUT
+19:26:40.052   ESPNow: send err to 10:51:DB:56:00:4C: [Errno 116] ETIMEDOUT
+19:26:40.463 [ENX] FAILED: /games/glow_shake.py: stalled at chunk 0/8
+19:26:40.582   ESPNow: send err to 10:51:DB:56:00:4C: [Errno 116] ETIMEDOUT
+19:26:40.590 [ENX] FAIL glow_shake.py: 1797 B total 6719 ms (offer 651, body 6025, verify 10) 0.3 KB/s body, gets=12 frames=0 dup=0 min_gc_free=171616
+19:26:40.600 {"type": "pull", "result": "False", "slug": "glow_shake", "why": "stalled at chunk 0/8", "host": "004c", "total_ms": 6719, "bytes": 1797}
+19:26:42.046 {"up": 26086376, "type": "heartbeat"}
+19:26:47.272 {"up": 26091602, "type": "heartbeat"}
+19:26:52.495 {"up": 26096825, "type": "heartbeat"}
+19:26:57.718 {"up": 26102048, "type": "heartbeat"}
+19:27:02.962 {"up": 26107292, "type": "heartbeat"}
+19:27:08.185 {"up": 26112515, "type": "heartbeat"}
+19:27:12.258   NFC sleeping (30s idle) — move or press button to wake
+19:27:13.210 {"up": 26117540, "type": "heartbeat"}
+19:27:18.295 {"up": 26122625, "type": "heartbeat"}
+19:27:23.380 {"up": 26127710, "type": "heartbeat"}
+19:27:28.481 {"up": 26132811, "type": "heartbeat"}
+19:27:33.565 {"up": 26137896, "type": "heartbeat"}
+19:27:38.650 {"up": 26142980, "type": "heartbeat"}
+19:27:43.736 {"up": 26148066, "type": "heartbeat"}
+19:27:48.821 {"up": 26153151, "type": "heartbeat"}
+19:27:53.906 {"up": 26158236, "type": "heartbeat"}
+19:27:58.990 {"up": 26163321, "type": "heartbeat"}
+19:28:04.075 {"up": 26168405, "type": "heartbeat"}
+19:28:09.083 {"up": 26173412, "type": "heartbeat"}
+19:28:11.703   Reset via broadcast
+19:28:12.119 # getcode (slug='glow_shake' host='004c') via espnow
+19:28:12.779   ESPNow: added peer 10:51:DB:56:00:4C
+19:28:12.784 [ENX] receiving /games/glow_shake.py from 10:51:DB:56:00:4C: 1797 bytes, 8 chunks
+19:28:17.703 [ENX] FAILED: /games/glow_shake.py: stalled at chunk 0/8
+19:28:17.721 [ENX] FAIL glow_shake.py: 1797 B total 5193 ms (offer 257, body 4892, verify 10) 0.4 KB/s body, gets=12 frames=0 dup=0 min_gc_free=173792
+19:28:17.731 {"type": "pull", "result": "False", "slug": "glow_shake", "why": "stalled at chunk 0/8", "host": "004c", "total_ms": 5193, "bytes": 1797}
+19:28:19.175 {"up": 26183504, "type": "heartbeat"}
+19:28:24.405 {"up": 26188735, "type": "heartbeat"}
+19:28:29.628 {"up": 26193958, "type": "heartbeat"}
+19:28:34.851 {"up": 26199181, "type": "heartbeat"}
+19:28:40.072 {"up": 26204401, "type": "heartbeat"}
+19:28:45.296 {"up": 26209626, "type": "heartbeat"}
+19:28:49.370   NFC sleeping (30s idle) — move or press button to wake
+19:28:50.322 {"up": 26214651, "type": "heartbeat"}
+19:28:55.407 {"up": 26219736, "type": "heartbeat"}
+19:29:00.492 {"up": 26224822, "type": "heartbeat"}
+19:29:05.593 {"up": 26229923, "type": "heartbeat"}
+19:29:10.678 {"up": 26235008, "type": "heartbeat"}
+19:29:15.763 {"up": 26240093, "type": "heartbeat"}
+19:29:20.847 {"up": 26245177, "type": "heartbeat"}
+19:29:25.932 {"up": 26250262, "type": "heartbeat"}
+19:29:31.017 {"up": 26255347, "type": "heartbeat"}
+19:29:36.102 {"up": 26260432, "type": "heartbeat"}
+19:29:41.187 {"up": 26265516, "type": "heartbeat"}
+19:29:46.187 {"up": 26270517, "type": "heartbeat"}
+19:29:51.272 {"up": 26275602, "type": "heartbeat"}
+19:29:56.357 {"up": 26280687, "type": "heartbeat"}
+19:30:01.443 {"up": 26285772, "type": "heartbeat"}
+19:30:06.528 {"up": 26290857, "type": "heartbeat"}
+19:30:11.613 {"up": 26295942, "type": "heartbeat"}
+19:30:16.698 {"up": 26301027, "type": "heartbeat"}
+19:30:21.783 {"up": 26306112, "type": "heartbeat"}
+19:30:26.883 {"up": 26311213, "type": "heartbeat"}
+19:30:31.968 {"up": 26316298, "type": "heartbeat"}
+19:30:37.053 {"up": 26321383, "type": "heartbeat"}
+19:30:42.138 {"up": 26326467, "type": "heartbeat"}
+19:30:47.224 {"up": 26331553, "type": "heartbeat"}
+19:30:52.309 {"up": 26336638, "type": "heartbeat"}
+19:30:57.394 {"up": 26341723, "type": "heartbeat"}
+19:31:02.479 {"up": 26346808, "type": "heartbeat"}
+19:31:07.579 {"up": 26351909, "type": "heartbeat"}
+19:31:12.664 {"up": 26356994, "type": "heartbeat"}
+19:31:17.749 {"up": 26362078, "type": "heartbeat"}
+19:31:22.834 {"up": 26367163, "type": "heartbeat"}
+19:31:27.922 {"up": 26372251, "type": "heartbeat"}
+19:31:32.273   Reset via broadcast
+19:31:32.689 # getcode (slug='glow_shake' host='004c') via espnow
+19:31:33.316   ESPNow: added peer 10:51:DB:56:00:4C
+19:31:33.322 [ENX] receiving /games/glow_shake.py from 10:51:DB:56:00:4C: 1797 bytes, 8 chunks
+19:31:38.254 [ENX] FAILED: /games/glow_shake.py: stalled at chunk 0/8
+19:31:38.272 [ENX] FAIL glow_shake.py: 1797 B total 5174 ms (offer 224, body 4905, verify 11) 0.4 KB/s body, gets=12 frames=0 dup=0 min_gc_free=174816
+19:31:38.282 {"type": "pull", "result": "False", "slug": "glow_shake", "why": "stalled at chunk 0/8", "host": "004c", "total_ms": 5174, "bytes": 1797}
+19:31:39.725 {"up": 26384054, "type": "heartbeat"}
+19:31:44.962 {"up": 26389291, "type": "heartbeat"}
+19:31:50.185 {"up": 26394514, "type": "heartbeat"}
+19:31:55.408 {"up": 26399737, "type": "heartbeat"}
+19:32:00.629 {"up": 26404958, "type": "heartbeat"}
+19:32:05.852 {"up": 26410181, "type": "heartbeat"}
+19:32:09.947   NFC sleeping (30s idle) — move or press button to wake
+19:32:10.911 {"up": 26415239, "type": "heartbeat"}
+19:32:16.000 {"up": 26420329, "type": "heartbeat"}
+19:32:21.101 {"up": 26425430, "type": "heartbeat"}
+19:32:26.186 {"up": 26430515, "type": "heartbeat"}
+19:32:31.271 {"up": 26435600, "type": "heartbeat"}
+19:32:36.355 {"up": 26440684, "type": "heartbeat"}
+19:32:41.440 {"up": 26445769, "type": "heartbeat"}
+19:32:46.527 {"up": 26450856, "type": "heartbeat"}
+19:32:51.612 {"up": 26455940, "type": "heartbeat"}
+19:32:56.696 {"up": 26461025, "type": "heartbeat"}
+19:33:01.797 {"up": 26466126, "type": "heartbeat"}
+19:33:06.882 {"up": 26471211, "type": "heartbeat"}
+19:33:11.975 {"up": 26476304, "type": "heartbeat"}
+19:33:14.187   Reset via broadcast
+19:33:14.603 # getcode (slug='glow_shake' host='004c') via espnow
+19:33:15.259   ESPNow: added peer 10:51:DB:56:00:4C
+19:33:15.265 [ENX] receiving /games/glow_shake.py from 10:51:DB:56:00:4C: 1797 bytes, 8 chunks
+19:33:20.195 [ENX] FAILED: /games/glow_shake.py: stalled at chunk 0/8
+19:33:20.212 [ENX] FAIL glow_shake.py: 1797 B total 5198 ms (offer 250, body 4903, verify 11) 0.4 KB/s body, gets=12 frames=0 dup=0 min_gc_free=174816
+19:33:20.222 {"type": "pull", "result": "False", "slug": "glow_shake", "why": "stalled at chunk 0/8", "host": "004c", "total_ms": 5198, "bytes": 1797}
+19:33:21.665 {"up": 26485994, "type": "heartbeat"}
+19:33:26.901 {"up": 26491229, "type": "heartbeat"}
+19:33:32.124 {"up": 26496452, "type": "heartbeat"}
+19:33:37.347 {"up": 26501675, "type": "heartbeat"}
+19:33:42.567 {"up": 26506896, "type": "heartbeat"}
+19:33:47.792 {"up": 26512121, "type": "heartbeat"}
+19:33:51.886   NFC sleeping (30s idle) — move or press button to wake
+19:33:52.850 {"up": 26517179, "type": "heartbeat"}
+19:33:57.941 {"up": 26522269, "type": "heartbeat"}
+19:34:03.042 {"up": 26527370, "type": "heartbeat"}
+19:34:08.126 {"up": 26532455, "type": "heartbeat"}
+19:34:13.212 {"up": 26537540, "type": "heartbeat"}
+19:34:18.296 {"up": 26542625, "type": "heartbeat"}
+19:34:23.381 {"up": 26547709, "type": "heartbeat"}
+19:34:28.466 {"up": 26552794, "type": "heartbeat"}
+19:34:33.550 {"up": 26557879, "type": "heartbeat"}
+19:34:38.635 {"up": 26562963, "type": "heartbeat"}
+19:34:43.736 {"up": 26568064, "type": "heartbeat"}
+19:34:48.822 {"up": 26573150, "type": "heartbeat"}
+19:34:53.916 {"up": 26578244, "type": "heartbeat"}
+19:34:56.534   Reset via broadcast
+19:34:56.949 # getcode (slug='glow_shake' host='004c') via espnow
+19:34:57.592   ESPNow: added peer 10:51:DB:56:00:4C
+19:34:57.597 [ENX] receiving /games/glow_shake.py from 10:51:DB:56:00:4C: 1797 bytes, 8 chunks
+19:35:02.525 [ENX] FAILED: /games/glow_shake.py: stalled at chunk 0/8
+19:35:02.543 [ENX] FAIL glow_shake.py: 1797 B total 5181 ms (offer 236, body 4901, verify 11) 0.4 KB/s body, gets=12 frames=0 dup=0 min_gc_free=174816
+19:35:02.553 {"type": "pull", "result": "False", "slug": "glow_shake", "why": "stalled at chunk 0/8", "host": "004c", "total_ms": 5181, "bytes": 1797}
+19:35:03.996 {"up": 26588324, "type": "heartbeat"}
+19:35:09.231 {"up": 26593559, "type": "heartbeat"}
+19:35:14.454 {"up": 26598782, "type": "heartbeat"}
+19:35:19.677 {"up": 26604005, "type": "heartbeat"}
+19:35:24.898 {"up": 26609226, "type": "heartbeat"}
+19:35:30.121 {"up": 26614449, "type": "heartbeat"}
+19:35:34.214   NFC sleeping (30s idle) — move or press button to wake
+19:35:35.178 {"up": 26619506, "type": "heartbeat"}
+19:35:40.269 {"up": 26624596, "type": "heartbeat"}
+19:35:45.269 {"up": 26629597, "type": "heartbeat"}
+19:35:50.354 {"up": 26634682, "type": "heartbeat"}
+19:35:55.439 {"up": 26639767, "type": "heartbeat"}
+19:36:00.524 {"up": 26644852, "type": "heartbeat"}
+19:36:05.609 {"up": 26649937, "type": "heartbeat"}
+19:36:10.694 {"up": 26655022, "type": "heartbeat"}
+19:36:15.779 {"up": 26660106, "type": "heartbeat"}
+19:36:20.863 {"up": 26665191, "type": "heartbeat"}
+19:36:25.963 {"up": 26670291, "type": "heartbeat"}
+19:36:31.048 {"up": 26675376, "type": "heartbeat"}
+19:36:36.133 {"up": 26680461, "type": "heartbeat"}
+19:36:41.218 {"up": 26685545, "type": "heartbeat"}
+19:36:46.304 {"up": 26690632, "type": "heartbeat"}
+19:36:51.389 {"up": 26695716, "type": "heartbeat"}
+19:36:56.474 {"up": 26700801, "type": "heartbeat"}
+19:37:01.558 {"up": 26705886, "type": "heartbeat"}
+19:37:06.659 {"up": 26710987, "type": "heartbeat"}
+19:37:11.744 {"up": 26716072, "type": "heartbeat"}
+19:37:16.829 {"up": 26721156, "type": "heartbeat"}
+19:37:21.913 {"up": 26726241, "type": "heartbeat"}
+19:37:26.998 {"up": 26731325, "type": "heartbeat"}
+19:37:32.083 {"up": 26736410, "type": "heartbeat"}
+19:37:37.167 {"up": 26741495, "type": "heartbeat"}
+19:37:42.252 {"up": 26746579, "type": "heartbeat"}
+19:37:47.252 {"up": 26751580, "type": "heartbeat"}
+19:37:52.337 {"up": 26756665, "type": "heartbeat"}
+19:37:57.422 {"up": 26761749, "type": "heartbeat"}
+19:38:02.507 {"up": 26766835, "type": "heartbeat"}
+19:38:07.592 {"up": 26771919, "type": "heartbeat"}
+19:38:12.677 {"up": 26777004, "type": "heartbeat"}
+19:38:17.761 {"up": 26782089, "type": "heartbeat"}

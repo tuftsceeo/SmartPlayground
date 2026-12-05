@@ -1,0 +1,10 @@
+MEMINFO_BEGIN
+stack: 752 out of 15360
+GC: total: 183936, used: 138928, free: 45008, max new split: 7680
+ No. of 1-blocks: 1618, 2-blocks: 413, max blk sz: 301, max free sz: 895
+MEMINFO_END
+IDF total=8096 free=7716 largest=7680 minfree=7716
+IDF total=22308 free=4 largest=0 minfree=4
+IDF total=32768 free=284 largest=272 minfree=284
+IDF total=240264 free=2220 largest=1536 minfree=188
+GC free 64320

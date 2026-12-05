@@ -1,52 +1,180 @@
-# Memory diagnostic: first send after a Dial boot — STOPPED twice, needs user
+# Memory diagnostic: first send after a Dial boot
 
-Prompt: `mem-diag-prompt.md` (origin/Chat_to_Tap_Doggle 3b8d6d10). Times UTC, 2026-12-05. "The log shows" = what I read.
+Prompt: `mem-diag-prompt.md` (origin/Chat_to_Tap_Doggle 3b8d6d10). Times UTC, 2026-12-05. "The log shows" = what I read; nothing here was seen on hardware.
 
-**Status:** stopped in V0 trial 1, before any reading or distribute. No variant has run. Nothing was copied to the Dial, so its files are as they were at 18:23 (R4 state).
+Devices:
+- Dial 10:51:DB:56:00:4C on 3101, `code_sender.py` 7d456803, MicroPython 1.27.0, `_mpy` 11014;
+- wand 96:94 on 1101;
+- wand 36:F4 on 101 (NFC reader skipped by the temporary test-only change).
 
-## Setup
+Raw files (this folder):
+- `MD_trials.txt` (every step);
+- `MD_<V>_t<n>.jsonl` (every Dial line, host epoch `ta`);
+- `MD_<V>_t<n>_r1.txt`, `MD_<V>_t<n>_r2*.txt` (full `mem_info()`, `idf_heap_info(HEAP_DATA)`, `gc.mem_free()`);
+- `MD_wand_1101.txt`, `MD_wand_101.txt` (wand captures, 19:12:33–19:36);
+- `MD_flash_*.txt` (device hash listings);
+- `MD_setup_hash.txt`;
+- `MD_final_heartbeat.txt`.
 
-- **18:19:48:** Chrome (pid 22951) held `/dev/cu.usbmodem3101`. My tab group no longer existed, so I stopped and reported `needs user`. The user closed the tab.
-- **18:23:32:** captures started on 101 and 1101 (`MD_wand_101.txt`, `MD_wand_1101.txt`). Both stayed at 0 bytes until they were stopped at 18:26:40. The earlier captures end with both wands in `game_start` glow_shake at 14:43 and no later lines.
-- **18:23:33:** `mpremote … resume exec` of a hash script (`MD_setup_hash.txt`), rc=0:
-  - `sys.implementation`: MicroPython 1.27.0, `M5STACK Dial with ESP32-S3-FN8`, `_mpy=11014`;
-  - `code_sender.py` 7d4568030613, `fleet.py` c343ce7762f6, `bdial_server.py` 05379f2164df; all other files as in the R0 list.
+## Summary
 
-## V0 trial 1 (`MD_trials.txt`, `MD_V0_t1.jsonl`)
+- **V0** (baseline): first-send ok in 0 of 3. The re-run was ok=2 in 3 of 3.
+- **V1** (`gc.collect()` at the start of `distribute`): first-send ok in 0 of 3. Dial `dist_done` ok=1 in trial 1 and ok=0 in trials 2–3; no trial reached ok=2.
+- **V2** (retry NO_MEM up to 3× with `sleep_ms(5)`): first-send ok in 0 of 3.
+- **V3:** not run (see the V3 section below).
 
-| Time | Step | Log shows |
+"First-send ok" means `dist_done` ok=2.
+
+## Method as run, and deviations from the prompt
+
+**Trial boots:**
+- **r1 is taken on a separate boot:** reset, first heartbeat, +10 s, `exec` read. An `exec` stops the Dial's program, so r1 cannot be read on the trial boot itself.
+- **Trial boot:** reset, first heartbeat, `identify`, 2 s, `fleet.scan`, 7 s, `fleet.distribute` glow_shake to [96:94, 36:F4], then wait for `dist_done` (120 s max).
+
+**r2 timing:**
+- V1 and V2: r2 is read right after the first `dist_done`.
+- V0: r2 is read after the re-run, as `r2_after_rerun`. The V0 re-run is a second identify/scan/distribute on the same boot, starting about 3 s after the first `dist_done`.
+
+**Resets:**
+- Every reset is a plain `mpremote connect … reset` (no `resume`), followed by 20 s with the port untouched (Dial README; the UIFlow load).
+- `exec` and `fs` calls use `resume`.
+- The earlier stops (`resume reset`, port opened about 4 s later) are recorded in the "Earlier stops" section below.
+
+**Temporary files:**
+- Each temporary file was copied with `resume fs cp` while the program was running. Every file on the device was then hashed, and the Dial was reset.
+- The edited copies were kept in a scratch folder outside the repo and are not committed.
+
+**V2 implementation:** V2 calls `mgr.enow.send` directly from `code_sender`, because `code_link._send` catches the OSError and returns False.
+- Every failed attempt prints `# code_link send failed: …`, so V2's NO_MEM count includes the retries.
+
+**V1 flash retry:**
+- The first flash attempt at 19:22:50 copied nothing: `flash_one.py` waits for a heartbeat, and the r2 `exec` at 19:21:14 had stopped the program.
+- One retry, at 19:22:58: a plain reset and 20 s, then the flash.
+- The same reset was done before each restore copy.
+
+**Extra devices on air from V1 onward:**
+- In V0, the log shows 2 devices in every scan (`status_done` n=2).
+- In every V1 and V2 trial it shows 4: the two target wands plus wand B4:3A:45:8A:95:AC and icon display A0:F2:62:86:87:48.
+- Neither extra device was a distribute target.
+
+## Columns
+
+| Column | Meaning |
+|---|---|
+| Time | UTC time the distribute was sent. |
+| NO_MEM | Dial lines containing `ESP_ERR_ESPNOW_NO_MEM`, from the distribute until 2 s after `dist_done`. |
+| ok | `ok` from `dist_done`. |
+| Wand pull | The wand's own `pull` line: `result`, `why`, `total_ms`. |
+| Dial per wand | The Dial's final `dist_progress` per wand (`ok` `why`). |
+| HB gap | The largest gap between Dial heartbeats, in seconds, from the last heartbeat before the distribute to `dist_done`. The Dial sends a heartbeat about every 5 s. |
+
+## V0: the Dial as it is
+
+| Trial | Round | Time | NO_MEM | ok | 96:94 pull | 36:F4 pull | Dial per wand | HB gap |
+|---|---|---|---|---|---|---|---|---|
+| t1 | first | 19:16:31 | 12 | 0 | False, stalled at chunk 0/8, 5710 | nohost | 96:94 False stalled at chunk 0/8; 36:F4 False timeout | 6.5 |
+| t1 | rerun | 19:17:16 | 0 | 2 | True, 941 | True, 1123 | both True | 5.0 |
+| t2 | first | 19:18:27 | 12 | 0 | False, stalled at chunk 0/8, 5663 | nohost | 96:94 False stalled at chunk 0/8; 36:F4 False timeout | 6.6 |
+| t2 | rerun | 19:19:13 | 0 | 2 | True, 1047 | True, 1564 | both True | 5.0 |
+| t3 | first | 19:20:22 | 12 | 0 | False, stalled at chunk 0/8, 5666 | nohost | 96:94 False stalled at chunk 0/8; 36:F4 False timeout | 6.5 |
+| t3 | rerun | 19:21:07 | 0 | 2 | True, 1107 | True, 817 | both True | 5.0 |
+
+First-send ok in 0 of 3.
+
+## V1: temporary fleet.py with `import gc; gc.collect()` first in `distribute`
+
+On the device: sha256 621649e16330.
+
+| Trial | Time | NO_MEM | ok | 96:94 pull | 36:F4 pull | Dial per wand | HB gap |
+|---|---|---|---|---|---|---|---|
+| t1 | 19:24:58 | 0 | 1 | True, 2679 | True, 794 | 36:F4 True; 96:94 False timeout | 5.0 |
+| t2 | 19:26:32 | 8 | 0 | False, stalled at chunk 0/8, 6719 | nohost | 96:94 False stalled at chunk 0/8; 36:F4 False timeout | 6.3 |
+| t3 | 19:28:10 | 12 | 0 | False, stalled at chunk 0/8, 5193 | nohost | 96:94 False stalled at chunk 0/8; 36:F4 False timeout | 6.9 |
+
+V1 t1: what the two logs show for 96:94 differs, so here is each log in turn.
+
+- **96:94's capture:**
+  - 19:24:59.142: `send err to 10:51:DB:56:00:4C: [Errno 116] ETIMEDOUT`.
+  - 19:25:00.506: receiving 8 chunks; two more `ETIMEDOUT` send errors follow.
+  - 19:25:02.670: `pull` result True, 2679 ms, `gets=1 frames=8`.
+- **The Dial's log:**
+  - 19:25:00.531: `[ENX] offer … -> 96:94`.
+  - It shows no DONE or FAILED line for 96:94.
+  - 19:25:15.736: `[ENX] session B4:3A:45:8A:96:94 idle 15000 ms, dropped`.
+  - 19:25:28.982: `dist_progress` 96:94 ok=false, why `timeout`.
+
+First-send ok in 0 of 3.
+
+## V2: temporary code_sender.py (from 7d456803) retrying NO_MEM up to 3× with `sleep_ms(5)`
+
+On the device: sha256 5d6f616607ee.
+
+| Trial | Time | NO_MEM | ok | 96:94 pull | 36:F4 pull | Dial per wand | HB gap |
+|---|---|---|---|---|---|---|---|
+| t1 | 19:31:31 | 16 | 0 | False, stalled at chunk 0/8, 5174 | nohost | 96:94 False timeout; 36:F4 False timeout | 9.0 |
+| t2 | 19:33:13 | 16 | 0 | False, stalled at chunk 0/8, 5198 | nohost | 96:94 False timeout; 36:F4 False timeout | 8.7 |
+| t3 | 19:34:56 | 16 | 0 | False, stalled at chunk 0/8, 5181 | nohost | 96:94 False timeout; 36:F4 False timeout | 8.7 |
+
+First-send ok in 0 of 3.
+
+## Readings r1 and r2
+
+**Recorded in the r1/r2 table** (the full text of each reading is in the raw files):
+
+| Column | Source |
+|---|---|
+| GC used / free / split | The `GC:` line of `mem_info()` (`max new split` = split). |
+| max free sz | `max free sz` from `mem_info()`, in 16-byte blocks. |
+| IDF free/largest | `idf_heap_info(HEAP_DATA)` for each of the 4 regions, in the order returned. |
+| mem_free | `gc.mem_free()`, taken after `gc.collect()`. |
+
+**The same in every reading** (all 18):
+- GC total 183936;
+- max new split 7680;
+- IDF regions 1–3 are 7716/7680, 4/0 and 284/272.
+
+So the r1/r2 table shows only GC used, GC free, max free sz, IDF region 4 (free/largest) and `gc.mem_free()`.
+
+| Trial | r1 GC used | r1 GC free | r1 max free sz | r1 IDF4 | r1 mem_free | r2 GC used | r2 GC free | r2 max free sz | r2 IDF4 | r2 mem_free |
+|---|---|---|---|---|---|---|---|---|---|---|
+| V0 t1 (r2 after rerun) | 138640 | 45296 | 901 | 2220/1536 | 53280 | 143328 | 40608 | 968 | 3520/2048 | 60624 |
+| V0 t2 (r2 after rerun) | 138640 | 45296 | 976 | 2228/1536 | 64544 | 143248 | 40688 | 962 | 3520/2048 | 60832 |
+| V0 t3 (r2 after rerun) | 138704 | 45232 | 988 | 2236/1536 | 64544 | 143296 | 40640 | 990 | 3532/2048 | 60784 |
+| V1 t1 | 138592 | 45344 | 970 | 2220/1536 | 64656 | 143312 | 40624 | 972 | 3528/2048 | 60672 |
+| V1 t2 | 138688 | 45248 | 945 | 2220/1536 | 64560 | 143376 | 40560 | 995 | 3520/2048 | 60560 |
+| V1 t3 | 138704 | 45232 | 991 | 2228/1536 | 64544 | 143872 | 40064 | 989 | 3520/2048 | 60432 |
+| V2 t1 | 138960 | 44976 | 897 | 2236/1536 | 64288 | 144048 | 39888 | 800 | 3536/2048 | 60384 |
+| V2 t2 | 138976 | 44960 | 924 | 2236/1536 | 64272 | 144080 | 39856 | 819 | 3536/2048 | 60320 |
+| V2 t3 | 138928 | 45008 | 895 | 2220/1536 | 64320 | 144048 | 39888 | 915 | 3536/2048 | 60352 |
+
+## Restore
+
+| Time | Step | Device hash |
 |---|---|---|
-| 18:24:26.591 | `mpremote connect … resume reset` | rc=0 after 0.16 s |
-| 18:24:31.107 | port node back | |
-| 18:24:31–18:25:11 | port open, wait for first heartbeat (40 s) | 0 lines; `MD_V0_t1.jsonl` is 0 bytes |
-| 18:25:30–18:25:40 | passive read, 10 s | `0 bytes b''` |
-| 18:25:40 | retry: `mpremote … resume reset` | `mpremote.transport.TransportError: could not enter raw repl` (the `rc=0` in `MD_trials.txt` is the `tee` exit status, not mpremote's) |
-| 18:25:52–18:26:32 | port open, wait for a heartbeat (40 s) | 0 bytes |
-| 18:26:40 | ioreg / lsof (`MD_stop_usb.txt`) | `"USB Product Name" = "Dial_UiFlow2_"`, idVendor 12346, idProduct 33245, serial `1051db56004c0000`; 3101 not held by any process; all three port nodes present |
+| 19:29:17 | `fleet.py` restored | c343ce7762f6 |
+| 19:36:06 | `code_sender.py` restored | 7d4568030613 |
 
-The step before the first reset was an `exec` (18:23:33), and the reset followed it about 53 s later. At 14:27 the log shows the same sequence: `exec` of a hash script at 14:27:05, `resume reset` at 14:27:43, then `could not enter raw repl` and 0 bytes until the user unplugged and replugged the Dial (14:33:31).
+- The listing in `MD_flash_code_sender.py_193606.txt` matches `MD_setup_hash.txt` for all 27 files.
+- No `.py` files were moved, since V3 was not run.
+- 19:36:42: one heartbeat after the restore, `{"mem": 50608, "up": 35228, "type": "heartbeat"}` (`MD_final_heartbeat.txt`).
 
-## Restart after the user's replug (`MD_trials.txt`)
+## V3
 
-| Time | Step | Log shows |
-|---|---|---|
-| 18:54:03.039 | passive read after the user reported the replug | `{"mem": 50240, "up": 10441, "type": "heartbeat"}` |
-| 18:54:08 | wand captures restarted | both 0 bytes when stopped at 18:55 |
-| 18:54:08.388 | V0_t1 `mpremote connect … resume reset` (no `exec` since the replug) | rc=0 after 0.18 s |
-| 18:54:12.922 | port node back | |
-| 18:54:13–18:54:53 | port open, wait for first heartbeat (40 s) | 0 lines; `MD_V0_t1.jsonl` still 0 bytes |
-| 18:55:04–18:55:14 | passive read, 10 s | `0 bytes b''`; ioreg still lists `Dial_UiFlow2_`; 3101 not held |
+Not run as part of this report: it is optional, and the run order puts it after this commit. `mpy-cross` 1.28.0.post2 emits mpy v6.3, which matches the Dial's `_mpy` 11014 (v6.3, xtensawin).
 
-No second reset was sent after this failure.
+## Earlier stops (before RESTART 3)
 
-- **After 18:55:** the user reported the Dial's screen as "normal screen working".
-- **19:08:43–19:08:55:** probe on 3101 (not held): passive read 6 s, `0 bytes`; wrote `{"cmd":"identify","id":5999}`, read 6 s, `0 bytes`.
-- **Stopped at the user's decision** ("Stop here"). The run was not resumed; no other reset method was tried. The Dial's serial is still silent, so it needs a replug before its next use.
+**V0 trial 1, first attempt:**
+- 18:24:26: `resume reset`; port opened about 4 s later.
+- From then until 18:26:40 the Dial's serial sent 0 bytes.
+- 18:25:40: a retry `resume reset` failed with `could not enter raw repl` (the `rc=0` in `MD_trials.txt` is `tee`'s, not mpremote's).
 
-## Not run
+**After the user's replug:**
+- 18:54:08: the same reset sequence, and the serial was again silent.
+- 19:08: a probe also read 0 bytes.
 
-V0, V1, V2 and V3: no trials. The temporary V1 `fleet.py` (sha256 621649e1…) and V2 `code_sender.py` (5d6f6166…) are prepared in a scratch folder outside the repo and were not copied.
+**Resolved:**
+- After the user reported unplugging the Dial again: at 19:12:33, `resume reset`, then 20 s with the port untouched. The Dial's heartbeat returned (`up` 155776 at 19:15:10).
+- RESTART 3 (19:15:27) used a plain reset with the 20 s settle for every boot, and no silent serial was seen after that.
 
-## Needs user
-
-Both stops came on the first `mpremote … resume reset` of the run, once after an `exec` and once straight after a replug. A replug brings the Dial back, but the trials need about 18 resets each way, so a replug alone does not let the run continue. Needs the user: say what the Dial's screen shows now, and whether to go on with a different reset method (none is named in the prompt).
+Commits for the earlier stops: 6cf67e86, 0489dd0e, 8a7a03ec, e31f51d3.
