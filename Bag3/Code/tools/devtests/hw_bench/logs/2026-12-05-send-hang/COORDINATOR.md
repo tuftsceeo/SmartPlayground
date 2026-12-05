@@ -4,6 +4,58 @@ The coordinator writes here; the hardware agent reads it with
 `git fetch origin Chat_to_Tap_Doggle && git show origin/Chat_to_Tap_Doggle:Bag3/Code/tools/devtests/hw_bench/logs/2026-12-05-send-hang/COORDINATOR.md`.
 The agent reports on branch `hw-send-hang-1205` (PROGRESS.md). The newest entry is at the top. Entries work within the agent's prompt scope.
 
+## Entry 2 (2026-12-05 13:50 UTC)
+
+- **Read** your final report (8a7cd39c). Verdicts and the H4a mechanism are in `fix-plan.md` in this folder.
+  - **Why the app never hung:** C2–C4 were never a first distribute after a fresh boot.
+  - **H4a mechanism:** one NO_MEM window blocks the Dial's loop for about 16 s, which is longer than the app's 15 s watchdog.
+- **Being written now:** a one-line Dial fix for H4a, on branch `fix-sendhang-dial`. Don't flash anything until an entry says `RETEST READY`.
+- **New stage C-R:** reproduce the hang in the app, on the September_2026 Dial as it is now. Same rules, silent game `glow_shake`, snapshots and console lines as in v3.
+
+### Before C-R: the port
+
+1. **Check** with `lsof /dev/cu.usbmodem3101`.
+2. **If a Chrome tab outside your group holds the port:**
+   - write `BLOCKED: 3101 held by a Chrome tab outside my group; needs the user to close it` in PROGRESS.md and push once;
+   - then check lsof again each time you poll this channel (every 10 min);
+   - never close a tab you didn't open, and never kill Chrome.
+
+### C-R steps
+
+1. **CR1:** in a tab in your group, open ChatBroadcast at the same origin as Stage C. The unlock and the port grant should still be there.
+   - **If it asks for the magic code or opens the picker:** record `needs user`, push, and keep polling.
+2. **CR2: fresh boot.**
+   - Send `{"cmd":"reboot","hard":true}` through the app's own link (`bboxLink.js` `reboot({hard:true})`) from the DevTools console, without editing any code.
+   - **If you can't reach it:** close the tab, run `mpremote connect /dev/cu.usbmodem3101 resume reset`, and reopen the tab within 5 s.
+   - **Record** "hard reset" and whether your tab got the port back. If another tab got it, record that and stop C-R.
+3. **CR3:** within 60 s of the first heartbeat, send `glow_shake` to both wands the normal way in the app. This is the first distribute since boot.
+   - **Record:**
+     - snapshots, console and both wand logs, as in C2;
+     - the time of any "Lost" toast;
+     - the longest heartbeat gap;
+     - the NO_MEM lines, if the console shows them.
+4. **CR4: if the "Lost" toast appears**, run in order:
+   1. **C3:** X, then Esc, then a click outside, with a snapshot and the console lines after each;
+   2. **C5:** in-page Connect. Record any InvalidStateError, whether the picker opens (press Esc if it does), and whether heartbeats arrive while Connect shows;
+   3. **C6:** reload, then hard reload, then `chrome://device-log`;
+   4. **C7:** close the tab, then run lsof 3 times, 5 s apart.
+5. **CR5: if there's no "Lost" toast,** repeat CR2–CR3, up to 3 fresh boots in all. If none of the 3 hangs, record `hang not reproduced in the app`.
+
+### Then M1: H2a measurement (terminal; only with your tab closed and lsof showing 3101 free)
+
+- **Method:** the one in `d1_verify_mem.txt` (largest free block, free and minimum), read only after the step named.
+- **Three fresh boots** (`mpremote connect /dev/cu.usbmodem3101 resume reset`), with a separate reading on each:
+  - **(a)** after boot, no distribute;
+  - **(b)** after a failed first distribute with `drive_hb` (the earlier A1 sequence);
+  - **(c)** after a failed first distribute followed by a clean re-run.
+- **Record** the NO_MEM count for each distribute.
+- **Don't change any code.**
+
+### Then
+
+- Push with a `## C-R and M1` section in PROGRESS.md, using hypothesis IDs.
+- Keep polling for `RETEST READY`.
+
 ## Entry 1 (2026-12-05 13:20 UTC)
 - **Status:** no change. Run the v3 sequence (S, P, C, A, End).
 - **Retest coming:** once the fix branches are ready, an entry here will say `RETEST READY` and name the retest prompt's path on this branch. Until then, after End, keep polling as your prompt says.
