@@ -1,0 +1,141 @@
+[   0.0s] # monitor: port opened
+[   0.1s] ESP-ROM:esp32c6-20220919
+[   0.1s] Build:Sep 19 2022
+[   0.1s] rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+[   0.1s] Saved PC:0x4001975a
+[   0.1s] SPIWP:0xee
+[   0.1s] mode:DIO, clock div:2
+[   0.1s] load:0x40875730,len:0xdbc
+[   0.1s] load:0x4086b910,len:0xc34
+[   0.1s] load:0x4086e610,len:0x2e3c
+[   0.1s] entry 0x4086b910
+[   3.4s] # booting -- Ctrl-C within 2s to stay at the REPL
+[   5.4s] 
+[   5.4s] ==================================================
+[   5.4s]   Mini Splat Companion 0.2.0  (hub type splat_mini)
+[   5.4s] ==================================================
+[   5.5s]   ESPNow: active (MAC: B4:3A:45:80:CC:1C)
+[   5.7s]   Battery: 4.19V, 100.3%
+[   7.1s]   Splat: pinned AB:42:00:00:5D:D0
+[   7.2s] {"hub": "splat_mini", "games": ["jumpin", "splatmap"], "version": "0.2.0", "device": "splat_mini", "type": "identity"}
+[   7.2s] 
+[   7.2s]   Waiting: Splat link, start_game / code_push over ESP-NOW
+[   7.2s] 
+[   7.2s]   SplatHub: unit 0 -> AB:42:00:00:5D:D0
+[   8.1s]   SplatLink: ready, Splat AB:42:00:00:5D:D0 (connects=1)
+[   8.2s]   Splat connected
+[  12.2s] {"up": 11364, "type": "heartbeat"}
+[  17.2s] {"up": 16365, "type": "heartbeat"}
+[  22.2s] {"up": 21365, "type": "heartbeat"}
+[  27.2s] {"up": 26372, "type": "heartbeat"}
+[  32.2s] {"up": 31373, "type": "heartbeat"}
+[  37.2s] {"up": 36374, "type": "heartbeat"}
+[  42.2s] {"up": 41374, "type": "heartbeat"}
+[  47.2s] {"up": 46374, "type": "heartbeat"}
+[  52.2s] {"up": 51375, "type": "heartbeat"}
+[  57.2s] {"up": 56376, "type": "heartbeat"}
+[  62.2s] {"up": 61376, "type": "heartbeat"}
+[  67.2s] {"up": 66378, "type": "heartbeat"}
+[  72.2s] {"up": 71378, "type": "heartbeat"}
+[  77.2s] {"up": 76379, "type": "heartbeat"}
+[  82.2s] {"up": 81380, "type": "heartbeat"}
+[  87.2s] {"up": 86380, "type": "heartbeat"}
+[  92.2s] {"up": 91383, "type": "heartbeat"}
+[  97.2s] {"up": 96383, "type": "heartbeat"}
+[ 102.2s] {"up": 101384, "type": "heartbeat"}
+[ 107.2s] {"up": 106386, "type": "heartbeat"}
+[ 112.2s] {"up": 111394, "type": "heartbeat"}
+[ 117.2s] {"up": 116395, "type": "heartbeat"}
+[ 122.2s] {"up": 121395, "type": "heartbeat"}
+[ 127.2s] {"up": 126395, "type": "heartbeat"}
+[ 132.2s] {"up": 131395, "type": "heartbeat"}
+[ 137.2s] {"up": 136395, "type": "heartbeat"}
+[ 142.2s] {"up": 141395, "type": "heartbeat"}
+[ 147.2s] {"up": 146395, "type": "heartbeat"}
+[ 152.2s] {"up": 151395, "type": "heartbeat"}
+[ 157.2s] {"up": 156395, "type": "heartbeat"}
+[ 162.2s] {"up": 161396, "type": "heartbeat"}
+[ 167.2s] {"up": 166396, "type": "heartbeat"}
+[ 172.2s] {"up": 171396, "type": "heartbeat"}
+[ 177.2s] {"up": 176396, "type": "heartbeat"}
+[ 182.2s] {"up": 181397, "type": "heartbeat"}
+[ 187.2s] {"up": 186399, "type": "heartbeat"}
+[ 192.2s] {"up": 191399, "type": "heartbeat"}
+[ 197.2s] {"up": 196399, "type": "heartbeat"}
+[ 202.2s] {"up": 201401, "type": "heartbeat"}
+[ 207.2s] {"up": 206401, "type": "heartbeat"}
+[ 212.2s] {"up": 211401, "type": "heartbeat"}
+[ 217.2s] {"up": 216402, "type": "heartbeat"}
+[ 222.2s] {"up": 221408, "type": "heartbeat"}
+[ 227.2s] {"up": 226411, "type": "heartbeat"}
+[ 232.2s] {"up": 231414, "type": "heartbeat"}
+[ 237.2s] {"up": 236414, "type": "heartbeat"}
+[ 242.2s] {"up": 241414, "type": "heartbeat"}
+[ 247.2s] {"up": 246416, "type": "heartbeat"}
+[ 252.2s] {"up": 251417, "type": "heartbeat"}
+[ 257.2s] {"up": 256418, "type": "heartbeat"}
+[ 262.2s] {"up": 261419, "type": "heartbeat"}
+[ 267.2s] {"up": 266421, "type": "heartbeat"}
+[ 272.2s] {"up": 271422, "type": "heartbeat"}
+[ 277.2s] {"up": 276423, "type": "heartbeat"}
+[ 282.2s] {"up": 281424, "type": "heartbeat"}
+[ 287.2s] {"up": 286424, "type": "heartbeat"}
+[ 292.2s] {"up": 291424, "type": "heartbeat"}
+[ 297.2s] {"up": 296425, "type": "heartbeat"}
+[ 302.2s] {"up": 301426, "type": "heartbeat"}
+[ 307.2s] {"up": 306426, "type": "heartbeat"}
+[ 312.2s] {"up": 311426, "type": "heartbeat"}
+[ 317.2s] {"up": 316427, "type": "heartbeat"}
+[ 322.2s] {"up": 321427, "type": "heartbeat"}
+[ 327.2s] {"up": 326427, "type": "heartbeat"}
+[ 332.2s] {"up": 331427, "type": "heartbeat"}
+[ 337.2s] {"up": 336437, "type": "heartbeat"}
+[ 342.2s] {"up": 341438, "type": "heartbeat"}
+[ 347.2s] {"up": 346440, "type": "heartbeat"}
+[ 352.2s] {"up": 351440, "type": "heartbeat"}
+[ 357.2s] {"up": 356440, "type": "heartbeat"}
+[ 362.2s] {"up": 361441, "type": "heartbeat"}
+[ 367.2s] {"up": 366441, "type": "heartbeat"}
+[ 372.2s] {"up": 371441, "type": "heartbeat"}
+[ 377.2s] {"up": 376441, "type": "heartbeat"}
+[ 382.2s] {"up": 381442, "type": "heartbeat"}
+[ 387.2s] {"up": 386443, "type": "heartbeat"}
+[ 392.2s] {"up": 391443, "type": "heartbeat"}
+[ 397.2s] {"up": 396443, "type": "heartbeat"}
+[ 402.2s] {"up": 401443, "type": "heartbeat"}
+[ 407.2s] {"up": 406445, "type": "heartbeat"}
+[ 412.2s] {"up": 411445, "type": "heartbeat"}
+[ 417.2s] {"up": 416445, "type": "heartbeat"}
+[ 422.2s] {"up": 421445, "type": "heartbeat"}
+[ 427.2s] {"up": 426453, "type": "heartbeat"}
+[ 432.3s] {"up": 431455, "type": "heartbeat"}
+[ 437.3s] {"up": 436455, "type": "heartbeat"}
+[ 442.3s] {"up": 441455, "type": "heartbeat"}
+[ 447.3s] {"up": 446455, "type": "heartbeat"}
+[ 452.3s] {"up": 451470, "type": "heartbeat"}
+[ 457.3s] {"up": 456473, "type": "heartbeat"}
+[ 462.3s] {"up": 461473, "type": "heartbeat"}
+[ 467.3s] {"up": 466473, "type": "heartbeat"}
+[ 472.3s] {"up": 471474, "type": "heartbeat"}
+[ 477.3s] {"up": 476477, "type": "heartbeat"}
+[ 482.3s] {"up": 481478, "type": "heartbeat"}
+[ 487.3s] {"up": 486479, "type": "heartbeat"}
+[ 492.3s] {"up": 491479, "type": "heartbeat"}
+[ 497.3s] {"up": 496480, "type": "heartbeat"}
+[ 502.3s] {"up": 501480, "type": "heartbeat"}
+[ 507.3s] {"up": 506480, "type": "heartbeat"}
+[ 512.3s] {"up": 511480, "type": "heartbeat"}
+[ 517.3s] {"up": 516480, "type": "heartbeat"}
+[ 522.3s] {"up": 521480, "type": "heartbeat"}
+[ 527.3s] {"up": 526480, "type": "heartbeat"}
+[ 532.3s] {"up": 531481, "type": "heartbeat"}
+[ 537.3s] {"up": 536481, "type": "heartbeat"}
+[ 542.3s] {"up": 541482, "type": "heartbeat"}
+[ 547.3s] {"up": 546482, "type": "heartbeat"}
+[ 552.3s] {"up": 551483, "type": "heartbeat"}
+[ 557.3s] {"up": 556483, "type": "heartbeat"}
+[ 562.3s] {"up": 561485, "type": "heartbeat"}
+[ 567.3s] {"up": 566502, "type": "heartbeat"}
+[ 572.3s] {"up": 571502, "type": "heartbeat"}
+[ 577.3s] {"up": 576502, "type": "heartbeat"}
+[ 582.3s] {"up": 581502, "type": "heartbeat"}

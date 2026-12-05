@@ -59,6 +59,7 @@ files may still send several blocks in one reply.
 - Import only modules named in the device section or in the standard list below.
 - Standard modules available: `machine`, `time`, `math`, `random`, `json`, `struct`, `sys`, `gc`.
   `network` and `espnow` exist but belong to the ESP-NOW manager — never use them directly.
+  From `espnow_manager`, import only `get_unique_id` (see "One decider" in game patterns).
 
 ## Size budget
 

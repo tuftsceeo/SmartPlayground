@@ -224,8 +224,10 @@ class BboxServer:
             "fleet.find": self.do_fleet_find,
             "fleet.set": self.do_fleet_set,
             "fleet.start": self.do_fleet_start,
+            "fleet.stop": self.do_fleet_stop,
             "fleet.distribute": self.do_fleet_distribute,
             "fleet.cancel": self.do_fleet_cancel,
+            "card.exit": self.do_card_exit,
             "reboot": self.do_reboot,
             "games.list": self.do_games_list,
             "games.select": self.do_games_select,
@@ -308,18 +310,17 @@ class BboxServer:
         self.link.send(self._mode_payload(rid))
 
     def _repaint(self):
-        if self._mode == MODE_WRITE:
-            if self._write_state == W_GROUP:
-                group = self._current_group()
-                self.ui.paint_tag_group(
-                    group[0] if group else "", self._group_rows(),
-                    self._group_cursor, self._written,
-                    read_only=(self._current_entry() == READ_ENTRY))
-            else:
-                self.ui.paint_tag_list(self._entries, self._cursor,
-                                      self._pulls.get(self._active, 0))
+        # The menu shows in both modes: Utilities and the built-in games
+        # need no loaded game. The mode still reports to the app unchanged.
+        if self._write_state == W_GROUP:
+            group = self._current_group()
+            self.ui.paint_tag_group(
+                group[0] if group else "", self._group_rows(),
+                self._group_cursor, self._written,
+                read_only=(self._current_entry() == READ_ENTRY))
         else:
-            self.ui.paint_idle(self.linked)
+            self.ui.paint_tag_list(self._entries, self._cursor,
+                                  self._pulls.get(self._active, 0))
 
     # tags.* -- the app's Make-tags walkthrough; tag_cmds.py has the steps.
     def do_tags(self, cmd, rid):
@@ -736,9 +737,16 @@ class BboxServer:
             groups.append((self._index[slug].get("name") or slug, tags))
         if not groups:
             groups.append(("Games", list(TAG_LIST)))
+        slugs = list(self._index) or [None]     # None: the "Games" placeholder
+        import builtin_games    # wand built-ins: Play + their cards, no Code
+        for slug, name, tags in builtin_games.GAMES:
+            if slug not in self._index:
+                slugs.append(slug)
+                groups.append((name, [slug] + list(tags)))
         groups.append((UTILITY_GROUP, list(UTILITY_TAGS) + [READ_ENTRY, SPLAT_ENTRY]))
 
         self._groups = groups
+        self._group_slugs = slugs   # tag_cmds: slug of each game group, in order
         self._entries = [title for title, _ in groups]
         self._cursor = 0
         self._group_cursor = 0
@@ -855,6 +863,18 @@ class BboxServer:
             self.fleet = Fleet(self.link, self.ui)
         return self.fleet
 
+    # Leave a card screen for the menu, as BtnB then "< back" would,
+    # and bring the radio back so a retried fleet.* is served. The field
+    # goes off in _to_menu() before _serve() raises the radio.
+    def do_card_exit(self, cmd, rid):
+        if self._write_state == W_SCAN:
+            self._tag_event("failed", "cancelled")
+        if self._write_state != W_MENU:
+            self._to_menu()
+        self._serve()
+        self.link.send({"type": "ok", "id": rid, "cmd": "card.exit",
+                        "radio": self.code.is_on})
+
     def do_fleet_scan(self, cmd, rid):
         fl = self._fleet_ready(rid)
         if fl is None:
@@ -942,6 +962,17 @@ class BboxServer:
             return
         self.link.send({"type": "ok", "id": rid, "cmd": "fleet.start", "slug": slug,
                         "total": len(macs), "acked": fl.start(self.code.mgr, slug, macs)})
+
+    def do_fleet_stop(self, cmd, rid):
+        macs = cmd.get("macs")
+        if not isinstance(macs, list) or not macs:
+            self.link.send({"type": "error", "id": rid, "code": "no_macs"})
+            return
+        fl = self._fleet_ready(rid)
+        if fl is None:
+            return
+        self.link.send({"type": "ok", "id": rid, "cmd": "fleet.stop",
+                        "total": len(macs), "acked": fl.stop(self.code.mgr, macs)})
 
     def do_fleet_cancel(self, cmd, rid):
         self._fleet_cancel("cancelled")
@@ -1292,8 +1323,7 @@ class BboxServer:
             while self.running:
                 self.link.pump(idle_ms=20, drain_ms=40)
                 self._buttons.update()
-                if self._mode == MODE_WRITE:
-                    self._poll_write()
+                self._poll_write()     # menu works with no game loaded too
                 self._serve()
                 now = time.ticks_ms()
                 if time.ticks_diff(now, last_hb) > HEARTBEAT_MS:

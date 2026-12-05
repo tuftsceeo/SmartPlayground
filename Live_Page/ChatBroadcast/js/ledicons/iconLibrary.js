@@ -154,6 +154,17 @@ export function getIcon(name) {
     return null;
 }
 
+/**
+ * True when the icon this game would draw is the shipped default, unchanged.
+ * Every Icon Display already has it (defaultIcons.js is generated from the
+ * display's own icons/), so an upload sends only the other icons.
+ */
+export function isDefaultIcon(name) {
+    const d = DEFAULT_ICONS[name];
+    const g = getIcon(name);
+    return !!d && !!g && g.length === d.length && g.every((v, i) => v === d[i]);
+}
+
 /** True when THIS GAME has its own version of the icon. */
 export function isCustom(name) {
     return Object.prototype.hasOwnProperty.call(gameIcons, name);

@@ -55,6 +55,20 @@ const HALVES = {
  * solid to 30% of the window's radius and blends into outside by 60%; left
  * is solid to 38% of its width and blends into right by 62%. */
 const RING_BLEND = [0.3, 0.6];
+
+/** splat_api waiting(): one lit LED on the inner ring (js/splats.js
+ * PARTS.inner). Drawn as a dot at that LED's arm, clockwise from the
+ * lower-left arm (Splat LED layout, SplatCompanions/mini_splat.py), in
+ * degrees clockwise from the top; the inner zones then stay gray. */
+const SPIN_ANGLE = { 0: 225, 2: 270, 4: 0, 6: 45, 8: 90, 10: 135, 12: 180 };
+const SPIN_CENTER = [128, 127];
+const SPIN_RADIUS = 48;
+
+/** The one lit inner-ring LED's index, or null (none or several lit). */
+export function spinnerLed(splat) {
+  const lit = Object.keys(SPIN_ANGLE).map(Number).filter((i) => splat.leds[i].some(Boolean));
+  return lit.length === 1 ? lit[0] : null;
+}
 const SIDE_BLEND = [0.38, 0.62];
 
 /** The window's diffuser: an unlit LED is the same gray, so an off Splat
@@ -182,6 +196,7 @@ export function createSplatToy(splat, { onButton, label = "Splat", size = 56 }) 
         <path class="zone ring" d="${BLOB}" fill="url(#${clip}-left)"/>
         <path class="zone ring" d="${BLOB}" fill="url(#${clip}-right)" mask="url(#${clip}-mask)"/>
         <path class="zone side" d="${BLOB}" fill="url(#${clip}-side)"/>
+        <circle class="spin" r="16" style="display:none"/>
       </g>
     </svg>`;
   const grad = {
@@ -190,6 +205,7 @@ export function createSplatToy(splat, { onButton, label = "Splat", size = 56 }) 
     side: btn.querySelector(`#${clip}-side`),
   };
   const sideLayer = btn.querySelector(".zone.side");
+  const spinDot = btn.querySelector(".spin");
   let lastKey = null;
   let heard = splat.sounds;
   let releaseAt = 0;
@@ -239,8 +255,20 @@ export function createSplatToy(splat, { onButton, label = "Splat", size = 56 }) 
       const rgb = splat.ready && idx.map((i) => splat.leds[i]).find((c) => c.some(Boolean));
       return rgb ? screenRgb(rgb) : null;
     };
+    const spin = splat.ready ? spinnerLed(splat) : null;
     const z = {};
-    for (const [h, ids] of Object.entries(HALVES)) z[h] = { inner: zone(ids.inner), outer: zone(ids.outer) };
+    for (const [h, ids] of Object.entries(HALVES)) {
+      z[h] = { inner: spin === null ? zone(ids.inner) : null, outer: zone(ids.outer) };
+    }
+    if (spin === null) spinDot.style.display = "none";
+    else {
+      const a = (SPIN_ANGLE[spin] * Math.PI) / 180;
+      spinDot.setAttribute("cx", (SPIN_CENTER[0] + SPIN_RADIUS * Math.sin(a)).toFixed(1));
+      spinDot.setAttribute("cy", (SPIN_CENTER[1] - SPIN_RADIUS * Math.cos(a)).toFixed(1));
+      const [r, g, b] = screenRgb(splat.leds[spin]);
+      spinDot.setAttribute("fill", `rgb(${r}, ${g}, ${b})`);
+      spinDot.style.display = "";
+    }
     const key = JSON.stringify(z);
     if (key !== lastKey) {
       lastKey = key;

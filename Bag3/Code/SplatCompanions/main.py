@@ -56,19 +56,19 @@ FIND_SOUND = "cat"      # the user's pick (2026-12-02); notes droned on hardware
 # No light sensor: a fixed brightness.MULTIPLIER stands in for the wand's
 # OPT3002 calibration. The leds wrapper applies it to every pixel write.
 FIXED_BRIGHTNESS = 0.1   # user 2026-12-02: 0.5 was far too bright
-# ID code: 6 colours, not the 12 ID_COLORS. At 0.1 x 0.45-0.60 each channel
-# gets 0-15 of 255, so leds.py's colours merged (purple read as blue, yellow as
-# pale green, orange as red). These are set for that level: full-scale, with more
-# red in purple and yellow (the green die is brighter per step). Not yet
-# checked by eye (2026-12-02).
-ID_CODE_COLORS = ("RED", "YELLOW", "GREEN", "CYAN", "BLUE", "PURPLE")
-ID_RGB = {"RED": (240, 0, 0), "YELLOW": (240, 90, 0), "GREEN": (0, 240, 0),
-          "CYAN": (0, 150, 240), "BLUE": (0, 0, 255), "PURPLE": (150, 0, 255)}
+# ID code: 8 colours, not the 12 ID_COLORS. Set by eye against a wand
+# 2026-12-03 (two companions, a gap between lights): each value is the tuned
+# peak pixel x 17, so 0.6 (BREATH_HI) x 0.1 (FIXED_BRIGHTNESS) brings it back to
+# that pixel (red 7, 0, 0; purple 5, 0, 8). Dimmer than before by design.
+ID_CODE_COLORS = ("RED", "YELLOW", "GREEN", "CYAN", "BLUE", "PURPLE", "WHITE", "PINK")
+ID_RGB = {"RED": (119, 0, 0), "YELLOW": (119, 85, 0), "GREEN": (0, 119, 0),
+          "CYAN": (0, 119, 102), "BLUE": (0, 0, 136), "PURPLE": (85, 0, 136),
+          "WHITE": (119, 136, 102), "PINK": (136, 17, 51)}
 JOIN_REPEAT_MS = 2000   # splat_join copies (the wand sends 3) ignored this long
 HEARTBEAT_MS = 5000
 SOC_REFRESH_MS = 60_000
 
-BUILTIN_GAMES = ("jumpin",)
+BUILTIN_GAMES = ("jumpin", "splat_piano")
 
 
 def _emit(obj):
@@ -114,6 +114,7 @@ _pending_push = None    # (slug, host, replace) from a Dial/Box code_push
 cfg = {}                # /device.json (device_cfg), loaded in _boot()
 _running = None         # slug of the game running now (status "r")
 _join_at = None         # ((cls, name), ticks_ms) of the last splat_join acted on
+_claim_until = None     # ticks_ms end of the green "claimed" hold, or None
 
 
 _last_status = None     # cache for _status_tick; cleared by anything that draws
@@ -143,10 +144,21 @@ class _StartGameCapture:
     def __init__(self, enow):
         self._enow = enow
         self.pending_name = None
+        self._found = None
 
     def poll(self, timeout_ms=0):
         _status_tick(time.ticks_ms())   # the ID code keeps running in games
         mt, data, mac = self._enow.poll(timeout_ms)
+        if mt == "start_game" and isinstance(data, dict) and data.get("name") == "finddevice":
+            # Find Me during a game: Splat sound, keep the game (copies within 3 s ignored).
+            now = time.ticks_ms()
+            if self._found is None or time.ticks_diff(now, self._found) > 3000:
+                self._found = now
+                print(f"findme: kept {_running}")
+                u = splat.group.unit(0)
+                if u.connected:
+                    u.sound(FIND_SOUND)
+            return None, None, None
         if mt == "set_config":
             _apply_config(self._enow, data, mac)
             return None, None, None
@@ -240,11 +252,10 @@ def _run_games(name, enow, batt):
         wrapper = _StartGameCapture(enow)
         net = None
         if local is not None:
-            if local > 1 or not splat.connected:
-                have = 1 if splat.connected else 0
-                print("  [FAIL] %s needs %d Splat(s), %d connected" % (name, local, have))
+            if local > 1:   # the mini drives one Splat: refuse games needing more
+                print("  [FAIL] %s needs %d Splats, the mini has 1" % (name, local))
                 _emit({"type": "error", "where": "game_load", "slug": name,
-                       "err": "needs %d Splat(s), %d connected" % (local, have)})
+                       "err": "needs %d Splats, the mini has 1" % local})
                 _flash(AMBER)
                 _unload_game(name)
                 return
@@ -420,11 +431,14 @@ def _take_join(enow, data):
         return None
     _join_at = (key, now)
     import device_cfg
+    old = cfg.get("cls")
     try:
         cfg = device_cfg.set_cls(cfg, data.get("cls"))
     except OSError as e:
         print("  [WARN] splat_join cls not saved: %s" % e)
     enow.cls = cfg.get("cls")
+    if cfg.get("cls") and cfg.get("cls") != old:
+        _claimed(now)
     name = data.get("name")
     if not name:
         return None
@@ -438,11 +452,11 @@ def _take_join(enow, data):
 
 def _id_code_names(b):
     """The companion ID code from address bytes b (message-format.md, "Splat
-    companion ID code"): the last 3 bytes as one number, read as 3 base-6
+    companion ID code"): the last 3 bytes as one number, read as 3 base-8
     digits (lowest first) over ID_CODE_COLORS. All of a batch share b[-3], so
     the old per-byte rule gave every companion the same light 1 (2026-12-02)."""
     n = len(ID_CODE_COLORS)
-    v = (b[-3] << 16) | (b[-2] << 8) | b[-1]
+    v = ((b[-3] << 16) | (b[-2] << 8) | b[-1]) >> 2   # ESP32 MACs end in a multiple of 4
     i1 = v % n
     v //= n
     i2 = v % n
@@ -460,6 +474,17 @@ def _id_code():
     from espnow_manager import get_own_mac
     b = [int(x, 16) for x in get_own_mac().split(":")]
     return tuple(ID_RGB[name] for name in _id_code_names(b))
+
+
+def _splat_id_code():
+    """The ID code in the Splat's calibrated colours, always taken from the
+    library (splat_api.COLOR_RGB, tuned against the wand); ID_RGB is tuned
+    for the companion's 3 lights."""
+    from espnow_manager import get_own_mac
+    from splat_api import COLOR_RGB
+    b = [int(x, 16) for x in get_own_mac().split(":")]
+    return tuple(COLOR_RGB["turn" + name.lower()]
+                 for name in _id_code_names(b))
 
 
 def _find_me(enow):
@@ -534,8 +559,24 @@ def _status_pixels(code, linked, soc, now_ms):
     return tuple(_scale(c, k) for c in code)
 
 
+def _claimed(now_ms):
+    """New cls taken: hold the lights green ~600 ms (the wand's claim check),
+    drawn by _status_tick so nothing blocks; status resumes after."""
+    global _claim_until
+    _claim_until = time.ticks_add(now_ms, 600)
+    _invalidate()
+
+
 def _status_tick(now_ms):
-    global _last_status, _breath_at, _soc, _soc_ms
+    global _last_status, _breath_at, _soc, _soc_ms, _claim_until
+    if _claim_until is not None:
+        if time.ticks_diff(_claim_until, now_ms) > 0:
+            if _last_status != "claim":
+                _last_status = "claim"
+                leds.fill(GREEN)
+            return
+        _claim_until = None
+        _invalidate()
     if (_last_status is not None
             and time.ticks_diff(now_ms, _breath_at) < BREATH_STEP_MS):
         return
@@ -596,8 +637,8 @@ def _boot():
     import mini_splat
     splat = mini_splat.MiniSplat()
     splat.code = _id_code()
-    print("  Splat: %s" % ("pinned " + mini_splat._read_mac() if mini_splat._read_mac()
-                           else "first Splat found by name"))
+    splat.splat_code = _splat_id_code()
+    print("  Splat: first Splat found by name (no pairing kept)")
     _emit({"type": "identity", "device": "splat_mini", "version": MINI_VERSION,
            "hub": HUB_TYPE, "games": sorted(list(BUILTIN_GAMES) + game_store.slugs())})
     leds.off()
@@ -652,8 +693,9 @@ def main():
 
             if splat.take_connect():
                 print("  Splat connected")
-                splat.glow()
                 _flash(BLUE, 2)
+            if splat.take_settled():     # ID code on the Splat once the link holds
+                splat.glow()
             for i, ev in splat.poll():
                 if ev == "press":
                     _invalidate()

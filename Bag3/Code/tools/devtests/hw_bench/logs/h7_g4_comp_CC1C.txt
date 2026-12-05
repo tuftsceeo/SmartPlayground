@@ -1,0 +1,14 @@
+[ 868.9s] {"type": "pull", "result": "True", "slug": "frog_tap", "why": "", "host": "5094", "total_ms": 1955, "bytes": 1088}
+[ 870.2s] {"slug": "frog_tap", "type": "game_start"}
+[ 891.9s] {"slug": "frog_tap", "type": "game_end"}
+[ 892.4s] {"slug": "frog_tap", "type": "game_start"}
+[1153.9s] {"slug": "frog_tap", "type": "game_end"}
+[1154.1s] {"up": 2445093, "type": "heartbeat"}
+[1154.1s] # getcode (slug='color_match' host='5094') via espnow
+[1154.4s] [ENX] receiving /games/color_match.py from 3C:DC:75:EE:50:94: 1244 bytes, 6 chunks
+[1154.7s] [ENX] pre-compile: 1244 B source, gc free 148720, idf largest 10240
+[1154.8s] [ENX] OK color_match.py: 1244 B total 620 ms (offer 209, body 119, verify 257) 10.2 KB/s body, gets=1 frames=6 dup=0 min_gc_free=137520
+[1154.8s] {"type": "pull", "result": "True", "slug": "color_match", "why": "", "host": "5094", "total_ms": 620, "bytes": 1244}
+[1156.2s] {"slug": "color_match", "type": "game_start"}
+[1176.4s] {"slug": "color_match", "type": "game_end"}
+[1176.9s] {"slug": "color_match", "type": "game_start"}

@@ -13,7 +13,7 @@ Serial events (to the app):
 
 ESP-NOW messages (to devices):
     status_poll, find_device {mac, cls}, set_config {mac, cls, nk/sh/co/gm},
-    start_game {name, cls}, code_push {mac, slug, host, cls[, replace]} (replace: str, or {mac: str} per device)
+    start_game {name, cls}, stop {cls}, code_push {mac, slug, host, cls[, replace]} (replace: str, or {mac: str} per device)
 
 A device answers code_push with the normal getcode pull (code_req ...
 code_done); its code_done is the completion signal, reported by
@@ -104,6 +104,12 @@ class Fleet:
         """start_game one-to-one to each device. Returns the acked macs."""
         self.mgr = mgr
         msg = {"type": "start_game", "name": slug, "cls": HOST_ID}
+        return [m for m in macs if self._send_one(m, msg)]
+
+    def stop(self, mgr, macs):
+        """stop one-to-one to each device. Returns the acked macs."""
+        self.mgr = mgr
+        msg = {"type": "stop", "cls": HOST_ID}
         return [m for m in macs if self._send_one(m, msg)]
 
     def distribute(self, mgr, slug, macs, replace=None):

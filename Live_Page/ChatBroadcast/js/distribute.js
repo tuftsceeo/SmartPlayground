@@ -74,11 +74,11 @@ export const ID_COLORS = ["RED", "ORANGE", "YELLOW", "LIME", "GREEN", "TEAL", "C
  * A Splat companion's 3-colour ID code from its address, as its 3 lights and
  * its paired Splat show it (message-format.md, "Splat companion ID code").
  */
-export const ID_CODE_COLORS = ["RED", "YELLOW", "GREEN", "CYAN", "BLUE", "PURPLE"];
+export const ID_CODE_COLORS = ["RED", "YELLOW", "GREEN", "CYAN", "BLUE", "PURPLE", "WHITE", "PINK"];
 export function companionCode(mac) {
   const b = String(mac || "").split(/[:-]/).map((h) => parseInt(h, 16) || 0);
   const n = ID_CODE_COLORS.length;
-  let v = (b.at(-3) << 16) | (b.at(-2) << 8) | b.at(-1);
+  let v = ((b.at(-3) << 16) | (b.at(-2) << 8) | b.at(-1)) >> 2;   // ESP32 MACs end in a multiple of 4
   const i1 = v % n; v = Math.floor(v / n);
   let i2 = v % n; v = Math.floor(v / n);
   let i3 = v % n;
@@ -274,11 +274,17 @@ export class DistributeState {
     if (Array.isArray(fields.gm)) row.gm = fields.gm;
   }
 
-  /** Selected Mine rows that hold `slug` (or just got it): fleet.start targets. */
+  /** Selected Mine rows that hold `slug` (or just got it): fleet.start targets.
+   *  A row whose send failed in this run is left out, even if it held an older copy. */
   startMacs(slug) {
-    return this.rows.filter((r) => r.selected && this.group(r) === "mine"
+    return this.rows.filter((r) => r.selected && this.group(r) === "mine" && r.status !== "failed"
       && (r.status === "done" || (Array.isArray(r.games) && r.games.some((e) => e[0] === slug))))
       .map((r) => r.mac);
+  }
+
+  /** Selected Mine rows: fleet.stop targets. */
+  stopMacs() {
+    return this.rows.filter((r) => r.selected && this.group(r) === "mine").map((r) => r.mac);
   }
 
   /** Selected rows whose slots are full and do not already hold `slug`. */
@@ -444,6 +450,31 @@ function swatch(name) {
  * `link.state`; `toast` reports errors. Status lines are short in simple
  * mode and full sentences in advanced mode.
  */
+/** The controller refused a fleet.* because it is on a read/write card
+ *  screen (radio off for NFC). See known_issues/2026-12-02-controller-card-mode-blocks-app.md. */
+export function isNotServing(e) {
+  return /^not_serving\b/.test(e?.message ?? "");
+}
+
+export function cardScreenText(name = "Box") {
+  return `The ${name} is on a card screen — press back on it.`;
+}
+
+/** fleet.scan; on not_serving, send card.exit once (back to home, radio on)
+ *  and retry the scan once. Firmware without card.exit answers it with an
+ *  error, and the retry's not_serving is what the caller sees. */
+export async function scanLeavingCardScreen(sendCmd) {
+  try {
+    return await sendCmd({ cmd: "fleet.scan" });
+  } catch (e) {
+    if (!isNotServing(e)) throw e;
+  }
+  try {
+    await sendCmd({ cmd: "card.exit" });
+  } catch (_) { /* older firmware: fall through to the retry */ }
+  return await sendCmd({ cmd: "fleet.scan" });
+}
+
 export class DistributeOverlay {
   constructor({ app, showOverlay, hideOverlay, toast }) {
     this.app = app;
@@ -468,6 +499,13 @@ export class DistributeOverlay {
     this.startBtn.className = "btn-secondary hidden";
     send.before(this.startBtn);
     this.startBtn.addEventListener("click", () => this.start());
+    // Stop: fleet.stop to the chosen Mine devices; their running game exits.
+    this.stopBtn = document.createElement("button");
+    this.stopBtn.type = "button";
+    this.stopBtn.id = "btn-dist-stop";
+    this.stopBtn.className = "btn-secondary hidden";
+    send.before(this.stopBtn);
+    this.stopBtn.addEventListener("click", () => this.stop());
     this.el("btn-dist-close-x").addEventListener("click", () => this.close());
     this.el("btn-dist-rescan").addEventListener("click", () => this.scan());
     send.addEventListener("click", () => {
@@ -598,10 +636,12 @@ export class DistributeOverlay {
     this._setStatus(isSimple() ? "Looking…" : "Looking for wands and stations…");
     this.render();
     try {
-      await this.device.sendCmd({ cmd: "fleet.scan" });
+      await scanLeavingCardScreen((cmd) => this.device.sendCmd(cmd));
     } catch (e) {
       this.state.endScan();
-      this._setStatus(isSimple() ? "Scan failed." : `Scan failed: ${e.message}`);
+      const name = this.device?.deviceInfo?.device === "broadcast_dial" ? "Dial" : "Box";
+      this._setStatus(isNotServing(e) ? cardScreenText(name)
+        : isSimple() ? "Scan failed." : `Scan failed: ${e.message}`);
       this.toast(`Scan failed: ${e.message}`, true);
       this.render();
     }
@@ -643,6 +683,21 @@ export class DistributeOverlay {
     } catch (e) {
       this._setStatus(isSimple() ? "Start failed." : `Start failed: ${e.message}`);
       this.toast(`Start failed: ${e.message}`, true);
+    }
+  }
+
+  /** fleet.stop: the chosen Mine devices stop their game. */
+  async stop() {
+    const macs = this.state.stopMacs();
+    if (!macs.length) return;
+    try {
+      const res = await this.device.sendCmd({ cmd: "fleet.stop", macs },
+        { timeoutMs: 5000 + 500 * macs.length });
+      const n = Array.isArray(res?.acked) ? res.acked.length : macs.length;
+      this._setStatus(`Stopped on ${n} of ${macs.length}.`);
+    } catch (e) {
+      this._setStatus(isSimple() ? "Stop failed." : `Stop failed: ${e.message}`);
+      this.toast(`Stop failed: ${e.message}`, true);
     }
   }
 
@@ -975,5 +1030,8 @@ export class DistributeOverlay {
     const starts = s.startMacs(this.slug).length;
     this.startBtn.classList.toggle("hidden", this.view || !starts || s.running || s.scanning || this.picking || !!this.edit || !!this.push);
     this.startBtn.textContent = `Start on ${starts}`;
+    const stops = s.stopMacs().length;
+    this.stopBtn.classList.toggle("hidden", this.view || !stops || s.running || s.scanning || this.picking || !!this.edit || !!this.push);
+    this.stopBtn.textContent = `Stop on ${stops}`;
   }
 }

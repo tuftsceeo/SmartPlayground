@@ -91,16 +91,18 @@ def delete_icon(name):
     return n
 
 
-def scale_into(src, sw, sh, dst, dw, dh):
+def scale_into(src, sw, sh, dst, dw, dh, factor=None):
     """Block-scale a smaller icon up onto a bigger panel, centred.
 
     Uses an INTEGER factor rather than stretching to fill: 16/5 is 3.2, so
     filling would make some cells 3px and others 4px, which visibly distorts
-    a glyph drawn on a 5x5 grid. 3x gives a clean 15x15 centred in 16x16 with
-    one row/column of margin -- the same placement icon_test.py already uses
-    for the 5x5 SHAPE_* glyphs.
+    a glyph drawn on a 5x5 grid. By default the largest factor that fits;
+    pass `factor` to choose. shapes.py passes 2 for the 5x5 SHAPE_* glyphs:
+    10x10 sits exactly in the middle of 16x16 (3 px each side), where 3x is
+    15x15 and has to sit one pixel off centre.
     """
-    factor = min(dw // sw, dh // sh)
+    if factor is None:
+        factor = min(dw // sw, dh // sh)
     if factor < 1:
         raise ValueError("cannot scale %dx%d up to %dx%d" % (sw, sh, dw, dh))
     ox = (dw - sw * factor) // 2

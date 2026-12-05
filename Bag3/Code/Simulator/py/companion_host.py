@@ -48,17 +48,17 @@ IDLE_LOOP_MS = 20
 
 
 # The app's ID_CODE_COLORS (ChatBroadcast/js/distribute.js), in order.
-ID_CODE_COLORS = ("RED", "YELLOW", "GREEN", "CYAN", "BLUE", "PURPLE")
+ID_CODE_COLORS = ("RED", "YELLOW", "GREEN", "CYAN", "BLUE", "PURPLE", "WHITE", "PINK")
 
 
 def id_code(mac):
     """The companion's 3-colour ID code from its address (message-format.md,
     "Splat companion ID code"): the last 3 bytes as one number, read as 3
-    base-6 digits (lowest first); c2 steps on if it equals c1, c3 steps on if
+    base-8 digits (lowest first, after dropping the 2 always-zero low bits); c2 steps on if it equals c1, c3 steps on if
     it equals c2."""
     b = [int(x, 16) for x in mac.split(":")]
     n = len(ID_CODE_COLORS)
-    v = (b[-3] << 16) | (b[-2] << 8) | b[-1]
+    v = ((b[-3] << 16) | (b[-2] << 8) | b[-1]) >> 2   # ESP32 MACs end in a multiple of 4
     c1 = v % n
     c2 = (v // n) % n
     c3 = (v // (n * n)) % n
@@ -82,6 +82,7 @@ class GameSplats:
 
     def __init__(self, group):
         self._group = group
+        group.off()             # mini_splat: no leftover ID code in the game
 
     @property
     def count(self):
@@ -172,7 +173,9 @@ class CompanionHost(IconHost):
                     mod = self._exec_transformed(name, None, None, src=self._games[name])
                     play_func = getattr(mod, "play")
                     bad = [k for k in _LOBBY_KEYS if hasattr(mod, k)]
-                    if bad or getattr(mod, "SPLATS_LOCAL", None) != 1:
+                    # main.py: refused only for more than 1 Splat; with none
+                    # connected yet the game starts and the Splat joins later.
+                    if bad or (getattr(mod, "SPLATS_LOCAL", None) or 0) > 1:
                         raise ValueError("%s: needs SPLATS_LOCAL = 1 and no %s"
                                          % (name, ",".join(_LOBBY_KEYS)))
                 except Exception as e:

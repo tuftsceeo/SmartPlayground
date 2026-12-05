@@ -1,0 +1,1668 @@
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.04V, 81.9%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1022 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=1 reset_rc=0 reset_s=0.2 marker=True boot_s=7.8 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.04V, 82.4%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1022 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=2 reset_rc=0 reset_s=0.2 marker=True boot_s=7.8 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.04V, 81.6%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1023 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=3 reset_rc=0 reset_s=0.3 marker=True boot_s=7.8 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106960 gcf=193072 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.03V, 81.4%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 45 lux -> brightness x0.05
+      Boot complete — all systems OK (1025 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=4 reset_rc=0 reset_s=0.2 marker=True boot_s=7.8 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.03V, 83.4%
+      [FAIL] NFC:
+    Traceback (most recent call last):
+      File "wand_main.py", line 983, in _boot
+      File "/lib/pn532.py", line 132, in begin
+      File "/lib/pn532.py", line 118, in _send_command
+      File "/lib/pn532.py", line 91, in _read_ack
+    RuntimeError: Bad ACK
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    MEM tag=main-entry gct=300032 gcu=116448 gcf=183584 idf=183460 idfmax=172032
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: debug
+    ==================================================
+    MEM tag=pre-enow gct=300032 gcu=117328 gcf=182704 idf=183460 idfmax=172032
+    MEMFRAG tag=pre-enow
+    stack: 1796 out of 15360
+    GC: total: 128000, used: 117584, free: 10416, max new split: 172032
+     No. of 1-blocks: 1051, 2-blocks: 358, max blk sz: 282, max free sz: 121
+    GC memory layout; from 40829570:
+    00000000: MDTLhhT=MT=DT==h=Thh==================Mh=======h=======h=hT====h
+    00000400: =======T==MDT==MDT==DDShT==BT===T===T=DBDhBBTB=BB=hSh====h===DSB
+    00000800: =T==h===B=h=======h==========h===h===h=h===BShDSBBB=BBBh===Sh===
+    00000c00: =h==h===hhT====h=======T==T====T==BMDBSBh===h=MSDhhh=T===T===Sh=
+    00001000: ================================================================
+    00001400: ===========h=======h==================h====================h====
+    00001800: ================================h===============================
+    00001c00: ===================h============================================
+    00002000: ===========================h====================================
+    00002400: ================================================================
+    00002800: h===============================================================
+    00002c00: ================================================================
+    00003000: ==============h============ShShShShShShShSh====Sh=Sh=ShSh===Sh==
+    00003400: ====ShST=hShShShSTh==Sh=Sh=Sh==Sh==ShSh==ShSh=ShST=T==h==Sh==ShS
+    00003800: hSh==Sh=ShShSh===Sh==Sh=ST==T=DDh=SFFhSh==ShShSh=Sh=Sh==Sh=Sh=Sh
+    00003c00: ==ShSh=ShSh=Sh=Sh==Sh====ShSh==Sh==Sh=Sh==Sh==Sh=SSFh==Sh===Sh=S
+    00004000: hST=h=Sh=Sh=Sh=Sh=Sh==Sh==ShShSh=Sh==Sh=ShSh=ST=h===============
+    00004400: ================================================================
+    00004800: ==========================================h=========h===hh===hh=
+    00004c00: hh=hhhh=hh=====hh==hhhh========hh==hh=hh=======hh=hhh=======hh==
+    00005000: =hh===============hh==hh===========hh===hh======================
+    00005400: =====hh==hh=hhh==hh==========hh===hh============================
+    00005800: ===hh======hh===hh======hh=========================hh====hh====h
+    00005c00: h=hhh========hh===hh==hh==hh==hh================================
+    00006000: =======================================================hh==hh=hh
+    00006400: hhh=========hh==hhh=====hh===hh=================================
+    00006800: ================================================================
+    00006c00: ================================================================
+    00007000: =============hh=hhhh============T=MDT=DhBAh===============h=====
+    00007400: ======LhT=hBhBB=B=BT=Dh====h====hhMh===DShhh====================
+    00007800: ================================================================
+    00007c00: ================================================================
+    00008000: ================================================================
+    00008400: ===========================================T=BST=MDShhh=======MD
+    00008800: hhh=FFTT====T=Dh=DDDDT==T===h===========h======Th=====h=======h=
+    00008c00: ======SSh==h====T=Sh===FhT=hSSMDShT=h=h=======hT====T===T=====SB
+    00009000: hB=BT=FT==ST===DT===T=ShShB=T=B=B=hShShh=======SShSh=ShShShhh===
+    00009400: =====hB=B=Bh=======FT===T===T==Sh=h=======ST=ShSShShSShShB=BhB=S
+    00009800: B=BBBBhhhShT=ShSDhBBBLhDST===T===hh================hh===SMDhhT==
+    00009c00: Sh==h========DFSFFFh=======h=h=h=LhDT==T==SSh=hh=Dh=hDFFFT=====h
+    0000a000: ==BBBBBBT==T=====T====T==T====T==T=h=======T=FFSFhT==h=T==h=T===
+    0000a400: h===T===T=B=BhB=BBBhhB=T==h====T===T=B=B=Bh===========BBhh======
+    0000a800: =h===BhDBhT===h=======T==T==T==hBhh===T==T=h========T==T=FT==h==
+    0000ac00: ============h=======FT===FDBhB=BhT====T====T=T=hh====B=BhT==BTBT
+    0000b000: B=BBBBBDBBBhBBBBBBTBh========MDT=BBhBBhBBBBhh========T===T=hhBT=
+    0000b400: h=T=hT=h===h====T=T=T===hh==T===hh=T=hh=BT=T=hB=B=B=BBBBBBBBBT=T
+    0000b800: =T=hh=======B=BBB=B=BBBBBBh==================T=T=T=T=B=B=BBBB=hh
+    0000bc00: =TTh=======B=hB=hB=B=Sh=B=B=hB=BB=BhhB=hB=BBhB=BBBBBBBBBBBBBBhh=
+    0000c000: ======================hT=T=SST=BBh===hFFT=T=h=======T=h=========
+    0000c400: =====MFTT=T=T=T=hTh===DShT=T=T=T=T=T=T=h=======ST=h=======T=T=T=
+    0000c800: hhhBhT=DhT=h========T=hT=T=T=T==T=T==T===h=T=T=T=T=h=h=h========
+    0000cc00: ========T=T=h==h=======T==ST=T=hh====h=T==T===hh======hh===h=hSh
+    0000d000: Shh=======hShhh=====T=====h=BShh====h=T====h=T=T==ShShhSSh==h===
+    0000d400: ======T====B=BBBhh=T===hhh=======h===========MDShhhhhhT=========
+    0000d800: =BBBh===============h=hhhT=h=======h===hB=hB=hT=hh==Bhhhhhhh==h=
+    0000dc00: h==Bh========hh=====h======h=========h==============h=====h=====
+    0000e000: SSSh=====h===BTBh=BBBhBBBh===hDh==h========h====h====h=====h====
+    0000e400: h=====h============h==h=h=h=h==h=====h=======h======h====hT=Thh=
+    0000e800: ====hhBBMDSh=hh=SSh=h=======T=T=hh=hDLh===hh==============h=====
+    0000ec00: =hhhhhAhhh====h==ThFFFh===h=hBhBT=BBBBBDTBBBB=Bh==ST====T====T==
+    0000f000: T==hhMLhLh=hT====T=ThBhhBh=====Th=T=TT===T=T=T=T=hh=======T====T
+    0000f400: ===T===T===h=====LhLT===T==T==T===hLhLhLhLhT===T====T===T===LhLh
+    0000f800: LhhDhT===h=============h===STTT=
+    GC memory layout; from 40842810:
+    00000000: h===============h===============TB=BBBhBSST=T=hThDhh=h========Sh
+    00000400: T=T=T=T=TSMDh========hhh====hhSSShShhShBBBB=hB=BBBBBBBBBDBhhh===
+    00000800: ==========h===h==T=T=T=Sh=Bh===h=Shh===============h==h=h==Sh=Sh
+    00000c00: SSh===hShShh===========ShSTTT=SLhB=hhh=T=T=T=h=======TT=T=BBBBhh
+    00001000: ====DTTTTTLhT=T=T=T=h=BBBBB=ST=T=T=h=======hT=T=ST=T=T=T=Th====T
+    00001400: TTTTTh==========ThTh=======h========TTTh==Thhhh====hhhh====hBh==
+    00001800: =====Bh============h====h=hh=======h=hh===Dh=B=h=B=h=B=BBhhB=B=h
+    00001c00: ===h====h===========hhhhhhh====hSh=ShhhDBhhhhBhhhh=======h======
+    00002000: ======h===hh=h=============hhhShhhhLhLhSh=====hT==h==DBBBSBhh===
+    00002400: ====h=hh=====================h=====h===Sh==h=======T=hh=h==h====
+    00002800: =h======T=h======h=====h=======h========T=T=h==h===h==h==h======
+    00002c00: ===h=====h=====Shhhh====h========h==h===Mh================h=====
+    00003000: ==h=========hhhhhBSh=Sh=======Dh=h=======h=hh====Sh=======hh=BTh
+    00003400: =Dh=======================h=T==hhhhhhhh==============Sh=SSh=T==h
+    00003800: SSh==SShhhh==============h==hhhh==hSh=SST=h===h=h=h===ShSSSSh===
+    00003c00: ===========T==hhhhhhh=h=hShhh=ShShhShSh=hSh=h=SShh=h=h========h=
+    00004000: =============h=T==hhhhhhhhBTBh==hB=h==h===BBBBTh====hh==========
+    00004400: =========B=BTB=BTBh===============h=============================
+    00004800: ========================B=BBBBh====h====h======h=======h=TB=BBBB
+    00004c00: BBSMh=h=h=h=h=h=h=h=======h==============h==============h=======
+    00005000: =========h======h===Dh=======SSSShhh==============h======h=====h
+    00005400: ========h=====h===============hhhh=============h================
+    00005800: ================================================================
+    00005c00: ================================================================
+    00006000: ================================================================
+    00006400: ================================================================
+    00006800: =========BBDhBTB=Bhh===hhh==Sh===hh======h===h=hhAhh============
+    00006c00: ==========hSTh==hShhh===========hh===h==h===Shh===SSh==h==hh=h==
+    00007000: hh====hh===LhT=ST=hT=T=T=Th====h===h=ShSh==================h====
+    00007400: ===h===STDh=hhLDS.h=..hT=TFFh==========h========================
+    00007800: =========================================FT=h=====T=ST=T=T=h====
+    00007c00: ======.T=h==h===hT=.h=========================h=================
+    00008000: ===========================h====............h===...h=...h=......
+    00008400: .......h=............................h==.h======================
+    00008800: ====...................................h========h=hh===h=h=.h=h=
+    00008c00: =========h=h=h=h=h=h=h====h==========.....................T=h===
+    00009000: ====.T=.............h=======...........h==========h====.........
+    00009400: ............................................h======h====h=======
+    00009800: =h==============h====h========h=========h====...............h===
+    00009c00: ==.h===h==..............h====.h======h====h==h==h=h=h=h=h=h=====
+    0000a000: =====h=======h=====================================h=h===h===h==
+    0000a400: ==h==========h=======h========..................................
+    0000a800: h===..h==......h==h=====...h====================================
+    0000ac00: ================================================================
+    0000b000: ===========h==h==h=============h==========================......
+    0000b400: ................................................................
+    0000b800: ...................................................h=======h====
+    0000bc00: ....................h===========================================
+    0000c000: ================================================================
+    0000c400: ====h===========================================================
+    0000c800: ======......................................h=======h===h====h==
+    0000cc00: h=====h===h=====h===h===h===h===h===h===h===h===h======h====h===
+    0000d000: =====h=======h==h===============h==h=======h=========h==h===h===
+    0000d400: h=====h=====h===h======h======h==h=====================h========
+    0000d800: ====h=========h========h========================================
+    0000dc00: ===================================....................h========
+    0000e000: =...............................................................
+    0000e400: ..h==============h===========================h==============h===
+    0000e800: =.....................................................h=========
+    0000ec00: =====h=====h====h==============.................................
+    0000f000: ..........h=========================================h===========
+    0000f400: ================================================================
+    0000f800: ========...............h========
+    MEMFRAG-END tag=pre-enow
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+    MEM tag=post-enow gct=300032 gcu=118880 gcf=181152 idf=183440 idfmax=172032
+      Light: 1862 lux -> brightness x0.25
+      Battery: 4.03V, 80.9%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Boot complete — all systems OK (2382 ms)
+    MEM tag=boot-complete gct=300032 gcu=113408 gcf=186624 idf=183440 idfmax=172032
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=5 reset_rc=0 reset_s=0.2 marker=True boot_s=16.7 lines=196 rst=rst:0xc (SW_CPU) bad=Error,Traceback beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.03V, 80.6%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1043 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=6 reset_rc=0 reset_s=0.3 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.04V, 81.2%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1043 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=7 reset_rc=0 reset_s=0.3 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.03V, 82.9%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1044 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=8 reset_rc=0 reset_s=0.2 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.04V, 82.5%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1046 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=9 reset_rc=0 reset_s=0.3 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.03V, 82.4%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1045 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=10 reset_rc=0 reset_s=0.3 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.04V, 82.5%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1045 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=11 reset_rc=0 reset_s=0.3 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.04V, 82.4%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1044 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=12 reset_rc=0 reset_s=0.3 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.03V, 82.9%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1044 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=13 reset_rc=0 reset_s=0.2 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.03V, 82.5%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1042 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=14 reset_rc=0 reset_s=0.3 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.03V, 83.0%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1044 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=15 reset_rc=0 reset_s=0.3 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.04V, 82.2%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1042 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=16 reset_rc=0 reset_s=0.3 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.04V, 81.9%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1043 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=17 reset_rc=0 reset_s=0.2 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.04V, 81.7%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1042 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=18 reset_rc=0 reset_s=0.3 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.04V, 81.6%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1041 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=19 reset_rc=0 reset_s=0.2 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.03V, 82.4%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1043 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=20 reset_rc=0 reset_s=0.2 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.03V, 81.2%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1043 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=21 reset_rc=0 reset_s=0.3 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.04V, 81.7%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1042 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=22 reset_rc=0 reset_s=0.2 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.04V, 81.6%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1043 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=23 reset_rc=0 reset_s=0.3 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.04V, 81.9%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1043 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=24 reset_rc=0 reset_s=0.3 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.04V, 81.4%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1044 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=25 reset_rc=0 reset_s=0.3 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.03V, 82.5%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1045 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=26 reset_rc=0 reset_s=0.3 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.03V, 82.5%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1042 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=27 reset_rc=0 reset_s=0.3 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.03V, 82.4%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1045 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=28 reset_rc=0 reset_s=0.2 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.04V, 81.7%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1044 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=29 reset_rc=0 reset_s=0.3 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.03V, 81.4%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1045 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=30 reset_rc=0 reset_s=0.3 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.04V, 81.2%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1045 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=31 reset_rc=0 reset_s=0.2 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.03V, 82.5%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1043 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=32 reset_rc=0 reset_s=0.2 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.03V, 81.7%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1043 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=33 reset_rc=0 reset_s=0.3 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.04V, 82.9%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1043 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=34 reset_rc=0 reset_s=0.3 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.04V, 83.0%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1043 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=35 reset_rc=0 reset_s=0.3 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106992 gcf=193040 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.03V, 81.4%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1044 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=36 reset_rc=0 reset_s=0.2 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.04V, 82.2%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1043 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=37 reset_rc=0 reset_s=0.3 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.04V, 82.1%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1043 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=38 reset_rc=0 reset_s=0.3 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.04V, 81.2%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1043 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=39 reset_rc=0 reset_s=0.2 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.04V, 83.2%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1043 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=40 reset_rc=0 reset_s=0.3 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106768 gcf=193264 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.03V, 81.6%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1044 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=41 reset_rc=0 reset_s=0.2 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.04V, 81.9%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1044 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=42 reset_rc=0 reset_s=0.3 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.04V, 82.2%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1042 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=43 reset_rc=0 reset_s=0.3 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106992 gcf=193040 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.03V, 81.7%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1019 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=44 reset_rc=0 reset_s=0.3 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.04V, 81.4%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1043 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=45 reset_rc=0 reset_s=0.2 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.04V, 81.4%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1040 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=46 reset_rc=0 reset_s=0.3 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.03V, 82.9%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1043 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=47 reset_rc=0 reset_s=0.3 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.03V, 81.2%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1044 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=48 reset_rc=0 reset_s=0.3 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106736 gcf=193296 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.04V, 81.4%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1044 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=49 reset_rc=0 reset_s=0.2 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+    ESP-ROM:esp32c6-20220919
+    Build:Sep 19 2022
+    rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+    Saved PC:0x4001975a
+    SPIWP:0xee
+    mode:DIO, clock div:2
+    load:0x40875730,len:0xdbc
+    load:0x4086b910,len:0xc34
+    load:0x4086e610,len:0x2e3c
+    entry 0x4086b910
+    [hubtype] wand (25 LEDs)
+    MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+    # booting -- Ctrl-C within 2s to stay at the REPL
+    # 2...
+    # 1...
+    
+    ==================================================
+      PlaygroundV5 -- Multi-Trigger Event Engine
+      Hub type: wand
+      Boot: fast
+    ==================================================
+      ESPNow: active (MAC: B4:3A:45:8A:97:58)
+      Battery: 4.04V, 81.2%
+      PN532 firmware 1.6 (IC 0x32) -- NFC ready
+      Accelerometer OK
+      Accel wake-up (INT1) armed
+      Light: 44 lux -> brightness x0.05
+      Boot complete — all systems OK (1044 ms)
+    {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+H4 wand cycle=50 reset_rc=0 reset_s=0.3 marker=True boot_s=7.9 lines=29 rst=rst:0xc (SW_CPU) bad=- beep=False
+H4 wand summary ok=49 fail=1 of 50

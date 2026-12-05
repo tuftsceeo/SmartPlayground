@@ -1,0 +1,6 @@
+close_all: name 'ms' isn't defined
+SPLAT AB:42:00:00:88:ED adverts 82 best_rssi -51
+SPLAT AB:42:00:00:7C:34 adverts 91 best_rssi -46
+SPLAT AB:42:00:00:20:60 adverts 85 best_rssi -76
+SPLAT AB:42:00:00:71:7E adverts 58 best_rssi -84
+found 4

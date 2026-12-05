@@ -30,11 +30,11 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
 | `capsule_boot.py` | Capsule only, deployed as `/boot.py`: drives the power hold (G46) high |
 | `lib/device_cfg.py` | `/device.json` (`cls`, `nk`, `sh`, `co`): load, temp-file + rename save, `set_config` checks. This tree's own copy (plan §2) |
 | `tests/` | Off-device test: `compboot.py` (harness over `tools/devtests/wandsim.py`) and `test_companion.py`. Not deployed |
-| `tests/games/` | `splatping_splat.py` + `splatping.py`: hardware-run test game (step 8), copied to a controller's `/games` and pulled by the companion. `splatsoak_splat.py` + `splatsoak.py`: phase 6 load test (colour every 1 s, sound every 20 s, flash and note per press, a stats line a minute; the wand file sends a numbered message every 2 s). `splatmap_splat.py` + `splatmap.py`: bench test of the Splat's LED layout (each index, then the 3 `SEGMENTS`). Not deployed |
+| `tests/games/` | `splatping_splat.py` + `splatping.py`: hardware-run test game (step 8), copied to a controller's `/games` and pulled by the companion. `splatsoak_splat.py` + `splatsoak.py`: phase 6 load test (colour every 1 s, sound every 20 s, flash and note per press, a stats line a minute; the wand file sends a numbered message every 2 s). `splatmap_splat.py` + `splatmap.py`: bench test of the Splat's LED layout (each index, then the 3 `SEGMENTS`). `splat_piano.py`: bench note test (held note per press, no soundOff/allTasksOff), stored on a companion as `/games/splat_piano.py` and started with the Box's `fleet.start splat_piano`. Not deployed |
 | `lib/*.py` | Byte copies from `Wand Module/lib/` (except as noted) |
 
 `lib/` copies: `espnow_manager`, `espnow_code`, `game_store`, `game_slots`, `splat_hub`,
-`splat_link`, `splat_api`, `ble_splat`, `max17048`, `memprobe`, `stdin_drain`, `leds`,
+`splat_link`, `splat_api` (see below), `ble_splat`, `max17048`, `memprobe`, `stdin_drain`, `leds`,
 `brightness`, `signals`, `battery`, `nfc_reader`, `pn532`.
 
 - **`lib/espnow_manager.py` is not a byte copy.** It is the Wand's copy on staging
@@ -44,8 +44,18 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
   Everything else, including the `cls` rule, `CLASS_ONLY` labelling, `set_config` routing,
   status-reply timing and the `STATUS_MAX` size rule, is the Wand's code. `main.py` sets
   `class_only` from the game's `CLASS_ONLY` as the Wand's does.
-- `lib/splat_api.py` is the source of truth for `ChatBroadcast/tools/sync_splat_actions.py`.
-  Do not edit this copy; edit the Wand's and re-sync.
+- **`lib/splat_api.py` is not a byte copy** (2026-12-03). It differs from the Wand's only in
+  notes: `note(name)` plays a short note on every call (stops the previous one, `noteOn`, then
+  `poll()` sends `noteOff` + `soundOff` after `NOTE_MS` = 400 ms), `sound()` stops a playing
+  note first, and `off()` sends `noteOff` (if a note plays), `soundOff`, `allTasksOff` (only
+  while `OFF_SENDS_ALLTASKS` is True; Bag2's working stop never sent it) and `allLEDsOff`. A held note droned on hardware and `noteOff`
+  alone did not reliably stop it. The action names are unchanged: the Wand's copy is still the
+  source for `ChatBroadcast/tools/sync_splat_actions.py`; change names there and copy them here.
+  It also adds `waiting(color="turnblue")` (and `SplatGroup.waiting`): one lit LED steps around
+  the inner ring every `SPIN_MS` (400 ms), two `setLEDs` writes a step, from `poll()`; any
+  `color`/`sound`/`note`/`play`/`off` stops it. Games call it so a Splat is never dark while
+  it waits for a press (user 2026-12-03).
+  The Simulator's companion vendors this copy (`Simulator/tools/sync_sources.py`).
 - `nfc_reader.py` / `pn532.py` are carried only because `game_store.py` imports from
   `nfc_reader`. `memprobe.py` and `signals.py` are copied but nothing in `main.py` calls them.
 
@@ -54,18 +64,24 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
 - **Boot:** prewarm ESP-NOW (onboard antenna), then BLE, **before any other import**; then
   `ESPNowManager.init()`, MAX17048 (optional), then the Splat link. BLE-first fails with
   `WiFi Out of Memory` (see `known_issues/2026-11-12-splat-host-v129-firmware.md`).
-- **Splat link:** first Splat advertising by name, or the one in `/splat_mac.txt`
-  (`AB:42:00:00:7E:B6`, optional). Reconnects by address if dropped. Discovery scanning is
-  paused while a game runs (it starved ESP-NOW on the C6).
-- **Splat pin:** the first Splat found is saved to `/splat_mac.txt`, so the companion stays
-  tied to it; delete the file to re-pair. With several unpinned companions in range, the first
-  to connect to a Splat wins it and pins it, so power companions up one at a time near their
-  own Splat, or write `/splat_mac.txt` at flash time.
+- **Splat link, no permanent pairing (user 2026-12-03):** every boot starts unpaired; nothing
+  is saved. The companion takes the first Splat it sees advertising by name, first come first
+  served, after a random wait of 0–`CONNECT_JITTER_MS` (1500 ms) before each attempt so
+  companions switched on together do not all try one Splat at once (`mini_splat.py`). A failed
+  or timed-out attempt (up to `splat_link.CONNECT_TIMEOUT_MS`, 20 s) or a dropped link forgets
+  the Splat and searches again, so a battery swap needs nothing. A connected Splat stops
+  advertising (`splat_hub.close_all` notes it), so a second companion does not find it; one
+  that found it before it connected fails its attempt and searches again. Discovery scanning
+  is paused while a game runs (it starved ESP-NOW on the C6), so a link dropped in a game
+  retries its own Splat by address until the game ends, then searches. Older builds saved
+  `/splat_mac.txt`; it is deleted at boot and never read.
+- **Pairing settle:** `PAIR_SETTLE_MS` (5 s) after a connect, if the link held, the
+  companion shows its ID code on the Splat (`glow()`); a drop before then sends nothing.
 - **Brightness:** `FIXED_BRIGHTNESS = 0.1` (was 0.5: far too bright, user 2026-12-02) is set as `brightness.MULTIPLIER` in `_boot()` after the
   radio, where the wand calibrates from its OPT3002 (the companion has no light sensor). The
   `leds.Leds` wrapper scales every pixel write by it.
 - **ID code (the 3 lights, always):** 3 colours from the companion's address
-  (`message-format.md`, row "Splat companion ID code"; `_id_code_names` in `main.py`; 6 colours `ID_CODE_COLORS` with their own `ID_RGB` values set for the 0.1 level, not leds.py's), light 1 =
+  (`message-format.md`, row "Splat companion ID code"; `_id_code_names` in `main.py`, address `>> 2` first; 8 colours `ID_CODE_COLORS` with their own `ID_RGB` values set for the 0.1 level, not leds.py's), light 1 =
   c1.  Splat not paired: steady at 0.60; paired: breathes
   0.45–0.60 in a 3 s sine (as Bag2's `leds.breathe`, time-based), redrawn at most every 40 ms.
   The 0.1 scalar applies on top (the boot white flash too, pre-scaled since it is lit before the radio). No radio indication (the radio is always on). Battery ≤ 10 %:
@@ -74,8 +90,9 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
   `_StartGameCapture` wrapper calls `_status_tick`). Short event flashes still use them: code
   pull progress, pull ok/fail, game refused, Splat connected, an idle Splat press, `battery`.
 - **ID code on the Splat:** shown steady (one `setLEDs` per segment, no breathing over BLE) in
-  3 left / middle / right bands of about equal area, `mini_splat.SEGMENTS` = LEDs 0–3 + 13,
-  4–6 + 11–12, 7–10, on connect, after a game and in
+  3 left / middle / right bands, `mini_splat.SEGMENTS` = LEDs 0–3, 4 + 6 + 12, 8–10 (chosen
+  on hardware 2026-12-03 so neighbouring colours don't blend), in the Splat's calibrated `splat_api.COLOR_RGB`
+  colours (`ID_RGB` is for the 3 lights only), 5 s after connect, after a game and in
   Find Me. A game owns the Splat while it runs. Layout from `tests/games/splatmap` on hardware
   (2026-12-02): indexes run clockwise from the lower-left arm, inner/outer per arm.
 - **Idle:** answers ESP-NOW `stop`, `start_game` (by name), `battery`, `code_push`,
@@ -154,7 +171,7 @@ released.
 Read `Bag3/Code/HARDWARE_PROTOCOL.md` first. To the root: `main.py`, `jumpin.py`, `stubs.py`,
 `mini_splat.py`, `capsule_boot.py` **as `boot.py`**, and a `hubtype.txt` containing
 `splat_capsule` (not the repo's `hubtype.txt`, which says `splat_mini`). `lib/` to `/lib`.
-Not `tests/`. Optional `/splat_mac.txt` to pin its Splat.
+Not `tests/`.
 
 ## Pull hub and status kind
 
@@ -209,7 +226,7 @@ Run at bring-up, only if a u.FL antenna is physically fitted to the board.
 
 `python3 Bag3/Code/SplatCompanions/tests/test_companion.py` boots the real `main.py` on a
 fake radio and fake Splat and checks boot order, status fields and size, the `cls` rule,
-`set_config`, `CLASS_ONLY`, Find Me (idle and in game), `splat_join`, the Splat pin, a lobby
+`set_config`, `CLASS_ONLY`, Find Me (idle and in game), `splat_join`, pairing (no pin, stale pin file removed, 5 s settle, drop, battery swap, two companions and one Splat), a lobby
 refusal, and `code_push` pulls served by the Dial's real `code_sender.py` (`_splat` file),
 including the `tests/games/splatping` files, and the `splatsoak` load test (colour and sound
 timing, press replies, a Splat relink, missed wand messages, stop), the ID code (formula
@@ -225,3 +242,28 @@ Needs MicroPython **v1.28.0** for the C6. Copy `main.py`, `jumpin.py`, `stubs.py
 `mini_splat.py`, `hubtype.txt` to the root and `lib/` to `/lib` (not `tests/`). `main.py` runs on boot
 (no `boot.py`); a 2 s Ctrl-C window opens at boot, and `stdin_drain` keeps Ctrl-C
 working in the main loop.
+
+## Calibrated colours: wand, Splat, companion
+
+Set by eye 2026-12-03 from photos, with the wand treated as correct (its values were not changed).
+Wand: `Wand Module/lib/leds.py` code values, before light-sensor scaling. Splat: `splat_api.COLOR_RGB`.
+Companion: `main.py` `ID_RGB`, shown as the peak pixel (stored value x 0.6 x 0.1); ID colours only.
+
+| Colour | Wand | Splat | Companion peak |
+|---|---|---|---|
+| red | 130, 0, 0 | 255, 0, 0 | 7, 0, 0 |
+| orange | 120, 40, 0 | 255, 66, 0 | |
+| amber | 120, 80, 0 | 255, 140, 0 | |
+| yellow | 110, 120, 0 | 255, 230, 0 | 7, 5, 0 |
+| lime | 50, 210, 0 | 150, 255, 0 | |
+| green | 0, 230, 0 | 0, 255, 0 | 0, 7, 0 |
+| teal | 0, 180, 100 | 0, 255, 110 | |
+| cyan | 0, 180, 240 | 0, 255, 200 | 0, 7, 6 |
+| blue | 0, 20, 255 | 0, 5, 255 | 0, 0, 8 |
+| purple | 50, 0, 250 | 110, 0, 255 | 5, 0, 8 |
+| magenta | 120, 0, 160 | 255, 0, 170 | |
+| pink | 200, 80, 120 | 255, 49, 85 | 8, 1, 3 |
+| white | 140, 150, 150 | 232, 255, 197 | 7, 8, 6 |
+
+Amber, lime and teal were accepted as "ok" without fine tuning. When the Splat shows a companion's
+ID code, `SPLAT_ID_RGB` overrides red (255, 0, 24) and purple (50, 0, 255).

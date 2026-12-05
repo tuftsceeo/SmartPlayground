@@ -1,0 +1,4 @@
+host 14:06:44
+ready True connects 2 wait_ms 0
+664462 noteOn(0,127,4,17) True
+664965 noteOff(0,127,4,17) True

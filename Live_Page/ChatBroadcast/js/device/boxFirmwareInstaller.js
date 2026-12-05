@@ -4,8 +4,8 @@
  *
  * Firmware manifest is loaded lazily so the chat UI can boot when BBoxFirmware
  * is not on the static server path (e.g. serving ChatBroadcast alone).
- * Dial, Emulated Tag Dial or Box is chosen from the link's stored identity;
- * defaults to Box.
+ * Dial, Emulated Tag Dial or Box is chosen from the link's stored identity.
+ * With no identity yet it refuses: guessing Box has put Box firmware on a Dial.
  */
 
 async function loadFirmwareFiles(device) {
@@ -30,8 +30,13 @@ async function loadFirmwareFiles(device) {
   return loadBoxFiles("../TeacherTools/BroadcastBox/BBoxFirmware/");
 }
 
+export const FIRMWARE_DEVICES = ["broadcast_box", "broadcast_dial", "emulated_tag_dial"];
+
 export async function installBoxFirmware(repl, adapter, onProgress, device = null) {
-  const files = await loadFirmwareFiles(device || "broadcast_box");
+  if (!FIRMWARE_DEVICES.includes(device)) {
+    throw new Error("Not sure which device this is. Reconnect, then try again.");
+  }
+  const files = await loadFirmwareFiles(device);
   // Only the file manifest needs a hard default (something has to be
   // flashed) -- the display label stays generic when the device type
   // genuinely isn't known yet, rather than guessing "Box".

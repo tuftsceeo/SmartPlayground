@@ -22,6 +22,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
+import { companionCode } from "../../ChatBroadcast/js/distribute.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SIM = resolve(HERE, "..");
@@ -200,8 +201,9 @@ try {
     const el = document.querySelector("sim-room").panel("splats").companions[1].el.querySelector(".companion-lights");
     return { code: el.dataset.code, paired: el.classList.contains("paired") };
   });
-  assert.deepEqual(lights, { code: "RED,YELLOW,RED", paired: true });   // 0e:02, not the game's leds
-  console.log("ok  companion lights show its ID code (RED,YELLOW,RED), breathing while paired");
+  const want = companionCode("02:00:00:00:0e:02").join(",");   // its own ID code, not the game's leds
+  assert.deepEqual(lights, { code: want, paired: true });
+  console.log(`ok  companion lights show its ID code (${want}), breathing while paired`);
 
   assert.ok(!consoleLines.some((l) => /renderPreview unavailable/.test(l)),
     "display should draw with iconmaker's renderPreview");

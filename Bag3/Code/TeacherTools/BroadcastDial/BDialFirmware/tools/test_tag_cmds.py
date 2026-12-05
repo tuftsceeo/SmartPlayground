@@ -11,7 +11,8 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_dial_station import (BS, station, make, idle, finish_wait, run, tag,   # noqa: E402
-                               MELODY, EXIT)
+                               MELODY, EXIT, BUILTIN_GAMES)
+import builtin_games                                                              # noqa: E402
 
 
 def cmd(srv, name, **kw):
@@ -51,6 +52,25 @@ class Games(unittest.TestCase):
                                            "text": "getcode:melody@" + BS.HOST_ID})
         self.assertEqual([t["label"] for t in g[1]["tags"]], ["stop", "battery", "claim"])
         self.assertEqual(g[1]["tags"][2]["text"], "claim@" + BS.HOST_ID)
+
+
+    def test_builtin_games(self):
+        # Wand built-ins follow the loaded games: Play + their cards, no Code;
+        # one that is also loaded (melody) is listed once, as loaded.
+        builtin_games.GAMES = BUILTIN_GAMES
+        try:
+            srv = make(MELODY)
+            g = cmd(srv, "tags.games")["games"]
+        finally:
+            builtin_games.GAMES = ()
+        want = ["melody"] + [b[0] for b in BUILTIN_GAMES if b[0] != "melody"] + ["utility"]
+        self.assertEqual([x["slug"] for x in g], want)
+        self.assertEqual(g[0]["tags"][0]["label"], "Code")
+        cook = g[want.index("cooking")]
+        self.assertEqual(cook["name"], "Cooking")
+        self.assertEqual([t["label"] for t in cook["tags"]],
+                         ["Play", "tomato", "milk", "cheese", "flour", "egg", "butter", "sugar"])
+        self.assertEqual(cook["tags"][0]["text"], "cooking")
 
 
 class Write(unittest.TestCase):

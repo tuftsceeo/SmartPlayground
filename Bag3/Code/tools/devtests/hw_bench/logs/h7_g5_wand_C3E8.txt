@@ -1,0 +1,18 @@
+[1154.6s] MEM tag=pre-import:color_match gct=296896 gcu=114736 gcf=182160 idf=51836 idfmax=40960
+[1155.0s] MEMSPAN tag=import:color_match ms=369 dgcu=5584 gcf=176352 idf=51836
+[1155.0s] {"slug": "color_match", "type": "game_start"}
+[1155.0s]   color_match does not take 8 arguments; trying 7
+[1370.9s] {"slug": "color_match", "type": "game_end"}
+[1370.9s] MEM tag=post-game:color_match gct=296896 gcu=168544 gcf=128352 idf=51836 idfmax=40960
+[1371.0s] MEM tag=post-unload:color_match gct=296896 gcu=113232 gcf=183664 idf=51836 idfmax=40960
+[1371.0s] {"up": 1414935, "type": "heartbeat"}
+[1371.3s] # getcode (slug='rainbow_steps' host='5094') via espnow
+[1372.2s]   ESPNow: added peer 3C:DC:75:EE:50:94
+[1372.2s] [ENX] receiving /games/rainbow_steps.py from 3C:DC:75:EE:50:94: 1586 bytes, 7 chunks
+[1372.4s] [ENX] pre-compile: 1586 B source, gc free 181008, idf largest 40960
+[1372.6s] [ENX] OK rainbow_steps.py: 1586 B total 857 ms (offer 460, body 157, verify 205) 9.9 KB/s body, gets=1 frames=7 dup=0 min_gc_free=166944
+[1372.6s] {"type": "pull", "result": "True", "slug": "rainbow_steps", "why": "", "host": "5094", "total_ms": 857, "bytes": 1586}
+[1374.0s] MEM tag=pre-import:rainbow_steps gct=296896 gcu=115712 gcf=181184 idf=51836 idfmax=40960
+[1374.2s] MEMSPAN tag=import:rainbow_steps ms=167 dgcu=2448 gcf=178512 idf=51836
+[1374.2s] {"slug": "rainbow_steps", "type": "game_start"}
+[1374.2s]   rainbow_steps does not take 8 arguments; trying 7

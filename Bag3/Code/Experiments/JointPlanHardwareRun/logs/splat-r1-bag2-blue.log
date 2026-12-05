@@ -1,0 +1,9 @@
+host 16:21:50
+Connected successfully!
+connect True 449526
+449526 setLEDsON red True
+waiting 25 s for pairing
+474527 noteOn(1,255,4,16) True
+475028 noteOff(1,255,4,16) True
+475330 setLEDsON green True
+disconnected

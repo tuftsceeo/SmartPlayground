@@ -1,0 +1,24 @@
+[   0.0s] # monitor: port opened
+[   0.4s] 
+[   0.4s] ==================================================
+[   0.4s]   PlaygroundV5 -- Multi-Trigger Event Engine
+[   0.4s]   Hub type: wand
+[   0.4s]   Boot: fast
+[   0.4s] ==================================================
+[   0.6s]   ESPNow: active (MAC: B4:3A:45:8A:8F:D8)
+[   1.4s]   Battery: 4.07V, 85.2%
+[   1.5s]   PN532 firmware 1.6 (IC 0x32) -- NFC ready
+[   1.5s]   Accelerometer OK
+[   1.5s]   Accel wake-up (INT1) armed
+[   1.5s]   Light: 4 lux -> brightness x0.05
+[   1.5s]   Boot complete — all systems OK (1078 ms)
+[   1.9s] {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gait_detector", "gestures", "goalrace", "hot_potato", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "quiet_test", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+[   1.9s] 
+[   1.9s]   Tap a TRIGGER tag to start programming
+[   1.9s] 
+[   7.2s] {"up": 13052, "type": "heartbeat"}
+[  12.5s] {"up": 18322, "type": "heartbeat"}
+[  17.7s] {"up": 23583, "type": "heartbeat"}
+[  23.0s] {"up": 28857, "type": "heartbeat"}
+[  28.3s] {"up": 34113, "type": "heartbeat"}
+[  30.3s] # monitor: done

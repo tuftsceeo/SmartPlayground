@@ -125,10 +125,14 @@ def tag(uid):
 
 r = cmd("tags.games")
 check("games: mode write", r["mode"], "write")
-check("games: slugs", [g["slug"] for g in r["games"]], ["my_jump", "utility"])
+import builtin_games
+check("games: slugs", [g["slug"] for g in r["games"]],
+      ["my_jump"] + [b[0] for b in builtin_games.GAMES] + ["utility"])
+check("games: built-in Cooking rows", [t["label"] for t in r["games"][2]["tags"]],
+      ["Play", "tomato", "milk", "cheese", "flour", "egg", "butter", "sugar"])
 check("games: Code row pinned", r["games"][0]["tags"][0],
       {"label": "Code", "text": "getcode:my_jump@" + BS.HOST_ID})
-check("games: utility rows", [t["label"] for t in r["games"][1]["tags"]],
+check("games: utility rows", [t["label"] for t in r["games"][-1]["tags"]],
       ["stop", "battery", "claim"])
 
 code = r["games"][0]["tags"][0]

@@ -244,10 +244,12 @@ b = boot(cards=NONE * 2 + ["loopgame"] + NONE * 2, fast=True, games={"loopgame":
          setup=lambda b: controller(b, lambda w: (wait_for("loop:start"), time.sleep_ms(1000),
                                                    three(w, FIND))))
 c = [x for x in calls() if x.startswith("loop:")]
-check("Find Me mid-game: game exits, then restarts from its start and finishes",
-      c == ["loop:start", "loop:exit:start_game", "loop:start", "loop:end"], str(c))
-check("...finddevice ran once for 3 copies", b.out.count("=== FIND DEVICE") == 1, str(b.out.count("=== FIND DEVICE")))
-check("...it beeped", "beep" in [n[0] for n in b.wand.buz.calls])
+check("Find Me mid-game: game keeps running and finishes (no exit, no restart)",
+      c == ["loop:start", "loop:end"], str(c))
+check("...one 'findme: kept loopgame' line for 3 copies", b.out.count("findme: kept loopgame") == 1,
+      str(b.out.count("findme: kept")))
+check("...finddevice not started", "=== FIND DEVICE" not in b.out)
+check("...it beeped", ("beep", 1500, 60) in b.wand.buz.calls, str(b.wand.buz.calls[-3:]))
 b = boot(ticks=40, fast=True, setup=lambda b: controller(b, lambda w: three(w, FIND)))
 check("Find Me in idle: runs once, nothing relaunched",
       b.out.count("=== FIND DEVICE") == 1 and not [x for x in calls() if x.startswith("loop:")],
@@ -264,9 +266,9 @@ b = boot(cards=NONE * 2 + ["loopgame"] + NONE * 2, fast=True,
                                                    time.sleep_ms(1500),
                                                    w.enow.broadcast({"type": "start_game", "name": "other"}))))
 c = [x for x in calls() if x.startswith("loop:")]
-check("a start_game during Find Me wins over the relaunch",
+check("a start_game after an in-game Find Me still switches games",
       c == ["loop:start", "loop:exit:start_game"] and "other:end" in calls()
-      and "Find: interrupted by start_game" in b.out, str(calls()))
+      and b.out.count("findme: kept loopgame") == 1, str(calls()))
 
 # Find Me display: ID glyphs in the ID colour
 import finddevice  # noqa: E402

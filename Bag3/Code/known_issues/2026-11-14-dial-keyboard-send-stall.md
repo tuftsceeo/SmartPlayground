@@ -9,7 +9,7 @@ code:
   - Bag3/Code/TeacherTools/BroadcastDial/BDialFirmware/station_ui.py
   - Bag3/Code/TeacherTools/BroadcastDial/BDialFirmware/code_link.py
 open:
-  - D2 cause not confirmed (screen work vs memory)
+  - D2 cause not confirmed (screen work vs memory); 2026-12-04 bench shows main DRAM nearly full after boot
   - D3 source unknown
   - S11 hands-on block not yet run
 keywords: [keyboard, distribute, schedule queue full, code_req, ENX offer, timeout, send_fail, soft reset, TypeError, LVGL, S11]
@@ -65,3 +65,13 @@ make `supportsJsonUpload` in `ChatBroadcast/js/device/jsonGameUpload.js` return 
 ## 2026-11-19: outcome
 
 The S11 bench steps were not run before the test. On 2026-11-17 another agent reported a JSON upload of 10 games, a distribute to 3 wands and a slot replace from the Dial with no stall seen (`Bag3/STRESS_TEST_UNATTENDED_2026-11-17.md`, "Earlier today"); the keyboard was not part of that run. D2 and D3 stay open.
+
+## 2026-12-04: Dial memory after boot (hw_bench, read-only, Dial 3C:DC:75:EE:50:94 at `dbb274ea`)
+From `tools/devtests/hw_bench/REPORT.md` and `NOTES.md` (H2); not a D2 reproduction.
+- The log shows the main 240 KB IDF DRAM region with 2236 B free after boot, largest block 1536 B,
+  minimum ever free 216 B. Largest IDF block anywhere 7680 B. GC free about 60 KB.
+- The boot log has no figure from before the radio comes up, so headroom at bring-up is unknown.
+- 20/20 reset boots reached the main loop; 3 took about 62 s to break into with Ctrl-C.
+- ESP-NOW echo over 75 min with no keyboard open: 0.71% lost, all in the first ~15 min, no reset.
+Bearing on D2: the radio and LVGL share that region, so "memory" stays a live candidate beside
+screen work. Compare with `docs_and_design/2026-09-23-ap-memory-order.md`. Not worked (open issue).

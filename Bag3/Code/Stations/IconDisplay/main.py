@@ -7,7 +7,7 @@ Requires hubtype.txt containing: icon_display
 Laid out like the wand's main.py (Wand Module/main.py) -- same sections, same
 function names, same boot order and the same game contract -- so a fix or a
 game moves between the two without translation. What differs is hardware:
-a 16x16 panel instead of the 5x5 matrix, a WS1850S reader, no buzzer, button,
+a 16x16 panel instead of the 5x5 matrix, a WS1850S or PN532 reader, no buzzer, button,
 accelerometer or battery, and a USB link for the icon editor.
 
 Controls: stop, getcode:<slug>[@<host>], plus game tags (lib/display_tags.py);
@@ -107,9 +107,7 @@ memprobe.probe("after-imports")  # BENCH
 # PINS FROM HUBTYPE
 # ─────────────────────────────────────────────
 LED_PIN  = HUB_CONFIG["led_pin"]
-I2C_SDA  = HUB_CONFIG["i2c_sda"]
-I2C_SCL  = HUB_CONFIG["i2c_scl"]
-NFC_ADDR = HUB_CONFIG["nfc_addr"]
+I2C_PINS = HUB_CONFIG["i2c_pins"]   # (sda, scl) pairs: v2 build, then v1
 
 # ─────────────────────────────────────────────
 # TAG COMMANDS
@@ -128,7 +126,7 @@ ALL_COMMANDS  = CONTROLS | set(game_store.slugs())
 #
 #   def play(nfc, leds, buz, accel, i2c, enow, batt=None, net=None):
 #
-#   nfc   -- the raw reader (Ws1850sReader, PN532-compatible), or None when no
+#   nfc   -- the raw reader (PN532, or Ws1850sReader with the same calls), or None when no
 #            reader answered; build NfcReader(nfc, COMMANDS) as a wand game does
 #   leds  -- the panel (icon_matrix.Matrix): set_pixels, draw_bytes, clear,
 #            set_intensity, redraw, and .src as a scratch frame
@@ -161,6 +159,17 @@ NFC_POLL_FRAMES = 12      # idle frames between card reads (a read is 200-500 ms
 UID_REPEAT_MS = 1200      # ignore the same uid until it has been away this long
 IDLE_REPAINT_FRAMES = 12  # ~1 s at IDLE_FRAME_MS
 BOOT_SCREEN_HOLD_MS = 1200
+
+# Clean-boot flag, as on the wand (Wand Module/main.py): with /boot_ok on
+# flash the boot is fast -- no boot screen, no hold, no memory dump. A debug
+# boot (no /boot_ok) that finishes clean writes it; any warning removes it so
+# the next boot shows the boot screen again. Delete /boot_ok to force one.
+BOOT_OK_PATH = "/boot_ok"
+try:
+    os.stat(BOOT_OK_PATH)
+    DEBUG_BOOT = False
+except OSError:
+    DEBUG_BOOT = True
 # How long a silent USB link may hold the panel before idle takes it back.
 USB_QUIET_MS = 300000     # 5 minutes
 
@@ -269,7 +278,8 @@ def _is_arity_error(e):
 def _start_play(play_func, name, nfc, reader, wrapper):
     """Call play() with the wand's arguments, as many as it declares. A
     3-parameter play() is the older display shape (nfc, panel, enow) and gets
-    a ready-built NfcReader. Without co_argcount: try 8, then 3."""
+    a ready-built NfcReader. Without co_argcount: try 8, 7 and 6 (the wand
+    shape up to net, batt or enow), then 3."""
     args = (nfc, leds, None, None, i2c, wrapper, None, None)
     code = getattr(play_func, "__code__", None)
     n = getattr(code, "co_argcount", None) if code is not None else None
@@ -277,13 +287,14 @@ def _start_play(play_func, name, nfc, reader, wrapper):
         return play_func(reader, panel, wrapper)
     if n is not None:
         return play_func(*args[:n])
-    try:
-        return play_func(*args)
-    except TypeError as e:
-        if not _is_arity_error(e):
-            raise
-        print("  %s does not take 8 arguments; trying the 3-argument display call" % name)
-        return play_func(reader, panel, wrapper)
+    for k in (8, 7, 6):
+        try:
+            return play_func(*args[:k])
+        except TypeError as e:
+            if not _is_arity_error(e):
+                raise
+    print("  %s does not take 6-8 arguments; trying the 3-argument display call" % name)
+    return play_func(reader, panel, wrapper)
 
 
 def _launch_game(name, nfc, reader, enow):
@@ -373,15 +384,16 @@ def check_broadcast(enow):
 # ─────────────────────────────────────────────
 def show_idle(idle_frame):
     """Station mode while it shows something, else the wand's waiting
-    display: a static green square (no battery here, so always green),
+    display: a breathing green square (no battery here, so always green),
     repainted every IDLE_REPAINT_FRAMES."""
     if _station is not None and _station.tick(panel):
         return
-    if idle_frame % IDLE_REPAINT_FRAMES:
-        return
-    import shapes
-    panel.set_intensity(IDLE_INTENSITY)
-    shapes.idle_default(panel, IDLE_GREEN)
+    import idle_fx
+    if idle_fx.need_repaint or not idle_frame % IDLE_REPAINT_FRAMES:
+        import shapes
+        idle_fx.need_repaint = False
+        shapes.idle_default(panel, IDLE_GREEN)
+    idle_fx.breathe(panel, IDLE_INTENSITY)
 
 
 def _end_station():
@@ -548,6 +560,15 @@ def _queue_push(data):
                      data.get("replace") or "")
 
 
+class _QuietBoot:
+    """Stands in for shapes.BootScreen on a fast boot: nothing is drawn."""
+
+    def stage_ok(self, stage, row_colors=None):
+        pass
+
+    stage_warn = stage_ok
+
+
 # ─────────────────────────────────────────────
 # MAIN
 # ─────────────────────────────────────────────
@@ -559,12 +580,15 @@ def _boot():
     print("\n" + "=" * 50)
     print("  Icon display")
     print("  Hub type: %s" % HUB_TYPE)
+    print("  Boot: %s" % ("debug" if DEBUG_BOOT else "fast"))
     print("=" * 50)
+    t0 = time.ticks_ms()
 
     # ── ESP-NOW init — radio-first, ahead of every other boot stage ──
     enow = ESPNowManager()
-    memprobe.probe("pre-enow")   # BENCH
-    memprobe.frag("pre-enow")    # BENCH
+    if DEBUG_BOOT:
+        memprobe.probe("pre-enow")   # BENCH
+        memprobe.frag("pre-enow")    # BENCH
     radio_ok = False
     try:
         enow.init()
@@ -587,9 +611,10 @@ def _boot():
     icon_store.ensure_dir()
     panel = icon_matrix.Matrix(pin=LED_PIN, intensity=IDLE_INTENSITY)
     leds = panel
-    memprobe.probe("post-panel")  # BENCH
+    if DEBUG_BOOT:
+        memprobe.probe("post-panel")  # BENCH
     import shapes
-    boot = shapes.BootScreen(panel)
+    boot = shapes.BootScreen(panel) if DEBUG_BOOT else _QuietBoot()
     panel.set_intensity(IDLE_INTENSITY)
     boot.stage_ok(0, [None, None, None,
                       shapes.STAGE_OK if radio_ok else shapes.STAGE_WARN])
@@ -605,40 +630,67 @@ def _boot():
     server = IconServer(panel, debug=False, is_game=is_game)
     server.start()
     boot.stage_ok(3)
-    memprobe.probe("post-server")  # BENCH
+    if DEBUG_BOOT:
+        memprobe.probe("post-server")  # BENCH
 
-    # ── Stage 4: NFC (WS1850S), when one is fitted ──
+    # ── Stage 4: NFC, when one is fitted ── v1 has a WS1850S on SDA 22,
+    # v2 a PN532 on SDA 16 (lib/hubtype.py). Try each pin pair; nfc_detect
+    # scans and starts whichever chip answers, and returns the scan otherwise,
+    # so a missing reader is reported rather than looking like one that never
+    # reads a card.
     nfc = None
     reader = None
-    i2c = machine.SoftI2C(sda=machine.Pin(I2C_SDA), scl=machine.Pin(I2C_SCL),
-                          freq=HUB_CONFIG["i2c_freq"])
     if HUB_CONFIG.get("has_nfc"):
-        from nfc_ws1850s import Ws1850sReader
-        # Scan first: a reader on the wrong address otherwise looks like a
-        # display that never reads a card.
-        try:
-            found = i2c.scan()
-        except Exception as e:
-            found = []
-            print("  [ERR] I2C scan failed on sda=%d scl=%d: %s" % (I2C_SDA, I2C_SCL, e))
-        if NFC_ADDR not in found:
-            print("  [ERR] no reader at 0x%02X -- I2C holds %s"
-                  % (NFC_ADDR, [hex(a) for a in found] or "nothing"))
-            print("        card taps will not work this boot; everything else still runs")
+        from nfc_detect import detect
+        for sda, scl in I2C_PINS:
+            bus = machine.SoftI2C(sda=machine.Pin(sda), scl=machine.Pin(scl),
+                                  freq=HUB_CONFIG["i2c_freq"])
+            if i2c is None:
+                i2c = bus
+            try:
+                nfc, kind, info = detect(bus)
+            except Exception as e:
+                nfc, kind, info = None, None, []
+                print("  [ERR] NFC detect failed on sda=%d scl=%d: %s" % (sda, scl, e))
+            if nfc is not None:
+                i2c = bus
+                reader = NfcReader(nfc, ALL_COMMANDS, prefixes=BROADCAST)
+                print("  NFC reader ready: %s %s on sda=%d scl=%d (%d commands)"
+                      % (kind, info, sda, scl, len(ALL_COMMANDS)))
+                break
+            print("  [NFC] no reader on sda=%d scl=%d -- I2C holds %s"
+                  % (sda, scl, [hex(a) for a in info] or "nothing"))
+        if nfc is None:
+            print("  [ERR] no card reader found; card taps will not work this boot,")
+            print("        everything else still runs")
             boot.stage_warn(4)
         else:
-            nfc = Ws1850sReader(i2c, addr=NFC_ADDR)
-            version = nfc.begin()
-            reader = NfcReader(nfc, ALL_COMMANDS, prefixes=BROADCAST)
-            print("  NFC reader ready at 0x%02X (WS1850S ver 0x%02X, %d commands)"
-                  % (NFC_ADDR, version, len(ALL_COMMANDS)))
             boot.stage_ok(4)
     else:
+        sda, scl = I2C_PINS[0]
+        i2c = machine.SoftI2C(sda=machine.Pin(sda), scl=machine.Pin(scl),
+                              freq=HUB_CONFIG["i2c_freq"])
         print("  No card reader fitted (hubtype has_nfc is False)")
         boot.stage_warn(4)
 
-    time.sleep_ms(BOOT_SCREEN_HOLD_MS)
-    boot.clear()
+    ms = time.ticks_diff(time.ticks_ms(), t0)
+    if radio_ok and (nfc is not None or not HUB_CONFIG.get("has_nfc")):
+        print("  Boot complete -- all systems OK (%d ms)" % ms)
+        if DEBUG_BOOT:
+            try:
+                with open(BOOT_OK_PATH, "w") as f:
+                    f.write("1")
+            except OSError:
+                pass
+    else:
+        print("  Boot complete with warnings (%d ms); next boot is a debug boot" % ms)
+        try:
+            os.remove(BOOT_OK_PATH)
+        except OSError:
+            pass
+    if DEBUG_BOOT:
+        time.sleep_ms(BOOT_SCREEN_HOLD_MS)
+        boot.clear()
     print("  Icon display idle. %d built-in, %d pulled." % (len(GAME_MODULES), n_games))
     return enow, nfc, reader, server
 
@@ -729,12 +781,20 @@ def main():
             # ── Idle display ── yields to the editor once it has drawn.
             if not server.owns_panel(time.ticks_ms(), USB_QUIET_MS):
                 show_idle(idle_frame)
+            else:
+                import idle_fx
+                idle_fx.stop(panel, IDLE_INTENSITY)
 
             # ── NFC every NFC_POLL_FRAMES ── a read is 200-500 ms.
             if reader is None or idle_frame % NFC_POLL_FRAMES:
                 time.sleep_ms(IDLE_FRAME_MS)
                 continue
-            cmd, uid = reader.read_command()
+            import idle_fx
+            cmd, uid = reader.read_command(
+                on_detect=lambda u, k: idle_fx.detect(u, last_uid, last_uid_ms, UID_REPEAT_MS),
+                on_progress=lambda f: idle_fx.scan(panel, f, ALERT_INTENSITY),
+                on_complete=lambda c: idle_fx.done(
+                    panel, c is not None or is_valid_slug(reader.last_text), ALERT_INTENSITY))
             now = time.ticks_ms()
             if uid is not None and uid == last_uid and \
                     time.ticks_diff(now, last_uid_ms) < UID_REPEAT_MS:

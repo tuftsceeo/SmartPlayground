@@ -1,0 +1,87 @@
+  SplatHub: unit 0 closed (was not connected)
+  SplatHub: unit 0 -> AB:42:00:00:7C:34
+  SplatLink: ready, Splat AB:42:00:00:7C:34 (connects=1)
+ready True 109593
+109593 ROUND red ()
+110395 red noteOn 0 True
+110798 noteOff True
+111351 red noteOn 1 True
+111753 noteOff True
+112305 red noteOn 2 True
+112707 noteOff True
+113260 red noteOn 3 True
+113663 noteOff True
+115714 ROUND yellow ('soundOff',)
+116517 yellow noteOn 0 True
+116919 noteOff True
+116972 soundOff True
+117524 yellow noteOn 1 True
+117927 noteOff True
+117978 soundOff True
+118529 yellow noteOn 2 True
+118931 noteOff True
+118982 soundOff True
+119534 yellow noteOn 3 True
+119935 noteOff True
+119986 soundOff True
+122038 ROUND green ('soundOff', 'allTasksOff')
+122840 green noteOn 0 True
+123242 noteOff True
+123293 soundOff True
+123344 allTasksOff True
+123897 green noteOn 1 True
+124299 noteOff True
+124350 soundOff True
+124401 allTasksOff True
+124952 green noteOn 2 True
+125353 noteOff True
+125404 soundOff True
+125455 allTasksOff True
+126009 green noteOn 3 True
+126410 noteOff True
+126463 soundOff True
+126514 allTasksOff True
+128565 ROUND blue ('soundOff', 'allTasksOff', 'allLEDsOff')
+129367 blue noteOn 0 True
+129768 noteOff True
+129820 soundOff True
+129871 allTasksOff True
+129924 allLEDsOff True
+130476 blue noteOn 1 True
+130878 noteOff True
+130929 soundOff True
+130980 allTasksOff True
+131031 allLEDsOff True
+131583 blue noteOn 2 True
+131985 noteOff True
+132037 soundOff True
+132088 allTasksOff True
+132140 allLEDsOff True
+132692 blue noteOn 3 True
+133094 noteOff True
+133145 soundOff True
+133196 allTasksOff True
+133249 allLEDsOff True
+135301 ROUND purple ('soundOff', 'allTasksOff', 'allLEDsOff', 'poll')
+136103 purple noteOn 0 True
+136505 noteOff True
+136604 soundOff True
+136657 allTasksOff True
+136756 allLEDsOff True
+137359 purple noteOn 1 True
+137761 noteOff True
+137813 soundOff True
+137913 allTasksOff True
+138015 allLEDsOff True
+138616 purple noteOn 2 True
+139064 noteOff True
+139164 soundOff True
+139217 allTasksOff True
+139317 allLEDsOff True
+139918 purple noteOn 3 True
+140320 noteOff True
+140417 soundOff True
+140517 allTasksOff True
+140570 allLEDsOff True
+done
+  SplatHub: unit 0 closed (disconnected)

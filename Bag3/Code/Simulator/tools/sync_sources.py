@@ -60,11 +60,15 @@ VERBATIM_LIBS = [
     "espnow_manager.py",
     # finddevice.py's wand ID.
     "device_cfg.py",
-    # The Splat companion (py/companion_host.py); the same file as
-    # SplatCompanions/lib/splat_api.py. py/shims/splat_hub.py stands in for
-    # splat_hub/splat_link/ble_splat (BLE).
+    # The Splat companion (py/companion_host.py), copied from
+    # SplatCompanions/lib (LIB_SRC_FOR), not MockWand: the companion's notes
+    # stop themselves (2026-12-03). Only companion_host.py loads it.
+    # py/shims/splat_hub.py stands in for splat_hub/splat_link/ble_splat (BLE).
     "splat_api.py",
 ]
+LIB_SRC_FOR = {
+    "splat_api.py": os.path.join(REPO, "Bag3", "Code", "SplatCompanions", "lib"),
+}
 
 # The icon display's half of two-device games, for the display panel
 # (py/icon_host.py). Its libs come from the IconDisplay tree, not MockWand:
@@ -127,7 +131,7 @@ def collect_plan():
     """Return list of (src, dest_rel) pairs."""
     plan = []
     for name in VERBATIM_LIBS:
-        plan.append((os.path.join(LIB_SRC, name), os.path.join("lib", name)))
+        plan.append((os.path.join(LIB_SRC_FOR.get(name, LIB_SRC), name), os.path.join("lib", name)))
     for name in GAMES:
         plan.append((_game_src(name), os.path.join("games", name)))
     for src_rel, dest_rel in DISPLAY_FILES:

@@ -15,5 +15,10 @@ for (const f of fs.readdirSync(dir).filter(f => f.endsWith(".py")).sort()) {
     return cache[k];
   }).join("");
 }
-fs.writeFileSync(process.argv[2], "window.ICONS=" + JSON.stringify(out) + ";\n");
+// Groups: the app's hand-kept icon categories (ChatBroadcast/js/ledicons/iconCategories.js),
+// with anything unlisted under "Other", exactly as its groupIcons() does.
+const { groupIcons } = await import(root + "/ChatBroadcast/js/ledicons/iconCategories.js");
+const groups = groupIcons(Object.keys(out));
+fs.writeFileSync(process.argv[2], "window.ICONS=" + JSON.stringify(out) + ";\nwindow.ICON_GROUPS=" + JSON.stringify(groups) + ";\n");
+console.log(groups.map(g => `${g.title} ${g.names.length}`).join(" | "));
 console.log(Object.keys(out).length);

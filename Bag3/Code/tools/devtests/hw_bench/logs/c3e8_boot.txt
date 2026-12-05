@@ -1,0 +1,3 @@
+[   0.0s] # monitor: port opened
+[  30.1s]   Movement detected — waking NFC
+[  30.1s] # monitor: done

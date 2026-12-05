@@ -1,0 +1,5 @@
+host 16:23:37
+Connected successfully!
+connect True 556226
+556226 setLEDsON red True
+waiting 25 s for pairing

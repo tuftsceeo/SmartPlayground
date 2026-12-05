@@ -149,6 +149,12 @@ class Joint(unittest.TestCase):
                                           "cls": fleet.HOST_ID})
         self.assertEqual(mgr._peers, {})
 
+    def test_stop_unicasts_each_with_cls(self):
+        fl, link, ui, mgr = make(nack=(B,))
+        self.assertEqual(fl.stop(mgr, [A, B, C]), [A, C])
+        self.assertEqual([s[0] for s in mgr.sent], [A, B, C])
+        self.assertEqual(mgr.sent[0][1], {"type": "stop", "cls": fleet.HOST_ID})
+
 
 class Distribute(unittest.TestCase):
     @unittest.skipIf(os.environ.get("FLEET_DIR"), "per-device replace is Dial-only")
@@ -232,6 +238,84 @@ class Distribute(unittest.TestCase):
         whys = [p["why"] for p in link.of("dist_progress") if p["ok"] is not None]
         self.assertEqual(whys, ["radio_off", "radio_off"])
         self.assertEqual(len(link.of("dist_done")), 1)
+
+
+def _server_method(name):
+    """One method of bdial_server.py, compiled alone (the module needs the
+    Dial's hardware to import)."""
+    import ast
+    path = os.path.join(BD, "bdial_server.py")
+    tree = ast.parse(open(path).read())
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef) and node.name == name:
+            ns = {}
+            exec(compile(ast.Module([node], []), path, "exec"), ns)
+            return ns[name]
+    raise AssertionError(name + " missing from bdial_server.py")
+
+
+@unittest.skipUnless(os.path.exists(os.path.join(BD, "bdial_server.py")), "Dial only")
+class CardExitTest(unittest.TestCase):
+    """card.exit (known issue 2026-12-02): leave a card screen for home
+    with the reader field off and the radio back, and say so."""
+
+    def _srv(self, mode, waiting=False):
+        log = []
+
+        class St:
+            pass
+        st = St()
+        st.mode = mode
+        st._field = mode != "home"
+        st._wait_until = 5 if waiting else None
+
+        def go_home():
+            log.append("home")
+            st.mode = "home"
+            st._field = False
+        st.go_home = go_home
+
+        class Code:
+            is_on = False
+        srv = types.SimpleNamespace(st=st, code=Code(), link=FakeLink())
+
+        def serve():
+            # The power rule _serve() keeps: no radio while the field is on.
+            if not st._field:
+                srv.code.is_on = True
+            log.append("serve")
+        srv._serve = serve
+        return srv, log
+
+    def test_registered(self):
+        src = open(os.path.join(BD, "bdial_server.py")).read()
+        self.assertIn('"card.exit": self.do_card_exit,', src)
+
+    def test_from_read_card_goes_home_radio_on(self):
+        srv, log = self._srv("read")
+        _server_method("do_card_exit")(srv, {}, 3)
+        self.assertEqual(log, ["home", "serve"])      # field off before radio
+        self.assertEqual(srv.st.mode, "home")
+        self.assertFalse(srv.st._field)
+        r = srv.link.out[-1]
+        self.assertEqual((r["type"], r["id"], r["cmd"], r["radio"]),
+                         ("ok", 3, "card.exit", True))
+
+    def test_held_result_cleared(self):
+        srv, log = self._srv("scan", waiting=True)
+        _server_method("do_card_exit")(srv, {}, 4)
+        self.assertIsNone(srv.st._wait_until)
+        self.assertEqual(srv.st.mode, "home")
+
+    def test_at_home_is_a_noop_ok(self):
+        srv, log = self._srv("home")
+        _server_method("do_card_exit")(srv, {}, 5)
+        self.assertEqual(log, ["serve"])
+        self.assertEqual(srv.link.out[-1]["type"], "ok")
+
+    def test_not_serving_reply_unchanged(self):
+        src = open(os.path.join(BD, "bdial_server.py")).read()
+        self.assertIn('"code": "not_serving"', src)
 
 
 if __name__ == "__main__":

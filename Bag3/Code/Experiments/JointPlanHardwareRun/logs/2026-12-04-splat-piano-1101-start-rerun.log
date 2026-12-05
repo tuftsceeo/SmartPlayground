@@ -1,0 +1,4 @@
+[   0.0s] # monitor: port opened
+[   4.6s] {"up": 34066, "type": "heartbeat"}
+[   6.1s] {"slug": "splat_piano", "type": "game_start"}
+[  90.3s] # monitor: done

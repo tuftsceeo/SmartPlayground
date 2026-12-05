@@ -1,0 +1,3 @@
+cp SplatCompanions/lib/splat_api.py :/lib/splat_api.py
+cp :/lib/splat_api.py /private/tmp/claude-505/s/760342701268/scratchpad/rb2.py
+readback identical

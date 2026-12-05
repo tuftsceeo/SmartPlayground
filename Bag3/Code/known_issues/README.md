@@ -33,7 +33,7 @@ filenames). Search front matter with `grep -l '<term>' Bag3/Code/known_issues/*.
 | [2026-11-17-splat-host-push-dropped.md](2026-11-17-splat-host-push-dropped.md) | Wand in the Splat host role ends a game on a mid-game `code_push` but never pulls | fixed in code 2026-11-17, not re-run on hardware | — |
 | [2026-11-17-wand-ctrlc-boot-crash.md](2026-11-17-wand-ctrlc-boot-crash.md) | Wand panics (Load access fault, rst:0xc) when Ctrl-C lands during boot; prewarm hypothesis | open (seen once on hardware 2026-11-17; mechanism unconfirmed) | — |
 | [2026-11-17-wand-ctrlc-stdin-full.md](2026-11-17-wand-ctrlc-stdin-full.md) | Wand ignores Ctrl-C once ~259 unread bytes fill stdin; survives a port-reopen reset | fixed (drain passed on hardware 2026-11-17; Splat host loop untested) | — |
-| [2026-11-18-stress-test-find-and-scan.md](2026-11-18-stress-test-find-and-scan.md) | Stress test: Find Me ends a running game; device list varies (12/2/5) with 8 controllers | open (Find Me confirmed from code; list push-back measured on one Dial 2026-11-18) | — |
+| [2026-11-18-stress-test-find-and-scan.md](2026-11-18-stress-test-find-and-scan.md) | Stress test: Find Me ends a running game; device list varies (12/2/5) with 8 controllers | open (Find Me fixed in code 2026-12-04, hardware not confirmed; list push-back measured on one Dial 2026-11-18) | — |
 | [2026-11-11-game-start-signature.md](2026-11-11-game-start-signature.md) | Game start signature (GAME_ICON): app display, wand pull icon, example games | open | — |
 | [2026-11-12-wand-mpremote-copy-fails.md](2026-11-12-wand-mpremote-copy-fails.md) | Wand deploy: mpremote cannot break into the Splat host | open | — |
 | [2026-11-12-splat-host-v129-firmware.md](2026-11-12-splat-host-v129-firmware.md) | Splat host wand holds 2 Splats on MicroPython v1.29.0, 4 on v1.28.0 | open | — |
@@ -57,7 +57,7 @@ filenames). Search front matter with `grep -l '<term>' Bag3/Code/known_issues/*.
 | Heap fragmentation, IDF memory, radio bring-up | 2026-09-01 |
 | Resets, brownout, watchdog | 2026-09-01, 2026-11-17 (wand-ctrlc-boot-crash) |
 | RGB panels, touch, native USB pins | 2026-10-28 (CrowPanel5) |
-| NFC reader (PN532, WS1850S, PN5180) | 2026-09-01, 2026-10-28 (PN5180) |
+| NFC reader (PN532, WS1850S, PN5180) | 2026-09-01, 2026-10-28 (PN5180), 2026-12-04 (wand-nfc-bad-ack-at-boot) |
 | Dial / Box code serving, wand pull | 2026-09-30, 2026-09-29, 2026-10-23, 2026-11-02 |
 | ChatBroadcast example gallery and remixing | 2026-09-04, 2026-09-29 |
 | Game start signature (GAME_ICON) | 2026-11-11 |
@@ -74,11 +74,17 @@ filenames). Search front matter with `grep -l '<term>' Bag3/Code/known_issues/*.
 |---|---|
 | BroadcastBox | 2026-09-01, 2026-09-29, 2026-09-30, 2026-11-02 |
 | BroadcastDial | 2026-09-29, 2026-09-30, 2026-10-23, 2026-11-02 |
-| Wands / MockWand (XIAO ESP32-C6) | 2026-11-11 (simple-mode-large-changes), 2026-09-04, 2026-09-29, 2026-09-30, 2026-10-23, 2026-10-28 (mockwand-idle-power), 2026-11-17 (wand-ctrlc-boot-crash, wand-ctrlc-stdin-full) |
+| Wands / MockWand (XIAO ESP32-C6) | 2026-11-11 (simple-mode-large-changes), 2026-09-04, 2026-09-29, 2026-09-30, 2026-10-23, 2026-10-28 (mockwand-idle-power), 2026-11-17 (wand-ctrlc-boot-crash, wand-ctrlc-stdin-full), 2026-12-04 (wand-nfc-bad-ack-at-boot) |
 | IconDisplay | 2026-09-30, 2026-10-23 |
 | M5Paper Remote (Bag3) | 2026-10-23 |
 | IPS096 Display (bench) | 2026-10-28 (ips096) |
 | M5Capsule + PN5180 (bench) | 2026-10-28 (capsule-pn5180) |
+| [2026-12-03-splat-soundoff-alltasksoff-mute.md](2026-12-03-splat-soundoff-alltasksoff-mute.md) | Splat BLE commands: soundOff/allTasksOff mute all later notes | fixed in Bag3; Bag2 open | — |
+| [2026-12-02-controller-card-mode-blocks-app.md](2026-12-02-controller-card-mode-blocks-app.md) | Box/Dial on a card screen refuses app scans; app now sends `card.exit` and retries (Dial confirmed on hardware 2026-12-04; Box untested) | partly resolved | — |
+| [2026-12-03-companion-id-code-collisions.md](2026-12-03-companion-id-code-collisions.md) | SplatCompanions ID code: duplicates, light 1 limited to 3 colours | mitigated (>> 2, 8 colours) | — |
+| [2026-12-04-c6-unique-id-shared.md](2026-12-04-c6-unique-id-shared.md) | ESP32-C6 `machine.unique_id()` shared across boards; games' `src` clashed | fixed in code (`get_unique_id`); untested on hardware | — |
+| [2026-12-04-splat-pairing-and-sleep.md](2026-12-04-splat-pairing-and-sleep.md) | SplatCompanions: Splats pair first come, first served; Splats sleep without BLE traffic | pairing order by design; sleep open (wake Splats, then reset companions) | — |
+| [2026-12-04-wand-nfc-bad-ack-at-boot.md](2026-12-04-wand-nfc-bad-ack-at-boot.md) | Wand: PN532 "Bad ACK" at boot (1 in 50 quick resets per wand); wand resets itself and recovers | open (low) | — |
 
 ## Firmware comments
 

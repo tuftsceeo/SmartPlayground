@@ -205,6 +205,7 @@ written, else `error` `not_serving`):
   (empty string clears a field). Replies `ok` with `acked`; the device's one
   `status_report` answer is passed through even outside a scan.
 - `fleet.start {slug, macs}`: unicasts `start_game` `{name, cls}` to each MAC.
+- `fleet.stop {macs}`: unicasts `stop` `{cls}` to each MAC; the running game exits.
   Replies `ok` with `total` and `acked` (the MACs that acked).
 - `fleet.distribute {slug, macs[, replace]}`: unicasts
   `{"type":"code_push","mac","slug","host","cls"[,"replace"]}` to one MAC every 2.5 s, at most

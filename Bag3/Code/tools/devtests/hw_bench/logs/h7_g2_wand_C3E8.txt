@@ -1,0 +1,18 @@
+[ 561.4s] {"up": 605442, "type": "heartbeat"}
+[ 566.4s] {"up": 610444, "type": "heartbeat"}
+[ 571.5s] {"up": 615536, "type": "heartbeat"}
+[ 576.5s] {"up": 620538, "type": "heartbeat"}
+[ 581.5s] {"up": 625539, "type": "heartbeat"}
+[ 586.5s] {"up": 630541, "type": "heartbeat"}
+[ 591.6s] {"up": 635635, "type": "heartbeat"}
+[ 592.4s]   Reset via broadcast
+[ 593.4s] # getcode (slug='heart_colors' host='5094') via espnow
+[ 594.1s]   ESPNow: added peer 3C:DC:75:EE:50:94
+[ 594.1s] [ENX] receiving /games/heart_colors.py from 3C:DC:75:EE:50:94: 1871 bytes, 8 chunks
+[ 594.5s] [ENX] pre-compile: 1871 B source, gc free 182288, idf largest 40960
+[ 594.6s] [ENX] OK heart_colors.py: 1871 B total 832 ms (offer 317, body 327, verify 154) 5.6 KB/s body, gets=1 frames=8 dup=0 min_gc_free=167024
+[ 594.6s] {"type": "pull", "result": "True", "slug": "heart_colors", "why": "", "host": "5094", "total_ms": 832, "bytes": 1871}
+[ 595.8s] MEM tag=pre-import:heart_colors gct=296896 gcu=114480 gcf=182416 idf=51836 idfmax=40960
+[ 596.1s] MEMSPAN tag=import:heart_colors ms=220 dgcu=2672 gcf=179520 idf=51836
+[ 596.1s] {"slug": "heart_colors", "type": "game_start"}
+[ 596.1s]   heart_colors does not take 8 arguments; trying 7

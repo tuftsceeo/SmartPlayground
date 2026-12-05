@@ -42,6 +42,18 @@ export function hasEncryptedKey() {
     return !!encryptedKey;
 }
 
+// sessionStorage, not localStorage: tab-scoped and cleared when the tab closes,
+// so a stray reload keeps the unlock but a new tab or browser asks again.
+const UNLOCK_KEY = "cb.unlockPassphrase";
+
+function saveUnlock(passphrase) {
+    try { sessionStorage.setItem(UNLOCK_KEY, passphrase); } catch { /* storage blocked: modal next time */ }
+}
+
+function loadUnlock() {
+    try { return sessionStorage.getItem(UNLOCK_KEY) || ""; } catch { return ""; }
+}
+
 export function initAuthModal() {
     const overlay = document.getElementById("modal-overlay");
     const unlockBtn = document.getElementById("btn-modal-unlock");
@@ -77,8 +89,9 @@ export function initAuthModal() {
                 return;
             }
             dbg("auth", "unlock succeeded — hiding modal, dispatching app:unlocked");
+            saveUnlock(passphrase);
             overlay.classList.add("hidden");
-            document.dispatchEvent(new CustomEvent("app:unlocked"));
+            document.dispatchEvent(new CustomEvent("app:unlocked", { detail: { restored: false } }));
         } catch (e) {
             dbgError("auth", `unlock threw during decrypt: ${e}`, e);
             errorEl.textContent = "Invalid code. Try again.";
@@ -87,4 +100,14 @@ export function initAuthModal() {
 
     unlockBtn.addEventListener("click", unlock);
     passphraseInput.addEventListener("keydown", e => { if (e.key === "Enter") unlock(); });
+
+    // Reload in the same tab: reuse the saved code if it still decrypts.
+    // The input keeps the code because app.js resolveApiKey() reads it there.
+    const saved = loadUnlock();
+    if (saved && getApiKey(saved)) {
+        dbg("auth", "unlock restored from sessionStorage — skipping modal");
+        passphraseInput.value = saved;
+        overlay.classList.add("hidden");
+        document.dispatchEvent(new CustomEvent("app:unlocked", { detail: { restored: true } }));
+    }
 }

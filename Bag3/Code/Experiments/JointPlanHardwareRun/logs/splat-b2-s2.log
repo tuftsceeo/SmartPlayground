@@ -1,0 +1,5 @@
+host 14:51:01
+  SplatLink: ready, Splat AB:42:00:00:71:7E (connects=2)
+ready True connects 2 wait_ms 952
+1735876 noteOn(1,255,4,16) True
+1736378 noteOff(1,255,4,16) True

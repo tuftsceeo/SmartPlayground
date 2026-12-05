@@ -18,6 +18,7 @@ import { logTx, logRx, logInfo, logWarn, logError } from "./serialLog.js";
 
 const SERIAL_CHUNK = 256; // bytes per paced write -- USB stdin ring buffer is small (~512B), see plan
 const SERIAL_CHUNK_DELAY_MS = 10;
+const LAST_PORT_KEY = "cb.lastSerialPort"; // sessionStorage: {usbVendorId, usbProductId} of the last Box/Dial port
 
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
@@ -132,6 +133,26 @@ export class SerialAdapter {
 
     await this.logSignals("after open");
     this._startReadLoop();
+  }
+
+  /**
+   * Keep the last port's USB ids in sessionStorage (tab-scoped) so a page
+   * reload can find it again with reopenLastPort(). Never throws.
+   */
+  saveLastPortInfo() {
+    try { sessionStorage.setItem(LAST_PORT_KEY, JSON.stringify(this._lastPortInfo)); } catch { /* storage blocked */ }
+  }
+
+  /** Load what saveLastPortInfo() kept. Returns true if there was one. */
+  loadSavedPortInfo() {
+    try {
+      const info = JSON.parse(sessionStorage.getItem(LAST_PORT_KEY) || "null");
+      if (info && info.usbVendorId != null && info.usbProductId != null) {
+        this._lastPortInfo = { usbVendorId: info.usbVendorId, usbProductId: info.usbProductId };
+        return true;
+      }
+    } catch { /* storage blocked or bad JSON */ }
+    return false;
   }
 
   /**
