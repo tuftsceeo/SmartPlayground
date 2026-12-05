@@ -1,0 +1,148 @@
+[   0.0s] # monitor: port opened
+[   1.5s] {"up": 4346563, "type": "heartbeat"}
+[   6.6s] {"up": 4351664, "type": "heartbeat"}
+[  11.7s] {"up": 4356749, "type": "heartbeat"}
+[  16.8s] {"up": 4361834, "type": "heartbeat"}
+[  21.9s] {"up": 4366919, "type": "heartbeat"}
+[  27.0s] {"up": 4372005, "type": "heartbeat"}
+[  32.1s] {"up": 4377090, "type": "heartbeat"}
+[  37.1s] {"up": 4382176, "type": "heartbeat"}
+[  42.2s] {"up": 4387276, "type": "heartbeat"}
+[  47.3s] {"up": 4392361, "type": "heartbeat"}
+[  52.4s] {"up": 4397447, "type": "heartbeat"}
+[  57.5s] {"up": 4402531, "type": "heartbeat"}
+[  62.6s] {"up": 4407616, "type": "heartbeat"}
+[  67.7s] {"up": 4412702, "type": "heartbeat"}
+[  72.8s] {"up": 4417786, "type": "heartbeat"}
+[  77.8s] {"up": 4422871, "type": "heartbeat"}
+[  82.9s] {"up": 4427974, "type": "heartbeat"}
+[  88.0s] {"up": 4433059, "type": "heartbeat"}
+[  93.1s] {"up": 4438144, "type": "heartbeat"}
+[  98.2s] {"up": 4443229, "type": "heartbeat"}
+[ 103.3s] {"up": 4448314, "type": "heartbeat"}
+[ 108.4s] {"up": 4453399, "type": "heartbeat"}
+[ 113.5s] {"up": 4458484, "type": "heartbeat"}
+[ 118.5s] {"up": 4463569, "type": "heartbeat"}
+[ 123.6s] {"up": 4468670, "type": "heartbeat"}
+[ 128.7s] {"up": 4473754, "type": "heartbeat"}
+[ 133.8s] {"up": 4478839, "type": "heartbeat"}
+[ 138.9s] {"up": 4483924, "type": "heartbeat"}
+[ 144.0s] {"up": 4489011, "type": "heartbeat"}
+[ 149.1s] {"up": 4494096, "type": "heartbeat"}
+[ 154.1s] {"up": 4499181, "type": "heartbeat"}
+[ 159.2s] {"up": 4504266, "type": "heartbeat"}
+[ 164.3s] {"up": 4509367, "type": "heartbeat"}
+[ 169.4s] {"up": 4514452, "type": "heartbeat"}
+[ 174.5s] {"up": 4519537, "type": "heartbeat"}
+[ 179.6s] {"up": 4524622, "type": "heartbeat"}
+[ 184.7s] {"up": 4529707, "type": "heartbeat"}
+[ 189.8s] {"up": 4534792, "type": "heartbeat"}
+[ 194.8s] {"up": 4539877, "type": "heartbeat"}
+[ 199.9s] {"up": 4544962, "type": "heartbeat"}
+[ 204.9s] {"up": 4549963, "type": "heartbeat"}
+[ 210.0s] {"up": 4555048, "type": "heartbeat"}
+[ 215.1s] {"up": 4560133, "type": "heartbeat"}
+[ 220.2s] {"up": 4565218, "type": "heartbeat"}
+[ 225.3s] {"up": 4570303, "type": "heartbeat"}
+[ 230.4s] {"up": 4575388, "type": "heartbeat"}
+[ 235.4s] {"up": 4580473, "type": "heartbeat"}
+[ 240.5s] {"up": 4585558, "type": "heartbeat"}
+[ 245.6s] {"up": 4590658, "type": "heartbeat"}
+[ 250.7s] {"up": 4595743, "type": "heartbeat"}
+[ 255.8s] {"up": 4600828, "type": "heartbeat"}
+[ 260.9s] {"up": 4605913, "type": "heartbeat"}
+[ 266.0s] {"up": 4611000, "type": "heartbeat"}
+[ 271.1s] {"up": 4616085, "type": "heartbeat"}
+[ 276.1s] {"up": 4621170, "type": "heartbeat"}
+[ 281.2s] {"up": 4626255, "type": "heartbeat"}
+[ 286.3s] {"up": 4631356, "type": "heartbeat"}
+[ 291.4s] {"up": 4636441, "type": "heartbeat"}
+[ 296.5s] {"up": 4641526, "type": "heartbeat"}
+[ 301.6s] {"up": 4646611, "type": "heartbeat"}
+[ 306.7s] {"up": 4651696, "type": "heartbeat"}
+[ 311.7s] {"up": 4656781, "type": "heartbeat"}
+[ 316.8s] {"up": 4661866, "type": "heartbeat"}
+[ 321.9s] {"up": 4666966, "type": "heartbeat"}
+[ 327.0s] {"up": 4672053, "type": "heartbeat"}
+[ 332.1s] {"up": 4677138, "type": "heartbeat"}
+[ 337.2s] {"up": 4682223, "type": "heartbeat"}
+[ 342.3s] {"up": 4687308, "type": "heartbeat"}
+[ 347.4s] {"up": 4692393, "type": "heartbeat"}
+[ 352.4s] {"up": 4697478, "type": "heartbeat"}
+[ 357.5s] {"up": 4702563, "type": "heartbeat"}
+[ 362.6s] {"up": 4707664, "type": "heartbeat"}
+[ 367.7s] {"up": 4712748, "type": "heartbeat"}
+[ 372.8s] {"up": 4717833, "type": "heartbeat"}
+[ 377.9s] {"up": 4722918, "type": "heartbeat"}
+[ 383.0s] {"up": 4728003, "type": "heartbeat"}
+[ 388.1s] {"up": 4733089, "type": "heartbeat"}
+[ 393.1s] {"up": 4738174, "type": "heartbeat"}
+[ 398.2s] {"up": 4743260, "type": "heartbeat"}
+[ 403.3s] {"up": 4748361, "type": "heartbeat"}
+[ 408.4s] {"up": 4753446, "type": "heartbeat"}
+[ 413.5s] {"up": 4758531, "type": "heartbeat"}
+[ 418.6s] {"up": 4763616, "type": "heartbeat"}
+[ 423.7s] {"up": 4768700, "type": "heartbeat"}
+[ 428.7s] {"up": 4773723, "type": "heartbeat"}
+[ 433.8s] {"up": 4778819, "type": "heartbeat"}
+[ 437.7s]   Reset via broadcast
+[ 438.1s] # getcode (slug='glow_shake' host='004c') via espnow
+[ 441.2s] [ENX] no sender answered code_req for 'glow_shake' (host '004c')
+[ 441.2s] {"type": "pull", "result": "nohost", "slug": "glow_shake", "why": null, "host": "004c", "total_ms": null, "bytes": null}
+[ 442.7s] {"up": 4787724, "type": "heartbeat"}
+[ 447.8s] {"up": 4792819, "type": "heartbeat"}
+[ 452.8s] {"up": 4797849, "type": "heartbeat"}
+[ 457.8s] {"up": 4802878, "type": "heartbeat"}
+[ 462.9s] {"up": 4807908, "type": "heartbeat"}
+[ 467.9s] {"up": 4812935, "type": "heartbeat"}
+[ 472.7s]   NFC sleeping (30s idle) — move or press button to wake
+[ 473.0s] {"up": 4817986, "type": "heartbeat"}
+[ 478.0s] {"up": 4823072, "type": "heartbeat"}
+[ 483.1s] {"up": 4828157, "type": "heartbeat"}
+[ 488.2s] {"up": 4833242, "type": "heartbeat"}
+[ 493.3s] {"up": 4838327, "type": "heartbeat"}
+[ 498.4s] {"up": 4843411, "type": "heartbeat"}
+[ 503.5s] {"up": 4848496, "type": "heartbeat"}
+[ 508.6s] {"up": 4853582, "type": "heartbeat"}
+[ 513.5s] {"up": 4858582, "type": "heartbeat"}
+[ 518.6s] {"up": 4863667, "type": "heartbeat"}
+[ 523.7s] {"up": 4868751, "type": "heartbeat"}
+[ 528.8s] {"up": 4873836, "type": "heartbeat"}
+[ 533.9s] {"up": 4878921, "type": "heartbeat"}
+[ 539.0s] {"up": 4884005, "type": "heartbeat"}
+[ 544.1s] {"up": 4889090, "type": "heartbeat"}
+[ 549.1s] {"up": 4894175, "type": "heartbeat"}
+[ 554.2s] {"up": 4899275, "type": "heartbeat"}
+[ 559.3s] {"up": 4904294, "type": "heartbeat"}
+[ 564.3s] {"up": 4909294, "type": "heartbeat"}
+[ 568.8s]   Reset via broadcast
+[ 569.2s] # getcode (slug='glow_shake' host='004c') via espnow
+[ 569.9s]   ESPNow: added peer 10:51:DB:56:00:4C
+[ 569.9s] [ENX] receiving /games/glow_shake.py from 10:51:DB:56:00:4C: 1797 bytes, 8 chunks
+[ 570.2s] [ENX] pre-compile: 1797 B source, gc free 182432, idf largest 40960
+[ 570.7s] [ENX] OK glow_shake.py: 1797 B total 1067 ms (offer 333, body 131, verify 563) 13.4 KB/s body, gets=1 frames=8 dup=0 min_gc_free=167232
+[ 570.7s] {"type": "pull", "result": "True", "slug": "glow_shake", "why": "", "host": "004c", "total_ms": 1067, "bytes": 1797}
+[ 572.1s] MEM tag=pre-import:glow_shake gct=296960 gcu=114304 gcf=182656 idf=51872 idfmax=40960
+[ 572.4s] MEMSPAN tag=import:glow_shake ms=290 dgcu=2224 gcf=180208 idf=51872
+[ 572.5s] {"slug": "glow_shake", "type": "game_start"}
+[ 572.5s]   glow_shake does not take 8 arguments; trying 7
+[ 705.7s] {"slug": "glow_shake", "type": "game_end"}
+[ 705.8s] MEM tag=post-game:glow_shake gct=296960 gcu=200256 gcf=96704 idf=51872 idfmax=40960
+[ 705.8s] MEM tag=post-unload:glow_shake gct=296960 gcu=111872 gcf=185088 idf=51872 idfmax=40960
+[ 705.8s] {"up": 5050854, "type": "heartbeat"}
+[ 706.1s] # getcode (slug='my_rainbow' host='004c') via espnow
+[ 706.9s]   ESPNow: added peer 10:51:DB:56:00:4C
+[ 706.9s] [ENX] receiving /games/my_rainbow.py from 10:51:DB:56:00:4C: 4627 bytes, 19 chunks
+[ 707.3s] [ENX] pre-compile: 4627 B source, gc free 182352, idf largest 40960
+[ 707.6s] [ENX] OK my_rainbow.py: 4627 B total 1104 ms (offer 339, body 266, verify 458) 17.0 KB/s body, gets=3 frames=19 dup=0 min_gc_free=149792
+[ 707.7s] {"type": "pull", "result": "True", "slug": "my_rainbow", "why": "", "host": "004c", "total_ms": 1104, "bytes": 4627}
+[ 709.4s] MEM tag=pre-import:my_rainbow gct=296960 gcu=114528 gcf=182432 idf=51872 idfmax=40960
+[ 709.8s] MEMSPAN tag=import:my_rainbow ms=344 dgcu=5616 gcf=176592 idf=51872
+[ 709.8s] {"slug": "my_rainbow", "type": "game_start"}
+[ 709.8s]   my_rainbow does not take 8 arguments; trying 7
+[ 710.2s] 
+[ 710.2s]   === RAINBOW SHOW ===
+[ 710.2s]   Battery: 81% (20 LEDs)
+[ 712.2s]   Rainbow display active.
+[ 712.2s]   Tap STOP tag or station stop to exit.
+[ 712.2s] 

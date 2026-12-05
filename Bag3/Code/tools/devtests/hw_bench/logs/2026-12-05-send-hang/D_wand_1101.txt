@@ -1,0 +1,150 @@
+[   0.0s] # monitor: port opened
+[   4.5s] {"up": 19712647, "type": "heartbeat"}
+[   9.6s] {"up": 19717732, "type": "heartbeat"}
+[  14.7s] {"up": 19722817, "type": "heartbeat"}
+[  19.8s] {"up": 19727901, "type": "heartbeat"}
+[  24.9s] {"up": 19732986, "type": "heartbeat"}
+[  29.9s] {"up": 19738071, "type": "heartbeat"}
+[  35.0s] {"up": 19743156, "type": "heartbeat"}
+[  40.1s] {"up": 19748241, "type": "heartbeat"}
+[  45.2s] {"up": 19753342, "type": "heartbeat"}
+[  50.3s] {"up": 19758428, "type": "heartbeat"}
+[  55.4s] {"up": 19763513, "type": "heartbeat"}
+[  60.5s] {"up": 19768598, "type": "heartbeat"}
+[  65.6s] {"up": 19773683, "type": "heartbeat"}
+[  70.6s] {"up": 19778768, "type": "heartbeat"}
+[  75.7s] {"up": 19783853, "type": "heartbeat"}
+[  80.8s] {"up": 19788937, "type": "heartbeat"}
+[  85.8s] {"up": 19793937, "type": "heartbeat"}
+[  90.9s] {"up": 19799022, "type": "heartbeat"}
+[  96.0s] {"up": 19804107, "type": "heartbeat"}
+[ 101.1s] {"up": 19809192, "type": "heartbeat"}
+[ 106.2s] {"up": 19814277, "type": "heartbeat"}
+[ 111.2s] {"up": 19819363, "type": "heartbeat"}
+[ 116.3s] {"up": 19824447, "type": "heartbeat"}
+[ 121.4s] {"up": 19829532, "type": "heartbeat"}
+[ 126.5s] {"up": 19834633, "type": "heartbeat"}
+[ 131.6s] {"up": 19839718, "type": "heartbeat"}
+[ 136.7s] {"up": 19844803, "type": "heartbeat"}
+[ 141.8s] {"up": 19849887, "type": "heartbeat"}
+[ 146.8s] {"up": 19854972, "type": "heartbeat"}
+[ 151.9s] {"up": 19860057, "type": "heartbeat"}
+[ 157.0s] {"up": 19865142, "type": "heartbeat"}
+[ 162.1s] {"up": 19870227, "type": "heartbeat"}
+[ 167.2s] {"up": 19875327, "type": "heartbeat"}
+[ 172.3s] {"up": 19880414, "type": "heartbeat"}
+[ 177.4s] {"up": 19885499, "type": "heartbeat"}
+[ 182.5s] {"up": 19890584, "type": "heartbeat"}
+[ 187.5s] {"up": 19895669, "type": "heartbeat"}
+[ 192.6s] {"up": 19900754, "type": "heartbeat"}
+[ 197.7s] {"up": 19905838, "type": "heartbeat"}
+[ 202.8s] {"up": 19910923, "type": "heartbeat"}
+[ 207.9s] {"up": 19916008, "type": "heartbeat"}
+[ 213.0s] {"up": 19921109, "type": "heartbeat"}
+[ 218.1s] {"up": 19926194, "type": "heartbeat"}
+[ 223.2s] {"up": 19931279, "type": "heartbeat"}
+[ 228.2s] {"up": 19936364, "type": "heartbeat"}
+[ 233.3s] {"up": 19941450, "type": "heartbeat"}
+[ 238.4s] {"up": 19946535, "type": "heartbeat"}
+[ 243.5s] {"up": 19951620, "type": "heartbeat"}
+[ 248.6s] {"up": 19956704, "type": "heartbeat"}
+[ 253.7s] {"up": 19961805, "type": "heartbeat"}
+[ 258.8s] {"up": 19966889, "type": "heartbeat"}
+[ 263.8s] {"up": 19971974, "type": "heartbeat"}
+[ 268.9s] {"up": 19977059, "type": "heartbeat"}
+[ 274.0s] {"up": 19982144, "type": "heartbeat"}
+[ 279.1s] {"up": 19987230, "type": "heartbeat"}
+[ 284.2s] {"up": 19992314, "type": "heartbeat"}
+[ 289.3s] {"up": 19997401, "type": "heartbeat"}
+[ 294.4s] {"up": 20002501, "type": "heartbeat"}
+[ 299.5s] {"up": 20007587, "type": "heartbeat"}
+[ 304.5s] {"up": 20012671, "type": "heartbeat"}
+[ 309.6s] {"up": 20017756, "type": "heartbeat"}
+[ 314.7s] {"up": 20022841, "type": "heartbeat"}
+[ 319.8s] {"up": 20027925, "type": "heartbeat"}
+[ 324.9s] {"up": 20033010, "type": "heartbeat"}
+[ 330.0s] {"up": 20038095, "type": "heartbeat"}
+[ 335.0s] {"up": 20043095, "type": "heartbeat"}
+[ 340.1s] {"up": 20048180, "type": "heartbeat"}
+[ 345.1s] {"up": 20053265, "type": "heartbeat"}
+[ 350.2s] {"up": 20058351, "type": "heartbeat"}
+[ 355.3s] {"up": 20063436, "type": "heartbeat"}
+[ 360.4s] {"up": 20068520, "type": "heartbeat"}
+[ 365.5s] {"up": 20073605, "type": "heartbeat"}
+[ 370.6s] {"up": 20078690, "type": "heartbeat"}
+[ 375.7s] {"up": 20083791, "type": "heartbeat"}
+[ 380.8s] {"up": 20088875, "type": "heartbeat"}
+[ 385.8s] {"up": 20093961, "type": "heartbeat"}
+[ 390.9s] {"up": 20099046, "type": "heartbeat"}
+[ 396.0s] {"up": 20104131, "type": "heartbeat"}
+[ 401.1s] {"up": 20109216, "type": "heartbeat"}
+[ 406.2s] {"up": 20114300, "type": "heartbeat"}
+[ 411.3s] {"up": 20119387, "type": "heartbeat"}
+[ 416.4s] {"up": 20124487, "type": "heartbeat"}
+[ 421.4s] {"up": 20129572, "type": "heartbeat"}
+[ 426.5s] {"up": 20134657, "type": "heartbeat"}
+[ 431.6s] {"up": 20139733, "type": "heartbeat"}
+[ 434.2s]   Reset via broadcast
+[ 434.6s] # getcode (slug='glow_shake' host='004c') via espnow
+[ 435.3s]   ESPNow: added peer 10:51:DB:56:00:4C
+[ 435.3s] [ENX] receiving /games/glow_shake.py from 10:51:DB:56:00:4C: 1797 bytes, 8 chunks
+[ 440.2s] [ENX] FAILED: /games/glow_shake.py: stalled at chunk 0/8
+[ 440.2s] [ENX] FAIL glow_shake.py: 1797 B total 5172 ms (offer 223, body 4906, verify 10) 0.4 KB/s body, gets=12 frames=0 dup=0 min_gc_free=173968
+[ 440.2s] {"type": "pull", "result": "False", "slug": "glow_shake", "why": "stalled at chunk 0/8", "host": "004c", "total_ms": 5172, "bytes": 1797}
+[ 441.7s] {"up": 20149804, "type": "heartbeat"}
+[ 446.9s] {"up": 20155034, "type": "heartbeat"}
+[ 452.1s] {"up": 20160258, "type": "heartbeat"}
+[ 457.4s] {"up": 20165481, "type": "heartbeat"}
+[ 462.6s] {"up": 20170711, "type": "heartbeat"}
+[ 467.8s] {"up": 20175934, "type": "heartbeat"}
+[ 471.9s]   NFC sleeping (30s idle) — move or press button to wake
+[ 472.8s] {"up": 20180961, "type": "heartbeat"}
+[ 477.9s] {"up": 20186046, "type": "heartbeat"}
+[ 483.0s] {"up": 20191130, "type": "heartbeat"}
+[ 488.1s] {"up": 20196231, "type": "heartbeat"}
+[ 493.2s] {"up": 20201316, "type": "heartbeat"}
+[ 498.3s] {"up": 20206401, "type": "heartbeat"}
+[ 503.4s] {"up": 20211486, "type": "heartbeat"}
+[ 508.4s] {"up": 20216571, "type": "heartbeat"}
+[ 513.5s] {"up": 20221656, "type": "heartbeat"}
+[ 518.6s] {"up": 20226741, "type": "heartbeat"}
+[ 523.7s] {"up": 20231825, "type": "heartbeat"}
+[ 528.8s] {"up": 20236912, "type": "heartbeat"}
+[ 533.9s] {"up": 20242013, "type": "heartbeat"}
+[ 539.0s] {"up": 20247097, "type": "heartbeat"}
+[ 544.1s] {"up": 20252182, "type": "heartbeat"}
+[ 549.1s] {"up": 20257267, "type": "heartbeat"}
+[ 554.2s] {"up": 20262352, "type": "heartbeat"}
+[ 559.3s] {"up": 20267417, "type": "heartbeat"}
+[ 564.4s] {"up": 20272513, "type": "heartbeat"}
+[ 565.2s]   Reset via broadcast
+[ 565.6s] # getcode (slug='glow_shake' host='004c') via espnow
+[ 566.4s]   ESPNow: added peer 10:51:DB:56:00:4C
+[ 566.4s] [ENX] receiving /games/glow_shake.py from 10:51:DB:56:00:4C: 1797 bytes, 8 chunks
+[ 566.6s] [ENX] pre-compile: 1797 B source, gc free 182704, idf largest 40960
+[ 566.9s] [ENX] OK glow_shake.py: 1797 B total 848 ms (offer 385, body 115, verify 314) 15.3 KB/s body, gets=1 frames=8 dup=0 min_gc_free=167552
+[ 566.9s] {"type": "pull", "result": "True", "slug": "glow_shake", "why": "", "host": "004c", "total_ms": 848, "bytes": 1797}
+[ 568.2s] MEM tag=pre-import:glow_shake gct=296960 gcu=113968 gcf=182992 idf=51872 idfmax=40960
+[ 568.4s] MEMSPAN tag=import:glow_shake ms=180 dgcu=2224 gcf=180544 idf=51872
+[ 568.4s] {"slug": "glow_shake", "type": "game_start"}
+[ 568.4s]   glow_shake does not take 8 arguments; trying 7
+[ 703.2s] {"slug": "glow_shake", "type": "game_end"}
+[ 703.2s] MEM tag=post-game:glow_shake gct=296960 gcu=227728 gcf=69232 idf=51872 idfmax=40960
+[ 703.2s] MEM tag=post-unload:glow_shake gct=296960 gcu=111696 gcf=185264 idf=51872 idfmax=40960
+[ 703.3s] {"up": 20411379, "type": "heartbeat"}
+[ 703.6s] # getcode (slug='my_rainbow' host='004c') via espnow
+[ 704.3s]   ESPNow: added peer 10:51:DB:56:00:4C
+[ 704.3s] [ENX] receiving /games/my_rainbow.py from 10:51:DB:56:00:4C: 4627 bytes, 19 chunks
+[ 704.7s] [ENX] pre-compile: 4627 B source, gc free 182544, idf largest 40960
+[ 705.0s] [ENX] OK my_rainbow.py: 4627 B total 986 ms (offer 272, body 366, verify 314) 12.3 KB/s body, gets=3 frames=19 dup=0 min_gc_free=149984
+[ 705.0s] {"type": "pull", "result": "True", "slug": "my_rainbow", "why": "", "host": "004c", "total_ms": 986, "bytes": 4627}
+[ 706.6s] MEM tag=pre-import:my_rainbow gct=296960 gcu=114192 gcf=182768 idf=51872 idfmax=40960
+[ 706.8s] MEMSPAN tag=import:my_rainbow ms=235 dgcu=5616 gcf=176928 idf=51872
+[ 706.8s] {"slug": "my_rainbow", "type": "game_start"}
+[ 706.9s]   my_rainbow does not take 8 arguments; trying 7
+[ 707.2s] 
+[ 707.2s]   === RAINBOW SHOW ===
+[ 707.2s]   Battery: 83% (20 LEDs)
+[ 709.2s]   Rainbow display active.
+[ 709.2s]   Tap STOP tag or station stop to exit.
+[ 709.2s] 
