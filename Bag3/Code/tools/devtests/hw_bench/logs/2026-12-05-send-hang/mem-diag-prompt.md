@@ -5,7 +5,11 @@ You are a hardware TEST agent for Bag3 in /Users/jcross04/Documents/GitHub/Smart
 - otherwise rebuild the same steps: reset, first heartbeat, scan, 7 s, distribute glow_shake to both wands, then read memory with `mpremote resume exec`.
 
 **Run everything yourself, with no user steps.** The user is away.
-- **If `/dev/cu.usbmodem3101` is held** by a Chrome tab in your own tab group, close that tab. If anything else holds it, stop and report `needs user`.
+- **If `/dev/cu.usbmodem3101` is held:**
+  - **By the earlier agent's tab A** (`http://localhost:8000/Live_Page/ChatBroadcast/`, left connected to the Dial), you may close it.
+  - **By a Chrome tab in your own tab group,** close it.
+  - **By anything else,** stop and report `needs user`.
+  - **After closing a tab,** check that `lsof` shows the port free before you go on.
 - **No browser is needed,** so there's no magic code.
 
 **Devices:**
