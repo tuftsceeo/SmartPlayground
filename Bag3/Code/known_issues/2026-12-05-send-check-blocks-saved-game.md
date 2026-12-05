@@ -10,7 +10,7 @@ code:
 open:
   - Whether the check is right about this game (a real two-decider bug) or a false positive
   - Whether saved games made before the check (added a6925438, 2026-12-04) should be warned rather than blocked
-  - The message is written for the model, not a teacher; it gives no next step
+  - The message is written for the model but shown to a teacher (toast and subtitle on Send to device); it gives no next step and no hint to pass it to the chat
 keywords: [send check, oneFileProblems, src, one decider, random, saved game, Hot Potato, Live_Page]
 ---
 
@@ -29,7 +29,11 @@ keywords: [send check, oneFileProblems, src, one decider, random, saved game, Ho
   - no `"src":` key appears anywhere in its code.
 - **Why it matters:** it is a pattern test on the source text. It does not check whether more than one such device would actually run.
 
-**Concern:** a game that already worked can no longer be sent from the live page. The error text gives a teacher no way forward.
+**Where it shows (you reported):** as a toast and a subtitle when a teacher clicks the real Send to device button on the live page.
+
+**Concern (you reported): completely inappropriate for a teacher.** A teacher can't act on the sentence, and has no way to know it should go to the chat model.
+
+**Also:** a game that already worked can no longer be sent from the live page. The error text gives a teacher no way forward.
 
 **Not done:**
 - the saved file has not been looked at;
