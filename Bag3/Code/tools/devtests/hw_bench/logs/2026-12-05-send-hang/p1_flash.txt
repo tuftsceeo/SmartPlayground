@@ -1,0 +1,15 @@
+12:11:12
+cp :/wand_main.mpy backup_B43A458A36F4/wand_main.mpy
+ls :/lib
+        4727 lis2dw12.py
+        2728 max17048.py
+        4242 opt3002.py
+        8184 pn532.py
+backup rc=0
+2593fececb583fc1
+reset rc=0
+12:11:18
+cp /Users/jcross04/nfcstub-TEMP/wand_main.mpy :/wand_main.mpy
+cp /Users/jcross04/nfcstub-TEMP/nfc_stub_TEMP.py :/lib/nfc_stub_TEMP.py
+copy rc=0
+12:11:21

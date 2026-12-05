@@ -1,0 +1,9 @@
+H c343ce7762f6 fleet.py
+H 05379f2164df bdial_server.py
+H ac63153683f5 builtin_games.py
+H 52d0af051766 tag_cmds.py
+H2GC free 64112
+H2IDF total=8096 free=7716 largest=7680 minfree=7716
+H2IDF total=22308 free=4 largest=0 minfree=4
+H2IDF total=32768 free=284 largest=272 minfree=284
+H2IDF total=240264 free=1992 largest=1536 minfree=216

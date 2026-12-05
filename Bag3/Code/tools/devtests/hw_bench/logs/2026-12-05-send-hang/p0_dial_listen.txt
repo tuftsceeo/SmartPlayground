@@ -1,0 +1,4 @@
+12:08:39.893 {"mem": 58416, "up": 154444, "type": "heartbeat"}
+12:08:44.906 {"mem": 57504, "up": 159457, "type": "heartbeat"}
+12:08:49.912 {"mem": 56640, "up": 164463, "type": "heartbeat"}
+12:08:51.739 HOST capture end

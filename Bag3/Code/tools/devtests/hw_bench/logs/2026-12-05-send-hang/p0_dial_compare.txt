@@ -1,0 +1,37 @@
+DIFF     SEND  bdial_server.py dev=7f654c55e66e ref=04df98b48fed
+MATCH    SEND  boot.py dev=7af027e2d4bc ref=7af027e2d4bc
+MISSING        builtin_games.py dev=- ref=ac63153683f5
+MATCH          card_writer.py dev=70c4c4b83795 ref=70c4c4b83795
+MATCH    SEND  code_link.py dev=781550c754aa ref=781550c754aa
+MATCH    SEND  code_sender.py dev=0ee253f9a137 ref=0ee253f9a137
+MATCH          dial_board.py dev=59602f23dd46 ref=59602f23dd46
+MATCH          dial_input.py dev=01a1c7c1089a ref=01a1c7c1089a
+DIFF     SEND  fleet.py dev=bf4273599042 ref=c343ce7762f6
+DIFF           game_upload.py dev=a9fd10e4603c ref=bfe104faf6aa
+MISSING        games/goalrace.py dev=- ref=093694991a93
+MISSING        games/goalrace.tags.json dev=- ref=3bda2742a60e
+MISSING        games/goalrace_icon.py dev=- ref=3cf98c2602bc
+MISSING        games/goalrace_icons/ready.py dev=- ref=253bf13e3f19
+MISSING        games/goalrace_icons/tree.py dev=- ref=78cc2f9585fa
+MISSING        games/goalrace_icons/whale.py dev=- ref=0ecd173e4b51
+DIFF           games/index.json dev=7b461bc52a2c ref=246b1c96028b
+MATCH          games/tilt_tones.py dev=79a4cb87022b ref=79a4cb87022b
+MATCH          games/tilt_tones.tags.json dev=9e9840d49e24 ref=9e9840d49e24
+MATCH    SEND  json_link.py dev=5c39f60006a7 ref=5c39f60006a7
+MATCH          kb_letters.bin dev=cee92c1d8139 ref=cee92c1d8139
+MATCH          kb_rings.json dev=7cab1ef11cde ref=7cab1ef11cde
+MATCH    SEND  main.py dev=f3456430721c ref=f3456430721c
+MATCH          nfc_detect.py dev=e2bbfb9784b8 ref=e2bbfb9784b8
+MATCH          nt3h2111.py dev=ed71f48626e0 ref=ed71f48626e0
+MATCH          pn532.py dev=671c00c413f5 ref=671c00c413f5
+MATCH          pn532_writer.py dev=1b0c6903e700 ref=1b0c6903e700
+MATCH          reset_log.py dev=bd2184d9a047 ref=bd2184d9a047
+DIFF           station.py dev=2d55f9704be5 ref=e759253d22d2
+MATCH          station_fonts.py dev=941171993df5 ref=941171993df5
+MATCH          station_ui.py dev=0f7a715c3de3 ref=0f7a715c3de3
+MATCH          stats_log.py dev=c84a08614b50 ref=c84a08614b50
+MISSING        tag_cmds.py dev=- ref=52d0af051766
+MATCH          tag_emulator.py dev=b36ea7aebf46 ref=b36ea7aebf46
+MATCH          text_entry.py dev=d8b8bddd73aa ref=d8b8bddd73aa
+MATCH          ws1850s.py dev=618bc359b5da ref=618bc359b5da
+EXTRA on device (not in de3404fe BDialFirmware): /flash/README.md /flash/active.txt /flash/apps/helloworld.py /flash/certificate/README.md /flash/games/longslugsizetestgam1.py /flash/games/longslugsizetestgam2.py /flash/games/longslugsizetestgam3.py /flash/games/longslugsizetestgam4.py /flash/games/longslugsizetestgam5.py /flash/games/longslugsizetestgam6.py /flash/games/match_or_die.py /flash/games/match_or_die.tags.json /flash/games/playersmin.py /flash/games/quiet_test.py /flash/games/quiet_test.tags.json /flash/games/splatping.py /flash/games/splatping_splat.py /flash/libs/README.md /flash/libs/__init__.py /flash/res/audio/README.md /flash/res/font/README.md /flash/res/img/README.md /flash/res/img/default.jpg /flash/res/img/default.png /flash/res/img/m5stack.pbm /flash/res/img/uiflow.bmp /flash/res/img/uiflow.jpg /flash/res/img/uiflow.png /flash/stats.log /flash/stats_since.txt

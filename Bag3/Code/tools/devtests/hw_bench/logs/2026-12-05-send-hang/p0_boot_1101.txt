@@ -1,0 +1,37 @@
+12:03:49.687 HOST reset start: mpremote connect /dev/cu.usbmodem1101 resume reset
+12:03:49.770 HOST reset rc=0 
+12:03:49.924 ESP-ROM:esp32c6-20220919
+12:03:49.924 Build:Sep 19 2022
+12:03:49.925 rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+12:03:49.925 Saved PC:0x4001975a
+12:03:49.925 SPIWP:0xee
+12:03:49.926 mode:DIO, clock div:2
+12:03:49.927 load:0x40875730,len:0xdbc
+12:03:49.930 load:0x4086b910,len:0xc34
+12:03:49.932 load:0x4086e610,len:0x2e3c
+12:03:49.938 entry 0x4086b910
+12:03:51.303 [hubtype] wand (25 LEDs)
+12:03:54.009 MEM tag=after-imports gct=299968 gcu=106704 gcf=193264 idf=183480 idfmax=172032
+12:03:54.109 # booting -- Ctrl-C within 2s to stay at the REPL
+12:03:54.300 # 2...
+12:03:55.300 # 1...
+12:03:56.301 
+12:03:56.302 ==================================================
+12:03:56.303   PlaygroundV5 -- Multi-Trigger Event Engine
+12:03:56.303   Hub type: wand
+12:03:56.303   Boot: fast
+12:03:56.315 ==================================================
+12:03:56.484   ESPNow: active (MAC: B4:3A:45:8A:96:94)
+12:03:57.154   Battery: 4.05V, 82.9%
+12:03:57.210   PN532 firmware 1.6 (IC 0x32) -- NFC ready
+12:03:57.242   Accelerometer OK
+12:03:57.255   Accel wake-up (INT1) armed
+12:03:57.272   Light: 579 lux -> brightness x0.07
+12:03:57.274   Boot complete — all systems OK (973 ms)
+12:03:57.385 {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+12:03:57.406 
+12:03:57.406   Tap a TRIGGER tag to start programming
+12:03:57.407 
+12:04:02.640 {"up": 11976, "type": "heartbeat"}
+12:04:07.879 {"up": 17215, "type": "heartbeat"}
+12:04:10.007 HOST capture end

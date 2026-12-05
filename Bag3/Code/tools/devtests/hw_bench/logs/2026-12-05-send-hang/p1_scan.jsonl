@@ -1,0 +1,12 @@
+{"sent": {"cmd": "identify", "id": 3001}, "ta": 1796472730.431, "c": "A"}
+{"rx": {"nfc": true, "h": 240, "host_id": "004c", "device": "broadcast_dial", "nfc_kind": "click", "upload": 1, "id": 3001, "version": "0.1.0", "w": 240, "type": "identity"}, "n": 166, "ta": 1796472730.483, "c": "A"}
+{"rx": {"mem": 53152, "up": 114626, "type": "heartbeat"}, "n": 49, "ta": 1796472731.887, "c": "A"}
+{"sent": {"cmd": "fleet.scan", "id": 3002}, "ta": 1796472732.435, "c": "A"}
+{"rx": {"cmd": "fleet.scan", "id": 3002, "type": "ok"}, "n": 47, "ta": 1796472732.744, "c": "A"}
+{"rx": {"battery": 86, "mac": "B4:3A:45:8A:96:94", "g": [], "v": "0.2.0", "kind": "wand", "rssi": -43, "type": "status_report"}, "n": 120, "ta": 1796472733.963, "c": "A"}
+{"rx": {"battery": 86, "mac": "B4:3A:45:8A:96:94", "g": [], "v": "0.2.0", "kind": "wand", "rssi": -42, "type": "status_report"}, "n": 120, "ta": 1796472734.44, "c": "A"}
+{"rx": {"battery": 82, "mac": "B4:3A:45:8A:36:F4", "g": [], "v": "0.2.0", "kind": "wand", "rssi": -73, "type": "status_report"}, "n": 120, "ta": 1796472735.349, "c": "A"}
+{"rx": {"battery": 82, "mac": "B4:3A:45:8A:36:F4", "g": [], "v": "0.2.0", "kind": "wand", "rssi": -73, "type": "status_report"}, "n": 120, "ta": 1796472735.452, "c": "A"}
+{"rx": {"mem": 48544, "up": 119646, "type": "heartbeat"}, "n": 49, "ta": 1796472736.887, "c": "A"}
+{"rx": {"n": 2, "type": "status_done"}, "n": 31, "ta": 1796472738.604, "c": "A"}
+{"readerr": "read failed: [Errno 9] Bad file descriptor", "ta": 1796472741.444, "c": "A"}

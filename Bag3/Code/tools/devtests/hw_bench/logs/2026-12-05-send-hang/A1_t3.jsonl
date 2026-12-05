@@ -1,0 +1,43 @@
+{"sent": {"cmd": "identify", "id": 3001}, "ta": 1796473430.796, "c": "A"}
+{"rx": {"nfc": true, "h": 240, "host_id": "004c", "device": "broadcast_dial", "nfc_kind": "click", "upload": 1, "id": 3001, "version": "0.1.0", "w": 240, "type": "identity"}, "n": 166, "ta": 1796473430.849, "c": "A"}
+{"sent": {"cmd": "fleet.scan", "id": 3002}, "ta": 1796473432.797, "c": "A"}
+{"rx": {"cmd": "fleet.scan", "id": 3002, "type": "ok"}, "n": 47, "ta": 1796473433.098, "c": "A"}
+{"rx": {"battery": 85, "r": "quiet_test", "mac": "B4:3A:45:8A:96:94", "g": [["tilt_tones", "o"], ["quiet_test", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -33, "type": "status_report"}, "n": 179, "ta": 1796473434.289, "c": "A"}
+{"rx": {"battery": 85, "r": "quiet_test", "mac": "B4:3A:45:8A:96:94", "g": [["tilt_tones", "o"], ["quiet_test", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -33, "type": "status_report"}, "n": 179, "ta": 1796473434.452, "c": "A"}
+{"rx": {"mem": 49152, "up": 15130, "type": "heartbeat"}, "n": 48, "ta": 1796473435.42, "c": "A"}
+{"rx": {"battery": 82, "r": "quiet_test", "mac": "B4:3A:45:8A:36:F4", "g": [["tilt_tones", "o"], ["quiet_test", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -71, "type": "status_report"}, "n": 179, "ta": 1796473435.633, "c": "A"}
+{"rx": {"battery": 82, "r": "quiet_test", "mac": "B4:3A:45:8A:36:F4", "g": [["tilt_tones", "o"], ["quiet_test", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -71, "type": "status_report"}, "n": 179, "ta": 1796473435.736, "c": "A"}
+{"rx": {"n": 2, "type": "status_done"}, "n": 31, "ta": 1796473438.998, "c": "A"}
+{"sent": {"cmd": "fleet.distribute", "slug": "quiet_test", "macs": ["B4:3A:45:8A:96:94", "B4:3A:45:8A:36:F4"], "id": 3003}, "ta": 1796473439.803, "c": "A"}
+{"rx": {"total": 2, "id": 3003, "slug": "quiet_test", "cmd": "fleet.distribute", "type": "ok"}, "n": 87, "ta": 1796473440.069, "c": "A"}
+{"rx": {"mac": "B4:3A:45:8A:96:94", "total": 2, "ok": null, "done": 0, "why": "pushed", "type": "dist_progress"}, "n": 105, "ta": 1796473440.172, "c": "A"}
+{"rx": {"mem": 48336, "up": 20142, "type": "heartbeat"}, "n": 48, "ta": 1796473440.444, "c": "A"}
+{"raw": "[ENX] offer /flash/games/quiet_test.py -> B4:3A:45:8A:96:94 (1336 B, 6 chunks)", "ta": 1796473441.239, "c": "A"}
+{"raw": "[ENX] DONE /flash/games/quiet_test.py -> B4:3A:45:8A:96:94: 1336 B in 533 ms, gets=1 frames=6 send_fail=0", "ta": 1796473441.78, "c": "A"}
+{"rx": {"id": null, "slug": "quiet_test", "role": "wand", "wand": "B4:3A:45:8A:96:94", "ok": true, "type": "pull", "ms": 533, "why": null}, "n": 131, "ta": 1796473442.202, "c": "A"}
+{"rx": {"mac": "B4:3A:45:8A:96:94", "total": 2, "ok": true, "done": 1, "why": null, "type": "dist_progress"}, "n": 101, "ta": 1796473442.202, "c": "A"}
+{"rx": {"mac": "B4:3A:45:8A:36:F4", "total": 2, "ok": null, "done": 1, "why": "pushed", "type": "dist_progress"}, "n": 105, "ta": 1796473442.633, "c": "A"}
+{"raw": "[ENX] offer /flash/games/quiet_test.py -> B4:3A:45:8A:36:F4 (1336 B, 6 chunks)", "ta": 1796473443.651, "c": "A"}
+{"raw": "[ENX] DONE /flash/games/quiet_test.py -> B4:3A:45:8A:36:F4: 1336 B in 451 ms, gets=1 frames=6 send_fail=0", "ta": 1796473444.082, "c": "A"}
+{"rx": {"id": null, "slug": "quiet_test", "role": "wand", "wand": "B4:3A:45:8A:36:F4", "ok": true, "type": "pull", "ms": 451, "why": null}, "n": 131, "ta": 1796473444.564, "c": "A"}
+{"rx": {"mac": "B4:3A:45:8A:36:F4", "total": 2, "ok": true, "done": 2, "why": null, "type": "dist_progress"}, "n": 101, "ta": 1796473444.564, "c": "A"}
+{"rx": {"ok": 2, "type": "dist_done", "done": 2, "total": 2}, "n": 53, "ta": 1796473444.564, "c": "A"}
+{"rx": {"mem": 47600, "up": 25150, "type": "heartbeat"}, "n": 48, "ta": 1796473445.427, "c": "A"}
+{"rx": {"mem": 47712, "up": 30165, "type": "heartbeat"}, "n": 48, "ta": 1796473450.469, "c": "A"}
+{"rx": {"mem": 49008, "up": 35195, "type": "heartbeat"}, "n": 48, "ta": 1796473455.487, "c": "A"}
+{"rx": {"mem": 48576, "up": 40197, "type": "heartbeat"}, "n": 48, "ta": 1796473460.477, "c": "A"}
+{"rx": {"mem": 48192, "up": 45203, "type": "heartbeat"}, "n": 48, "ta": 1796473465.511, "c": "A"}
+{"rx": {"mem": 47744, "up": 50206, "type": "heartbeat"}, "n": 48, "ta": 1796473470.502, "c": "A"}
+{"rx": {"mem": 49056, "up": 55220, "type": "heartbeat"}, "n": 48, "ta": 1796473475.491, "c": "A"}
+{"rx": {"mem": 48576, "up": 60240, "type": "heartbeat"}, "n": 48, "ta": 1796473480.559, "c": "A"}
+{"rx": {"mem": 48048, "up": 65257, "type": "heartbeat"}, "n": 48, "ta": 1796473485.54, "c": "A"}
+{"rx": {"mem": 47632, "up": 70262, "type": "heartbeat"}, "n": 48, "ta": 1796473490.529, "c": "A"}
+{"rx": {"mem": 49040, "up": 75277, "type": "heartbeat"}, "n": 48, "ta": 1796473495.567, "c": "A"}
+{"rx": {"mem": 48496, "up": 80300, "type": "heartbeat"}, "n": 48, "ta": 1796473500.605, "c": "A"}
+{"rx": {"mem": 48000, "up": 85313, "type": "heartbeat"}, "n": 48, "ta": 1796473505.63, "c": "A"}
+{"rx": {"mem": 47520, "up": 90329, "type": "heartbeat"}, "n": 48, "ta": 1796473510.651, "c": "A"}
+{"rx": {"mem": 48880, "up": 95337, "type": "heartbeat"}, "n": 48, "ta": 1796473515.606, "c": "A"}
+{"rx": {"mem": 48496, "up": 100340, "type": "heartbeat"}, "n": 49, "ta": 1796473520.661, "c": "A"}
+{"rx": {"mem": 47968, "up": 105359, "type": "heartbeat"}, "n": 49, "ta": 1796473525.66, "c": "A"}
+{"rx": {"mem": 47472, "up": 110364, "type": "heartbeat"}, "n": 49, "ta": 1796473530.637, "c": "A"}
+{"readerr": "read failed: [Errno 9] Bad file descriptor", "ta": 1796473532.81, "c": "A"}

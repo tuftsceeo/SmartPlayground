@@ -1,0 +1,2 @@
+12:06:26.545 HOST port lost: [Errno 16] could not open port /dev/cu.usbmodem3101: [Errno 16] Resource busy: '/dev/cu.usbmodem3101'
+12:06:41.738 HOST capture end

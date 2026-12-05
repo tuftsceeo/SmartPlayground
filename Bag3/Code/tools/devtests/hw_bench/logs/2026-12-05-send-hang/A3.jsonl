@@ -1,0 +1,49 @@
+{"sent": {"cmd": "identify", "id": 3001}, "ta": 1796473719.813, "c": "A"}
+{"rx": {"nfc": true, "h": 240, "host_id": "004c", "device": "broadcast_dial", "nfc_kind": "click", "upload": 1, "id": 3001, "version": "0.1.0", "w": 240, "type": "identity"}, "n": 166, "ta": 1796473719.873, "c": "A"}
+{"sent": {"cmd": "fleet.distribute", "slug": "quiet_test", "macs": ["B4:3A:45:8A:96:94", "B4:3A:45:8A:36:F4"], "id": 3002}, "ta": 1796473721.823, "c": "A"}
+{"rx": {"total": 2, "id": 3002, "slug": "quiet_test", "cmd": "fleet.distribute", "type": "ok"}, "n": 87, "ta": 1796473722.05, "c": "A"}
+{"rx": {"mac": "B4:3A:45:8A:96:94", "total": 2, "ok": null, "done": 0, "why": "pushed", "type": "dist_progress"}, "n": 105, "ta": 1796473722.05, "c": "A"}
+{"raw": "[ENX] offer /flash/games/quiet_test.py -> B4:3A:45:8A:96:94 (1336 B, 6 chunks)", "ta": 1796473723.032, "c": "A"}
+{"raw": "# code_link send failed: (-12391, 'ESP_ERR_ESPNOW_NO_MEM')", "ta": 1796473725.152, "c": "A"}
+{"raw": "# code_link send failed: (-12391, 'ESP_ERR_ESPNOW_NO_MEM')", "ta": 1796473727.167, "c": "A"}
+{"raw": "# code_link send failed: (-12391, 'ESP_ERR_ESPNOW_NO_MEM')", "ta": 1796473729.175, "c": "A"}
+{"raw": "# code_link send failed: (-12391, 'ESP_ERR_ESPNOW_NO_MEM')", "ta": 1796473731.2, "c": "A"}
+{"raw": "# code_link send failed: (-12391, 'ESP_ERR_ESPNOW_NO_MEM')", "ta": 1796473733.209, "c": "A"}
+{"rx": {"mac": "B4:3A:45:8A:36:F4", "total": 2, "ok": null, "done": 0, "why": "pushed", "type": "dist_progress"}, "n": 105, "ta": 1796473733.209, "c": "A"}
+{"rx": {"mem": 42112, "up": 83261, "type": "heartbeat"}, "n": 48, "ta": 1796473733.209, "c": "A"}
+{"raw": "# code_link send failed: (-12391, 'ESP_ERR_ESPNOW_NO_MEM')", "ta": 1796473735.251, "c": "A"}
+{"raw": "# code_link send failed: (-12391, 'ESP_ERR_ESPNOW_NO_MEM')", "ta": 1796473737.254, "c": "A"}
+{"raw": "# code_link send failed: (-12391, 'ESP_ERR_ESPNOW_NO_MEM')", "ta": 1796473739.251, "c": "A"}
+{"raw": "# code_link send failed: (-12391, 'ESP_ERR_ESPNOW_NO_MEM')", "ta": 1796473741.246, "c": "A"}
+{"raw": "# code_link send failed: (-12391, 'ESP_ERR_ESPNOW_NO_MEM')", "ta": 1796473743.256, "c": "A"}
+{"rx": {"mem": 33264, "up": 93308, "type": "heartbeat"}, "n": 48, "ta": 1796473743.256, "c": "A"}
+{"raw": "# code_link send failed: (-12391, 'ESP_ERR_ESPNOW_NO_MEM')", "ta": 1796473745.281, "c": "A"}
+{"raw": "# code_link send failed: (-12391, 'ESP_ERR_ESPNOW_NO_MEM')", "ta": 1796473747.261, "c": "A"}
+{"raw": "# code_link send failed: (-12391, 'ESP_ERR_ESPNOW_NO_MEM')", "ta": 1796473749.299, "c": "A"}
+{"raw": "# code_link send failed: (-12391, 'ESP_ERR_ESPNOW_NO_MEM')", "ta": 1796473751.3, "c": "A"}
+{"raw": "# code_link send failed: (-12391, 'ESP_ERR_ESPNOW_NO_MEM')", "ta": 1796473753.275, "c": "A"}
+{"rx": {"mac": "B4:3A:45:8A:96:94", "total": 2, "ok": false, "done": 1, "why": "timeout", "type": "dist_progress"}, "n": 107, "ta": 1796473753.275, "c": "A"}
+{"rx": {"mem": 40992, "up": 103359, "type": "heartbeat"}, "n": 49, "ta": 1796473753.275, "c": "A"}
+{"raw": "[ENX] FAILED /flash/games/quiet_test.py -> B4:3A:45:8A:96:94: 1336 B in 31001 ms, gets=12 frames=57 send_fail=15 stalled at chunk 0/6", "ta": 1796473754.01, "c": "A"}
+{"raw": "Traceback (most recent call last):", "ta": 1796473754.345, "c": "A"}
+{"raw": "File \"m5ui/port.py\", line 41, in timer_cb", "ta": 1796473754.346, "c": "A"}
+{"raw": "RuntimeError: schedule queue full", "ta": 1796473754.346, "c": "A"}
+{"rx": {"id": null, "slug": "quiet_test", "role": "wand", "wand": "B4:3A:45:8A:96:94", "ok": false, "type": "pull", "ms": 31001, "why": "stalled at chunk 0/6"}, "n": 152, "ta": 1796473754.346, "c": "A"}
+{"raw": "[ENX] offer /flash/games/quiet_test.py -> B4:3A:45:8A:36:F4 (1336 B, 6 chunks)", "ta": 1796473754.462, "c": "A"}
+{"raw": "[ENX] offer /flash/games/quiet_test.py -> B4:3A:45:8A:36:F4 (1336 B, 6 chunks)", "ta": 1796473754.522, "c": "A"}
+{"rx": {"mem": 48336, "up": 108360, "type": "heartbeat"}, "n": 49, "ta": 1796473758.32, "c": "A"}
+{"rx": {"mac": "B4:3A:45:8A:36:F4", "total": 2, "ok": false, "done": 2, "why": "timeout", "type": "dist_progress"}, "n": 107, "ta": 1796473763.176, "c": "A"}
+{"rx": {"ok": 0, "type": "dist_done", "done": 2, "total": 2}, "n": 53, "ta": 1796473763.237, "c": "A"}
+{"rx": {"mem": 48752, "up": 113544, "type": "heartbeat"}, "n": 49, "ta": 1796473763.462, "c": "A"}
+{"rx": {"mem": 47296, "up": 118551, "type": "heartbeat"}, "n": 49, "ta": 1796473768.49, "c": "A"}
+{"raw": "[ENX] session B4:3A:45:8A:36:F4 idle 15000 ms, dropped", "ta": 1796473769.51, "c": "A"}
+{"rx": {"id": null, "slug": null, "role": "wand", "wand": null, "ok": false, "type": "pull", "ms": null, "why": "idle"}, "n": 112, "ta": 1796473769.51, "c": "A"}
+{"rx": {"mem": 47952, "up": 123565, "type": "heartbeat"}, "n": 49, "ta": 1796473773.537, "c": "A"}
+{"rx": {"mem": 49248, "up": 128579, "type": "heartbeat"}, "n": 49, "ta": 1796473778.508, "c": "A"}
+{"rx": {"mem": 48784, "up": 133582, "type": "heartbeat"}, "n": 49, "ta": 1796473783.503, "c": "A"}
+{"rx": {"mem": 48272, "up": 138584, "type": "heartbeat"}, "n": 49, "ta": 1796473788.509, "c": "A"}
+{"rx": {"mem": 49584, "up": 143599, "type": "heartbeat"}, "n": 49, "ta": 1796473793.564, "c": "A"}
+{"rx": {"mem": 49104, "up": 148602, "type": "heartbeat"}, "n": 49, "ta": 1796473798.567, "c": "A"}
+{"rx": {"mem": 48640, "up": 153606, "type": "heartbeat"}, "n": 49, "ta": 1796473803.551, "c": "A"}
+{"rx": {"mem": 48112, "up": 158608, "type": "heartbeat"}, "n": 49, "ta": 1796473808.568, "c": "A"}
+{"rx": {"mem": 49440, "up": 163623, "type": "heartbeat"}, "n": 49, "ta": 1796473813.581, "c": "A"}

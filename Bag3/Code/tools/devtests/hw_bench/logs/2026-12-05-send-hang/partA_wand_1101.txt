@@ -1,0 +1,639 @@
+12:13:04.513 {"up": 68854, "type": "heartbeat"}
+12:13:09.611 {"up": 73951, "type": "heartbeat"}
+12:13:14.708 {"up": 79049, "type": "heartbeat"}
+12:13:19.793 {"up": 84133, "type": "heartbeat"}
+12:13:24.891 {"up": 89231, "type": "heartbeat"}
+12:13:29.988 {"up": 94329, "type": "heartbeat"}
+12:13:35.073 {"up": 99413, "type": "heartbeat"}
+12:13:40.170 {"up": 104511, "type": "heartbeat"}
+12:13:45.267 {"up": 109608, "type": "heartbeat"}
+12:13:50.352 {"up": 114693, "type": "heartbeat"}
+12:13:55.450 {"up": 119791, "type": "heartbeat"}
+12:14:00.548 {"up": 124888, "type": "heartbeat"}
+12:14:05.647 {"up": 129987, "type": "heartbeat"}
+12:14:10.732 {"up": 135073, "type": "heartbeat"}
+12:14:15.819 {"up": 140159, "type": "heartbeat"}
+12:14:20.916 {"up": 145257, "type": "heartbeat"}
+12:14:26.014 {"up": 150355, "type": "heartbeat"}
+12:14:31.100 {"up": 155441, "type": "heartbeat"}
+12:14:36.198 {"up": 160538, "type": "heartbeat"}
+12:14:41.296 {"up": 165636, "type": "heartbeat"}
+12:14:46.380 {"up": 170721, "type": "heartbeat"}
+12:14:51.478 {"up": 175818, "type": "heartbeat"}
+12:14:56.575 {"up": 180916, "type": "heartbeat"}
+12:15:01.661 {"up": 186001, "type": "heartbeat"}
+12:15:06.760 {"up": 191101, "type": "heartbeat"}
+12:15:11.858 {"up": 196199, "type": "heartbeat"}
+12:15:16.955 {"up": 201296, "type": "heartbeat"}
+12:15:22.040 {"up": 206381, "type": "heartbeat"}
+12:15:27.138 {"up": 211479, "type": "heartbeat"}
+12:15:32.236 {"up": 216576, "type": "heartbeat"}
+12:15:37.320 {"up": 221661, "type": "heartbeat"}
+12:15:42.418 {"up": 226759, "type": "heartbeat"}
+12:15:47.515 {"up": 231856, "type": "heartbeat"}
+12:15:52.600 {"up": 236941, "type": "heartbeat"}
+12:15:57.698 {"up": 242039, "type": "heartbeat"}
+12:16:02.798 {"up": 247139, "type": "heartbeat"}
+12:16:07.896 {"up": 252236, "type": "heartbeat"}
+12:16:12.981 {"up": 257322, "type": "heartbeat"}
+12:16:18.067 {"up": 262408, "type": "heartbeat"}
+12:16:21.915   Reset via broadcast
+12:16:22.904 # getcode (slug='tilt_tones' host='004c') via espnow
+12:16:23.576   ESPNow: added peer 10:51:DB:56:00:4C
+12:16:23.581 [ENX] receiving /games/tilt_tones.py from 10:51:DB:56:00:4C: 8208 bytes, 34 chunks
+12:16:28.512 [ENX] FAILED: /games/tilt_tones.py: stalled at chunk 0/34
+12:16:28.530 [ENX] FAIL tilt_tones.py: 8208 B total 5229 ms (offer 281, body 4905, verify 10) 1.6 KB/s body, gets=12 frames=0 dup=0 min_gc_free=176000
+12:16:28.540 {"type": "pull", "result": "False", "slug": "tilt_tones", "why": "stalled at chunk 0/34", "host": "004c", "total_ms": 5229, "bytes": 8208}
+12:16:29.984 {"up": 274325, "type": "heartbeat"}
+12:16:35.219 {"up": 279559, "type": "heartbeat"}
+12:16:40.441 {"up": 284782, "type": "heartbeat"}
+12:16:45.667 {"up": 290008, "type": "heartbeat"}
+12:16:50.908 {"up": 295249, "type": "heartbeat"}
+12:16:56.132 {"up": 300473, "type": "heartbeat"}
+12:17:00.206   NFC sleeping (30s idle) — move or press button to wake
+12:17:01.157 {"up": 305498, "type": "heartbeat"}
+12:17:06.243 {"up": 310584, "type": "heartbeat"}
+12:17:11.328 {"up": 315669, "type": "heartbeat"}
+12:17:16.412 {"up": 320753, "type": "heartbeat"}
+12:17:21.513 {"up": 325854, "type": "heartbeat"}
+12:17:26.598 {"up": 330939, "type": "heartbeat"}
+12:17:31.683 {"up": 336024, "type": "heartbeat"}
+12:17:36.767 {"up": 341108, "type": "heartbeat"}
+12:17:41.852 {"up": 346192, "type": "heartbeat"}
+12:17:46.936 {"up": 351277, "type": "heartbeat"}
+12:17:52.020 {"up": 356361, "type": "heartbeat"}
+12:17:57.105 {"up": 361446, "type": "heartbeat"}
+12:18:02.179 {"up": 366520, "type": "heartbeat"}
+12:18:07.179 {"up": 371520, "type": "heartbeat"}
+12:18:09.289   Reset via broadcast
+12:18:09.704 # getcode (slug='tilt_tones' host='004c') via espnow
+12:18:10.184   ESPNow: added peer 10:51:DB:56:00:4C
+12:18:10.189 [ENX] receiving /games/tilt_tones.py from 10:51:DB:56:00:4C: 8208 bytes, 34 chunks
+12:18:10.915 [ENX] pre-compile: 8208 B source, gc free 183648, idf largest 40960
+12:18:11.090 [ENX] OK tilt_tones.py: 8208 B total 988 ms (offer 88, body 632, verify 234) 12.7 KB/s body, gets=5 frames=34 dup=0 min_gc_free=129280
+12:18:11.100 {"type": "pull", "result": "True", "slug": "tilt_tones", "why": "", "host": "004c", "total_ms": 988, "bytes": 8208}
+12:18:12.501 MEM tag=pre-import:tilt_tones gct=296960 gcu=113616 gcf=183344 idf=51872 idfmax=40960
+12:18:12.757 MEMSPAN tag=import:tilt_tones ms=248 dgcu=6592 gcf=176528 idf=51872
+12:18:12.778 {"slug": "tilt_tones", "type": "game_start"}
+12:18:12.779   tilt_tones does not take 8 arguments; trying 7
+12:18:13.345 
+12:18:13.345   === TILT TONES ===
+12:18:13.345   Tilt the wand to play notes!
+12:18:13.675   Face Up  C6 -> 1047 Hz
+12:18:14.986   Face Up  C6 -> 1047 Hz
+12:18:16.410   Face Up  C6 -> 1047 Hz
+12:18:17.720   Face Up  C6 -> 1047 Hz
+12:18:19.144   Face Up  C6 -> 1047 Hz
+12:18:20.568   Face Up  C6 -> 1047 Hz
+12:18:21.878   Face Up  C6 -> 1047 Hz
+12:18:23.302   Face Up  C6 -> 1047 Hz
+12:18:24.612   Face Up  C6 -> 1047 Hz
+12:18:26.036   Face Up  C6 -> 1047 Hz
+12:18:27.460   Face Up  C6 -> 1047 Hz
+12:18:28.787   Face Up  C6 -> 1047 Hz
+12:18:30.212   Face Up  C6 -> 1047 Hz
+12:18:31.522   Face Up  C6 -> 1047 Hz
+12:18:32.946   Face Up  C6 -> 1047 Hz
+12:18:34.370   Face Up  C6 -> 1047 Hz
+12:18:35.681   Face Up  C6 -> 1047 Hz
+12:18:37.105   Face Up  C6 -> 1047 Hz
+12:18:38.415   Face Up  C6 -> 1047 Hz
+12:18:39.839   Face Up  C6 -> 1047 Hz
+12:18:41.263   Face Up  C6 -> 1047 Hz
+12:18:42.573   Face Up  C6 -> 1047 Hz
+12:18:43.997   Face Up  C6 -> 1047 Hz
+12:18:45.324   Face Up  C6 -> 1047 Hz
+12:18:46.748   Face Up  C6 -> 1047 Hz
+12:18:48.172   Face Up  C6 -> 1047 Hz
+12:18:49.482   Face Up  C6 -> 1047 Hz
+12:18:50.906   Face Up  C6 -> 1047 Hz
+12:18:52.217   Face Up  C6 -> 1047 Hz
+12:18:53.641   Face Up  C6 -> 1047 Hz
+12:18:55.065   Face Up  C6 -> 1047 Hz
+12:18:56.375   Face Up  C6 -> 1047 Hz
+12:18:57.799   Face Up  C6 -> 1047 Hz
+12:18:59.110   Face Up  C6 -> 1047 Hz
+12:19:00.534   Face Up  C6 -> 1047 Hz
+12:19:01.975   Face Up  C6 -> 1047 Hz
+12:19:03.286   Face Up  C6 -> 1047 Hz
+12:19:04.710   Face Up  C6 -> 1047 Hz
+12:19:06.021   Face Up  C6 -> 1047 Hz
+12:19:07.444   Face Up  C6 -> 1047 Hz
+12:19:08.868   Face Up  C6 -> 1047 Hz
+12:19:10.179   Face Up  C6 -> 1047 Hz
+12:19:11.602   Face Up  C6 -> 1047 Hz
+12:19:12.913   Face Up  C6 -> 1047 Hz
+12:19:14.337   Face Up  C6 -> 1047 Hz
+12:19:15.760   Face Up  C6 -> 1047 Hz
+12:19:17.087   Face Up  C6 -> 1047 Hz
+12:19:18.513   Face Up  C6 -> 1047 Hz
+12:19:19.837   Face Up  C6 -> 1047 Hz
+12:19:21.261   Face Up  C6 -> 1047 Hz
+12:19:22.684   Face Up  C6 -> 1047 Hz
+12:19:23.995   Face Up  C6 -> 1047 Hz
+12:19:25.419   Face Up  C6 -> 1047 Hz
+12:19:26.729   Face Up  C6 -> 1047 Hz
+12:19:28.153   Face Up  C6 -> 1047 Hz
+12:19:29.577   Face Up  C6 -> 1047 Hz
+12:19:30.888   Face Up  C6 -> 1047 Hz
+12:19:32.312   Face Up  C6 -> 1047 Hz
+12:19:33.639   Face Up  C6 -> 1047 Hz
+12:19:33.917 
+12:19:33.918   === RETURNING TO PROGRAMMING MODE ===
+12:19:33.918 
+12:19:33.918 {"slug": "tilt_tones", "type": "game_end"}
+12:19:33.927 MEM tag=post-game:tilt_tones gct=296960 gcu=126592 gcf=170368 idf=51872 idfmax=40960
+12:19:33.971 MEM tag=post-unload:tilt_tones gct=296960 gcu=111056 gcf=185904 idf=51872 idfmax=40960
+12:19:33.978 {"up": 458319, "type": "heartbeat"}
+12:19:39.217 {"up": 463557, "type": "heartbeat"}
+12:19:44.439 {"up": 468780, "type": "heartbeat"}
+12:19:49.662 {"up": 474003, "type": "heartbeat"}
+12:19:54.900 {"up": 479241, "type": "heartbeat"}
+12:20:00.127 {"up": 484468, "type": "heartbeat"}
+12:20:04.200   NFC sleeping (30s idle) — move or press button to wake
+12:20:05.152 {"up": 489493, "type": "heartbeat"}
+12:20:10.212 {"up": 494553, "type": "heartbeat"}
+12:20:15.312 {"up": 499653, "type": "heartbeat"}
+12:20:16.811   Reset via broadcast
+12:20:17.227 # getcode (slug='quiet_test' host='004c') via espnow
+12:20:17.715   ESPNow: added peer 10:51:DB:56:00:4C
+12:20:17.720 [ENX] receiving /games/quiet_test.py from 10:51:DB:56:00:4C: 1336 bytes, 6 chunks
+12:20:22.642 [ENX] FAILED: /games/quiet_test.py: stalled at chunk 0/6
+12:20:22.660 [ENX] FAIL quiet_test.py: 1336 B total 5034 ms (offer 95, body 4895, verify 10) 0.3 KB/s body, gets=12 frames=0 dup=0 min_gc_free=175424
+12:20:22.670 {"type": "pull", "result": "False", "slug": "quiet_test", "why": "stalled at chunk 0/6", "host": "004c", "total_ms": 5034, "bytes": 1336}
+12:20:24.113 {"up": 508454, "type": "heartbeat"}
+12:20:29.352 {"up": 513693, "type": "heartbeat"}
+12:20:34.588 {"up": 518928, "type": "heartbeat"}
+12:20:39.813 {"up": 524154, "type": "heartbeat"}
+12:20:45.055 {"up": 529395, "type": "heartbeat"}
+12:20:50.291 {"up": 534631, "type": "heartbeat"}
+12:20:54.382   NFC sleeping (30s idle) — move or press button to wake
+12:20:55.341 {"up": 539682, "type": "heartbeat"}
+12:21:00.426 {"up": 544767, "type": "heartbeat"}
+12:21:05.511 {"up": 549851, "type": "heartbeat"}
+12:21:10.611 {"up": 554952, "type": "heartbeat"}
+12:21:15.696 {"up": 560037, "type": "heartbeat"}
+12:21:20.780 {"up": 565121, "type": "heartbeat"}
+12:21:25.865 {"up": 570206, "type": "heartbeat"}
+12:21:30.950 {"up": 575291, "type": "heartbeat"}
+12:21:36.036 {"up": 580377, "type": "heartbeat"}
+12:21:41.121 {"up": 585462, "type": "heartbeat"}
+12:21:46.205 {"up": 590546, "type": "heartbeat"}
+12:21:51.306 {"up": 595646, "type": "heartbeat"}
+12:21:56.366 {"up": 600706, "type": "heartbeat"}
+12:22:01.465 {"up": 605806, "type": "heartbeat"}
+12:22:03.473   Reset via broadcast
+12:22:03.889 # getcode (slug='quiet_test' host='004c') via espnow
+12:22:04.418   ESPNow: added peer 10:51:DB:56:00:4C
+12:22:04.423 [ENX] receiving /games/quiet_test.py from 10:51:DB:56:00:4C: 1336 bytes, 6 chunks
+12:22:04.624 [ENX] pre-compile: 1336 B source, gc free 183152, idf largest 40960
+12:22:04.740 [ENX] OK quiet_test.py: 1336 B total 452 ms (offer 136, body 106, verify 177) 12.3 KB/s body, gets=1 frames=6 dup=0 min_gc_free=170272
+12:22:04.750 {"type": "pull", "result": "True", "slug": "quiet_test", "why": "", "host": "004c", "total_ms": 452, "bytes": 1336}
+12:22:06.012 MEM tag=pre-import:quiet_test gct=296960 gcu=113696 gcf=183264 idf=51872 idfmax=40960
+12:22:06.188 MEMSPAN tag=import:quiet_test ms=167 dgcu=1936 gcf=181104 idf=51872
+12:22:06.209 {"slug": "quiet_test", "type": "game_start"}
+12:22:06.210   quiet_test does not take 8 arguments; trying 7
+12:24:00.176 {"slug": "quiet_test", "type": "game_end"}
+12:24:00.186 MEM tag=post-game:quiet_test gct=296960 gcu=201616 gcf=95344 idf=51872 idfmax=40960
+12:24:00.231 MEM tag=post-unload:quiet_test gct=296960 gcu=111216 gcf=185744 idf=51872 idfmax=40960
+12:24:00.238 {"up": 724579, "type": "heartbeat"}
+12:24:00.614 # getcode (slug='quiet_test' host='004c') via espnow
+12:24:01.214   ESPNow: added peer 10:51:DB:56:00:4C
+12:24:01.219 [ENX] receiving /games/quiet_test.py from 10:51:DB:56:00:4C: 1336 bytes, 6 chunks
+12:24:01.476 [ENX] pre-compile: 1336 B source, gc free 183232, idf largest 40960
+12:24:01.740 [ENX] OK quiet_test.py: 1336 B total 658 ms (offer 198, body 159, verify 267) 8.2 KB/s body, gets=1 frames=6 dup=0 min_gc_free=170400
+12:24:01.750 {"type": "pull", "result": "True", "slug": "quiet_test", "why": "", "host": "004c", "total_ms": 658, "bytes": 1336}
+12:24:03.007 MEM tag=pre-import:quiet_test gct=296960 gcu=113440 gcf=183520 idf=51872 idfmax=40960
+12:24:03.187 MEMSPAN tag=import:quiet_test ms=172 dgcu=1920 gcf=181376 idf=51872
+12:24:03.210 {"slug": "quiet_test", "type": "game_start"}
+12:24:03.212   quiet_test does not take 8 arguments; trying 7
+12:25:48.381 {"slug": "quiet_test", "type": "game_end"}
+12:25:48.391 MEM tag=post-game:quiet_test gct=296960 gcu=184960 gcf=112000 idf=51872 idfmax=40960
+12:25:48.438 MEM tag=post-unload:quiet_test gct=296960 gcu=111136 gcf=185824 idf=51872 idfmax=40960
+12:25:48.445 {"up": 832785, "type": "heartbeat"}
+12:25:48.794 # getcode (slug='quiet_test' host='004c') via espnow
+12:25:49.556   ESPNow: added peer 10:51:DB:56:00:4C
+12:25:49.561 [ENX] receiving /games/quiet_test.py from 10:51:DB:56:00:4C: 1336 bytes, 6 chunks
+12:25:49.769 [ENX] pre-compile: 1336 B source, gc free 183184, idf largest 40960
+12:25:50.050 [ENX] OK quiet_test.py: 1336 B total 826 ms (offer 358, body 106, verify 328) 12.3 KB/s body, gets=1 frames=6 dup=0 min_gc_free=170352
+12:25:50.060 {"type": "pull", "result": "True", "slug": "quiet_test", "why": "", "host": "004c", "total_ms": 826, "bytes": 1336}
+12:25:51.340 MEM tag=pre-import:quiet_test gct=296960 gcu=113488 gcf=183472 idf=51872 idfmax=40960
+12:25:51.523 MEMSPAN tag=import:quiet_test ms=175 dgcu=1920 gcf=181328 idf=51872
+12:25:51.546 {"slug": "quiet_test", "type": "game_start"}
+12:25:51.548   quiet_test does not take 8 arguments; trying 7
+12:28:42.057 {"slug": "quiet_test", "type": "game_end"}
+12:28:42.067 MEM tag=post-game:quiet_test gct=296960 gcu=161536 gcf=135424 idf=51872 idfmax=40960
+12:28:42.114 MEM tag=post-unload:quiet_test gct=296960 gcu=111184 gcf=185776 idf=51872 idfmax=40960
+12:28:42.121 {"up": 1006462, "type": "heartbeat"}
+12:28:42.465 # getcode (slug='quiet_test' host='004c') via espnow
+12:28:43.005   ESPNow: added peer 10:51:DB:56:00:4C
+12:28:43.010 [ENX] receiving /games/quiet_test.py from 10:51:DB:56:00:4C: 1336 bytes, 6 chunks
+12:28:48.553 [ENX] FAILED: /games/quiet_test.py: stalled at chunk 0/6
+12:28:48.600 [ENX] FAIL quiet_test.py: 1336 B total 5697 ms (offer 136, body 5516, verify 12) 0.2 KB/s body, gets=12 frames=0 dup=0 min_gc_free=175552
+12:28:48.610 {"type": "pull", "result": "False", "slug": "quiet_test", "why": "stalled at chunk 0/6", "host": "004c", "total_ms": 5697, "bytes": 1336}
+12:28:50.055 {"up": 1014395, "type": "heartbeat"}
+12:28:55.291 {"up": 1019631, "type": "heartbeat"}
+12:29:00.518 {"up": 1024858, "type": "heartbeat"}
+12:29:05.743 {"up": 1030083, "type": "heartbeat"}
+12:29:10.985 {"up": 1035325, "type": "heartbeat"}
+12:29:16.222 {"up": 1040562, "type": "heartbeat"}
+12:29:20.314   NFC sleeping (30s idle) — move or press button to wake
+12:29:21.271 {"up": 1045611, "type": "heartbeat"}
+12:29:26.355 {"up": 1050696, "type": "heartbeat"}
+12:29:31.440 {"up": 1055781, "type": "heartbeat"}
+12:29:36.541 {"up": 1060881, "type": "heartbeat"}
+12:29:41.626 {"up": 1065966, "type": "heartbeat"}
+12:29:46.710 {"up": 1071050, "type": "heartbeat"}
+12:29:51.796 {"up": 1076137, "type": "heartbeat"}
+12:29:56.881 {"up": 1081221, "type": "heartbeat"}
+12:30:01.965 {"up": 1086306, "type": "heartbeat"}
+12:30:07.050 {"up": 1091391, "type": "heartbeat"}
+12:30:12.135 {"up": 1096475, "type": "heartbeat"}
+12:30:17.235 {"up": 1101575, "type": "heartbeat"}
+12:30:22.320 {"up": 1106660, "type": "heartbeat"}
+12:30:27.405 {"up": 1111745, "type": "heartbeat"}
+12:30:32.489 {"up": 1116830, "type": "heartbeat"}
+12:30:37.574 {"up": 1121914, "type": "heartbeat"}
+12:30:42.658 {"up": 1126999, "type": "heartbeat"}
+12:30:47.742 {"up": 1132083, "type": "heartbeat"}
+12:30:52.829 {"up": 1137169, "type": "heartbeat"}
+12:30:57.929 {"up": 1142270, "type": "heartbeat"}
+12:31:03.014 {"up": 1147354, "type": "heartbeat"}
+12:31:08.099 {"up": 1152440, "type": "heartbeat"}
+12:31:13.184 {"up": 1157524, "type": "heartbeat"}
+12:31:18.268 {"up": 1162609, "type": "heartbeat"}
+12:31:23.353 {"up": 1167693, "type": "heartbeat"}
+12:31:28.438 {"up": 1172778, "type": "heartbeat"}
+12:31:33.522 {"up": 1177862, "type": "heartbeat"}
+12:31:38.623 {"up": 1182963, "type": "heartbeat"}
+12:31:43.707 {"up": 1188048, "type": "heartbeat"}
+12:31:48.792 {"up": 1193132, "type": "heartbeat"}
+12:31:53.878 {"up": 1198218, "type": "heartbeat"}
+12:31:58.963 {"up": 1203303, "type": "heartbeat"}
+12:32:04.048 {"up": 1208388, "type": "heartbeat"}
+12:32:09.132 {"up": 1213472, "type": "heartbeat"}
+12:32:14.216 {"up": 1218557, "type": "heartbeat"}
+12:32:19.317 {"up": 1223657, "type": "heartbeat"}
+12:32:24.402 {"up": 1228742, "type": "heartbeat"}
+12:32:29.487 {"up": 1233827, "type": "heartbeat"}
+12:32:34.571 {"up": 1238911, "type": "heartbeat"}
+12:32:39.656 {"up": 1243996, "type": "heartbeat"}
+12:32:44.740 {"up": 1249080, "type": "heartbeat"}
+12:32:49.825 {"up": 1254165, "type": "heartbeat"}
+12:32:54.911 {"up": 1259251, "type": "heartbeat"}
+12:32:59.996 {"up": 1264336, "type": "heartbeat"}
+12:33:05.096 {"up": 1269436, "type": "heartbeat"}
+12:33:10.181 {"up": 1274521, "type": "heartbeat"}
+12:33:15.265 {"up": 1279606, "type": "heartbeat"}
+12:33:20.350 {"up": 1284690, "type": "heartbeat"}
+12:33:25.435 {"up": 1289775, "type": "heartbeat"}
+12:33:30.520 {"up": 1294860, "type": "heartbeat"}
+12:33:35.605 {"up": 1299945, "type": "heartbeat"}
+12:33:40.689 {"up": 1305029, "type": "heartbeat"}
+12:33:45.789 {"up": 1310129, "type": "heartbeat"}
+12:33:50.876 {"up": 1315216, "type": "heartbeat"}
+12:33:55.960 {"up": 1320300, "type": "heartbeat"}
+12:34:01.045 {"up": 1325385, "type": "heartbeat"}
+12:34:06.129 {"up": 1330469, "type": "heartbeat"}
+12:34:11.214 {"up": 1335554, "type": "heartbeat"}
+12:34:16.299 {"up": 1340639, "type": "heartbeat"}
+12:34:21.383 {"up": 1345723, "type": "heartbeat"}
+12:34:26.484 {"up": 1350824, "type": "heartbeat"}
+12:34:31.569 {"up": 1355909, "type": "heartbeat"}
+12:34:36.654 {"up": 1360994, "type": "heartbeat"}
+12:34:41.738 {"up": 1366078, "type": "heartbeat"}
+12:34:46.823 {"up": 1371163, "type": "heartbeat"}
+12:34:51.909 {"up": 1376249, "type": "heartbeat"}
+12:34:56.994 {"up": 1381333, "type": "heartbeat"}
+12:35:02.078 {"up": 1386418, "type": "heartbeat"}
+12:35:07.178 {"up": 1391518, "type": "heartbeat"}
+12:35:12.263 {"up": 1396603, "type": "heartbeat"}
+12:35:17.347 {"up": 1401687, "type": "heartbeat"}
+12:35:22.432 {"up": 1406772, "type": "heartbeat"}
+12:35:27.517 {"up": 1411857, "type": "heartbeat"}
+12:35:32.601 {"up": 1416941, "type": "heartbeat"}
+12:35:37.686 {"up": 1422026, "type": "heartbeat"}
+12:35:42.770 {"up": 1427110, "type": "heartbeat"}
+12:35:47.855 {"up": 1432195, "type": "heartbeat"}
+12:35:52.855 {"up": 1437195, "type": "heartbeat"}
+12:35:57.940 {"up": 1442280, "type": "heartbeat"}
+12:36:03.025 {"up": 1447364, "type": "heartbeat"}
+12:36:08.109 {"up": 1452449, "type": "heartbeat"}
+12:36:13.194 {"up": 1457534, "type": "heartbeat"}
+12:36:18.278 {"up": 1462618, "type": "heartbeat"}
+12:36:23.363 {"up": 1467703, "type": "heartbeat"}
+12:36:28.448 {"up": 1472788, "type": "heartbeat"}
+12:36:33.548 {"up": 1477888, "type": "heartbeat"}
+12:36:38.633 {"up": 1482973, "type": "heartbeat"}
+12:36:43.718 {"up": 1488057, "type": "heartbeat"}
+12:36:48.802 {"up": 1493142, "type": "heartbeat"}
+12:36:53.889 {"up": 1498228, "type": "heartbeat"}
+12:36:58.973 {"up": 1503313, "type": "heartbeat"}
+12:37:04.058 {"up": 1508397, "type": "heartbeat"}
+12:37:09.142 {"up": 1513482, "type": "heartbeat"}
+12:37:14.243 {"up": 1518583, "type": "heartbeat"}
+12:37:19.328 {"up": 1523668, "type": "heartbeat"}
+12:37:24.412 {"up": 1528752, "type": "heartbeat"}
+12:37:29.497 {"up": 1533837, "type": "heartbeat"}
+12:37:34.582 {"up": 1538921, "type": "heartbeat"}
+12:37:39.666 {"up": 1544006, "type": "heartbeat"}
+12:37:44.750 {"up": 1549090, "type": "heartbeat"}
+12:37:49.835 {"up": 1554175, "type": "heartbeat"}
+12:37:54.835 {"up": 1559175, "type": "heartbeat"}
+12:37:59.920 {"up": 1564260, "type": "heartbeat"}
+12:38:05.005 {"up": 1569345, "type": "heartbeat"}
+12:38:10.089 {"up": 1574429, "type": "heartbeat"}
+12:38:15.174 {"up": 1579514, "type": "heartbeat"}
+12:38:20.259 {"up": 1584598, "type": "heartbeat"}
+12:38:25.344 {"up": 1589683, "type": "heartbeat"}
+12:38:30.428 {"up": 1594768, "type": "heartbeat"}
+12:38:35.529 {"up": 1599869, "type": "heartbeat"}
+12:38:40.614 {"up": 1604954, "type": "heartbeat"}
+12:38:45.699 {"up": 1610039, "type": "heartbeat"}
+12:38:50.785 {"up": 1615125, "type": "heartbeat"}
+12:38:55.870 {"up": 1620209, "type": "heartbeat"}
+12:39:00.955 {"up": 1625294, "type": "heartbeat"}
+12:39:06.039 {"up": 1630379, "type": "heartbeat"}
+12:39:11.124 {"up": 1635464, "type": "heartbeat"}
+12:39:16.209 {"up": 1640548, "type": "heartbeat"}
+12:39:21.309 {"up": 1645649, "type": "heartbeat"}
+12:39:26.394 {"up": 1650733, "type": "heartbeat"}
+12:39:31.479 {"up": 1655818, "type": "heartbeat"}
+12:39:36.564 {"up": 1660903, "type": "heartbeat"}
+12:39:41.648 {"up": 1665988, "type": "heartbeat"}
+12:39:46.733 {"up": 1671072, "type": "heartbeat"}
+12:39:51.819 {"up": 1676158, "type": "heartbeat"}
+12:39:56.904 {"up": 1681243, "type": "heartbeat"}
+12:40:02.005 {"up": 1686344, "type": "heartbeat"}
+12:40:07.089 {"up": 1691429, "type": "heartbeat"}
+12:40:12.174 {"up": 1696513, "type": "heartbeat"}
+12:40:17.258 {"up": 1701598, "type": "heartbeat"}
+12:40:22.343 {"up": 1706682, "type": "heartbeat"}
+12:40:27.428 {"up": 1711767, "type": "heartbeat"}
+12:40:32.512 {"up": 1716852, "type": "heartbeat"}
+12:40:37.597 {"up": 1721936, "type": "heartbeat"}
+12:40:42.697 {"up": 1727037, "type": "heartbeat"}
+12:40:47.782 {"up": 1732121, "type": "heartbeat"}
+12:40:52.868 {"up": 1737207, "type": "heartbeat"}
+12:40:57.953 {"up": 1742292, "type": "heartbeat"}
+12:41:03.037 {"up": 1747376, "type": "heartbeat"}
+12:41:08.122 {"up": 1752461, "type": "heartbeat"}
+12:41:13.206 {"up": 1757546, "type": "heartbeat"}
+12:41:18.291 {"up": 1762630, "type": "heartbeat"}
+12:41:23.391 {"up": 1767730, "type": "heartbeat"}
+12:41:28.476 {"up": 1772816, "type": "heartbeat"}
+12:41:33.561 {"up": 1777900, "type": "heartbeat"}
+12:41:38.646 {"up": 1782985, "type": "heartbeat"}
+12:41:43.729 {"up": 1788069, "type": "heartbeat"}
+12:41:48.814 {"up": 1793154, "type": "heartbeat"}
+12:41:53.901 {"up": 1798240, "type": "heartbeat"}
+12:41:58.985 {"up": 1803324, "type": "heartbeat"}
+12:42:04.086 {"up": 1808425, "type": "heartbeat"}
+12:42:09.171 {"up": 1813510, "type": "heartbeat"}
+12:42:14.255 {"up": 1818595, "type": "heartbeat"}
+12:42:19.340 {"up": 1823679, "type": "heartbeat"}
+12:42:24.425 {"up": 1828764, "type": "heartbeat"}
+12:42:29.509 {"up": 1833848, "type": "heartbeat"}
+12:42:34.594 {"up": 1838933, "type": "heartbeat"}
+12:42:39.678 {"up": 1844018, "type": "heartbeat"}
+12:42:44.761 {"up": 1849102, "type": "heartbeat"}
+12:42:49.860 {"up": 1854203, "type": "heartbeat"}
+12:42:54.945 {"up": 1859289, "type": "heartbeat"}
+12:43:00.029 {"up": 1864374, "type": "heartbeat"}
+12:43:05.114 {"up": 1869458, "type": "heartbeat"}
+12:43:10.198 {"up": 1874543, "type": "heartbeat"}
+12:43:15.282 {"up": 1879627, "type": "heartbeat"}
+12:43:20.366 {"up": 1884712, "type": "heartbeat"}
+12:43:25.451 {"up": 1889796, "type": "heartbeat"}
+12:43:30.551 {"up": 1894897, "type": "heartbeat"}
+12:43:35.636 {"up": 1899982, "type": "heartbeat"}
+12:43:40.720 {"up": 1905066, "type": "heartbeat"}
+12:43:45.805 {"up": 1910151, "type": "heartbeat"}
+12:43:50.891 {"up": 1915237, "type": "heartbeat"}
+12:43:55.976 {"up": 1920321, "type": "heartbeat"}
+12:44:01.060 {"up": 1925406, "type": "heartbeat"}
+12:44:06.145 {"up": 1930491, "type": "heartbeat"}
+12:44:11.246 {"up": 1935592, "type": "heartbeat"}
+12:44:16.330 {"up": 1940676, "type": "heartbeat"}
+12:44:21.415 {"up": 1945761, "type": "heartbeat"}
+12:44:26.500 {"up": 1950846, "type": "heartbeat"}
+12:44:31.585 {"up": 1955930, "type": "heartbeat"}
+12:44:36.669 {"up": 1961015, "type": "heartbeat"}
+12:44:41.754 {"up": 1966100, "type": "heartbeat"}
+12:44:46.838 {"up": 1971184, "type": "heartbeat"}
+12:44:51.838 {"up": 1976184, "type": "heartbeat"}
+12:44:56.923 {"up": 1981269, "type": "heartbeat"}
+12:45:02.008 {"up": 1986354, "type": "heartbeat"}
+12:45:07.092 {"up": 1991438, "type": "heartbeat"}
+12:45:12.177 {"up": 1996523, "type": "heartbeat"}
+12:45:17.261 {"up": 2001608, "type": "heartbeat"}
+12:45:22.346 {"up": 2006692, "type": "heartbeat"}
+12:45:27.430 {"up": 2011776, "type": "heartbeat"}
+12:45:32.515 {"up": 2016861, "type": "heartbeat"}
+12:45:37.616 {"up": 2021962, "type": "heartbeat"}
+12:45:42.701 {"up": 2027047, "type": "heartbeat"}
+12:45:47.785 {"up": 2032131, "type": "heartbeat"}
+12:45:52.871 {"up": 2037217, "type": "heartbeat"}
+12:45:57.956 {"up": 2042302, "type": "heartbeat"}
+12:46:03.040 {"up": 2047386, "type": "heartbeat"}
+12:46:08.124 {"up": 2052470, "type": "heartbeat"}
+12:46:13.209 {"up": 2057555, "type": "heartbeat"}
+12:46:18.310 {"up": 2062656, "type": "heartbeat"}
+12:46:23.394 {"up": 2067740, "type": "heartbeat"}
+12:46:28.479 {"up": 2072825, "type": "heartbeat"}
+12:46:33.564 {"up": 2077910, "type": "heartbeat"}
+12:46:38.649 {"up": 2082995, "type": "heartbeat"}
+12:46:43.733 {"up": 2088079, "type": "heartbeat"}
+12:46:48.817 {"up": 2093164, "type": "heartbeat"}
+12:46:53.904 {"up": 2098250, "type": "heartbeat"}
+12:46:59.005 {"up": 2103351, "type": "heartbeat"}
+12:47:04.090 {"up": 2108436, "type": "heartbeat"}
+12:47:09.175 {"up": 2113521, "type": "heartbeat"}
+12:47:14.259 {"up": 2118605, "type": "heartbeat"}
+12:47:19.344 {"up": 2123690, "type": "heartbeat"}
+12:47:24.428 {"up": 2128774, "type": "heartbeat"}
+12:47:29.513 {"up": 2133859, "type": "heartbeat"}
+12:47:34.597 {"up": 2138944, "type": "heartbeat"}
+12:47:39.698 {"up": 2144044, "type": "heartbeat"}
+12:47:44.783 {"up": 2149129, "type": "heartbeat"}
+12:47:49.867 {"up": 2154214, "type": "heartbeat"}
+12:47:54.953 {"up": 2159300, "type": "heartbeat"}
+12:48:00.038 {"up": 2164384, "type": "heartbeat"}
+12:48:05.123 {"up": 2169469, "type": "heartbeat"}
+12:48:10.207 {"up": 2174554, "type": "heartbeat"}
+12:48:15.292 {"up": 2179638, "type": "heartbeat"}
+12:48:20.392 {"up": 2184739, "type": "heartbeat"}
+12:48:25.477 {"up": 2189824, "type": "heartbeat"}
+12:48:30.562 {"up": 2194908, "type": "heartbeat"}
+12:48:35.647 {"up": 2199993, "type": "heartbeat"}
+12:48:40.732 {"up": 2205078, "type": "heartbeat"}
+12:48:45.816 {"up": 2210162, "type": "heartbeat"}
+12:48:50.902 {"up": 2215248, "type": "heartbeat"}
+12:48:55.986 {"up": 2220333, "type": "heartbeat"}
+12:49:01.071 {"up": 2225417, "type": "heartbeat"}
+12:49:06.171 {"up": 2230518, "type": "heartbeat"}
+12:49:11.256 {"up": 2235603, "type": "heartbeat"}
+12:49:16.341 {"up": 2240687, "type": "heartbeat"}
+12:49:21.425 {"up": 2245772, "type": "heartbeat"}
+12:49:26.510 {"up": 2250856, "type": "heartbeat"}
+12:49:31.594 {"up": 2255941, "type": "heartbeat"}
+12:49:36.679 {"up": 2261026, "type": "heartbeat"}
+12:49:41.763 {"up": 2266110, "type": "heartbeat"}
+12:49:46.864 {"up": 2271210, "type": "heartbeat"}
+12:49:51.950 {"up": 2276296, "type": "heartbeat"}
+12:49:57.034 {"up": 2281381, "type": "heartbeat"}
+12:50:02.119 {"up": 2286465, "type": "heartbeat"}
+12:50:07.203 {"up": 2291550, "type": "heartbeat"}
+12:50:12.288 {"up": 2296634, "type": "heartbeat"}
+12:50:17.372 {"up": 2301719, "type": "heartbeat"}
+12:50:22.457 {"up": 2306803, "type": "heartbeat"}
+12:50:27.557 {"up": 2311904, "type": "heartbeat"}
+12:50:32.643 {"up": 2316989, "type": "heartbeat"}
+12:50:37.727 {"up": 2322074, "type": "heartbeat"}
+12:50:42.812 {"up": 2327158, "type": "heartbeat"}
+12:50:47.896 {"up": 2332243, "type": "heartbeat"}
+12:50:52.982 {"up": 2337329, "type": "heartbeat"}
+12:50:58.067 {"up": 2342413, "type": "heartbeat"}
+12:51:03.151 {"up": 2347498, "type": "heartbeat"}
+12:51:08.252 {"up": 2352598, "type": "heartbeat"}
+12:51:13.336 {"up": 2357683, "type": "heartbeat"}
+12:51:18.421 {"up": 2362768, "type": "heartbeat"}
+12:51:23.506 {"up": 2367852, "type": "heartbeat"}
+12:51:28.591 {"up": 2372937, "type": "heartbeat"}
+12:51:33.675 {"up": 2378022, "type": "heartbeat"}
+12:51:38.760 {"up": 2383107, "type": "heartbeat"}
+12:51:43.844 {"up": 2388191, "type": "heartbeat"}
+12:51:48.945 {"up": 2393291, "type": "heartbeat"}
+12:51:54.031 {"up": 2398378, "type": "heartbeat"}
+12:51:59.116 {"up": 2403463, "type": "heartbeat"}
+12:52:04.201 {"up": 2408547, "type": "heartbeat"}
+12:52:09.285 {"up": 2413632, "type": "heartbeat"}
+12:52:14.370 {"up": 2418717, "type": "heartbeat"}
+12:52:19.455 {"up": 2423801, "type": "heartbeat"}
+12:52:24.539 {"up": 2428886, "type": "heartbeat"}
+12:52:29.624 {"up": 2433971, "type": "heartbeat"}
+12:52:34.725 {"up": 2439071, "type": "heartbeat"}
+12:52:39.810 {"up": 2444156, "type": "heartbeat"}
+12:52:44.894 {"up": 2449241, "type": "heartbeat"}
+12:52:49.978 {"up": 2454325, "type": "heartbeat"}
+12:52:55.064 {"up": 2459411, "type": "heartbeat"}
+12:53:00.149 {"up": 2464496, "type": "heartbeat"}
+12:53:05.233 {"up": 2469580, "type": "heartbeat"}
+12:53:10.318 {"up": 2474664, "type": "heartbeat"}
+12:53:15.419 {"up": 2479765, "type": "heartbeat"}
+12:53:20.503 {"up": 2484850, "type": "heartbeat"}
+12:53:25.588 {"up": 2489935, "type": "heartbeat"}
+12:53:30.673 {"up": 2495019, "type": "heartbeat"}
+12:53:35.757 {"up": 2500104, "type": "heartbeat"}
+12:53:40.842 {"up": 2505188, "type": "heartbeat"}
+12:53:45.926 {"up": 2510273, "type": "heartbeat"}
+12:53:51.012 {"up": 2515359, "type": "heartbeat"}
+12:53:56.113 {"up": 2520459, "type": "heartbeat"}
+12:54:01.197 {"up": 2525544, "type": "heartbeat"}
+12:54:06.282 {"up": 2530629, "type": "heartbeat"}
+12:54:11.367 {"up": 2535713, "type": "heartbeat"}
+12:54:16.451 {"up": 2540798, "type": "heartbeat"}
+12:54:21.536 {"up": 2545882, "type": "heartbeat"}
+12:54:26.620 {"up": 2550967, "type": "heartbeat"}
+12:54:31.705 {"up": 2556052, "type": "heartbeat"}
+12:54:36.805 {"up": 2561152, "type": "heartbeat"}
+12:54:41.890 {"up": 2566237, "type": "heartbeat"}
+12:54:46.975 {"up": 2571322, "type": "heartbeat"}
+12:54:52.061 {"up": 2576408, "type": "heartbeat"}
+12:54:57.145 {"up": 2581492, "type": "heartbeat"}
+12:55:02.230 {"up": 2586577, "type": "heartbeat"}
+12:55:07.314 {"up": 2591661, "type": "heartbeat"}
+12:55:12.399 {"up": 2596746, "type": "heartbeat"}
+12:55:17.499 {"up": 2601846, "type": "heartbeat"}
+12:55:22.584 {"up": 2606931, "type": "heartbeat"}
+12:55:27.669 {"up": 2612016, "type": "heartbeat"}
+12:55:32.753 {"up": 2617100, "type": "heartbeat"}
+12:55:37.838 {"up": 2622185, "type": "heartbeat"}
+12:55:42.922 {"up": 2627269, "type": "heartbeat"}
+12:55:48.007 {"up": 2632354, "type": "heartbeat"}
+12:55:53.093 {"up": 2637440, "type": "heartbeat"}
+12:55:58.177 {"up": 2642524, "type": "heartbeat"}
+12:56:03.278 {"up": 2647625, "type": "heartbeat"}
+12:56:08.362 {"up": 2652709, "type": "heartbeat"}
+12:56:13.447 {"up": 2657794, "type": "heartbeat"}
+12:56:18.532 {"up": 2662879, "type": "heartbeat"}
+12:56:23.616 {"up": 2667963, "type": "heartbeat"}
+12:56:28.701 {"up": 2673048, "type": "heartbeat"}
+12:56:33.785 {"up": 2678132, "type": "heartbeat"}
+12:56:38.870 {"up": 2683217, "type": "heartbeat"}
+12:56:43.970 {"up": 2688317, "type": "heartbeat"}
+12:56:49.055 {"up": 2693402, "type": "heartbeat"}
+12:56:54.141 {"up": 2698488, "type": "heartbeat"}
+12:56:59.226 {"up": 2703573, "type": "heartbeat"}
+12:57:04.310 {"up": 2708657, "type": "heartbeat"}
+12:57:09.395 {"up": 2713742, "type": "heartbeat"}
+12:57:14.480 {"up": 2718827, "type": "heartbeat"}
+12:57:19.564 {"up": 2723911, "type": "heartbeat"}
+12:57:24.665 {"up": 2729012, "type": "heartbeat"}
+12:57:29.750 {"up": 2734097, "type": "heartbeat"}
+12:57:34.835 {"up": 2739181, "type": "heartbeat"}
+12:57:39.919 {"up": 2744266, "type": "heartbeat"}
+12:57:45.003 {"up": 2749350, "type": "heartbeat"}
+12:57:50.088 {"up": 2754435, "type": "heartbeat"}
+12:57:55.174 {"up": 2759521, "type": "heartbeat"}
+12:58:00.259 {"up": 2764606, "type": "heartbeat"}
+12:58:05.359 {"up": 2769706, "type": "heartbeat"}
+12:58:10.444 {"up": 2774791, "type": "heartbeat"}
+12:58:15.528 {"up": 2779876, "type": "heartbeat"}
+12:58:20.613 {"up": 2784960, "type": "heartbeat"}
+12:58:25.697 {"up": 2790044, "type": "heartbeat"}
+12:58:30.782 {"up": 2795129, "type": "heartbeat"}
+12:58:35.867 {"up": 2800214, "type": "heartbeat"}
+12:58:40.951 {"up": 2805298, "type": "heartbeat"}
+12:58:46.036 {"up": 2810383, "type": "heartbeat"}
+12:58:51.138 {"up": 2815486, "type": "heartbeat"}
+12:58:56.223 {"up": 2820570, "type": "heartbeat"}
+12:59:01.308 {"up": 2825655, "type": "heartbeat"}
+12:59:06.392 {"up": 2830739, "type": "heartbeat"}
+12:59:11.477 {"up": 2835824, "type": "heartbeat"}
+12:59:16.561 {"up": 2840908, "type": "heartbeat"}
+12:59:21.646 {"up": 2845993, "type": "heartbeat"}
+12:59:26.730 {"up": 2851077, "type": "heartbeat"}
+12:59:31.831 {"up": 2856178, "type": "heartbeat"}
+12:59:36.916 {"up": 2861263, "type": "heartbeat"}
+12:59:42.000 {"up": 2866347, "type": "heartbeat"}
+12:59:47.085 {"up": 2871432, "type": "heartbeat"}
+12:59:52.170 {"up": 2876518, "type": "heartbeat"}
+12:59:57.255 {"up": 2881602, "type": "heartbeat"}
+13:00:02.339 {"up": 2886687, "type": "heartbeat"}
+13:00:07.424 {"up": 2891772, "type": "heartbeat"}
+13:00:12.525 {"up": 2896873, "type": "heartbeat"}
+13:00:17.610 {"up": 2901957, "type": "heartbeat"}
+13:00:22.695 {"up": 2907042, "type": "heartbeat"}
+13:00:27.779 {"up": 2912127, "type": "heartbeat"}
+13:00:32.864 {"up": 2917211, "type": "heartbeat"}
+13:00:37.949 {"up": 2922296, "type": "heartbeat"}
+13:00:43.033 {"up": 2927381, "type": "heartbeat"}
+13:00:48.117 {"up": 2932465, "type": "heartbeat"}
+13:00:53.117 {"up": 2937465, "type": "heartbeat"}
+13:00:58.202 {"up": 2942550, "type": "heartbeat"}
+13:01:03.287 {"up": 2947634, "type": "heartbeat"}
+13:01:08.371 {"up": 2952719, "type": "heartbeat"}
+13:01:13.456 {"up": 2957803, "type": "heartbeat"}
+13:01:18.540 {"up": 2962888, "type": "heartbeat"}
+13:01:23.625 {"up": 2967972, "type": "heartbeat"}
+13:01:28.710 {"up": 2973057, "type": "heartbeat"}
+13:01:33.810 {"up": 2978157, "type": "heartbeat"}
+13:01:38.895 {"up": 2983242, "type": "heartbeat"}
+13:01:43.980 {"up": 2988327, "type": "heartbeat"}
+13:01:49.064 {"up": 2993412, "type": "heartbeat"}
+13:01:54.151 {"up": 2998498, "type": "heartbeat"}
+13:01:59.235 {"up": 3003583, "type": "heartbeat"}
+13:02:04.319 {"up": 3008667, "type": "heartbeat"}
+13:02:09.405 {"up": 3013752, "type": "heartbeat"}
+13:02:14.489 {"up": 3018836, "type": "heartbeat"}
+13:02:19.590 {"up": 3023937, "type": "heartbeat"}
+13:02:24.674 {"up": 3029022, "type": "heartbeat"}
+13:02:29.759 {"up": 3034106, "type": "heartbeat"}
+13:02:34.844 {"up": 3039191, "type": "heartbeat"}
+13:02:39.929 {"up": 3044276, "type": "heartbeat"}
+13:02:45.013 {"up": 3049361, "type": "heartbeat"}
+13:02:50.098 {"up": 3054445, "type": "heartbeat"}
+13:02:55.184 {"up": 3059532, "type": "heartbeat"}
+13:03:00.285 {"up": 3064632, "type": "heartbeat"}
+13:03:03.969 HOST capture end

@@ -1,0 +1,9 @@
+12:09:16.558
+reset rc=0
+12:09:20
+cp /Users/jcross04/nfcstub-TEMP/dialsrc/fleet.py :/flash/fleet.py
+cp /Users/jcross04/nfcstub-TEMP/dialsrc/bdial_server.py :/flash/bdial_server.py
+cp /Users/jcross04/nfcstub-TEMP/dialsrc/builtin_games.py :/flash/builtin_games.py
+cp /Users/jcross04/nfcstub-TEMP/dialsrc/tag_cmds.py :/flash/tag_cmds.py
+copy rc=0
+12:09:27

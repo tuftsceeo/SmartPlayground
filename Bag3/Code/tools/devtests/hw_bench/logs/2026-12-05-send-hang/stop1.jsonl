@@ -1,0 +1,7 @@
+{"sent": {"cmd": "identify", "id": 3001}, "ta": 1796473171.661, "c": "A"}
+{"rx": {"nfc": true, "h": 240, "host_id": "004c", "device": "broadcast_dial", "nfc_kind": "click", "upload": 1, "id": 3001, "version": "0.1.0", "w": 240, "type": "identity"}, "n": 166, "ta": 1796473171.712, "c": "A"}
+{"rx": {"mem": 48240, "up": 210635, "type": "heartbeat"}, "n": 49, "ta": 1796473173.274, "c": "A"}
+{"sent": {"cmd": "fleet.stop", "macs": ["B4:3A:45:8A:96:94", "B4:3A:45:8A:36:F4"], "id": 3002}, "ta": 1796473173.667, "c": "A"}
+{"rx": {"total": 2, "id": 3002, "acked": ["B4:3A:45:8A:96:94", "B4:3A:45:8A:36:F4"], "cmd": "fleet.stop", "type": "ok"}, "n": 112, "ta": 1796473173.7, "c": "A"}
+{"rx": {"mem": 48848, "up": 215652, "type": "heartbeat"}, "n": 49, "ta": 1796473178.3, "c": "A"}
+{"readerr": "read failed: [Errno 9] Bad file descriptor", "ta": 1796473180.677, "c": "A"}

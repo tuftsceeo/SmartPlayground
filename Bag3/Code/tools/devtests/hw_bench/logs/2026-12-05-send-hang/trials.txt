@@ -1,0 +1,45 @@
+12:13:59.207 TRIAL A1_t1 mode=fresh_scan
+12:13:59.218 A1_t1 reset start (reset, not power cycle)
+12:13:59.448 A1_t1 reset rc=0
+12:14:03.547 A1_t1 port back
+12:14:10.105 A1_t1 first heartbeat {"mem": 53136, "up": 9356, "type": "heartbeat"}
+12:14:10.121 A1_t1 drive start
+12:15:49.544 A1_t1 drive end rc=0
+12:16:01.076 TRIAL A1_t1 mode=fresh_scan
+12:16:01.086 A1_t1 reset start (reset, not power cycle)
+12:16:01.294 A1_t1 reset rc=0
+12:16:05.401 A1_t1 port back
+12:16:11.991 A1_t1 first heartbeat {"mem": 52272, "up": 9393, "type": "heartbeat"}
+12:16:12.007 A1_t1 drive start
+12:17:54.436 A1_t1 drive end rc=0
+12:17:59.157 TRIAL A2_t1 mode=rerun_scan
+12:17:59.165 A2_t1 drive start
+12:19:30.253 A2_t1 drive end rc=0
+12:19:55.689 TRIAL A1_t2 mode=fresh_scan
+12:19:55.696 A1_t2 reset start (reset, not power cycle)
+12:19:55.897 A1_t2 reset rc=0
+12:20:00.197 A1_t2 port back
+12:20:06.954 A1_t2 first heartbeat {"mem": 53216, "up": 9752, "type": "heartbeat"}
+12:20:06.972 A1_t2 drive start
+12:21:49.394 A1_t2 drive end rc=0
+12:21:53.395 TRIAL A2_t2 mode=rerun_scan
+12:21:53.402 A2_t2 drive start
+12:23:35.803 A2_t2 drive end rc=0
+12:23:38.739 TRIAL A1_t3 mode=fresh_scan
+12:23:38.749 A1_t3 reset start (reset, not power cycle)
+12:23:38.960 A1_t3 reset rc=0
+12:23:43.518 A1_t3 port back
+12:23:50.381 A1_t3 first heartbeat {"mem": 53088, "up": 10116, "type": "heartbeat"}
+12:23:50.399 A1_t3 drive start
+12:25:32.826 A1_t3 drive end rc=0
+12:25:38.687 TRIAL A2_t3 mode=rerun_scan
+12:25:38.695 A2_t3 drive start
+12:27:21.103 A2_t3 drive end rc=0
+12:27:28.391 TRIAL A3 mode=fresh_idle60_noscan
+12:27:28.399 A3 reset start (reset, not power cycle)
+12:27:28.600 A3 reset rc=0
+12:27:32.752 A3 port back
+12:27:39.375 A3 first heartbeat {"mem": 52224, "up": 9469, "type": "heartbeat"}
+12:27:39.391 A3 idle 60 s
+12:28:39.414 A3 drive start
+12:30:14.854 A3 drive end rc=0

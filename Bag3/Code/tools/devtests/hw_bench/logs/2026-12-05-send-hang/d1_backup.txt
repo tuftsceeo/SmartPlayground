@@ -1,0 +1,4 @@
+MAC 10:51:DB:56:00:4C
+FREE 147456 TOTAL 786432
+cp :/flash/fleet.py backup_dial_tmp/fleet.py
+cp :/flash/bdial_server.py backup_dial_tmp/bdial_server.py

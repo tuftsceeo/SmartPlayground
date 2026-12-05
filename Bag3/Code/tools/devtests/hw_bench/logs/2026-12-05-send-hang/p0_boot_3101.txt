@@ -1,0 +1,4 @@
+12:06:03.775 HOST reset start: mpremote connect /dev/cu.usbmodem3101 resume reset
+12:06:03.907 HOST reset rc=0 
+12:06:05.327 HOST port lost: read failed: [Errno 6] Device not configured
+12:06:19.019 HOST capture end
