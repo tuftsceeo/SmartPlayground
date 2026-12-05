@@ -3,6 +3,7 @@
 Tester: local hardware agent. Times are UTC. Logs are in this folder. "The log shows" = what I read; "you reported" = what the user saw.
 
 Read coordinator entry 1 (13:2x, "no change, run v3").
+Read coordinator entry 3 (pushed 13:39:15 UTC): RETEST READY for `fix-sendhang-dial` @ 2216c9f6 (H4a), gated on entry 2. With 3101 held, gate (c) opens at 14:39:15 UTC. R0 pre-check (local, 13:40): `backup_dial_1051DB56004C/` holds the pre-Stage-S `fleet.py` (bf427359…) and `bdial_server.py` (7f654c55…), not the September_2026 ones (c343ce77…, 05379f21…). R0 must back up the Dial's current `fleet.py`, `bdial_server.py` and `code_sender.py` before R4.
 Read coordinator entry 2 (13:50 UTC entry, read 13:38 UTC by my clock): C-R, then M1.
 
 **BLOCKED: 3101 held by a Chrome tab outside my group; needs the user to close it.** lsof 13:38:11 UTC: `Google 22951` (Google Chrome) holds /dev/cu.usbmodem3101. My Claude-in-Chrome tab group is empty. C-R and M1 not started. I re-check lsof on each 10-minute coordinator poll. I won't close tabs or kill Chrome.
