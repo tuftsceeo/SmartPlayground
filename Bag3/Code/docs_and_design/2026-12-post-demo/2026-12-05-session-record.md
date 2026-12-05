@@ -100,7 +100,7 @@ collisions, Splat sound-off/all-tasks-off mute (12-03), C6 unique ID shared, Spl
 
 ## Testing on this branch (off-device)
 
-- **Bag3 ChatBroadcast node tests:** 15/15 pass.
+- **Bag3 ChatBroadcast node tests:** 14/14 pass (15 before the Cooking + Corn example test was removed).
 - **Live_Page Simulator pytest:** 99 passed.
 - **Live_Page ChatBroadcast:** `send_checks_test`, `splat_game_check_test`, `preview_no_wand` and `check_tags` fail with ENOENT, because they read Bag3 sibling folders (`DemoGames`, `Experiments`, `Wand Module`) that don't exist beside the copy. They are path-only failures; the same tests pass in Bag3.
 - **Hardware:** see `hw_bench/REPORT2.md`. Nothing in the Live_Page promotion runs on a device.
