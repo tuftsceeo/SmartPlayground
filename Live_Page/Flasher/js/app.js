@@ -322,6 +322,7 @@ async function handleUpload() {
         onProgress: (f) => setStatus("upload-status", `⏳ Fetching ${f}…`, "info"),
       });
       fetchedFiles = listed.files;
+      device = { ...device, removeBeforeUpload: listed.removeBeforeUpload };
     } else if (device.repoManifest) {
       // Pre-built list manifest committed in the repo (fetched at the same ref).
       log(`── Manifest ${device.repoManifest} ──`);

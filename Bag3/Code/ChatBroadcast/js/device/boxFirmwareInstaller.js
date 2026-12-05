@@ -53,6 +53,14 @@ export async function installBoxFirmware(repl, adapter, onProgress, device = nul
     await repl.uploadFile(f.path, f.content);
     onProgress?.({ current: i + 1, total: files.length, file: f.localPath, status: "uploaded" });
   }
+  // MicroPython imports foo.py ahead of foo.mpy: delete the .py of every
+  // module installed precompiled, or the board keeps compiling it at boot.
+  const shadowed = files.filter((f) => f.path.endsWith(".mpy")).map((f) => f.path.slice(0, -4) + ".py");
+  if (shadowed.length) {
+    await repl.execScript(
+      `import os\nfor p in ${JSON.stringify(shadowed)}:\n try:\n  os.remove(p)\n except OSError:\n  pass\n`
+    );
+  }
 
   await repl.exitRawRepl();
   await repl.softReset();

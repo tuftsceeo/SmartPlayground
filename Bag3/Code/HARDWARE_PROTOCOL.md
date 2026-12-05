@@ -40,15 +40,31 @@ the write, it does not restart the program:
 ```bash
 PORT=/dev/cu.usbmodemXXXX   # ask first
 python3 -m mpremote connect $PORT resume \
-  fs cp bbox_server.py :/flash/bbox_server.py + \
-  fs cp bbox_ui.py :/flash/bbox_ui.py
+  fs cp mpy/bbox_server.mpy :/flash/bbox_server.mpy + \
+  fs cp mpy/bbox_ui.mpy :/flash/bbox_ui.mpy + \
+  exec "import os
+for p in ('/flash/bbox_server.py', '/flash/bbox_ui.py'):
+    try:
+        os.remove(p)
+    except OSError:
+        pass"
 python3 -m mpremote connect $PORT reset
 ```
+
+**Box and Dial modules go as `.mpy`, never `.py`.** Each firmware folder's
+`mpy/` holds them, built from the `.py` sources by `tools/build_mpy.py`
+(`--check` exits 1 if one is stale). MicroPython imports `foo.py` ahead of
+`foo.mpy`, so delete each replaced `.py` on the device in the same call, as
+above. `boot.py`, `main.py` and data files are copied as they are. Why:
+compiling `.py` at boot on MicroPython 1.27 leaves the Dial's radio without
+the memory for its first send (MEMDIAG V3, branch `hw-send-hang-1205`).
 
 ### Routine updates: reset, then copy what the commits changed
 
 1. List the changed device files:
    `git diff --name-only <deployed-commit>..HEAD -- <firmware dir>`.
+   For the Box and Dial, copy `mpy/<name>.mpy` for each changed module `.py`
+   (run `tools/build_mpy.py --check` first) and delete `/flash/<name>.py`.
 2. `mpremote connect $PORT reset` and run the copy immediately after it.
 3. Copy them all in **one** `mpremote ... resume` invocation as above.
 4. `reset` to start the new code.

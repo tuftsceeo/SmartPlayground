@@ -24,10 +24,20 @@ for anything not covered here). Paths below are relative to the repo root. Shell
 ```bash
 python3 -m mpremote connect $PORT reset
 python3 -m mpremote connect $PORT resume \
-  fs cp bbox_server.py :/flash/bbox_server.py + \
-  fs cp bbox_ui.py :/flash/bbox_ui.py
+  fs cp mpy/bbox_server.mpy :/flash/bbox_server.mpy + \
+  fs cp mpy/bbox_ui.mpy :/flash/bbox_ui.mpy + \
+  exec "import os
+for p in ('/flash/bbox_server.py', '/flash/bbox_ui.py'):
+    try:
+        os.remove(p)
+    except OSError:
+        pass"
 python3 -m mpremote connect $PORT reset
 ```
+
+**Box and Dial modules go as `mpy/<name>.mpy`, never `.py`** (built by `tools/build_mpy.py`;
+`--check` exits 1 if stale). MicroPython imports `foo.py` ahead of `foo.mpy`, so delete each
+replaced `.py` on the device in the same call. `boot.py`, `main.py` and data files go as they are.
 
 To list the files: `git diff --name-only <deployed-commit>..HEAD -- <firmware dir>`. Copy right
 after the reset; copying into the running program takes 80 s or more per call.

@@ -402,7 +402,9 @@ export function parseJsManifest(text, devicePathRoot) {
 /**
  * Fetch the files a firmware manifest.js lists. Paths in it are relative to
  * the manifest's own folder. Upload order is the manifest's order.
- * Returns { files: { [devicePath]: content }, removeBeforeUpload: [] }.
+ * Returns { files: { [devicePath]: content }, removeBeforeUpload }, where
+ * removeBeforeUpload is <name>.py for every <name>.mpy listed: MicroPython
+ * imports the .py first, so a stale one would shadow the precompiled module.
  */
 export async function fetchJsManifestFiles(repo, ref, manifestPath, devicePathRoot, { log, onProgress, localBase } = {}) {
   const { urlFor, getText, getBytes } = await repoFileSource(repo, ref, { log, localBase });
@@ -415,7 +417,10 @@ export async function fetchJsManifestFiles(repo, ref, manifestPath, devicePathRo
     log?.(`  📄 ${src} → ${device}`, "dim");
     files[device] = isBinaryPath(src) ? await getBytes(urlFor(src)) : await getText(urlFor(src));
   }
-  return { files, removeBeforeUpload: [] };
+  const removeBeforeUpload = entries
+    .filter(({ device }) => device.endsWith(".mpy"))
+    .map(({ device }) => device.slice(0, -4) + ".py");
+  return { files, removeBeforeUpload };
 }
 
 async function okText(r) {

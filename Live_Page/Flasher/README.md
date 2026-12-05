@@ -83,6 +83,9 @@ Flasher reads it as text at the selected ref and takes every
 (`boot.py`, `tools/`, the Dial's bench `games/`) are not uploaded. Both boards are UIFlow2, root
 `/flash/`; the USB port drops on the reboot after upload.
 
+Modules are listed as `mpy/<name>.mpy` (precompiled; `Bag3/Code/tools/build_mpy.py`). For each
+one, Flasher first deletes `/flash/<name>.py`: MicroPython imports the `.py` ahead of the `.mpy`.
+
 ## Icon Display
 
 `manifests/icon_display.yml` uploads `Bag3/Code/Stations/IconDisplay` except `drafts/` and `.md`.

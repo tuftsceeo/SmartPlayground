@@ -159,7 +159,8 @@ text; Classic writes never touch sector trailers; NTAG writes start at page
 | `card_writer.py` | NDEF text read/write — **PEER of Box** |
 | `ws1850s.py` | WS1850S driver — **PEER of Box** (H2 PASS: 0x28, VersionReg 0x15) |
 | `json_link.py`, `reset_log.py`, `stats_log.py` | **PEER of Box** |
-| `manifest.js` | `DIAL_FILES` / `loadDialFiles()` for ChatBroadcast |
+| `manifest.js` | `DIAL_FILES` / `loadDialFiles()` for ChatBroadcast; lists modules as `mpy/<name>.mpy` |
+| `mpy/` | Generated `.mpy` of every module (`tools/build_mpy.py`); what the Dial runs |
 | `boot.py` | M5Stack vendor UIFlow2 boot-option stub |
 | `tools/probe_dial.py` | Bench probe: Phase 0 hardware discovery, not part of `DIAL_FILES` |
 | `tools/test_dial_station.py` | Host tests (no hardware): menus, radio on/off per screen, writes, read/copy, text |
@@ -230,33 +231,41 @@ Pass `resume` on every `mpremote` call against this board or the first
 `Bag3/Code/HARDWARE_PROTOCOL.md`). Batch work into one invocation, then a
 plain `reset` (no `resume`) to bring the new code up.
 
+**Modules go precompiled.** The Dial installs `mpy/<name>.mpy`, never the
+module `.py` files: on MicroPython 1.27 compiling `.py` at boot costs the radio
+the memory its first ESP-NOW send needs (`ESP_ERR_ESPNOW_NO_MEM`; MEMDIAG V3 on
+branch `hw-send-hang-1205`). MicroPython imports `foo.py` ahead of `foo.mpy`,
+so a module `.py` left on `/flash` silently undoes this; every install path
+below deletes them. `boot.py`, `main.py` and the keyboard data stay as they are.
+
+After editing any module `.py`, rebuild and commit its `.mpy`
+(`pip install mpy-cross==1.28.0.post2` once):
+
+```bash
+python3 Bag3/Code/tools/build_mpy.py --device dial          # rebuild
+python3 Bag3/Code/tools/build_mpy.py --device dial --check  # exit 1 if stale
+```
+
 ```bash
 ls /dev/cu.usbmodem*
 cd Bag3/Code/TeacherTools/BroadcastDial/BDialFirmware
 PORT=/dev/cu.usbmodemXXXX
 python3 -m mpremote connect $PORT resume \
-  fs cp dial_board.py :/flash/dial_board.py + \
-  fs cp dial_input.py :/flash/dial_input.py + \
-  fs cp station_fonts.py :/flash/station_fonts.py + \
-  fs cp text_entry.py :/flash/text_entry.py + \
-  fs cp station.py :/flash/station.py + \
-  fs cp station_ui.py :/flash/station_ui.py + \
-  fs cp kb_rings.json :/flash/kb_rings.json + \
-  fs cp kb_letters.bin :/flash/kb_letters.bin + \
-  fs cp bdial_server.py :/flash/bdial_server.py + \
-  fs cp card_writer.py :/flash/card_writer.py + \
-  fs cp code_link.py :/flash/code_link.py + \
-  fs cp code_sender.py :/flash/code_sender.py + \
-  fs cp ws1850s.py :/flash/ws1850s.py + \
-  fs cp json_link.py :/flash/json_link.py + \
-  fs cp reset_log.py :/flash/reset_log.py + \
-  fs cp stats_log.py :/flash/stats_log.py + \
-  fs cp main.py :/flash/main.py
+  fs cp mpy/*.mpy :/flash/ + \
+  fs cp kb_rings.json kb_letters.bin main.py :/flash/ + \
+  exec "import os
+fl = os.listdir('/flash')
+for n in fl:
+    if n.endswith('.mpy') and n[:-4] + '.py' in fl:
+        os.remove('/flash/' + n[:-4] + '.py')"
 python3 -m mpremote connect $PORT reset
 ```
 
+Never copy the module `.py` files (`fs cp *.py`) to the Dial.
+
 Or ChatBroadcast's firmware installer, which picks `DIAL_FILES` when identity
-reports `broadcast_dial` (defaults to Box when no identity yet).
+reports `broadcast_dial` (refuses when no identity yet). It installs the
+`.mpy` files and deletes the `.py` they replace.
 
 Every module reachable from `main.py` must be listed in `manifest.js`.
 
@@ -269,7 +278,8 @@ python3 tools/deploy_dial.py $PORT
 ```
 
 It reads the file list from `manifest.js` itself, so it can't drift from
-what the batched command or the installer deploy.
+what the installer deploys. It stops on a stale `.mpy` and deletes the
+replaced `.py` files before its reset.
 
 `tools/deploy.py` is only for a very stale device or freshly re-flashed blank firmware; for routine updates reset, then copy the changed files in one `mpremote` call (HARDWARE_PROTOCOL.md, "Routine updates"). `python3 tools/deploy.py --type dial --changed $PORT` does the same from the shared tool, copying only
 files whose on-device sha256 differs.

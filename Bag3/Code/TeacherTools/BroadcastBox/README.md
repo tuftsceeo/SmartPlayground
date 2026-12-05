@@ -273,7 +273,8 @@ Change them together.
 | `ws1850s.py` | WS1850S register driver (MFRC522-compatible) |
 | `json_link.py` | Non-blocking newline-delimited JSON over stdin/stdout |
 | `reset_log.py` | Persists reset cause + last mode across the USB CDC drop |
-| `manifest.js` | File list for ChatBroadcast's installer |
+| `manifest.js` | File list for ChatBroadcast's installer; lists modules as `mpy/<name>.mpy` |
+| `mpy/` | Generated `.mpy` of each imported module (`tools/build_mpy.py`); what the Box runs |
 | `boot.py` | M5Stack vendor UIFlow2 boot-option stub |
 | `pn532.py`, `nfc_reader.py`, `opcodes.py` | Not imported at runtime; kept for the opcode scheme and the superseded PN532 path |
 | `tools/probe_stick.py` | Bench probe: Phase 0 StickS3 checks |
@@ -412,26 +413,38 @@ first `fs`/`exec` de-enumerates the USB CDC port (see
 plain `reset` (no `resume`) to bring the new code up -- `resume` avoids the
 reboot on the write, it does not restart the program.
 
+**Modules go precompiled**, as on the Dial: the Box installs `mpy/<name>.mpy`,
+not the module `.py` files, because compiling `.py` at boot costs the radio
+its memory on MicroPython 1.27. Measured on the Dial only (MEMDIAG V3, branch
+`hw-send-hang-1205`); **untested on a Box**. MicroPython imports `foo.py`
+ahead of `foo.mpy`, so every install path deletes the replaced `.py`.
+`pn532.py`, `opcodes.py` and `nfc_reader.py` stay `.py`: nothing `main.py`
+reaches imports them. After editing a module, rebuild and commit its `.mpy`:
+
+```bash
+python3 Bag3/Code/tools/build_mpy.py --device box          # rebuild
+python3 Bag3/Code/tools/build_mpy.py --device box --check  # exit 1 if stale
+```
+
 ```bash
 cd Bag3/Code/TeacherTools/BroadcastBox/BBoxFirmware
 PORT=/dev/cu.usbmodemXXXX
 python3 -m mpremote connect $PORT resume \
-  fs cp bbox_server.py :/flash/bbox_server.py + \
-  fs cp bbox_ui.py :/flash/bbox_ui.py + \
-  fs cp buttons.py :/flash/buttons.py + \
-  fs cp card_writer.py :/flash/card_writer.py + \
-  fs cp code_link.py :/flash/code_link.py + \
-  fs cp code_sender.py :/flash/code_sender.py + \
-  fs cp stats_log.py :/flash/stats_log.py + \
-  fs cp ws1850s.py :/flash/ws1850s.py + \
-  fs cp json_link.py :/flash/json_link.py + \
-  fs cp reset_log.py :/flash/reset_log.py + \
-  fs cp main.py :/flash/main.py
+  fs cp mpy/*.mpy :/flash/ + \
+  fs cp main.py :/flash/ + \
+  exec "import os
+fl = os.listdir('/flash')
+for n in fl:
+    if n.endswith('.mpy') and n[:-4] + '.py' in fl:
+        os.remove('/flash/' + n[:-4] + '.py')"
 python3 -m mpremote connect $PORT reset
 ```
 
+Never copy the module `.py` files (`fs cp *.py`) to the Box.
+
 Or use ChatBroadcast's firmware installer, which pushes `BOX_FILES` from
-`manifest.js`. Every module reachable from `main.py` must be listed there --
+`manifest.js` (the `.mpy` files, then it deletes the `.py` they replace).
+Every module reachable from `main.py` must be listed there --
 a missing one is an `ImportError` at boot and a `fatal` JSON, which looks
 like a bricked box. Check mechanically: walk the import graph from `main.py`
 and compare against `BOX_FILES`. `boot.py` is deliberately absent; game

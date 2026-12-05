@@ -1,26 +1,32 @@
 /**
  * manifest.js — firmware file list for Broadcast Box installer.
  * Same shape as Live_Page/WebApp2/hubCode2/manifest.js
+ *
+ * Modules go to the Box precompiled, as mpy/<name>.mpy (built from <name>.py
+ * by Bag3/Code/tools/build_mpy.py; --check catches a stale one). Installers
+ * delete /flash/<name>.py for every .mpy they install: MicroPython imports
+ * the .py first. pn532.py, opcodes.py and nfc_reader.py stay .py: nothing
+ * main.py reaches imports them.
  */
 
 export const BOX_FILES = [
-    { path: 'json_link.py', remotePath: '/flash/json_link.py' },
-    { path: 'reset_log.py', remotePath: '/flash/reset_log.py' },
-    { path: 'stats_log.py', remotePath: '/flash/stats_log.py' },
-    { path: 'buttons.py', remotePath: '/flash/buttons.py' },
+    { path: 'mpy/json_link.mpy', remotePath: '/flash/json_link.mpy' },
+    { path: 'mpy/reset_log.mpy', remotePath: '/flash/reset_log.mpy' },
+    { path: 'mpy/stats_log.mpy', remotePath: '/flash/stats_log.mpy' },
+    { path: 'mpy/buttons.mpy', remotePath: '/flash/buttons.mpy' },
     { path: 'pn532.py', remotePath: '/flash/pn532.py' },
-    { path: 'ws1850s.py', remotePath: '/flash/ws1850s.py' },
+    { path: 'mpy/ws1850s.mpy', remotePath: '/flash/ws1850s.mpy' },
     { path: 'opcodes.py', remotePath: '/flash/opcodes.py' },
     { path: 'nfc_reader.py', remotePath: '/flash/nfc_reader.py' },
-    { path: 'card_writer.py', remotePath: '/flash/card_writer.py' },
-    { path: 'splat_label.py', remotePath: '/flash/splat_label.py' },
-    { path: 'code_link.py', remotePath: '/flash/code_link.py' },
-    { path: 'code_sender.py', remotePath: '/flash/code_sender.py' },
-    { path: 'fleet.py', remotePath: '/flash/fleet.py' },
-    { path: 'tag_cmds.py', remotePath: '/flash/tag_cmds.py' },
-    { path: 'builtin_games.py', remotePath: '/flash/builtin_games.py' },
-    { path: 'bbox_ui.py', remotePath: '/flash/bbox_ui.py' },
-    { path: 'bbox_server.py', remotePath: '/flash/bbox_server.py' },
+    { path: 'mpy/card_writer.mpy', remotePath: '/flash/card_writer.mpy' },
+    { path: 'mpy/splat_label.mpy', remotePath: '/flash/splat_label.mpy' },
+    { path: 'mpy/code_link.mpy', remotePath: '/flash/code_link.mpy' },
+    { path: 'mpy/code_sender.mpy', remotePath: '/flash/code_sender.mpy' },
+    { path: 'mpy/fleet.mpy', remotePath: '/flash/fleet.mpy' },
+    { path: 'mpy/tag_cmds.mpy', remotePath: '/flash/tag_cmds.mpy' },
+    { path: 'mpy/builtin_games.mpy', remotePath: '/flash/builtin_games.mpy' },
+    { path: 'mpy/bbox_ui.mpy', remotePath: '/flash/bbox_ui.mpy' },
+    { path: 'mpy/bbox_server.mpy', remotePath: '/flash/bbox_server.mpy' },
     { path: 'main.py', remotePath: '/flash/main.py' },
 ];
 
@@ -34,7 +40,9 @@ export async function loadBoxFiles(baseUrl = './BBoxFirmware/') {
         }
         files.push({
             path: fileInfo.remotePath,
-            content: await res.text(),
+            content: fileInfo.path.endsWith('.mpy')
+                ? new Uint8Array(await res.arrayBuffer())
+                : await res.text(),
             localPath: fileInfo.path,
         });
     }

@@ -15,7 +15,11 @@ write actually landed (not just a size check -- catches truncation AND
 corruption), and a retry if a file fails.
 
 The file list comes from manifest.js (DIAL_FILES), not a hardcoded copy,
-so it can't drift from what ChatBroadcast's own installer deploys.
+so it can't drift from what ChatBroadcast's own installer deploys. Modules
+go as the committed mpy/<name>.mpy: the script stops if
+Bag3/Code/tools/build_mpy.py --check finds one stale, and after every file
+verifies it deletes /flash/<name>.py for each .mpy (MicroPython imports the
+.py first).
 
 Follow HARDWARE_PROTOCOL.md before running this: ask which port is the
 Dial, ask before opening it, and wait for an explicit go. This script does
@@ -45,7 +49,7 @@ MANIFEST = HERE / "manifest.js"
 
 
 def parse_manifest_files():
-    """Pull the DIAL_FILES path list out of manifest.js.
+    """Pull the DIAL_FILES (path, remotePath) pairs out of manifest.js.
 
     A small regex, not a JS parser -- manifest.js's own docstring says
     "every module reachable from main.py must be listed" here, so reading
@@ -54,7 +58,7 @@ def parse_manifest_files():
     PEER-duplicated files.
     """
     text = MANIFEST.read_text()
-    paths = re.findall(r"path:\s*'([^']+)'", text)
+    paths = re.findall(r"path:\s*'([^']+)'\s*,\s*remotePath:\s*'([^']+)'", text)
     if not paths:
         raise SystemExit("no files found in %s -- did its format change?" % MANIFEST)
     return paths
@@ -71,9 +75,8 @@ def mpremote(port, *args, timeout=60):
         return subprocess.CompletedProcess(cmd, 1, stdout="", stderr=str(e))
 
 
-def copy_and_verify(port, name, attempts, pause):
+def copy_and_verify(port, name, remote, attempts, pause):
     local = HERE / name
-    remote = "/flash/" + name
     local_bytes = local.read_bytes()
 
     for attempt in range(1, attempts + 1):
@@ -115,14 +118,21 @@ def main():
                      help="skip the final reset; leave the board as-is")
     args = ap.parse_args()
 
+    build_mpy = HERE.parents[2] / "tools" / "build_mpy.py"   # Bag3/Code/tools/
+    r = subprocess.run([sys.executable, str(build_mpy), "--check", "--device", "dial"],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        sys.exit("%s\nstale .mpy: run python3 %s --device dial and commit"
+                 % ((r.stdout + r.stderr).strip(), build_mpy))
+
     files = parse_manifest_files()
     print("# deploying %d files to %s, %.1fs between files (from %s)"
           % (len(files), args.port, args.pause, MANIFEST.name))
 
     failed = []
-    for name in files:
+    for name, remote in files:
         print("copying %s..." % name)
-        if not copy_and_verify(args.port, name, args.attempts, args.pause):
+        if not copy_and_verify(args.port, name, remote, args.attempts, args.pause):
             failed.append(name)
             print("  FAILED after %d attempt(s) -- continuing with the rest" % args.attempts)
         time.sleep(args.pause)
@@ -135,6 +145,17 @@ def main():
         sys.exit(1)
 
     print("\n# all %d files verified" % len(files))
+    shadowed = [rm[:-4] + ".py" for _, rm in files if rm.endswith(".mpy")]
+    if shadowed:
+        r = mpremote(args.port, "resume", "exec",
+                     "import os\nfor p in %r:\n    try:\n        os.remove(p)\n"
+                     "    except OSError:\n        pass\n" % (shadowed,))
+        if r.returncode != 0:
+            print("# could not delete the .py files the .mpy files replace: %s"
+                  % (r.stderr.strip() or r.stdout.strip()))
+            print("# NOT resetting -- the old .py would be imported instead. Re-run.")
+            sys.exit(1)
+        print("# deleted %d .py file(s) replaced by .mpy" % len(shadowed))
     if args.no_reset:
         print("# --no-reset: leaving the board as-is")
         return
