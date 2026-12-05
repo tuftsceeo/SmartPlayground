@@ -32,3 +32,5 @@ b''
 18:54:08.570 V0_t1 reset rc=0 
 18:54:12.922 V0_t1 port back
 18:55:14.399 V0_t1 (after restart) passive read 10 s: 0 bytes b''
+19:08:49.803 probe passive 6 s: 0 bytes b''
+19:08:55.866 probe after identify 6 s: 0 bytes b''

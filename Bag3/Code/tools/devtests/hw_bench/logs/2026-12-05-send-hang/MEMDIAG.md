@@ -39,6 +39,10 @@ The step before the first reset was an `exec` (18:23:33), and the reset followed
 
 No second reset was sent after this failure.
 
+- **After 18:55:** the user reported the Dial's screen as "normal screen working".
+- **19:08:43–19:08:55:** probe on 3101 (not held): passive read 6 s, `0 bytes`; wrote `{"cmd":"identify","id":5999}`, read 6 s, `0 bytes`.
+- **Stopped at the user's decision** ("Stop here"). The run was not resumed; no other reset method was tried. The Dial's serial is still silent, so it needs a replug before its next use.
+
 ## Not run
 
 V0, V1, V2 and V3: no trials. The temporary V1 `fleet.py` (sha256 621649e1…) and V2 `code_sender.py` (5d6f6166…) are prepared in a scratch folder outside the repo and were not copied.
