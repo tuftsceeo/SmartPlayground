@@ -29,3 +29,62 @@
 13:16:30.059 {"up": 3904984, "type": "heartbeat"}
 13:16:35.144 {"up": 3910069, "type": "heartbeat"}
 13:16:40.229 {"up": 3915154, "type": "heartbeat"}
+13:16:45.330 {"up": 3920255, "type": "heartbeat"}
+13:16:50.415 {"up": 3925340, "type": "heartbeat"}
+13:16:55.500 {"up": 3930425, "type": "heartbeat"}
+13:17:00.587 {"up": 3935512, "type": "heartbeat"}
+13:17:05.671 {"up": 3940597, "type": "heartbeat"}
+13:17:10.757 {"up": 3945682, "type": "heartbeat"}
+13:17:15.841 {"up": 3950766, "type": "heartbeat"}
+13:17:20.926 {"up": 3955851, "type": "heartbeat"}
+13:17:26.027 {"up": 3960952, "type": "heartbeat"}
+13:17:31.112 {"up": 3966037, "type": "heartbeat"}
+13:17:36.197 {"up": 3971122, "type": "heartbeat"}
+13:17:41.282 {"up": 3976207, "type": "heartbeat"}
+13:17:46.367 {"up": 3981292, "type": "heartbeat"}
+13:17:51.451 {"up": 3986377, "type": "heartbeat"}
+13:17:56.536 {"up": 3991461, "type": "heartbeat"}
+13:18:01.622 {"up": 3996548, "type": "heartbeat"}
+13:18:06.656 {"up": 4001582, "type": "heartbeat"}
+13:18:11.752 {"up": 4006677, "type": "heartbeat"}
+13:18:16.837 {"up": 4011762, "type": "heartbeat"}
+13:18:21.922 {"up": 4016847, "type": "heartbeat"}
+13:18:25.807   Reset via broadcast
+13:18:26.222 # getcode (slug='glow_shake' host='004c') via espnow
+13:18:26.900   ESPNow: added peer 10:51:DB:56:00:4C
+13:18:26.907 [ENX] receiving /games/glow_shake.py from 10:51:DB:56:00:4C: 1797 bytes, 8 chunks
+13:18:27.136 [ENX] pre-compile: 1797 B source, gc free 182512, idf largest 40960
+13:18:27.336 [ENX] OK glow_shake.py: 1797 B total 708 ms (offer 278, body 111, verify 282) 15.8 KB/s body, gets=1 frames=8 dup=0 min_gc_free=167312
+13:18:27.346 {"type": "pull", "result": "True", "slug": "glow_shake", "why": "", "host": "004c", "total_ms": 708, "bytes": 1797}
+13:18:28.775 MEM tag=pre-import:glow_shake gct=296960 gcu=114368 gcf=182592 idf=51872 idfmax=40960
+13:18:29.064 MEMSPAN tag=import:glow_shake ms=280 dgcu=2256 gcf=180112 idf=51872
+13:18:29.094 {"slug": "glow_shake", "type": "game_start"}
+13:18:29.095   glow_shake does not take 8 arguments; trying 7
+13:19:43.167 {"slug": "glow_shake", "type": "game_end"}
+13:19:43.177 MEM tag=post-game:glow_shake gct=296960 gcu=213216 gcf=83744 idf=51872 idfmax=40960
+13:19:43.232 MEM tag=post-unload:glow_shake gct=296960 gcu=111904 gcf=185056 idf=51872 idfmax=40960
+13:19:43.239 {"up": 4098169, "type": "heartbeat"}
+13:19:43.556 # getcode (slug='glow_shake' host='004c') via espnow
+13:19:44.265   ESPNow: added peer 10:51:DB:56:00:4C
+13:19:44.272 [ENX] receiving /games/glow_shake.py from 10:51:DB:56:00:4C: 1797 bytes, 8 chunks
+13:19:44.501 [ENX] pre-compile: 1797 B source, gc free 182576, idf largest 40960
+13:19:44.861 [ENX] OK glow_shake.py: 1797 B total 886 ms (offer 296, body 112, verify 441) 15.7 KB/s body, gets=1 frames=8 dup=0 min_gc_free=167424
+13:19:44.871 {"type": "pull", "result": "True", "slug": "glow_shake", "why": "", "host": "004c", "total_ms": 886, "bytes": 1797}
+13:19:46.284 MEM tag=pre-import:glow_shake gct=296960 gcu=114128 gcf=182832 idf=51872 idfmax=40960
+13:19:46.577 MEMSPAN tag=import:glow_shake ms=284 dgcu=2224 gcf=180384 idf=51872
+13:19:46.608 {"slug": "glow_shake", "type": "game_start"}
+13:19:46.610   glow_shake does not take 8 arguments; trying 7
+13:20:46.621 {"slug": "glow_shake", "type": "game_end"}
+13:20:46.630 MEM tag=post-game:glow_shake gct=296960 gcu=114448 gcf=182512 idf=51872 idfmax=40960
+13:20:46.685 MEM tag=post-unload:glow_shake gct=296960 gcu=111824 gcf=185136 idf=51872 idfmax=40960
+13:20:46.692 {"up": 4161623, "type": "heartbeat"}
+13:20:47.009 # getcode (slug='glow_shake' host='004c') via espnow
+13:20:47.584   ESPNow: added peer 10:51:DB:56:00:4C
+13:20:47.591 [ENX] receiving /games/glow_shake.py from 10:51:DB:56:00:4C: 1797 bytes, 8 chunks
+13:20:47.831 [ENX] pre-compile: 1797 B source, gc free 182592, idf largest 40960
+13:20:48.240 [ENX] OK glow_shake.py: 1797 B total 811 ms (offer 161, body 118, verify 495) 14.9 KB/s body, gets=1 frames=8 dup=0 min_gc_free=167440
+13:20:48.251 {"type": "pull", "result": "True", "slug": "glow_shake", "why": "", "host": "004c", "total_ms": 811, "bytes": 1797}
+13:20:49.699 MEM tag=pre-import:glow_shake gct=296960 gcu=114112 gcf=182848 idf=51872 idfmax=40960
+13:20:49.996 MEMSPAN tag=import:glow_shake ms=289 dgcu=2224 gcf=180400 idf=51872
+13:20:50.030 {"slug": "glow_shake", "type": "game_start"}
+13:20:50.031   glow_shake does not take 8 arguments; trying 7

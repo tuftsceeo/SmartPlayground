@@ -1,0 +1,24 @@
+Stage C (Chrome app, Dial up ~48 min, not fresh boot). Wand captures: stageC_wand_101.txt (36:F4 stub), stageC_wand_1101.txt (96:94).
+Note: localStorage wandcoder.devMode = "off" (dev mode not on); console verbose serial logging present anyway.
+C0 13:17:56-58 UTC: chat made "Glow Shake" (C0_glow_shake_from_chat.py, 65 lines). Silent check: only "buz" is the play() parameter;
+ no beep/play_note/melody/signals/sound(/note(/.play(/tone/Speaker/PWM. App wrote /flash/games/glow_shake.py 1797 B + tags; games.rescan active glow_shake.
+C1 13:17:45 UTC: X on the send-confirm overlay -> hideOverlay, no hang, no error. PASS.
+C2: app fleet.scan id14 13:18:03 (status_done 13:18:10); Send to wands 13:18:22.4 -> fleet.distribute glow_shake both MACs.
+ Log shows: 1101(96:94) pull True 13:18:24.822 (604 ms), game_start 13:18:26.4; 101(36:F4 stub) pull True 13:18:27.346 (708 ms), game_start 13:18:29.1.
+ UI: both rows "Ready" by +5 s. No NO_MEM / stall. PASS (no hang). Rows went Ready from real glow_shake pulls.
+C3: N/A (no "Lost" toast; no hang).
+C4 (no hang in C2, so re-send; send = app upload + Choose devices (app runs fleet.scan) + Send to wands):
+ send2: distribute id27 13:19:40.0. Dial pull 96:94 ok 699 ms 13:19:42; 36:F4 ok 617 ms 13:19:45; dist_done ok 2 13:19:45.
+   Wand logs: 1101 pull True 13:19:42.317; 101 pull True 13:19:44.871. Rows Ready by +5 s.
+ send3: distribute id39 13:20:43.2. Dial pull 96:94 ok 737 ms 13:20:46; 36:F4 ok 675 ms 13:20:49; dist_done ok 2 13:20:49.
+   Wand logs: 1101 pull True 13:20:45.836; 101 pull True 13:20:48.251. Rows Ready by +6 s.
+ Result: "no hang in 3 app sends". No "Lost" toast, no watchdog/disconnect/rejected lines, no NO_MEM in wand logs.
+ (Two confirmSend() lines on sends 2 and 3 are my double click; only one upload each.)
+ C2 send for comparison: distribute id15 13:18:22.4; Dial pull 96:94 ok 13:18:25, 36:F4 ok 13:18:27; dist_done ok 2 13:18:27.
+ App sequence each time: fleet.scan, then ~15-19 s later (user-paced) fleet.distribute.
+H5: every Ready row matched a pull True of glow_shake in that wand's log (6/6). Not observed.
+C3: not run (no "Lost" toast). C5: not run (link never dropped). C6: not run (no hang to recover from).
+13:21:29.496 lsof#1: 
+13:21:34.801 lsof#2: 
+13:21:40.025 lsof#3: 
+C7 verdict: tab closed 13:21:2x UTC; port free on all 3 checks. No hang occurred, so this does not test H1b's hang case.
