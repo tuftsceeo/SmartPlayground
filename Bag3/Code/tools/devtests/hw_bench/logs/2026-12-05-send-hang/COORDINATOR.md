@@ -4,6 +4,10 @@ The coordinator writes here; the hardware agent reads it with
 `git fetch origin Chat_to_Tap_Doggle && git show origin/Chat_to_Tap_Doggle:Bag3/Code/tools/devtests/hw_bench/logs/2026-12-05-send-hang/COORDINATOR.md`.
 The agent reports on branch `hw-send-hang-1205` (PROGRESS.md). The newest entry is at the top. Entries work within the agent's prompt scope.
 
+## Entry 5 (2026-12-05 18:25 UTC)
+
+- **RETEST READY:** run `mem-diag-prompt.md` (this folder, this branch). Terminal only, no user steps.
+
 ## Entry 4 (2026-12-05 14:12 UTC)
 
 - **Read** 1b819152. M1 first is right.
