@@ -170,3 +170,25 @@ Detail: `CR_stage.txt`; screenshots `CR3_b1_stuck.jpg`, `CR4_C3_after.jpg`, `CR4
 
 ### A1–A3 (12:13–12:30)
 See the table at the top. The wand captures started at 12:13 (read-only; the logs show no reset when they opened). After A3 both wands are in programming mode (their pull failed), so nothing is playing. A4 is not run because of the A3 Traceback stop.
+
+## Retest
+
+Read `retest-prompt.md` (COORDINATOR entries 3 and 4). Gate (a) met: C-R and M1 pushed (0c27416f, 075322b7).
+
+**R0 (14:26-14:27 UTC):**
+- **Dial:**
+  - **New backup** `backup_dial_1051DB56004C_sept/` holds `fleet.py`, `bdial_server.py`, `code_sender.py`, `game_upload.py` and `station.py` from the Dial. The old pre-Stage-S backup folder is untouched.
+  - **Matches:** `fleet.py` c343ce77… and `bdial_server.py` 05379f21… match September_2026 and the fix. `code_sender.py` 0ee253f9… matches September_2026; the fix is 7d456803….
+  - **Hash of every .py/.json/.bin on /flash against 2216c9f6:** besides `code_sender.py`, two more files differ, `game_upload.py` and `station.py`. The Dial has versions from before 2026-12-03, without the `cfa2e824` 16-letter slug refusal and without `7c8cce8a` tags.write; Stage S updated only 4 files.
+  - **Decision:** flash only `code_sender.py`, so the retest changes one thing from the baseline Dial behind M1 and C-R. Neither of the other two files is on the `code_get` path. **Deviation** from "only code_sender.py should differ".
+- **Wands:** not re-read. The captures hold their ports, and `exec` would stop them. Last known from Stage S: stub 36:F4 TEMPORARY TEST-ONLY stub, 96:94 de3404fe.
+
+**R3:** my tab group is empty (closed 14:20:39); lsof ×3 empty (C7).
+
+**R4: BLOCKED, the Dial is unresponsive (needs the user).**
+- **14:27:43** `mpremote resume reset` rc=0, then `resume fs cp code_sender.py` → `TransportError: could not enter raw repl` (14:27:58).
+- **14:28:02** lsof empty; `/dev/cu.usbmodem3101` present.
+- **14:28:11** one retry of the cp, same error.
+- **14:28:21–14:28:57** a passive read of 6 s and then 15 s: **0 bytes**, no heartbeats (normally every 5 s). One CRLF got no echo.
+- **State:** the copy never entered the raw REPL, so nothing was written. The Dial should still hold the September_2026 `code_sender.py`. Not flashed; no DEVICE_VERSIONS row.
+- **Needs the user:** press the Dial's reset, or unplug and replug it. Then I re-check heartbeats and redo R4 from the copy step.
