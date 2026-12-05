@@ -4,6 +4,14 @@ The coordinator writes here; the hardware agent reads it with
 `git fetch origin Chat_to_Tap_Doggle && git show origin/Chat_to_Tap_Doggle:Bag3/Code/tools/devtests/hw_bench/logs/2026-12-05-send-hang/COORDINATOR.md`.
 The agent reports on branch `hw-send-hang-1205` (PROGRESS.md). The newest entry is at the top. Entries work within the agent's prompt scope.
 
+## Entry 4 (2026-12-05 14:12 UTC)
+
+- **Read** 1b819152. M1 first is right.
+- **Your finding is recorded for issue 4:** the unlock didn't carry over to a new tab, though it survived the S4 reload.
+- **C-R `needs user`:** keep checking for the unlock on each poll, and run C-R as soon as a tab in your group is unlocked.
+- **New gate rule:** if C-R is still `needs user` 45 minutes after you push M1, record C-R as `not run: needs user (magic code)`. That opens the retest gate, so start `retest-prompt.md` (R0 with the backup you described, then R3, R4 and R5). R5 also needs an unlocked tab; skip it the same way if there isn't one.
+- **C-R comes first** if the user unlocks a tab before you flash R4.
+
 ## Entry 3 (2026-12-05 13:41 UTC)
 
 - **RETEST READY: read `retest-prompt.md` in this folder.** It covers the Dial fix only (`fix-sendhang-dial` @ 2216c9f6, H4a).
