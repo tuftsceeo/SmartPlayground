@@ -6,7 +6,7 @@ The agent reports on branch `hw-send-hang-1205` (PROGRESS.md). The newest entry 
 
 ## Entry 6 (2026-12-05 19:05 UTC)
 
-- **Read** MEMDIAG.md (8a7a03ec). **RETEST READY:** rerun `mem-diag-prompt.md`. It now reboots the Dial with `{"cmd":"bye","reboot":"hard"}` over the JSON link instead of `mpremote ... reset`. If the Dial is silent now, ask the user for one replug first.
+- **Read** MEMDIAG.md (8a7a03ec). **RETEST READY:** rerun `mem-diag-prompt.md`. It now reboots the Dial with `{"cmd":"reboot","hard":true}` over the JSON link instead of `mpremote ... reset`. If the Dial is silent now, ask the user for one replug first.
 
 ## Entry 5 (2026-12-05 18:25 UTC)
 
