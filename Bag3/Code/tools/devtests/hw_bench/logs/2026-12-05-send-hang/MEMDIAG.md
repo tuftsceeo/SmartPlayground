@@ -13,6 +13,7 @@ Raw files (this folder):
 - `MD_<V>_t<n>_r1.txt`, `MD_<V>_t<n>_r2*.txt` (full `mem_info()`, `idf_heap_info(HEAP_DATA)`, `gc.mem_free()`);
 - `MD_wand_1101.txt`, `MD_wand_101.txt` (wand captures, 19:12:33–19:36);
 - `MD_flash_*.txt` (device hash listings);
+- `MD_V3_*.txt` (V3 install, boot, restore, listings and hashes);
 - `MD_setup_hash.txt`;
 - `MD_final_heartbeat.txt`.
 
@@ -21,7 +22,7 @@ Raw files (this folder):
 - **V0** (baseline): first-send ok in 0 of 3. The re-run was ok=2 in 3 of 3.
 - **V1** (`gc.collect()` at the start of `distribute`): first-send ok in 0 of 3. Dial `dist_done` ok=1 in trial 1 and ok=0 in trials 2–3; no trial reached ok=2.
 - **V2** (retry NO_MEM up to 3× with `sleep_ms(5)`): first-send ok in 0 of 3.
-- **V3:** not run (see the V3 section below).
+- **V3** (the Dial's 23 own modules as `.mpy`; `boot.py` and `main.py` kept as `.py`): first-send ok in 3 of 3.
 
 "First-send ok" means `dist_done` ok=2.
 
@@ -54,7 +55,7 @@ Raw files (this folder):
 
 **Extra devices on air from V1 onward:**
 - In V0, the log shows 2 devices in every scan (`status_done` n=2).
-- In every V1 and V2 trial it shows 4: the two target wands plus wand B4:3A:45:8A:95:AC and icon display A0:F2:62:86:87:48.
+- In every V1, V2 and V3 trial it shows 4: the two target wands plus wand B4:3A:45:8A:95:AC and icon display A0:F2:62:86:87:48.
 - Neither extra device was a distribute target.
 
 ## Columns
@@ -128,12 +129,12 @@ First-send ok in 0 of 3.
 | IDF free/largest | `idf_heap_info(HEAP_DATA)` for each of the 4 regions, in the order returned. |
 | mem_free | `gc.mem_free()`, taken after `gc.collect()`. |
 
-**The same in every reading** (all 18):
+**The same in every V0–V2 reading** (all 18):
 - GC total 183936;
 - max new split 7680;
 - IDF regions 1–3 are 7716/7680, 4/0 and 284/272.
 
-So the r1/r2 table shows only GC used, GC free, max free sz, IDF region 4 (free/largest) and `gc.mem_free()`.
+So the V0–V2 table shows only GC used, GC free, max free sz, IDF region 4 (free/largest) and `gc.mem_free()`. V3 differs in GC total and max new split, so it has its own table below.
 
 | Trial | r1 GC used | r1 GC free | r1 max free sz | r1 IDF4 | r1 mem_free | r2 GC used | r2 GC free | r2 max free sz | r2 IDF4 | r2 mem_free |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -147,6 +148,40 @@ So the r1/r2 table shows only GC used, GC free, max free sz, IDF region 4 (free/
 | V2 t2 | 138976 | 44960 | 924 | 2236/1536 | 64272 | 144080 | 39856 | 819 | 3536/2048 | 60320 |
 | V2 t3 | 138928 | 45008 | 895 | 2220/1536 | 64320 | 144048 | 39888 | 915 | 3536/2048 | 60352 |
 
+## V3: the Dial's own modules as .mpy
+
+Setup (`MD_trials.txt`, lines marked V3):
+
+1. **Pulled from the Dial:** the 25 `.py` files in `/flash` were copied to a scratch folder outside the repo, and each sha256 matched `MD_flash_code_sender.py_193606.txt`.
+   - The first pull attempt passed one malformed name, a zsh word-splitting error on my side; it copied nothing and nothing on the Dial changed.
+   - Retried once.
+2. **Compiled:** the 23 modules other than `boot.py` and `main.py`, with `mpy-cross` 1.28.0.post2 (`-march=xtensawin`, emitting mpy v6.3).
+   - No source was edited.
+   - Every output header is `4d 06 00 1f`.
+3. **Baseline:** `os.listdir('/flash')` saved to `MD_V3_listdir_baseline.txt`.
+4. **Installed:**
+   - the 23 `.mpy` files were copied in one `resume fs cp` call;
+   - one `exec` renamed the 23 `.py` files into `/flash/v3_py_aside/` (`MD_V3_install.txt`);
+   - plain reset and 20 s settle;
+   - first line after the boot: `{"mem": 43536, "up": 19067, "type": "heartbeat"}` (`MD_V3_boot.txt`).
+5. **Trials:** run like V1 and V2, with no re-run.
+
+| Trial | Time | NO_MEM | ok | 96:94 pull | 36:F4 pull | Dial per wand | HB gap |
+|---|---|---|---|---|---|---|---|
+| t1 | 19:43:24 | 0 | 2 | True, 794 | True, 969 | both True | 5.0 |
+| t2 | 19:44:31 | 0 | 2 | True, 1366 | True, 992 | both True | 5.1 |
+| t3 | 19:45:39 | 0 | 2 | True, 938 | True, 988 | both True | 5.7 |
+
+First-send ok in 3 of 3.
+
+**V3 readings.** IDF regions 1–3 are the same as in V0–V2 (7716/7680, 4/0, 284/272).
+
+| Trial | r1 GC total | r1 GC used | r1 GC free | r1 split | r1 max free sz | r1 IDF4 | r1 mem_free | r2 GC total | r2 GC used | r2 GC free | r2 split | r2 max free sz | r2 IDF4 | r2 mem_free |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| V3 t1 | 158976 | 139600 | 19376 | 26624 | 441 | 27840/26624 | 57664 | 158912 | 144544 | 14368 | 27648 | 261 | 29132/27648 | 54592 |
+| V3 t2 | 158912 | 139504 | 19408 | 26624 | 436 | 27824/26624 | 57696 | 158912 | 144400 | 14512 | 27648 | 256 | 29124/27648 | 54736 |
+| V3 t3 | 158912 | 139488 | 19424 | 24576 | 563 | 27832/24576 | 55664 | 158912 | 144544 | 14368 | 26624 | 256 | 29132/26624 | 53568 |
+
 ## Restore
 
 | Time | Step | Device hash |
@@ -155,12 +190,19 @@ So the r1/r2 table shows only GC used, GC free, max free sz, IDF region 4 (free/
 | 19:36:06 | `code_sender.py` restored | 7d4568030613 |
 
 - The listing in `MD_flash_code_sender.py_193606.txt` matches `MD_setup_hash.txt` for all 27 files.
-- No `.py` files were moved, since V3 was not run.
-- 19:36:42: one heartbeat after the restore, `{"mem": 50608, "up": 35228, "type": "heartbeat"}` (`MD_final_heartbeat.txt`).
+- 19:36:42: one heartbeat, `{"mem": 50608, "up": 35228, "type": "heartbeat"}` (`MD_final_heartbeat.txt`).
 
-## V3
+**After V3:** one `exec` did three things (`MD_V3_restore.txt`):
+- renamed the 23 `.py` files back;
+- removed the 23 `.mpy` files;
+- removed `/flash/v3_py_aside`.
 
-Not run as part of this report: it is optional, and the run order puts it after this commit. `mpy-cross` 1.28.0.post2 emits mpy v6.3, which matches the Dial's `_mpy` 11014 (v6.3, xtensawin).
+Checks:
+- `MD_V3_listdir_after.txt` is identical to the baseline.
+- The hash listing in `MD_V3_hash_after.txt` is identical to `MD_setup_hash.txt`.
+- 19:46:10: plain reset; at 19:46:32 one heartbeat, `{"mem": 50432, "up": 19964, "type": "heartbeat"}` (`MD_V3_final_heartbeat.txt`).
+
+The wand captures stopped at 19:46:33.
 
 ## Earlier stops (before RESTART 3)
 

@@ -298,3 +298,104 @@
 19:38:07.592 {"up": 26771919, "type": "heartbeat"}
 19:38:12.677 {"up": 26777004, "type": "heartbeat"}
 19:38:17.761 {"up": 26782089, "type": "heartbeat"}
+19:38:22.846 {"up": 26787174, "type": "heartbeat"}
+19:38:27.947 {"up": 26792274, "type": "heartbeat"}
+19:38:33.032 {"up": 26797359, "type": "heartbeat"}
+19:38:38.117 {"up": 26802444, "type": "heartbeat"}
+19:38:43.202 {"up": 26807529, "type": "heartbeat"}
+19:38:48.288 {"up": 26812615, "type": "heartbeat"}
+19:38:53.373 {"up": 26817700, "type": "heartbeat"}
+19:38:58.458 {"up": 26822785, "type": "heartbeat"}
+19:39:03.543 {"up": 26827870, "type": "heartbeat"}
+19:39:08.644 {"up": 26832971, "type": "heartbeat"}
+19:39:13.729 {"up": 26838056, "type": "heartbeat"}
+19:39:18.814 {"up": 26843141, "type": "heartbeat"}
+19:39:23.899 {"up": 26848225, "type": "heartbeat"}
+19:39:28.983 {"up": 26853310, "type": "heartbeat"}
+19:39:34.069 {"up": 26858395, "type": "heartbeat"}
+19:39:39.153 {"up": 26863480, "type": "heartbeat"}
+19:39:44.154 {"up": 26868480, "type": "heartbeat"}
+19:39:49.239 {"up": 26873565, "type": "heartbeat"}
+19:39:54.324 {"up": 26878650, "type": "heartbeat"}
+19:39:59.409 {"up": 26883735, "type": "heartbeat"}
+19:40:04.493 {"up": 26888820, "type": "heartbeat"}
+19:40:09.579 {"up": 26893905, "type": "heartbeat"}
+19:40:14.664 {"up": 26898990, "type": "heartbeat"}
+19:40:19.749 {"up": 26904075, "type": "heartbeat"}
+19:40:24.849 {"up": 26909176, "type": "heartbeat"}
+19:40:29.934 {"up": 26914261, "type": "heartbeat"}
+19:40:35.019 {"up": 26919345, "type": "heartbeat"}
+19:40:40.104 {"up": 26924430, "type": "heartbeat"}
+19:40:45.190 {"up": 26929516, "type": "heartbeat"}
+19:40:50.275 {"up": 26934601, "type": "heartbeat"}
+19:40:55.359 {"up": 26939685, "type": "heartbeat"}
+19:41:00.444 {"up": 26944770, "type": "heartbeat"}
+19:41:05.443 {"up": 26949770, "type": "heartbeat"}
+19:41:10.528 {"up": 26954855, "type": "heartbeat"}
+19:41:15.613 {"up": 26959939, "type": "heartbeat"}
+19:41:20.697 {"up": 26965024, "type": "heartbeat"}
+19:41:25.781 {"up": 26970108, "type": "heartbeat"}
+19:41:30.867 {"up": 26975193, "type": "heartbeat"}
+19:41:35.951 {"up": 26980277, "type": "heartbeat"}
+19:41:41.036 {"up": 26985362, "type": "heartbeat"}
+19:41:46.036 {"up": 26990362, "type": "heartbeat"}
+19:41:51.121 {"up": 26995447, "type": "heartbeat"}
+19:41:56.206 {"up": 27000532, "type": "heartbeat"}
+19:42:01.291 {"up": 27005617, "type": "heartbeat"}
+19:42:06.376 {"up": 27010702, "type": "heartbeat"}
+19:42:11.461 {"up": 27015787, "type": "heartbeat"}
+19:42:16.545 {"up": 27020871, "type": "heartbeat"}
+19:42:21.630 {"up": 27025956, "type": "heartbeat"}
+19:42:26.731 {"up": 27031057, "type": "heartbeat"}
+19:42:31.816 {"up": 27036142, "type": "heartbeat"}
+19:42:36.901 {"up": 27041227, "type": "heartbeat"}
+19:42:41.985 {"up": 27046311, "type": "heartbeat"}
+19:42:47.072 {"up": 27051397, "type": "heartbeat"}
+19:42:52.151 {"up": 27056482, "type": "heartbeat"}
+19:42:57.231 {"up": 27061567, "type": "heartbeat"}
+19:43:02.313 {"up": 27066652, "type": "heartbeat"}
+19:43:07.411 {"up": 27071753, "type": "heartbeat"}
+19:43:12.494 {"up": 27076838, "type": "heartbeat"}
+19:43:17.578 {"up": 27081923, "type": "heartbeat"}
+19:43:22.671 {"up": 27087016, "type": "heartbeat"}
+19:43:25.290   Reset via broadcast
+19:43:25.706 # getcode (slug='glow_shake' host='004c') via espnow
+19:43:26.395   ESPNow: added peer 10:51:DB:56:00:4C
+19:43:26.399 [ENX] receiving /games/glow_shake.py from 10:51:DB:56:00:4C: 1797 bytes, 8 chunks
+19:43:26.615 [ENX] pre-compile: 1797 B source, gc free 182528, idf largest 40960
+19:43:26.915 [ENX] OK glow_shake.py: 1797 B total 794 ms (offer 280, body 116, verify 365) 15.1 KB/s body, gets=1 frames=8 dup=0 min_gc_free=167376
+19:43:26.925 {"type": "pull", "result": "True", "slug": "glow_shake", "why": "", "host": "004c", "total_ms": 794, "bytes": 1797}
+19:43:28.272 MEM tag=pre-import:glow_shake gct=296960 gcu=114176 gcf=182784 idf=51872 idfmax=40960
+19:43:28.464 MEMSPAN tag=import:glow_shake ms=182 dgcu=2224 gcf=180336 idf=51872
+19:43:28.487 {"slug": "glow_shake", "type": "game_start"}
+19:43:28.488   glow_shake does not take 8 arguments; trying 7
+19:44:31.612 {"slug": "glow_shake", "type": "game_end"}
+19:44:31.622 MEM tag=post-game:glow_shake gct=296960 gcu=214288 gcf=82672 idf=51872 idfmax=40960
+19:44:31.669 MEM tag=post-unload:glow_shake gct=296960 gcu=111872 gcf=185088 idf=51872 idfmax=40960
+19:44:31.676 {"up": 27156024, "type": "heartbeat"}
+19:44:32.027 # getcode (slug='glow_shake' host='004c') via espnow
+19:44:32.581   ESPNow: added peer 10:51:DB:56:00:4C
+19:44:32.586 [ENX] receiving /games/glow_shake.py from 10:51:DB:56:00:4C: 1797 bytes, 8 chunks
+19:44:32.735   ESPNow: send err to 10:51:DB:56:00:4C: [Errno 116] ETIMEDOUT
+19:44:33.304   ESPNow: send err to 10:51:DB:56:00:4C: [Errno 116] ETIMEDOUT
+19:44:33.436 [ENX] pre-compile: 1797 B source, gc free 182592, idf largest 40960
+19:44:33.903 [ENX] OK glow_shake.py: 1797 B total 1366 ms (offer 150, body 747, verify 436) 2.3 KB/s body, gets=2 frames=8 dup=0 min_gc_free=166912
+19:44:33.913 {"type": "pull", "result": "True", "slug": "glow_shake", "why": "", "host": "004c", "total_ms": 1366, "bytes": 1797}
+19:44:35.296 MEM tag=pre-import:glow_shake gct=296960 gcu=114112 gcf=182848 idf=51872 idfmax=40960
+19:44:35.493 MEMSPAN tag=import:glow_shake ms=188 dgcu=2224 gcf=180400 idf=51872
+19:44:35.518 {"slug": "glow_shake", "type": "game_start"}
+19:44:35.519   glow_shake does not take 8 arguments; trying 7
+19:45:39.237 {"slug": "glow_shake", "type": "game_end"}
+19:45:39.247 MEM tag=post-game:glow_shake gct=296960 gcu=224864 gcf=72096 idf=51872 idfmax=40960
+19:45:39.296 MEM tag=post-unload:glow_shake gct=296960 gcu=111808 gcf=185152 idf=51872 idfmax=40960
+19:45:39.303 {"up": 27223651, "type": "heartbeat"}
+19:45:39.622 # getcode (slug='glow_shake' host='004c') via espnow
+19:45:40.283   ESPNow: added peer 10:51:DB:56:00:4C
+19:45:40.288 [ENX] receiving /games/glow_shake.py from 10:51:DB:56:00:4C: 1797 bytes, 8 chunks
+19:45:40.538 [ENX] pre-compile: 1797 B source, gc free 182592, idf largest 40960
+19:45:41.023 [ENX] OK glow_shake.py: 1797 B total 938 ms (offer 254, body 144, verify 506) 12.2 KB/s body, gets=1 frames=8 dup=0 min_gc_free=167440
+19:45:41.033 {"type": "pull", "result": "True", "slug": "glow_shake", "why": "", "host": "004c", "total_ms": 938, "bytes": 1797}
+19:45:42.451 MEM tag=pre-import:glow_shake gct=296960 gcu=114112 gcf=182848 idf=51872 idfmax=40960
+19:45:42.652 MEMSPAN tag=import:glow_shake ms=193 dgcu=2224 gcf=180400 idf=51872
+19:45:42.678 {"slug": "glow_shake", "type": "game_start"}
+19:45:42.680   glow_shake does not take 8 arguments; trying 7

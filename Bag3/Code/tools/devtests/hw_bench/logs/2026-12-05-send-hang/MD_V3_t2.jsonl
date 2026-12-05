@@ -1,0 +1,32 @@
+{"ta": 1796499831.3, "c": "A", "rx": {"mem": 44160, "up": 19335, "type": "heartbeat"}, "n": 48}
+{"ta": 1796499836.33, "c": "A", "rx": {"mem": 43264, "up": 24357, "type": "heartbeat"}, "n": 48}
+{"ta": 1796499841.343, "c": "A", "rx": {"mem": 42352, "up": 29377, "type": "heartbeat"}, "n": 48}
+{"ta": 1796499862.456, "c": "A", "rx": {"mem": 44080, "up": 19336, "type": "heartbeat"}, "n": 48}
+{"ta": 1796499862.457, "c": "A", "sent": {"cmd": "identify", "id": 5001}}
+{"ta": 1796499862.515, "c": "A", "rx": {"nfc": true, "h": 240, "host_id": "004c", "device": "broadcast_dial", "nfc_kind": "click", "upload": 1, "id": 5001, "version": "0.1.0", "w": 240, "type": "identity"}, "n": 166}
+{"ta": 1796499864.467, "c": "A", "sent": {"cmd": "fleet.scan", "id": 5002}}
+{"ta": 1796499864.69, "c": "A", "rx": {"cmd": "fleet.scan", "id": 5002, "type": "ok"}, "n": 47}
+{"ta": 1796499865.728, "c": "A", "rx": {"battery": 83, "r": "glow_shake", "mac": "B4:3A:45:8A:96:94", "g": [["sparkle_pass", "o"], ["my_rainbow", "o"], ["glow_shake", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -32, "type": "status_report"}, "n": 202}
+{"ta": 1796499865.901, "c": "A", "rx": {"battery": 83, "r": "glow_shake", "mac": "B4:3A:45:8A:96:94", "g": [["sparkle_pass", "o"], ["my_rainbow", "o"], ["glow_shake", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -32, "type": "status_report"}, "n": 202}
+{"ta": 1796499866.537, "c": "A", "rx": {"g": [["hot_potato", "o"], ["heart_colors", "o"]], "type": "status_report", "mac": "A0:F2:62:86:87:48", "role": "icon_display", "rssi": -53, "cls": "5094", "battery": null, "v": "0.2.0", "kind": "icon_display"}, "n": 211}
+{"ta": 1796499866.704, "c": "A", "rx": {"g": [["hot_potato", "o"], ["heart_colors", "o"]], "type": "status_report", "mac": "A0:F2:62:86:87:48", "role": "icon_display", "rssi": -53, "cls": "5094", "battery": null, "v": "0.2.0", "kind": "icon_display"}, "n": 211}
+{"ta": 1796499867.268, "c": "A", "rx": {"battery": 81, "r": "glow_shake", "mac": "B4:3A:45:8A:36:F4", "g": [["sparkle_pass", "o"], ["my_rainbow", "o"], ["glow_shake", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -72, "type": "status_report"}, "n": 202}
+{"ta": 1796499867.495, "c": "A", "rx": {"battery": 81, "r": "glow_shake", "mac": "B4:3A:45:8A:36:F4", "g": [["sparkle_pass", "o"], ["my_rainbow", "o"], ["glow_shake", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -72, "type": "status_report"}, "n": 202}
+{"ta": 1796499867.495, "c": "A", "rx": {"mem": 36592, "up": 24347, "type": "heartbeat"}, "n": 48}
+{"ta": 1796499867.781, "c": "A", "rx": {"battery": 75, "mac": "B4:3A:45:8A:95:AC", "g": [], "v": "0.2.0", "kind": "wand", "rssi": -60, "type": "status_report"}, "n": 120}
+{"ta": 1796499867.953, "c": "A", "rx": {"battery": 75, "mac": "B4:3A:45:8A:95:AC", "g": [], "v": "0.2.0", "kind": "wand", "rssi": -60, "type": "status_report"}, "n": 120}
+{"ta": 1796499870.605, "c": "A", "rx": {"n": 4, "type": "status_done"}, "n": 31}
+{"ta": 1796499871.516, "c": "A", "sent": {"cmd": "fleet.distribute", "slug": "glow_shake", "macs": ["B4:3A:45:8A:96:94", "B4:3A:45:8A:36:F4"], "id": 5003}}
+{"ta": 1796499871.573, "c": "A", "rx": {"total": 2, "id": 5003, "slug": "glow_shake", "cmd": "fleet.distribute", "type": "ok"}, "n": 87}
+{"ta": 1796499871.574, "c": "A", "rx": {"mac": "B4:3A:45:8A:96:94", "total": 2, "ok": null, "done": 0, "why": "pushed", "type": "dist_progress"}, "n": 105}
+{"ta": 1796499872.625, "c": "A", "raw": "[ENX] offer /flash/games/glow_shake.py -> B4:3A:45:8A:96:94 (1797 B, 8 chunks)"}
+{"ta": 1796499872.625, "c": "A", "rx": {"mem": 34624, "up": 29462, "type": "heartbeat"}, "n": 48}
+{"ta": 1796499873.93, "c": "A", "raw": "[ENX] DONE /flash/games/glow_shake.py -> B4:3A:45:8A:96:94: 1797 B in 1343 ms, gets=2 frames=16 send_fail=0"}
+{"ta": 1796499874.391, "c": "A", "rx": {"id": null, "slug": "glow_shake", "role": "wand", "wand": "B4:3A:45:8A:96:94", "ok": true, "type": "pull", "ms": 1343, "why": null}, "n": 132}
+{"ta": 1796499874.391, "c": "A", "rx": {"mac": "B4:3A:45:8A:96:94", "total": 2, "ok": true, "done": 1, "why": null, "type": "dist_progress"}, "n": 101}
+{"ta": 1796499874.391, "c": "A", "rx": {"mac": "B4:3A:45:8A:36:F4", "total": 2, "ok": null, "done": 1, "why": "pushed", "type": "dist_progress"}, "n": 105}
+{"ta": 1796499875.487, "c": "A", "raw": "[ENX] offer /flash/games/glow_shake.py -> B4:3A:45:8A:36:F4 (1797 B, 8 chunks)"}
+{"ta": 1796499876.232, "c": "A", "raw": "[ENX] DONE /flash/games/glow_shake.py -> B4:3A:45:8A:36:F4: 1797 B in 713 ms, gets=1 frames=8 send_fail=0"}
+{"ta": 1796499876.691, "c": "A", "rx": {"id": null, "slug": "glow_shake", "role": "wand", "wand": "B4:3A:45:8A:36:F4", "ok": true, "type": "pull", "ms": 713, "why": null}, "n": 131}
+{"ta": 1796499876.691, "c": "A", "rx": {"mac": "B4:3A:45:8A:36:F4", "total": 2, "ok": true, "done": 2, "why": null, "type": "dist_progress"}, "n": 101}
+{"ta": 1796499876.691, "c": "A", "rx": {"ok": 2, "type": "dist_done", "done": 2, "total": 2}, "n": 53}

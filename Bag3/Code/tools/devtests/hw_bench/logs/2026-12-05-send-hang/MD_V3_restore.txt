@@ -1,0 +1,24 @@
+back bdial_server
+back builtin_games
+back card_writer
+back code_link
+back code_sender
+back dial_board
+back dial_input
+back fleet
+back game_upload
+back json_link
+back nfc_detect
+back nt3h2111
+back pn532
+back pn532_writer
+back reset_log
+back station
+back station_fonts
+back station_ui
+back stats_log
+back tag_cmds
+back tag_emulator
+back text_entry
+back ws1850s
+LS /flash ['README.md', 'active.txt', 'apps', 'bdial_server.py', 'boot.py', 'builtin_games.py', 'card_writer.py', 'certificate', 'code_link.py', 'code_sender.py', 'dial_board.py', 'dial_input.py', 'fleet.py', 'game_upload.py', 'games', 'json_link.py', 'kb_letters.bin', 'kb_rings.json', 'libs', 'main.py', 'nfc_detect.py', 'nt3h2111.py', 'pn532.py', 'pn532_writer.py', 'res', 'reset_log.py', 'station.py', 'station_fonts.py', 'station_ui.py', 'stats.log', 'stats_log.py', 'stats_since.txt', 'tag_cmds.py', 'tag_emulator.py', 'text_entry.py', 'ws1850s.py']

@@ -271,3 +271,75 @@ V2 setup: flash code_sender_V2.py as code_sender.py
 19:36:06.028 FLASH hash rc=0 -> MD_flash_code_sender.py_193606.txt
 19:36:06.028 FLASH device hash: HF 7d4568030613 code_sender.py
 19:36:06.282 FLASH reset rc=0; settle 30 s, port untouched (UIFlow load)
+19:40:20 V3 prep: pull Dial modules to scratch (resume fs cp)
+V3 prep retry: pull 25 .py from Dial to scratch, one resume fs cp call (first attempt passed one malformed name)
+19:41:20 V3 baseline listdir (resume exec)
+19:41:32.485 V3 cp 23 .mpy (one resume fs cp)
+19:41:50.406 V3 cp rc=0 lash/stats_log.mpy | cp v3mpy/tag_cmds.mpy :/flash/tag_cmds.mpy | cp v3mpy/tag_emulator.mpy :/flash/tag_emulator.mpy | cp v3mpy/text_entry.mpy :/flash/text_entry.mpy | cp v3mpy/ws1850s.mpy :/flash/ws1850s.mpy
+19:41:59.142 V3 install exec rc=0 -> MD_V3_install.txt
+19:41:59.391 V3 reset rc=0; settle 20 s, port untouched
+19:42:19.767 V3 first boot line(s): {"mem": 43536, "up": 19067, "type": "heartbeat"}
+19:42:23.998 V3_t1 TRIAL start rerun=False
+19:42:23.998 V3_t1 reset start (mpremote reset, no resume)
+19:42:24.226 V3_t1 reset rc=0 
+19:42:24.226 V3_t1 settle 20 s, port untouched (UIFlow load)
+19:42:44.236 V3_t1 port back
+19:42:44.647 V3_t1 first heartbeat {"mem": 43936, "up": 19080, "type": "heartbeat"}
+19:42:54.693 V3_t1 r1 read start
+19:42:54.888 V3_t1 r1 read end rc=0
+19:42:54.888 V3_t1 reset start (mpremote reset, no resume)
+19:42:55.116 V3_t1 reset rc=0 
+19:42:55.116 V3_t1 settle 20 s, port untouched (UIFlow load)
+19:43:15.111 V3_t1 port back
+19:43:15.523 V3_t1 first heartbeat {"mem": 43616, "up": 19096, "type": "heartbeat"}
+19:43:17.551 V3_t1 first scan sent
+19:43:24.565 V3_t1 first last heartbeat before distribute: ["19:43:20.584", {"mem": 36320, "up": 24116, "type": "heartbeat"}]
+19:43:24.565 V3_t1 first distribute sent
+19:43:29.931 V3_t1 first dist_done {"ok": 2, "type": "dist_done", "done": 2, "total": 2}
+19:43:30.161 V3_t1 r2 read start
+19:43:30.367 V3_t1 r2 read end rc=0
+19:43:30.367 V3_t1 TRIAL end
+19:43:30.435 V3_t2 TRIAL start rerun=False
+19:43:30.435 V3_t2 reset start (mpremote reset, no resume)
+19:43:30.661 V3_t2 reset rc=0 
+19:43:30.661 V3_t2 settle 20 s, port untouched (UIFlow load)
+19:43:50.671 V3_t2 port back
+19:43:51.300 V3_t2 first heartbeat {"mem": 44160, "up": 19335, "type": "heartbeat"}
+19:44:01.344 V3_t2 r1 read start
+19:44:01.569 V3_t2 r1 read end rc=0
+19:44:01.569 V3_t2 reset start (mpremote reset, no resume)
+19:44:01.810 V3_t2 reset rc=0 
+19:44:01.811 V3_t2 settle 20 s, port untouched (UIFlow load)
+19:44:21.821 V3_t2 port back
+19:44:22.456 V3_t2 first heartbeat {"mem": 44080, "up": 19336, "type": "heartbeat"}
+19:44:24.467 V3_t2 first scan sent
+19:44:31.515 V3_t2 first last heartbeat before distribute: ["19:44:27.495", {"mem": 36592, "up": 24347, "type": "heartbeat"}]
+19:44:31.516 V3_t2 first distribute sent
+19:44:36.691 V3_t2 first dist_done {"ok": 2, "type": "dist_done", "done": 2, "total": 2}
+19:44:36.920 V3_t2 r2 read start
+19:44:37.125 V3_t2 r2 read end rc=0
+19:44:37.125 V3_t2 TRIAL end
+19:44:37.196 V3_t3 TRIAL start rerun=False
+19:44:37.196 V3_t3 reset start (mpremote reset, no resume)
+19:44:37.436 V3_t3 reset rc=0 
+19:44:37.436 V3_t3 settle 20 s, port untouched (UIFlow load)
+19:44:57.447 V3_t3 port back
+19:44:58.559 V3_t3 first heartbeat {"mem": 43184, "up": 19778, "type": "heartbeat"}
+19:45:08.563 V3_t3 r1 read start
+19:45:08.770 V3_t3 r1 read end rc=0
+19:45:08.770 V3_t3 reset start (mpremote reset, no resume)
+19:45:09.027 V3_t3 reset rc=0 
+19:45:09.027 V3_t3 settle 20 s, port untouched (UIFlow load)
+19:45:29.037 V3_t3 port back
+19:45:30.143 V3_t3 first heartbeat {"mem": 43056, "up": 19753, "type": "heartbeat"}
+19:45:32.161 V3_t3 first scan sent
+19:45:39.173 V3_t3 first last heartbeat before distribute: ["19:45:35.141", {"mem": 35760, "up": 24773, "type": "heartbeat"}]
+19:45:39.173 V3_t3 first distribute sent
+19:45:45.830 V3_t3 first dist_done {"ok": 2, "type": "dist_done", "done": 2, "total": 2}
+19:45:46.066 V3_t3 r2 read start
+19:45:46.272 V3_t3 r2 read end rc=0
+19:45:46.272 V3_t3 TRIAL end
+19:45:52.000 V3 restore exec (rename .py back, remove .mpy, rmdir aside)
+19:45:58 V3 restore checked: listdir vs baseline, hashes vs setup (see MD_V3_listdir_after.txt, MD_V3_hash_after.txt)
+19:46:10 final plain reset rc=0; settle 20 s
+captures stopped 19:46:33
