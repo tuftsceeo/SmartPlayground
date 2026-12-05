@@ -192,3 +192,4 @@ Read `retest-prompt.md` (COORDINATOR entries 3 and 4). Gate (a) met: C-R and M1 
 - **14:28:21–14:28:57** a passive read of 6 s and then 15 s: **0 bytes**, no heartbeats (normally every 5 s). One CRLF got no echo.
 - **State:** the copy never entered the raw REPL, so nothing was written. The Dial should still hold the September_2026 `code_sender.py`. Not flashed; no DEVICE_VERSIONS row.
 - **Needs the user:** press the Dial's reset, or unplug and replug it. Then I re-check heartbeats and redo R4 from the copy step.
+- 14:31:41 the Dial enumerates as "Dial_UiFlow2_" (0x303A:0x81DD, serial 1051db56004c0000). That is the running firmware's USB, not the ROM bootloader, so the firmware is up but hung. No esptool or other reset tried. When it is back I will wait for its first heartbeat before the single `resume fs cp` (the failed copy ran about 4 s after the reset, before boot finished).
