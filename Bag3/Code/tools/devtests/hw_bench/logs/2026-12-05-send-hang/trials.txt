@@ -43,3 +43,23 @@
 12:27:39.391 A3 idle 60 s
 12:28:39.414 A3 drive start
 12:30:14.854 A3 drive end rc=0
+13:22:05.929 === Stage A v3 start slug=glow_shake (scan->distribute gap sleep 7, not 4: scan takes ~6.2 s and 4 gave busy earlier) ===
+13:22:05.945 TRIAL GA1_t1 mode=fresh_scan
+13:22:05.951 GA1_t1 reset start (reset, not power cycle)
+13:22:06.157 GA1_t1 reset rc=0
+13:22:10.264 GA1_t1 port back
+13:22:50.449 GA1_t1 drive start
+13:22:50.542 GA1_t1 drive end rc=0
+13:22:50.561 TRIAL GA2_t1 mode=rerun_scan
+13:22:50.572 GA2_t1 drive start
+13:22:50.635 GA2_t1 drive end rc=0
+13:22:50.651 TRIAL GA1_t2 mode=fresh_scan
+13:22:50.656 GA1_t2 reset start (reset, not power cycle)
+mpremote: failed to access /dev/cu.usbmodem3101 (it may be in use by another program)
+13:22:50.751 GA1_t2 reset rc=0
+13:22:52.273 GA1_t2 port back
+13:23:17 NOTE: Stage A v3 aborted at GA1_t1. After the 13:22:06 Dial reset the port re-enumerated (13:22:10) and
+ Chrome (Google pid 22951) opened /dev/cu.usbmodem3101 again, although the ChatBroadcast tab I controlled was closed at
+ ~13:21:25 and lsof showed the port free at 13:21:29/34/40. drive_hb could not open the port (GA1_t1.jsonl empty, GA2_t1 empty),
+ GA1_t2 mpremote reset "failed to access ... in use by another program". Runner killed. No distribute was sent in Stage A v3.
+13:23:33 GA1_t1.jsonl and GA2_t1.jsonl are empty: drive_hb could not open 3101 (held by Chrome). Probe from a fresh localhost:8000 page: 1 granted port, open() -> NetworkError: Failed to open serial port.

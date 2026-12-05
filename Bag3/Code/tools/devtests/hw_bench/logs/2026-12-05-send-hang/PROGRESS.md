@@ -1,57 +1,65 @@
-# 2026-12-05 send-hang bench: progress
+# 2026-12-05 send-hang bench: progress (v3)
 
-Tester: local hardware agent ("Bag3 hardware agent setup"). Times are UTC. Logs are in this folder.
+Tester: local hardware agent. Times are UTC. Logs are in this folder. "The log shows" = what I read; "you reported" = what the user saw.
 
-## Status (12:31): STOPPED after A3. The Dial log shows a Traceback (`RuntimeError: schedule queue full`), a stop condition. A4 not run.
+Read coordinator entry 1 (13:2x, "no change, run v3").
 
-## A1–A4 results
+## Status (13:30): S, P, C done. Stage A v3 blocked (another Chrome tab holds port 3101). End written. Polling the coordinator channel for RETEST READY.
 
-- **Setup:**
-  - Dial 10:51:DB:56:00:4C, updated to September_2026 (D1); NFC wand B4:3A:45:8A:96:94; stub wand B4:3A:45:8A:36:F4.
-  - Fresh boot = `mpremote resume reset` (**reset, not power cycle**), then wait for the first heartbeat.
-  - Commands: `fleet.scan`, `sleep 7`, `fleet.distribute` to both MACs, `sleep 90`.
-  - **Change 1: sleep 7 instead of 4.** With 4 s the distribute got `{"code":"busy"}`, because the scan is still running (`status_done` comes about 6.2 s after the scan; `A1_t1_busy.jsonl`).
-  - **Change 2: game.** Trial 1 + A2 trial 1 used `tilt_tones` (8208 B). It played tones, and the user asked for silent games, so I sent `fleet.stop` at 12:19:31. From A1 trial 2 on: `quiet_test` (1336 B, no buzzer calls).
-- **Evidence:** Dial log is `<test>.jsonl` (drive_hb, heartbeats included). Wand logs are `partA_wand_1101.txt` and `partA_wand_101.txt`; the time window of each test is in `trials.txt`.
-- **Wand screens:** pending user for every row.
+**Devices:**
+- Dial 10:51:DB:56:00:4C on September_2026 (4 files, D1), last boot 12:27:29 (A3 reset); state after the 13:22:06 reset is unverified (port held by Chrome).
+- NFC wand B4:3A:45:8A:96:94 (port 1101).
+- Stub wand B4:3A:45:8A:36:F4 (port 101), TEMPORARY TEST-ONLY no-NFC stub, left on.
 
-| Test | Result | NO_MEM | Longest hb gap | 96:94 (NFC wand), push → result | 36:F4 (stub wand), push → result |
-|---|---|---|---|---|---|
-| A1 t1 (tilt_tones) | **fail**, dist_done ok=0 | 16 | 18.4 s from 12:16:39.7 (then 17.6 s) | pushed +0.3 s, timeout +36.7 s; wand log: stalled at chunk 0/34 (12:16:28.5) | pushed +18.3 s, timeout +48.3 s; wand log: stalled at chunk 0/34 (12:16:46.8) |
-| A2 t1 (tilt_tones) | **pass**, ok=2 at +5.7 s | 0 | 5.0 s | ok, 916 ms (+2.9 s) | ok, 1037 ms (+5.7 s) |
-| A1 t2 (quiet_test) | **fail**, ok=0 | 15 | 10.8 s from 12:20:17.0 | pushed +0.1 s, timeout +31.6 s; wand log: stalled at chunk 0/6 | pushed +11.5 s, timeout +41.5 s; wand log: `nohost` (no sender answered code_req), 12:20:32 |
-| A2 t2 | **pass**, ok=2 at +5.0 s | 0 | 5.0 s | ok, 343 ms | ok, 360 ms |
-| A1 t3 | **pass**, ok=2 at +4.8 s | 0 | 5.1 s | ok, 533 ms | ok, 451 ms |
-| A2 t3 | **pass**, ok=2 at +5.7 s | 0 | 6.1 s | ok, 498 ms | ok, 499 ms |
-| A3 (idle 60 s, no scan) | **fail**, ok=0, **Traceback** | 15 | ≥13.4 s from drive start (12:28:39.8) to the first hb at 12:28:53.2, then 10.0 s gaps until 12:29:13 | pushed +0.2 s, timeout +31.5 s; wand log: stalled at chunk 0/6 | pushed +11.4 s, timeout +41.4 s; wand log: `nohost` 12:28:56.9 |
-| A4 | not run (stop on Traceback) | | | | |
+## Per-test results
+
+| Test | Hypotheses | Verdict | Evidence |
+|---|---|---|---|
+| S1 Dial update | (setup) | PASS | `d1_*`, DEVICE_VERSIONS row; DRAM 1992/1536/216 vs demo 2228 |
+| S3 connect | (setup) | PASS | you reported "signed in and connected"; `S3_S4.txt`: identity 004c, link waiting → live |
+| S4 control reload, no send | H1c | **ruled out** | `S3_S4.txt`: "reopenLastPort: reopened without prompting", link live +339 ms, unlock kept |
+| P app scan | (setup) | PASS | `P_app_scan.txt`: app Devices scan lists W-8A9694 and W-8A36F4 (stub) |
+| C0 silent game | (setup) | PASS | `C0_glow_shake_from_chat.py`, slug `glow_shake` 1797 B; only `buz` is the play() parameter |
+| C1 X with no hang | H3a (control) | PASS (X closes) | `C_stage.txt`: hideOverlay 13:17:45, no error |
+| C2 app send to both wands | H2a, H4a, H5 | no hang | `C_stage.txt`: dist_done ok 2 at +5 s; wand logs pull True both. **Not a first send since boot:** Dial booted 12:27:29, first distribute was A3 (12:28:39, failed NO_MEM); C2 was the 2nd |
+| C3 exits after "Lost" | H3a | not run | no "Lost" toast ever appeared |
+| C4 sends 2, 3 | H4a, H5 | no hang in 3 app sends | `C_stage.txt`: both ok 2, rows Ready +5–6 s, 6/6 pulls True in wand logs |
+| C5 Connect after drop | H1a, H1b | not run | link never dropped |
+| C6 reload after hang | H1a, H1b | not run | no hang; device-log not captured |
+| C7 close tab, lsof ×3 | H1b | port freed | `C_stage.txt`: lsof empty 13:21:29/34/40 |
+| Stage A v3 (glow_shake) | H2a, H2b, H4a, H1b | **not run (blocked)** | `trials.txt` 13:22–13:23: after the GA1_t1 Dial reset (13:22:06) Chrome reopened 3101 within ~4 s; drive_hb/mpremote could not open it. Probe page: 1 granted port, open() → NetworkError. Earlier Part A below is used instead |
+| Earlier Part A A1 ×3 (after D1) | H2a, H4a | see below | A1_t1 (tilt_tones) fail 16 NO_MEM; A1_t2 (quiet_test) fail 15 NO_MEM; A1_t3 pass |
+| Earlier Part A A2 ×3 | H2a | re-runs clean 3/3 | 0 NO_MEM, ok=2 in 5–6 s |
+| Earlier Part A A3 | H2b | fail like A1 | 15 NO_MEM, plus Traceback `RuntimeError: schedule queue full` (m5ui/port.py:41 timer_cb) at 12:29:14.3, Dial kept running |
+| A4 | H1b (Dial side) | not run | first stopped on the A3 Traceback, then blocked by the port |
+
+**Finding that fits no hypothesis exactly (issue 1):** closing the ChatBroadcast tab released 3101, but after the Dial reset re-enumerated the port, a Chrome page outside my tab group reopened it within ~4 s (Google pid 22951). A second open ChatBroadcast tab, probably the user's own, silently takes the Dial when it reappears. This blocked Stage A.
+
+Stage A deviations (earlier runs): sleep 7 between scan and distribute, not 4 (4 gave `{"code":"busy"}`, `A1_t1_busy.jsonl`); slugs tilt_tones / quiet_test, not glow_shake.
+
+## Final report
+
+| ID | Verdict | Strongest evidence |
+|---|---|---|
+| H1a | inconclusive | link never dropped in the app; no Connect-after-drop test |
+| H1b | inconclusive | no hang; every C7 lsof empty after the tab closed (agrees with "closing the tab frees it") |
+| H1c | ruled out | S4 reload reconnected without a prompt in 339 ms (`S3_S4.txt`) |
+| H2a | confirmed (by its criterion) | A1 t1/t2 and A3 first sends: 15–16 `ESP_ERR_ESPNOW_NO_MEM` each, dist_done ok=0; A1 t3 passed; every immediate re-run (A2 ×3, C2–C4) clean, 0 NO_MEM |
+| H2b | ruled out | A3 (idle 60 s, no scan) failed the same way, 15 NO_MEM (`A3.jsonl`) |
+| H3a | inconclusive | only the control ran: C1 X closed with no hang; "Lost" toast never appeared |
+| H4a | weak/partial | longest Dial heartbeat gap 18.4 s in A1 t1 (8 KB tilt_tones, from 12:16:39.7); with quiet_test 10.8 s and ≥13.4 s (A3, lower bound) |
+| H5 | ruled out by its criterion | 6/6 Ready rows matched a pull True of glow_shake in that wand's log; no failed pull occurred in the app, so the failing case was not exercised |
 
 **Summary:**
-- **First distribute after a fresh Dial reset:** failed in 3 of 4 runs (A1 t1, A1 t2, A3).
-- **Immediate re-run:** worked 3 of 3.
-- **Every failure looks the same in the logs:**
-  - the Dial logs `code_link send failed: (-12391, 'ESP_ERR_ESPNOW_NO_MEM')` about every 2 s for about 30 s, with `send_fail=15` on the transfer;
-  - heartbeats slow to every 10 s, or stop for up to 18 s;
-  - the first wand gets the offer, then logs "stalled at chunk 0/N" after about 5 s;
-  - the second wand gets `nohost` (A1 t2, A3) or also stalls (A1 t1);
-  - the Dial reports `timeout` for both, about 30 s after each push.
-- **A1 t3 differs:** it passed on a fresh reset. The only difference I can see is that both wands were running quiet_test (from A2 t2) when the push arrived. A3 also had both wands running quiet_test and still failed, so wand state does not explain it.
-- **A3 Traceback (Dial, `A3.jsonl`):** at 12:29:14.3, just after the first wand's transfer failed:
-  ```
-  Traceback (most recent call last):
-    File "m5ui/port.py", line 41, in timer_cb
-  RuntimeError: schedule queue full
-  ```
-  - The Dial kept running: heartbeats every 5 s from 12:29:18, and it offered to the second wand.
-  - The log shows no reset.
-
-## Waiting for the user
-1. **Wand screens for A1–A3:** pending, because the tests ran unattended. You reported "both wands beeping" at about 12:19, which matches tilt_tones starting on both wands after A2 t1. `fleet.stop` went out at 12:19:31, and the wand logs show `game_end` at 12:19:33.7.
-2. **The A3 Traceback stop:** the coordinator or you decide whether to go on to A4.
-3. **Stub wand 36:F4:** it still has the stub. Restore the backed-up `wand_main.mpy` and delete `lib/nfc_stub_TEMP.py`? (Asked at the end, per the brief.)
-4. **Bench Dial 10:51:DB:56:00:4C:** now on September_2026 (4 files). The backup of the old `fleet.py` and `bdial_server.py` is in `backup_dial_1051DB56004C/`.
-5. Which URL did the demo use? (Part B)
-6. All of Part B (Chrome). Data point already seen: after a Dial reset at 12:06 the open ChatBroadcast tab took port 3101 again with no click.
+- NO_MEM on first sends after a fresh Dial reset: A1 2 of 3 (t1 16, t2 15 lines), plus A3 (15): 3 of 4 first sends failed. Re-runs: 0 NO_MEM in 6 (A2 ×3, C2, C4 ×2).
+- Longest heartbeat gap: 18.4 s (A1 t1, tilt_tones); quiet_test gaps 10.8 s and ≥13.4 s.
+- The "Lost" toast never appeared in the app (3 app sends, all clean, all re-runs after the failed A3 send).
+- Exits: only X with no hang tested; it closed. Esc and click-outside after "Lost" not run.
+- Heartbeats while Connect showed: not observed (link never dropped).
+- Reload reconnected with no hang (S4, 339 ms); with a hang: not run.
+- No green row without a matching pull.
+- Not run: C3, C5, C6, C6 device-log, Stage A v3 with glow_shake, A4. Cause: no hang in the app, and Chrome (another tab) re-took 3101 after the 13:22:06 Dial reset.
+- New: a second ChatBroadcast tab silently reopens the Dial's port on re-enumeration (issue 1), and the A3 Traceback `schedule queue full` during a NO_MEM distribute.
 
 ## For coordinator (detail, oldest first)
 
