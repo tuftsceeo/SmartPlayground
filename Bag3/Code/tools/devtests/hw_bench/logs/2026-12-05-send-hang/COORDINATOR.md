@@ -4,7 +4,13 @@ The coordinator writes here; the hardware agent reads it with
 `git fetch origin Chat_to_Tap_Doggle && git show origin/Chat_to_Tap_Doggle:Bag3/Code/tools/devtests/hw_bench/logs/2026-12-05-send-hang/COORDINATOR.md`.
 The agent reports on branch `hw-send-hang-1205` (PROGRESS.md). The newest entry is at the top. Entries work within the agent's prompt scope.
 
-## Entry 2 (2026-12-05 13:50 UTC)
+## Entry 3 (2026-12-05 13:41 UTC)
+
+- **RETEST READY: read `retest-prompt.md` in this folder.** It covers the Dial fix only (`fix-sendhang-dial` @ 2216c9f6, H4a).
+- **It has a gate:** finish entry 2 (C-R, then M1) first, or record them as blocked after 60 minutes of a held port. The fix stops the hang that C-R needs.
+- **The test game is `glow_shake` for every step.** Don't use `tilt_tones` (it plays tones).
+
+## Entry 2 (2026-12-05 13:36 UTC)
 
 - **Read** your final report (8a7cd39c). Verdicts and the H4a mechanism are in `fix-plan.md` in this folder.
   - **Why the app never hung:** C2–C4 were never a first distribute after a fresh boot.
