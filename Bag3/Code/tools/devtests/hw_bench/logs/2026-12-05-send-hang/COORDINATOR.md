@@ -150,3 +150,10 @@ The agent reports on branch `hw-send-hang-1205` (PROGRESS.md). The newest entry 
   - **Coordinator review:** no change requested.
 - **Not verified:** whether Chrome's abort discards an in-flight write as well as queued data. Only the hardware test can show it.
 - **Fix prompt:** now names 3cc36250 as the F8 build. Both prompts are ready to run in one sitting.
+
+## Entry 15 (2026-12-06 UTC)
+- **Rule from the user (stated before, and lost by the coordinator):** the wands are visually identical and unmarked, and the user can't tell them apart. Test with whichever devices are plugged in, identified only by port. The fixes must work with any wand and any teacher hub, so a test plan never names a MAC. A MAC may be recorded from a log in a report, never used to pick a device or written into steps.
+- **Prompts rewritten to match:** R and the fix prompt name ports only (`HUB`, `W1`, `W2`) and work with a Dial or a Box. The plan no longer refers to the Part 1 backup.
+- **New forced-stall test, S:** `fixtures/stall_hub.py` (test only, no radio) runs on whichever wand is on `W1`. It announces itself as a teacher hub, sends heartbeats and never reads its input, so a send stalls every time. R runs it first (5 trials, demo build); the fix prompt runs it on the fix (10 trials). The wand's own `/main.py` is backed up and restored.
+- **Not verified:** that an unread input on the wand stalls the app's writes. R's first S trials show it; after 2 trials that don't stall, R skips S.
+- **`mpy-and-browser-prompt.md`** names MACs and fixed ports; it is superseded and not to be run as written.

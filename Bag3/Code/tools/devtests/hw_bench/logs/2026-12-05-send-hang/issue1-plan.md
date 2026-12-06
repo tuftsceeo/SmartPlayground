@@ -53,7 +53,9 @@
 **Order:** R first (reproduce on the demo build and tell A from B). Then the fix tests. Unplugs are not issue 1's trigger, so they are only a short regression check.
 
 **R — reproduce and discriminate (prompt: `issue1-repro-prompt.md`; runs now, needs no fix):**
-- **Conditions as at the demo:** the app from `Live_Page/ChatBroadcast` at 5383fe01, and the Dial back on its pre-`.mpy` `.py` files (the Part 1 backup), so issues 2 and 3 can occur.
+- **Devices:** whatever is plugged in, identified only by port; any wand and any teacher hub. No test step names a MAC.
+- **S first (forced stall, 5 trials):** a test wand runs `fixtures/stall_hub.py`, which announces itself as a teacher hub and never reads its input, so a send stalls every time; then Cmd-Shift-R and the readings below. This forces B's precondition without relying on issue 2.
+- **Conditions as at the demo:** the app from `Live_Page/ChatBroadcast` at 5383fe01, and the teacher hub back on `.py` files from `origin/fix-dial-mpy`, so issues 2 and 3 can occur.
 - **Each of 10 trials:**
   1. send a game;
   2. Cmd-Shift-R while the overlay shows Sending (when it hangs, or at 10 s if it doesn't);
@@ -62,21 +64,22 @@
 - **When a trial hits the bad state:** one same-port replug, then (on the first such trial only) a different port, then a clean Cmd-Shift-R, each followed by one Connect.
 - **Plus 3 trials** that navigate away and back instead of reloading.
 
-**Fix tests (prompt: `issue1-fix-prompt.md`, fix at `fix-hub-state` a20d7e2c; runs right after R unless R shows B):**
+**Fix tests (prompt: `issue1-fix-prompt.md`; runs right after R; `fix-hub-state` a20d7e2c, or 3cc36250 with F8 if R shows B):**
 - **H2a/H2b dropped from hardware:** the page doesn't expose the app, so they can't be forced. H1 plus a Connect reaches M1 and M2 on the baseline, and the node test covers the restore/Connect race (O2).
 - **A/B design:** 2 trials on the baseline (`test-sendhang-1205`) to show the forced state reaches the signature, then 10 on the fix.
 - **Signature (a FAIL):**
   - after a 10 s settle, the serial view shows a hub message while the badge isn't live;
-  - or Connect errors with the Dial plugged in;
+  - or Connect errors with the teacher hub plugged in;
   - or a reload is needed to recover.
 
 | Test | Forces | How | Expected on the fix |
 |---|---|---|---|
-| H3 (main) | the demo path | As R: send, reload during Sending, unlock if asked, on the Dial firmware R used. 10 trials. | Live within 15 s with no clicks, or the first Connect works. |
-| H1 | O1 | Dial live; in the page, swallow the hub's heartbeat/identity events for 25 s and enter rebooting. | `no-answer`, then live within 6 s of the swallow ending. |
-| H2a | M1 | Dial live; set the link state to idle without closing. | Adopted to live within 6 s. |
-| H2b | M2 | As H2a plus the swallow; a **real** Connect click picks the Dial. | No error; live once the swallow ends. |
-| H7 | issue 3 app side (was B1) | Unplug the Dial during Sending; close the overlay by X, Esc and backdrop in rotation. 10 trials. | Closes on the first try; no uncaught error; replug goes live. |
+| H3 (main) | the demo path | As R: send, reload during Sending, unlock if asked, on the teacher hub firmware R used. 10 trials. | Live within 15 s with no clicks, or the first Connect works. |
+| S | B's precondition | As R's S: the stall stub on a test wand, send until it stalls, reload. 10 trials. | Live within 15 s with no clicks, or the first Connect works; no stale holder in `lsof`. |
+| H1 | O1 | Teacher hub live; in the page, swallow the hub's heartbeat/identity events for 25 s and enter rebooting. | `no-answer`, then live within 6 s of the swallow ending. |
+| H2a | M1 | Teacher hub live; set the link state to idle without closing. | Adopted to live within 6 s. |
+| H2b | M2 | As H2a plus the swallow; a **real** Connect click picks the teacher hub. | No error; live once the swallow ends. |
+| H7 | issue 3 app side (was B1) | Unplug the teacher hub during Sending; close the overlay by X, Esc and backdrop in rotation. 10 trials. | Closes on the first try; no uncaught error; replug goes live. |
 | U (regression only) | F5, F6 | Same-port replug from live (3) and from lost (2); another granted device unplugged (2). | Live with no clicks; the hub stays live when another device is unplugged. |
 
 - **User time:** about 15 unplugs, about 20 real Connect clicks, the magic code once per reload that loses the unlock.

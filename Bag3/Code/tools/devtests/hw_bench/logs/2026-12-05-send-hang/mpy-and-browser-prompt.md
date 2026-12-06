@@ -2,6 +2,8 @@
 
 You are a hardware TEST agent for Bag3 in /Users/jcross04/Documents/GitHub/SmartPlayground. Read AGENTS.md, load the bag3-hardware-protocol skill, and follow Bag3/Code/HARDWARE_PROTOCOL.md exactly. In particular, never use `mpremote ... reset` or `resume reset` on UiFlow devices (Dial, Stick, Paper, Capsule). To reboot the Dial, send `{"cmd":"reboot","hard":true,"id":1}` over its JSON link, as in MEMDIAG.md. The two XIAO wands on USB may take a plain `mpremote connect <port> reset` (no `resume`).
 
+> **Superseded 2026-12-06:** don't run this as written. It names devices by MAC and fixed port; test with whichever devices are plugged in, identified only by port (see `issue1-repro-prompt.md`).
+>
 > **Reclassified 2026-12-06:** issue 1 never involved multiple tabs. Every tab or window check here (B2, B3, the two-window trials) belongs to **issue 5**, which is low priority. See `Bag3/Code/known_issues/2026-12-06-hidden-tab-takes-hub-port.md`. This prompt has no test of the real issue 1 yet. Don't run it until the coordinator says so.
 
 **Goal:** many trials of each failure path with a clean start each time, so the fixes are shown to hold in general, not once.
