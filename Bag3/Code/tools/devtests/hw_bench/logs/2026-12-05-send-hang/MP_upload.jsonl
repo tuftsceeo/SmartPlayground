@@ -1,0 +1,42 @@
+{"ta": 1796536975.5, "sent": "{\"cmd\": \"file.begin\", \"path\": \"/flash/games/tap_color.py\", \"size\": 1126, \"sha\": \"9891565dcefefd2e92ff0e2097a5a91c5050f869c01d64919fa4bccbef8182b8\", \"id\": 7001}"}
+{"ta": 1796536975.666, "rx": "{\"cmd\": \"file.begin\", \"id\": 7001, \"type\": \"ok\"}"}
+{"ta": 1796536975.666, "sent": "{\"cmd\": \"file.chunk\", \"seq\": 0, \"data\": \"IiIiClRhcCBDb2xvciAtLSBlYWNoIGJ1dHRvbiBwcmVzcyBzdGVwcyB0aGUgTEVEcyB0aHJvdWdoIGZvdXIgY29sb3Vycy4gTm8gc291bmQuCiIiIgppbXBvcnQgdGltZQpmcm9tIG1hY2hpbmUgaW1wb3J0IFB"}
+{"ta": 1796536975.997, "rx": "{\"id\": 7002, \"type\": \"ok\", \"seq\": 0, \"cmd\": \"file.chunk\"}"}
+{"ta": 1796536975.998, "sent": "{\"cmd\": \"file.chunk\", \"seq\": 1, \"data\": \"IHdhc19kb3duID0gZG93bgogICAgICAgICAgICB0aW1lLnNsZWVwX21zKDUwKQogICAgICAgICAgICBmcmFtZSArPSAxCiAgICBmaW5hbGx5OgogICAgICAgIGxlZHMub2ZmKCkK\", \"id\": 7003}"}
+{"ta": 1796536976.106, "rx": "{\"id\": 7003, \"type\": \"ok\", \"seq\": 1, \"cmd\": \"file.chunk\"}"}
+{"ta": 1796536976.107, "sent": "{\"cmd\": \"file.end\", \"id\": 7004}"}
+{"ta": 1796536976.437, "rx": "{\"cmd\": \"file.end\", \"id\": 7004, \"type\": \"ok\"}"}
+{"ta": 1796536976.437, "sent": "{\"cmd\": \"file.begin\", \"path\": \"/flash/games/tilt_rainbow.py\", \"size\": 4104, \"sha\": \"423ee01203ea6b1488b4c1909918c4f3525943366b34aa8e0cb6323bc424a0c1\", \"id\": 7005}"}
+{"ta": 1796536976.547, "rx": "{\"cmd\": \"file.begin\", \"id\": 7005, \"type\": \"ok\"}"}
+{"ta": 1796536976.548, "sent": "{\"cmd\": \"file.chunk\", \"seq\": 0, \"data\": \"IiIiClRpbHQgUmFpbmJvdyAtLSB0aGUgTEVEIGNvbG91ciBmb2xsb3dzIHRoZSB3YW5kJ3MgdGlsdCwgcGlja2VkIGZyb20gYSAzMi1lbnRyeQpjb2xvdXIgd2hlZWwuIFRpbHRpbmcgbGVmdC9yaWdodCB3YWx"}
+{"ta": 1796536976.87, "rx": "{\"id\": 7006, \"type\": \"ok\", \"seq\": 0, \"cmd\": \"file.chunk\"}"}
+{"ta": 1796536976.87, "sent": "{\"cmd\": \"file.chunk\", \"seq\": 1, \"data\": \"MTIsIDI1NSwgMCksICg2NCwgMjU1LCAwKSwgKDE2LCAyNTUsIDApLCAoMCwgMjU1LCAzMiksCiAgICAoMCwgMjU1LCA4MCksICgwLCAyNTUsIDEyOCksICgwLCAyNTUsIDE3NiksICgwLCAyNTUsIDIyNCksCiA"}
+{"ta": 1796536977.142, "rx": "{\"id\": 7007, \"type\": \"ok\", \"seq\": 1, \"cmd\": \"file.chunk\"}"}
+{"ta": 1796536977.142, "sent": "{\"cmd\": \"file.chunk\", \"seq\": 2, \"data\": \"NCkKICAgIHJvdyA9IGNsYW1wKGludCgoY2xhbXAoeSwgLTEuMCwgMS4wKSArIDEuMCkgKiAyLjUpLCAwLCA0KQogICAgcmV0dXJuIHJvdyAqIDUgKyBjb2wKCgpkZWYgc2hvd193aGVlbChsZWRzKToKICAgIGZ"}
+{"ta": 1796536977.419, "rx": "{\"id\": 7008, \"type\": \"ok\", \"seq\": 2, \"cmd\": \"file.chunk\"}"}
+{"ta": 1796536977.42, "sent": "{\"cmd\": \"file.chunk\", \"seq\": 3, \"data\": \"CiAgICBsZWRzLm9mZigpCiAgICB0cnk6CiAgICAgICAgd2hpbGUgVHJ1ZToKICAgICAgICAgICAgbXNnX3R5cGUsIGRhdGEsIF9tYWMgPSBlbm93LnBvbGwoKQogICAgICAgICAgICBpZiBtc2dfdHlwZSBpbiA"}
+{"ta": 1796536977.697, "rx": "{\"id\": 7009, \"type\": \"ok\", \"seq\": 3, \"cmd\": \"file.chunk\"}"}
+{"ta": 1796536977.697, "sent": "{\"cmd\": \"file.chunk\", \"seq\": 4, \"data\": \"cy5vZmYoKQo=\", \"id\": 7010}"}
+{"ta": 1796536977.803, "rx": "{\"id\": 7010, \"type\": \"ok\", \"seq\": 4, \"cmd\": \"file.chunk\"}"}
+{"ta": 1796536977.804, "sent": "{\"cmd\": \"file.end\", \"id\": 7011}"}
+{"ta": 1796536979.403, "rx": "{\"cmd\": \"file.end\", \"id\": 7011, \"type\": \"ok\"}"}
+{"ta": 1796536979.404, "sent": "{\"cmd\": \"games.rescan\", \"id\": 7012}"}
+{"ta": 1796536980.17, "rx": "# games: 18 active=tilt_rainbow"}
+{"ta": 1796536980.17, "rx": "{\"active\": \"tilt_rainbow\", \"id\": 7012, \"games\": 18, \"cmd\": \"games.rescan\", \"type\": \"ok\"}"}
+{"ta": 1796536980.171, "sent": "{\"cmd\": \"games.list\", \"id\": 7013}"}
+{"ta": 1796536980.226, "rx": "{\"games\": 18, \"ssid\": null, \"mode\": \"WRITE\", \"active\": \"tilt_rainbow\", \"id\": null, \"type\": \"mode\"}"}
+{"ta": 1796536980.442, "rx": "{\"id\": 7013, \"type\": \"games\", \"active\": \"tilt_rainbow\", \"list\": [{\"bytes\": 4104, \"slug\": \"tilt_rainbow\", \"tags\": [], \"pulls\": 0, \"name\": \"Tilt Rainbow\"}, {\"bytes\": 4627, \"slug\": \"my_rainbow\", \"tags\": [\"getcode:my_rainbow\", \"my_rainbow\"], \"pulls\": 0, \"name\": \"My Rainbow\"}, {\"bytes\": 1336, \"slug\": \"qu"}
+{"ta": 1796536990.558, "sent": "{\"cmd\": \"file.begin\", \"path\": \"/flash/games/glow_shake.py\", \"size\": 1798, \"sha\": \"9eb71329673d0f6d0457f5cc1125b97d002967a2e663e906b497c80945a503c1\", \"id\": 7001}"}
+{"ta": 1796536990.666, "rx": "{\"cmd\": \"file.begin\", \"id\": 7001, \"type\": \"ok\"}"}
+{"ta": 1796536990.666, "sent": "{\"cmd\": \"file.chunk\", \"seq\": 0, \"data\": \"IiIiCkdsb3cgU2hha2Ug4oCUIHNoYWtlIGZvciBncmVlbiwgcHJlc3MgdGhlIGJ1dHRvbiBmb3IgYSBibHVlIGZsYXNoLiBObyBzb3VuZC4KIiIiCmltcG9ydCB0aW1lCmltcG9ydCBtYXRoCmZyb20gbWFjaGl"}
+{"ta": 1796536990.996, "rx": "{\"id\": 7002, \"type\": \"ok\", \"seq\": 0, \"cmd\": \"file.chunk\"}"}
+{"ta": 1796536990.996, "sent": "{\"cmd\": \"file.chunk\", \"seq\": 1, \"data\": \"ICAgICAgICAgICBub3cgPSB0aW1lLnRpY2tzX21zKCkKCiAgICAgICAgICAgIGRvd24gPSAoYnRuLnZhbHVlKCkgPT0gMCkKICAgICAgICAgICAgaWYgZG93biBhbmQgbm90IGJ0bl93YXNfZG93bjoKICAgICA"}
+{"ta": 1796536991.213, "rx": "{\"id\": 7003, \"type\": \"ok\", \"seq\": 1, \"cmd\": \"file.chunk\"}"}
+{"ta": 1796536991.214, "sent": "{\"cmd\": \"file.end\", \"id\": 7004}"}
+{"ta": 1796536991.379, "rx": "{\"cmd\": \"file.end\", \"id\": 7004, \"type\": \"ok\"}"}
+{"ta": 1796536991.38, "sent": "{\"cmd\": \"games.rescan\", \"id\": 7005}"}
+{"ta": 1796536992.199, "rx": "# games: 18 active=tilt_rainbow"}
+{"ta": 1796536992.199, "rx": "{\"active\": \"tilt_rainbow\", \"id\": 7005, \"games\": 18, \"cmd\": \"games.rescan\", \"type\": \"ok\"}"}
+{"ta": 1796536992.2, "sent": "{\"cmd\": \"games.list\", \"id\": 7006}"}
+{"ta": 1796536992.255, "rx": "{\"games\": 18, \"ssid\": null, \"mode\": \"WRITE\", \"active\": \"tilt_rainbow\", \"id\": null, \"type\": \"mode\"}"}
+{"ta": 1796536992.527, "rx": "{\"id\": 7006, \"type\": \"games\", \"active\": \"tilt_rainbow\", \"list\": [{\"bytes\": 4104, \"slug\": \"tilt_rainbow\", \"tags\": [], \"pulls\": 0, \"name\": \"Tilt Rainbow\"}, {\"bytes\": 4627, \"slug\": \"my_rainbow\", \"tags\": [\"getcode:my_rainbow\", \"my_rainbow\"], \"pulls\": 0, \"name\": \"My Rainbow\"}, {\"bytes\": 1336, \"slug\": \"qu"}

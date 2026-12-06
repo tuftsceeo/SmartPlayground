@@ -1,0 +1,358 @@
+04:35:43.942 INSTALL heartbeat before install: {"mem": 50656, "up": 4655648, "type": "heartbeat"}
+04:35:45.488 INSTALL pre listing rc=0
+04:36:03.256 INSTALL backup rc=0 files=25 tag_emulator.py /Users/jcross04/nfcstub-TEMP/mpy/dial_backup/
+cp :/flash/text_entry.py /Users/jcross04/nfcstub-TEMP/mpy/dial_backup/
+cp :/flash/ws1850s.py /Users/jcross04/nfcstub-TEMP/mpy/dial_backup/
+04:36:03.259 INSTALL backup hash mismatches: []
+04:36:03.260 INSTALL install: 23 mpy + kb_rings.json kb_letters.bin main.py, then delete matching .py
+04:36:24.625 INSTALL install rc=0 mpy :/flash/
+cp mpy/tag_cmds.mpy :/flash/
+cp mpy/tag_emulator.mpy :/flash/
+cp mpy/text_entry.mpy :/flash/
+cp mpy/ws1850s.mpy :/flash/
+cp kb_rings.json :/flash/
+Up to date: /flash/kb_rings.json
+cp kb_letters.bin :/flash/
+Up to date: /flash/kb_letters.bin
+cp main.py :/flash/
+Up to date: /flash/main.py
+04:36:25.958 INSTALL post listing rc=0
+04:36:25.958 INSTALL .py left for installed .mpy: []
+04:36:25.960 INSTALL hash mismatches vs sp-mpy: []
+04:36:25.960 INSTALL pre-only files: ['bdial_server.py', 'builtin_games.py', 'card_writer.py', 'code_link.py', 'code_sender.py', 'dial_board.py', 'dial_input.py', 'fleet.py', 'game_upload.py', 'json_link.py', 'nfc_detect.py', 'nt3h2111.py', 'pn532.py', 'pn532_writer.py', 'reset_log.py', 'station.py', 'station_fonts.py', 'station_ui.py', 'stats_log.py', 'tag_cmds.py', 'tag_emulator.py', 'text_entry.py', 'ws1850s.py']
+04:36:25.960 INSTALL post-only files: ['bdial_server.mpy', 'builtin_games.mpy', 'card_writer.mpy', 'code_link.mpy', 'code_sender.mpy', 'dial_board.mpy', 'dial_input.mpy', 'fleet.mpy', 'game_upload.mpy', 'json_link.mpy', 'nfc_detect.mpy', 'nt3h2111.mpy', 'pn532.mpy', 'pn532_writer.mpy', 'reset_log.mpy', 'station.mpy', 'station_fonts.mpy', 'station_ui.mpy', 'stats_log.mpy', 'tag_cmds.mpy', 'tag_emulator.mpy', 'text_entry.mpy', 'ws1850s.mpy']
+04:43:39.824 D_t1 TRIAL start rerun=False
+04:43:41.094 D_t1 heartbeat before reboot {"mem": 43712, "up": 19109, "type": "heartbeat"}
+04:43:41.095 D_t1 reboot sent
+04:43:41.150 D_t1 bye {"reboot": "hard", "id": 1, "type": "bye"}
+04:43:42.486 D_t1 port gone=True after 0.05 s
+04:43:44.248 D_t1 port back; settle 20 s untouched
+04:44:06.501 D_t1 first heartbeat {"mem": 42688, "up": 24143, "type": "heartbeat"}
+04:44:08.536 D_t1 first scan sent
+04:44:15.564 D_t1 first distribute sent
+04:44:22.319 D_t1 first dist_done {"ok": 2, "type": "dist_done", "done": 2, "total": 2}
+04:44:23.368 D_t1 TRIAL end
+04:44:30.233 D_t2 TRIAL start rerun=False
+04:44:31.543 D_t2 heartbeat before reboot {"mem": 37200, "up": 49210, "type": "heartbeat"}
+04:44:31.543 D_t2 reboot sent
+04:44:32.882 D_t2 read error: read failed: [Errno 6] Device not configured
+04:44:32.882 D_t2 bye null
+04:44:32.956 D_t3 TRIAL start rerun=True
+04:44:42.378 D_t3 heartbeat before reboot {"mem": 43456, "up": 9594, "type": "heartbeat"}
+04:44:42.378 D_t3 reboot sent
+04:44:42.432 D_t3 bye {"reboot": "hard", "id": 1, "type": "bye"}
+04:44:43.772 D_t3 port gone=True after 0.06 s
+04:44:45.641 D_t3 port back; settle 20 s untouched
+04:45:08.259 D_t3 first heartbeat {"mem": 42720, "up": 24606, "type": "heartbeat"}
+04:45:10.265 D_t3 first scan sent
+04:45:17.306 D_t3 first distribute sent
+04:45:22.359 D_t3 first dist_done {"ok": 2, "type": "dist_done", "done": 2, "total": 2}
+04:45:23.286 D_t3 heartbeat after first dist_done {"mem": 38288, "up": 39647, "type": "heartbeat"}
+04:45:25.315 D_t3 rerun scan sent
+04:45:32.326 D_t3 rerun distribute sent
+04:45:39.810 D_t3 rerun dist_done {"ok": 2, "type": "dist_done", "done": 2, "total": 2}
+04:45:40.853 D_t3 TRIAL end
+06:02:55.495 UPLOAD heartbeat seen=True
+06:02:55.665 UPLOAD tap_color.py begin -> {'cmd': 'file.begin', 'id': 7001, 'type': 'ok'}
+06:02:56.436 UPLOAD tap_color.py end -> {'cmd': 'file.end', 'id': 7004, 'type': 'ok'}
+06:02:56.547 UPLOAD tilt_rainbow.py begin -> {'cmd': 'file.begin', 'id': 7005, 'type': 'ok'}
+06:02:59.403 UPLOAD tilt_rainbow.py end -> {'cmd': 'file.end', 'id': 7011, 'type': 'ok'}
+06:03:00.170 UPLOAD rescan -> {'active': 'tilt_rainbow', 'id': 7012, 'games': 18, 'cmd': 'games.rescan', 'type': 'ok'}
+06:03:00.442 UPLOAD games.list -> {"id": 7013, "type": "games", "active": "tilt_rainbow", "list": [{"bytes": 4104, "slug": "tilt_rainbow", "tags": [], "pulls": 0, "name": "Tilt Rainbow"}, {"bytes": 4627, "slug": "my_rainbow", "tags": ["getcode:my_rainbow", "my_rainbow"], "pulls": 0, "name": "My Rainbow"}, {"bytes": 1336, "slug": "quiet_test", "tags": ["getcode:quiet_test", "quiet_test"], "pulls": 0, "name": "Quiet Test"}, {"bytes": 310, "slug": "longslugsizetestgam2", "tags": [], "pulls": 0, "name": "Longslugsizetestgam2"}, {"bytes": 310, "slug": "longslugsizetestgam3", "tags": [], "pulls": 0, "name": "Longslugsizetestgam3"}, 
+06:03:10.555 UPLOAD heartbeat seen=True
+06:03:10.665 UPLOAD glow_shake.py begin -> {'cmd': 'file.begin', 'id': 7001, 'type': 'ok'}
+06:03:11.379 UPLOAD glow_shake.py end -> {'cmd': 'file.end', 'id': 7004, 'type': 'ok'}
+06:03:12.199 UPLOAD rescan -> {'active': 'tilt_rainbow', 'id': 7005, 'games': 18, 'cmd': 'games.rescan', 'type': 'ok'}
+06:03:12.527 UPLOAD games.list -> {"id": 7006, "type": "games", "active": "tilt_rainbow", "list": [{"bytes": 4104, "slug": "tilt_rainbow", "tags": [], "pulls": 0, "name": "Tilt Rainbow"}, {"bytes": 4627, "slug": "my_rainbow", "tags": ["getcode:my_rainbow", "my_rainbow"], "pulls": 0, "name": "My Rainbow"}, {"bytes": 1336, "slug": "quiet_test", "tags": ["getcode:quiet_test", "quiet_test"], "pulls": 0, "name": "Quiet Test"}, {"bytes": 310, "slug": "longslugsizetestgam2", "tags": [], "pulls": 0, "name": "Longslugsizetestgam2"}, {"bytes": 310, "slug": "longslugsizetestgam3", "tags": [], "pulls": 0, "name": "Longslugsizetestgam3"}, 
+06:04:00.502 P1_t1 TRIAL start game=glow_shake
+06:04:00.797 P1_t1 wand reset odem1101 rc=0 
+06:04:01.033 P1_t1 wand reset modem101 rc=0 
+06:04:16.090 P1_t1 wand odem1101 first heartbeat 06:04:15.994
+06:04:16.090 P1_t1 wand modem101 first heartbeat 06:04:14.117
+06:04:20.736 P1_t1 heartbeat before reboot {"mem": 40624, "up": 4777144, "type": "heartbeat"}
+06:04:20.790 P1_t1 bye {"reboot": "hard", "id": 1, "type": "bye"}
+06:04:22.132 P1_t1 port gone=True after 0.06 s
+06:04:23.570 P1_t1 port back; 20 s untouched
+06:04:45.385 P1_t1 first heartbeat {"mem": 41824, "up": 23414, "type": "heartbeat"}
+06:04:55.436 P1_t1 first scan sent
+06:05:02.478 P1_t1 first distribute glow_shake
+06:05:08.319 P1_t1 first dist_done {"ok": 2, "type": "dist_done", "done": 2, "total": 2} after 5.8 s
+06:05:13.505 P1_t1 TRIAL end; pause 20 s
+06:05:38.539 P1_t2 TRIAL start game=tap_color
+06:05:38.805 P1_t2 wand reset odem1101 rc=0 
+06:05:39.049 P1_t2 wand reset modem101 rc=0 
+06:05:54.143 P1_t2 wand odem1101 first heartbeat 06:05:54.064
+06:05:54.143 P1_t2 wand modem101 first heartbeat 06:05:52.196
+06:05:55.686 P1_t2 heartbeat before reboot {"mem": 35904, "up": 93697, "type": "heartbeat"}
+06:05:55.741 P1_t2 bye {"reboot": "hard", "id": 1, "type": "bye"}
+06:05:57.087 P1_t2 port gone=True after 0.05 s
+06:05:58.754 P1_t2 port back; 20 s untouched
+06:06:20.699 P1_t2 first heartbeat {"mem": 41968, "up": 23717, "type": "heartbeat"}
+06:06:30.709 P1_t2 first scan sent
+06:06:37.759 P1_t2 first distribute tap_color
+06:06:43.592 P1_t2 first dist_done {"ok": 2, "type": "dist_done", "done": 2, "total": 2} after 5.8 s
+06:06:48.819 P1_t2 TRIAL end; pause 20 s
+06:07:08.825 P1_t3 TRIAL start game=tilt_rainbow
+06:07:09.134 P1_t3 wand reset odem1101 rc=0 
+06:07:09.374 P1_t3 wand reset modem101 rc=0 
+06:07:24.655 P1_t3 wand odem1101 first heartbeat 06:07:24.459
+06:07:24.656 P1_t3 wand modem101 first heartbeat 06:07:22.609
+06:07:25.818 P1_t3 heartbeat before reboot {"mem": 36352, "up": 88855, "type": "heartbeat"}
+06:07:25.873 P1_t3 bye {"reboot": "hard", "id": 1, "type": "bye"}
+06:07:27.220 P1_t3 port gone=True after 0.06 s
+06:07:28.942 P1_t3 port back; 20 s untouched
+06:07:50.892 P1_t3 first heartbeat {"mem": 42144, "up": 23810, "type": "heartbeat"}
+06:08:00.935 P1_t3 first scan sent
+06:08:07.973 P1_t3 first distribute tilt_rainbow
+06:08:14.615 P1_t3 first dist_done {"ok": 2, "type": "dist_done", "done": 2, "total": 2} after 6.6 s
+06:08:19.885 P1_t3 TRIAL end; pause 20 s
+06:08:39.891 P1_t4 TRIAL start game=glow_shake
+06:08:40.207 P1_t4 wand reset odem1101 rc=0 
+06:08:40.432 P1_t4 wand reset modem101 rc=0 
+06:08:55.729 P1_t4 wand odem1101 first heartbeat 06:08:55.618
+06:08:55.729 P1_t4 wand modem101 first heartbeat 06:08:53.730
+06:08:56.054 P1_t4 heartbeat before reboot {"mem": 37264, "up": 88963, "type": "heartbeat"}
+06:08:56.107 P1_t4 bye {"reboot": "hard", "id": 1, "type": "bye"}
+06:08:57.450 P1_t4 port gone=True after 0.06 s
+06:08:59.421 P1_t4 port back; 20 s untouched
+06:09:21.425 P1_t4 first heartbeat {"mem": 41136, "up": 24095, "type": "heartbeat"}
+06:09:31.430 P1_t4 first scan sent
+06:09:38.448 P1_t4 first distribute glow_shake
+06:09:44.676 P1_t4 first dist_done {"ok": 2, "type": "dist_done", "done": 2, "total": 2} after 6.2 s
+06:09:49.973 P1_t4 TRIAL end; pause 20 s
+06:10:09.978 P1_t5 TRIAL start game=tap_color
+06:10:10.303 P1_t5 wand reset odem1101 rc=0 
+06:10:10.553 P1_t5 wand reset modem101 rc=0 
+06:10:25.846 P1_t5 wand odem1101 first heartbeat 06:10:25.804
+06:10:25.846 P1_t5 wand modem101 first heartbeat 06:10:23.941
+06:10:26.616 P1_t5 heartbeat before reboot {"mem": 35824, "up": 89271, "type": "heartbeat"}
+06:10:26.670 P1_t5 bye {"reboot": "hard", "id": 1, "type": "bye"}
+06:10:28.017 P1_t5 port gone=True after 0.05 s
+06:10:30.096 P1_t5 port back; 20 s untouched
+06:10:52.416 P1_t5 first heartbeat {"mem": 42208, "up": 24524, "type": "heartbeat"}
+06:11:02.449 P1_t5 first scan sent
+06:11:09.495 P1_t5 first distribute tap_color
+06:11:15.793 P1_t5 first dist_done {"ok": 2, "type": "dist_done", "done": 2, "total": 2} after 6.3 s
+06:11:18.828 P1_t5 second scan sent
+06:11:25.879 P1_t5 second distribute tilt_rainbow
+06:11:31.420 P1_t5 second dist_done {"ok": 2, "type": "dist_done", "done": 2, "total": 2} after 5.5 s
+06:11:36.694 P1_t5 TRIAL end; pause 20 s
+06:11:56.697 P1_t6 TRIAL start game=tilt_rainbow
+06:11:57.021 P1_t6 wand reset odem1101 rc=0 
+06:11:57.288 P1_t6 wand reset modem101 rc=0 
+06:12:12.772 P1_t6 wand odem1101 first heartbeat 06:12:12.711
+06:12:12.773 P1_t6 wand modem101 first heartbeat 06:12:10.863
+06:12:17.642 P1_t6 heartbeat before reboot {"mem": 35792, "up": 109738, "type": "heartbeat"}
+06:12:17.697 P1_t6 bye {"reboot": "hard", "id": 1, "type": "bye"}
+06:12:19.046 P1_t6 port gone=True after 0.06 s
+06:12:20.598 P1_t6 port back; 20 s untouched
+06:12:42.634 P1_t6 first heartbeat {"mem": 41744, "up": 23715, "type": "heartbeat"}
+06:12:52.658 P1_t6 first scan sent
+06:12:59.679 P1_t6 first distribute tilt_rainbow
+06:13:07.478 P1_t6 first dist_done {"ok": 2, "type": "dist_done", "done": 2, "total": 2} after 7.8 s
+06:13:12.751 P1_t6 TRIAL end; pause 20 s
+06:13:32.758 P1_t7 TRIAL start game=glow_shake
+06:13:33.093 P1_t7 wand reset odem1101 rc=0 
+06:13:33.374 P1_t7 wand reset modem101 rc=0 
+06:13:49.048 P1_t7 wand odem1101 first heartbeat 06:13:48.925
+06:13:49.048 P1_t7 wand modem101 first heartbeat 06:13:47.088
+06:13:52.835 P1_t7 heartbeat before reboot {"mem": 36400, "up": 93896, "type": "heartbeat"}
+06:13:52.891 P1_t7 bye {"reboot": "hard", "id": 1, "type": "bye"}
+06:13:54.228 P1_t7 port gone=True after 0.05 s
+06:13:55.997 P1_t7 port back; 20 s untouched
+06:14:17.934 P1_t7 first heartbeat {"mem": 41952, "up": 23811, "type": "heartbeat"}
+06:14:27.947 P1_t7 first scan sent
+06:14:34.977 P1_t7 first distribute glow_shake
+06:14:42.537 P1_t7 first dist_done {"ok": 2, "type": "dist_done", "done": 2, "total": 2} after 7.6 s
+06:14:47.855 P1_t7 TRIAL end; pause 20 s
+06:15:07.857 P1_t8 TRIAL start game=tap_color
+06:15:08.179 P1_t8 wand reset odem1101 rc=0 
+06:15:08.431 P1_t8 wand reset modem101 rc=0 
+06:15:23.347 P1_t8 wand odem1101 first heartbeat 06:15:23.295
+06:15:23.348 P1_t8 wand modem101 first heartbeat 06:15:21.461
+06:15:28.106 P1_t8 heartbeat before reboot {"mem": 35472, "up": 93991, "type": "heartbeat"}
+06:15:28.164 P1_t8 bye {"reboot": "hard", "id": 1, "type": "bye"}
+06:15:29.504 P1_t8 port gone=True after 0.06 s
+06:15:31.423 P1_t8 port back; 20 s untouched
+06:15:53.480 P1_t8 first heartbeat {"mem": 42128, "up": 24088, "type": "heartbeat"}
+06:16:03.492 P1_t8 first scan sent
+06:16:10.509 P1_t8 first distribute tap_color
+06:16:16.722 P1_t8 first dist_done {"ok": 2, "type": "dist_done", "done": 2, "total": 2} after 6.2 s
+06:16:22.008 P1_t8 TRIAL end; pause 20 s
+06:16:42.015 P1_t9 TRIAL start game=tilt_rainbow
+06:16:42.329 P1_t9 wand reset odem1101 rc=0 
+06:16:42.578 P1_t9 wand reset modem101 rc=0 
+06:16:57.720 P1_t9 wand odem1101 first heartbeat 06:16:57.564
+06:16:57.720 P1_t9 wand modem101 first heartbeat 06:16:55.721
+06:16:58.674 P1_t9 heartbeat before reboot {"mem": 36256, "up": 89280, "type": "heartbeat"}
+06:16:58.728 P1_t9 bye {"reboot": "hard", "id": 1, "type": "bye"}
+06:17:00.064 P1_t9 port gone=True after 0.05 s
+06:17:02.085 P1_t9 port back; 20 s untouched
+06:17:24.491 P1_t9 first heartbeat {"mem": 42192, "up": 24533, "type": "heartbeat"}
+06:17:34.536 P1_t9 first scan sent
+06:17:41.592 P1_t9 first distribute tilt_rainbow
+06:17:47.918 P1_t9 first dist_done {"ok": 2, "type": "dist_done", "done": 2, "total": 2} after 6.3 s
+06:17:53.143 P1_t9 TRIAL end; pause 20 s
+06:18:13.151 P1_t10 TRIAL start game=glow_shake
+06:18:13.475 P1_t10 wand reset odem1101 rc=0 
+06:18:13.732 P1_t10 wand reset modem101 rc=0 
+06:18:28.808 P1_t10 wand odem1101 first heartbeat 06:18:28.801
+06:18:28.808 P1_t10 wand modem101 first heartbeat 06:18:26.983
+06:18:29.976 P1_t10 heartbeat before reboot {"mem": 36672, "up": 90039, "type": "heartbeat"}
+06:18:30.030 P1_t10 bye {"reboot": "hard", "id": 1, "type": "bye"}
+06:18:31.368 P1_t10 port gone=True after 0.05 s
+06:18:33.525 P1_t10 port back; 20 s untouched
+06:18:55.883 P1_t10 first heartbeat {"mem": 42080, "up": 24617, "type": "heartbeat"}
+06:19:05.902 P1_t10 first scan sent
+06:19:12.931 P1_t10 first distribute glow_shake
+06:19:19.286 P1_t10 first dist_done {"ok": 2, "type": "dist_done", "done": 2, "total": 2} after 6.4 s
+06:19:22.334 P1_t10 second scan sent
+06:19:29.385 P1_t10 second distribute tap_color
+06:19:33.826 P1_t10 second dist_done {"ok": 2, "type": "dist_done", "done": 2, "total": 2} after 4.4 s
+06:19:39.051 P1_t10 TRIAL end; pause 20 s
+06:19:59.061 P1_t11 TRIAL start game=tap_color
+06:19:59.400 P1_t11 wand reset odem1101 rc=0 
+06:19:59.661 P1_t11 wand reset modem101 rc=0 
+06:20:15.008 P1_t11 wand odem1101 first heartbeat 06:20:14.948
+06:20:15.008 P1_t11 wand modem101 first heartbeat 06:20:13.105
+06:20:16.003 P1_t11 heartbeat before reboot {"mem": 36496, "up": 104757, "type": "heartbeat"}
+06:20:16.060 P1_t11 bye {"reboot": "hard", "id": 1, "type": "bye"}
+06:20:17.402 P1_t11 port gone=True after 0.06 s
+06:20:19.087 P1_t11 port back; 20 s untouched
+06:20:41.252 P1_t11 first heartbeat {"mem": 41936, "up": 23959, "type": "heartbeat"}
+06:20:51.280 P1_t11 first scan sent
+06:20:58.307 P1_t11 first distribute tap_color
+06:21:04.838 P1_t11 first dist_done {"ok": 2, "type": "dist_done", "done": 2, "total": 2} after 6.5 s
+06:21:10.091 P1_t11 TRIAL end; pause 20 s
+06:21:30.103 P1_t12 TRIAL start game=tilt_rainbow
+06:21:30.438 P1_t12 wand reset odem1101 rc=0 
+06:21:30.694 P1_t12 wand reset modem101 rc=0 
+06:21:46.200 P1_t12 wand odem1101 first heartbeat 06:21:46.121
+06:21:46.200 P1_t12 wand modem101 first heartbeat 06:21:44.268
+06:21:46.381 P1_t12 heartbeat before reboot {"mem": 36416, "up": 89102, "type": "heartbeat"}
+06:21:46.432 P1_t12 bye {"reboot": "hard", "id": 1, "type": "bye"}
+06:21:47.777 P1_t12 port gone=True after 0.06 s
+06:21:49.596 P1_t12 port back; 20 s untouched
+06:22:11.698 P1_t12 first heartbeat {"mem": 42048, "up": 24041, "type": "heartbeat"}
+06:22:21.743 P1_t12 first scan sent
+06:22:28.746 P1_t12 first distribute tilt_rainbow
+06:22:35.409 P1_t12 first dist_done {"ok": 2, "type": "dist_done", "done": 2, "total": 2} after 6.7 s
+06:22:40.673 P1_t12 TRIAL end; pause 20 s
+06:23:00.684 P1_t13 TRIAL start game=glow_shake
+06:23:00.994 P1_t13 wand reset odem1101 rc=0 
+06:23:01.247 P1_t13 wand reset modem101 rc=0 
+06:23:16.960 P1_t13 wand odem1101 first heartbeat 06:23:16.762
+06:23:16.961 P1_t13 wand modem101 first heartbeat 06:23:14.903
+06:23:21.868 P1_t13 heartbeat before reboot {"mem": 36528, "up": 94239, "type": "heartbeat"}
+06:23:21.923 P1_t13 bye {"reboot": "hard", "id": 1, "type": "bye"}
+06:23:23.209 P1_t13 port gone=True after 0.00 s
+06:23:25.259 P1_t13 port back; 20 s untouched
+06:23:47.623 P1_t13 first heartbeat {"mem": 42384, "up": 24476, "type": "heartbeat"}
+06:23:57.647 P1_t13 first scan sent
+06:24:04.684 P1_t13 first distribute glow_shake
+06:24:11.519 P1_t13 first dist_done {"ok": 2, "type": "dist_done", "done": 2, "total": 2} after 6.8 s
+06:24:16.676 P1_t13 TRIAL end; pause 20 s
+06:24:36.679 P1_t14 TRIAL start game=tap_color
+06:24:36.976 P1_t14 wand reset odem1101 rc=0 
+06:24:37.219 P1_t14 wand reset modem101 rc=0 
+06:24:52.902 P1_t14 wand odem1101 first heartbeat 06:24:52.831
+06:24:52.902 P1_t14 wand modem101 first heartbeat 06:24:50.967
+06:24:57.809 P1_t14 heartbeat before reboot {"mem": 37200, "up": 94657, "type": "heartbeat"}
+06:24:57.864 P1_t14 bye {"reboot": "hard", "id": 1, "type": "bye"}
+06:24:59.204 P1_t14 port gone=True after 0.06 s
+06:25:01.339 P1_t14 port back; 20 s untouched
+06:25:23.857 P1_t14 first heartbeat {"mem": 42080, "up": 24776, "type": "heartbeat"}
+06:25:33.898 P1_t14 first scan sent
+06:25:40.947 P1_t14 first distribute tap_color
+06:25:49.445 P1_t14 first dist_done {"ok": 2, "type": "dist_done", "done": 2, "total": 2} after 8.5 s
+06:25:54.648 P1_t14 TRIAL end; pause 20 s
+06:26:14.656 P1_t15 TRIAL start game=tilt_rainbow
+06:26:14.948 P1_t15 wand reset odem1101 rc=0 
+06:26:15.174 P1_t15 wand reset modem101 rc=0 
+06:26:30.291 P1_t15 wand odem1101 first heartbeat 06:26:30.128
+06:26:30.291 P1_t15 wand modem101 first heartbeat 06:26:28.205
+06:26:34.774 P1_t15 heartbeat before reboot {"mem": 37200, "up": 95685, "type": "heartbeat"}
+06:26:34.834 P1_t15 bye {"reboot": "hard", "id": 1, "type": "bye"}
+06:26:36.110 P1_t15 port gone=True after 0.00 s
+06:26:37.605 P1_t15 port back; 20 s untouched
+06:26:59.736 P1_t15 first heartbeat {"mem": 41984, "up": 23679, "type": "heartbeat"}
+06:27:09.779 P1_t15 first scan sent
+06:27:16.824 P1_t15 first distribute tilt_rainbow
+06:27:22.955 P1_t15 first dist_done {"ok": 2, "type": "dist_done", "done": 2, "total": 2} after 6.1 s
+06:27:25.975 P1_t15 second scan sent
+06:27:32.977 P1_t15 second distribute glow_shake
+06:27:37.918 P1_t15 second dist_done {"ok": 2, "type": "dist_done", "done": 2, "total": 2} after 4.9 s
+06:27:43.248 P1_t15 TRIAL end; pause 20 s
+06:28:03.259 P1_t16 TRIAL start game=glow_shake
+06:28:03.549 P1_t16 wand reset odem1101 rc=0 
+06:28:03.783 P1_t16 wand reset modem101 rc=0 
+06:28:19.059 P1_t16 wand odem1101 first heartbeat 06:28:18.958
+06:28:19.059 P1_t16 wand modem101 first heartbeat 06:28:17.036
+06:28:19.934 P1_t16 heartbeat before reboot {"mem": 37104, "up": 103878, "type": "heartbeat"}
+06:28:19.992 P1_t16 bye {"reboot": "hard", "id": 1, "type": "bye"}
+06:28:21.333 P1_t16 port gone=True after 0.06 s
+06:28:23.066 P1_t16 port back; 20 s untouched
+06:28:45.293 P1_t16 first heartbeat {"mem": 42128, "up": 24078, "type": "heartbeat"}
+06:28:55.339 P1_t16 first scan sent
+06:29:02.373 P1_t16 first distribute glow_shake
+06:29:08.454 P1_t16 first dist_done {"ok": 2, "type": "dist_done", "done": 2, "total": 2} after 6.1 s
+06:29:13.580 P1_t16 TRIAL end; pause 20 s
+06:29:33.591 P1_t17 TRIAL start game=tap_color
+06:29:33.929 P1_t17 wand reset odem1101 rc=0 
+06:29:34.178 P1_t17 wand reset modem101 rc=0 
+06:29:49.472 P1_t17 wand odem1101 first heartbeat 06:29:49.462
+06:29:49.472 P1_t17 wand modem101 first heartbeat 06:29:47.560
+06:29:50.708 P1_t17 heartbeat before reboot {"mem": 35952, "up": 89504, "type": "heartbeat"}
+06:29:50.766 P1_t17 bye {"reboot": "hard", "id": 1, "type": "bye"}
+06:29:52.106 P1_t17 port gone=True after 0.06 s
+06:29:54.041 P1_t17 port back; 20 s untouched
+06:30:16.316 P1_t17 first heartbeat {"mem": 41168, "up": 24322, "type": "heartbeat"}
+06:30:26.348 P1_t17 first scan sent
+06:30:33.350 P1_t17 first distribute tap_color
+06:30:39.603 P1_t17 first dist_done {"ok": 2, "type": "dist_done", "done": 2, "total": 2} after 6.3 s
+06:30:44.900 P1_t17 TRIAL end; pause 20 s
+06:31:04.908 P1_t18 TRIAL start game=tilt_rainbow
+06:31:05.231 P1_t18 wand reset odem1101 rc=0 
+06:31:05.486 P1_t18 wand reset modem101 rc=0 
+06:31:21.057 P1_t18 wand odem1101 first heartbeat 06:31:20.860
+06:31:21.057 P1_t18 wand modem101 first heartbeat 06:31:18.960
+06:31:21.463 P1_t18 heartbeat before reboot {"mem": 35536, "up": 89486, "type": "heartbeat"}
+06:31:21.519 P1_t18 bye {"reboot": "hard", "id": 1, "type": "bye"}
+06:31:22.861 P1_t18 port gone=True after 0.06 s
+06:31:25.007 P1_t18 port back; 20 s untouched
+06:31:47.525 P1_t18 first heartbeat {"mem": 42496, "up": 24794, "type": "heartbeat"}
+06:31:57.544 P1_t18 first scan sent
+06:32:04.556 P1_t18 first distribute tilt_rainbow
+06:32:11.836 P1_t18 first dist_done {"ok": 2, "type": "dist_done", "done": 2, "total": 2} after 7.3 s
+06:32:17.095 P1_t18 TRIAL end; pause 20 s
+06:32:37.102 P1_t19 TRIAL start game=glow_shake
+06:32:37.407 P1_t19 wand reset odem1101 rc=0 
+06:32:37.652 P1_t19 wand reset modem101 rc=0 
+06:32:53.208 P1_t19 wand odem1101 first heartbeat 06:32:53.116
+06:32:53.209 P1_t19 wand modem101 first heartbeat 06:32:51.196
+06:32:57.686 P1_t19 heartbeat before reboot {"mem": 36592, "up": 94945, "type": "heartbeat"}
+06:32:57.745 P1_t19 bye {"reboot": "hard", "id": 1, "type": "bye"}
+06:32:59.086 P1_t19 port gone=True after 0.06 s
+06:33:00.490 P1_t19 port back; 20 s untouched
+06:33:22.681 P1_t19 first heartbeat {"mem": 42496, "up": 23709, "type": "heartbeat"}
+06:33:32.704 P1_t19 first scan sent
+06:33:39.713 P1_t19 first distribute glow_shake
+06:33:46.155 P1_t19 first dist_done {"ok": 2, "type": "dist_done", "done": 2, "total": 2} after 6.4 s
+06:33:51.399 P1_t19 TRIAL end; pause 20 s
+06:34:11.410 P1_t20 TRIAL start game=tap_color
+06:34:11.707 P1_t20 wand reset odem1101 rc=0 
+06:34:11.961 P1_t20 wand reset modem101 rc=0 
+06:34:27.713 P1_t20 wand odem1101 first heartbeat 06:34:27.519
+06:34:27.713 P1_t20 wand modem101 first heartbeat 06:34:25.606
+06:34:27.825 P1_t20 heartbeat before reboot {"mem": 35760, "up": 88874, "type": "heartbeat"}
+06:34:27.880 P1_t20 bye {"reboot": "hard", "id": 1, "type": "bye"}
+06:34:29.231 P1_t20 port gone=True after 0.06 s
+06:34:30.849 P1_t20 port back; 20 s untouched
+06:34:53.114 P1_t20 first heartbeat {"mem": 42128, "up": 24006, "type": "heartbeat"}
+06:35:03.149 P1_t20 first scan sent
+06:35:10.172 P1_t20 first distribute tap_color
+06:35:16.450 P1_t20 first dist_done {"ok": 2, "type": "dist_done", "done": 2, "total": 2} after 6.3 s
+06:35:19.477 P1_t20 second scan sent
+06:35:26.482 P1_t20 second distribute tilt_rainbow
+06:35:30.998 P1_t20 second dist_done {"ok": 2, "type": "dist_done", "done": 2, "total": 2} after 4.5 s
+06:35:36.041 P1_t20 TRIAL end; pause 20 s

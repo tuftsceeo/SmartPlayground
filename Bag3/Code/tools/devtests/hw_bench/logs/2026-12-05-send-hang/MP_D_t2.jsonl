@@ -1,0 +1,2 @@
+{"ta": 1796532271.543, "c": "A", "rx": {"mem": 37200, "up": 49210, "type": "heartbeat"}, "n": 48}
+{"ta": 1796532271.544, "c": "A", "sent": {"cmd": "reboot", "hard": true, "id": 1}}

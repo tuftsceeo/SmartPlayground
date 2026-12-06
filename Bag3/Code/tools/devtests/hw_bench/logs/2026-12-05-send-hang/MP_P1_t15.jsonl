@@ -1,0 +1,65 @@
+{"ta": 1796538394.774, "rx": {"mem": 37200, "up": 95685, "type": "heartbeat"}}
+{"ta": 1796538394.774, "sent": {"cmd": "reboot", "hard": true, "id": 1}}
+{"ta": 1796538394.774, "mark": "reboot"}
+{"ta": 1796538394.834, "rx": {"reboot": "hard", "id": 1, "type": "bye"}}
+{"ta": 1796538419.737, "rx": {"mem": 41984, "up": 23679, "type": "heartbeat"}}
+{"ta": 1796538424.736, "rx": {"mem": 43136, "up": 28694, "type": "heartbeat"}}
+{"ta": 1796538429.778, "rx": {"mem": 42208, "up": 33713, "type": "heartbeat"}}
+{"ta": 1796538429.78, "sent": {"cmd": "fleet.scan", "id": 5002}}
+{"ta": 1796538430.007, "rx": {"cmd": "fleet.scan", "id": 5002, "type": "ok"}}
+{"ta": 1796538431.103, "rx": {"battery": 84, "mac": "B4:3A:45:8A:96:94", "g": [["tilt_rainbow", "o"], ["glow_shake", "o"], ["tap_color", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -28, "type": "status_report"}}
+{"ta": 1796538431.219, "rx": {"battery": 84, "mac": "B4:3A:45:8A:96:94", "g": [["tilt_rainbow", "o"], ["glow_shake", "o"], ["tap_color", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -28, "type": "status_report"}}
+{"ta": 1796538431.792, "rx": {"g": [["hot_potato", "o"], ["heart_colors", "o"]], "type": "status_report", "mac": "A0:F2:62:86:87:48", "role": "icon_display", "rssi": -57, "cls": "5094", "battery": null, "v": "0.2.0", "kind": "icon_display"}}
+{"ta": 1796538431.965, "rx": {"g": [["hot_potato", "o"], ["heart_colors", "o"]], "type": "status_report", "mac": "A0:F2:62:86:87:48", "role": "icon_display", "rssi": -57, "cls": "5094", "battery": null, "v": "0.2.0", "kind": "icon_display"}}
+{"ta": 1796538432.658, "rx": {"battery": 83, "mac": "B4:3A:45:8A:36:F4", "g": [["tilt_rainbow", "o"], ["glow_shake", "o"], ["tap_color", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -75, "type": "status_report"}}
+{"ta": 1796538432.766, "rx": {"battery": 83, "mac": "B4:3A:45:8A:36:F4", "g": [["tilt_rainbow", "o"], ["glow_shake", "o"], ["tap_color", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -75, "type": "status_report"}}
+{"ta": 1796538433.058, "rx": {"battery": 60, "mac": "B4:3A:45:8A:95:AC", "g": [], "v": "0.2.0", "kind": "wand", "rssi": -54, "type": "status_report"}}
+{"ta": 1796538433.285, "rx": {"battery": 60, "mac": "B4:3A:45:8A:95:AC", "g": [], "v": "0.2.0", "kind": "wand", "rssi": -54, "type": "status_report"}}
+{"ta": 1796538434.742, "rx": {"mem": 37952, "up": 38732, "type": "heartbeat"}}
+{"ta": 1796538435.859, "rx": {"n": 4, "type": "status_done"}}
+{"ta": 1796538436.824, "sent": {"cmd": "fleet.distribute", "slug": "tilt_rainbow", "macs": ["B4:3A:45:8A:96:94", "B4:3A:45:8A:36:F4"], "id": 5003}}
+{"ta": 1796538436.824, "mark": "distribute", "label": "first", "slug": "tilt_rainbow"}
+{"ta": 1796538436.877, "rx": {"total": 2, "id": 5003, "slug": "tilt_rainbow", "cmd": "fleet.distribute", "type": "ok"}}
+{"ta": 1796538436.877, "rx": {"mac": "B4:3A:45:8A:96:94", "total": 2, "ok": null, "done": 0, "why": "pushed", "type": "dist_progress"}}
+{"ta": 1796538439.011, "raw": "[ENX] offer /flash/games/tilt_rainbow.py -> B4:3A:45:8A:96:94 (4104 B, 17 chunks)"}
+{"ta": 1796538439.423, "rx": {"mac": "B4:3A:45:8A:36:F4", "total": 2, "ok": null, "done": 0, "why": "pushed", "type": "dist_progress"}}
+{"ta": 1796538439.78, "rx": {"mem": 35168, "up": 43745, "type": "heartbeat"}}
+{"ta": 1796538439.833, "raw": "[ENX] DONE /flash/games/tilt_rainbow.py -> B4:3A:45:8A:96:94: 4104 B in 819 ms, gets=3 frames=17 send_fail=0"}
+{"ta": 1796538440.065, "rx": {"id": null, "slug": "tilt_rainbow", "role": "wand", "wand": "B4:3A:45:8A:96:94", "ok": true, "type": "pull", "ms": 819, "why": null}}
+{"ta": 1796538440.065, "rx": {"mac": "B4:3A:45:8A:96:94", "total": 2, "ok": true, "done": 1, "why": null, "type": "dist_progress"}}
+{"ta": 1796538441.509, "raw": "[ENX] offer /flash/games/tilt_rainbow.py -> B4:3A:45:8A:36:F4 (4104 B, 17 chunks)"}
+{"ta": 1796538442.434, "raw": "[ENX] DONE /flash/games/tilt_rainbow.py -> B4:3A:45:8A:36:F4: 4104 B in 958 ms, gets=3 frames=17 send_fail=0"}
+{"ta": 1796538442.717, "rx": {"id": null, "slug": "tilt_rainbow", "role": "wand", "wand": "B4:3A:45:8A:36:F4", "ok": true, "type": "pull", "ms": 958, "why": null}}
+{"ta": 1796538442.717, "rx": {"mac": "B4:3A:45:8A:36:F4", "total": 2, "ok": true, "done": 2, "why": null, "type": "dist_progress"}}
+{"ta": 1796538442.956, "rx": {"ok": 2, "type": "dist_done", "done": 2, "total": 2}}
+{"ta": 1796538442.956, "mark": "round_end", "label": "first", "dd": {"ok": 2, "type": "dist_done", "done": 2, "total": 2}}
+{"ta": 1796538444.804, "rx": {"mem": 37072, "up": 48757, "type": "heartbeat"}}
+{"ta": 1796538445.976, "sent": {"cmd": "fleet.scan", "id": 5004}}
+{"ta": 1796538446.255, "rx": {"cmd": "fleet.scan", "id": 5004, "type": "ok"}}
+{"ta": 1796538447.24, "rx": {"battery": 84, "r": "tilt_rainbow", "mac": "B4:3A:45:8A:96:94", "g": [["glow_shake", "o"], ["tap_color", "o"], ["tilt_rainbow", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -30, "type": "status_report"}}
+{"ta": 1796538447.409, "rx": {"battery": 84, "r": "tilt_rainbow", "mac": "B4:3A:45:8A:96:94", "g": [["glow_shake", "o"], ["tap_color", "o"], ["tilt_rainbow", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -30, "type": "status_report"}}
+{"ta": 1796538447.763, "rx": {"g": [["hot_potato", "o"], ["heart_colors", "o"]], "type": "status_report", "mac": "A0:F2:62:86:87:48", "role": "icon_display", "rssi": -57, "cls": "5094", "battery": null, "v": "0.2.0", "kind": "icon_display"}}
+{"ta": 1796538447.874, "rx": {"g": [["hot_potato", "o"], ["heart_colors", "o"]], "type": "status_report", "mac": "A0:F2:62:86:87:48", "role": "icon_display", "rssi": -57, "cls": "5094", "battery": null, "v": "0.2.0", "kind": "icon_display"}}
+{"ta": 1796538448.794, "rx": {"battery": 83, "r": "tilt_rainbow", "mac": "B4:3A:45:8A:36:F4", "g": [["glow_shake", "o"], ["tap_color", "o"], ["tilt_rainbow", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -75, "type": "status_report"}}
+{"ta": 1796538448.976, "rx": {"battery": 83, "r": "tilt_rainbow", "mac": "B4:3A:45:8A:36:F4", "g": [["glow_shake", "o"], ["tap_color", "o"], ["tilt_rainbow", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -75, "type": "status_report"}}
+{"ta": 1796538449.377, "rx": {"battery": 60, "mac": "B4:3A:45:8A:95:AC", "g": [], "v": "0.2.0", "kind": "wand", "rssi": -54, "type": "status_report"}}
+{"ta": 1796538449.605, "rx": {"battery": 60, "mac": "B4:3A:45:8A:95:AC", "g": [], "v": "0.2.0", "kind": "wand", "rssi": -54, "type": "status_report"}}
+{"ta": 1796538449.779, "rx": {"mem": 37232, "up": 53758, "type": "heartbeat"}}
+{"ta": 1796538452.15, "rx": {"n": 4, "type": "status_done"}}
+{"ta": 1796538452.977, "sent": {"cmd": "fleet.distribute", "slug": "glow_shake", "macs": ["B4:3A:45:8A:96:94", "B4:3A:45:8A:36:F4"], "id": 5005}}
+{"ta": 1796538452.977, "mark": "distribute", "label": "second", "slug": "glow_shake"}
+{"ta": 1796538453.029, "rx": {"total": 2, "id": 5005, "slug": "glow_shake", "cmd": "fleet.distribute", "type": "ok"}}
+{"ta": 1796538453.254, "rx": {"mac": "B4:3A:45:8A:96:94", "total": 2, "ok": null, "done": 0, "why": "pushed", "type": "dist_progress"}}
+{"ta": 1796538454.358, "raw": "[ENX] offer /flash/games/glow_shake.py -> B4:3A:45:8A:96:94 (1798 B, 8 chunks)"}
+{"ta": 1796538454.804, "rx": {"mem": 33392, "up": 58767, "type": "heartbeat"}}
+{"ta": 1796538454.862, "raw": "[ENX] DONE /flash/games/glow_shake.py -> B4:3A:45:8A:96:94: 1798 B in 509 ms, gets=1 frames=8 send_fail=0"}
+{"ta": 1796538455.09, "rx": {"id": null, "slug": "glow_shake", "role": "wand", "wand": "B4:3A:45:8A:96:94", "ok": true, "type": "pull", "ms": 509, "why": null}}
+{"ta": 1796538455.09, "rx": {"mac": "B4:3A:45:8A:96:94", "total": 2, "ok": true, "done": 1, "why": null, "type": "dist_progress"}}
+{"ta": 1796538455.76, "rx": {"mac": "B4:3A:45:8A:36:F4", "total": 2, "ok": null, "done": 1, "why": "pushed", "type": "dist_progress"}}
+{"ta": 1796538457.0, "raw": "[ENX] offer /flash/games/glow_shake.py -> B4:3A:45:8A:36:F4 (1798 B, 8 chunks)"}
+{"ta": 1796538457.57, "raw": "[ENX] DONE /flash/games/glow_shake.py -> B4:3A:45:8A:36:F4: 1798 B in 593 ms, gets=1 frames=8 send_fail=0"}
+{"ta": 1796538457.859, "rx": {"id": null, "slug": "glow_shake", "role": "wand", "wand": "B4:3A:45:8A:36:F4", "ok": true, "type": "pull", "ms": 593, "why": null}}
+{"ta": 1796538457.859, "rx": {"mac": "B4:3A:45:8A:36:F4", "total": 2, "ok": true, "done": 2, "why": null, "type": "dist_progress"}}
+{"ta": 1796538457.918, "rx": {"ok": 2, "type": "dist_done", "done": 2, "total": 2}}
+{"ta": 1796538457.918, "mark": "round_end", "label": "second", "dd": {"ok": 2, "type": "dist_done", "done": 2, "total": 2}}
+{"ta": 1796538459.783, "rx": {"mem": 36656, "up": 63771, "type": "heartbeat"}}

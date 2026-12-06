@@ -1,0 +1,29 @@
+{"ta": 1796532221.095, "c": "A", "rx": {"mem": 43712, "up": 19109, "type": "heartbeat"}, "n": 48}
+{"ta": 1796532221.095, "c": "A", "sent": {"cmd": "reboot", "hard": true, "id": 1}}
+{"ta": 1796532221.15, "c": "A", "rx": {"reboot": "hard", "id": 1, "type": "bye"}, "n": 42}
+{"ta": 1796532246.5, "c": "A", "rx": {"mem": 42688, "up": 24143, "type": "heartbeat"}, "n": 48}
+{"ta": 1796532246.502, "c": "A", "sent": {"cmd": "identify", "id": 5002}}
+{"ta": 1796532246.557, "c": "A", "rx": {"nfc": true, "h": 240, "host_id": "004c", "device": "broadcast_dial", "nfc_kind": "click", "upload": 1, "id": 5002, "version": "0.1.0", "w": 240, "type": "identity"}, "n": 166}
+{"ta": 1796532248.537, "c": "A", "sent": {"cmd": "fleet.scan", "id": 5003}}
+{"ta": 1796532248.752, "c": "A", "rx": {"cmd": "fleet.scan", "id": 5003, "type": "ok"}, "n": 47}
+{"ta": 1796532250.081, "c": "A", "rx": {"battery": 83, "mac": "B4:3A:45:8A:96:94", "g": [["sparkle_pass", "o"], ["my_rainbow", "o"], ["glow_shake", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -40, "type": "status_report"}, "n": 183}
+{"ta": 1796532250.135, "c": "A", "rx": {"battery": 83, "mac": "B4:3A:45:8A:96:94", "g": [["sparkle_pass", "o"], ["my_rainbow", "o"], ["glow_shake", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -40, "type": "status_report"}, "n": 183}
+{"ta": 1796532251.495, "c": "A", "rx": {"mem": 39744, "up": 29156, "type": "heartbeat"}, "n": 48}
+{"ta": 1796532252.104, "c": "A", "rx": {"battery": 81, "mac": "B4:3A:45:8A:36:F4", "g": [["sparkle_pass", "o"], ["my_rainbow", "o"], ["glow_shake", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -63, "type": "status_report"}, "n": 183}
+{"ta": 1796532252.544, "c": "A", "rx": {"battery": 81, "mac": "B4:3A:45:8A:36:F4", "g": [["sparkle_pass", "o"], ["my_rainbow", "o"], ["glow_shake", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -63, "type": "status_report"}, "n": 183}
+{"ta": 1796532254.623, "c": "A", "rx": {"n": 2, "type": "status_done"}, "n": 31}
+{"ta": 1796532255.565, "c": "A", "sent": {"cmd": "fleet.distribute", "slug": "glow_shake", "macs": ["B4:3A:45:8A:96:94", "B4:3A:45:8A:36:F4"], "id": 5004}}
+{"ta": 1796532255.616, "c": "A", "rx": {"total": 2, "id": 5004, "slug": "glow_shake", "cmd": "fleet.distribute", "type": "ok"}, "n": 87}
+{"ta": 1796532255.616, "c": "A", "rx": {"mac": "B4:3A:45:8A:96:94", "total": 2, "ok": null, "done": 0, "why": "pushed", "type": "dist_progress"}, "n": 105}
+{"ta": 1796532256.499, "c": "A", "rx": {"mem": 37376, "up": 34164, "type": "heartbeat"}, "n": 48}
+{"ta": 1796532257.716, "c": "A", "raw": "[ENX] offer /flash/games/glow_shake.py -> B4:3A:45:8A:96:94 (1797 B, 8 chunks)"}
+{"ta": 1796532258.162, "c": "A", "rx": {"mac": "B4:3A:45:8A:36:F4", "total": 2, "ok": null, "done": 0, "why": "pushed", "type": "dist_progress"}, "n": 105}
+{"ta": 1796532258.712, "c": "A", "raw": "[ENX] DONE /flash/games/glow_shake.py -> B4:3A:45:8A:96:94: 1797 B in 1016 ms, gets=1 frames=8 send_fail=0"}
+{"ta": 1796532259.097, "c": "A", "rx": {"id": null, "slug": "glow_shake", "role": "wand", "wand": "B4:3A:45:8A:96:94", "ok": true, "type": "pull", "ms": 1016, "why": null}, "n": 132}
+{"ta": 1796532259.097, "c": "A", "rx": {"mac": "B4:3A:45:8A:96:94", "total": 2, "ok": true, "done": 1, "why": null, "type": "dist_progress"}, "n": 101}
+{"ta": 1796532260.798, "c": "A", "raw": "[ENX] offer /flash/games/glow_shake.py -> B4:3A:45:8A:36:F4 (1797 B, 8 chunks)"}
+{"ta": 1796532261.553, "c": "A", "rx": {"mem": 35248, "up": 39179, "type": "heartbeat"}, "n": 48}
+{"ta": 1796532261.935, "c": "A", "raw": "[ENX] DONE /flash/games/glow_shake.py -> B4:3A:45:8A:36:F4: 1797 B in 1166 ms, gets=1 frames=8 send_fail=0"}
+{"ta": 1796532262.319, "c": "A", "rx": {"id": null, "slug": "glow_shake", "role": "wand", "wand": "B4:3A:45:8A:36:F4", "ok": true, "type": "pull", "ms": 1166, "why": null}, "n": 132}
+{"ta": 1796532262.319, "c": "A", "rx": {"mac": "B4:3A:45:8A:36:F4", "total": 2, "ok": true, "done": 2, "why": null, "type": "dist_progress"}, "n": 101}
+{"ta": 1796532262.319, "c": "A", "rx": {"ok": 2, "type": "dist_done", "done": 2, "total": 2}, "n": 53}
