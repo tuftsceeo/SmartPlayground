@@ -58,7 +58,8 @@
 - **When a trial hits the bad state:** one same-port replug, then (on the first such trial only) a different port, then a clean Cmd-Shift-R, each followed by one Connect.
 - **Plus 3 trials** that navigate away and back instead of reloading.
 
-**Fix tests (prompt written once `fix-hub-state` is pushed and R has reported):**
+**Fix tests (prompt: `issue1-fix-prompt.md`, fix at `fix-hub-state` a20d7e2c; runs right after R unless R shows B):**
+- **H2a/H2b dropped from hardware:** the page doesn't expose the app, so they can't be forced. H1 plus a Connect reaches M1 and M2 on the baseline, and the node test covers the restore/Connect race (O2).
 - **A/B design:** 2 trials on the baseline (`test-sendhang-1205`) to show the forced state reaches the signature, then 10 on the fix.
 - **Signature (a FAIL):**
   - after a 10 s settle, the serial view shows a hub message while the badge isn't live;

@@ -125,3 +125,10 @@ The agent reports on branch `hw-send-hang-1205` (PROGRESS.md). The newest entry 
   - two candidate explanations: A, the new page holds the port; B, the hung page's hold outlives the reload.
 - **New prompt, `issue1-repro-prompt.md` (R):** reproduce on the demo build (Live_Page 5383fe01) with the Dial on its pre-`.mpy` files; 10 reload and 3 navigate-away trials; record which state the new page is in. It runs now and needs no fix.
 - **Fix session:** F5 and F6 go in a separate commit; F8 (release on `pagehide`) waits for R.
+
+## Entry 12 (2026-12-06 UTC)
+- **Fix pushed:** `fix-hub-state` a20d7e2c.
+  - 019502e2 has F1–F4 and F7; a20d7e2c adds F5/F6 on their own, so it can be dropped.
+  - Node: `hub_state_test` 25/25 (the baseline fails 15); the other 13 ChatBroadcast node tests pass (147).
+  - Coordinator review of the diff: matches the plan; no change requested.
+- **Fix-test prompt:** `issue1-fix-prompt.md` (H3, H1, H7, U). It runs right after R in the same sitting, unless R shows candidate B; then it stops after R.
