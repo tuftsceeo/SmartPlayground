@@ -247,6 +247,9 @@ class App {
         this._identifyNudgeTimer = null;
         this._reconnecting = false;
         this._reconnectAttempts = 0;
+        this._chosenIdle = false; // the teacher chose idle (Disconnect, Cancel, `released`): plugging in does nothing
+        this._lastPortGone = false; // our last port was unplugged; its 'connect' resets the attempt cap
+        this._closingPort = null; // in-flight device.disconnect() started by setLinkState (idle/lost)
         this._silenceLimitMs = SILENCE_LIMIT_MS;
         this._boxGames = []; // last games.list from the Box
         this._pendingReplaceSlug = null;
@@ -974,6 +977,9 @@ class App {
                 this.setLinkState('live');
             } else if (this.link.state === 'stuck' && obj?.type && obj.type !== 'repl') {
                 this.setLinkState('live');
+            } else if ((this.link.state === 'idle' || this.link.state === 'lost') && this._canAdopt()) {
+                dbgWarn('device', `adopted an open port (${label} in ${this.link.state}) → live`);
+                this.setLinkState('live');
             } else {
                 this.paintLink();
             }
@@ -1087,6 +1093,7 @@ class App {
             dbg('device', 'event: released');
             await this.device.disconnect();
             this.setLinkState('idle');
+            this._chosenIdle = true;
             toast('Disconnected.');
         });
         this.device.on('booting', (obj) => {
@@ -1121,8 +1128,12 @@ class App {
         // per-device) each time.
         if (navigator.serial && !this._globalSerialWired) {
             this._globalSerialWired = true;
-            navigator.serial.addEventListener('disconnect', () => {
+            navigator.serial.addEventListener('disconnect', (e) => {
                 dbgWarn('device', 'navigator.serial disconnect event fired');
+                if (this._isLastPort(e.target)) this._lastPortGone = true;
+                // Only our own port: another device's unplug (a wand on
+                // another port) must not drop the hub.
+                if (!e.target || e.target !== this.device.adapter?.port) return;
                 if (this.link.state !== 'idle' && this.link.state !== 'lost') {
                     this.onSerialDrop();
                 }
@@ -1132,8 +1143,14 @@ class App {
             // the moment the port is available again -- well before any
             // fixed timeout would give up. Device-agnostic: Box and Dial
             // both reopen the same way (see BboxDeviceLink.reconnect()).
-            navigator.serial.addEventListener('connect', () => {
+            navigator.serial.addEventListener('connect', (e) => {
                 dbg('device', 'navigator.serial connect event fired');
+                // Our port coming back after it dropped earns a fresh attempt
+                // budget; other devices' plug-ins may have used it up.
+                if (this._lastPortGone && this._isLastPort(e.target)) {
+                    this._lastPortGone = false;
+                    this._reconnectAttempts = 0;
+                }
                 this.tryAutoReconnect();
             });
             // A hidden tab never reopens the port (see tryAutoReconnect());
@@ -1165,7 +1182,10 @@ class App {
      * cap or the reboot timer.
      */
     async tryAutoReconnect() {
-        if (this.link.state !== 'rebooting' && this.link.state !== 'lost') return;
+        // Also from idle, unless the teacher chose it (Disconnect, Cancel,
+        // `released`): a device plugged in after an error should come back.
+        const s = this.link.state;
+        if (s !== 'rebooting' && s !== 'lost' && !(s === 'idle' && !this._chosenIdle)) return;
         // A hidden tab must not take the port from the tab the teacher is
         // using; the visibilitychange listener retries when it is shown.
         if (document.hidden) {
@@ -1195,6 +1215,23 @@ class App {
         } finally {
             this._reconnecting = false;
         }
+    }
+
+    /** True if `port` has the USB ids of the last port this link opened. */
+    _isLastPort(port) {
+        const last = this.device.adapter?._lastPortInfo;
+        let info = null;
+        try { info = port?.getInfo?.(); } catch { /* gone */ }
+        return !!(last && info && info.usbVendorId === last.usbVendorId
+            && info.usbProductId === last.usbProductId);
+    }
+
+    /** A message in idle or lost may promote to live only while the port is
+     *  open and read, and not while it is being closed (the last chunk of a
+     *  Disconnect, or setLinkState's close) or after the teacher chose idle. */
+    _canAdopt() {
+        return !this._closingPort && !this._chosenIdle && this.device.isConnected()
+            && !!this.device.adapter?.readLoopActive;
     }
 
     _noteMessage(obj) {
@@ -1242,7 +1279,16 @@ class App {
         } else {
             this._clearIdentifyNudge();
         }
+        if (state === 'opening' || state === 'waiting' || state === 'live') this._chosenIdle = false;
         if (state === 'idle' || state === 'lost') {
+            // No hidden open port: the UI must not say idle or lost while
+            // this page still holds the port (a later Connect into it fails).
+            if (!this._closingPort && this.device.isConnected()) {
+                dbgWarn('device', `${state} with the port still open — closing it`);
+                this._closingPort = this.device.disconnect()
+                    .catch((e) => dbgWarn('device', `closing the port failed: ${e.message}`))
+                    .finally(() => { this._closingPort = null; });
+            }
             this.link.boxMode = null;
             this.link.deviceInfo = null;
             this.link.detail = null;
@@ -1329,7 +1375,6 @@ class App {
                 dbgWarn('device', `watchdog silence ${age}ms > ${this._silenceLimitMs}`);
                 this.setLinkState('lost');
                 toast(`Lost the ${this.deviceShort()} — check the cable.`, true);
-                this.device.disconnect().catch(() => {});
             }
         }
     }
@@ -1361,11 +1406,18 @@ class App {
     _armRebootTimer() {
         this._clearRebootTimer();
         this._rebootTimer = setTimeout(() => {
-            if (this.link.state === 'rebooting') {
-                dbgWarn('device', 'reboot timer expired → lost');
-                this.setLinkState('lost');
-                toast(`The ${this.deviceShort()} did not come back — check the cable.`, true);
+            if (this.link.state !== 'rebooting') return;
+            // Port still open: the device never re-enumerated, so it may
+            // still answer -- no-answer, which any message promotes to live.
+            if (this.device.isConnected()) {
+                dbgWarn('device', 'reboot timer expired with the port still open → no-answer');
+                this.setLinkState('no-answer');
+                toast(`The ${this.deviceShort()} isn't answering. If it stays quiet, try Restart the ${this.deviceShort()}.`, true);
+                return;
             }
+            dbgWarn('device', 'reboot timer expired → lost');
+            this.setLinkState('lost');
+            toast(`The ${this.deviceShort()} did not come back — check the cable.`, true);
         }, REBOOT_LIMIT_MS);
     }
 
@@ -1379,8 +1431,7 @@ class App {
     onSerialDrop() {
         // Legacy path — real unplug goes through adapter onClose → 'close'.
         dbgWarn('device', 'onSerialDrop (navigator.serial) — delegating to lost');
-        this.device.disconnect().catch(() => {});
-        this.setLinkState('lost');
+        this.setLinkState('lost'); // closes the port (setLinkState)
         toast(`${this.deviceProduct()} disconnected — check the cable.`, true);
     }
 
@@ -2972,6 +3023,8 @@ class App {
     async onConnect(kind) {
         dbg('app', `onConnect(${kind}) — requesting serial port`);
         if (this.device.kind !== kind) {
+            // Close the old link first, or the page keeps its port open.
+            try { await this.device.disconnect(); } catch (e) { dbgWarn('device', `old link disconnect: ${e.message}`); }
             this.device = kind === 'wand' ? createWandDeviceLink() : createDeviceLink();
             this._boxGames = []; // stale Box/Dial library from a previous session must not leak in
             this.setupDeviceListeners();
@@ -3055,6 +3108,7 @@ class App {
             this._clearRebootTimer();
             await this.device.disconnect();
             this.setLinkState('idle');
+            this._chosenIdle = true;
             toast('Canceled.');
             return;
         }
@@ -3062,6 +3116,7 @@ class App {
             dbg('app', 'toggleConnect() — disconnecting');
             await this.device.disconnect();
             this.setLinkState('idle');
+            this._chosenIdle = true;
             toast('Disconnected.');
             return;
         }

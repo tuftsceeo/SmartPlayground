@@ -133,6 +133,7 @@ export class BboxDeviceLink {
   }
 
   _attachJson() {
+    this.json?.stop(); // a Connect that kept the already-open port re-attaches; drop the old link first
     const json = new BboxLink(this.adapter);
     json.start();
     this.json = json;

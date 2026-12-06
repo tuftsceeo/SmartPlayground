@@ -32,14 +32,17 @@ async function closeQuietly(port, reader, writer) {
   try { await port?.close(); } catch { /* closed */ }
 }
 
-/** open(), closing first if this page still holds the port open from an earlier session. */
-async function openPort(port, baudRate) {
+/** open(), closing first if this page still holds the port open from an earlier session.
+ *  When the port is the adapter's own, its read loop holds the stream lock and
+ *  close() would refuse, so the adapter's disconnect() closes it instead. */
+async function openPort(port, baudRate, adapter) {
   try {
     await port.open({ baudRate });
   } catch (e) {
     if (e.name !== "InvalidStateError") throw e;
     logWarn("port already open from an earlier session -- closing and reopening");
-    await closeQuietly(port, null, null);
+    if (adapter && port === adapter.port) await adapter.disconnect();
+    else await closeQuietly(port, null, null);
     await port.open({ baudRate });
   }
 }
@@ -61,6 +64,7 @@ export class SerialAdapter {
     this._closeFired = false;
     this.lastOpenError = null; // {name, message, port} of the last failed open() -- App tells a busy port apart (portBusy.js)
     this._lastPortInfo = null; // {usbVendorId, usbProductId} of the last port opened via connect() -- lets reopenLastPort() find it again in getPorts() without a new requestPort() prompt
+    this._openLock = null; // one open at a time: a reload's reopenLastPort() and a Connect click can race on the same SerialPort
     this._wireGlobalDisconnect();
   }
 
@@ -105,6 +109,34 @@ export class SerialAdapter {
     return this.port !== null && this.port.readable !== null;
   }
 
+  /** Run fn() after any open already in flight has finished. */
+  async _locked(fn) {
+    const prev = this._openLock;
+    let release;
+    this._openLock = new Promise((r) => { release = r; });
+    try {
+      await prev;
+      return await fn();
+    } finally {
+      release();
+    }
+  }
+
+  /**
+   * Before opening `port`: true if it is already ours, open, with the read
+   * loop running -- keep it (a reopen would toggle DTR/RTS). Any other port
+   * this adapter still holds is closed first, so the page never keeps a
+   * second port open behind the UI's back.
+   */
+  async _keepOrRelease(port) {
+    if (port === this.port && this.isConnected() && this.readLoopActive) {
+      logInfo("port already open in this page -- keeping it", describePort(port));
+      return true;
+    }
+    if (this.port) await this.disconnect();
+    return false;
+  }
+
   async connect(opts = {}) {
     this.lastOpenError = null;
     if (!("serial" in navigator)) {
@@ -118,28 +150,31 @@ export class SerialAdapter {
     logInfo("port selected", describePort(port));
 
     const baudRate = opts.baudRate ?? 115200;
-    await this._staleClose;
-    try {
-      await openPort(port, baudRate);
-    } catch (e) {
-      this.lastOpenError = { name: e.name, message: e.message, port: describePort(port) };
-      throw e;
-    }
-    logInfo(`port.open({ baudRate: ${baudRate} }) OK`, {
-      readable: !!port.readable,
-      writable: !!port.writable,
+    await this._locked(async () => {
+      if (await this._keepOrRelease(port)) return;
+      await this._staleClose;
+      try {
+        await openPort(port, baudRate, this);
+      } catch (e) {
+        this.lastOpenError = { name: e.name, message: e.message, port: describePort(port) };
+        throw e;
+      }
+      logInfo(`port.open({ baudRate: ${baudRate} }) OK`, {
+        readable: !!port.readable,
+        writable: !!port.writable,
+      });
+
+      this.port = port;
+      this.reader = port.readable.getReader();
+      this.writer = port.writable.getWriter();
+      this.readBuf = "";
+      this._rxBytes = 0;
+      this._txBytes = 0;
+      this._lastPortInfo = describePort(port);
+
+      await this.logSignals("after open");
+      this._startReadLoop();
     });
-
-    this.port = port;
-    this.reader = port.readable.getReader();
-    this.writer = port.writable.getWriter();
-    this.readBuf = "";
-    this._rxBytes = 0;
-    this._txBytes = 0;
-    this._lastPortInfo = describePort(port);
-
-    await this.logSignals("after open");
-    this._startReadLoop();
   }
 
   /**
@@ -194,25 +229,28 @@ export class SerialAdapter {
       logInfo("reopenLastPort: no previously granted port matches", this._lastPortInfo);
       return false;
     }
-    try {
-      const baudRate = opts.baudRate ?? 115200;
-      await this._staleClose;
-      await openPort(match, baudRate);
-    } catch (e) {
-      logWarn(`reopenLastPort: open() failed: ${e.message}`);
-      this.lastOpenError = { name: e.name, message: e.message, port: describePort(match) };
-      return false;
-    }
-    logInfo("reopenLastPort: reopened without prompting", describePort(match));
-    this.port = match;
-    this.reader = match.readable.getReader();
-    this.writer = match.writable.getWriter();
-    this.readBuf = "";
-    this._rxBytes = 0;
-    this._txBytes = 0;
-    await this.logSignals("after reopen");
-    this._startReadLoop();
-    return true;
+    return this._locked(async () => {
+      try {
+        if (await this._keepOrRelease(match)) return true;
+        const baudRate = opts.baudRate ?? 115200;
+        await this._staleClose;
+        await openPort(match, baudRate, this);
+      } catch (e) {
+        logWarn(`reopenLastPort: open() failed: ${e.message}`);
+        this.lastOpenError = { name: e.name, message: e.message, port: describePort(match) };
+        return false;
+      }
+      logInfo("reopenLastPort: reopened without prompting", describePort(match));
+      this.port = match;
+      this.reader = match.readable.getReader();
+      this.writer = match.writable.getWriter();
+      this.readBuf = "";
+      this._rxBytes = 0;
+      this._txBytes = 0;
+      await this.logSignals("after reopen");
+      this._startReadLoop();
+      return true;
+    });
   }
 
   /**
