@@ -247,8 +247,7 @@ class App {
         this._identifyNudgeTimer = null;
         this._reconnecting = false;
         this._reconnectAttempts = 0;
-        this._chosenIdle = false; // the teacher chose idle (Disconnect, Cancel, `released`): plugging in does nothing
-        this._lastPortGone = false; // our last port was unplugged; its 'connect' resets the attempt cap
+        this._chosenIdle = false; // the teacher chose idle (Disconnect, Cancel, `released`): no adopting a late message
         this._closingPort = null; // in-flight device.disconnect() started by setLinkState (idle/lost)
         this._silenceLimitMs = SILENCE_LIMIT_MS;
         this._boxGames = []; // last games.list from the Box
@@ -1128,12 +1127,8 @@ class App {
         // per-device) each time.
         if (navigator.serial && !this._globalSerialWired) {
             this._globalSerialWired = true;
-            navigator.serial.addEventListener('disconnect', (e) => {
+            navigator.serial.addEventListener('disconnect', () => {
                 dbgWarn('device', 'navigator.serial disconnect event fired');
-                if (this._isLastPort(e.target)) this._lastPortGone = true;
-                // Only our own port: another device's unplug (a wand on
-                // another port) must not drop the hub.
-                if (!e.target || e.target !== this.device.adapter?.port) return;
                 if (this.link.state !== 'idle' && this.link.state !== 'lost') {
                     this.onSerialDrop();
                 }
@@ -1143,14 +1138,8 @@ class App {
             // the moment the port is available again -- well before any
             // fixed timeout would give up. Device-agnostic: Box and Dial
             // both reopen the same way (see BboxDeviceLink.reconnect()).
-            navigator.serial.addEventListener('connect', (e) => {
+            navigator.serial.addEventListener('connect', () => {
                 dbg('device', 'navigator.serial connect event fired');
-                // Our port coming back after it dropped earns a fresh attempt
-                // budget; other devices' plug-ins may have used it up.
-                if (this._lastPortGone && this._isLastPort(e.target)) {
-                    this._lastPortGone = false;
-                    this._reconnectAttempts = 0;
-                }
                 this.tryAutoReconnect();
             });
             // A hidden tab never reopens the port (see tryAutoReconnect());
@@ -1182,10 +1171,7 @@ class App {
      * cap or the reboot timer.
      */
     async tryAutoReconnect() {
-        // Also from idle, unless the teacher chose it (Disconnect, Cancel,
-        // `released`): a device plugged in after an error should come back.
-        const s = this.link.state;
-        if (s !== 'rebooting' && s !== 'lost' && !(s === 'idle' && !this._chosenIdle)) return;
+        if (this.link.state !== 'rebooting' && this.link.state !== 'lost') return;
         // A hidden tab must not take the port from the tab the teacher is
         // using; the visibilitychange listener retries when it is shown.
         if (document.hidden) {
@@ -1215,15 +1201,6 @@ class App {
         } finally {
             this._reconnecting = false;
         }
-    }
-
-    /** True if `port` has the USB ids of the last port this link opened. */
-    _isLastPort(port) {
-        const last = this.device.adapter?._lastPortInfo;
-        let info = null;
-        try { info = port?.getInfo?.(); } catch { /* gone */ }
-        return !!(last && info && info.usbVendorId === last.usbVendorId
-            && info.usbProductId === last.usbProductId);
     }
 
     /** A message in idle or lost may promote to live only while the port is

@@ -110,7 +110,7 @@ function methodSource(src, header) {
 }
 const appSrc = readFileSync(resolve(ROOT, "js/app.js"), "utf8");
 const METHODS = [
-  "setupDeviceListeners() {", "async tryAutoReconnect() {", "_isLastPort(port) {", "_canAdopt() {",
+  "setupDeviceListeners() {", "async tryAutoReconnect() {", "_canAdopt() {",
   "_noteMessage(obj) {", "setLinkState(state) {", "_armRebootTimer() {", "_clearRebootTimer() {",
   "onSerialDrop() {", "async onConnect(kind) {", "async restoreLinkAfterReload() {", "async toggleConnect() {",
   "deviceNoun() {",
@@ -150,7 +150,7 @@ function makeApp() {
     device: createDeviceLink(),
     link: { state: "idle", boxMode: null, deviceInfo: null, lastMsgAt: 0, waitingSince: 0, detail: null },
     _rebootTimer: null, _reconnecting: false, _reconnectAttempts: 0, _silenceLimitMs: 15000,
-    _chosenIdle: false, _lastPortGone: false, _closingPort: null, _boxGames: [],
+    _chosenIdle: false, _closingPort: null, _boxGames: [],
     pendingSendAfterConnect: false, tagWrites: {},
     paintLink() {}, _armIdentifyNudge() {}, _clearIdentifyNudge() {}, _startWatchdog() {},
     deviceShort: () => "teacher hub", deviceProduct: () => "Teacher hub",
@@ -326,6 +326,27 @@ await t("O2 reversed: Connect first, then the restore reopen, ends live with no 
   await app.device.disconnect();
 });
 
+await t("O2: reload restore's open() succeeds, then a second Connect picks the same port: live, no error", async () => {
+  reset();
+  const p = new FakePort(...HUB_IDS);
+  serial.granted = [p];
+  sessionStorage.setItem("cb.lastSerialPort", JSON.stringify(p.info));
+  const app = freshApp();
+  await app.restoreLinkAfterReload();
+  assert.ok(p.isOpen);
+  assert.equal(app.link.state, "waiting");
+  serial.pick = p;
+  await app.onConnect("box");
+  assert.equal(errText(), "");
+  assert.equal(p.opens, 1);
+  assert.equal(app.link.state, "waiting");
+  p.send({ type: "identity", device: "broadcast_dial" });
+  await tick(5);
+  assert.equal(app.link.state, "live");
+  assert.equal(logs.filter(([k]) => k === "error").length, 0, JSON.stringify(logs.filter(([k]) => k === "error")));
+  await app.device.disconnect();
+});
+
 // ---- M2 + F3 at app level ----------------------------------------------------
 await t("F3 app: Connect into the port the page still holds (UI idle) works, no error", async () => {
   reset();
@@ -453,114 +474,6 @@ await t("F4 guard: a user Disconnect ends idle even if a heartbeat follows", asy
   assert.equal(p.isOpen, false);
   app.device._emit("heartbeat", { type: "heartbeat" });
   assert.equal(app.link.state, "idle");
-});
-
-// ---- F5: our port only -----------------------------------------------------------
-await t("F5: another device's unplug leaves the hub live; our port's unplug drops it", async () => {
-  reset();
-  const p = new FakePort(...HUB_IDS);
-  const wand = new FakePort(...WAND_IDS);
-  const app = freshApp();
-  await connectLive(app, p);
-  serial.fire("disconnect", wand);
-  assert.equal(app.link.state, "live");
-  assert.ok(p.isOpen);
-  serial.fire("disconnect", p);
-  assert.equal(app.link.state, "lost");
-  await app._closingPort;
-  assert.equal(p.isOpen, false);
-});
-
-// ---- F6: plugging in -------------------------------------------------------------
-await t("F6: replugging our port after the cap was used up reconnects", async () => {
-  reset();
-  const p = new FakePort(...HUB_IDS);
-  const wand = new FakePort(...WAND_IDS);
-  const app = freshApp();
-  await connectLive(app, p);
-  serial.granted = [wand]; // the hub is unplugged: not in getPorts()
-  p.yank();
-  await tick(10);
-  assert.equal(app.link.state, "lost");
-  serial.fire("disconnect", p);
-  // A wand plugged in and out twice uses up the attempt cap.
-  serial.fire("connect", wand); await tick(10);
-  serial.fire("connect", wand); await tick(10);
-  assert.equal(app._reconnectAttempts, 2);
-  serial.granted = [wand, p]; // the hub comes back on the same port
-  serial.fire("connect", p);
-  await tick(20);
-  assert.equal(app.link.state, "waiting");
-  p.send({ type: "heartbeat" });
-  await tick(5);
-  assert.equal(app.link.state, "live");
-  await app.device.disconnect();
-});
-
-await t("F6: another device's 'connect' does not reset the cap", async () => {
-  reset();
-  const app = freshApp();
-  app.device.adapter._lastPortInfo = { usbVendorId: HUB_IDS[0], usbProductId: HUB_IDS[1] };
-  app.link.state = "lost";
-  app._lastPortGone = true;
-  app._reconnectAttempts = 2;
-  serial.fire("connect", new FakePort(...WAND_IDS));
-  await tick(5);
-  assert.equal(app._reconnectAttempts, 2);
-  assert.equal(app._lastPortGone, true);
-});
-
-await t("F6: idle after an error reconnects when the hub is plugged in", async () => {
-  reset();
-  const p = new FakePort(...HUB_IDS);
-  const app = freshApp();
-  await connectLive(app, p);
-  serial.granted = [];
-  p.yank();
-  await tick(10);
-  serial.fire("disconnect", p);
-  serial.pick = null; // the Connect click finds nothing
-  await app.onConnect("box");
-  assert.equal(app.link.state, "idle");
-  assert.equal(app._chosenIdle, false);
-  serial.granted = [p];
-  serial.fire("connect", p);
-  await tick(20);
-  assert.equal(app.link.state, "waiting");
-  await app.device.disconnect();
-});
-
-await t("F6: after the teacher's Disconnect, plugging in does nothing; the first Connect works", async () => {
-  reset();
-  const p = new FakePort(...HUB_IDS);
-  const app = freshApp();
-  await connectLive(app, p);
-  await app.toggleConnect();
-  assert.equal(app.link.state, "idle");
-  serial.fire("disconnect", p);
-  serial.fire("connect", p);
-  await tick(20);
-  assert.equal(app.link.state, "idle");
-  assert.equal(p.isOpen, false);
-  serial.pick = p;
-  await app.onConnect("box");
-  assert.equal(errText(), "");
-  assert.equal(app.link.state, "waiting");
-  await app.device.disconnect();
-});
-
-await t("F6: Cancel during rebooting is a chosen idle too", async () => {
-  reset();
-  const app = freshApp();
-  app.device.adapter._lastPortInfo = { usbVendorId: HUB_IDS[0], usbProductId: HUB_IDS[1] };
-  app.setLinkState("rebooting");
-  await app.toggleConnect();
-  assert.equal(app.link.state, "idle");
-  assert.equal(app._chosenIdle, true);
-  let reopens = 0;
-  app.device.reconnect = async () => { reopens++; return true; };
-  await app.tryAutoReconnect();
-  assert.equal(reopens, 0);
 });
 
 // ---- F7: kind swap ----------------------------------------------------------------
