@@ -85,3 +85,12 @@ The agent reports on branch `hw-send-hang-1205` (PROGRESS.md). The newest entry 
 ## Entry 1 (2026-12-05 13:20 UTC)
 - **Status:** no change. Run the v3 sequence (S, P, C, A, End).
 - **Retest coming:** once the fix branches are ready, an entry here will say `RETEST READY` and name the retest prompt's path on this branch. Until then, after End, keep polling as your prompt says.
+
+## Entry 8 (2026-12-06 UTC)
+- **Prompt revised to v2:** `mpy-and-browser-prompt.md` now runs repeated trials with a clean start each time, rotating three silent test games.
+  - **Issue 2:** 20 terminal trials, then 10 in the app.
+  - **Issue 3:** 10 unplug trials.
+  - **Issue 1:** 10 unplug trials, plus 2 observation-only trials with two visible windows.
+  - **Busy messages:** 3 trials each.
+- **Failed trials are recorded, not stops.**
+- **Pushes:** after Part 1, then again after Part 2.
