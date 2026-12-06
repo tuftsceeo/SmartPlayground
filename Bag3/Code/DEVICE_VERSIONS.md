@@ -74,6 +74,7 @@ list in its `manifest.js`, copied to `/flash`.
 |---|---|---|---|---|---|
 | `14:C1:9F:D5:51:C0` | `de3404fe` | 2026-12-03 | 2: `fleet.py` `bbox_server.py` | Identity, heartbeats after reset | All 12 custom games removed 2026-12-03 |
 | `14:C1:9F:D4:CD:64` | `de3404fe` | 2026-12-03 | 2: `fleet.py` `bbox_server.py` | Heartbeats for 25 s | All custom games removed 2026-12-03 (10 files) |
+| `14:C1:9F:D4:CD:64` | `origin/fix-dial-mpy` (2be800c0) | 2026-12-06 | 14 modules as `.mpy` (`mpy/*.mpy`) + `main.py`, each matching `/flash/<name>.py` deleted; source changed for 1: `bbox_server` (was b9cc4222) | Listing: no `.py` left for any installed `.mpy`; all `.mpy` + `main.py` match sp-mpy by sha256 (`hw_bench/logs/2026-12-05-send-hang/MP_box_post_listing.txt`); after a user replug, heartbeat `up` 10184 | **Bench test of fix-dial-mpy, not field firmware.** Was carrying narrator code (`narrator_ui.py`, `phrases.py` left on `/flash`); not backed up (on another branch, per user). Installed with the README chain minus its final `reset`; JSON-link hard reboots only. Test games `glow_shake`, `tap_color`, `tilt_rainbow` copied to `/flash/games/` in the same call. 2026-12-06 MPY_BROWSER Part 1b |
 
 ## Broadcast Dials
 

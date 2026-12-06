@@ -1,0 +1,33 @@
+{"ta": 1796559169.707, "rx": {"mem": 8169616, "up": 89201, "type": "heartbeat"}}
+{"ta": 1796559169.708, "sent": {"cmd": "reboot", "hard": true, "id": 1}}
+{"ta": 1796559169.708, "mark": "reboot"}
+{"ta": 1796559169.765, "rx": {"reboot": "hard", "id": 1, "type": "bye"}}
+{"ta": 1796559195.568, "rx": {"mem": 8172928, "up": 24401, "type": "heartbeat"}}
+{"ta": 1796559200.524, "rx": {"mem": 8174272, "up": 29414, "type": "heartbeat"}}
+{"ta": 1796559205.564, "rx": {"mem": 8172256, "up": 34433, "type": "heartbeat"}}
+{"ta": 1796559205.626, "sent": {"cmd": "fleet.scan", "id": 5002}}
+{"ta": 1796559205.957, "rx": {"cmd": "fleet.scan", "id": 5002, "type": "ok"}}
+{"ta": 1796559207.209, "rx": {"battery": 85, "mac": "B4:3A:45:8A:96:94", "g": [["tilt_rainbow", "o"], ["glow_shake", "o"], ["tap_color", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -42, "type": "status_report"}}
+{"ta": 1796559207.324, "rx": {"battery": 85, "mac": "B4:3A:45:8A:96:94", "g": [["tilt_rainbow", "o"], ["glow_shake", "o"], ["tap_color", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -42, "type": "status_report"}}
+{"ta": 1796559207.62, "rx": {"g": [["hot_potato", "o"], ["heart_colors", "o"]], "type": "status_report", "mac": "A0:F2:62:86:87:48", "role": "icon_display", "rssi": -57, "cls": "5094", "battery": null, "v": "0.2.0", "kind": "icon_display"}}
+{"ta": 1796559208.036, "rx": {"g": [["hot_potato", "o"], ["heart_colors", "o"]], "type": "status_report", "mac": "A0:F2:62:86:87:48", "role": "icon_display", "rssi": -57, "cls": "5094", "battery": null, "v": "0.2.0", "kind": "icon_display"}}
+{"ta": 1796559208.691, "rx": {"battery": 82, "mac": "B4:3A:45:8A:36:F4", "g": [["tilt_rainbow", "o"], ["glow_shake", "o"], ["tap_color", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -77, "type": "status_report"}}
+{"ta": 1796559208.744, "rx": {"battery": 82, "mac": "B4:3A:45:8A:36:F4", "g": [["tilt_rainbow", "o"], ["glow_shake", "o"], ["tap_color", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -77, "type": "status_report"}}
+{"ta": 1796559210.565, "rx": {"mem": 8168096, "up": 39454, "type": "heartbeat"}}
+{"ta": 1796559211.841, "rx": {"n": 3, "type": "status_done"}}
+{"ta": 1796559212.648, "sent": {"cmd": "fleet.distribute", "slug": "tilt_rainbow", "macs": ["B4:3A:45:8A:96:94", "B4:3A:45:8A:36:F4"], "id": 5003}}
+{"ta": 1796559212.648, "mark": "distribute", "label": "first", "slug": "tilt_rainbow"}
+{"ta": 1796559212.7, "rx": {"total": 2, "id": 5003, "slug": "tilt_rainbow", "cmd": "fleet.distribute", "type": "ok"}}
+{"ta": 1796559212.701, "rx": {"mac": "B4:3A:45:8A:96:94", "total": 2, "ok": null, "done": 0, "why": "pushed", "type": "dist_progress"}}
+{"ta": 1796559214.744, "raw": "[ENX] offer /flash/games/tilt_rainbow.py -> B4:3A:45:8A:96:94 (4104 B, 17 chunks)"}
+{"ta": 1796559215.263, "rx": {"mac": "B4:3A:45:8A:36:F4", "total": 2, "ok": null, "done": 0, "why": "pushed", "type": "dist_progress"}}
+{"ta": 1796559215.608, "raw": "[ENX] DONE /flash/games/tilt_rainbow.py -> B4:3A:45:8A:96:94: 4104 B in 866 ms, gets=3 frames=17 send_fail=0"}
+{"ta": 1796559215.72, "rx": {"id": null, "slug": "tilt_rainbow", "role": "wand", "wand": "B4:3A:45:8A:96:94", "ok": true, "type": "pull", "ms": 866, "why": null}}
+{"ta": 1796559215.72, "rx": {"mac": "B4:3A:45:8A:96:94", "total": 2, "ok": true, "done": 1, "why": null, "type": "dist_progress"}}
+{"ta": 1796559215.832, "rx": {"mem": 8159248, "up": 44715, "type": "heartbeat"}}
+{"ta": 1796559217.52, "raw": "[ENX] offer /flash/games/tilt_rainbow.py -> B4:3A:45:8A:36:F4 (4104 B, 17 chunks)"}
+{"ta": 1796559218.587, "raw": "[ENX] DONE /flash/games/tilt_rainbow.py -> B4:3A:45:8A:36:F4: 4104 B in 1069 ms, gets=3 frames=17 send_fail=0"}
+{"ta": 1796559218.699, "rx": {"id": null, "slug": "tilt_rainbow", "role": "wand", "wand": "B4:3A:45:8A:36:F4", "ok": true, "type": "pull", "ms": 1069, "why": null}}
+{"ta": 1796559218.699, "rx": {"mac": "B4:3A:45:8A:36:F4", "total": 2, "ok": true, "done": 2, "why": null, "type": "dist_progress"}}
+{"ta": 1796559218.699, "rx": {"ok": 2, "type": "dist_done", "done": 2, "total": 2}}
+{"ta": 1796559218.7, "mark": "round_end", "label": "first", "dd": {"ok": 2, "type": "dist_done", "done": 2, "total": 2}}

@@ -111,7 +111,61 @@ Same install, JSON-link hard reboot, no wand reset.
 
 No failures.
 
-**Part 1b (Box):** next, after the user swaps the Box in for the Dial.
+## Part 1b: Broadcast Box as .mpy
+
+- **Device:**
+  - Box 14:C1:9F:D4:CD:64 on usbmodem3101, after the user unplugged the Dial and plugged the Box into the same port;
+  - before the install it was carrying narrator code.
+- **`sys.implementation`:**
+  - `micropython` 1.27.0 on `M5STACK StickS3 with ESP32-S3-PICO-1`, `_mpy` 11014, so the check passed;
+  - `MP_box_pre_listing.txt` has the full listing.
+- **Backup:** none, because the user said the Box's files are on another branch.
+- **Install:**
+  - the BroadcastBox README chain from sp-mpy 2be800c0: `resume fs cp mpy/*.mpy :/flash/` + `fs cp main.py :/flash/` + `exec` deleting each `.py` that has an `.mpy`;
+  - the README's final `mpremote reset` was **not** run;
+  - the three `fixtures/` games went to `/flash/games/` in the same call, because the Box has no JSON-link file upload (`MP_box_install.txt`).
+- **Verify** (`MP_box_post_listing.txt`):
+  - no `.py` remains for any of the 14 installed `.mpy`;
+  - all 14 `.mpy`, `main.py` and the three games match by sha256;
+  - source changed for 1 module, `bbox_server` (was b9cc4222);
+  - the other 13 match the sp-mpy sources (`MP_box_changed_modules.txt`);
+  - `narrator_ui.py`, `phrases.py` and the other non-module files were left on `/flash`;
+  - row added to `DEVICE_VERSIONS.md`.
+- **Start:**
+  - the user unplugged and replugged the Box;
+  - a passive read at once got `Errno 6 Device not configured`;
+  - after 20 s untouched, the first heartbeat at 11:59:49 had `up` 10184.
+- **Trials:** 10, with the same per-trial steps as Part 1 (`MP_B_t<N>.jsonl`; steps in `MP_trials.txt`).
+- **Missing `bye` in B_t5:**
+  - the hard reboot was sent after the heartbeat at 12:06:24.678;
+  - no `bye` was read before the port dropped (`Errno 6` at 12:06:26.188);
+  - the port came back, and the first heartbeat was 12:06:56.109rst heartbeat {"mem": 8174400, "up": 29987, "type": "heartbeat"};
+  - the trial went on.
+  - Every other trial's reboot got a `bye`.
+
+| Trial | Send | Game | Start (UTC) | NO_MEM | dist_done ok | 96:94 pull | 36:F4 pull | To dist_done (s) | Largest heartbeat gap (s) |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | first | glow_shake | 12:00:59 | 0 | 2 | True 1807 | True 895 | 6.5 | 5.1 |
+| 2 | first | tap_color | 12:02:34 | 0 | 2 | True 2020 | True 981 | 6.8 | 5.1 |
+| 3 | first | tilt_rainbow | 12:04:05 | 0 | 2 | True 1533 | True 1174 | 6.2 | 5.0 |
+| 4 | first | glow_shake | 12:05:36 | 0 | 2 | True 1301 | True 1217 | 6.1 | 5.0 |
+| 5 | first | tap_color | 12:07:13 | 0 | 2 | True 1443 | True 1247 | 6.3 | 5.0 |
+| 5 | second | tilt_rainbow | 12:07:29 | 0 | 2 | True 1231 | True 1150 | 4.9 | 5.0 |
+| 6 | first | tilt_rainbow | 12:09:00 | 0 | 2 | True 1715 | True 1685 | 6.6 | 5.0 |
+| 7 | first | glow_shake | 12:10:31 | 0 | 2 | True 1006 | True 1843 | 5.8 | 5.0 |
+| 8 | first | tap_color | 12:12:01 | 0 | 2 | True 1169 | True 966 | 6.0 | 5.0 |
+| 9 | first | tilt_rainbow | 12:13:32 | 0 | 2 | True 1283 | True 1034 | 6.1 | 5.3 |
+| 10 | first | glow_shake | 12:15:04 | 0 | 2 | True 1226 | True 989 | 6.0 | 5.3 |
+| 10 | second | tap_color | 12:15:20 | 0 | 2 | True 1118 | True 957 | 4.7 | 5.3 |
+
+**Tally, Part 1b:**
+
+| Sends | dist_done ok=2 | NO_MEM | Pulls True |
+|---|---|---|---|
+| 10 first sends | 10 | 0 in every send | 20 of 20 |
+| 2 second sends | 2 | 0 in every send | 4 of 4 |
+
+No failed sends. One missed `bye` (B_t5).
 
 ## Part 2
 

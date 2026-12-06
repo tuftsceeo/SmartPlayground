@@ -1272,3 +1272,586 @@
 06:35:31.396 MEMSPAN tag=import:tilt_rainbow ms=214 dgcu=5584 gcf=177232 idf=51872
 06:35:31.415 {"slug": "tilt_rainbow", "type": "game_start"}
 06:35:31.416   tilt_rainbow does not take 8 arguments; trying 7
+11:59:56.257 HOST trial MP_B_t1: after reset
+11:59:56.378 ESP-ROM:esp32c6-20220919
+11:59:56.379 Build:Sep 19 2022
+11:59:56.380 rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+11:59:56.380 Saved PC:0x4001975a
+11:59:56.380 SPIWP:0xee
+11:59:56.381 mode:DIO, clock div:2
+11:59:56.382 load:0x40875730,len:0xdbc
+11:59:56.384 load:0x4086b910,len:0xc34
+11:59:56.387 load:0x4086e610,len:0x2e3c
+11:59:56.393 entry 0x4086b910
+11:59:57.722 [hubtype] wand (25 LEDs)
+12:00:00.428 MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+12:00:00.622 # booting -- Ctrl-C within 2s to stay at the REPL
+12:00:00.814 # 2...
+12:00:01.815 # 1...
+12:00:02.815 
+12:00:02.819 ==================================================
+12:00:02.819   PlaygroundV5 -- Multi-Trigger Event Engine
+12:00:02.819   Hub type: wand
+12:00:02.819   Boot: fast
+12:00:02.829 ==================================================
+12:00:02.999   ESPNow: active (MAC: B4:3A:45:8A:96:94)
+12:00:03.675   Battery: 4.06V, 84.8%
+12:00:03.731   PN532 firmware 1.6 (IC 0x32) -- NFC ready
+12:00:03.763   Accelerometer OK
+12:00:03.776   Accel wake-up (INT1) armed
+12:00:03.793   Light: 21 lux -> brightness x0.05
+12:00:03.795   Boot complete — all systems OK (979 ms)
+12:00:03.999 {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "glow_shake", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho", "tap_color", "tilt_rainbow"], "version": "0.2.0", "device": "wand", "type": "identity"}
+12:00:04.021 
+12:00:04.022   Tap a TRIGGER tag to start programming
+12:00:04.022 
+12:00:09.277 {"up": 12158, "type": "heartbeat"}
+12:00:14.494 {"up": 17375, "type": "heartbeat"}
+12:00:19.744 {"up": 22626, "type": "heartbeat"}
+12:00:24.986 {"up": 27867, "type": "heartbeat"}
+12:00:30.223 {"up": 33104, "type": "heartbeat"}
+12:00:34.309   NFC sleeping (30s idle) — move or press button to wake
+12:00:34.541   Movement detected — waking NFC
+12:00:35.654 {"up": 38535, "type": "heartbeat"}
+12:00:40.895 {"up": 43776, "type": "heartbeat"}
+12:00:46.133 {"up": 49014, "type": "heartbeat"}
+12:00:51.371 {"up": 54252, "type": "heartbeat"}
+12:00:56.835 {"up": 59717, "type": "heartbeat"}
+12:00:59.820   Reset via broadcast
+12:01:00.937 # getcode (slug='glow_shake' host='cd64') via espnow
+12:01:01.639   ESPNow: added peer 14:C1:9F:D4:CD:64
+12:01:01.644 [ENX] receiving /games/glow_shake.py from 14:C1:9F:D4:CD:64: 1798 bytes, 8 chunks
+12:01:02.053 [ENX] pre-compile: 1798 B source, gc free 183264, idf largest 40960
+12:01:02.249 [ENX] OK glow_shake.py: 1798 B total 895 ms (offer 301, body 314, verify 246) 5.6 KB/s body, gets=1 frames=8 dup=0 min_gc_free=168064
+12:01:02.259 {"type": "pull", "result": "True", "slug": "glow_shake", "why": "", "host": "cd64", "total_ms": 895, "bytes": 1798}
+12:01:03.527 MEM tag=pre-import:glow_shake gct=296960 gcu=113616 gcf=183344 idf=51872 idfmax=40960
+12:01:03.709 MEMSPAN tag=import:glow_shake ms=174 dgcu=2240 gcf=180880 idf=51872
+12:01:03.729 {"slug": "glow_shake", "type": "game_start"}
+12:01:03.731   glow_shake does not take 8 arguments; trying 7
+12:01:34.752 HOST trial MP_B_t2: after reset
+12:01:34.879 ESP-ROM:esp32c6-20220919
+12:01:34.879 Build:Sep 19 2022
+12:01:34.880 rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+12:01:34.880 Saved PC:0x4001975a
+12:01:34.881 SPIWP:0xee
+12:01:34.881 mode:DIO, clock div:2
+12:01:34.883 load:0x40875730,len:0xdbc
+12:01:34.885 load:0x4086b910,len:0xc34
+12:01:34.887 load:0x4086e610,len:0x2e3c
+12:01:34.893 entry 0x4086b910
+12:01:36.223 [hubtype] wand (25 LEDs)
+12:01:38.929 MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+12:01:39.169 # booting -- Ctrl-C within 2s to stay at the REPL
+12:01:39.364 # 2...
+12:01:40.365 # 1...
+12:01:41.365 
+12:01:41.366 ==================================================
+12:01:41.367   PlaygroundV5 -- Multi-Trigger Event Engine
+12:01:41.367   Hub type: wand
+12:01:41.367   Boot: fast
+12:01:41.370 ==================================================
+12:01:41.542   ESPNow: active (MAC: B4:3A:45:8A:96:94)
+12:01:42.225   Battery: 4.06V, 83.4%
+12:01:42.281   PN532 firmware 1.6 (IC 0x32) -- NFC ready
+12:01:42.313   Accelerometer OK
+12:01:42.325   Accel wake-up (INT1) armed
+12:01:42.343   Light: 33 lux -> brightness x0.05
+12:01:42.344   Boot complete — all systems OK (979 ms)
+12:01:42.600 {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "glow_shake", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho", "tap_color", "tilt_rainbow"], "version": "0.2.0", "device": "wand", "type": "identity"}
+12:01:42.623 
+12:01:42.623   Tap a TRIGGER tag to start programming
+12:01:42.623 
+12:01:47.878 {"up": 12259, "type": "heartbeat"}
+12:01:53.106 {"up": 17487, "type": "heartbeat"}
+12:01:58.356 {"up": 22737, "type": "heartbeat"}
+12:02:03.597 {"up": 27978, "type": "heartbeat"}
+12:02:08.834 {"up": 33215, "type": "heartbeat"}
+12:02:12.920   NFC sleeping (30s idle) — move or press button to wake
+12:02:13.152   Movement detected — waking NFC
+12:02:14.265 {"up": 38646, "type": "heartbeat"}
+12:02:19.495 {"up": 43876, "type": "heartbeat"}
+12:02:24.733 {"up": 49114, "type": "heartbeat"}
+12:02:30.217 {"up": 54597, "type": "heartbeat"}
+12:02:35.113   Reset via broadcast
+12:02:35.320 {"up": 59701, "type": "heartbeat"}
+12:02:36.238 # getcode (slug='tap_color' host='cd64') via espnow
+12:02:36.958   ESPNow: added peer 14:C1:9F:D4:CD:64
+12:02:36.963 [ENX] receiving /games/tap_color.py from 14:C1:9F:D4:CD:64: 1126 bytes, 5 chunks
+12:02:37.395 [ENX] pre-compile: 1126 B source, gc free 183200, idf largest 40960
+12:02:37.640 [ENX] OK tap_color.py: 1126 B total 981 ms (offer 315, body 334, verify 298) 3.3 KB/s body, gets=1 frames=5 dup=0 min_gc_free=171440
+12:02:37.650 {"type": "pull", "result": "True", "slug": "tap_color", "why": "", "host": "cd64", "total_ms": 981, "bytes": 1126}
+12:02:38.933 MEM tag=pre-import:tap_color gct=296960 gcu=113632 gcf=183328 idf=51872 idfmax=40960
+12:02:39.107 MEMSPAN tag=import:tap_color ms=167 dgcu=1808 gcf=181296 idf=51872
+12:02:39.129 {"slug": "tap_color", "type": "game_start"}
+12:02:39.130   tap_color does not take 8 arguments; trying 7
+12:03:07.334 HOST trial MP_B_t3: after reset
+12:03:07.456 ESP-ROM:esp32c6-20220919
+12:03:07.456 Build:Sep 19 2022
+12:03:07.457 rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+12:03:07.457 Saved PC:0x4001975a
+12:03:07.457 SPIWP:0xee
+12:03:07.458 mode:DIO, clock div:2
+12:03:07.459 load:0x40875730,len:0xdbc
+12:03:07.462 load:0x4086b910,len:0xc34
+12:03:07.464 load:0x4086e610,len:0x2e3c
+12:03:07.470 entry 0x4086b910
+12:03:08.800 [hubtype] wand (25 LEDs)
+12:03:11.506 MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+12:03:11.791 # booting -- Ctrl-C within 2s to stay at the REPL
+12:03:11.990 # 2...
+12:03:12.990 # 1...
+12:03:13.991 
+12:03:13.991 ==================================================
+12:03:13.992   PlaygroundV5 -- Multi-Trigger Event Engine
+12:03:13.992   Hub type: wand
+12:03:13.992   Boot: fast
+12:03:13.996 ==================================================
+12:03:14.170   ESPNow: active (MAC: B4:3A:45:8A:96:94)
+12:03:14.864   Battery: 4.06V, 85.6%
+12:03:14.920   PN532 firmware 1.6 (IC 0x32) -- NFC ready
+12:03:14.952   Accelerometer OK
+12:03:14.964   Accel wake-up (INT1) armed
+12:03:14.983   Light: 33 lux -> brightness x0.05
+12:03:14.984   Boot complete — all systems OK (993 ms)
+12:03:15.286 {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "glow_shake", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho", "tap_color", "tilt_rainbow"], "version": "0.2.0", "device": "wand", "type": "identity"}
+12:03:15.310 
+12:03:15.311   Tap a TRIGGER tag to start programming
+12:03:15.311 
+12:03:20.566 {"up": 12370, "type": "heartbeat"}
+12:03:25.783 {"up": 17587, "type": "heartbeat"}
+12:03:31.033 {"up": 22837, "type": "heartbeat"}
+12:03:36.265 {"up": 28069, "type": "heartbeat"}
+12:03:41.502 {"up": 33306, "type": "heartbeat"}
+12:03:45.598   NFC sleeping (30s idle) — move or press button to wake
+12:03:45.830   Movement detected — waking NFC
+12:03:46.943 {"up": 38747, "type": "heartbeat"}
+12:03:52.173 {"up": 43977, "type": "heartbeat"}
+12:03:57.411 {"up": 49215, "type": "heartbeat"}
+12:04:02.464 {"up": 54268, "type": "heartbeat"}
+12:04:05.910   Reset via broadcast
+12:04:07.026 # getcode (slug='tilt_rainbow' host='cd64') via espnow
+12:04:07.617   ESPNow: added peer 14:C1:9F:D4:CD:64
+12:04:07.622 [ENX] receiving /games/tilt_rainbow.py from 14:C1:9F:D4:CD:64: 4104 bytes, 17 chunks
+12:04:08.246 [ENX] pre-compile: 4104 B source, gc free 183152, idf largest 40960
+12:04:08.616 [ENX] OK tilt_rainbow.py: 4104 B total 1174 ms (offer 180, body 523, verify 437) 7.7 KB/s body, gets=3 frames=17 dup=0 min_gc_free=152976
+12:04:08.626 {"type": "pull", "result": "True", "slug": "tilt_rainbow", "why": "", "host": "cd64", "total_ms": 1174, "bytes": 4104}
+12:04:09.999 MEM tag=pre-import:tilt_rainbow gct=296960 gcu=113840 gcf=183120 idf=51872 idfmax=40960
+12:04:10.235 MEMSPAN tag=import:tilt_rainbow ms=227 dgcu=5584 gcf=177312 idf=51872
+12:04:10.259 {"slug": "tilt_rainbow", "type": "game_start"}
+12:04:10.261   tilt_rainbow does not take 8 arguments; trying 7
+12:04:37.621 HOST trial MP_B_t4: after reset
+12:04:37.743 ESP-ROM:esp32c6-20220919
+12:04:37.743 Build:Sep 19 2022
+12:04:37.744 rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+12:04:37.744 Saved PC:0x4001975a
+12:04:37.744 SPIWP:0xee
+12:04:37.745 mode:DIO, clock div:2
+12:04:37.746 load:0x40875730,len:0xdbc
+12:04:37.749 load:0x4086b910,len:0xc34
+12:04:37.751 load:0x4086e610,len:0x2e3c
+12:04:37.757 entry 0x4086b910
+12:04:39.088 [hubtype] wand (25 LEDs)
+12:04:41.794 MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+12:04:42.117 # booting -- Ctrl-C within 2s to stay at the REPL
+12:04:42.322 # 2...
+12:04:43.322 # 1...
+12:04:44.323 
+12:04:44.324 ==================================================
+12:04:44.325   PlaygroundV5 -- Multi-Trigger Event Engine
+12:04:44.325   Hub type: wand
+12:04:44.325   Boot: fast
+12:04:44.334 ==================================================
+12:04:44.510   ESPNow: active (MAC: B4:3A:45:8A:96:94)
+12:04:45.216   Battery: 4.06V, 84.9%
+12:04:45.272   PN532 firmware 1.6 (IC 0x32) -- NFC ready
+12:04:45.304   Accelerometer OK
+12:04:45.316   Accel wake-up (INT1) armed
+12:04:45.334   Light: 34 lux -> brightness x0.05
+12:04:45.335   Boot complete — all systems OK (1012 ms)
+12:04:45.674 {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "glow_shake", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho", "tap_color", "tilt_rainbow"], "version": "0.2.0", "device": "wand", "type": "identity"}
+12:04:45.698 
+12:04:45.699   Tap a TRIGGER tag to start programming
+12:04:45.699 
+12:04:50.953 {"up": 12470, "type": "heartbeat"}
+12:04:56.171 {"up": 17688, "type": "heartbeat"}
+12:05:01.421 {"up": 22938, "type": "heartbeat"}
+12:05:06.663 {"up": 28179, "type": "heartbeat"}
+12:05:11.900 {"up": 33417, "type": "heartbeat"}
+12:05:15.997   NFC sleeping (30s idle) — move or press button to wake
+12:05:16.229   Movement detected — waking NFC
+12:05:17.341 {"up": 38858, "type": "heartbeat"}
+12:05:22.572 {"up": 44089, "type": "heartbeat"}
+12:05:27.810 {"up": 49326, "type": "heartbeat"}
+12:05:32.869 {"up": 54386, "type": "heartbeat"}
+12:05:37.282   Reset via broadcast
+12:05:38.410 # getcode (slug='glow_shake' host='cd64') via espnow
+12:05:39.176   ESPNow: added peer 14:C1:9F:D4:CD:64
+12:05:39.181 [ENX] receiving /games/glow_shake.py from 14:C1:9F:D4:CD:64: 1798 bytes, 8 chunks
+12:05:39.648 [ENX] pre-compile: 1798 B source, gc free 183248, idf largest 40960
+12:05:40.064 [ENX] OK glow_shake.py: 1798 B total 1217 ms (offer 355, body 363, verify 465) 4.8 KB/s body, gets=1 frames=8 dup=0 min_gc_free=168064
+12:05:40.074 {"type": "pull", "result": "True", "slug": "glow_shake", "why": "", "host": "cd64", "total_ms": 1217, "bytes": 1798}
+12:05:41.428 MEM tag=pre-import:glow_shake gct=296960 gcu=115616 gcf=181344 idf=51872 idfmax=40960
+12:05:41.624 MEMSPAN tag=import:glow_shake ms=188 dgcu=2336 gcf=178784 idf=51872
+12:05:41.649 {"slug": "glow_shake", "type": "game_start"}
+12:05:41.650   glow_shake does not take 8 arguments; trying 7
+12:06:08.587 HOST trial MP_B_t5: after reset
+12:06:08.705 ESP-ROM:esp32c6-20220919
+12:06:08.706 Build:Sep 19 2022
+12:06:08.706 rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+12:06:08.707 Saved PC:0x4001975a
+12:06:08.707 SPIWP:0xee
+12:06:08.708 mode:DIO, clock div:2
+12:06:08.709 load:0x40875730,len:0xdbc
+12:06:08.712 load:0x4086b910,len:0xc34
+12:06:08.714 load:0x4086e610,len:0x2e3c
+12:06:08.720 entry 0x4086b910
+12:06:10.051 [hubtype] wand (25 LEDs)
+12:06:12.757 MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+12:06:13.120 # booting -- Ctrl-C within 2s to stay at the REPL
+12:06:13.329 # 2...
+12:06:14.330 # 1...
+12:06:15.330 
+12:06:15.331 ==================================================
+12:06:15.332   PlaygroundV5 -- Multi-Trigger Event Engine
+12:06:15.332   Hub type: wand
+12:06:15.332   Boot: fast
+12:06:15.337 ==================================================
+12:06:15.515   ESPNow: active (MAC: B4:3A:45:8A:96:94)
+12:06:16.233   Battery: 4.06V, 86.2%
+12:06:16.289   PN532 firmware 1.6 (IC 0x32) -- NFC ready
+12:06:16.321   Accelerometer OK
+12:06:16.334   Accel wake-up (INT1) armed
+12:06:16.351   Light: 34 lux -> brightness x0.05
+12:06:16.352   Boot complete — all systems OK (1022 ms)
+12:06:16.737 {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "glow_shake", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho", "tap_color", "tilt_rainbow"], "version": "0.2.0", "device": "wand", "type": "identity"}
+12:06:16.762 
+12:06:16.762   Tap a TRIGGER tag to start programming
+12:06:16.763 
+12:06:22.017 {"up": 12571, "type": "heartbeat"}
+12:06:27.235 {"up": 17789, "type": "heartbeat"}
+12:06:32.485 {"up": 23039, "type": "heartbeat"}
+12:06:37.727 {"up": 28281, "type": "heartbeat"}
+12:06:42.963 {"up": 33518, "type": "heartbeat"}
+12:06:47.060   NFC sleeping (30s idle) — move or press button to wake
+12:06:47.293   Movement detected — waking NFC
+12:06:48.405 {"up": 38959, "type": "heartbeat"}
+12:06:53.636 {"up": 44190, "type": "heartbeat"}
+12:06:58.873 {"up": 49427, "type": "heartbeat"}
+12:07:04.111 {"up": 54665, "type": "heartbeat"}
+12:07:09.205 {"up": 59759, "type": "heartbeat"}
+12:07:13.622   Reset via broadcast
+12:07:14.771 # getcode (slug='tap_color' host='cd64') via espnow
+12:07:15.515   ESPNow: added peer 14:C1:9F:D4:CD:64
+12:07:15.520 [ENX] receiving /games/tap_color.py from 14:C1:9F:D4:CD:64: 1126 bytes, 5 chunks
+12:07:15.980 [ENX] pre-compile: 1126 B source, gc free 183200, idf largest 40960
+12:07:16.447 [ENX] OK tap_color.py: 1126 B total 1247 ms (offer 331, body 353, verify 529) 3.1 KB/s body, gets=1 frames=5 dup=0 min_gc_free=171440
+12:07:16.457 {"type": "pull", "result": "True", "slug": "tap_color", "why": "", "host": "cd64", "total_ms": 1247, "bytes": 1126}
+12:07:17.824 MEM tag=pre-import:tap_color gct=296960 gcu=113552 gcf=183408 idf=51872 idfmax=40960
+12:07:18.014 MEMSPAN tag=import:tap_color ms=182 dgcu=1824 gcf=181360 idf=51872
+12:07:18.040 {"slug": "tap_color", "type": "game_start"}
+12:07:18.041   tap_color does not take 8 arguments; trying 7
+12:07:29.696 {"slug": "tap_color", "type": "game_end"}
+12:07:29.706 MEM tag=post-game:tap_color gct=296960 gcu=151168 gcf=145792 idf=51872 idfmax=40960
+12:07:29.756 MEM tag=post-unload:tap_color gct=296960 gcu=111136 gcf=185824 idf=51872 idfmax=40960
+12:07:29.768 {"up": 80322, "type": "heartbeat"}
+12:07:30.086 # getcode (slug='tilt_rainbow' host='cd64') via espnow
+12:07:30.713   ESPNow: added peer 14:C1:9F:D4:CD:64
+12:07:30.718 [ENX] receiving /games/tilt_rainbow.py from 14:C1:9F:D4:CD:64: 4104 bytes, 17 chunks
+12:07:31.077 [ENX] pre-compile: 4104 B source, gc free 183056, idf largest 40960
+12:07:31.667 [ENX] OK tilt_rainbow.py: 4104 B total 1150 ms (offer 212, body 248, verify 656) 16.2 KB/s body, gets=3 frames=17 dup=0 min_gc_free=152864
+12:07:31.677 {"type": "pull", "result": "True", "slug": "tilt_rainbow", "why": "", "host": "cd64", "total_ms": 1150, "bytes": 4104}
+12:07:33.125 MEM tag=pre-import:tilt_rainbow gct=296960 gcu=113904 gcf=183056 idf=51872 idfmax=40960
+12:07:33.374 MEMSPAN tag=import:tilt_rainbow ms=242 dgcu=5584 gcf=177248 idf=51872
+12:07:33.404 {"slug": "tilt_rainbow", "type": "game_start"}
+12:07:33.405   tilt_rainbow does not take 8 arguments; trying 7
+12:08:00.228 HOST trial MP_B_t6: after reset
+12:08:00.351 ESP-ROM:esp32c6-20220919
+12:08:00.352 Build:Sep 19 2022
+12:08:00.353 rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+12:08:00.353 Saved PC:0x4001975a
+12:08:00.353 SPIWP:0xee
+12:08:00.354 mode:DIO, clock div:2
+12:08:00.355 load:0x40875730,len:0xdbc
+12:08:00.357 load:0x4086b910,len:0xc34
+12:08:00.360 load:0x4086e610,len:0x2e3c
+12:08:00.366 entry 0x4086b910
+12:08:01.696 [hubtype] wand (25 LEDs)
+12:08:04.402 MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+12:08:04.844 # booting -- Ctrl-C within 2s to stay at the REPL
+12:08:05.063 # 2...
+12:08:06.063 # 1...
+12:08:07.064 
+12:08:07.065 ==================================================
+12:08:07.065   PlaygroundV5 -- Multi-Trigger Event Engine
+12:08:07.066   Hub type: wand
+12:08:07.066   Boot: fast
+12:08:07.072 ==================================================
+12:08:07.256   ESPNow: active (MAC: B4:3A:45:8A:96:94)
+12:08:07.997   Battery: 4.06V, 85.6%
+12:08:08.053   PN532 firmware 1.6 (IC 0x32) -- NFC ready
+12:08:08.085   Accelerometer OK
+12:08:08.097   Accel wake-up (INT1) armed
+12:08:08.115   Light: 34 lux -> brightness x0.05
+12:08:08.116   Boot complete — all systems OK (1053 ms)
+12:08:08.573 {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "glow_shake", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho", "tap_color", "tilt_rainbow"], "version": "0.2.0", "device": "wand", "type": "identity"}
+12:08:08.599 
+12:08:08.600   Tap a TRIGGER tag to start programming
+12:08:08.600 
+12:08:13.855 {"up": 12763, "type": "heartbeat"}
+12:08:19.072 {"up": 17980, "type": "heartbeat"}
+12:08:24.322 {"up": 23230, "type": "heartbeat"}
+12:08:29.564 {"up": 28472, "type": "heartbeat"}
+12:08:34.801 {"up": 33709, "type": "heartbeat"}
+12:08:38.898   NFC sleeping (30s idle) — move or press button to wake
+12:08:39.130   Movement detected — waking NFC
+12:08:40.242 {"up": 39150, "type": "heartbeat"}
+12:08:45.474 {"up": 44381, "type": "heartbeat"}
+12:08:50.711 {"up": 49619, "type": "heartbeat"}
+12:08:56.288 {"up": 55195, "type": "heartbeat"}
+12:09:01.660   Reset via broadcast
+12:09:01.880 {"up": 60787, "type": "heartbeat"}
+12:09:02.831 # getcode (slug='tilt_rainbow' host='cd64') via espnow
+12:09:03.645   ESPNow: added peer 14:C1:9F:D4:CD:64
+12:09:03.650 [ENX] receiving /games/tilt_rainbow.py from 14:C1:9F:D4:CD:64: 4104 bytes, 17 chunks
+12:09:04.273 [ENX] pre-compile: 4104 B source, gc free 183168, idf largest 40960
+12:09:04.933 [ENX] OK tilt_rainbow.py: 4104 B total 1685 ms (offer 403, body 509, verify 739) 7.9 KB/s body, gets=3 frames=17 dup=0 min_gc_free=152976
+12:09:04.943 {"type": "pull", "result": "True", "slug": "tilt_rainbow", "why": "", "host": "cd64", "total_ms": 1685, "bytes": 4104}
+12:09:06.435 MEM tag=pre-import:tilt_rainbow gct=296960 gcu=113792 gcf=183168 idf=51872 idfmax=40960
+12:09:06.690 MEMSPAN tag=import:tilt_rainbow ms=247 dgcu=5584 gcf=177360 idf=51872
+12:09:06.721 {"slug": "tilt_rainbow", "type": "game_start"}
+12:09:06.722   tilt_rainbow does not take 8 arguments; trying 7
+12:09:33.123 HOST trial MP_B_t7: after reset
+12:09:33.243 ESP-ROM:esp32c6-20220919
+12:09:33.244 Build:Sep 19 2022
+12:09:33.245 rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+12:09:33.245 Saved PC:0x4001975a
+12:09:33.245 SPIWP:0xee
+12:09:33.246 mode:DIO, clock div:2
+12:09:33.247 load:0x40875730,len:0xdbc
+12:09:33.249 load:0x4086b910,len:0xc34
+12:09:33.252 load:0x4086e610,len:0x2e3c
+12:09:33.258 entry 0x4086b910
+12:09:34.599 [hubtype] wand (25 LEDs)
+12:09:37.305 MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+12:09:37.801 # booting -- Ctrl-C within 2s to stay at the REPL
+12:09:38.025 # 2...
+12:09:39.025 # 1...
+12:09:40.026 
+12:09:40.027 ==================================================
+12:09:40.028   PlaygroundV5 -- Multi-Trigger Event Engine
+12:09:40.028   Hub type: wand
+12:09:40.028   Boot: fast
+12:09:40.035 ==================================================
+12:09:40.221   ESPNow: active (MAC: B4:3A:45:8A:96:94)
+12:09:40.973   Battery: 4.06V, 85.3%
+12:09:41.029   PN532 firmware 1.6 (IC 0x32) -- NFC ready
+12:09:41.061   Accelerometer OK
+12:09:41.074   Accel wake-up (INT1) armed
+12:09:41.091   Light: 57 lux -> brightness x0.05
+12:09:41.093   Boot complete — all systems OK (1066 ms)
+12:09:41.605 {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "glow_shake", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho", "tap_color", "tilt_rainbow"], "version": "0.2.0", "device": "wand", "type": "identity"}
+12:09:41.632 
+12:09:41.633   Tap a TRIGGER tag to start programming
+12:09:41.633 
+12:09:46.888 {"up": 12904, "type": "heartbeat"}
+12:09:52.116 {"up": 18132, "type": "heartbeat"}
+12:09:57.366 {"up": 23382, "type": "heartbeat"}
+12:10:02.607 {"up": 28623, "type": "heartbeat"}
+12:10:07.844 {"up": 33860, "type": "heartbeat"}
+12:10:11.930   NFC sleeping (30s idle) — move or press button to wake
+12:10:12.873 {"up": 38889, "type": "heartbeat"}
+12:10:17.970 {"up": 43986, "type": "heartbeat"}
+12:10:23.055 {"up": 49071, "type": "heartbeat"}
+12:10:25.195   Movement detected — waking NFC
+12:10:28.528 {"up": 54544, "type": "heartbeat"}
+12:10:31.507   Reset via broadcast
+12:10:32.675 # getcode (slug='glow_shake' host='cd64') via espnow
+12:10:33.518   ESPNow: added peer 14:C1:9F:D4:CD:64
+12:10:33.523 [ENX] receiving /games/glow_shake.py from 14:C1:9F:D4:CD:64: 1798 bytes, 8 chunks
+12:10:33.677   ESPNow: send err to 14:C1:9F:D4:CD:64: [Errno 116] ETIMEDOUT
+12:10:34.274 [ENX] pre-compile: 1798 B source, gc free 183152, idf largest 40960
+12:10:34.955 [ENX] OK glow_shake.py: 1798 B total 1843 ms (offer 422, body 633, verify 754) 2.8 KB/s body, gets=1 frames=8 dup=0 min_gc_free=167856
+12:10:34.965 {"type": "pull", "result": "True", "slug": "glow_shake", "why": "", "host": "cd64", "total_ms": 1843, "bytes": 1798}
+12:10:37.292 MEM tag=pre-import:glow_shake gct=296960 gcu=113744 gcf=183216 idf=51872 idfmax=40960
+12:10:37.473 MEMSPAN tag=import:glow_shake ms=172 dgcu=2224 gcf=180768 idf=51872
+12:10:37.493 {"slug": "glow_shake", "type": "game_start"}
+12:10:37.494   glow_shake does not take 8 arguments; trying 7
+12:11:02.672 HOST trial MP_B_t8: after reset
+12:11:02.791 ESP-ROM:esp32c6-20220919
+12:11:02.791 Build:Sep 19 2022
+12:11:02.792 rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+12:11:02.792 Saved PC:0x4001975a
+12:11:02.793 SPIWP:0xee
+12:11:02.793 mode:DIO, clock div:2
+12:11:02.794 load:0x40875730,len:0xdbc
+12:11:02.797 load:0x4086b910,len:0xc34
+12:11:02.799 load:0x4086e610,len:0x2e3c
+12:11:02.805 entry 0x4086b910
+12:11:04.135 [hubtype] wand (25 LEDs)
+12:11:06.838 MEM tag=after-imports gct=300032 gcu=106768 gcf=193264 idf=183472 idfmax=172032
+12:11:07.034 # booting -- Ctrl-C within 2s to stay at the REPL
+12:11:07.228 # 2...
+12:11:08.229 # 1...
+12:11:09.230 
+12:11:09.231 ==================================================
+12:11:09.231   PlaygroundV5 -- Multi-Trigger Event Engine
+12:11:09.232   Hub type: wand
+12:11:09.232   Boot: fast
+12:11:09.242 ==================================================
+12:11:09.413   ESPNow: active (MAC: B4:3A:45:8A:96:94)
+12:11:10.095   Battery: 4.07V, 85.2%
+12:11:10.151   PN532 firmware 1.6 (IC 0x32) -- NFC ready
+12:11:10.183   Accelerometer OK
+12:11:10.195   Accel wake-up (INT1) armed
+12:11:10.213   Light: 47 lux -> brightness x0.05
+12:11:10.214   Boot complete — all systems OK (984 ms)
+12:11:10.422 {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "glow_shake", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho", "tap_color", "tilt_rainbow"], "version": "0.2.0", "device": "wand", "type": "identity"}
+12:11:10.444 
+12:11:10.445   Tap a TRIGGER tag to start programming
+12:11:10.445 
+12:11:15.699 {"up": 12167, "type": "heartbeat"}
+12:11:20.916 {"up": 17385, "type": "heartbeat"}
+12:11:26.166 {"up": 22635, "type": "heartbeat"}
+12:11:31.385 {"up": 27854, "type": "heartbeat"}
+12:11:36.623 {"up": 33091, "type": "heartbeat"}
+12:11:40.728   NFC sleeping (30s idle) — move or press button to wake
+12:11:41.670 {"up": 38140, "type": "heartbeat"}
+12:11:46.768 {"up": 43237, "type": "heartbeat"}
+12:11:51.853 {"up": 48322, "type": "heartbeat"}
+12:11:56.944 {"up": 53412, "type": "heartbeat"}
+12:12:02.124   Reset via broadcast
+12:12:02.227 {"up": 58696, "type": "heartbeat"}
+12:12:03.128 # getcode (slug='tap_color' host='cd64') via espnow
+12:12:03.927   ESPNow: added peer 14:C1:9F:D4:CD:64
+12:12:03.933 [ENX] receiving /games/tap_color.py from 14:C1:9F:D4:CD:64: 1126 bytes, 5 chunks
+12:12:04.326 [ENX] pre-compile: 1126 B source, gc free 183216, idf largest 40960
+12:12:04.502 [ENX] OK tap_color.py: 1126 B total 966 ms (offer 398, body 298, verify 237) 3.7 KB/s body, gets=1 frames=5 dup=0 min_gc_free=171456
+12:12:04.512 {"type": "pull", "result": "True", "slug": "tap_color", "why": "", "host": "cd64", "total_ms": 966, "bytes": 1126}
+12:12:05.773 MEM tag=pre-import:tap_color gct=296960 gcu=113520 gcf=183440 idf=51872 idfmax=40960
+12:12:05.946 MEMSPAN tag=import:tap_color ms=164 dgcu=1840 gcf=181376 idf=51872
+12:12:05.967 {"slug": "tap_color", "type": "game_start"}
+12:12:05.968   tap_color does not take 8 arguments; trying 7
+12:12:33.383 HOST trial MP_B_t9: after reset
+12:12:33.506 ESP-ROM:esp32c6-20220919
+12:12:33.506 Build:Sep 19 2022
+12:12:33.507 rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+12:12:33.507 Saved PC:0x4001975a
+12:12:33.508 SPIWP:0xee
+12:12:33.508 mode:DIO, clock div:2
+12:12:33.510 load:0x40875730,len:0xdbc
+12:12:33.512 load:0x4086b910,len:0xc34
+12:12:33.514 load:0x4086e610,len:0x2e3c
+12:12:33.520 entry 0x4086b910
+12:12:34.850 [hubtype] wand (25 LEDs)
+12:12:37.557 MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+12:12:37.801 # booting -- Ctrl-C within 2s to stay at the REPL
+12:12:38.000 # 2...
+12:12:39.000 # 1...
+12:12:40.001 
+12:12:40.002 ==================================================
+12:12:40.002   PlaygroundV5 -- Multi-Trigger Event Engine
+12:12:40.003   Hub type: wand
+12:12:40.003   Boot: fast
+12:12:40.007 ==================================================
+12:12:40.179   ESPNow: active (MAC: B4:3A:45:8A:96:94)
+12:12:40.869   Battery: 4.07V, 84.3%
+12:12:40.925   PN532 firmware 1.6 (IC 0x32) -- NFC ready
+12:12:40.957   Accelerometer OK
+12:12:40.970   Accel wake-up (INT1) armed
+12:12:40.988   Light: 49 lux -> brightness x0.05
+12:12:40.990   Boot complete — all systems OK (989 ms)
+12:12:41.247 {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "glow_shake", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho", "tap_color", "tilt_rainbow"], "version": "0.2.0", "device": "wand", "type": "identity"}
+12:12:41.270 
+12:12:41.270   Tap a TRIGGER tag to start programming
+12:12:41.271 
+12:12:46.525 {"up": 12279, "type": "heartbeat"}
+12:12:51.742 {"up": 17496, "type": "heartbeat"}
+12:12:56.992 {"up": 22746, "type": "heartbeat"}
+12:13:02.234 {"up": 27988, "type": "heartbeat"}
+12:13:07.471 {"up": 33225, "type": "heartbeat"}
+12:13:11.568   NFC sleeping (30s idle) — move or press button to wake
+12:13:12.510 {"up": 38264, "type": "heartbeat"}
+12:13:17.608 {"up": 43362, "type": "heartbeat"}
+12:13:22.693 {"up": 48447, "type": "heartbeat"}
+12:13:27.714 {"up": 53467, "type": "heartbeat"}
+12:13:32.721 {"up": 58475, "type": "heartbeat"}
+12:13:33.099   Reset via broadcast
+12:13:34.110 # getcode (slug='tilt_rainbow' host='cd64') via espnow
+12:13:34.714   ESPNow: added peer 14:C1:9F:D4:CD:64
+12:13:34.719 [ENX] receiving /games/tilt_rainbow.py from 14:C1:9F:D4:CD:64: 4104 bytes, 17 chunks
+12:13:35.264 [ENX] pre-compile: 4104 B source, gc free 183168, idf largest 40960
+12:13:35.557 [ENX] OK tilt_rainbow.py: 4104 B total 1034 ms (offer 197, body 446, verify 357) 9.0 KB/s body, gets=3 frames=17 dup=0 min_gc_free=152976
+12:13:35.567 {"type": "pull", "result": "True", "slug": "tilt_rainbow", "why": "", "host": "cd64", "total_ms": 1034, "bytes": 4104}
+12:13:36.916 MEM tag=pre-import:tilt_rainbow gct=296960 gcu=113792 gcf=183168 idf=51872 idfmax=40960
+12:13:37.148 MEMSPAN tag=import:tilt_rainbow ms=224 dgcu=5584 gcf=177360 idf=51872
+12:13:37.171 {"slug": "tilt_rainbow", "type": "game_start"}
+12:13:37.173   tilt_rainbow does not take 8 arguments; trying 7
+12:14:04.601 HOST trial MP_B_t10: after reset
+12:14:04.719 ESP-ROM:esp32c6-20220919
+12:14:04.720 Build:Sep 19 2022
+12:14:04.720 rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+12:14:04.721 Saved PC:0x4001975a
+12:14:04.721 SPIWP:0xee
+12:14:04.721 mode:DIO, clock div:2
+12:14:04.723 load:0x40875730,len:0xdbc
+12:14:04.725 load:0x4086b910,len:0xc34
+12:14:04.728 load:0x4086e610,len:0x2e3c
+12:14:04.734 entry 0x4086b910
+12:14:06.063 [hubtype] wand (25 LEDs)
+12:14:08.769 MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+12:14:09.060 # booting -- Ctrl-C within 2s to stay at the REPL
+12:14:09.262 # 2...
+12:14:10.262 # 1...
+12:14:11.263 
+12:14:11.264 ==================================================
+12:14:11.264   PlaygroundV5 -- Multi-Trigger Event Engine
+12:14:11.265   Hub type: wand
+12:14:11.265   Boot: fast
+12:14:11.270 ==================================================
+12:14:11.445   ESPNow: active (MAC: B4:3A:45:8A:96:94)
+12:14:12.145   Battery: 4.06V, 85.9%
+12:14:12.201   PN532 firmware 1.6 (IC 0x32) -- NFC ready
+12:14:12.233   Accelerometer OK
+12:14:12.246   Accel wake-up (INT1) armed
+12:14:12.263   Light: 49 lux -> brightness x0.05
+12:14:12.264   Boot complete — all systems OK (1001 ms)
+12:14:12.570 {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "glow_shake", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho", "tap_color", "tilt_rainbow"], "version": "0.2.0", "device": "wand", "type": "identity"}
+12:14:12.594 
+12:14:12.595   Tap a TRIGGER tag to start programming
+12:14:12.595 
+12:14:17.849 {"up": 12390, "type": "heartbeat"}
+12:14:23.067 {"up": 17607, "type": "heartbeat"}
+12:14:28.317 {"up": 22857, "type": "heartbeat"}
+12:14:33.559 {"up": 28099, "type": "heartbeat"}
+12:14:38.796 {"up": 33336, "type": "heartbeat"}
+12:14:42.882   NFC sleeping (30s idle) — move or press button to wake
+12:14:43.824 {"up": 38365, "type": "heartbeat"}
+12:14:48.922 {"up": 43462, "type": "heartbeat"}
+12:14:54.007 {"up": 48547, "type": "heartbeat"}
+12:14:59.052 {"up": 53593, "type": "heartbeat"}
+12:15:04.065 {"up": 58605, "type": "heartbeat"}
+12:15:04.748   Reset via broadcast
+12:15:05.765 # getcode (slug='glow_shake' host='cd64') via espnow
+12:15:06.396   ESPNow: added peer 14:C1:9F:D4:CD:64
+12:15:06.400 [ENX] receiving /games/glow_shake.py from 14:C1:9F:D4:CD:64: 1798 bytes, 8 chunks
+12:15:06.843 [ENX] pre-compile: 1798 B source, gc free 183264, idf largest 40960
+12:15:07.170 [ENX] OK glow_shake.py: 1798 B total 989 ms (offer 221, body 340, verify 395) 5.2 KB/s body, gets=1 frames=8 dup=0 min_gc_free=168064
+12:15:07.180 {"type": "pull", "result": "True", "slug": "glow_shake", "why": "", "host": "cd64", "total_ms": 989, "bytes": 1798}
+12:15:08.522 MEM tag=pre-import:glow_shake gct=296960 gcu=113616 gcf=183344 idf=51872 idfmax=40960
+12:15:08.715 MEMSPAN tag=import:glow_shake ms=185 dgcu=2240 gcf=180880 idf=51872
+12:15:08.739 {"slug": "glow_shake", "type": "game_start"}
+12:15:08.741   glow_shake does not take 8 arguments; trying 7
+12:15:20.417 {"slug": "glow_shake", "type": "game_end"}
+12:15:20.428 MEM tag=post-game:glow_shake gct=296960 gcu=218400 gcf=78560 idf=51872 idfmax=40960
+12:15:20.476 MEM tag=post-unload:glow_shake gct=296960 gcu=111200 gcf=185760 idf=51872 idfmax=40960
+12:15:20.483 {"up": 75023, "type": "heartbeat"}
+12:15:20.824 # getcode (slug='tap_color' host='cd64') via espnow
+12:15:21.600   ESPNow: added peer 14:C1:9F:D4:CD:64
+12:15:21.606 [ENX] receiving /games/tap_color.py from 14:C1:9F:D4:CD:64: 1126 bytes, 5 chunks
+12:15:21.823 [ENX] pre-compile: 1126 B source, gc free 183008, idf largest 40960
+12:15:22.210 [ENX] OK tap_color.py: 1126 B total 957 ms (offer 364, body 110, verify 449) 10.0 KB/s body, gets=1 frames=5 dup=0 min_gc_free=171248
+12:15:22.213 {"type": "pull", "result": "True", "slug": "tap_color", "why": "", "host": "cd64", "total_ms": 957, "bytes": 1126}
+12:15:23.556 MEM tag=pre-import:tap_color gct=296960 gcu=113744 gcf=183216 idf=51872 idfmax=40960
+12:15:23.744 MEMSPAN tag=import:tap_color ms=179 dgcu=1824 gcf=181168 idf=51872
+12:15:23.769 {"slug": "tap_color", "type": "game_start"}
+12:15:23.770   tap_color does not take 8 arguments; trying 7
