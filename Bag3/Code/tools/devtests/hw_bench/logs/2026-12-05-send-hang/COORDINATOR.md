@@ -142,3 +142,11 @@ The agent reports on branch `hw-send-hang-1205` (PROGRESS.md). The newest entry 
   - `lsof` 1 s after the refresh;
   - in the bad state, a 90 s wait with no clicks, to see whether the hold times out by itself.
 - **F8 (for B) requested** from the fix session on its own commit. It aborts queued writes and closes the port on `pagehide` and in every close path. The fix prompt tests it only if R shows B.
+
+## Entry 14 (2026-12-06 UTC)
+- **F8 pushed:** `fix-hub-state` 3cc36250, one commit after a20d7e2c, `serialAdapter.js` only.
+  - **What it does:** on `pagehide`, aborts the writer, cancels the reader, releases both locks and closes the port. Every close path aborts the writer, with the wait capped at 500 ms.
+  - **Tests:** the new `port_release_test` passes 5/5, and 4 of 5 fail on a20d7e2c. `hub_state_test` passes 25/25; the other node tests pass (147).
+  - **Coordinator review:** no change requested.
+- **Not verified:** whether Chrome's abort discards an in-flight write as well as queued data. Only the hardware test can show it.
+- **Fix prompt:** now names 3cc36250 as the F8 build. Both prompts are ready to run in one sitting.
