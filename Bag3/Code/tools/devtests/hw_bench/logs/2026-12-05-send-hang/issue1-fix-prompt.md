@@ -4,10 +4,13 @@ Same agent and rules as `issue1-repro-prompt.md` (R). Read AGENTS.md, load the b
 
 **Gate (decide this yourself; don't ask):**
 - **Run this right after R, in the same sitting.** Leave the Dial on R's restored `.py` firmware, and do R's Step 3 (reinstall the `.mpy`) where this prompt says.
-- **If any R trial reached the bad state with the new page's port at `readable: false`** and Connect failing with a `NetworkError`, stop after R and report. The fix doesn't cover that case yet.
+- **Which fix build to test for H3:**
+  - **R shows B in any trial** (the port is held by Chrome after the refresh while the refreshed tab's port is `readable: false`, or Connect fails with `NetworkError`): run H3 on the F8 build, `fix-hub-state` head (the commit after a20d7e2c), and also run 2 H3 trials on a20d7e2c for comparison.
+  - **Otherwise:** run H3 on a20d7e2c.
+  - Record which rule applied.
 
 **Sources (detached worktrees):**
-- **Fix:** `git worktree add --detach ../sp-fix a20d7e2c` (`fix-hub-state`).
+- **Fix:** `git fetch origin fix-hub-state`, then `git worktree add --detach ../sp-fix <commit>`, with the commit chosen by the gate above (a20d7e2c, or the F8 head). Use a20d7e2c for H1, H7 and U unless R showed B; if R showed B, use the F8 head for those too.
 - **Baseline:** `git worktree add --detach ../sp-base origin/test-sendhang-1205`.
 - **Serving:** serve one worktree at a time, as in R, at `http://localhost:8000/Bag3/Code/ChatBroadcast/`, with dev mode on. Install R's `open()` hook after every load.
 - **Report:** `ISSUE1_FIX.md` in the same log folder on `hw-send-hang-1205`.

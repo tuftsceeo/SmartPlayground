@@ -23,10 +23,11 @@
 - **M4 — the reconnect cap isn't reset on lost.** After 2 failed 'connect' events, a replug never reopens.
 - **Unexplained: same port fails, a different port works.** The tests below record it rather than guess.
 
-**Two candidate explanations; the reproduction test (R) tells them apart before anything else ships:**
-- **A — the new page holds the port itself** (O1 or O2 after the reload, then M1 and M2). Signs: in the new page, `getPorts()` shows the Dial's port with `readable` not null; Connect fails with `InvalidStateError`. F1–F4 fix this.
-- **B — the hung page's hold outlives the reload.** The hung page had a send in flight, and a write the busy Dial wasn't draining may keep the port held by Chrome or macOS after the page is gone. A new port path escapes it, which fits "a different port works". Signs: the new page's port has `readable` null; `lsof` shows Chrome holding the port; Connect fails with `NetworkError` ("Failed to open serial port"). F1–F4 do **not** fix this. The candidate fix (F8, not written until R shows B) releases the port on `pagehide` and aborts pending writes rather than waiting for them to drain.
-- **Open question for A:** the heartbeats the user saw must come from the new page, because the serial log is in memory only (`serialLog.js`). So under B, something in the new page must still be reading; R records exactly what.
+**Two candidate explanations.** "The tab" below always means the same tab, after its own refresh; there is only ever one tab. Both start only from a refresh of a tab stalled on a send; a refresh of a healthy tab reliably gets the right state (the user's report). The reproduction test (R) tells them apart:
+- **B — the stalled send's hold on the port survives the refresh (the user's lead suspicion).** The stalled "Send to devices" left a write or the port open, the busy Dial wasn't draining it, and Chrome or macOS keeps the port held after the refresh. A different port path escapes the hold, which fits "a different port works". Signs: `lsof` shows Chrome still holding the port after the refresh; Connect fails with `NetworkError` ("Failed to open serial port").
+  - **F8** (below) targets B. It is written but used only if R shows B.
+- **A — after the refresh, the tab reopens the port itself, but its display never catches up.** This also needs a stalled send first: the Dial is still busy distributing, so it stays quiet just after the refresh, and the reboot wait expires (O1). Signs: in the refreshed tab, `getPorts()` shows the port with `readable` true; Connect fails with `InvalidStateError`. F1–F4 fix this.
+- **The one fact that fits A better than B:** the heartbeats in the serial view after the refresh. That view lives in memory and is cleared by a refresh, so the refreshed tab itself was reading the port. R checks this directly. Both may also be true at once: B holding the port first, then A once it frees.
 
 ## Fix (branch `fix-hub-state` from `origin/test-sendhang-1205`; `Bag3/Code/ChatBroadcast` only; minimal diffs)
 - **F1 — no hidden open port.** Entering idle or lost closes the port through `device.disconnect()` when it is still open.
@@ -37,7 +38,10 @@
 - **F6 — plugging in.** A 'connect' event after our port dropped resets the attempt counter. `tryAutoReconnect` also runs from idle unless the teacher chose idle (Disconnect, Cancel, `released`); after a chosen Disconnect, plugging in does nothing.
 - **F7 — kind swap.** `onConnect` awaits the old link's `disconnect()` before replacing it.
 - **F5 and F6 are not issue 1's cause** (unplugs never triggered it). They serve the requirement about replugging and go in a separate commit so they can be dropped.
-- **F8 (only if R shows B):** release the port on `pagehide` and abort pending writes. Not written yet.
+- **F8 (for B; used only if R shows B):**
+  - on `pagehide` (a refresh or navigating away), abort the writer, cancel the reader and close the port, rather than leaving Chrome to close a port with queued data;
+  - `disconnect()` and the close after a drop abort the writer before closing, so queued data never holds the close open;
+  - on its own commit after a20d7e2c.
 - **Not changed:** Live_Page (promoted after the hardware test), Dial/Box firmware, the wand link, issue 5 code.
 
 **Off-device tests:**
@@ -53,7 +57,7 @@
 - **Each of 10 trials:**
   1. send a game;
   2. Cmd-Shift-R while the overlay shows Sending (when it hangs, or at 10 s if it doesn't);
-  3. read the state the new page is in: badge, serial view, `getPorts()` with `readable`, `lsof`;
+  3. read the state of the refreshed tab: badge, serial view, `getPorts()` with `readable`, `lsof`;
   4. one real Connect, recording the error name and message.
 - **When a trial hits the bad state:** one same-port replug, then (on the first such trial only) a different port, then a clean Cmd-Shift-R, each followed by one Connect.
 - **Plus 3 trials** that navigate away and back instead of reloading.

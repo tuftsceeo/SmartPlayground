@@ -11,7 +11,7 @@ You are a hardware TEST agent for Bag3 in /Users/jcross04/Documents/GitHub/Smart
   - Connect then fails with "Couldn't find a Broadcast Device — check the cable.";
   - a same-port replug doesn't help;
   - a different port does.
-- **The goal:** reproduce it under demo conditions and record which of two states the new page is in. Record facts only.
+- **The goal:** reproduce it under demo conditions and record which of two states the tab is in after its refresh (there is only ever one tab). Record facts only.
 
 **Sources (detached worktrees; don't change the user's checkout):**
 - **The app as at the demo:** `git worktree add --detach ../sp-demo 5383fe01`. Serve it with `python3 -m http.server 8000` from `../sp-demo`, and open `http://localhost:8000/Live_Page/ChatBroadcast/` in your own Claude-in-Chrome tab group. Turn on dev mode so the serial view shows.
@@ -36,7 +36,8 @@ You are a hardware TEST agent for Bag3 in /Users/jcross04/Documents/GitHub/Smart
 4. **Reboot** over the JSON link and wait for a heartbeat.
 5. **Record** a `DEVICE_VERSIONS.md` row ("backup restored for issue 1 reproduction").
 
-## Step 2: 10 reload trials, then 3 navigate-away trials
+## Step 2: 2 control refreshes, 10 stalled-send refreshes, then 3 navigate-away trials
+- **Controls first:** 2 trials of Cmd-Shift-R with the Dial "ready" and no send running. Record step 5. Expected (the user's report): the right state comes back.
 Before each trial:
 - **Clean start:**
   - reset both wands;
@@ -48,33 +49,36 @@ Before each trial:
 
 **Each trial:**
 1. **Connect** in the app (a real Connect if the chooser appears), wait for "ready", scan, then send this trial's game to both wands.
-2. **Reload during Sending.** If the overlay hangs (still on Sending after 30 s, or X doesn't close it), press Cmd-Shift-R. If it hasn't hung by 10 s, press Cmd-Shift-R at 10 s anyway. Record which case it was.
+2. **Save the evidence the refresh wipes,** just before the refresh: the full serial view text (the last 60 s at least, including any TX lines and whether the last write finished), the console, and `lsof /dev/cu.usbmodem3101`.
+3. **Reload during Sending.** If the overlay hangs (still on Sending after 30 s, or X doesn't close it), press Cmd-Shift-R. If it hasn't hung by 10 s, press Cmd-Shift-R at 10 s anyway. Record which case it was.
    - **Navigate-away trials (3):** go to `about:blank` instead, then back to the app URL.
-3. **Unlock:** if the lock screen shows, ask the user for the code. Record whether the unlock survived.
-4. **Read the state, at 5 s and at 30 s after the page shows:**
+4. **Unlock:** if the lock screen shows, ask the user for the code. Record whether the unlock survived.
+5. **Read the state, at 5 s and at 30 s after the page shows** (and `lsof` once more at 1 s, before unlocking):
    - the badge text;
    - the last 10 lines of the serial view (are there heartbeats?);
    - in the page: `(await navigator.serial.getPorts()).map(p => ({...p.getInfo(), readable: p.readable !== null, writable: p.writable !== null}))`;
    - `lsof /dev/cu.usbmodem3101`: which processes, and how many entries;
    - console lines with `restoreLinkAfterReload`, `reopenLastPort`, `HOOK`, `connect()` or `error`.
-5. **Connect:** if the badge isn't "ready", one real Connect that picks the Dial. Record:
+6. **Connect:** if the badge isn't "ready", one real Connect that picks the Dial. Record:
    - the overlay text, verbatim;
    - the `HOOK` line (error name and message);
    - the badge after 15 s.
-6. **Only if step 5 failed (the bad state):**
-   1. **Same port:** the user unplugs the Dial and plugs it back into 3101. Wait 15 s, then one Connect. Record as in step 5, plus `lsof`.
+7. **Only if step 6 failed (the bad state):**
+   0. **Wait and look:** with no clicks, record `lsof` and the badge every 15 s for 90 s (does the hold time out by itself?), then one Connect.
+   1. **Same port:** the user unplugs the Dial and plugs it back into 3101. Wait 15 s, then one Connect. Record as in step 6, plus `lsof`.
    2. **Different port, on the first bad trial only:** the user unplugs wand 96:94 from 1101 and plugs the Dial in there. One Connect; record. Then move the Dial back to 3101 and the wand to 1101.
    3. **Clean reload:** with no send running, Cmd-Shift-R, unlock, one Connect. Record.
-7. **Pause** 20 s.
+8. **Pause** 20 s.
 
 **Per trial, record:**
 - the game;
 - whether it hung;
 - reload or navigate;
 - whether the unlock survived;
-- the step 4 readings at 5 s and 30 s;
-- the step 5 result;
-- each step 6 result.
+- the saved pre-refresh evidence (step 2);
+- the step 5 readings at 1 s, 5 s and 30 s;
+- the step 6 result;
+- each step 7 result.
 
 **Stop and report only** if:
 - the Dial is silent 40 s after a reboot;
@@ -90,7 +94,8 @@ Before each trial:
 - **A table per step,** one row per trial, with the fields above.
 - **Tallies:**
   - trials that reached the signature;
-  - trials where the new page's port showed `readable: true`;
+  - trials where the refreshed tab's port showed `readable: true`;
+  - trials where `lsof` showed the port held before the refresh tab had opened it, and how long the hold lasted;
   - trials where Connect failed, by error name;
   - same-port replug: recovered or not;
   - different port: recovered or not;

@@ -132,3 +132,13 @@ The agent reports on branch `hw-send-hang-1205` (PROGRESS.md). The newest entry 
   - Node: `hub_state_test` 25/25 (the baseline fails 15); the other 13 ChatBroadcast node tests pass (147).
   - Coordinator review of the diff: matches the plan; no change requested.
 - **Fix-test prompt:** `issue1-fix-prompt.md` (H3, H1, H7, U). It runs right after R in the same sitting, unless R shows candidate B; then it stops after R.
+
+## Entry 13 (2026-12-06 UTC)
+- **From the user:** there is only ever one tab; it was refreshed in place. A refresh of a healthy tab reliably gets the right state. The bad state followed only a refresh of a tab stalled on "Send to devices". The user's lead suspicion is B: the stalled send left the port held through the refresh.
+- **Plan and prompts reworded** ("the refreshed tab", not "new page"); B is listed first.
+- **R gains:**
+  - 2 healthy-refresh controls;
+  - the serial view, console and `lsof` saved just before each refresh (the refresh wipes them);
+  - `lsof` 1 s after the refresh;
+  - in the bad state, a 90 s wait with no clicks, to see whether the hold times out by itself.
+- **F8 (for B) requested** from the fix session on its own commit. It aborts queued writes and closes the port on `pagehide` and in every close path. The fix prompt tests it only if R shows B.
