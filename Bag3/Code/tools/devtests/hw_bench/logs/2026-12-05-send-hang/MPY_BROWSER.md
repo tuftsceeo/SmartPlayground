@@ -139,7 +139,7 @@ No failures.
 - **Missing `bye` in B_t5:**
   - the hard reboot was sent after the heartbeat at 12:06:24.678;
   - no `bye` was read before the port dropped (`Errno 6` at 12:06:26.188);
-  - the port came back, and the first heartbeat was 12:06:56.109rst heartbeat {"mem": 8174400, "up": 29987, "type": "heartbeat"};
+  - the port came back, and the first heartbeat at 12:06:56.109 had `up` 29987 (`mem` 8174400);
   - the trial went on.
   - Every other trial's reboot got a `bye`.
 
