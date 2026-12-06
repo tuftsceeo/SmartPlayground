@@ -90,7 +90,23 @@ The agent reports on branch `hw-send-hang-1205` (PROGRESS.md). The newest entry 
 - **Prompt revised to v2:** `mpy-and-browser-prompt.md` now runs repeated trials with a clean start each time, rotating three silent test games.
   - **Issue 2:** 20 terminal trials, then 10 in the app.
   - **Issue 3:** 10 unplug trials.
-  - **Issue 1:** 10 unplug trials, plus 2 observation-only trials with two visible windows.
+  - **Issue 5 (tabs; was mislabelled issue 1):** 10 unplug trials, plus 2 observation-only trials with two visible windows.
   - **Busy messages:** 3 trials each.
 - **Failed trials are recorded, not stops.**
 - **Pushes:** after Part 1, then again after Part 2.
+
+## Entry 9 (2026-12-06 UTC)
+- **Correction from the user: issue 1 never involved multiple tabs.**
+  - **Issue 1 (open, not fixed):** after a reload, the app shows "disconnected" while the dev-mode serial view shows Dial heartbeats. Connect then fails with a false "not a teacher hub". Replugging into the same port doesn't help; only Cmd-Shift-R does.
+  - **What the app must do:** detect a connected device and match its state, after an unplug and replug or after plugging in from a bad state.
+- **New issue 5 (low priority):** a second or hidden app tab or window takes the port.
+  - **Covers:** every tab or window finding and fix so far:
+    - bench tests D2 and D2' (`DETERMINATION.md`);
+    - the `PROGRESS.md` C-R tab note;
+    - commit 134054d9 on `fix-port-busy`;
+    - prompt checks B2 and B3.
+  - **Note:** `Bag3/Code/known_issues/2026-12-06-hidden-tab-takes-hub-port.md`.
+- **Where the drift happened:**
+  - 12-05 ~16:20 UTC, when the coordinator ranked "second tab + hang" as issue 1's lead cause;
+  - then the D2/D2' design (17:33–18:05), which tested that cause.
+- **Part 2 of `mpy-and-browser-prompt.md` is on hold** until the real issue 1 has a fix and a test.

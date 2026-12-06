@@ -2,11 +2,13 @@
 
 You are a hardware TEST agent for Bag3 in /Users/jcross04/Documents/GitHub/SmartPlayground. Read AGENTS.md, load the bag3-hardware-protocol skill, and follow Bag3/Code/HARDWARE_PROTOCOL.md exactly. In particular, never use `mpremote ... reset` or `resume reset` on UiFlow devices (Dial, Stick, Paper, Capsule). To reboot the Dial, send `{"cmd":"reboot","hard":true,"id":1}` over its JSON link, as in MEMDIAG.md. The two XIAO wands on USB may take a plain `mpremote connect <port> reset` (no `resume`).
 
+> **Reclassified 2026-12-06:** issue 1 never involved multiple tabs. Every tab or window check here (B2, B3, the two-window trials) belongs to **issue 5**, which is low priority. See `Bag3/Code/known_issues/2026-12-06-hidden-tab-takes-hub-port.md`. This prompt has no test of the real issue 1 yet. Don't run it until the coordinator says so.
+
 **Goal:** many trials of each failure path with a clean start each time, so the fixes are shown to hold in general, not once.
 - **Counts:**
   - issue 2: 20 terminal trials, then 10 in the app;
   - issue 3: 10 unplug trials;
-  - issue 1: 10 unplug trials;
+  - issue 5 (tabs, low priority): 10 unplug trials;
   - busy messages: 3 each.
 - **A failed trial is a result, not a stop.** Record it and go on to the next trial.
 - **Stop and report only** if a device stops answering (the Dial silent 40 s after a reboot), a port stays held after the user replugs, or the user says stop.
@@ -86,7 +88,7 @@ You are a hardware TEST agent for Bag3 in /Users/jcross04/Documents/GitHub/Smart
 - **Expected:** the overlay closes on the first try, with no uncaught error, and the reconnect goes live.
 - **If the send finishes before the unplug,** mark it "missed" and redo that trial once.
 
-**B2, a hidden tab doesn't take the port (issue 1), 10 trials:**
+**B2, a hidden tab doesn't take the port (issue 5, low priority; not issue 1), 10 trials:**
 - **Each trial:**
   1. **Connect tab B:** tab B (unlocked once, at the start) is connected to the Dial. Use a real Connect if the chooser appears.
   2. **Hide tab B:** tab A, unconnected, is the visible tab in the same window.
@@ -98,7 +100,7 @@ You are a hardware TEST agent for Bag3 in /Users/jcross04/Documents/GitHub/Smart
   7. **Reset for the next trial:** disconnect tab A.
 - **Two extra trials, observation only:** the same, but tab B is in a second window that stays visible beside tab A's window. This is a known gap in the fix. Record what happens; it isn't a failure.
 
-**B3, busy because of another tab, 3 trials:**
+**B3, busy because of another tab (issue 5, low priority), 3 trials:**
 - **Each trial:** with tab A live, do a real Connect in tab B.
 - **Expected:** "The teacher hub is being used by another tab."
 
