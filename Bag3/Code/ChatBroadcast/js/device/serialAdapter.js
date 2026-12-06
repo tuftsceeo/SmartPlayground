@@ -18,16 +18,28 @@ import { logTx, logRx, logInfo, logWarn, logError } from "./serialLog.js";
 
 const SERIAL_CHUNK = 256; // bytes per paced write -- USB stdin ring buffer is small (~512B), see plan
 const SERIAL_CHUNK_DELAY_MS = 10;
+const ABORT_WAIT_MS = 500; // longest a close waits for writer.abort() (abortWriter)
 const LAST_PORT_KEY = "cb.lastSerialPort"; // sessionStorage: {usbVendorId, usbProductId} of the last Box/Dial port
 
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
+/**
+ * Abort a writer so queued transmit data is discarded: close() can otherwise
+ * wait on data a busy device isn't draining. releaseLock() alone keeps the
+ * queue. Bounded, since a spec abort can wait for the write already in flight.
+ */
+async function abortWriter(writer) {
+  if (!writer) return;
+  try { await Promise.race([writer.abort(), sleep(ABORT_WAIT_MS)]); } catch { /* already errored */ }
+}
+
 /** Release a port's locks and close it, ignoring errors (it may already be gone). */
 async function closeQuietly(port, reader, writer) {
   try { await reader?.cancel(); } catch { /* gone */ }
   try { reader?.releaseLock(); } catch { /* released */ }
+  await abortWriter(writer);
   try { writer?.releaseLock(); } catch { /* released */ }
   try { await port?.close(); } catch { /* closed */ }
 }
@@ -48,6 +60,7 @@ async function openPort(port, baudRate, adapter) {
 }
 
 export class SerialAdapter {
+  static _live = new Set(); // every adapter, for the pagehide release
   constructor() {
     this.port = null;
     this.reader = null;
@@ -66,6 +79,32 @@ export class SerialAdapter {
     this._lastPortInfo = null; // {usbVendorId, usbProductId} of the last port opened via connect() -- lets reopenLastPort() find it again in getPorts() without a new requestPort() prompt
     this._openLock = null; // one open at a time: a reload's reopenLastPort() and a Connect click can race on the same SerialPort
     this._wireGlobalDisconnect();
+    SerialAdapter._live.add(this);
+    SerialAdapter._wirePagehide();
+  }
+
+  /**
+   * A refresh or navigation away (pagehide) releases the port now instead of
+   * leaving the browser to close a port with queued data, which can keep it
+   * held into the reloaded page. Nothing is awaited: the page is going.
+   */
+  static _wirePagehide() {
+    if (SerialAdapter._pagehideWired || typeof addEventListener !== "function") return;
+    SerialAdapter._pagehideWired = true;
+    addEventListener("pagehide", () => {
+      for (const a of SerialAdapter._live) a._releaseNow();
+    });
+  }
+
+  _releaseNow() {
+    const { port, reader, writer } = this;
+    if (!port) return;
+    logInfo("pagehide -- releasing the port");
+    try { writer?.abort().catch(() => {}); } catch { /* errored */ }
+    try { reader?.cancel().catch(() => {}); } catch { /* gone */ }
+    try { writer?.releaseLock(); } catch { /* released */ }
+    try { reader?.releaseLock(); } catch { /* released */ }
+    try { port.close().catch(() => {}); } catch { /* closed */ }
   }
 
   /**
@@ -303,6 +342,7 @@ export class SerialAdapter {
     } catch {
       /* already released */
     }
+    await abortWriter(this.writer);
     try {
       this.writer?.releaseLock();
     } catch {

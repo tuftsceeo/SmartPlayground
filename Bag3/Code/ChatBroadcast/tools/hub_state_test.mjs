@@ -268,7 +268,8 @@ await t("F3 adapter: same port whose read loop died is truly closed and reopened
 await t("F3 openPort(): InvalidStateError on the adapter's own locked port closes it through disconnect()", async () => {
   const src = readFileSync(resolve(ROOT, "js/device/serialAdapter.js"), "utf8");
   const quiet = () => {};
-  const closeQuietly = new Function("return " + methodSource(src, "async function closeQuietly(").replace(/^async function/, "async function"))();
+  const abortWriter = new Function("sleep", "ABORT_WAIT_MS", "return " + methodSource(src, "async function abortWriter("))(tick, 500);
+  const closeQuietly = new Function("abortWriter", "return " + methodSource(src, "async function closeQuietly("))(abortWriter);
   const openPort = new Function("logWarn", "closeQuietly",
     "return " + methodSource(src, "async function openPort("))(quiet, closeQuietly);
   // Ours: the adapter's read loop holds the reader lock.
