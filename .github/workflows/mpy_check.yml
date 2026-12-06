@@ -1,0 +1,37 @@
+# Check-only: fails when a committed Broadcast Dial/Box .mpy no longer matches
+# its .py (Bag3/Code/tools/build_mpy.py --check). Never commits or pushes;
+# rebuild and commit the .mpy files by hand.
+name: Dial/Box mpy check
+
+on:
+  pull_request:
+    branches: ["September_2026"]
+    paths:
+      - "Bag3/Code/TeacherTools/BroadcastDial/BDialFirmware/**"
+      - "Bag3/Code/TeacherTools/BroadcastBox/BBoxFirmware/**"
+      - "Bag3/Code/tools/build_mpy.py"
+      - ".github/workflows/mpy_check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mpy-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          # build_mpy.py reads only these folders.
+          sparse-checkout: |
+            Bag3/Code/TeacherTools/BroadcastDial/BDialFirmware
+            Bag3/Code/TeacherTools/BroadcastBox/BBoxFirmware
+            Bag3/Code/tools
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install mpy-cross==1.28.0.post2
+      - run: python3 Bag3/Code/tools/build_mpy.py --check

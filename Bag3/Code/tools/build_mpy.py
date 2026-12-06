@@ -35,6 +35,9 @@ deletes /flash/<name>.py for each .mpy it installs.
 mpy-cross output was byte-identical across runs and working directories when
 this was written, so a byte compare is a valid check.
 
+CI (.github/workflows/mpy_check.yml) runs --check on pull requests into
+September_2026; it never rebuilds. Rebuild and commit the .mpy files by hand.
+
 Needs mpy-cross 1.28.0.post2, the version used on the bench:
     pip install mpy-cross==1.28.0.post2
 """
