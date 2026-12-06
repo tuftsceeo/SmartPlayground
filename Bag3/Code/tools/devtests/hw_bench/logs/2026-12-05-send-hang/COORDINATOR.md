@@ -110,3 +110,9 @@ The agent reports on branch `hw-send-hang-1205` (PROGRESS.md). The newest entry 
   - 12-05 ~16:20 UTC, when the coordinator ranked "second tab + hang" as issue 1's lead cause;
   - then the D2/D2' design (17:33–18:05), which tested that cause.
 - **Part 2 of `mpy-and-browser-prompt.md` is on hold** until the real issue 1 has a fix and a test.
+
+## Entry 10 (2026-12-06 UTC)
+- **Issue 1 plan written:** `issue1-plan.md`. Part 2 of `mpy-and-browser-prompt.md` is dropped (issue 5 is low priority); its B1 check moves to the issue 1 test as H7.
+- **Cause, from the code:** the page can hold the port open while the UI says idle or lost (the reboot timer sets lost without closing; a reload restore can race a Connect), heartbeats then don't promote, and Connect into the held port fails with "Couldn't find the teacher hub".
+- **Fix:** a cloud sub-session writes it on `fix-hub-state`, from `test-sendhang-1205`.
+- **Hardware test:** A/B per forced state (2 baseline trials, 10 on the fix). Its prompt follows once the fix is pushed.
