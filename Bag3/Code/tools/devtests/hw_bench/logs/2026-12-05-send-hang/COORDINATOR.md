@@ -165,3 +165,9 @@ The agent reports on branch `hw-send-hang-1205` (PROGRESS.md). The newest entry 
   - the user names physical ports; the agent maps them to device names;
   - to agree on one device, light its LEDs, matrix or screen, or sound its buzzer.
 - **R** now asks for the physical port.
+
+## Entry 17 (2026-12-06 UTC)
+- **Correction: the unlock already survives a reload in the same tab.** `auth.js` keeps the code in `sessionStorage` (8b19ee1b), and `app.js` awaits the key fetch before `initAuthModal()`, so there is no race. This is in every build under test: demo 5383fe01, `test-sendhang-1205`, a20d7e2c and 3cc36250.
+- **Hardware evidence (12-05):** `CR_stage.txt` lines 38–39, `S3_S4.txt` line 9 and `PROGRESS.md` line 99 show reload and Cmd-Shift-R kept the unlock and reopened the port with no picker.
+- **It still asks when:** a new tab opens (`DETERMINATION.md` line 51), or the encrypted-key fetch fails.
+- **No code change made.** The note "the unlock doesn't survive a reload" in `mpy-and-browser-prompt.md` was wrong; that prompt is superseded.
