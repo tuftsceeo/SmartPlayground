@@ -116,3 +116,12 @@ The agent reports on branch `hw-send-hang-1205` (PROGRESS.md). The newest entry 
 - **Cause, from the code:** the page can hold the port open while the UI says idle or lost (the reboot timer sets lost without closing; a reload restore can race a Connect), heartbeats then don't promote, and Connect into the held port fails with "Couldn't find the teacher hub".
 - **Fix:** a cloud sub-session writes it on `fix-hub-state`, from `test-sendhang-1205`.
 - **Hardware test:** A/B per forced state (2 baseline trials, 10 on the fix). Its prompt follows once the fix is pushed.
+
+## Entry 11 (2026-12-06 UTC)
+- **Correction from the user:** issue 1 appeared only after a refresh or navigating away from a page hung on a send (issues 2 and 3). Unplugging never caused it; a same-port replug didn't fix it; a different port did, twice.
+- **Plan revised (`issue1-plan.md`):**
+  - unplug tests cut to a short regression check;
+  - the main test is now a reload during Sending;
+  - two candidate explanations: A, the new page holds the port; B, the hung page's hold outlives the reload.
+- **New prompt, `issue1-repro-prompt.md` (R):** reproduce on the demo build (Live_Page 5383fe01) with the Dial on its pre-`.mpy` files; 10 reload and 3 navigate-away trials; record which state the new page is in. It runs now and needs no fix.
+- **Fix session:** F5 and F6 go in a separate commit; F8 (release on `pagehide`) waits for R.

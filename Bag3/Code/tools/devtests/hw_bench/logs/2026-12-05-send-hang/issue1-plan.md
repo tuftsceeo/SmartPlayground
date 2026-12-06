@@ -2,11 +2,12 @@
 
 **Priority: highest. Status: no fix yet.** Issue 1 never involved multiple tabs; tab problems are issue 5.
 
-## The report (the user's words, summarised)
-- **After the issue 3 hang and a reload:** the dev-mode serial view showed Dial heartbeats while the UI said "disconnected".
-- **Picking the Dial in the port chooser** gave a false error on the connect overlay ("not a teacher hub").
-- **Replugging into the same port** didn't help. A different port helped until all 3 ports were in this state. Only Cmd-Shift-R recovered.
-- **Seen 2 of 2 times at the demo** (12-05, Live_Page build from c950b19d); the third time there were no ports left.
+## The report (the user's words, summarised; corrected 2026-12-06)
+- **Trigger, the only one seen:** a refresh (Cmd-Shift-R) or navigating away from a page hung by issues 2 and 3 (a send stuck on Sending).
+- **Then:** the dev-mode serial view showed Dial heartbeats while the UI said "disconnected". Picking the Dial in the port chooser gave a false error on the connect overlay ("not a teacher hub"; the demo build's text is "Couldn't find a Broadcast Device — check the cable.").
+- **Unplugging did not cause it and replugging into the same port did not fix it.** The replugs were attempts to power-cycle the Dial.
+- **A different port worked, twice,** until all 3 ports were in this state. Then only Cmd-Shift-R recovered. The user reads this as an app-side fault, not a Dial-side one.
+- **Seen 2 of 2 times at the demo** (12-05, Live_Page build, last changed 5383fe01); the third time there were no ports left.
 - **Requirement:** the app detects a connected device and matches its state, after an unplug and replug, or when plugged in from a bad state.
 
 ## Causes found in the code (`Bag3/Code/ChatBroadcast/js`, test-sendhang-1205)
@@ -22,6 +23,11 @@
 - **M4 — the reconnect cap isn't reset on lost.** After 2 failed 'connect' events, a replug never reopens.
 - **Unexplained: same port fails, a different port works.** The tests below record it rather than guess.
 
+**Two candidate explanations; the reproduction test (R) tells them apart before anything else ships:**
+- **A — the new page holds the port itself** (O1 or O2 after the reload, then M1 and M2). Signs: in the new page, `getPorts()` shows the Dial's port with `readable` not null; Connect fails with `InvalidStateError`. F1–F4 fix this.
+- **B — the hung page's hold outlives the reload.** The hung page had a send in flight, and a write the busy Dial wasn't draining may keep the port held by Chrome or macOS after the page is gone. A new port path escapes it, which fits "a different port works". Signs: the new page's port has `readable` null; `lsof` shows Chrome holding the port; Connect fails with `NetworkError` ("Failed to open serial port"). F1–F4 do **not** fix this. The candidate fix (F8, not written until R shows B) releases the port on `pagehide` and aborts pending writes rather than waiting for them to drain.
+- **Open question for A:** the heartbeats the user saw must come from the new page, because the serial log is in memory only (`serialLog.js`). So under B, something in the new page must still be reading; R records exactly what.
+
 ## Fix (branch `fix-hub-state` from `origin/test-sendhang-1205`; `Bag3/Code/ChatBroadcast` only; minimal diffs)
 - **F1 — no hidden open port.** Entering idle or lost closes the port through `device.disconnect()` when it is still open.
 - **F2 — reboot timer.** On expiry, if the port is still open (the device never re-enumerated), go to `no-answer` (which any message promotes to live), not lost. Lost only when the port is gone.
@@ -30,6 +36,8 @@
 - **F5 — our port only.** The global 'disconnect' listener acts only when `e.target` is `adapter.port`.
 - **F6 — plugging in.** A 'connect' event after our port dropped resets the attempt counter. `tryAutoReconnect` also runs from idle unless the teacher chose idle (Disconnect, Cancel, `released`); after a chosen Disconnect, plugging in does nothing.
 - **F7 — kind swap.** `onConnect` awaits the old link's `disconnect()` before replacing it.
+- **F5 and F6 are not issue 1's cause** (unplugs never triggered it). They serve the requirement about replugging and go in a separate commit so they can be dropped.
+- **F8 (only if R shows B):** release the port on `pagehide` and abort pending writes. Not written yet.
 - **Not changed:** Live_Page (promoted after the hardware test), Dial/Box firmware, the wand link, issue 5 code.
 
 **Off-device tests:**
@@ -37,22 +45,35 @@
 - the existing node suite;
 - the headless restore/Connect race repro, which must now end live with no error.
 
-## Hardware test (prompt to be written when `fix-hub-state` is pushed)
-- **A/B design:** each forced state runs **2 trials on the baseline** (`test-sendhang-1205`) first, to show the test reaches issue 1's signature, then **10 trials on `fix-hub-state`**. If the baseline doesn't reproduce a path, that path's cause is rejected and recorded as such.
-- **Signature (a FAIL):** after a 10 s settle, the serial monitor shows a hub message while the badge isn't live; or "Couldn't find the teacher hub" with the Dial plugged in; or a reload is needed to recover.
-- **Record per trial:** badge text, toasts verbatim, serial monitor tail, console errors, `lsof` on the Dial's port, time to live.
+## Hardware tests
+**Order:** R first (reproduce on the demo build and tell A from B). Then the fix tests. Unplugs are not issue 1's trigger, so they are only a short regression check.
+
+**R — reproduce and discriminate (prompt: `issue1-repro-prompt.md`; runs now, needs no fix):**
+- **Conditions as at the demo:** the app from `Live_Page/ChatBroadcast` at 5383fe01, and the Dial back on its pre-`.mpy` `.py` files (the Part 1 backup), so issues 2 and 3 can occur.
+- **Each of 10 trials:**
+  1. send a game;
+  2. Cmd-Shift-R while the overlay shows Sending (when it hangs, or at 10 s if it doesn't);
+  3. read the state the new page is in: badge, serial view, `getPorts()` with `readable`, `lsof`;
+  4. one real Connect, recording the error name and message.
+- **When a trial hits the bad state:** one same-port replug, then (on the first such trial only) a different port, then a clean Cmd-Shift-R, each followed by one Connect.
+- **Plus 3 trials** that navigate away and back instead of reloading.
+
+**Fix tests (prompt written once `fix-hub-state` is pushed and R has reported):**
+- **A/B design:** 2 trials on the baseline (`test-sendhang-1205`) to show the forced state reaches the signature, then 10 on the fix.
+- **Signature (a FAIL):**
+  - after a 10 s settle, the serial view shows a hub message while the badge isn't live;
+  - or Connect errors with the Dial plugged in;
+  - or a reload is needed to recover.
 
 | Test | Forces | How | Expected on the fix |
 |---|---|---|---|
-| H1 | O1 | Dial live; in the page, swallow the hub's heartbeat/identity events for 25 s and enter rebooting (the real port and serial log keep running). | `no-answer`, then live within 6 s of the swallow ending; no clicks. |
-| H2a | M1 | Dial live; set the link state to idle without closing (emulates any unknown orphan path). | Adopted to live within 6 s. |
+| H3 (main) | the demo path | As R: send, reload during Sending, unlock if asked, on the Dial firmware R used. 10 trials. | Live within 15 s with no clicks, or the first Connect works. |
+| H1 | O1 | Dial live; in the page, swallow the hub's heartbeat/identity events for 25 s and enter rebooting. | `no-answer`, then live within 6 s of the swallow ending. |
+| H2a | M1 | Dial live; set the link state to idle without closing. | Adopted to live within 6 s. |
 | H2b | M2 | As H2a plus the swallow; a **real** Connect click picks the Dial. | No error; live once the swallow ends. |
-| H3 | the demo path | Send a game; during Sending, reload (Cmd-Shift-R); unlock if asked. 5 trials. | Live within 15 s with no clicks, or the first Connect works. Record whether the unlock survived. |
-| H4 | M3 | A wand granted to the page on another port; Dial live; unplug and replug the wand. | Dial stays live. |
-| H5 | F6, M4 | Unplug and replug the Dial **on the same port** from: live (10), lost (5), idle after an error (5), idle after the teacher's Disconnect (3). Before the lost trials, plug a wand in and out twice to use up the attempt cap. | Live within 15 s with no clicks; after a chosen Disconnect, stays idle and the first Connect works. |
-| H6 | same vs different port | Move the Dial across all three ports and back, with the app live. 3 trials. | Live after each move with no clicks, or the first Connect works. |
 | H7 | issue 3 app side (was B1) | Unplug the Dial during Sending; close the overlay by X, Esc and backdrop in rotation. 10 trials. | Closes on the first try; no uncaught error; replug goes live. |
+| U (regression only) | F5, F6 | Same-port replug from live (3) and from lost (2); another granted device unplugged (2). | Live with no clicks; the hub stays live when another device is unplugged. |
 
-- **User time:** about 45 unplugs or moves, about 10 real Connect clicks, the magic code once (plus any reload that loses the unlock).
+- **User time:** about 15 unplugs, about 20 real Connect clicks, the magic code once per reload that loses the unlock.
 - **Test games stay silent.**
 - **After it passes:** promote to Live_Page, then the issue 1–3 and 5 PRs.
