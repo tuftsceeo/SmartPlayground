@@ -171,3 +171,14 @@ The agent reports on branch `hw-send-hang-1205` (PROGRESS.md). The newest entry 
 - **Hardware evidence (12-05):** `CR_stage.txt` lines 38–39, `S3_S4.txt` line 9 and `PROGRESS.md` line 99 show reload and Cmd-Shift-R kept the unlock and reopened the port with no picker.
 - **It still asks when:** a new tab opens (`DETERMINATION.md` line 51), or the encrypted-key fetch fails.
 - **No code change made.** The note "the unlock doesn't survive a reload" in `mpy-and-browser-prompt.md` was wrong; that prompt is superseded.
+
+## Entry 18 (2026-12-06 UTC)
+- **User:** 20 minutes, one or two clicks. Split the tests and keep the long ones for an extended session. Record every failure a teacher would meet; no "only the first time, so OK".
+- **Quick test Q added:** `issue1-quick-prompt.md`.
+  - **User actions:** one unlock and one Connect.
+  - **Both builds on one origin** (`../sp-serve` with `demo` and `fix` symlinks, served with no-store on a fresh port), so the unlock and the port grant carry across.
+  - **Trials:** 3 on the demo build and 5 on the fix (3cc36250, which includes F1–F8), refreshing at 2, 5 and 10 s after the send click. Then H1 if time allows.
+  - **In the bad state,** a scripted wait, then a clean reload. A real Connect is used only on the fix build, at most once.
+- **The failure rule** is in all three prompts.
+- **S is on hold:** I designed it wrongly. The app's JSON upload times out after 5 s per step (`STEP_TIMEOUT_MS`), so a stand-in that never reads gives a quick error, not a hang. It also printed its identity only at boot.
+- **R, H3, H7, U and the a20d7e2c comparison** are kept for the extended session.

@@ -1,5 +1,7 @@
 # Issue 1 fix test (hardware agent prompt; runs after R)
 
+> **Extended session only.** The 20-minute quick test is `issue1-quick-prompt.md`. **Its failure rule applies here in full:** every problem a teacher would meet is a failure, recorded verbatim, including first-time-only, self-recovering, known-issue and baseline failures. Never call one expected or acceptable.
+
 Same agent and rules as `issue1-repro-prompt.md` (R). Read AGENTS.md, load the bag3-hardware-protocol skill, and follow Bag3/Code/HARDWARE_PROTOCOL.md exactly. Never reset a Dial or Box with mpremote; reboot it over its JSON link. You don't edit code, debug or propose fixes.
 
 **Devices: the same as in R, identified only by port.** `HUB` is the teacher hub's port (the one the user named in R); `W1` and `W2` are the test wands' ports, whichever wands are plugged in. Never pick or name a device by MAC address. If the user has moved anything since R, ask once which port the teacher hub is on.
@@ -37,7 +39,7 @@ Same agent and rules as `issue1-repro-prompt.md` (R). Read AGENTS.md, load the b
 - **Expected:** "ready" within 15 s with no clicks, or the first real Connect works.
 - **Then:** do R's Step 4 (reinstall the `.mpy`, verify the hashes, record the `DEVICE_VERSIONS.md` row) before S.
 
-## S: the forced stall, on the fix
+## S: the forced stall, on the fix — ON HOLD, skip it (see R's Step 1)
 - **Setup:** exactly R's Step 1 setup, on whichever wand is on `W1` (back up `/main.py`, install `fixtures/stall_hub.py` as `/main.py`, plain reset, check, `lsof` empty).
 - **Trials:** 10 on the fix (plus the 2 comparison trials if the gate says so).
 - **Each trial:** exactly R's Step 1 trial steps 1–5 (Connect picking `W1`, send until it stalls, save the evidence, Cmd-Shift-R, read the state, Connect if not "ready"). Do R's step 7 recovery steps only if the trial fails.

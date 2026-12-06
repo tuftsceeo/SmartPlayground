@@ -1,5 +1,7 @@
 # Issue 1 reproduction: reload after a hung send (hardware agent prompt, R)
 
+> **Extended session only.** The 20-minute quick test is `issue1-quick-prompt.md`. **Its failure rule applies here in full:** every problem a teacher would meet is a failure, recorded verbatim, including first-time-only, self-recovering, known-issue and baseline failures. Never call one expected or acceptable.
+
 You are a hardware TEST agent for Bag3 in /Users/jcross04/Documents/GitHub/SmartPlayground. Read AGENTS.md, load the bag3-hardware-protocol skill, and follow Bag3/Code/HARDWARE_PROTOCOL.md exactly.
 - **Rebooting:** never use `mpremote ... reset` or `resume reset` on a Dial or Box. Reboot the teacher hub with `{"cmd":"reboot","hard":true,"id":1}` over its JSON link. XIAO wands may take a plain `mpremote connect <port> reset`.
 - **You don't:** edit repo code, debug, or propose fixes. You write only logs and the report.
@@ -28,7 +30,9 @@ You are a hardware TEST agent for Bag3 in /Users/jcross04/Documents/GitHub/Smart
 2. **Plan for about 60 min nearby.** They type the magic code whenever the page asks for it (you never type it). They make about 20 real Connect clicks, about 5 replugs and one port move.
 3. **Read out the chooser:** the first time the port chooser is open, they read out (or screenshot) every entry exactly as shown. This is for a separate question about filtering the list.
 
-## Step 1: S, a forced stall (5 trials, demo build)
+## Step 1: S, a forced stall (5 trials, demo build) — ON HOLD, skip it
+> **Skip S until the stand-in is redesigned.** The app waits at most 5 s for each upload reply (`STEP_TIMEOUT_MS`), so a stand-in that never reads gives a quick timeout, not a hang. It also prints its identity only at boot.
+
 **Purpose:** force B's precondition every time, as follows. The app has data queued to a "teacher hub" that has stopped reading, and the tab is refreshed.
 - **The stand-in:** one test wand (the one on `W1`, whichever it is) runs `fixtures/stall_hub.py`. It announces itself as a teacher hub and sends heartbeats, but never reads its USB input, so the app's upload stalls.
 - **Setup, once:**

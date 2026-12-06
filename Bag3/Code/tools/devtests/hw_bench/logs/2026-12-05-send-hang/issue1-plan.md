@@ -50,6 +50,12 @@
 - the headless restore/Connect race repro, which must now end live with no error.
 
 ## Hardware tests
+**Split (2026-12-06):**
+- **Quick test Q** (`issue1-quick-prompt.md`): 20 min; one unlock and one Connect click. It refreshes during a real "Send to devices" at 2, 5 and 10 s, 3 trials on the demo build and 5 on the fix (3cc36250), then H1 if time allows.
+- **Extended session:** everything below (R, H3, H7, U, the a20d7e2c comparison, replugs and the port move).
+- **Failure rule for all of them:** every problem a teacher would meet is a failure and is recorded, including first-time-only, self-recovering, known-issue and baseline failures.
+- **S is on hold:** the stand-in gets a 5 s upload timeout, not a hang.
+
 **Order:** R first (reproduce on the demo build and tell A from B). Then the fix tests. Unplugs are not issue 1's trigger, so they are only a short regression check.
 
 **R — reproduce and discriminate (prompt: `issue1-repro-prompt.md`; runs now, needs no fix):**
