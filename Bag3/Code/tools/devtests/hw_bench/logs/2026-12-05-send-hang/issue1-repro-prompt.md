@@ -19,12 +19,12 @@ You are a hardware TEST agent for Bag3 in /Users/jcross04/Documents/GitHub/Smart
 
 **Devices: whatever is plugged in, identified only by port.**
 - **Never pick or name a device by MAC address.** The wands are visually identical and unmarked, and the fixes must work with any wand and any teacher hub. Read a MAC from a log only to record it in the report, never to choose a device or to write steps.
-- **The teacher hub:** the Dial or Box on the port the user names. Call that port `HUB` below.
+- **The teacher hub:** the Dial or Box on the physical port the user names. Map that port to its current device name yourself (HARDWARE_PROTOCOL.md) and call it `HUB` below.
 - **Test wands:** every wand on the other ports, whichever ones they are. Call their ports `W1` and `W2`.
 - **Games:** the three silent games in `fixtures/`, in rotation A, B, C.
 
 **Ask the user once, at the start, all together:**
-1. **Say** which port the teacher hub is on, and whether it is a Dial or a Box. The wands on the other ports are the test wands.
+1. **Say** which physical port the teacher hub is on, and whether it is a Dial or a Box. The wands on the other ports are the test wands.
 2. **Plan for about 60 min nearby.** They type the magic code whenever the page asks for it (you never type it). They make about 20 real Connect clicks, about 5 replugs and one port move.
 3. **Read out the chooser:** the first time the port chooser is open, they read out (or screenshot) every entry exactly as shown. This is for a separate question about filtering the list.
 

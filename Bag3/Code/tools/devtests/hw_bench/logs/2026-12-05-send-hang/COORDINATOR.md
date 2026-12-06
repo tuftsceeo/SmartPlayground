@@ -157,3 +157,11 @@ The agent reports on branch `hw-send-hang-1205` (PROGRESS.md). The newest entry 
 - **New forced-stall test, S:** `fixtures/stall_hub.py` (test only, no radio) runs on whichever wand is on `W1`. It announces itself as a teacher hub, sends heartbeats and never reads its input, so a send stalls every time. R runs it first (5 trials, demo build); the fix prompt runs it on the fix (10 trials). The wand's own `/main.py` is backed up and restored.
 - **Not verified:** that an unread input on the wand stalls the app's writes. R's first S trials show it; after 2 trials that don't stall, R skips S.
 - **`mpy-and-browser-prompt.md`** names MACs and fixed ports; it is superseded and not to be run as written.
+
+## Entry 16 (2026-12-06 UTC)
+- **The user asked for the device rule in the project instructions.** Added to `AGENTS.md` (Hardware Testing Rules), `Bag3/Code/HARDWARE_PROTOCOL.md` (after hard rule 1) and the `bag3-hardware-protocol` skill:
+  - work on whatever is plugged in; no task or test is tied to a particular unit;
+  - never choose a device by MAC or write one into a plan, prompt or user-facing step; agent-only records may hold MACs;
+  - the user names physical ports; the agent maps them to device names;
+  - to agree on one device, light its LEDs, matrix or screen, or sound its buzzer.
+- **R** now asks for the physical port.

@@ -95,6 +95,23 @@ sessions. `ls /dev/cu.usbmodem*` tells you two ports exist, not which is
 which. Any port name in this doc is an example from a past session, not a
 fixture.
 
+**Devices are chosen by physical port, never by MAC.**
+- **Work on whatever is plugged in.** The user plugs the devices they want
+  worked on into the computer's physical USB ports. Units of one kind (wands
+  especially) are visually identical and unmarked, and the user can't tell
+  them apart. Tests and fixes must work on any unit, so no test or task is
+  tied to a particular device.
+- **No MACs in plans, prompts or user-facing steps.** Never pick a device by
+  MAC. Agent-only records (`DEVICE_VERSIONS.md`, flash records, logs) may
+  record the MAC read from the device's own log.
+- **The user names the physical port.** The `/dev/cu.*` or `COMn` name
+  changes between sessions and replugs. Map the physical port to its current
+  name yourself; don't ask the user for the device name.
+- **To agree on one device,** make it show itself: light its LEDs, LED
+  matrix or screen, or sound its buzzer, and ask the user which one
+  responded. Don't ask the user to read a MAC or serial number; the devices
+  don't show one.
+
 **2. Ask before opening a port and wait for an explicit answer.**
 
 ChatBroadcast holds the Box's port over WebSerial whenever it is connected.

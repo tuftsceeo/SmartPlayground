@@ -136,4 +136,8 @@ games, not classroom games. The Bag3 wand (`Bag3/Code/Wand Module/`, the Mock Wa
 
 ## Hardware Testing Rules
 
-Read `Bag3/Code/HARDWARE_PROTOCOL.md` for rules and  instructions to follow when working with physical hardware prototypes on USB ports, includes caveats for using `mpremote`. 
+Read `Bag3/Code/HARDWARE_PROTOCOL.md` for rules and  instructions to follow when working with physical hardware prototypes on USB ports, includes caveats for using `mpremote`.
+
+- **Hardware work uses whatever devices are plugged in, identified by physical port.** Units of one kind (wands especially) are identical and unmarked. Tests and other hardware work must not be tied to a particular device: never choose a device by MAC, and never put a MAC in a test plan, prompt or user-facing step. Agent-only records such as `DEVICE_VERSIONS.md` and logs may record MACs.
+- **The user names physical ports.** Device names (`/dev/cu.*`, `COMn`) vary between sessions; map them yourself.
+- **To agree with the user on a single device,** make it show itself with its LEDs, LED matrix, screen or buzzer, and ask which one responded. 
