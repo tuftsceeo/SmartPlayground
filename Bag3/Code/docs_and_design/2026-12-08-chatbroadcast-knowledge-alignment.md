@@ -1,8 +1,8 @@
 # ChatBroadcast knowledge alignment review
 
 - **Date:** 2026-12-08
-- **Code reviewed:** HEAD `d44bace` on `claude/bag3-broadcast-knowledge-review-5majc6`. ChatBroadcast is meant to run with firmware from the same commit.
-- **Scope:** everything the ChatBroadcast chat agent receives as context, checked against the code at HEAD:
+- **Code reviewed:** commit `d44bace` (`d44baceca1d3b61c0442895964796860a8d584e9`) on `claude/bag3-broadcast-knowledge-review-5majc6`. ChatBroadcast is meant to run with firmware from the same commit.
+- **Scope:** everything the ChatBroadcast chat agent receives as context, checked against the code at commit `d44bace`:
   - the knowledge files in `Bag3/Code/ChatBroadcast/knowledge/`;
   - the prompt text built in `js/prompt/buildRequest.js` and `js/roles.js`;
   - the generated Splat action and icon lists;
@@ -12,7 +12,7 @@
 
 ## Method
 
-- **Ground truth is the code at HEAD.** Docs, READMEs, code comments, known-issue notes and tests are treated as claims. They appear in the "Other sources" column when they agree with a stale claim or contradict the code.
+- **Ground truth is the code at commit `d44bace`.** Docs, READMEs, code comments, known-issue notes and tests are treated as claims. They appear in the "Other sources" column when they agree with a stale claim or contradict the code.
 - **The review was read-only.** No hardware was used.
   - Every knowledge template passes `python3 -m py_compile`.
   - `sync_splat_actions.py --check` and `sync_icons.py --check` both pass.
@@ -20,7 +20,7 @@
   - `tools/check_game_tags.py` exits 1 (A-38).
 - **Six reviewers checked one area each in parallel.** Every High-rated row was then re-checked against the code before it went into this document. Rows marked "unconfirmed" depend on hardware behaviour, or on whether this MicroPython build exposes `__code__.co_argcount`.
 - **Every gap is recorded, however small.** That includes gaps already in `known_issues/`. When one finding has two sources (for example `policy.md` and `troubleshooting.md`), it appears in each relevant section with a cross-reference.
-- **Paths** are relative to `Bag3/Code/` unless a section says otherwise. "file:line" refers to HEAD.
+- **Paths** are relative to `Bag3/Code/` unless a section says otherwise. "file:line" refers to commit `d44bace`.
 
 ### Columns
 
