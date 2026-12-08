@@ -126,6 +126,8 @@ renames them; quote their paths.
 
 `old_stuff/` and `WebAppDocs/` are dead, and will dominate a naive grep.
 
+`ChatApp/` is a preliminary prototype of what is now ChatBroadcast (`Bag3/Code/ChatBroadcast/`).
+
 ## "hub" means two things
 
 In `Live_Page/`, the teacher-facing ESP32 that bridges USB serial to ESP-NOW. In the Bag trees, any

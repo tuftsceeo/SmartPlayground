@@ -33,7 +33,7 @@ a device you need Chrome or Edge on a computer, and a USB cable.
 | -------------------------- | ---------------------------------------------------------------------------------- |
 | `Bag1/`, `Bag2/`, `Bag3/`  | Device software, one folder per hardware generation ("Bag"); higher numbers are newer |
 | `Live_Page/`               | The web apps published on the project site                                         |
-| `ChatApp/`                 | A wand programming page that isn't on the project site                             |
+| `ChatApp/`                 | A preliminary prototype of Playground Coder                                        |
 | `docs/`                    | Notes on system capabilities, the hardware inventory and known issues              |
 | `old_stuff/`, `WebAppDocs/` | Archived; not maintained                                                          |
 | [`AGENTS.md`](AGENTS.md)   | Notes for developers and AI coding agents: terms, branches and hardware rules      |
