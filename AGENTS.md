@@ -57,6 +57,17 @@ progress. Cross-generation compatibility is not a goal.
 - **Confirm before working a known issue.** If asked to explore or fix one, first state the issue
   in one sentence, cite its note, and get confirmation before attempting a resolution.
 
+- **Terms (moved from the README, 2026-12-08):**
+  - a **module** is small and handled by students (the wand is the most numerous, about one per student);
+  - a **station** (also "extension") is larger and mounted on playground equipment;
+  - Bag1 called the wand the **Plushie** module.
+- **Bag2 is the most fielded hardware.** A change that reaches Bag2 devices in classrooms needs a hardware test before merge.
+- **Developer pointers:**
+  - device code is uploaded with `mpremote` or the MicroPico VS Code extension (manual connect);
+  - Bag2 NFC cards are written with `Bag2/Utilities/writetoNFCcards.py`;
+  - the Bag2 game guide is `Bag2/Code/Wand Module/GAME_AUTHORING_GUIDE.md`;
+  - the site deploys `Live_Page/` from the branch named in `.github/workflows/static.yml`.
+
 - `Bag1/` is fielded and not under active development — ask before editing.
 - `Bag2/Code/Wand Module/` and `Bag3/Code/Wand Module/` are independent copies. Divergence is
   expected. Never apply a change to both silently; say which tree you touched.
@@ -100,6 +111,12 @@ Splat action names follow the same pattern: `Wand Module/lib/splat_api.py` (`COL
 `ChatBroadcast/tools/sync_splat_actions.py` (`--check` for drift). A Splat game naming an action
 outside that list is refused at send time.
 
+## Funding acknowledgment
+
+Where a document acknowledges funding, use this paragraph exactly, on its own, unchanged. No shortened or reworded version is permitted anywhere: replace one with this paragraph or remove it.
+
+> This material is based upon work supported by the National Science Foundation under Grant No. 2301249. Any opinions, findings, and conclusions or recommendations expressed in this material are those of the author(s) and do not necessarily reflect the views of the National Science Foundation.
+
 ## Naming
 
 New or renamed directories and files use no spaces (`CrowPanel5_Display`, not `CrowPanel5 Display`).
@@ -110,6 +127,8 @@ renames them; quote their paths.
 ## Dead trees
 
 `old_stuff/` and `WebAppDocs/` are dead, and will dominate a naive grep.
+
+`ChatApp/` is a preliminary prototype of what is now ChatBroadcast (`Bag3/Code/ChatBroadcast/`).
 
 ## "hub" means two things
 
@@ -141,4 +160,8 @@ games, not classroom games. The Bag3 wand (`Bag3/Code/Wand Module/`, the Mock Wa
 Read `Bag3/Code/HARDWARE_PROTOCOL.md` for rules and  instructions to follow when working with physical hardware prototypes on USB ports, includes caveats for using `mpremote`.
 
 After flashing any Bag3 device, record its MAC address and the flashed commit in
-[Bag3/Code/DEVICE_VERSIONS.md](Bag3/Code/DEVICE_VERSIONS.md) (one section per device type). 
+[Bag3/Code/DEVICE_VERSIONS.md](Bag3/Code/DEVICE_VERSIONS.md) (one section per device type).
+
+- **Hardware work uses whatever devices are plugged in, identified by physical port.** Units of one kind (wands especially) are identical and unmarked. Tests and other hardware work must not be tied to a particular device: never choose a device by MAC, and never put a MAC in a test plan, prompt or user-facing step. Agent-only records such as `DEVICE_VERSIONS.md` and logs may record MACs.
+- **The user names physical ports.** Device names (`/dev/cu.*`, `COMn`) vary between sessions; map them yourself.
+- **To agree with the user on a single device,** make it show itself with its LEDs, LED matrix, screen or buzzer, and ask which one responded. 

@@ -12,6 +12,12 @@ for anything not covered here). Paths below are relative to the repo root. Shell
 
 1. **Ask the user which board is on which port.** Never infer a board from a port name. Ports
    show up as `/dev/cu.usbmodem*`, and CH340 boards like the CrowPanel as `/dev/cu.usbserial-*`.
+   The user means a **physical** port; the device name changes between sessions, so map it yourself.
+   **Work on whatever is plugged in, and never choose a device by MAC or put a MAC in a plan, prompt
+   or user-facing step.** Units of one kind are identical and unmarked, and work must not depend on a
+   particular unit. Agent-only records (`DEVICE_VERSIONS.md`, logs) may record a MAC. To agree with
+   the user on one device, light its LEDs, LED matrix or screen, or sound its buzzer, and ask which one
+   responded.
 2. **Get an explicit yes before opening one.** One process at a time: ChatBroadcast holds the Box's
    port over WebSerial, and another session may be using a port. Check with
    `lsof /dev/cu.usbmodemXXXX`, and don't kill a process you didn't start.
