@@ -2,17 +2,17 @@
 Simulated Splats, in place of lib/splat_hub.py and the BLE stack under it
 (splat_link.py, ble_splat.py).
 
-The real splatpair.SplatPairing builds `SplatHub(count=n, macs=[...])` and
-the real splat_api.SplatGroup drives its links, so pairing feedback, the
-idle glow, lobby_game.py's ready mask and every game's Splat calls run the
-vendored code unchanged. Only the radio is missing: a link is ready unless
-the host unplugs it, and every write goes to the host.
+py/companion_host.py builds `SplatHub(count=1, macs=[...])` and the real
+splat_api.SplatGroup drives its link, so the idle glow and every companion
+game's Splat calls run the vendored code unchanged. Only the radio is
+missing: a link is ready unless the host unplugs it, and every write goes
+to the host.
 
 Host side:
     set_write_callback(cb)   cb(mac, op, args_json) per link write; op is
                              "leds" [r, g, b], "sound" [idx], "noteOn"
                              [value, octave], "noteOff" [value, octave],
-                             "tasksOff" [], "ledsOff" [] or
+                             "soundOff" [], "tasksOff" [], "ledsOff" [] or
                              "ledsIdx" [[i...], r, g, b]
     press(mac) / release(mac)  the Splat's button
     set_ready(mac, up)       unplug (False) or reconnect (True); a
@@ -62,12 +62,12 @@ def macs():
 
 
 class SplatLink:
-    """The surface of splat_link.SplatLink that splat_api and splatpair use."""
+    """The surface of splat_link.SplatLink that splat_api uses."""
 
     def __init__(self, mac_address):
         self.mac_address = mac_address
         self.pinned = True
-        self.direct = True       # address known: splatpair.pause_search() lets it reconnect
+        self.direct = True
         self.ready = False
         self.want_ready = _want.get(mac_address, True)
         self.connects = 0
@@ -111,11 +111,17 @@ class SplatLink:
     def playSound(self, idx, volume):
         return self._w("sound", (idx,))
 
+    def setVolume(self, vol):
+        return self._w("volume", (vol,))
+
     def noteOn(self, value, velocity, octave, instrument):
         return self._w("noteOn", (value, octave))
 
     def noteOff(self, value, velocity, octave, instrument):
         return self._w("noteOff", (value, octave))
+
+    def soundOff(self):
+        return self._w("soundOff")
 
     def allTasksOff(self):
         return self._w("tasksOff")

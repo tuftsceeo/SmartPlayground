@@ -12,6 +12,8 @@ UIFlow2 MicroPython broadcasts ESP-NOW commands directly to wands — no laptop 
 | `config.py` | Game catalog, layout constants, settings persistence |
 | `espnow_manager.py` | Bundled copy of `../lib/espnow_manager.py` (keep in sync) |
 | `game_tags.py` | Bundled copy of `../lib/game_tags.py` (keep in sync) |
+| `remote_games.py` | Status reply (`kind` `paper_remote`, `v`) and pushed game buttons (`set_config` `gm` → `/flash/remote_games.json`); imported after the radio is up |
+| `tests/test_offdevice.py` | Off-device check with a fake radio (not copied to the device) |
 | `assets/*.png` | 1-bit icons (gear, battery shell, charging bolt, signal bars) |
 | `assets/_generate_icons.py` | Dev-only Pillow script to regenerate the PNGs |
 
@@ -72,7 +74,7 @@ If that raises, try `Widgets.Image("/flash/assets/gear.png", 12, 8)` or `drawBmp
 
 ## Settings screen
 
-Tap the **gear** to open a checklist of all 14 wand games. Tap rows to enable/disable;
+Tap the **gear** to open a checklist of all 18 wand games. Tap rows to enable/disable;
 at least one game must stay enabled. Tap **Save & Back** to return — choices are saved to
 `/flash/settings.json` and survive reboot.
 
@@ -95,7 +97,7 @@ field troubleshooting.
 | `shake` | Shake Fill |
 
 Additional catalog entries (enable via Settings): `shakerainbow`, `jump`, `nfcsound`,
-`multiicecream`.
+`multiicecream`, and the built-in examples `echobeat`, `movemixer`, `colorsays`, `picturemoves` (the wand runs them from `/games/`). Bench-only `goalrace` and `splatecho` are in `game_tags.py` but not in the catalog. Demo games reach the remote as pushed buttons (`remote_games.py`).
 
 ## Device Status screen
 
@@ -181,7 +183,7 @@ Packets match the wand protocol in `../lib/espnow_manager.py` (same as the Live_
 5. **Battery poll** — level/charge change redraws only the battery region (~30s poll); gear
    not wiped; no full-screen white-out during idle.
 6. **Now Playing** — borderless banner: Ready → Now Playing → Stopped.
-7. **Settings** — gear opens 14-game checklist; Save & Back reflows grid; both icons return on
+7. **Settings** — gear opens 18-game checklist; Save & Back reflows grid; both icons return on
    main; reboot persists.
 8. **Stop / Battery button** — wand behavior unchanged; STOP is boldest element.
 9. **Range** — commands work at a few meters (double-send reliability).

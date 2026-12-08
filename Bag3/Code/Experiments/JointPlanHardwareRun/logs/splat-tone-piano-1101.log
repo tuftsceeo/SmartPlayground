@@ -1,0 +1,87 @@
+[   0.0s] # monitor: port opened
+[   0.6s] 
+[   0.6s] ==================================================
+[   0.6s]   Mini Splat Companion 0.2.0  (hub type splat_mini)
+[   0.6s] ==================================================
+[   0.8s]   ESPNow: active (MAC: B4:3A:45:86:1C:8C)
+[   1.1s]   Battery: 4.04V, 82.9%
+[   2.9s]   Splat: pinned AB:42:00:00:7C:34
+[   3.0s] {"hub": "splat_mini", "games": ["jumpin", "splat_piano"], "version": "0.2.0", "device": "splat_mini", "type": "identity"}
+[   3.0s] 
+[   3.0s]   Waiting: Splat link, start_game / code_push over ESP-NOW
+[   3.0s] 
+[   3.3s]   [FAIL] splat_piano needs 1 Splat(s), 0 connected
+[   3.3s] {"where": "game_load", "type": "error", "slug": "splat_piano", "err": "needs 1 Splat(s), 0 connected"}
+[   8.0s] {"up": 12671, "type": "heartbeat"}
+[  13.0s] {"up": 17671, "type": "heartbeat"}
+[  18.0s] {"up": 22671, "type": "heartbeat"}
+[  23.0s] {"up": 27671, "type": "heartbeat"}
+[  28.0s] {"up": 32671, "type": "heartbeat"}
+[  33.0s] {"up": 37672, "type": "heartbeat"}
+[  38.0s] {"up": 42673, "type": "heartbeat"}
+[  43.0s] {"up": 47674, "type": "heartbeat"}
+[  48.0s] {"up": 52674, "type": "heartbeat"}
+[  53.0s] {"up": 57674, "type": "heartbeat"}
+[  58.0s] {"up": 62674, "type": "heartbeat"}
+[  63.0s] {"up": 67674, "type": "heartbeat"}
+[  68.0s] {"up": 72674, "type": "heartbeat"}
+[  73.0s] {"up": 77674, "type": "heartbeat"}
+[  78.0s] {"up": 82674, "type": "heartbeat"}
+[  83.0s] {"up": 87674, "type": "heartbeat"}
+[  88.0s] {"up": 92674, "type": "heartbeat"}
+[  93.0s] {"up": 97674, "type": "heartbeat"}
+[  98.0s] {"up": 102674, "type": "heartbeat"}
+[ 103.0s] {"up": 107675, "type": "heartbeat"}
+[ 108.0s] {"up": 112675, "type": "heartbeat"}
+[ 113.0s] {"up": 117676, "type": "heartbeat"}
+[ 118.0s] {"up": 122677, "type": "heartbeat"}
+[ 123.0s] {"up": 127677, "type": "heartbeat"}
+[ 128.0s] {"up": 132677, "type": "heartbeat"}
+[ 133.0s] {"up": 137677, "type": "heartbeat"}
+[ 138.0s] {"up": 142677, "type": "heartbeat"}
+[ 143.0s] {"up": 147677, "type": "heartbeat"}
+[ 148.0s] {"up": 152677, "type": "heartbeat"}
+[ 153.0s] {"up": 157678, "type": "heartbeat"}
+[ 158.0s] {"up": 162678, "type": "heartbeat"}
+[ 163.0s] {"up": 167679, "type": "heartbeat"}
+[ 168.0s] {"up": 172679, "type": "heartbeat"}
+[ 173.0s] {"up": 177679, "type": "heartbeat"}
+[ 178.0s] {"up": 182679, "type": "heartbeat"}
+[ 183.0s] {"up": 187680, "type": "heartbeat"}
+[ 188.0s] {"up": 192680, "type": "heartbeat"}
+[ 193.0s] {"up": 197681, "type": "heartbeat"}
+[ 198.0s] {"up": 202681, "type": "heartbeat"}
+[ 200.1s]   SplatHub: unit 0 -> AB:42:00:00:7C:34
+[ 201.0s]   SplatLink: ready, Splat AB:42:00:00:7C:34 (connects=1)
+[ 201.1s]   Splat connected
+[ 203.0s] {"up": 207682, "type": "heartbeat"}
+[ 208.0s] {"up": 212682, "type": "heartbeat"}
+[ 213.0s] {"up": 217684, "type": "heartbeat"}
+[ 218.0s] {"up": 222684, "type": "heartbeat"}
+[ 223.0s] {"up": 227684, "type": "heartbeat"}
+[ 228.0s] {"up": 232684, "type": "heartbeat"}
+[ 233.0s] {"up": 237684, "type": "heartbeat"}
+[ 238.0s] {"up": 242685, "type": "heartbeat"}
+[ 243.0s] {"up": 247685, "type": "heartbeat"}
+[ 248.0s] {"up": 252699, "type": "heartbeat"}
+[ 253.0s] {"up": 257699, "type": "heartbeat"}
+[ 258.0s] {"up": 262699, "type": "heartbeat"}
+[ 263.0s] {"up": 267699, "type": "heartbeat"}
+[ 268.0s] {"up": 272702, "type": "heartbeat"}
+[ 273.0s] {"up": 277702, "type": "heartbeat"}
+[ 278.0s] {"up": 282702, "type": "heartbeat"}
+[ 283.0s] {"up": 287703, "type": "heartbeat"}
+[ 288.0s] {"up": 292703, "type": "heartbeat"}
+[ 293.0s] {"up": 297704, "type": "heartbeat"}
+[ 298.0s] {"up": 302704, "type": "heartbeat"}
+[ 303.0s] {"up": 307704, "type": "heartbeat"}
+[ 308.0s] {"up": 312705, "type": "heartbeat"}
+[ 313.0s] {"up": 317705, "type": "heartbeat"}
+[ 318.0s] {"up": 322705, "type": "heartbeat"}
+[ 323.0s] {"up": 327705, "type": "heartbeat"}
+[ 328.0s] {"up": 332706, "type": "heartbeat"}
+[ 333.0s] {"up": 337707, "type": "heartbeat"}
+[ 338.0s] {"up": 342707, "type": "heartbeat"}
+[ 343.0s] {"up": 347708, "type": "heartbeat"}
+[ 348.0s] {"up": 352709, "type": "heartbeat"}
+[ 351.4s] {"slug": "splat_piano", "type": "game_start"}

@@ -88,10 +88,12 @@ text and radio control from `bdial_server.py` (the host); its `station_ui.py` bu
 on first use and uses the Dial's beeps. `dial_input.py` is identical in both trees.
 `BDialFirmware/` also holds `pn532.py` (from `Stations/SplatCompanion/Companion/lib/`) and
 `nt3h2111.py` (from `Experiments/EmulatedTagDial/`; its `tag_emulator.py` has diverged).
+`Bag3/Code/TeacherTools/StickS3Narrator/` holds copies of `espnow_manager.py` and `game_tags.py` from `Wand Module/lib/` at commit `de3404fe`.
 
 Game tags are consumed in four places, with nothing enforcing consistency: each Bag's
 `lib/game_tags.py`, `Live_Page/WebApp2/hubCode2/game_tags.py`,
 `Live_Page/WebApp2/js/utils/commands.json`, and `Live_Page/wand_icons.html`.
+`python3 Bag3/Code/tools/check_game_tags.py` reports drift of the first three against Bag3's `Wand Module/lib/game_tags.py` (read-only; exit 1 on drift).
 
 The 16x16 icon set is the same shape of problem. `Stations/IconDisplay/icons/` is the
 source of truth, and three things copy from it by hand or by script:
@@ -156,6 +158,9 @@ games, not classroom games. The Bag3 wand (`Bag3/Code/Wand Module/`, the Mock Wa
 ## Hardware Testing Rules
 
 Read `Bag3/Code/HARDWARE_PROTOCOL.md` for rules and  instructions to follow when working with physical hardware prototypes on USB ports, includes caveats for using `mpremote`.
+
+After flashing any Bag3 device, record its MAC address and the flashed commit in
+[Bag3/Code/DEVICE_VERSIONS.md](Bag3/Code/DEVICE_VERSIONS.md) (one section per device type).
 
 - **Hardware work uses whatever devices are plugged in, identified by physical port.** Units of one kind (wands especially) are identical and unmarked. Tests and other hardware work must not be tied to a particular device: never choose a device by MAC, and never put a MAC in a test plan, prompt or user-facing step. Agent-only records such as `DEVICE_VERSIONS.md` and logs may record MACs.
 - **The user names physical ports.** Device names (`/dev/cu.*`, `COMn`) vary between sessions; map them yourself.

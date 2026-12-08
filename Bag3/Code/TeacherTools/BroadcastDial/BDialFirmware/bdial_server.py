@@ -53,9 +53,10 @@ INDEX_PATH = GAMES_DIR + '/index.json'
 STAGING_SUFFIXES = ('_icon.py', '_splat.py')
 
 # Writable no matter which games are loaded. "stop" exits any running game;
-# "battery" asks the wand to report its charge. These are plain NDEF card
+# "battery" asks the wand to report its charge; "claim" is written as
+# claim@<HOST_ID> (_card_text) and assigns a device to this controller. These are plain NDEF card
 # text, like every other entry -- card_writer.py does not use opcodes.
-UTILITY_TAGS = ("stop", "battery")
+UTILITY_TAGS = ("stop", "battery", "claim")
 UTILITY_GROUP = "Utility Tags"
 
 
@@ -86,6 +87,8 @@ def _card_text(label):
     """Card bytes for a tag. getcode tags carry this host's id, so a
     scanning wand or icon display can pin to this host; other tags are
     written as they are. Text already carrying an id is left alone."""
+    if label == 'claim':        # claim@<HOST_ID>: devices that read it join this controller
+        return label + '@' + HOST_ID
     if (label == 'getcode' or label.startswith('getcode:')) and '@' not in label:
         return label + '@' + HOST_ID
     return label
@@ -150,14 +153,22 @@ class BdialServer:
             "stats.reset": self.do_stats_reset,
             "fleet.scan": self.do_fleet_scan,
             "fleet.find": self.do_fleet_find,
+            "fleet.set": self.do_fleet_set,
+            "fleet.start": self.do_fleet_start,
+            "fleet.stop": self.do_fleet_stop,
             "fleet.distribute": self.do_fleet_distribute,
             "fleet.cancel": self.do_fleet_cancel,
+            "card.exit": self.do_card_exit,
             "file.begin": self.do_file,
             "file.chunk": self.do_file,
             "file.end": self.do_file,
             "file.abort": self.do_file,
             "games.rescan": self.do_games_rescan,
+            "tags.games": self.do_tags,
+            "tags.write": self.do_tags,
+            "tags.cancel": self.do_tags,
         }
+        self._tags = None       # tag_cmds.TagCmds, built on the first tags.* cmd
         self._upload = None     # game_upload.Upload, built on the first file.* cmd
 
     # ─────────────────────────────────────────────
@@ -398,6 +409,13 @@ class BdialServer:
         if name == "file.chunk":
             reply["seq"] = cmd.get("seq")
         self.link.send(reply)
+
+    # tags.* -- the app's Make-tags walkthrough; tag_cmds.py has the steps.
+    def do_tags(self, cmd, rid):
+        if self._tags is None:
+            from tag_cmds import TagCmds
+            self._tags = TagCmds(self)
+        self._tags.handle(cmd, rid)
 
     # After file.*: rescan /flash/games as at boot, without a reset, so the
     # radio stays up and pull counts survive. "active" picks the game just sent
@@ -649,8 +667,15 @@ class BdialServer:
                 if t and t not in ("getcode:" + slug, slug):
                     rows.append((t, t))
             groups.append((self._index[slug].get("name") or slug, rows, True))
+        slugs = list(self._index)
+        import builtin_games    # wand built-ins: Play + their cards, no Code
+        for slug, name, tags in builtin_games.GAMES:
+            if slug not in self._index:
+                slugs.append(slug)
+                groups.append((name, [("Play", slug)] + [(t, t) for t in tags], True))
         groups.append((UTILITY_GROUP, [(t, t) for t in UTILITY_TAGS], False))
         self._groups = groups
+        self._group_slugs = slugs   # tag_cmds: slug of each game group, in order
 
         # Drop written counts for tags no longer on any group.
         live = set()
@@ -676,7 +701,7 @@ class BdialServer:
         return self._groups
 
     def has_games(self):
-        return bool(self._index)
+        return len(self._groups) > 1    # loaded or built-in games besides Utility
 
     def words(self):
         """Keyboard word bank: the loaded games' tags, then
@@ -787,6 +812,18 @@ class BdialServer:
             self.fleet = Fleet(self.link, self.ui)
         return self.fleet
 
+    # Go to home, as a hold (back) on the Dial would, and bring the
+    # radio back so a retried fleet.* is served. go_home() drops the
+    # field (and closes an open app scan) before _serve() raises it.
+    def do_card_exit(self, cmd, rid):
+        st = self.st
+        if st.mode != "home" or st._wait_until is not None:
+            st._wait_until = None
+            st.go_home()
+        self._serve()
+        self.link.send({"type": "ok", "id": rid, "cmd": "card.exit",
+                        "radio": self.code.is_on})
+
     def do_fleet_scan(self, cmd, rid):
         fl = self._fleet_ready(rid)
         if fl is None:
@@ -820,12 +857,63 @@ class BdialServer:
         if fl.busy:
             self.link.send({"type": "error", "id": rid, "code": "busy"})
             return
+        if len(slug) > fl.SLUG_MAX:     # a wand would refuse it and time out
+            self.link.send({"type": "error", "id": rid, "code": "slug_too_long",
+                            "msg": "game name over %d letters" % fl.SLUG_MAX})
+            return
         replace = cmd.get("replace")
         if not (isinstance(replace, (str, dict)) and replace):
             replace = None      # str: one game for all; dict: {mac: game}
         fl.distribute(self.code.mgr, slug, macs, replace)
         self.link.send({"type": "ok", "id": rid, "cmd": "fleet.distribute",
                         "slug": slug, "total": len(macs)})
+
+    def do_fleet_set(self, cmd, rid):
+        mac = cmd.get("mac")
+        fields = {}
+        for k in ("nk", "sh", "co"):    # empty string clears on the device
+            if isinstance(cmd.get(k), str):
+                fields[k] = cmd[k][:16 if k == "sh" else 12]
+        if cmd.get("gm") is not None:   # Paper remote's start buttons
+            fields["gm"] = cmd["gm"]
+        if not mac or not fields:
+            self.link.send({"type": "error", "id": rid, "code": "no_mac" if not mac else "no_fields"})
+            return
+        fl = self._fleet_ready(rid)
+        if fl is None:
+            return
+        why = fl.bad_fields(fields)
+        if why:
+            self.link.send({"type": "error", "id": rid, "code": "bad_gm", "msg": why})
+            return
+        self.link.send({"type": "ok", "id": rid, "cmd": "fleet.set", "mac": mac,
+                        "acked": fl.set(self.code.mgr, mac, fields)})
+
+    def do_fleet_start(self, cmd, rid):
+        slug = cmd.get("slug")
+        macs = cmd.get("macs")
+        if not slug or not isinstance(slug, str):
+            self.link.send({"type": "error", "id": rid, "code": "unknown_slug"})
+            return
+        if not isinstance(macs, list) or not macs:
+            self.link.send({"type": "error", "id": rid, "code": "no_macs"})
+            return
+        fl = self._fleet_ready(rid)
+        if fl is None:
+            return
+        self.link.send({"type": "ok", "id": rid, "cmd": "fleet.start", "slug": slug,
+                        "total": len(macs), "acked": fl.start(self.code.mgr, slug, macs)})
+
+    def do_fleet_stop(self, cmd, rid):
+        macs = cmd.get("macs")
+        if not isinstance(macs, list) or not macs:
+            self.link.send({"type": "error", "id": rid, "code": "no_macs"})
+            return
+        fl = self._fleet_ready(rid)
+        if fl is None:
+            return
+        self.link.send({"type": "ok", "id": rid, "cmd": "fleet.stop",
+                        "total": len(macs), "acked": fl.stop(self.code.mgr, macs)})
 
     def do_fleet_cancel(self, cmd, rid):
         self._fleet_cancel("cancelled")

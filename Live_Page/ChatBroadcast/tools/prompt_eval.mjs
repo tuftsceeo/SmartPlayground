@@ -9,7 +9,6 @@
  * Usage, from ChatBroadcast/:
  *   node tools/prompt_eval.mjs --dry-run            build every request, no API calls
  *   node tools/prompt_eval.mjs --self-test          run the automatic checks on canned replies
- *   node tools/prompt_eval.mjs --self-test-sim      run the simulation check on a good and two broken lobby games
  *   ANTHROPIC_API_KEY=sk-ant-... node tools/prompt_eval.mjs [--out report.md] [--only id,id]
  *
  * Costs real API usage when not a dry run: about 20 requests, mostly cache
@@ -18,19 +17,16 @@
  * Automatic checks per reply (reported, never fatal):
  *   - every code block is a complete game for its [DEVICE:] role (validateGameCode,
  *     which includes the wand size limit)
- *   - icon display games name only existing icons; no file for the retired splat role
+ *   - icon display games name only existing icons
  *   - no f-strings; no reserved ESP-NOW message types used as game messages
+ *   - every message type a file sends is read by some file (gameFilesProblems)
+ *   - the room test: python3 ../Simulator/py/room.py on a saved reply (.txt)
  *   - the case's own expectations: code expected or not, phrases required or forbidden
- *   - a wand game declaring SPLATS_MIN (a Splat host or plain lobby game) runs in the Simulator's headless
- *     mode (Simulator/tools/sim_run.mjs, simulateSplatGame below) with
- *     virtual peer wands and Splats: no exception, and play() returns when
- *     the leader ends the game or goes silent
  * Exit code: 0 when every check passed, 1 otherwise, 2 on setup errors.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
 
 import {
     knowledgePaths, knowledgeText, buildSystemBlocks, buildRequestBody, requestHeaders,
@@ -38,7 +34,7 @@ import {
 } from "../js/prompt/buildRequest.js";
 import { readMessageStream } from "../js/prompt/stream.js";
 import { extractCodeBlocks, parseNfcCards, parseGameName, parseChoices, stripAllMarkers } from "../js/chat.js";
-import { validateGameCode } from "../js/upload.js";
+import { validateGameCode, gameFilesProblems } from "../js/upload.js";
 import { listSplatActions } from "../js/splat/splatActionCheck.js";
 import { listIcons, missingIconsIn } from "../js/ledicons/iconLibrary.js";
 
@@ -46,33 +42,10 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
 const DRY = args.includes("--dry-run");
 const SELF_TEST = args.includes("--self-test");
-const SELF_TEST_SIM = args.includes("--self-test-sim");
 const outArg = args.indexOf("--out");
 const OUT = outArg >= 0 ? args[outArg + 1] : "prompt_eval_report.md";
 const onlyArg = args.indexOf("--only");
 const ONLY = onlyArg >= 0 ? new Set(args[onlyArg + 1].split(",")) : null;
-
-/** Simulator headless runner. */
-const SIM_RUN = resolve(ROOT, "../Simulator/tools/sim_run.mjs");
-const SIM_SECONDS = 30;
-
-/**
- * Run one generated Splat game headless for SIM_SECONDS with virtual peer
- * wands and Splats (Simulator/tools/sim_run.mjs, which boots Pyodide under
- * Node). Returns problem strings: an exception, or play() not returning
- * on ("end",) or ("leader_lost",) as a follower.
- */
-async function simulateSplatGame(code) {
-    const { simRun } = await import(pathToFileURL(SIM_RUN).href);
-    const r = await simRun({ code, seconds: SIM_SECONDS });
-    return [...(r.exceptions || []).map(e => `simulator exception: ${e}`),
-            ...(r.unhandled || []).map(e => `simulator: unhandled ${e}`)];
-}
-
-/** True for a wand file that declares a Splat host or lobby game (SPLATS_MIN); SPLATS_LOCAL games have no lobby. */
-function isSplatGame(code) {
-    return /^SPLATS_MIN\s*=/m.test(code);
-}
 
 const WAND_GAME = readFileSync(resolve(ROOT, "tools/eval_fixtures/red_glow_wand.py"), "utf8");
 
@@ -110,13 +83,11 @@ const CASES = [
       expect: { code: true, roles: ["wand", "icon"] } },
     { id: "display-count", prompt: "Count how many times the class taps the star card and show it on the display so the kids can count",
       expect: { code: true, roles: ["icon"] } },
-    // The Splat Companion is retired: a Splat request gets no [DEVICE: splat] file.
-    { id: "splat-retired", prompt: "When a kid jumps on the splat it turns green and barks",
-      expect: { noRoles: ["splat"] } },
-    { id: "splat-one-wand", prompt: "One kid presses our Splat when it lights green; it plays a happy note if they're quick",
-      expect: { code: true, roles: ["wand"], codeHas: { wand: /^SPLATS_LOCAL\s*=\s*[12]\b/m } } },
-    { id: "splat-host", prompt: "A group game at a Splat host with four Splats: light a random Splat and whoever presses it first gets a point",
-      expect: { code: true, roles: ["wand"], codeHas: { wand: /^SPLAT_HOST\s*=\s*True/m } } },
+    // Each Splat plays from its own companion: a [DEVICE: splat] file beside the wand file.
+    { id: "splat-companion", prompt: "When a kid jumps on the splat it turns green and barks",
+      expect: { code: true, roles: ["splat"], codeHas: { splat: /^SPLATS_LOCAL\s*=\s*1\b/m } } },
+    { id: "splat-one-wand", prompt: "One kid presses our Splat when it lights green; their wand plays a happy note if they're quick",
+      expect: { code: true, roles: ["wand", "splat"] } },
     { id: "roles", prompt: "Freeze dance where my wand is the caller and the kids' wands are players",
       expect: { code: true, roles: ["wand"] } },
     { id: "teams-display", prompt: "Two teams race to tap the goal card, and the display shows which team got there first",
@@ -160,7 +131,9 @@ function autoChecks(c, raw) {
         for (const m of b.code.matchAll(/broadcast\(\s*\{[^}]*["']type["']\s*:\s*["']([a-z_]+)["']/g)) {
             if (RESERVED.includes(m[1])) problems.push(`[${b.role}] broadcasts reserved type "${m[1]}"`);
         }
+        if (/broadcast\(\s*\{[^}]*["']cls["']\s*:/.test(b.code)) problems.push(`[${b.role}] sets the reserved key "cls"`);
     }
+    for (const p of gameFilesProblems(Object.fromEntries(blocks.map(b => [b.role, b.code])))) problems.push(p);
     if (blocks.length && !parseGameName(raw)) problems.push("no [GAME_NAME:] marker");
     if (e.choices && !parseChoices(raw)) problems.push("no [CHOICES:] marker");
     for (const re of e.must || []) if (!re.test(shown)) problems.push(`missing ${re}`);
@@ -192,7 +165,7 @@ function selfTest() {
             good.replace("buz.confirm()", 'print(f"x{1}"); enow.broadcast({"type": "score"})'), 2],
         ["snippet block", { expect: { code: true } }, "[DEVICE: wand]\n```python\nleds.fill(RED)\n```\n[GAME_NAME: X]", 1],
         ["forbidden phrase", { expect: { code: false, mustNot: [/driver/i] } }, "Install the driver.", 1],
-        ["splat game without net", { expect: { code: true } },
+        ["wand declaring a lobby key", { expect: { code: true } },
             good.replace("import time", "SPLATS_MIN = 1\nimport time"), 1],
         ["unknown icon", { expect: { code: true } },
             "[DEVICE: icon]\n```python\nimport icon_store\ndef play(nfc, panel, enow):\n    icon_store.read_icon(\"no_such_icon_x\", into=panel.src)\n```\n[GAME_NAME: X]", 1],
@@ -207,29 +180,8 @@ function selfTest() {
     return bad ? 1 : 0;
 }
 
-/** The simulation check on games with a known outcome. */
-async function selfTestSim() {
-    const LOBBY_GAME = readFileSync(resolve(ROOT, "../Wand Module/games/host_relaycolor.py"), "utf8");
-    const HEAD = "import time\nSPLAT_HOST = True\nSPLATS_MIN = 1\n\ndef play(nfc, leds, buz, accel, i2c, enow, batt=None, net=None):\n";
-    const cases = [
-        ["host_relaycolor passes", LOBBY_GAME, []],
-        ["a raise is an exception", HEAD + "    net.poll()\n    raise ValueError('boom')\n", [/exception.*boom/]],
-        ["ignoring end is unhandled", HEAD + "    while True:\n        net.poll()\n        time.sleep_ms(1)\n",
-            [/unhandled follow: end/, /unhandled lost: leader_lost/]],
-    ];
-    let bad = 0;
-    for (const [name, code, want] of cases) {
-        const got = await simulateSplatGame(code);
-        const ok = want.every(re => got.some(p => re.test(p))) && got.every(p => want.some(re => re.test(p)));
-        if (!ok) bad++;
-        console.log(`${ok ? "ok  " : "FAIL"} ${name}: ${got.length} problem(s)${got.length ? " — " + got.join("; ") : ""}`);
-    }
-    return bad ? 1 : 0;
-}
-
 async function main() {
     if (SELF_TEST) return selfTest();
-    if (SELF_TEST_SIM) return selfTestSim();
     const files = Object.fromEntries(knowledgePaths().map(p => [p, readFileSync(resolve(ROOT, p), "utf8")]));
     const knowledge = knowledgeText(files, listSplatActions());
     const icons = listIcons();
@@ -269,11 +221,6 @@ async function main() {
             ? { problems: [`stream error: ${JSON.stringify(r.error)}`], blocks: [], shown: "" }
             : autoChecks(c, r.text);
         if (r.stopReason !== "end_turn") problems.push(`stop_reason ${r.stopReason}`);
-        for (const b of blocks) {
-            if (b.role !== "wand" || !isSplatGame(b.code)) continue;
-            const sim = await simulateSplatGame(b.code);
-            if (sim) problems.push(...sim);
-        }
         if (problems.length) failures++;
         const sizes = blocks.map(b => `${b.role} ${Buffer.byteLength(b.code)} B`).join(", ") || "—";
         rows.push(`| ${c.id} | ${problems.length ? "**FAIL**" : "pass"} | ${r.firstTextMs ?? "—"} | ${totalMs} | ` +

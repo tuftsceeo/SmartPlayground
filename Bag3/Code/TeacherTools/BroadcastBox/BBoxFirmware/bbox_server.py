@@ -64,10 +64,11 @@ STAGING_SUFFIXES = ('_icon.py', '_splat.py')
 BACK_ENTRY = "< back"
 
 # Writable no matter which games are loaded. "stop" exits any running game;
-# "battery" asks the wand to report its charge. These are plain NDEF card
+# "battery" asks the wand to report its charge; "claim" is written as
+# claim@<HOST_ID> (_card_text) and assigns a device to this controller. These are plain NDEF card
 # text, like every other entry -- card_writer.py does not use opcodes.
-UTILITY_TAGS = ("stop", "battery")
-UTILITY_GROUP = "Utility Tags"
+UTILITY_TAGS = ("stop", "battery", "claim")
+UTILITY_GROUP = "Utilities"
 
 # Not a write target -- a sentinel _scan_step() special-cases before it is
 # ever treated as NDEF text. Lets a teacher check what's already on a card
@@ -76,6 +77,12 @@ UTILITY_GROUP = "Utility Tags"
 # utility group alongside the real write tags so it shows up in the same
 # menu.
 READ_ENTRY = "Read Card"
+
+# Also a sentinel, not card text. Label Splat: ESP-NOW off, BLE listen for
+# the one Splat next to the Box (splat_label.py, imported on first use),
+# BLE off, then write "splat-<MAC>" onto the sticker tapped. Loops until
+# BtnB; a Splat already labelled is written again.
+SPLAT_ENTRY = "Label Splat"
 
 # The radio serves whenever the reader field is off (_serve), in WRITE and
 # IDLE; it goes down only while scanning or writing a card.
@@ -92,7 +99,7 @@ MODE_WRITE = "WRITE"
 #   GROUP     one group's tags A = scan (or back)           B = next
 #   SCAN      RF field on      A = -                        B = group
 #
-# SCAN also covers the Utility Tags -> Read Card entry (READ_ENTRY above),
+# SCAN also covers the Utilities -> Read Card entry (READ_ENTRY above),
 # a read-only "NFC Reader" utility -- see _scan_step()'s READ_ENTRY branch
 # and bbox_ui.paint_reader(). It never triggers a write result screen: each
 # card read just repaints the same SCAN screen in place, so a teacher can
@@ -149,6 +156,8 @@ def _card_text(label):
     teacher picks stays "getcode:<slug>" and only the written bytes gain
     the suffix.
     """
+    if label == 'claim':        # claim@<HOST_ID>: devices that read it join this controller
+        return label + '@' + HOST_ID
     if label == 'getcode' or label.startswith('getcode:'):
         return label + '@' + HOST_ID
     return label
@@ -181,12 +190,13 @@ class BboxServer:
         self._nfc_fail_count = 0  # consecutive detect_tag errors -- see _scan_step
         self._write_state = W_MENU  # WRITE sub-state; see W_* above
         self._reader_last_uid = None  # debounce for READ_ENTRY; see _scan_step()
+        self._splat_mac = None  # SPLAT_ENTRY: Splat heard, waiting for its sticker
         self._share_retry_at = 0
 
         # (title, [tag, ...]) per game, then the utility group. Top-level
         # rows are these titles plus DONE; _group_cursor indexes into the
         # open group's tags, which are followed by a "< back" row.
-        self._groups = [(UTILITY_GROUP, list(UTILITY_TAGS) + [READ_ENTRY])]
+        self._groups = [(UTILITY_GROUP, list(UTILITY_TAGS) + [READ_ENTRY, SPLAT_ENTRY])]
         self._entries = [UTILITY_GROUP]
         self._cursor = 0
         self._group_cursor = 0
@@ -212,8 +222,12 @@ class BboxServer:
             "disarm": self.do_disarm,
             "fleet.scan": self.do_fleet_scan,
             "fleet.find": self.do_fleet_find,
+            "fleet.set": self.do_fleet_set,
+            "fleet.start": self.do_fleet_start,
+            "fleet.stop": self.do_fleet_stop,
             "fleet.distribute": self.do_fleet_distribute,
             "fleet.cancel": self.do_fleet_cancel,
+            "card.exit": self.do_card_exit,
             "reboot": self.do_reboot,
             "games.list": self.do_games_list,
             "games.select": self.do_games_select,
@@ -221,7 +235,12 @@ class BboxServer:
             "games.clear": self.do_games_clear,
             "stats.get": self.do_stats_get,
             "stats.reset": self.do_stats_reset,
+            "tags.games": self.do_tags,
+            "tags.write": self.do_tags,
+            "tags.cancel": self.do_tags,
         }
+        self._tags = None       # tag_cmds.TagCmds, built on the first tags.* cmd
+        self._remote = None     # the TagCmds while an app tags.write is open
 
     # ─────────────────────────────────────────────
     # HARDWARE INIT
@@ -291,18 +310,31 @@ class BboxServer:
         self.link.send(self._mode_payload(rid))
 
     def _repaint(self):
-        if self._mode == MODE_WRITE:
-            if self._write_state == W_GROUP:
-                group = self._current_group()
-                self.ui.paint_tag_group(
-                    group[0] if group else "", self._group_rows(),
-                    self._group_cursor, self._written,
-                    read_only=(self._current_entry() == READ_ENTRY))
-            else:
-                self.ui.paint_tag_list(self._entries, self._cursor,
-                                      self._pulls.get(self._active, 0))
+        # The menu shows in both modes: Utilities and the built-in games
+        # need no loaded game. The mode still reports to the app unchanged.
+        if self._write_state == W_GROUP:
+            group = self._current_group()
+            self.ui.paint_tag_group(
+                group[0] if group else "", self._group_rows(),
+                self._group_cursor, self._written,
+                read_only=(self._current_entry() == READ_ENTRY))
         else:
-            self.ui.paint_idle(self.linked)
+            self.ui.paint_tag_list(self._entries, self._cursor,
+                                  self._pulls.get(self._active, 0))
+
+    # tags.* -- the app's Make-tags walkthrough; tag_cmds.py has the steps.
+    def do_tags(self, cmd, rid):
+        if self._tags is None:
+            from tag_cmds import TagCmds
+            self._tags = TagCmds(self)
+        self._tags.handle(cmd, rid)
+
+    def _tag_event(self, state, why=None, end=True):
+        r = self._remote
+        if r is not None:
+            if end:
+                self._remote = None
+            r.event(state, why)
 
     def _current_entry(self):
         """The label the write path acts on.
@@ -312,6 +344,8 @@ class BboxServer:
         the card against it, _write_card() writes it -- so only the top-level
         menu resolves to a group title.
         """
+        if self._remote is not None and self._write_state == W_SCAN:
+            return self._remote.entry
         if self._write_state != W_MENU:
             rows = self._group_rows()
             if self._group_cursor < len(rows):
@@ -703,9 +737,16 @@ class BboxServer:
             groups.append((self._index[slug].get("name") or slug, tags))
         if not groups:
             groups.append(("Games", list(TAG_LIST)))
-        groups.append((UTILITY_GROUP, list(UTILITY_TAGS) + [READ_ENTRY]))
+        slugs = list(self._index) or [None]     # None: the "Games" placeholder
+        import builtin_games    # wand built-ins: Play + their cards, no Code
+        for slug, name, tags in builtin_games.GAMES:
+            if slug not in self._index:
+                slugs.append(slug)
+                groups.append((name, [slug] + list(tags)))
+        groups.append((UTILITY_GROUP, list(UTILITY_TAGS) + [READ_ENTRY, SPLAT_ENTRY]))
 
         self._groups = groups
+        self._group_slugs = slugs   # tag_cmds: slug of each game group, in order
         self._entries = [title for title, _ in groups]
         self._cursor = 0
         self._group_cursor = 0
@@ -822,6 +863,18 @@ class BboxServer:
             self.fleet = Fleet(self.link, self.ui)
         return self.fleet
 
+    # Leave a card screen for the menu, as BtnB then "< back" would,
+    # and bring the radio back so a retried fleet.* is served. The field
+    # goes off in _to_menu() before _serve() raises the radio.
+    def do_card_exit(self, cmd, rid):
+        if self._write_state == W_SCAN:
+            self._tag_event("failed", "cancelled")
+        if self._write_state != W_MENU:
+            self._to_menu()
+        self._serve()
+        self.link.send({"type": "ok", "id": rid, "cmd": "card.exit",
+                        "radio": self.code.is_on})
+
     def do_fleet_scan(self, cmd, rid):
         fl = self._fleet_ready(rid)
         if fl is None:
@@ -855,6 +908,10 @@ class BboxServer:
         if fl.busy:
             self.link.send({"type": "error", "id": rid, "code": "busy"})
             return
+        if len(slug) > fl.SLUG_MAX:     # a wand would refuse it and time out
+            self.link.send({"type": "error", "id": rid, "code": "slug_too_long",
+                            "msg": "game name over %d letters" % fl.SLUG_MAX})
+            return
         replace = cmd.get("replace")
         fl.distribute(self.code.mgr, slug, macs,
                       replace if isinstance(replace, str) and replace else None)
@@ -869,6 +926,53 @@ class BboxServer:
     def do_disarm(self, cmd, rid):
         """No-op kept for older hosts: sharing is not user-controlled."""
         self.link.send({"type": "ok", "id": rid, "cmd": "disarm"})
+
+    def do_fleet_set(self, cmd, rid):
+        mac = cmd.get("mac")
+        fields = {}
+        for k in ("nk", "sh", "co"):    # empty string clears on the device
+            if isinstance(cmd.get(k), str):
+                fields[k] = cmd[k][:16 if k == "sh" else 12]
+        if cmd.get("gm") is not None:   # Paper remote's start buttons
+            fields["gm"] = cmd["gm"]
+        if not mac or not fields:
+            self.link.send({"type": "error", "id": rid, "code": "no_mac" if not mac else "no_fields"})
+            return
+        fl = self._fleet_ready(rid)
+        if fl is None:
+            return
+        why = fl.bad_fields(fields)
+        if why:
+            self.link.send({"type": "error", "id": rid, "code": "bad_gm", "msg": why})
+            return
+        self.link.send({"type": "ok", "id": rid, "cmd": "fleet.set", "mac": mac,
+                        "acked": fl.set(self.code.mgr, mac, fields)})
+
+    def do_fleet_start(self, cmd, rid):
+        slug = cmd.get("slug")
+        macs = cmd.get("macs")
+        if not slug or not isinstance(slug, str):
+            self.link.send({"type": "error", "id": rid, "code": "unknown_slug"})
+            return
+        if not isinstance(macs, list) or not macs:
+            self.link.send({"type": "error", "id": rid, "code": "no_macs"})
+            return
+        fl = self._fleet_ready(rid)
+        if fl is None:
+            return
+        self.link.send({"type": "ok", "id": rid, "cmd": "fleet.start", "slug": slug,
+                        "total": len(macs), "acked": fl.start(self.code.mgr, slug, macs)})
+
+    def do_fleet_stop(self, cmd, rid):
+        macs = cmd.get("macs")
+        if not isinstance(macs, list) or not macs:
+            self.link.send({"type": "error", "id": rid, "code": "no_macs"})
+            return
+        fl = self._fleet_ready(rid)
+        if fl is None:
+            return
+        self.link.send({"type": "ok", "id": rid, "cmd": "fleet.stop",
+                        "total": len(macs), "acked": fl.stop(self.code.mgr, macs)})
 
     def do_fleet_cancel(self, cmd, rid):
         self._fleet_cancel("cancelled")
@@ -927,6 +1031,12 @@ class BboxServer:
         entry = self._current_entry()
         if entry == READ_ENTRY:
             self.ui.paint_reader()  # "nothing scanned yet" state
+        elif entry == SPLAT_ENTRY:
+            self._splat_mac = None
+            self._nfc_field(False)
+            self.ui.paint_splat("Label Splat", "Listening...")
+        elif self._remote is not None:
+            self._remote.paint()
         else:
             self.ui.paint_scanning(entry)
 
@@ -966,6 +1076,7 @@ class BboxServer:
         if self._write_state == W_SCAN:
             if b2:
                 self.ui.beep_click()
+                self._tag_event("failed", "cancelled")
                 self._to_group()
                 return
             self._scan_step()
@@ -995,6 +1106,9 @@ class BboxServer:
         if self.nfc is None:
             return
         entry = self._current_entry()
+        if entry == SPLAT_ENTRY and self._splat_mac is None:
+            self._splat_listen()
+            return
         try:
             tag = self.nfc.detect_tag(timeout=80)
         except OSError as e:
@@ -1024,9 +1138,18 @@ class BboxServer:
             return
         self._nfc_fail_count = 0
         if tag is None:
+            if (entry == SPLAT_ENTRY and time.ticks_diff(
+                    time.ticks_ms(), self._splat_wait_until) > 0):
+                _log("SPLAT: no tap in time; listening again")
+                self._nfc_field(False)
+                self._splat_mac = None
+                return
             if entry == READ_ENTRY:
                 self._reader_last_uid = None  # lifted -- arm for the next card
             return  # nothing on the reader yet -- keep scanning
+        if entry == SPLAT_ENTRY:
+            self._splat_write(tag)
+            return
         if entry == READ_ENTRY and tag['uid_hex'] == self._reader_last_uid:
             return  # same card still resting -- already reported, stay quiet
         self.ui.beep_scan()
@@ -1054,12 +1177,67 @@ class BboxServer:
             _log("card already carries %s -- no write" % repr(entry))
             self.ui.paint_already(entry)
             self.ui.beep_success()
+            self._tag_event("written")
             time.sleep_ms(RESULT_HOLD_OK_MS)
             self._to_group()
             return
         if existing:
             _log("card has %s, want %s -> overwriting" % (repr(existing), repr(entry)))
         self._write_card(tag, entry)
+
+    def _splat_listen(self):
+        """SPLAT_ENTRY listen phase: field and ESP-NOW off, one BLE listen.
+        W_SCAN keeps _serve() from bringing the radio back meanwhile."""
+        self._nfc_field(False)
+        if self.code.is_on:
+            self._fleet_cancel("radio_off")
+            self.code.radio_off()
+        import splat_label
+        try:
+            mac, status, ranked = splat_label.listen()
+        except Exception as e:
+            _log("SPLAT: BLE listen failed: %s" % str(e))
+            self.ui.paint_splat("BLE Failed", str(e)[:20], err=True)
+            time.sleep_ms(1000)
+            return
+        _log("SPLAT: listen %s %s" % (status, ranked))
+        if mac is None:
+            self.ui.paint_splat("Label Splat", {
+                "none": "No Splat Heard",
+                "weak": "Bring Splat Closer",
+                "many": "One Splat Only"}[status])
+            time.sleep_ms(500)
+            return
+        self._splat_mac = mac
+        self.ui.beep_scan()
+        self.ui.paint_splat("Splat " + mac[-5:], "Tap Its Sticker")
+        if self.nfc is not None:
+            self.nfc.stop_crypto1()
+        self._nfc_field(True)
+        self._splat_wait_until = time.ticks_add(time.ticks_ms(), 20000)
+
+    def _splat_write(self, tag):
+        """SPLAT_ENTRY tap phase: write the heard Splat's tag, show the
+        result, then listen again (rewrites allowed)."""
+        text = __import__("splat_label").tag_text(self._splat_mac)
+        _log("SPLAT: WRITE %s uid=%s" % (text, tag['uid_hex']))
+        self.ui.paint_writing(text)
+        ok = write_text(self.nfc, tag, text)
+        _log("SPLAT: WRITE result %s" % ("OK" if ok else "FAILED"))
+        if ok:
+            self._written[SPLAT_ENTRY] = self._written.get(SPLAT_ENTRY, 0) + 1
+            self.ui.paint_written(text, self._written[SPLAT_ENTRY])
+            self.ui.beep_success()
+            self.link.send({"type": "card_written", "label": text,
+                            "uid": tag['uid_hex']})
+            time.sleep_ms(RESULT_HOLD_OK_MS * 2)
+        else:
+            self.ui.paint_write_failed(text)
+            self.ui.beep_fail()
+            time.sleep_ms(RESULT_HOLD_FAIL_MS * 2)
+        self._nfc_field(False)
+        self._splat_mac = None
+        self.ui.paint_splat("Label Splat", "Listening...")
 
     def _write_card(self, tag, entry):
         """Write, then hold the result on screen briefly before moving on.
@@ -1086,6 +1264,7 @@ class BboxServer:
             self.link.send({
                 "type": "card_written", "label": entry, "uid": tag['uid_hex'],
             })
+            self._tag_event("written")
             try:
                 import stats_log
                 stats_log.record_tag(entry)
@@ -1096,6 +1275,7 @@ class BboxServer:
         else:
             self.ui.paint_write_failed(entry)
             self.ui.beep_fail()
+            self._tag_event("failed", "write_failed", end=False)
             time.sleep_ms(RESULT_HOLD_FAIL_MS)
             self._to_scan()
 
@@ -1143,8 +1323,7 @@ class BboxServer:
             while self.running:
                 self.link.pump(idle_ms=20, drain_ms=40)
                 self._buttons.update()
-                if self._mode == MODE_WRITE:
-                    self._poll_write()
+                self._poll_write()     # menu works with no game loaded too
                 self._serve()
                 now = time.ticks_ms()
                 if time.ticks_diff(now, last_hb) > HEARTBEAT_MS:

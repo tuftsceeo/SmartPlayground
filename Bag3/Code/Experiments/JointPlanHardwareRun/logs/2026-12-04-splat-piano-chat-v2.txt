@@ -1,0 +1,17 @@
+Splat Piano: chat reply, second session (the first session was lost to a misclick). Code: 2026-12-04-splat-piano-game-v1.py
+Workspace header: "Splat Piano"  "+"  "Send to teacher hub →"  "no preview for this device"
+
+USER: Make a Splat piano. Each Splat plays a different note when a child presses it and lights up in its own colour. Use real musical notes, not animal sounds.
+
+REPLY:
+Each Splat plays its own piano note and lights up in its own colour when a child presses it.
+Type 2: Splats only, one file for every Splat Companion. The Splats sort themselves into a row, so each one gets a different note with no setup.
+[See the code]
+How to play
+Turn on the Splats and wait a moment.
+Press a Splat to hear its note.
+Watch it light up in its own colour.
+Press different Splats to make a song.
+Take turns, or play together.
+Want me to add a wand that lights up in the same colour when a Splat is pressed?
+Chips: Add a wand that shows the Splat's colour | Our class only | Add a display that shows a music picture | Add a vibration when a Splat is pressed

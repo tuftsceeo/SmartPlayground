@@ -13,20 +13,96 @@
  * (1 = oldest, as `g` is ordered); fleet.distribute carries `replace` as
  * {mac: slug in that slot} so each full device drops its own game there.
  *
+ * Classroom claim (docs_and_design/2026-12-01-joint-plan.md §9): each report
+ * may carry `cls`, the HOST_ID of the controller the device is claimed by.
+ * Rows sit under Mine (cls = this controller's identity host_id), Not
+ * assigned (no cls) or Other controller (view only). Nickname, shape and
+ * colour (`nk`, `sh`, `co`) live on the device and are set with fleet.set.
+ *
  * DistributeState holds the rows and is DOM-free (tools/distribute_test.mjs);
  * DistributeOverlay paints it into #distribute-overlay.
  */
 
 import { iconSvg } from "./icons.js";
+import { gameIconThumb } from "./ledicons/thumb5.js";
+import { SHAPES5 } from "./ledicons/shapes5.js";
 
 /** Simple mode is every mode but advanced; the body class is set by app.js. */
 const isSimple = () => !document.body.classList.contains("ui-advanced");
 
-/** status_report `kind` (sender's HUB_TYPE) → label prefix and name. */
+/** status_report `kind` (sender's HUB_TYPE) → label prefix and name. Others are X. */
 const KINDS = {
   wand: { prefix: "W", name: "Wand" },
   icon_display: { prefix: "D", name: "Icon display" },
+  splat_companion: { prefix: "S", name: "Splat companion" },
+  splat_mini: { prefix: "S", name: "Splat companion" }, // early MiniSplatCompanion HUB_TYPE
+  paper_remote: { prefix: "R", name: "Paper remote" },  // M5Paper Remote; gets game names, not code
 };
+
+/** Paper remote "Push games": at most this many slugs, each at most PUSH_SLUG_MAX letters. */
+export const PUSH_MAX = 8;
+export const PUSH_SLUG_MAX = 16;
+
+/** A typed game slug for Push games: lower case, letters/digits/_/- only, at most 16.
+ *  live: while typing, keep edge spaces (as _) so a space between words survives. */
+export function cleanSlug(text, live = false) {
+  const t = String(text || "");
+  return (live ? t : t.trim()).toLowerCase().replace(/\s+/g, "_")
+    .replace(/[^a-z0-9_-]/g, "").slice(0, PUSH_SLUG_MAX);
+}
+
+/** Headings, in order. Other controller's devices are view only. */
+export const GROUPS = [
+  { key: "mine", title: "Mine" },
+  { key: "free", title: "Not assigned" },
+  { key: "other", title: "Other controller", note: "Tap tag to claim" },
+];
+
+/**
+ * Oldest device firmware `v` (MAJOR.MINOR.PATCH) that is current; a lower or
+ * missing `v` shows "Needs update". Joint-plan firmware reports 0.2.0 or later.
+ */
+export const MIN_DEVICE_VERSION = "0.2.0";
+
+/** Choices in the edit pop-up: every leds.py SHAPE_* (without SHAPE_) and colour names. */
+export const ID_SHAPES = Object.keys(SHAPES5).map((k) => k.slice(6))
+  .sort((a, b) => (a.length === 1) - (b.length === 1));   // pictures first, then digits and letters
+export const ID_COLORS = ["RED", "ORANGE", "YELLOW", "LIME", "GREEN", "TEAL", "CYAN", "BLUE",
+  "PURPLE", "MAGENTA", "PINK", "WHITE"];
+
+/**
+ * A Splat companion's 3-colour ID code from its address, as its 3 lights and
+ * its paired Splat show it (message-format.md, "Splat companion ID code").
+ */
+export const ID_CODE_COLORS = ["RED", "YELLOW", "GREEN", "CYAN", "BLUE", "PURPLE", "WHITE", "PINK"];
+export function companionCode(mac) {
+  const b = String(mac || "").split(/[:-]/).map((h) => parseInt(h, 16) || 0);
+  const n = ID_CODE_COLORS.length;
+  let v = ((b.at(-3) << 16) | (b.at(-2) << 8) | b.at(-1)) >> 2;   // ESP32 MACs end in a multiple of 4
+  const i1 = v % n; v = Math.floor(v / n);
+  let i2 = v % n; v = Math.floor(v / n);
+  let i3 = v % n;
+  if (i2 === i1) i2 = (i2 + 1) % n;
+  if (i3 === i2) i3 = (i3 + 1) % n;
+  return [i1, i2, i3].map((i) => ID_CODE_COLORS[i]);
+}
+
+/** Nickname as the device stores it: A–Z and 0–9, up to 8. */
+export function cleanNick(s) {
+  return String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+}
+
+/** True when `v` is missing or below MIN_DEVICE_VERSION (dotted numbers). */
+export function versionOld(v, min = MIN_DEVICE_VERSION) {
+  if (!v) return true;
+  if (!min) return false;
+  const a = String(v).split(".").map((n) => parseInt(n, 10) || 0);
+  const b = String(min).split(".").map((n) => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) < (b[i] || 0);
+  }
+  return false;
+}
 
 /** Custom games a wand or icon display keeps (lib/game_slots.py MAX). */
 export const SLOT_MAX = 3;
@@ -39,11 +115,11 @@ export const MODE_LABEL = { s: "solo", h: "host game", l: "lobby", o: "", x: "wo
 const LIVE_WAIT_MS = 30000;
 const LIVE_POLL_MS = 500;
 
-/** "W-EEFF" style label: kind prefix + last 4 hex digits of the MAC. */
+/** "W-85F06C" style label: kind letter + last 6 hex digits of the MAC. */
 export function deviceLabel(mac, kind) {
-  const prefix = KINDS[kind]?.prefix || "?";
+  const prefix = KINDS[kind]?.prefix || "X";
   const clean = String(mac || "").replace(/:/g, "").toUpperCase();
-  return `${prefix}-${clean.slice(-4)}`;
+  return `${prefix}-${clean.slice(-6)}`;
 }
 
 export function kindName(kind) {
@@ -61,30 +137,12 @@ export function signalLevel(rssi) {
 
 const norm = (mac) => String(mac || "").replace(/:/g, "").toUpperCase();
 
-/** Nicknames are per browser: localStorage, keyed by normalized MAC. */
-const NICK_KEY = "chatbroadcast.deviceNicknames";
+/** The retired per-browser nicknames; removed when the overlay is built. */
+const OLD_NICK_KEY = "chatbroadcast.deviceNicknames";
 
-function loadNicknames() {
-  try {
-    return JSON.parse(localStorage.getItem(NICK_KEY)) || {};
-  } catch {
-    return {};
-  }
-}
-
-export function getNickname(mac) {
-  return loadNicknames()[norm(mac)] || "";
-}
-
-/** Empty or whitespace-only clears the nickname. */
-export function setNickname(mac, name) {
-  const all = loadNicknames();
-  const clean = String(name || "").trim().slice(0, 40);
-  if (clean) all[norm(mac)] = clean;
-  else delete all[norm(mac)];
-  try {
-    localStorage.setItem(NICK_KEY, JSON.stringify(all));
-  } catch {}
+/** The device's own nickname, else its label. */
+export function displayName(row) {
+  return row?.nk || deviceLabel(row?.mac, row?.kind);
 }
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -107,9 +165,12 @@ export class DistributeState {
    * null when unknown (a game picked from the controller's list). A device
    * of another kind starts unselected; only an override may select it.
    */
-  constructor(kinds = null) {
+  /** hostId: this controller's identity host_id (null: unknown, so any cls is Other). */
+  constructor(kinds = null, hostId = null) {
     this.kinds = kinds ? new Set(kinds) : null;
-    this.rows = []; // {mac, kind, battery, rssi, selected, status, why}
+    this.hostId = hostId ? String(hostId).toLowerCase() : null;
+    // {mac, kind, battery, rssi, role, games, cls, nk, sh, co, r, v, heard, selected, status, why}
+    this.rows = [];
     this.scanning = false;
     this.running = false;
     this.done = 0;
@@ -118,6 +179,30 @@ export class DistributeState {
 
   _row(mac) {
     return this.rows.find((r) => norm(r.mac) === norm(mac));
+  }
+
+  /** "mine", "free" (no cls: unassigned or old firmware) or "other". */
+  group(row) {
+    if (!row?.cls) return "free";
+    return this.hostId && String(row.cls).toLowerCase() === this.hostId ? "mine" : "other";
+  }
+
+  /** GROUPS with their rows (from `rows`, default all), empty headings left out. */
+  grouped(rows = this.rows) {
+    return GROUPS.map((g) => ({ ...g, rows: rows.filter((r) => this.group(r) === g.key) }))
+      .filter((g) => g.rows.length);
+  }
+
+  /** "Needs update": no `v` or an old one. Shown only; the device can still get code.
+   *  A paper remote has its own version line, so it is never flagged. */
+  outdated(row) {
+    if (row?.kind === "paper_remote") return false;
+    return versionOld(row?.v);
+  }
+
+  /** Rows heard in the current or last scan, and all rows kept from earlier scans. */
+  counts() {
+    return { heard: this.rows.filter((r) => r.heard).length, total: this.rows.length };
   }
 
   /**
@@ -129,37 +214,77 @@ export class DistributeState {
     return (row?.kind === "wand" || row?.kind === "icon_display") && !Array.isArray(row.games);
   }
 
-  /** True when the game has code for this row's kind (or kinds are unknown). */
+  /** True when the game has code for this row's kind (or kinds are unknown). A paper remote never runs code. */
   fits(row) {
+    if (row?.kind === "paper_remote") return false;
     return !this.kinds || this.kinds.has(row?.kind);
   }
 
+  /** A scan keeps the rows it already has (merged), marked not heard until they reply. */
   startScan() {
-    this.rows = [];
+    for (const r of this.rows) {
+      r.heard = false;
+      r.status = "";
+      r.why = null;
+    }
     this.scanning = true;
     this.done = 0;
     this.total = 0;
   }
 
-  /** Add or refresh a row from a status_report. New rows start selected. */
+  /**
+   * Add or refresh a row from a status_report. New rows start selected only
+   * when they are under Mine (claimed by this controller). A report is the device's whole config, so
+   * a missing cls/nk/sh/co/r/v means it has none.
+   */
   upsertReport(obj) {
     if (!obj?.mac) return;
+    const cfg = {
+      cls: obj.cls || null, nk: obj.nk || null, sh: obj.sh || null, co: obj.co || null,
+      r: obj.r || null, v: obj.v || null, heard: true,
+      gm: Array.isArray(obj.gm) ? obj.gm : null,   // paper remote: its pushed game names
+    };
     const row = this._row(obj.mac);
     if (row) {
       Object.assign(row, {
         kind: obj.kind ?? row.kind, battery: obj.battery, rssi: obj.rssi,
-        role: obj.role ?? row.role, games: Array.isArray(obj.g) ? obj.g : row.games,
-      });
+        // Slot firmware (sends g) omits role when it is "player": missing = unset.
+        role: obj.role ?? (Array.isArray(obj.g) ? null : row.role),
+        games: Array.isArray(obj.g) ? obj.g : row.games,
+      }, cfg);
+      if (this.group(row) === "other" && !this.running) row.selected = false;
       return;
     }
     const kind = obj.kind ?? null;
     const games = Array.isArray(obj.g) ? obj.g : null;
-    this.rows.push({
+    const added = {
       mac: obj.mac, kind, battery: obj.battery ?? null,
-      rssi: obj.rssi ?? null, role: obj.role ?? null, games,
-      selected: this.fits({ kind }) && !this.needsUpdate({ kind, games }),
+      rssi: obj.rssi ?? null, role: obj.role ?? null, games, ...cfg,
       status: "", why: null,
-    });
+    };
+    added.selected = this.fits(added) && !this.needsUpdate(added) && this.group(added) === "mine";
+    this.rows.push(added);
+  }
+
+  /** Apply a fleet.set the device acked; its status_report confirms it later. */
+  applySet(mac, fields) {
+    const row = this._row(mac);
+    if (!row) return;
+    for (const k of ["nk", "sh", "co"]) if (k in fields) row[k] = fields[k] || null;
+    if (Array.isArray(fields.gm)) row.gm = fields.gm;
+  }
+
+  /** Selected Mine rows that hold `slug` (or just got it): fleet.start targets.
+   *  A row whose send failed in this run is left out, even if it held an older copy. */
+  startMacs(slug) {
+    return this.rows.filter((r) => r.selected && this.group(r) === "mine" && r.status !== "failed"
+      && (r.status === "done" || (Array.isArray(r.games) && r.games.some((e) => e[0] === slug))))
+      .map((r) => r.mac);
+  }
+
+  /** Selected Mine rows: fleet.stop targets. */
+  stopMacs() {
+    return this.rows.filter((r) => r.selected && this.group(r) === "mine").map((r) => r.mac);
   }
 
   /** Selected rows whose slots are full and do not already hold `slug`. */
@@ -208,6 +333,7 @@ export class DistributeState {
   toggle(mac, on, override = false) {
     const row = this._row(mac);
     if (!row || this.running) return;
+    if (on && this.group(row) === "other") return; // it drops our cls-labelled code_push
     if (on && !override && (!this.fits(row) || this.needsUpdate(row))) return;
     row.selected = on;
   }
@@ -299,7 +425,24 @@ export const NEEDS_UPDATE_TEXT = "Needs a firmware update before it can get new 
 function kindIcon(kind) {
   if (kind === "wand") return "wand";
   if (kind === "icon_display") return "iconDisplay";
+  if (KINDS[kind]?.prefix === "S") return "companion";
+  if (kind === "paper_remote") return "tablet";
   return "station";
+}
+
+/** Card icon: the device's ID shape in its ID colour when both are set. A Splat
+ * companion always gets its own icon; its ID is the 3-colour code beside the name. */
+function rowIcon(r, color) {
+  if (r.sh && r.co && KINDS[r.kind]?.prefix !== "S") return gameIconThumb({ shape: `SHAPE_${r.sh}`, color: r.co });
+  return `<span class="dicon" style="color:${color}">${iconSvg(kindIcon(r.kind), { size: 36, strokeWidth: 2 })}</span>`;
+}
+
+
+/** LED colour name → a CSS colour for a swatch. */
+function swatch(name) {
+  return { RED: "#e02020", ORANGE: "#f07a10", YELLOW: "#e8d000", LIME: "#7fd400", GREEN: "#16b84a",
+    TEAL: "#10b8a0", CYAN: "#18b8f0", BLUE: "#2050f0", PURPLE: "#7a30e0", MAGENTA: "#c020c0",
+    PINK: "#f07ab0", WHITE: "#f4f4f4" }[name] || "#ccc";
 }
 
 /**
@@ -307,6 +450,31 @@ function kindIcon(kind) {
  * `link.state`; `toast` reports errors. Status lines are short in simple
  * mode and full sentences in advanced mode.
  */
+/** The controller refused a fleet.* because it is on a read/write card
+ *  screen (radio off for NFC). See known_issues/2026-12-02-controller-card-mode-blocks-app.md. */
+export function isNotServing(e) {
+  return /^not_serving\b/.test(e?.message ?? "");
+}
+
+export function cardScreenText(name = "Box") {
+  return `The ${name} is on a card screen — press back on it.`;
+}
+
+/** fleet.scan; on not_serving, send card.exit once (back to home, radio on)
+ *  and retry the scan once. Firmware without card.exit answers it with an
+ *  error, and the retry's not_serving is what the caller sees. */
+export async function scanLeavingCardScreen(sendCmd) {
+  try {
+    return await sendCmd({ cmd: "fleet.scan" });
+  } catch (e) {
+    if (!isNotServing(e)) throw e;
+  }
+  try {
+    await sendCmd({ cmd: "card.exit" });
+  } catch (_) { /* older firmware: fall through to the retry */ }
+  return await sendCmd({ cmd: "fleet.scan" });
+}
+
 export class DistributeOverlay {
   constructor({ app, showOverlay, hideOverlay, toast }) {
     this.app = app;
@@ -317,11 +485,30 @@ export class DistributeOverlay {
     this.slug = null;
     this.pretty = "";
     this.picking = false; // the replace picker is showing
+    this.edit = null; // {mac, nk, sh, co}: the edit pop-up is showing
+    this.push = null; // {mac, slugs: Set}: the paper remote "Push games" pop-up is showing
+    this.expanded = new Set(); // norm MACs whose details are open
     this._unsub = [];
     this.el = (id) => document.getElementById(id);
+    try { localStorage.removeItem(OLD_NICK_KEY); } catch {}
+    // Start: fleet.start to the chosen Mine devices that hold the game.
+    const send = this.el("btn-dist-send");
+    this.startBtn = document.createElement("button");
+    this.startBtn.type = "button";
+    this.startBtn.id = "btn-dist-start";
+    this.startBtn.className = "btn-secondary hidden";
+    send.before(this.startBtn);
+    this.startBtn.addEventListener("click", () => this.start());
+    // Stop: fleet.stop to the chosen Mine devices; their running game exits.
+    this.stopBtn = document.createElement("button");
+    this.stopBtn.type = "button";
+    this.stopBtn.id = "btn-dist-stop";
+    this.stopBtn.className = "btn-secondary hidden";
+    send.before(this.stopBtn);
+    this.stopBtn.addEventListener("click", () => this.stop());
     this.el("btn-dist-close-x").addEventListener("click", () => this.close());
     this.el("btn-dist-rescan").addEventListener("click", () => this.scan());
-    this.el("btn-dist-send").addEventListener("click", () => {
+    send.addEventListener("click", () => {
       if (this.state.allFinished()) this.close();
       else this.distribute();
     });
@@ -329,10 +516,23 @@ export class DistributeOverlay {
     this.el("dist-replace").addEventListener("click", (e) => {
       const b = e.target.closest("button");
       if (!b) return;
+      if (this.push) {
+        this._onPushClick(b);
+        return;
+      }
+      if (this.edit) {
+        this._onEditClick(b);
+        return;
+      }
       this.picking = false;
       if (b.dataset.slot) this.distribute(Number(b.dataset.slot));
       else this.render();
     });
+  }
+
+  /** This controller's HOST_ID from its identity, or null before identity arrives. */
+  _hostId() {
+    return this.device?.deviceInfo?.host_id ?? this.app.link?.deviceInfo?.host_id ?? null;
   }
 
   get device() {
@@ -341,18 +541,23 @@ export class DistributeOverlay {
 
   /** Open for `slug`; waits for the teacher hub to be back from its reboot, then scans. */
   /** kinds: device kinds the game has code for (null: unknown, no filter). */
+  /** No slug: the Devices page (controller menu): the same list, no game send. */
   async open(slug, prettyName, kinds = null) {
     this.slug = slug;
+    this.view = !slug;
+    this.el("distribute-overlay").querySelector(".overlay-card")?.classList.toggle("dist-view", this.view);
     this.pretty = prettyName || "";
-    this.state = new DistributeState(kinds);
+    this.state = new DistributeState(kinds, this._hostId());
     this.picking = false;
+    this.edit = null;
+    this.push = null;
     // _boxGames is the list fetched before this send; count the new game too.
     const held = (this.app._boxGames || []).map((g) => g.slug);
     const n = held.length + (held.includes(slug) ? 0 : 1);
     const note = this.el("dist-note");
     note.textContent = n > CONTROLLER_GAMES_NOTE
       ? `The ${this.app.deviceShort?.() || "Dial"} holds ${n} games. You can delete old ones from its games list.` : "";
-    note.classList.toggle("hidden", n <= CONTROLLER_GAMES_NOTE);
+    note.classList.toggle("hidden", this.view || n <= CONTROLLER_GAMES_NOTE);
     this._setStatus(isSimple() ? "Reconnecting…" : "Waiting for the teacher hub to restart…");
     this.render();
     this.showOverlay("distribute-overlay");
@@ -387,15 +592,24 @@ export class DistributeOverlay {
     for (const off of this._unsub) off();
     const d = this.device;
     this._unsub = [
-      d.on("status_report", (o) => { this.state.upsertReport(o); this.render(); }),
+      d.on("status_report", (o) => {
+        this.state.upsertReport(o);
+        if (this.state.scanning) this._setStatus(`Looking… ${this.state.counts().heard} heard`);
+        this.render();
+      }),
       d.on("status_done", () => {
         this.state.endScan();
         const rows = this.state.rows;
+        const { heard, total } = this.state.counts();
         const one = deviceNoun(rows).replace(/s$/, "");
-        if (isSimple()) {
-          this._setStatus(rows.length ? `Tap a ${one} to choose it.` : "No devices found.");
+        // Partial: some devices from earlier scans did not answer this one.
+        const part = heard < total ? `Heard ${heard} of ${total}. ` : "";
+        if (this.view) {
+          this._setStatus(rows.length ? `${part}${rows.length} found.` : "No devices found.");
+        } else if (isSimple()) {
+          this._setStatus(rows.length ? `${part}Tap a ${one} to choose it.` : "No devices found.");
         } else {
-          this._setStatus(rows.length ? `Pick the ${deviceNoun(rows)} to update.`
+          this._setStatus(rows.length ? `${part}Pick the ${deviceNoun(rows)} to update.`
             : "No devices answered. Check they are on, then press Refresh.");
         }
         this.render();
@@ -417,14 +631,17 @@ export class DistributeOverlay {
       this._listen();
       this._listening = this.device;
     }
+    this.state.hostId = this._hostId()?.toLowerCase() ?? null;
     this.state.startScan();
     this._setStatus(isSimple() ? "Looking…" : "Looking for wands and stations…");
     this.render();
     try {
-      await this.device.sendCmd({ cmd: "fleet.scan" });
+      await scanLeavingCardScreen((cmd) => this.device.sendCmd(cmd));
     } catch (e) {
       this.state.endScan();
-      this._setStatus(isSimple() ? "Scan failed." : `Scan failed: ${e.message}`);
+      const name = this.device?.deviceInfo?.device === "broadcast_dial" ? "Dial" : "Box";
+      this._setStatus(isNotServing(e) ? cardScreenText(name)
+        : isSimple() ? "Scan failed." : `Scan failed: ${e.message}`);
       this.toast(`Scan failed: ${e.message}`, true);
       this.render();
     }
@@ -454,60 +671,193 @@ export class DistributeOverlay {
     }
   }
 
+  /** fleet.start: the chosen Mine devices that hold the game start it. */
+  async start() {
+    const macs = this.state.startMacs(this.slug);
+    if (!macs.length) return;
+    try {
+      const res = await this.device.sendCmd({ cmd: "fleet.start", slug: this.slug, macs },
+        { timeoutMs: 5000 + 500 * macs.length });
+      const n = Array.isArray(res?.acked) ? res.acked.length : macs.length;
+      this._setStatus(`Started on ${n} of ${macs.length}.`);
+    } catch (e) {
+      this._setStatus(isSimple() ? "Start failed." : `Start failed: ${e.message}`);
+      this.toast(`Start failed: ${e.message}`, true);
+    }
+  }
+
+  /** fleet.stop: the chosen Mine devices stop their game. */
+  async stop() {
+    const macs = this.state.stopMacs();
+    if (!macs.length) return;
+    try {
+      const res = await this.device.sendCmd({ cmd: "fleet.stop", macs },
+        { timeoutMs: 5000 + 500 * macs.length });
+      const n = Array.isArray(res?.acked) ? res.acked.length : macs.length;
+      this._setStatus(`Stopped on ${n} of ${macs.length}.`);
+    } catch (e) {
+      this._setStatus(isSimple() ? "Stop failed." : `Stop failed: ${e.message}`);
+      this.toast(`Stop failed: ${e.message}`, true);
+    }
+  }
+
   /** Rows in the current or last run. */
   _sentRows() {
     return this.state.rows.filter((r) => r.status);
   }
 
   _onCardClick(e) {
-    if (this.picking) return;
+    if (this.picking || this.edit || this.push) return;
     const t = e.target;
     const card = t.closest(".dcard");
     const mac = card?.dataset.mac;
     if (!mac) return;
-    if (t.matches("input.dist-check")) {
+    const row = this.state._row(mac);
+    const grp = this.state.group(row);
+    if (t.closest(".dist-more")) {
+      const k = norm(mac);
+      if (this.expanded.has(k)) this.expanded.delete(k);
+      else this.expanded.add(k);
+      this.render();
+    } else if (t.closest(".dist-push") && grp !== "other") {
+      this.openPush(row);
+    } else if (grp === "other" || (this.view && !t.closest(".dist-find, .dist-edit"))) {
+      // view only (another controller's device, or the Devices page)
+    } else if (t.matches("input.dist-check")) {
       this.state.toggle(mac, t.checked, !isSimple());
       this.render();
     } else if (t.closest(".dist-find")) {
       this.device.sendCmd({ cmd: "fleet.find", mac })
         .catch((err) => this.toast(`Find failed: ${err.message}`, true));
-    } else if (t.closest(".dist-rename")) {
-      this._editName(card, mac);
+    } else if (t.closest(".dist-edit") && grp === "mine") {
+      this.edit = { mac, nk: row.nk || "", sh: row.sh || "", co: row.co || "" };
+      this.render();
+      this.el("dist-replace").querySelector("input")?.focus();
     } else if (!t.closest("button, input")) {
-      const row = this.state._row(mac);
       this.state.toggle(mac, !row?.selected, !isSimple());
       this.render();
     }
   }
 
-  /** Swap the card's name for a text input; Enter or blur saves, Escape cancels. */
-  _editName(card, mac) {
-    const cell = card.querySelector(".dname-row");
-    if (!cell || cell.querySelector("input")) return;
-    const input = document.createElement("input");
-    input.type = "text";
-    input.className = "dist-nick-input";
-    input.maxLength = 40;
-    input.value = getNickname(mac);
-    input.placeholder = deviceLabel(mac, this.state._row(mac)?.kind);
-    let done = false;
-    this._editing = true;
-    const finish = (save) => {
-      if (done) return;
-      done = true;
-      this._editing = false;
-      if (save) setNickname(mac, input.value);
+  /** Paper remote "Push games": the controller's games, ticked if the remote has them. */
+  async openPush(row) {
+    if (!this.app._boxGames?.length && this.app.fetchBoxGames) {
+      try { await this.app.fetchBoxGames(); } catch { /* list stays empty */ }
+    }
+    // extra: typed slugs and ones already on the remote but not on the controller.
+    this.push = { mac: row.mac, slugs: new Set((row.gm || []).slice(0, PUSH_MAX)), extra: [...(row.gm || [])] };
+    this.render();
+  }
+
+  _onPushClick(b) {
+    const p = this.push;
+    if (b.dataset.slug != null) {
+      if (p.slugs.has(b.dataset.slug)) p.slugs.delete(b.dataset.slug);
+      else if (p.slugs.size < PUSH_MAX) p.slugs.add(b.dataset.slug);
       this.render();
-    };
-    input.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") finish(true);
-      else if (e.key === "Escape") finish(false);
-    });
-    input.addEventListener("blur", () => finish(true));
-    cell.textContent = "";
-    cell.appendChild(input);
-    input.focus();
-    input.select();
+    } else if (b.dataset.act === "add") {
+      this._addTyped();
+    } else if (b.dataset.act === "push") {
+      this._sendPush();
+    } else {
+      this.push = null;
+      this.render();
+    }
+  }
+
+  /** Add the typed slug to the list, ticked if there is room. */
+  _addTyped() {
+    const p = this.push;
+    const input = this.el("dist-replace").querySelector(".dist-push-input");
+    const slug = cleanSlug(input?.value);
+    if (!slug) return;
+    if (!p.extra.includes(slug)) p.extra.push(slug);
+    if (p.slugs.size < PUSH_MAX) p.slugs.add(slug);
+    this.render();
+    this.el("dist-replace").querySelector(".dist-push-input")?.focus();
+  }
+
+  /** fleet.set {mac, gm}: the remote shows one start button per slug. */
+  async _sendPush() {
+    const p = this.push;
+    const row = this.state._row(p.mac);
+    const gm = [...p.slugs].slice(0, PUSH_MAX);
+    this.push = null;
+    this.render();
+    try {
+      const res = await this.device.sendCmd({ cmd: "fleet.set", mac: p.mac, gm });
+      if (res?.acked === false) {
+        this.toast(`${displayName(row)} did not answer. Try again.`, true);
+        return;
+      }
+      this.state.applySet(p.mac, { gm });
+      this._setStatus(`Pushed ${gm.length} games.`);
+      this.render();
+    } catch (e) {
+      this.toast(`Push failed: ${e.message}`, true);
+    }
+  }
+
+  /** Push pop-up: one toggle per controller game; slugs over 16 letters can't go. */
+  _renderPush() {
+    const box = this.el("dist-replace");
+    const p = this.push;
+    const row = this.state._row(p.mac);
+    const games = (this.app._boxGames || []).map((g) => ({ slug: g.slug, name: g.name || g.slug }))
+      .filter((g) => g.slug);
+    for (const slug of p.extra) if (!games.some((g) => g.slug === slug)) games.push({ slug, name: slug });
+    box.innerHTML = `<div class="dist-replace-head"><h3>Push games to ${esc(displayName(row))}</h3>`
+      + `<p>Pick up to ${PUSH_MAX}.</p></div>`
+      + `<div class="dist-replace-list dist-push-list">`
+      + (games.length ? games.map((g) => {
+        const long = g.slug.length > PUSH_SLUG_MAX;
+        const on = p.slugs.has(g.slug);
+        const full = !on && p.slugs.size >= PUSH_MAX;
+        return `<button type="button" class="dist-push-opt${on ? " on" : ""}" data-slug="${esc(g.slug)}"`
+          + `${long || full ? " disabled" : ""} title="${esc(g.slug)}">`
+          + `${iconSvg(on ? "circle-check" : "circle", { size: 18, strokeWidth: 2 })}<span>${esc(g.name)}</span>`
+          + (long ? `<small>Name too long</small>` : "") + `</button>`;
+      }).join("") : `<p>No games on the controller.</p>`)
+      + `</div>`
+      + `<div class="dist-edit-row dist-push-add"><input type="text" class="dist-push-input" maxlength="${PUSH_SLUG_MAX}"`
+      + ` placeholder="Other game name" aria-label="Other game name">`
+      + `<button type="button" class="btn-secondary btn-compact" data-act="add">Add</button></div>`
+      + `<div class="dist-edit-foot"><button type="button" class="btn-secondary btn-compact" data-act="cancel">Cancel</button>`
+      + `<button type="button" class="btn-primary btn-compact" data-act="push">Push ${p.slugs.size}</button></div>`;
+  }
+
+  /** Edit pop-up buttons: pick a shape or colour, Save or Cancel. */
+  _onEditClick(b) {
+    const ed = this.edit;
+    const input = this.el("dist-replace").querySelector("input");
+    if (input) ed.nk = cleanNick(input.value);
+    if (b.dataset.shape != null) ed.sh = ed.sh === b.dataset.shape ? "" : b.dataset.shape;
+    else if (b.dataset.color != null) ed.co = ed.co === b.dataset.color ? "" : b.dataset.color;
+    else if (b.dataset.act === "save") return this._saveEdit();
+    else this.edit = null;
+    this.render();
+  }
+
+  /** fleet.set with the changed fields only; empty string clears on the device. */
+  async _saveEdit() {
+    const ed = this.edit;
+    const row = this.state._row(ed.mac);
+    this.edit = null;
+    const fields = {};
+    for (const k of ["nk", "sh", "co"]) if ((ed[k] || "") !== (row?.[k] || "")) fields[k] = ed[k] || "";
+    this.render();
+    if (!Object.keys(fields).length) return;
+    try {
+      const res = await this.device.sendCmd({ cmd: "fleet.set", mac: ed.mac, ...fields });
+      if (res?.acked === false) {
+        this.toast(`${displayName(row)} did not answer. Try again.`, true);
+        return;
+      }
+      this.state.applySet(ed.mac, fields);
+      this.render();
+    } catch (e) {
+      this.toast(`Save failed: ${e.message}`, true);
+    }
   }
 
   _setStatus(text) {
@@ -520,52 +870,121 @@ export class DistributeOverlay {
     const wrap = this.el("dist-cards");
     wrap.textContent = "";
     const rows = s.running || s.allFinished() ? this._sentRows() : s.rows;
-    for (const r of rows) {
-      const label = deviceLabel(r.mac, r.kind);
-      const nick = getNickname(r.mac);
-      const name = nick || label;
-      const sub = nick ? `${label} · ${kindName(r.kind)}` : kindName(r.kind);
-      const unfit = !s.fits(r);
-      const old = s.needsUpdate(r);
-      // Simple mode cannot pick a device the game has no code for, or one
-      // whose firmware predates game slots.
-      const locked = (unfit || old) && isSimple() && !r.selected;
-      const card = document.createElement("div");
-      card.className = `dcard${r.selected && !r.status ? " sel" : ""}${r.status ? ` dist-${r.status}` : ""}`
-        + `${(unfit || old) && !r.status ? " dist-unfit" : ""}`;
-      card.dataset.mac = r.mac;
-      const color = r.status === "failed" ? "#b0281c" : r.status === "done" ? "#1c9a82"
-        : r.status ? "#6c4cd1" : r.selected ? "#231f2e" : "#c9c4dc";
-      let tail;
-      if (r.status) {
-        tail = `<span class="dstatus dstatus-${r.status}" title="${esc(r.why || "")}">`
-          + `${iconSvg(STATUS_GLYPH[r.status], { size: 22, strokeWidth: 2.5 })}`
-          + `${r.why === "needs_update" ? "Needs update" : STATUS_TEXT[r.status]}</span>`;
-      } else {
-        const batt = r.battery == null ? ""
-          : `<span class="dbatt">${iconSvg("battery", { size: 20, strokeWidth: 2 })}${r.battery}%</span>`;
-        tail = `${batt}<button type="button" class="dist-find" title="Find Me" aria-label="Find Me ${esc(name)}">`
-          + `${iconSvg("locate", { size: 18, strokeWidth: 2 })}Find Me</button>`;
-      }
-      const detail = r.status
-        ? `<div class="dbar"><div class="dbar-fill dbar-${r.status}"></div></div>`
-        : `<span>${esc(sub)}${r.role === "splat_host" ? " · Splat host" : ""} <span class="dist-sig dist-sig-${signalLevel(r.rssi)}" title="${r.rssi ?? "?"} dBm"><i></i><i></i><i></i></span></span>`
-          + (unfit ? `<span class="dist-unfit-note">${esc(unfitText(r.kind, isSimple()))}</span>`
-            : old ? `<span class="dist-unfit-note">${esc(NEEDS_UPDATE_TEXT)}</span>` : "");
-      card.innerHTML =
-        `<input type="checkbox" class="dist-check" ${r.selected ? "checked" : ""} ${r.status ? "hidden" : ""} ${locked ? "disabled" : ""} aria-label="Send to ${esc(name)}">`
-        + `<span class="dicon" style="color:${color}">${iconSvg(kindIcon(r.kind), { size: 36, strokeWidth: 2 })}</span>`
-        + `<div class="dname"><div class="dname-row"><b title="${esc(r.mac)}">${esc(name)}</b>`
-        + (r.status ? "" : `<button type="button" class="dist-rename" title="Rename (saved in this browser)" aria-label="Rename ${esc(name)}">✎</button>`)
-        + `</div>${detail}</div>${tail}`;
-      wrap.appendChild(card);
+    for (const g of s.grouped(rows)) {
+      const head = document.createElement("div");
+      head.className = "dist-group";
+      head.innerHTML = `${esc(g.title)} (${g.rows.length})${g.note ? `<small>${esc(g.note)}</small>` : ""}`;
+      wrap.appendChild(head);
+      for (const r of g.rows) wrap.appendChild(this._card(r, g.key));
     }
+  }
+
+  /** One device card; grp is "mine", "free" or "other" (view only). */
+  _card(r, grp) {
+    const s = this.state;
+    const label = deviceLabel(r.mac, r.kind);
+    const name = displayName(r);
+    const sub = r.nk ? `${label} · ${kindName(r.kind)}` : kindName(r.kind);
+    const other = grp === "other";
+    const unfit = !this.view && !s.fits(r);   // Devices page: no game, nothing is unfit
+    const old = s.needsUpdate(r);
+    // Simple mode cannot pick a device the game has no code for, or one
+    // whose firmware predates game slots. Nobody picks another controller's.
+    const locked = other || ((unfit || old) && isSimple() && !r.selected);
+    const card = document.createElement("div");
+    card.className = `dcard${r.selected && !r.status && !this.view ? " sel" : ""}${r.status ? ` dist-${r.status}` : ""}`
+      + `${(unfit || old) && !r.status ? " dist-unfit" : ""}${other ? " dist-other" : ""}`;
+    card.dataset.mac = r.mac;
+    const color = r.status === "failed" ? "#b0281c" : r.status === "done" ? "#1c9a82"
+      : r.status ? "#6c4cd1" : r.selected ? "#231f2e" : "#c9c4dc";
+    let tail;
+    if (r.status) {
+      tail = `<span class="dstatus dstatus-${r.status}" title="${esc(r.why || "")}">`
+        + `${iconSvg(STATUS_GLYPH[r.status], { size: 22, strokeWidth: 2.5 })}`
+        + `${r.why === "needs_update" ? "Needs update" : STATUS_TEXT[r.status]}</span>`;
+    } else {
+      const batt = r.battery == null ? ""
+        : `<span class="dbatt">${iconSvg("battery", { size: 20, strokeWidth: 2 })}${r.battery}%</span>`;
+      tail = batt + (other ? "" : `<button type="button" class="dist-find" title="Find Me" aria-label="Find Me ${esc(name)}">`
+        + `${iconSvg("locate", { size: 18, strokeWidth: 2 })}Find Me</button>`);
+    }
+    const open = this.expanded.has(norm(r.mac));
+    const ctl = !r.cls ? "None" : grp === "mine" ? "This one" : r.cls;
+    const details = open
+      ? `<div class="dist-details"><span>Games</span><b>${esc(slotsText(r.games, this.slug).replace(/^Games /, "") || "Unknown")}</b>`
+        + (r.r ? `<span>Playing</span><b>${esc(r.r)}</b>` : "")
+        + `<span>Version</span><b>${esc(r.v || "Old")}</b>`
+        + `<span>Controller</span><b>${esc(ctl)}</b></div>` : "";
+    const detail = r.status
+      ? `<div class="dbar"><div class="dbar-fill dbar-${r.status}"></div></div>`
+      : `<span>${esc(sub)}${r.role === "splat_host" ? " · Splat host" : ""} <span class="dist-sig dist-sig-${signalLevel(r.rssi)}" title="${r.rssi ?? "?"} dBm"><i></i><i></i><i></i></span></span>`
+        + (unfit ? `<span class="dist-unfit-note">${esc(unfitText(r.kind, isSimple()))}</span>`
+          : old ? `<span class="dist-unfit-note">${esc(NEEDS_UPDATE_TEXT)}</span>` : "")
+        + details;
+    const badges = (s.outdated(r) ? `<span class="dist-badge">Needs update</span>` : "")
+      + (r.heard === false ? `<span class="dist-badge quiet">Not heard</span>` : "");
+    const acts = r.status ? "" : (r.kind === "paper_remote" && grp !== "other"
+      ? `<button type="button" class="dist-icon-act dist-push" title="Push games" aria-label="Push games to ${esc(name)}">${iconSvg("send", { size: 16, strokeWidth: 2 })}</button>` : "")
+      + (grp === "mine"
+      ? `<button type="button" class="dist-icon-act dist-edit" title="Edit" aria-label="Edit ${esc(name)}">${iconSvg("pencil", { size: 16, strokeWidth: 2 })}</button>` : "")
+      + `<button type="button" class="dist-icon-act dist-more" title="Details" aria-label="Details for ${esc(name)}" aria-expanded="${open}">`
+      + `${iconSvg("chevronDown", { size: 16, strokeWidth: 2 })}</button>`;
+    card.innerHTML =
+      `<input type="checkbox" class="dist-check" ${r.selected ? "checked" : ""} ${r.status ? "hidden" : ""} ${locked ? "disabled" : ""} aria-label="Send to ${esc(name)}">`
+      + rowIcon(r, color)
+      + `<div class="dname"><div class="dname-row"><b title="${esc(r.mac)}">${esc(name)}</b>`
+      + (r.kind === "splat_companion" ? `<span class="dist-code" title="ID code: ${companionCode(r.mac).join(", ").toLowerCase()}">`
+        + companionCode(r.mac).map((c) => `<i style="background:${swatch(c)}"></i>`).join("") + "</span>" : "")
+      + `${badges}${acts}</div>`
+      + `${detail}</div>${tail}`;
+    return card;
+  }
+
+  /** Edit pop-up (Mine only): nickname, shape, colour → fleet.set. */
+  _renderEdit() {
+    const box = this.el("dist-replace");
+    const ed = this.edit;
+    const row = this.state._row(ed.mac);
+    box.innerHTML = `<div class="dist-replace-head"><h3>Edit ${esc(deviceLabel(ed.mac, row?.kind))}</h3></div>`
+      + `<div class="dist-edit-row"><b>Name</b><input type="text" class="dist-nick-input" maxlength="8"`
+      + ` value="${esc(ed.nk)}" placeholder="${esc(deviceLabel(ed.mac, row?.kind))}" aria-label="Name"></div>`
+      + `<div class="dist-edit-row"><b>Shape</b><div class="dist-edit-shapes">`
+      + ID_SHAPES.map((sh) => `<button type="button" data-shape="${sh}" class="${ed.sh === sh ? "on" : ""}"`
+        + ` title="${sh.toLowerCase().replace(/_/g, " ")}">${gameIconThumb({ shape: `SHAPE_${sh}`, color: ed.co || "WHITE" })}</button>`).join("")
+      + `</div></div>`
+      + `<div class="dist-edit-row"><b>Color</b><div class="dist-edit-colors">`
+      + ID_COLORS.map((co) => `<button type="button" data-color="${co}" class="${ed.co === co ? "on" : ""}"`
+        + ` title="${co.toLowerCase()}"><span style="background:${swatch(co)}"></span></button>`).join("")
+      + `</div></div>`
+      + `<div class="dist-edit-foot"><button type="button" class="btn-secondary btn-compact" data-act="cancel">Cancel</button>`
+      + `<button type="button" class="btn-primary btn-compact" data-act="save">Save</button></div>`;
+    const input = box.querySelector("input");
+    input.addEventListener("input", () => {
+      const c = cleanNick(input.value);
+      if (c !== input.value) input.value = c;
+      ed.nk = c;
+    });
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") this._saveEdit();
+      else if (e.key === "Escape") { this.edit = null; this.render(); }
+    });
   }
 
   /** "Which game should full devices give up?" One choice for all of them. */
   _renderPicker() {
     const box = this.el("dist-replace");
-    box.classList.toggle("hidden", !this.picking);
+    box.classList.toggle("hidden", !this.picking && !this.edit && !this.push);
+    if (this.push) {
+      this._renderPush();
+      const input = box.querySelector(".dist-push-input");
+      input.addEventListener("input", () => {
+        const c = cleanSlug(input.value, true);
+        if (c !== input.value) input.value = c;
+      });
+      input.addEventListener("keydown", (e) => { if (e.key === "Enter") this._addTyped(); });
+      return;
+    }
+    if (this.edit) return this._renderEdit();
     if (!this.picking) return;
     const rows = this.state.fullRows(this.slug);
     const full = rows.length;
@@ -573,7 +992,7 @@ export class DistributeOverlay {
     const one = noun.replace(/s$/, "");
     const what = this.pretty ? esc(this.pretty) : "the new game";
     const opts = this.state.slotOptions(this.slug);
-    const name = (r) => getNickname(r.mac) || deviceLabel(r.mac, r.kind);
+    const name = displayName;
     const rowsByMac = new Map(rows.map((r) => [r.mac, r]));
     const nice = (g) => esc(String(g).replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()));
     box.innerHTML = `<div class="dist-replace-head">`
@@ -593,21 +1012,26 @@ export class DistributeOverlay {
   }
 
   render() {
-    if (this._editing) return; // _editName re-renders when it finishes
     const s = this.state;
     this._renderCards();
     this._renderPicker();
     const finished = s.allFinished();
     const noun = deviceNoun(s.running || finished ? this._sentRows() : s.rows);
-    this.el("dist-title").textContent = s.running
+    this.el("dist-title").textContent = this.view ? "Devices" : s.running
       ? `Sending to ${noun}…`
       : `Send ${this.pretty || "the game"} to ${noun}`;
     this.el("btn-dist-rescan").disabled = s.scanning || s.running;
     const selNoun = deviceNoun(s.rows.filter((r) => r.selected));
     const send = this.el("btn-dist-send");
-    send.classList.toggle("hidden", this.picking
+    send.classList.toggle("hidden", this.view || this.picking || !!this.edit || !!this.push
       || (!s.running && !finished && (s.selectedMacs().length === 0 || s.scanning)));
     send.disabled = s.running;
     send.textContent = s.running ? "Sending…" : finished ? "Done" : `Send to ${selNoun}`;
+    const starts = s.startMacs(this.slug).length;
+    this.startBtn.classList.toggle("hidden", this.view || !starts || s.running || s.scanning || this.picking || !!this.edit || !!this.push);
+    this.startBtn.textContent = `Start on ${starts}`;
+    const stops = s.stopMacs().length;
+    this.stopBtn.classList.toggle("hidden", this.view || !stops || s.running || s.scanning || this.picking || !!this.edit || !!this.push);
+    this.stopBtn.textContent = `Stop on ${stops}`;
   }
 }

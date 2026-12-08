@@ -27,7 +27,6 @@ from config import (
     validate_config,
 )
 from espnow_manager import ESPNowManager, get_own_mac
-from ui import RemoteUI
 
 
 class SideButtons:
@@ -113,13 +112,16 @@ def _maybe_set_channel():
 
 
 def _drain_status_reports(enow, ui):
-    if ui.mode != "status":
-        return
+    """Read the radio every loop: poll() also sends a pending status reply."""
     for _ in range(12):
         msg_type, data, mac = enow.poll()
         if msg_type is None:
             break
-        if msg_type != "status_report" or not mac:
+        if msg_type == "set_config":
+            import remote_games
+            remote_games.on_set_config(enow, ui, data, mac)
+            continue
+        if msg_type != "status_report" or not mac or ui.mode != "status":
             continue
         battery = None
         rssi = None
@@ -200,10 +202,18 @@ def setup():
     enow = ESPNowManager()
     enow.init()
 
+    # Radio is up: only now import the UI and pushed-games module.
+    from ui import RemoteUI
+    import remote_games
+
     mac_str = get_own_mac()
     enabled = load_enabled_ids()
     commands = build_commands(enabled)
     ui = RemoteUI(mac_str, commands, espnow_ready=enow.is_active)
+    ui.pushed = remote_games.load()
+    ui._build_layout()
+    enow.status_extra = remote_games.status_extra
+    enow.set_status_provider(ui.read_soc, kind=remote_games.KIND)
     ui.paint_full()
     return Ctx(enow, ui, SideButtons())
 
@@ -227,6 +237,9 @@ def loop(ctx):
         ctx.last_activity = time.ticks_ms()
         if ui.mode == "status" and btn in ("up", "down"):
             ui.scroll_status(btn)
+            return
+        if ui.mode == "settings" and btn in ("up", "down"):
+            ui.page_settings(1 if btn == "down" else -1)
             return
 
     touch = ui.poll_touch()

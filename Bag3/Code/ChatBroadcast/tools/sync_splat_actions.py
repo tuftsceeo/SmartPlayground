@@ -41,7 +41,7 @@ TABLES = (
 )
 
 DOCSTRING = """/**
- * Splat action names a wand's Splats accept (net.splat(i), net.local), by category.
+ * Splat action names a Splat accepts (splats.unit(0) in a Splat Companion file), by category.
  *
  * Generated from Bag3/Code/Wand Module/lib/splat_api.py
  * (COLOR_RGB, NOTE_VALUES, ANIMAL_SOUNDS, LED_PARTS) by

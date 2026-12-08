@@ -108,6 +108,7 @@ class Station:
         self._wait_then = None
         self._wait_back = None
         self._cancel_at = None
+        self.remote = None          # tag_cmds.TagCmds while the app's tags.write is open
 
     def serving(self):
         """True on a menu screen with no result being held."""
@@ -176,6 +177,8 @@ class Station:
         self.inputs.settle_ms = TURN_SETTLE_MS if n > SETTLE_OVER else 0
 
     def _enter(self, mode):
+        if mode != SCAN:
+            self._tell("failed", "cancelled")   # left an open app scan
         self.mode = mode
         self.inputs.clear()
         self._last_uid = None
@@ -264,12 +267,22 @@ class Station:
             self.ui.show_emulate(label, False, self._progress())
             return
         self._set_field(True)
-        self.ui.show_scan(label, self._progress())
+        self.ui.show_scan(("Tap a tag: " + label) if self.remote else label,
+                          self._progress())
 
     def _progress(self):
         if self.scan_return == ALLNEXT:
             return "%d/%d" % (self.all_i + 1, len(self.all_tags))
         return ""
+
+    def _tell(self, state, why=None, end=True):
+        """Report a remote (app) scan's outcome; end closes it."""
+        r = self.remote
+        if r is None:
+            return
+        if end:
+            self.remote = None
+        r.event(state, why)
 
     def _after_write(self):
         """Where a scan goes after the card is written (or already set)."""
@@ -457,6 +470,7 @@ class Station:
             _log("emulating %r" % emu.held)
             self._mark_written(self.host.card_text(self.scan_tag))
             self.host.on_written(self.scan_tag, "click", True)
+            self._tell("showing")
             self.ui.show_result("ok", "Tap Wand", self.scan_label)
             self.ui.beep_success()
             ret = self.scan_return
@@ -484,6 +498,7 @@ class Station:
         if existing == want:
             self._mark_written(want)
             self.host.on_written(self.scan_tag, tag["uid_hex"], False)
+            self._tell("written")
             self.ui.show_result("ok", "Already Set", label)
             self.ui.beep_success()
             self._wait(RESULT_HOLD_OK_MS, self._after_write, back)
@@ -495,6 +510,7 @@ class Station:
             _log("written %r uid=%s" % (want, tag["uid_hex"]))
             self._mark_written(want)
             self.host.on_written(self.scan_tag, tag["uid_hex"], True)
+            self._tell("written")
             self.ui.show_result("ok", "Done", label)
             self.ui.beep_success()
             self._wait(RESULT_HOLD_OK_MS, self._after_write, back)
@@ -502,6 +518,7 @@ class Station:
             _log("write FAILED %r uid=%s" % (want, tag["uid_hex"]))
             self.ui.show_result("fail", "Write Failed", label)
             self.ui.beep_fail()
+            self._tell("failed", "write_failed", end=False)
             tag_, label_ = self.scan_tag, label
             self._wait(RESULT_HOLD_FAIL_MS,
                        lambda: self.go_scan(tag_, label_, ret), back)

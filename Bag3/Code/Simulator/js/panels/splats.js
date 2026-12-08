@@ -1,34 +1,19 @@
 /**
- * Splats for <sim-room>: the Splats paired to the simulated wand.
+ * The Splat drawing, used by the Splat companions (js/panels/companion.js).
  *
- * The Splats are part of the wand's tangible interface, so they are drawn
- * as small toys in the wand's pad, below the drawn wand (wand-sim's "pad"
- * slot), with no labels: the toy's blue case and splatter window, lit as
+ * A Splat is drawn as the toy's blue case and splatter window, lit as
  * solid color zones: inside vs outside, and left vs right. Zones blend only
  * where two meet, adding as light does (mixLight); a zone that is off is
- * the window's gray. A click on one is a press on
- * its button (held at least MIN_PRESS_MS, so a quick click registers with a
- * game that polls). There are as many as the game pairs (0-2); none = the
- * row is not there. Sounds and notes play a short tone and pulse the toy.
- *
- * Advanced mode only: a card with a -/+ count for the wand's Splats (which
- * restarts the game) and an "in reach" box per Splat (off = the Splat drops
- * out, as when its BLE link is lost).
- *
- *   createSplatPanel({ mount, overlay, onLocalCount(n) })
- *       mount: the advanced card's box; overlay: the element in the pad
- *   setGroups([{ owner, label, rgb, splats, onButton(i, down), onReady(i, up) }])
- *       only the first group (the wand's own) is drawn
- *   setLocalCount(n)
- *   refresh()   redraw after a model change
+ * the window's gray. A click on one is a press on its button (held at
+ * least MIN_PRESS_MS, so a quick click registers with a game that polls).
+ * Sounds and notes play a short tone and pulse the toy.
  *
  *   createSplatToy(splat, { onButton(down), label, size })   .el, .refresh()
- *       also used for another wand's Splats (js/panels/wands.js)
+ *   splatCard(el)   an all-wands dialog card holding one Splat
  */
 
 import { noteFreq } from "../splats.js";
 
-export const LOCAL_MAX = 2;
 const MIN_PRESS_MS = 250;
 
 export const SPLAT_STYLE = `
@@ -37,8 +22,7 @@ export const SPLAT_STYLE = `
 /* Pressable: the toy sits on a darker base and sinks into it when stepped on. */
 .splat-toy { filter: drop-shadow(0 5px 0 #2a5f9e); }
 .splat-toy.down { filter: drop-shadow(0 1px 0 #2a5f9e); }
-.wand-card .splat-dev { align-self: flex-start; margin-top: var(--wand-pad-top, 0); }
-.wand-card .splat-dev .splat-toy { width: var(--wand-pad, 220px) !important; height: var(--wand-pad, 220px) !important; }
+.wand-card .companion-dev { align-self: flex-start; margin-top: var(--wand-pad-top, 0); }
 .wand-card .chip.splat-name { background: #e8f1fc; color: #2f76c8; }
 .splat-toy { display: block; padding: 0; border: 0; background: none; cursor: pointer;
   border-radius: 12px; touch-action: none; -webkit-tap-highlight-color: transparent;
@@ -53,18 +37,6 @@ export const SPLAT_STYLE = `
 .splat-toy .blob { fill: #d4d7de; }
 .splat-toy.down .case { fill: #2f76c8; }
 
-.splat-card { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
-.splat-card .reach { display: flex; align-items: center; gap: 6px; min-height: 28px;
-  font: 700 12px 'Nunito', system-ui, sans-serif; color: #5b5468; cursor: pointer; }
-.splat-card .reach input { accent-color: #ef4d92; width: 16px; height: 16px; margin: 0; }
-.splat-card .stepper { margin-left: auto; display: flex; align-items: center; gap: 6px; }
-.splat-card .stepper button { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid #e8e6f0;
-  background: #fff; font: 800 16px 'Nunito', system-ui, sans-serif; color: #5b5468; cursor: pointer;
-  transition: all .15s ease; }
-.splat-card .stepper button:hover:not(:disabled) { border-color: #6c4cd1; color: #6c4cd1; }
-.splat-card .stepper button:disabled { opacity: .7; cursor: not-allowed; }
-.splat-card .n { min-width: 20px; text-align: center; font: 900 16px 'Nunito', system-ui, sans-serif; color: #231f2e; }
-.splat-card .hint { flex-basis: 100%; font: 700 11px 'Nunito', system-ui, sans-serif; color: #5b5468; }
 `;
 
 /** The Splat's outline (a 256 x 254.7 drawing of the toy): the case with
@@ -83,6 +55,20 @@ const HALVES = {
  * solid to 30% of the window's radius and blends into outside by 60%; left
  * is solid to 38% of its width and blends into right by 62%. */
 const RING_BLEND = [0.3, 0.6];
+
+/** splat_api waiting(): one lit LED on the inner ring (js/splats.js
+ * PARTS.inner). Drawn as a dot at that LED's arm, clockwise from the
+ * lower-left arm (Splat LED layout, SplatCompanions/mini_splat.py), in
+ * degrees clockwise from the top; the inner zones then stay gray. */
+const SPIN_ANGLE = { 0: 225, 2: 270, 4: 0, 6: 45, 8: 90, 10: 135, 12: 180 };
+const SPIN_CENTER = [128, 127];
+const SPIN_RADIUS = 48;
+
+/** The one lit inner-ring LED's index, or null (none or several lit). */
+export function spinnerLed(splat) {
+  const lit = Object.keys(SPIN_ANGLE).map(Number).filter((i) => splat.leds[i].some(Boolean));
+  return lit.length === 1 ? lit[0] : null;
+}
 const SIDE_BLEND = [0.38, 0.62];
 
 /** The window's diffuser: an unlit LED is the same gray, so an off Splat
@@ -210,6 +196,7 @@ export function createSplatToy(splat, { onButton, label = "Splat", size = 56 }) 
         <path class="zone ring" d="${BLOB}" fill="url(#${clip}-left)"/>
         <path class="zone ring" d="${BLOB}" fill="url(#${clip}-right)" mask="url(#${clip}-mask)"/>
         <path class="zone side" d="${BLOB}" fill="url(#${clip}-side)"/>
+        <circle class="spin" r="16" style="display:none"/>
       </g>
     </svg>`;
   const grad = {
@@ -218,6 +205,7 @@ export function createSplatToy(splat, { onButton, label = "Splat", size = 56 }) 
     side: btn.querySelector(`#${clip}-side`),
   };
   const sideLayer = btn.querySelector(".zone.side");
+  const spinDot = btn.querySelector(".spin");
   let lastKey = null;
   let heard = splat.sounds;
   let releaseAt = 0;
@@ -267,8 +255,20 @@ export function createSplatToy(splat, { onButton, label = "Splat", size = 56 }) 
       const rgb = splat.ready && idx.map((i) => splat.leds[i]).find((c) => c.some(Boolean));
       return rgb ? screenRgb(rgb) : null;
     };
+    const spin = splat.ready ? spinnerLed(splat) : null;
     const z = {};
-    for (const [h, ids] of Object.entries(HALVES)) z[h] = { inner: zone(ids.inner), outer: zone(ids.outer) };
+    for (const [h, ids] of Object.entries(HALVES)) {
+      z[h] = { inner: spin === null ? zone(ids.inner) : null, outer: zone(ids.outer) };
+    }
+    if (spin === null) spinDot.style.display = "none";
+    else {
+      const a = (SPIN_ANGLE[spin] * Math.PI) / 180;
+      spinDot.setAttribute("cx", (SPIN_CENTER[0] + SPIN_RADIUS * Math.sin(a)).toFixed(1));
+      spinDot.setAttribute("cy", (SPIN_CENTER[1] - SPIN_RADIUS * Math.cos(a)).toFixed(1));
+      const [r, g, b] = screenRgb(splat.leds[spin]);
+      spinDot.setAttribute("fill", `rgb(${r}, ${g}, ${b})`);
+      spinDot.style.display = "";
+    }
     const key = JSON.stringify(z);
     if (key !== lastKey) {
       lastKey = key;
@@ -297,14 +297,6 @@ export function createSplatToy(splat, { onButton, label = "Splat", size = 56 }) 
   return { el: btn, refresh };
 }
 
-/** A Splat as a device on its own: the toy in a frame, like an icon display. */
-export function splatDev(toyEl) {
-  const dev = document.createElement("div");
-  dev.className = "splat-dev";
-  dev.appendChild(toyEl);
-  return dev;
-}
-
 /** An all-wands dialog card holding one Splat device. */
 export function splatCard(dev) {
   const card = document.createElement("div");
@@ -312,81 +304,4 @@ export function splatCard(dev) {
   card.innerHTML = `<div class="chips"><span class="chip device-name splat-name">Splat</span></div>`;
   card.appendChild(dev);
   return card;
-}
-
-export function createSplatPanel({ mount, overlay, onLocalCount = null }) {
-  const root = document.createElement("div");
-  root.className = "splat-card";
-  root.dataset.el = "splat-panel";
-  root.innerHTML = `<div class="reaches" style="display: contents"></div>
-    <div class="stepper">
-      <button type="button" data-step="-1" aria-label="One fewer Splat">−</button>
-      <span class="n" data-el="local-count">1</span>
-      <button type="button" data-step="1" aria-label="One more Splat">+</button>
-    </div>
-    <span class="hint">Changing the count starts the game over.</span>`;
-  mount.appendChild(root);
-  const reachesEl = root.querySelector(".reaches");
-  const countEl = root.querySelector('[data-el="local-count"]');
-  const lessBtn = root.querySelector('[data-step="-1"]');
-  const moreBtn = root.querySelector('[data-step="1"]');
-  let count = 1;
-  let toys = [];
-  let reaches = [];
-  let splats = [];
-
-  function showCount() {
-    countEl.textContent = String(count);
-    lessBtn.disabled = count <= 0;
-    moreBtn.disabled = count >= LOCAL_MAX;
-  }
-  for (const b of [lessBtn, moreBtn]) {
-    b.addEventListener("click", () => {
-      const n = Math.max(0, Math.min(LOCAL_MAX, count + Number(b.dataset.step)));
-      if (n === count) return;
-      count = n;
-      showCount();
-      onLocalCount?.(n);
-    });
-  }
-
-  function render(group) {
-    overlay.textContent = "";
-    reachesEl.textContent = "";
-    splats = group ? group.splats : [];
-    toys = splats.map((s, i) => createSplatToy(s, {
-      label: `Splat ${i + 1}`,
-      size: 104,
-      onButton: (down) => group.onButton(i, down),
-    }));
-    for (const t of toys) overlay.appendChild(splatDev(t.el));
-    reaches = splats.map((s, i) => {
-      const lab = document.createElement("label");
-      lab.className = "reach";
-      lab.innerHTML = `<input type="checkbox"> Splat ${i + 1} in reach`;
-      const box = lab.querySelector("input");
-      box.addEventListener("change", () => group.onReady(i, box.checked));
-      reachesEl.appendChild(lab);
-      return box;
-    });
-    refresh();
-  }
-
-  function refresh() {
-    for (const t of toys) t.refresh();
-    reaches.forEach((box, i) => { box.checked = splats[i].ready; });
-  }
-
-  showCount();
-  return {
-    root,
-    setLocalCount(n) {
-      count = n;
-      showCount();
-    },
-    setGroups(groups) {
-      render(groups[0]);
-    },
-    refresh,
-  };
 }

@@ -1,0 +1,77 @@
+TAGREAD launcher: read_ndef_text wrapped; starting wand_main
+[hubtype] wand (25 LEDs)
+MEM tag=after-imports gct=299968 gcu=108080 gcf=191888 idf=182964 idfmax=172032
+# booting -- Ctrl-C within 2s to stay at the REPL
+# 2...
+# 1...
+
+==================================================
+  PlaygroundV5 -- Multi-Trigger Event Engine
+  Hub type: wand
+  Boot: fast
+==================================================
+  ESPNow: active (MAC: B4:3A:45:8A:8F:D8)
+  Battery: 4.04V, 77.6%
+  PN532 firmware 1.6 (IC 0x32) -- NFC ready
+  Accelerometer OK
+  Accel wake-up (INT1) armed
+  Light: 21 lux -> brightness x0.06
+  Boot complete — all systems OK (1273 ms)
+{"hub": "wand", "games": ["ai_lesson_1", "ai_lesson_2", "colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gait_detector", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simonstomp", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+
+  Tap a TRIGGER tag to start programming
+
+{"up": 1164241, "type": "heartbeat"}
+{"up": 1169505, "type": "heartbeat"}
+{"up": 1174765, "type": "heartbeat"}
+MEM tag=pre-import:jumpin gct=299968 gcu=126240 gcf=173728 idf=182916 idfmax=172032
+MEMSPAN tag=import:jumpin ms=244 dgcu=-14016 gcf=187520 idf=182916
+{"slug": "jumpin", "type": "game_start"}
+  jumpin does not take 8 arguments; trying 7
+
+  === BUTTON BLINK MODE ===
+  Press button to blink green LEDs!
+  Tap STOP tag or station stop to exit
+
+TAGREAD text='splat-ab4200005dd0' uid=89:D6:4B:91 splat=AB:42:00:00:5D:D0 hook=True
+  Splat 0 press rgb=[0, 0, 60] tone=659
+  Splat 0 release rgb=[0, 0, 0] tone=None
+Traceback (most recent call last):
+  File "/Users/jcross04/Library/Python/3.9/lib/python/site-packages/mpremote/main.py", line 622, in main
+    handler_func(state, args)
+  File "/Users/jcross04/Library/Python/3.9/lib/python/site-packages/mpremote/commands.py", line 515, in do_run
+    _do_execbuffer(state, buf, args.follow)
+  File "/Users/jcross04/Library/Python/3.9/lib/python/site-packages/mpremote/commands.py", line 489, in _do_execbuffer
+    ret, ret_err = state.transport.follow(timeout=None, data_consumer=stdout_write_bytes)
+  File "/Users/jcross04/Library/Python/3.9/lib/python/site-packages/mpremote/transport_serial.py", line 220, in follow
+    data = self.read_until(1, b"\x04", timeout=timeout, data_consumer=data_consumer)
+  File "/Users/jcross04/Library/Python/3.9/lib/python/site-packages/mpremote/transport_serial.py", line 158, in read_until
+    if self.is_pty or self.serial.inWaiting() > 0:
+  File "/Users/jcross04/Library/Python/3.9/lib/python/site-packages/serial/serialutil.py", line 594, in inWaiting
+    return self.in_waiting
+  File "/Users/jcross04/Library/Python/3.9/lib/python/site-packages/serial/serialposix.py", line 549, in in_waiting
+    s = fcntl.ioctl(self.fd, TIOCINQ, TIOCM_zero_str)
+OSError: [Errno 6] Device not configured
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 197, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 87, in _run_code
+    exec(code, run_globals)
+  File "/Users/jcross04/Library/Python/3.9/lib/python/site-packages/mpremote/__main__.py", line 6, in <module>
+    sys.exit(main.main())
+  File "/Users/jcross04/Library/Python/3.9/lib/python/site-packages/mpremote/main.py", line 644, in main
+    do_disconnect(state)
+  File "/Users/jcross04/Library/Python/3.9/lib/python/site-packages/mpremote/commands.py", line 89, in do_disconnect
+    state.transport.close()
+  File "/Users/jcross04/Library/Python/3.9/lib/python/site-packages/mpremote/transport_serial.py", line 132, in close
+    raise er
+  File "/Users/jcross04/Library/Python/3.9/lib/python/site-packages/mpremote/transport_serial.py", line 125, in close
+    self.serial.rts = False
+  File "/Users/jcross04/Library/Python/3.9/lib/python/site-packages/serial/serialutil.py", line 463, in rts
+    self._update_rts_state()
+  File "/Users/jcross04/Library/Python/3.9/lib/python/site-packages/serial/serialposix.py", line 708, in _update_rts_state
+    fcntl.ioctl(self.fd, TIOCMBIC, TIOCM_RTS_str)
+OSError: [Errno 6] Device not configured

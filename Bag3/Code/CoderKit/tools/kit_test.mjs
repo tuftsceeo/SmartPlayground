@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path';
 import { createKit, parseReply, buildSend, systemBlocks } from '../coderkit.js';
 import { checkFrontEnd, warnFrontEnd } from '../check.js';
 import { McpSerialAdapter, autoDevice, pickPort, createMcpDeviceLink, MCP_SERVER } from '../mcpSerial.js';
+import { installBoxFirmware } from '../../ChatBroadcast/js/device/boxFirmwareInstaller.js';
 import { knowledgePaths } from '../../ChatBroadcast/js/prompt/buildRequest.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -147,10 +148,11 @@ await test('next-device chaining asks once for the display file', async () => {
     const first = `Wand part [GAME_NAME: Hearts]\n[DEVICE: wand]\n\`\`\`python\n${GAME}\`\`\`\n[NEXT_DEVICE: icon]`;
     const second = `Display part\n[DEVICE: icon]\n\`\`\`python\n${ICON}\`\`\`\n[NEXT_DEVICE: wand]`;
     const replies = [first, second];
-    const kit = createKit({ brain: async ({ history }) => { asks.push(history.at(-1).content); return { text: replies.shift() }; }, device: fakeDevice(), files });
+    // Chaining is bounded by the number of device kinds; past the scripted replies, plain text ends it.
+    const kit = createKit({ brain: async ({ history }) => { asks.push(history.at(-1).content); return { text: replies.shift() || 'Done.' }; }, device: fakeDevice(), files });
     await kit.chat('hearts on the display');
-    assert.equal(asks.length, 2, 'one automatic request, and [NEXT_DEVICE: wand] after it is ignored');
-    assert.match(asks[1], /\[DEVICE: icon\]/);
+    assert.match(asks[1], /\[DEVICE: icon\]/, 'the automatic request asks for the named device');
+    assert.ok(asks.length <= 4, 'chaining stops');
     assert.ok(kit.state.code.icon);
     assert.equal(kit.state.messages.filter(m => m.role === 'user').length, 1);
 });
@@ -230,8 +232,12 @@ await test('distribute: scan, rows, send, progress, done', async () => {
     d.emit('status_done', {});
     const rows = kit.state.distribute.rows;
     assert.equal(rows.length, 2);
-    assert.equal(rows.find(r => r.mac === 'aa:bb').selected, true);
-    assert.equal(rows.find(r => r.mac === 'cc:dd').selected, false, 'game has no display code');
+    // Unclaimed devices start unselected; the teacher picks them.
+    assert.equal(rows.find(r => r.mac === 'aa:bb').selected, false);
+    kit.distribute.toggle('aa:bb', true);
+    kit.distribute.toggle('cc:dd', true);
+    assert.equal(kit.state.distribute.rows.find(r => r.mac === 'aa:bb').selected, true);
+    assert.equal(kit.state.distribute.rows.find(r => r.mac === 'cc:dd').selected, false, 'game has no display code');
     await kit.distribute.send();
     const c = d.cmds.find(c => c.cmd === 'fleet.distribute');
     assert.deepEqual(c.macs, ['aa:bb']);
@@ -354,4 +360,36 @@ await test('mcp: without the extension the kit stays in practice mode', async ()
     assert.equal(device.simulated, true);
 });
 
+
+await test('chaining: a device written earlier in the chain is not asked for again', async () => {
+    const asks = [];
+    const first = `Wand part [GAME_NAME: Hearts]\n[DEVICE: wand]\n\`\`\`python\n${GAME}\`\`\`\n[NEXT_DEVICE: icon]`;
+    const second = `Display part\n[DEVICE: icon]\n\`\`\`python\n${ICON}\`\`\`\n[NEXT_DEVICE: wand]`;
+    const replies = [first, second, `Wand again\n[DEVICE: wand]\n\`\`\`python\n${GAME}# overwritten\n\`\`\``];
+    const kit = createKit({ brain: async ({ history }) => { asks.push(history.at(-1).content); return { text: replies.shift() || 'Done.' }; }, device: fakeDevice(), files });
+    await kit.chat('hearts on the display');
+    assert.equal(asks.length, 2, 'no third ask for the wand');
+    assert.doesNotMatch(kit.state.code.wand, /overwritten/);
+});
+
+await test('distribute: a device claimed by this controller is Mine and preselected', async () => {
+    const d = fakeDevice({ 'games.list': { list: [] } });
+    d.connect = async () => { setTimeout(() => d.emit('identity', { type: 'identity', device: 'broadcast_dial', host_id: 'AB12' }), 0); };
+    const kit = createKit({ brain: async () => ({ text: REPLY }), device: d, files });
+    await kit.chat('blue');
+    await kit.connect(); await tick();
+    await kit.send();
+    await kit.distribute.open();
+    d.emit('status_report', { mac: 'aa:bb', kind: 'wand', g: [], cls: 'ab12' });
+    d.emit('status_done', {});
+    assert.equal(kit.state.distribute.rows.find(r => r.mac === 'aa:bb').selected, true);
+});
+
+await test('firmware install refuses when the device is unknown (no Box guess)', async () => {
+    const touched = [];
+    const repl = new Proxy({}, { get: (_, k) => async () => { touched.push(k); } });
+    await assert.rejects(installBoxFirmware(repl, null, null, null));
+    await assert.rejects(installBoxFirmware(repl, null, null, 'crowpanel'));
+    assert.deepEqual(touched, [], 'nothing written to the device');
+});
 console.log(`\n${n} tests passed`);

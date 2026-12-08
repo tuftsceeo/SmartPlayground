@@ -70,7 +70,7 @@ At most one of {radio, NFC RF field} is energized at any instant.
 |---|---|---|---|---|
 | Home | ring: Read / Tags / Text | open | — | serves |
 | Tags | dot ring: loaded games, then Utility Tags ("No Game" title when none loaded) | open group | Home | serves |
-| Group | All, Code, Play, the game's tags (Utility: `stop`, `battery`) | write the tag (All: each in turn) | Tags | serves |
+| Group | All, Code, Play, the game's tags (Utility: `stop`, `battery`, `claim` — written as `claim@<host_id>`) | write the tag (All: each in turn) | Tags | serves |
 | Read | each card's text | copy it to the next card | Home | off |
 | Scan / write-all / result | target, Hold Card, result ring | — | back | off while the field is on |
 | Text | ring keyboard; word bank = loaded games' tags, then `/flash/words.json` | type | discard prompt / Home | serves |
@@ -186,7 +186,7 @@ Identity payload:
 {"type":"identity","device":"broadcast_dial","version":"0.1.0","w":240,"h":240,"nfc":true|false,"host_id":"004c"}
 ```
 
-Fleet commands (Dial only; need the radio up, i.e. no card being read or
+Fleet commands (`cls` is this Dial's `host_id`; need the radio up, i.e. no card being read or
 written, else `error` `not_serving`):
 
 - `fleet.scan`: broadcasts `status_poll` and, over 6 s, sends
@@ -196,9 +196,19 @@ written, else `error` `not_serving`):
   `splat_host`, `icon_display`) and `"g"`: their custom games, oldest first,
   as `[[slug, mode], ...]` (mode `s` solo, `h` Splat host game, `l` plain
   lobby, `o` ordinary, `x` will not load); the Dial passes both through.
-- `fleet.find {mac}`: broadcasts `find_device` for that MAC.
+  Newer devices also send `cls` (claiming controller's `host_id`), `nk`, `sh`,
+  `co` (nickname, shape, colour), `r` (running game) and `v` (firmware
+  version); the Dial passes them through when present
+  (`docs_and_design/2026-12-joint/message-format.md`).
+- `fleet.find {mac}`: broadcasts `find_device` `{mac, cls}` for that MAC.
+- `fleet.set {mac, nk?, sh?, co?}`: unicasts `set_config` `{mac, cls, ...}`
+  (empty string clears a field). Replies `ok` with `acked`; the device's one
+  `status_report` answer is passed through even outside a scan.
+- `fleet.start {slug, macs}`: unicasts `start_game` `{name, cls}` to each MAC.
+- `fleet.stop {macs}`: unicasts `stop` `{cls}` to each MAC; the running game exits.
+  Replies `ok` with `total` and `acked` (the MACs that acked).
 - `fleet.distribute {slug, macs[, replace]}`: unicasts
-  `{"type":"code_push","mac","slug","host"[,"replace"]}` to one MAC every 2.5 s, at most
+  `{"type":"code_push","mac","slug","host","cls"[,"replace"]}` to one MAC every 2.5 s, at most
   3 unfinished at once. The device runs its getcode pull and launches the
   game. Each device sends `{"type":"dist_progress","done","total","mac","ok","why"}`
   (`ok` null and `why` `"pushed"` when sent; then true/false from its

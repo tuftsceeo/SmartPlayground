@@ -1,0 +1,21 @@
+H4 dial cycle=1 reset_rc=0 reset_s=0.2 marker=True boot_s=5.3 lines=155 rst=- bad=- beep=False
+H4 dial cycle=2 reset_rc=0 reset_s=0.3 marker=True boot_s=6.8 lines=142 rst=- bad=- beep=False
+H4 dial cycle=3 reset_rc=0 reset_s=0.2 marker=True boot_s=5.4 lines=157 rst=- bad=- beep=False
+H4 dial cycle=4 reset_rc=0 reset_s=0.7 marker=True boot_s=5.4 lines=154 rst=- bad=- beep=False
+H4 dial cycle=5 reset_rc=0 reset_s=0.7 marker=True boot_s=5.4 lines=154 rst=- bad=- beep=False
+H4 dial cycle=6 reset_rc=0 reset_s=0.4 marker=True boot_s=5.4 lines=155 rst=- bad=- beep=False
+H4 dial cycle=7 reset_rc=0 reset_s=0.4 marker=True boot_s=5.4 lines=155 rst=- bad=- beep=False
+H4 dial cycle=8 reset_rc=0 reset_s=0.4 marker=True boot_s=5.7 lines=154 rst=- bad=- beep=False
+H4 dial cycle=9 reset_rc=0 reset_s=0.4 marker=True boot_s=5.3 lines=155 rst=- bad=- beep=False
+H4 dial cycle=10 reset_rc=0 reset_s=0.4 marker=True boot_s=5.3 lines=154 rst=- bad=- beep=False
+H4 dial cycle=11 reset_rc=0 reset_s=62.1 marker=True boot_s=4.1 lines=151 rst=- bad=- beep=False
+H4 dial cycle=12 reset_rc=0 reset_s=0.3 marker=True boot_s=5.4 lines=154 rst=- bad=- beep=False
+H4 dial cycle=13 reset_rc=0 reset_s=0.4 marker=True boot_s=6.8 lines=142 rst=- bad=- beep=False
+H4 dial cycle=14 reset_rc=0 reset_s=0.2 marker=True boot_s=5.4 lines=154 rst=- bad=- beep=False
+H4 dial cycle=15 reset_rc=0 reset_s=0.4 marker=True boot_s=5.4 lines=154 rst=- bad=- beep=False
+H4 dial cycle=16 reset_rc=0 reset_s=0.4 marker=True boot_s=5.4 lines=154 rst=- bad=- beep=False
+H4 dial cycle=17 reset_rc=0 reset_s=62.0 marker=True boot_s=4.0 lines=151 rst=- bad=- beep=False
+H4 dial cycle=18 reset_rc=0 reset_s=0.7 marker=True boot_s=5.4 lines=155 rst=- bad=- beep=False
+H4 dial cycle=19 reset_rc=0 reset_s=62.1 marker=True boot_s=4.0 lines=152 rst=- bad=- beep=False
+H4 dial cycle=20 reset_rc=0 reset_s=0.3 marker=True boot_s=5.5 lines=155 rst=- bad=- beep=False
+H4 dial summary ok=20 fail=0 of 20

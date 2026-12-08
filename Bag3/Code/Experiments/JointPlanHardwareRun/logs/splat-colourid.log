@@ -1,0 +1,12 @@
+Connected successfully!
+AB:42:00:00:7C:34 connect True
+AB:42:00:00:7C:34 blue True
+Connected successfully!
+AB:42:00:00:88:ED connect True
+AB:42:00:00:88:ED yellow True
+Connected successfully!
+AB:42:00:00:20:60 connect True
+AB:42:00:00:20:60 magenta True
+Connection timeout after 15s
+AB:42:00:00:71:7E connect False
+done

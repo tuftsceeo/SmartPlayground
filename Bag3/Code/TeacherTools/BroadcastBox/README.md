@@ -100,7 +100,7 @@ has no touch, so `BtnA`/`BtnB` are always physical buttons read through
 `buttons.py`; the on-screen action label and the small chevron button
 are display-only.
 
-The menu is two levels. Top level is one row per game, then `Utility Tags`,
+The menu is two levels. Top level is one row per game, then `Utilities`,
 opening a game lists `getcode:<slug>`, `<slug>`, the tags the game
 declares, and `< back`. So the number of presses to reach a game tracks the
 number of games, not the number of tags — melody alone contributes eleven.
@@ -109,9 +109,29 @@ A game's own tags come from `/flash/games/<slug>.tags.json`, written beside the
 `.py` by ChatBroadcast in the same REPL session and re-read on every boot scan.
 A game with no sidecar contributes only its two pickup tags.
 
-`UTILITY_TAGS` = `stop`, `battery`. They are always offered, including when no
+`UTILITY_TAGS` = `stop`, `battery`, `claim`. `claim` is written as
+`claim@<host_id>` (`_card_text`): a device that reads it is assigned to this Box. They are always offered, including when no
 game is loaded, so a `stop` card can be written on a bare box. With an empty
 index the first group falls back to `TAG_LIST` = `getcode`, `jumpin`.
+
+`Utilities` also holds two entries that are not card text. `Read Card` reads
+cards without writing to them. `Label Splat` labels Splat NFC stickers, looping
+until BtnB:
+
+1. The NFC field and ESP-NOW go off.
+2. One 1.5 s BLE listen runs (`splat_label.py`, imported on first use). BLE is
+   off again when it returns. The listen needs one Splat at -65 dBm or
+   stronger, 10 dB ahead of any other.
+3. The screen shows the Splat's last MAC bytes, and the field comes on for 20 s.
+4. The sticker tapped gets `splat-<MAC>`, which is read back to verify the
+   write. Any existing text is overwritten, and a Splat that is already
+   labelled is written again.
+
+ESP-NOW comes back when you leave the scan. Hold BtnB for up to 2 s to leave:
+a press made during a listen is only seen once the listen ends. On 2026-12-01
+a REPL test on the Box showed ESP-NOW off, BLE on, a Splat heard at -62 dBm,
+BLE off and ESP-NOW back on. The `Label Splat` entry itself has not been run
+on hardware yet. The wand version is `TeacherTools/SplatTagWriter/`.
 
 Scan and splash both return to the open group rather than the top level, so
 writing eight note cards does not mean re-entering the group eight times.
@@ -230,7 +250,7 @@ the game's own `COMMANDS` set by `ChatBroadcast/js/nfc.js`, which also
 drives the send checklist. `tools/check_tags.mjs` in `ChatBroadcast/`
 asserts that derivation against every game source.
 
-`stop` and `battery` are always writable from the Box's `Utility Tags`
+`stop` and `battery` are always writable from the Box's `Utilities`
 group, whatever is loaded.
 
 The protocol is hand-duplicated in `BBoxFirmware/code_sender.py`,
@@ -266,7 +286,9 @@ Host sends `cmd`, device replies with `type`. See
 `Bag3/Code/Stations/serial_protocol_notes.md`.
 
 Commands: `identify`, `info`, `mode`, `repl`, `reboot`, `fleet.scan`,
-`fleet.find`, `fleet.distribute`, `fleet.cancel` (as on the Dial; `fleet.py`),
+`fleet.find`, `fleet.distribute`, `fleet.cancel`, `fleet.set`, `fleet.start`, `fleet.stop`
+(as on the Dial, including `cls` on sends and the forwarded status keys;
+`fleet.py`; the Box has no per-device `replace` dict),
 `games.list`, `games.select`, `games.delete`, `games.clear`, `stats.get`,
 `stats.reset`
 

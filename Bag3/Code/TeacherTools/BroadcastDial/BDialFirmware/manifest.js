@@ -13,6 +13,8 @@ export const DIAL_FILES = [
     { path: 'code_link.py', remotePath: '/flash/code_link.py' },
     { path: 'code_sender.py', remotePath: '/flash/code_sender.py' },
     { path: 'fleet.py', remotePath: '/flash/fleet.py' },
+    { path: 'tag_cmds.py', remotePath: '/flash/tag_cmds.py' },
+    { path: 'builtin_games.py', remotePath: '/flash/builtin_games.py' },
     { path: 'game_upload.py', remotePath: '/flash/game_upload.py' },
     { path: 'pn532.py', remotePath: '/flash/pn532.py' },
     { path: 'pn532_writer.py', remotePath: '/flash/pn532_writer.py' },

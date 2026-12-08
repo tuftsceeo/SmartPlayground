@@ -1,0 +1,6 @@
+[   0.0s] # monitor: port opened
+[   0.4s] {"up": 47143, "type": "heartbeat"}
+[   5.4s] {"up": 52144, "type": "heartbeat"}
+[  10.4s] {"up": 57145, "type": "heartbeat"}
+[  15.4s] {"up": 62145, "type": "heartbeat"}
+[  15.4s] # monitor: done

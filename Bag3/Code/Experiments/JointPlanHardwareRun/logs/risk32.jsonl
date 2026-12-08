@@ -1,0 +1,105 @@
+{"sent": {"cmd": "identify", "id": 3001}, "ta": 1796280596.926, "c": "A"}
+{"sent": {"cmd": "identify", "id": 3002}, "ta": 1796280596.926, "c": "B"}
+{"rx": {"nfc": true, "h": 240, "host_id": "004c", "device": "broadcast_dial", "nfc_kind": "click", "upload": 1, "id": 3001, "version": "0.1.0", "w": 240, "type": "identity"}, "n": 166, "ta": 1796280596.979, "c": "A"}
+{"rx": {"version": "0.1.0", "device": "broadcast_box", "w": 240, "h": 135, "nfc": true, "fleet": 1, "host_id": "51c0", "id": 3002, "type": "identity"}, "n": 143, "ta": 1796280596.979, "c": "B"}
+{"sent": {"cmd": "fleet.distribute", "slug": "longslugsizetestgam1", "macs": ["B4:3A:45:8A:8F:D8"], "id": 3003}, "ta": 1796280598.93, "c": "A"}
+{"rx": {"total": 1, "id": 3003, "slug": "longslugsizetestgam1", "cmd": "fleet.distribute", "type": "ok"}, "n": 97, "ta": 1796280599.007, "c": "A"}
+{"rx": {"mac": "B4:3A:45:8A:8F:D8", "total": 1, "ok": null, "done": 0, "why": "pushed", "type": "dist_progress"}, "n": 105, "ta": 1796280599.217, "c": "A"}
+{"raw": "[ENX] offer /flash/games/longslugsizetestgam1.py -> B4:3A:45:8A:8F:D8 (310 B, 2 chunks)", "ta": 1796280601.412, "c": "A"}
+{"raw": "# code_link send failed: (-12391, 'ESP_ERR_ESPNOW_NO_MEM')", "ta": 1796280603.403, "c": "A"}
+{"raw": "[ENX] offer /flash/games/longslugsizetestgam1.py -> B4:3A:45:8A:8F:D8 (310 B, 2 chunks)", "ta": 1796280603.454, "c": "A"}
+{"raw": "# code_link send failed: (-12391, 'ESP_ERR_ESPNOW_NO_MEM')", "ta": 1796280605.492, "c": "A"}
+{"raw": "[ENX] offer /flash/games/longslugsizetestgam1.py -> B4:3A:45:8A:8F:D8 (310 B, 2 chunks)", "ta": 1796280605.544, "c": "A"}
+{"raw": "# code_link send failed: (-12391, 'ESP_ERR_ESPNOW_NO_MEM')", "ta": 1796280607.575, "c": "A"}
+{"sent": {"cmd": "fleet.distribute", "slug": "longslugsizetestgam2", "macs": ["B4:3A:45:8A:8F:D8"], "id": 3004}, "ta": 1796280618.933, "c": "A"}
+{"rx": {"code": "busy", "id": 3004, "type": "error"}, "n": 45, "ta": 1796280618.972, "c": "A"}
+{"raw": "[ENX] session B4:3A:45:8A:8F:D8 idle 15000 ms, dropped", "ta": 1796280620.58, "c": "A"}
+{"rx": {"id": null, "slug": null, "role": "wand", "wand": null, "ok": false, "type": "pull", "ms": null, "why": "idle"}, "n": 112, "ta": 1796280620.58, "c": "A"}
+{"rx": {"mac": "B4:3A:45:8A:8F:D8", "total": 1, "ok": false, "done": 1, "why": "timeout", "type": "dist_progress"}, "n": 107, "ta": 1796280628.984, "c": "A"}
+{"rx": {"ok": 0, "type": "dist_done", "done": 1, "total": 1}, "n": 53, "ta": 1796280628.985, "c": "A"}
+{"sent": {"cmd": "fleet.distribute", "slug": "longslugsizetestgam3", "macs": ["B4:3A:45:8A:8F:D8"], "id": 3005}, "ta": 1796280638.937, "c": "A"}
+{"rx": {"total": 1, "id": 3005, "slug": "longslugsizetestgam3", "cmd": "fleet.distribute", "type": "ok"}, "n": 97, "ta": 1796280639.016, "c": "A"}
+{"rx": {"mac": "B4:3A:45:8A:8F:D8", "total": 1, "ok": null, "done": 0, "why": "pushed", "type": "dist_progress"}, "n": 105, "ta": 1796280639.016, "c": "A"}
+{"raw": "[ENX] offer /flash/games/longslugsizetestgam3.py -> B4:3A:45:8A:8F:D8 (310 B, 2 chunks)", "ta": 1796280640.413, "c": "A"}
+{"raw": "[ENX] session B4:3A:45:8A:8F:D8 idle 15000 ms, dropped", "ta": 1796280655.448, "c": "A"}
+{"rx": {"id": null, "slug": null, "role": "wand", "wand": null, "ok": false, "type": "pull", "ms": null, "why": "idle"}, "n": 112, "ta": 1796280655.448, "c": "A"}
+{"sent": {"cmd": "fleet.distribute", "slug": "longslugsizetestgam4", "macs": ["B4:3A:45:8A:8F:D8"], "id": 3006}, "ta": 1796280658.941, "c": "A"}
+{"rx": {"code": "busy", "id": 3006, "type": "error"}, "n": 45, "ta": 1796280658.984, "c": "A"}
+{"rx": {"mac": "B4:3A:45:8A:8F:D8", "total": 1, "ok": false, "done": 1, "why": "timeout", "type": "dist_progress"}, "n": 107, "ta": 1796280669.021, "c": "A"}
+{"rx": {"ok": 0, "type": "dist_done", "done": 1, "total": 1}, "n": 53, "ta": 1796280669.021, "c": "A"}
+{"sent": {"cmd": "fleet.distribute", "slug": "longslugsizetestgam5", "macs": ["B4:3A:45:8A:8F:D8"], "id": 3007}, "ta": 1796280678.946, "c": "A"}
+{"rx": {"total": 1, "id": 3007, "slug": "longslugsizetestgam5", "cmd": "fleet.distribute", "type": "ok"}, "n": 97, "ta": 1796280678.983, "c": "A"}
+{"rx": {"mac": "B4:3A:45:8A:8F:D8", "total": 1, "ok": null, "done": 0, "why": "pushed", "type": "dist_progress"}, "n": 105, "ta": 1796280678.983, "c": "A"}
+{"raw": "[ENX] offer /flash/games/longslugsizetestgam5.py -> B4:3A:45:8A:8F:D8 (310 B, 2 chunks)", "ta": 1796280680.383, "c": "A"}
+{"raw": "[ENX] session B4:3A:45:8A:8F:D8 idle 15000 ms, dropped", "ta": 1796280695.404, "c": "A"}
+{"rx": {"id": null, "slug": null, "role": "wand", "wand": null, "ok": false, "type": "pull", "ms": null, "why": "idle"}, "n": 112, "ta": 1796280695.404, "c": "A"}
+{"sent": {"cmd": "fleet.distribute", "slug": "longslugsizetestgam6", "macs": ["B4:3A:45:8A:8F:D8"], "id": 3008}, "ta": 1796280698.952, "c": "A"}
+{"rx": {"code": "busy", "id": 3008, "type": "error"}, "n": 45, "ta": 1796280698.986, "c": "A"}
+{"rx": {"mac": "B4:3A:45:8A:8F:D8", "total": 1, "ok": false, "done": 1, "why": "timeout", "type": "dist_progress"}, "n": 107, "ta": 1796280709.016, "c": "A"}
+{"rx": {"ok": 0, "type": "dist_done", "done": 1, "total": 1}, "n": 53, "ta": 1796280709.016, "c": "A"}
+{"sent": {"cmd": "fleet.distribute", "slug": "playersmin", "macs": ["B4:3A:45:8A:8F:D8"], "id": 3009}, "ta": 1796280718.957, "c": "A"}
+{"rx": {"total": 1, "id": 3009, "slug": "playersmin", "cmd": "fleet.distribute", "type": "ok"}, "n": 87, "ta": 1796280719.002, "c": "A"}
+{"rx": {"mac": "B4:3A:45:8A:8F:D8", "total": 1, "ok": null, "done": 0, "why": "pushed", "type": "dist_progress"}, "n": 105, "ta": 1796280719.002, "c": "A"}
+{"raw": "[ENX] offer /flash/games/playersmin.py -> B4:3A:45:8A:8F:D8 (249 B, 2 chunks)", "ta": 1796280720.297, "c": "A"}
+{"raw": "[ENX] DONE /flash/games/playersmin.py -> B4:3A:45:8A:8F:D8: 249 B in 718 ms, gets=1 frames=2 send_fail=0", "ta": 1796280721.04, "c": "A"}
+{"raw": "Traceback (most recent call last):", "ta": 1796280721.464, "c": "A"}
+{"raw": "File \"m5ui/port.py\", line 41, in timer_cb", "ta": 1796280721.464, "c": "A"}
+{"raw": "RuntimeError: schedule queue full", "ta": 1796280721.464, "c": "A"}
+{"rx": {"id": null, "slug": "playersmin", "role": "wand", "wand": "B4:3A:45:8A:8F:D8", "ok": true, "type": "pull", "ms": 718, "why": null}, "n": 131, "ta": 1796280721.464, "c": "A"}
+{"rx": {"mac": "B4:3A:45:8A:8F:D8", "total": 1, "ok": true, "done": 1, "why": null, "type": "dist_progress"}, "n": 101, "ta": 1796280721.464, "c": "A"}
+{"rx": {"ok": 1, "type": "dist_done", "done": 1, "total": 1}, "n": 53, "ta": 1796280721.465, "c": "A"}
+{"sent": {"cmd": "fleet.set", "mac": "B4:3A:45:8A:8F:D8", "nk": "ABCDEFGH", "sh": "BATTERY_EMPTY", "id": 3010}, "ta": 1796280738.961, "c": "A"}
+{"rx": {"acked": true, "id": 3010, "mac": "B4:3A:45:8A:8F:D8", "cmd": "fleet.set", "type": "ok"}, "n": 89, "ta": 1796280739.02, "c": "A"}
+{"rx": {"g": [["ai_lesson_2", "o"], ["gait_detector", "o"], ["playersmin", "l"]], "nk": "ABCDEFGH", "mac": "B4:3A:45:8A:8F:D8", "rssi": -44, "type": "status_report", "cls": "004c", "battery": 98, "sh": "BATTERY_EMPTY", "v": "0.2.0", "kind": "wand"}, "n": 241, "ta": 1796280739.827, "c": "A"}
+{"sent": {"cmd": "fleet.scan", "id": 3011}, "ta": 1796280743.963, "c": "A"}
+{"sent": {"cmd": "fleet.scan", "id": 3012}, "ta": 1796280743.963, "c": "B"}
+{"rx": {"cmd": "fleet.scan", "id": 3011, "type": "ok"}, "n": 47, "ta": 1796280744.118, "c": "A"}
+{"rx": {"cmd": "fleet.scan", "id": 3012, "type": "ok"}, "n": 47, "ta": 1796280744.135, "c": "B"}
+{"rx": {"battery": 100, "role": "player", "mac": "A0:F2:62:85:70:A0", "g": [["ai_lesson_1", "o"], ["ai_lesson_2", "o"], ["gait_detector", "o"]], "kind": "wand", "rssi": -69, "type": "status_report"}, "n": 191, "ta": 1796280745.028, "c": "A"}
+{"rx": {"battery": 100, "role": "player", "mac": "A0:F2:62:85:70:A0", "g": [["ai_lesson_1", "o"], ["ai_lesson_2", "o"], ["gait_detector", "o"]], "kind": "wand", "rssi": -69, "type": "status_report"}, "n": 191, "ta": 1796280745.047, "c": "B"}
+{"rx": {"battery": 101, "role": "player", "mac": "A0:F2:62:86:E5:80", "g": [["match_or_die", "h"], ["speed_run", "o"], ["gait_detector", "o"]], "kind": "wand", "rssi": -67, "type": "status_report"}, "n": 190, "ta": 1796280745.047, "c": "B"}
+{"rx": {"battery": 101, "role": "player", "mac": "A0:F2:62:86:E5:80", "g": [["match_or_die", "h"], ["speed_run", "o"], ["gait_detector", "o"]], "kind": "wand", "rssi": -67, "type": "status_report"}, "n": 190, "ta": 1796280745.079, "c": "A"}
+{"rx": {"kind": "wand", "battery": 99, "mac": "E4:B3:23:B5:81:B0", "rssi": -52, "type": "status_report"}, "n": 97, "ta": 1796280745.101, "c": "B"}
+{"rx": {"kind": "wand", "battery": 99, "mac": "E4:B3:23:B5:81:B0", "rssi": -52, "type": "status_report"}, "n": 97, "ta": 1796280745.131, "c": "A"}
+{"rx": {"battery": 100, "role": "player", "mac": "A0:F2:62:85:70:A0", "g": [["ai_lesson_1", "o"], ["ai_lesson_2", "o"], ["gait_detector", "o"]], "kind": "wand", "rssi": -69, "type": "status_report"}, "n": 191, "ta": 1796280745.237, "c": "A"}
+{"rx": {"battery": 100, "role": "player", "mac": "A0:F2:62:85:70:A0", "g": [["ai_lesson_1", "o"], ["ai_lesson_2", "o"], ["gait_detector", "o"]], "kind": "wand", "rssi": -69, "type": "status_report"}, "n": 191, "ta": 1796280745.26, "c": "B"}
+{"rx": {"battery": 101, "role": "player", "mac": "A0:F2:62:86:E5:80", "g": [["match_or_die", "h"], ["speed_run", "o"], ["gait_detector", "o"]], "kind": "wand", "rssi": -67, "type": "status_report"}, "n": 190, "ta": 1796280745.261, "c": "B"}
+{"rx": {"battery": 101, "role": "player", "mac": "A0:F2:62:86:E5:80", "g": [["match_or_die", "h"], ["speed_run", "o"], ["gait_detector", "o"]], "kind": "wand", "rssi": -67, "type": "status_report"}, "n": 190, "ta": 1796280745.291, "c": "A"}
+{"rx": {"kind": "wand", "battery": 99, "mac": "E4:B3:23:B5:81:B0", "rssi": -52, "type": "status_report"}, "n": 97, "ta": 1796280745.291, "c": "A"}
+{"rx": {"kind": "wand", "battery": 99, "mac": "E4:B3:23:B5:81:B0", "rssi": -52, "type": "status_report"}, "n": 97, "ta": 1796280745.315, "c": "B"}
+{"rx": {"battery": 99, "cls": "5094", "mac": "A0:F2:62:86:2E:A8", "g": [["host_patternstomp", "h"], ["simonstomp", "s"], ["follow_the_leade", "h"], ["gait_detector", "o"], ["unicorn_detector", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -56, "type": "status_report"}, "n": 260, "ta": 1796280745.45, "c": "A"}
+{"rx": {"battery": 99, "cls": "5094", "mac": "A0:F2:62:86:2E:A8", "g": [["host_patternstomp", "h"], ["simonstomp", "s"], ["follow_the_leade", "h"], ["gait_detector", "o"], ["unicorn_detector", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -56, "type": "status_report"}, "n": 260, "ta": 1796280745.477, "c": "B"}
+{"rx": {"battery": 99, "cls": "5094", "mac": "A0:F2:62:86:2E:A8", "g": [["host_patternstomp", "h"], ["simonstomp", "s"], ["follow_the_leade", "h"], ["gait_detector", "o"], ["unicorn_detector", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -56, "type": "status_report"}, "n": 260, "ta": 1796280745.661, "c": "A"}
+{"rx": {"battery": 99, "cls": "5094", "mac": "A0:F2:62:86:2E:A8", "g": [["host_patternstomp", "h"], ["simonstomp", "s"], ["follow_the_leade", "h"], ["gait_detector", "o"], ["unicorn_detector", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -56, "type": "status_report"}, "n": 260, "ta": 1796280745.69, "c": "B"}
+{"rx": {"battery": 100, "role": "player", "mac": "A0:F2:62:86:DF:E4", "g": [["splat_glow", "x"], ["splattag", "x"], ["unicorn_detector", "o"]], "kind": "wand", "rssi": -68, "type": "status_report"}, "n": 190, "ta": 1796280745.741, "c": "B"}
+{"rx": {"battery": 101, "role": "player", "mac": "A0:F2:62:85:D6:14", "g": [["rhythm_master", "h"], ["gait_detector", "o"], ["follow_the_leade", "h"]], "kind": "wand", "rssi": -61, "type": "status_report"}, "n": 198, "ta": 1796280745.741, "c": "B"}
+{"rx": {"battery": 100, "role": "player", "mac": "A0:F2:62:86:DF:E4", "g": [["splat_glow", "x"], ["splattag", "x"], ["unicorn_detector", "o"]], "kind": "wand", "rssi": -68, "type": "status_report"}, "n": 190, "ta": 1796280745.767, "c": "A"}
+{"rx": {"battery": 101, "role": "player", "mac": "A0:F2:62:85:D6:14", "g": [["rhythm_master", "h"], ["gait_detector", "o"], ["follow_the_leade", "h"]], "kind": "wand", "rssi": -61, "type": "status_report"}, "n": 198, "ta": 1796280745.767, "c": "A"}
+{"rx": {"battery": 100, "role": "player", "mac": "A0:F2:62:86:DF:E4", "g": [["splat_glow", "x"], ["splattag", "x"], ["unicorn_detector", "o"]], "kind": "wand", "rssi": -68, "type": "status_report"}, "n": 190, "ta": 1796280745.923, "c": "A"}
+{"rx": {"battery": 100, "role": "player", "mac": "A0:F2:62:86:DF:E4", "g": [["splat_glow", "x"], ["splattag", "x"], ["unicorn_detector", "o"]], "kind": "wand", "rssi": -68, "type": "status_report"}, "n": 190, "ta": 1796280745.957, "c": "B"}
+{"rx": {"battery": 101, "role": "player", "mac": "A0:F2:62:85:D6:14", "g": [["rhythm_master", "h"], ["gait_detector", "o"], ["follow_the_leade", "h"]], "kind": "wand", "rssi": -61, "type": "status_report"}, "n": 198, "ta": 1796280745.957, "c": "B"}
+{"rx": {"battery": 101, "role": "player", "mac": "A0:F2:62:85:D6:14", "g": [["rhythm_master", "h"], ["gait_detector", "o"], ["follow_the_leade", "h"]], "kind": "wand", "rssi": -61, "type": "status_report"}, "n": 198, "ta": 1796280745.974, "c": "A"}
+{"rx": {"battery": 94, "cls": "cd64", "mac": "A0:F2:62:86:28:FC", "g": [["host_patternstomp", "h"], ["simonstomp", "s"], ["tilt_tones", "o"], ["follow_the_leade", "h"], ["gait_detector", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -47, "type": "status_report"}, "n": 254, "ta": 1796280746.011, "c": "B"}
+{"rx": {"battery": 94, "cls": "cd64", "mac": "A0:F2:62:86:28:FC", "g": [["host_patternstomp", "h"], ["simonstomp", "s"], ["tilt_tones", "o"], ["follow_the_leade", "h"], ["gait_detector", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -47, "type": "status_report"}, "n": 254, "ta": 1796280746.026, "c": "A"}
+{"rx": {"battery": 94, "cls": "cd64", "mac": "A0:F2:62:86:28:FC", "g": [["host_patternstomp", "h"], ["simonstomp", "s"], ["tilt_tones", "o"], ["follow_the_leade", "h"], ["gait_detector", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -47, "type": "status_report"}, "n": 254, "ta": 1796280746.173, "c": "B"}
+{"rx": {"battery": 94, "cls": "cd64", "mac": "A0:F2:62:86:28:FC", "g": [["host_patternstomp", "h"], ["simonstomp", "s"], ["tilt_tones", "o"], ["follow_the_leade", "h"], ["gait_detector", "o"]], "v": "0.2.0", "kind": "wand", "rssi": -47, "type": "status_report"}, "n": 254, "ta": 1796280746.189, "c": "A"}
+{"rx": {"v": "0.2.0", "co": "GREEN", "rssi": -68, "nk": "SPLAT1", "type": "status_report", "g": [["splatmap", "s"]], "mac": "B4:3A:45:80:CC:1C", "battery": 1, "cls": "5094", "sh": "STAR", "kind": "splat_companion"}, "n": 207, "ta": 1796280746.974, "c": "B"}
+{"rx": {"v": "0.2.0", "co": "GREEN", "rssi": -68, "nk": "SPLAT1", "type": "status_report", "g": [["splatmap", "s"]], "mac": "B4:3A:45:80:CC:1C", "battery": 1, "cls": "5094", "sh": "STAR", "kind": "splat_companion"}, "n": 207, "ta": 1796280746.988, "c": "A"}
+{"rx": {"v": "0.2.0", "co": "GREEN", "rssi": -68, "nk": "SPLAT1", "type": "status_report", "g": [["splatmap", "s"]], "mac": "B4:3A:45:80:CC:1C", "battery": 1, "cls": "5094", "sh": "STAR", "kind": "splat_companion"}, "n": 207, "ta": 1796280747.028, "c": "B"}
+{"rx": {"v": "0.2.0", "co": "GREEN", "rssi": -68, "nk": "SPLAT1", "type": "status_report", "g": [["splatmap", "s"]], "mac": "B4:3A:45:80:CC:1C", "battery": 1, "cls": "5094", "sh": "STAR", "kind": "splat_companion"}, "n": 207, "ta": 1796280747.039, "c": "A"}
+{"rx": {"g": [["ai_lesson_2", "o"], ["gait_detector", "o"], ["playersmin", "l"]], "nk": "ABCDEFGH", "mac": "B4:3A:45:8A:8F:D8", "rssi": -44, "type": "status_report", "cls": "004c", "battery": 98, "sh": "BATTERY_EMPTY", "v": "0.2.0", "kind": "wand"}, "n": 241, "ta": 1796280747.04, "c": "A"}
+{"rx": {"g": [["ai_lesson_2", "o"], ["gait_detector", "o"], ["playersmin", "l"]], "nk": "ABCDEFGH", "mac": "B4:3A:45:8A:8F:D8", "rssi": -44, "type": "status_report", "cls": "004c", "battery": 98, "sh": "BATTERY_EMPTY", "v": "0.2.0", "kind": "wand"}, "n": 241, "ta": 1796280747.081, "c": "B"}
+{"rx": {"g": [["ai_lesson_2", "o"], ["gait_detector", "o"], ["playersmin", "l"]], "nk": "ABCDEFGH", "mac": "B4:3A:45:8A:8F:D8", "rssi": -44, "type": "status_report", "cls": "004c", "battery": 98, "sh": "BATTERY_EMPTY", "v": "0.2.0", "kind": "wand"}, "n": 241, "ta": 1796280747.519, "c": "A"}
+{"rx": {"g": [["ai_lesson_2", "o"], ["gait_detector", "o"], ["playersmin", "l"]], "nk": "ABCDEFGH", "mac": "B4:3A:45:8A:8F:D8", "rssi": -44, "type": "status_report", "cls": "004c", "battery": 98, "sh": "BATTERY_EMPTY", "v": "0.2.0", "kind": "wand"}, "n": 241, "ta": 1796280747.555, "c": "B"}
+{"rx": {"g": [["mastermind", "o"], ["mastermind2", "o"], ["mastermind3", "o"]], "type": "status_report", "mac": "B4:3A:45:86:1A:5C", "role": "icon_display", "rssi": -56, "cls": "5094", "battery": null, "v": "0.2.0", "kind": "icon_display"}, "n": 232, "ta": 1796280747.57, "c": "A"}
+{"rx": {"g": [["mastermind", "o"], ["mastermind2", "o"], ["mastermind3", "o"]], "type": "status_report", "mac": "B4:3A:45:86:1A:5C", "role": "icon_display", "rssi": -56, "cls": "5094", "battery": null, "v": "0.2.0", "kind": "icon_display"}, "n": 232, "ta": 1796280747.607, "c": "B"}
+{"rx": {"g": [["mastermind", "o"], ["mastermind2", "o"], ["mastermind3", "o"]], "type": "status_report", "mac": "B4:3A:45:86:1A:5C", "role": "icon_display", "rssi": -56, "cls": "5094", "battery": null, "v": "0.2.0", "kind": "icon_display"}, "n": 232, "ta": 1796280747.782, "c": "A"}
+{"rx": {"g": [["mastermind", "o"], ["mastermind2", "o"], ["mastermind3", "o"]], "type": "status_report", "mac": "B4:3A:45:86:1A:5C", "role": "icon_display", "rssi": -56, "cls": "5094", "battery": null, "v": "0.2.0", "kind": "icon_display"}, "n": 232, "ta": 1796280747.82, "c": "B"}
+{"rx": {"battery": 100, "role": "player", "mac": "A0:F2:62:85:81:D8", "g": [["ai_lesson_1", "o"], ["ai_lesson_2", "o"]], "kind": "wand", "rssi": -63, "type": "status_report"}, "n": 167, "ta": 1796280748.531, "c": "A"}
+{"rx": {"battery": 100, "role": "player", "mac": "A0:F2:62:85:81:D8", "g": [["ai_lesson_1", "o"], ["ai_lesson_2", "o"]], "kind": "wand", "rssi": -63, "type": "status_report"}, "n": 167, "ta": 1796280748.569, "c": "B"}
+{"rx": {"battery": 100, "role": "player", "mac": "A0:F2:62:85:81:D8", "g": [["ai_lesson_1", "o"], ["ai_lesson_2", "o"]], "kind": "wand", "rssi": -63, "type": "status_report"}, "n": 167, "ta": 1796280749.06, "c": "A"}
+{"rx": {"battery": 100, "role": "player", "mac": "A0:F2:62:85:81:D8", "g": [["ai_lesson_1", "o"], ["ai_lesson_2", "o"]], "kind": "wand", "rssi": -63, "type": "status_report"}, "n": 167, "ta": 1796280749.102, "c": "B"}
+{"rx": {"n": 11, "type": "status_done"}, "n": 32, "ta": 1796280750.016, "c": "B"}
+{"rx": {"n": 11, "type": "status_done"}, "n": 32, "ta": 1796280750.029, "c": "A"}
+{"readerr": "read failed: [Errno 9] Bad file descriptor", "ta": 1796280755.965, "c": "A"}
+{"readerr": "read failed: [Errno 9] Bad file descriptor", "ta": 1796280755.966, "c": "B"}

@@ -27,6 +27,9 @@ time.ticks_diff = lambda a, b: a - b
 time.ticks_add = lambda a, b: a + b
 
 import bdial_server as BS                       # noqa: E402
+import builtin_games                            # noqa: E402
+BUILTIN_GAMES = builtin_games.GAMES
+builtin_games.GAMES = ()    # menu tests: loaded games + Utility only (see test_tag_cmds)
 import station                                  # noqa: E402
 from dial_input import NEXT, PREV, ACT, EXIT, TURN_SETTLE_MS   # noqa: E402
 
@@ -199,7 +202,12 @@ class Menus(unittest.TestCase):
     def test_utility_has_no_all(self):
         srv = make(MELODY)
         run(srv, NEXT, ACT, NEXT, ACT)
-        self.assertEqual(srv.ui.last("show_list")[2], ["stop", "battery"])
+        self.assertEqual(srv.ui.last("show_list")[2], ["stop", "battery", "claim"])
+
+    def test_claim_card_pins_this_controller(self):
+        srv = make(MELODY)
+        self.assertEqual(srv.card_text("claim"), "claim@" + BS.HOST_ID)
+        self.assertEqual(srv.card_text("stop"), "stop")
 
     def test_settle_only_on_long_lists(self):
         games = dict(("g%d" % i, {"name": "G%d" % i}) for i in range(12))
@@ -328,7 +336,7 @@ class Writes(unittest.TestCase):
         srv._rebuild_entries()
         self.assertEqual(srv.st.mode, station.GAMES)
         run(srv, EXIT, ACT, ACT)                    # home (on Tags) -> Tags -> Utility
-        self.assertEqual(srv.ui.last("show_list")[2], ["stop", "battery"])
+        self.assertEqual(srv.ui.last("show_list")[2], ["stop", "battery", "claim"])
 
     def test_copied_code_card_counts_as_code(self):
         srv = make(MELODY)

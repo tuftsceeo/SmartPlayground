@@ -19,7 +19,7 @@ const FORWARDED_EVENTS = [
   "card_present", "card_written", "info", "mode",
   "games", "stats", "ok", "booting",
   "pull", "status_report", "status_done", "dist_progress", "dist_done",
-  "write_failed", "released",
+  "write_failed", "released", "tag_write",
 ];
 
 /** Must exceed GRACE_S (~1s) + NFC init; plan §3.1. Kept for callers that
@@ -186,6 +186,7 @@ export class BboxDeviceLink {
     this.atRepl = false;
     this.wrongDevice = false;
     await this.adapter.connect();
+    this.adapter.saveLastPortInfo(); // lets a page reload reopen it (App.restoreLinkAfterReload)
     this._attachJson();
     // Fire the first identify without awaiting it. The reply arrives as an
     // ordinary `identity` event either way, so awaiting bought nothing and cost
@@ -299,8 +300,8 @@ export class BboxDeviceLink {
     const device = this.deviceInfo?.device;
     this._detachJson();
     try {
-      // Prefer the identity we already saw; default Box when none yet
-      // (serial_protocol_notes: never gate on an awaited handshake).
+      // Uses the identity already seen; with none, the installer refuses
+      // rather than guessing Box (Box firmware once landed on a Dial).
       await installBoxFirmware(
         this.repl, this.adapter, onProgress, device);
       return true;

@@ -94,6 +94,15 @@ class Upload(unittest.TestCase):
             r = self.cmd(cmd="file.begin", path=p, size=1)
             self.assertEqual(r["code"], "bad_path", p)
 
+    def test_slug_over_16_refused(self):
+        long = "a" * 17
+        for p in (long + ".py", long + ".tags.json", long + "_icon.py", long + "_icons/s.bin"):
+            r = self.cmd(cmd="file.begin", path=GU.ROOT + p, size=1)
+            self.assertEqual(r["code"], "slug_too_long", p)
+        ok = "a" * 16
+        for p in (ok + ".py", ok + "_icon.py", ok + "_splat.py", ok + "_icons/s.bin"):
+            self.assertEqual(self.send(GU.ROOT + p, b"x")["type"], "ok", p)
+
     def test_bad_sha_keeps_old_file(self):
         self.send(GU.ROOT + "a.py", b"old\n")
         self.cmd(cmd="file.begin", path=GU.ROOT + "a.py", size=4, sha="0" * 64)

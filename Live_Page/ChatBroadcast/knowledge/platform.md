@@ -20,15 +20,12 @@ The app reads these marker lines out of your reply and hides them from the teach
 - **`[NFC_CARDS: "value1", "value2"]`** exactly once if any game file reads NFC cards, listing every
   card value the game reacts to. Leave it out only when no file reads a card. The app uses it to
   tell the teacher which cards to write.
-- **`[GAME_SETTINGS: {"splat_host": 4, "wands": 2}]`** exactly once for a Splat host game,
-  **`[GAME_SETTINGS: {"splats": 2, "wands": 1}]`** for a solo Splat game (type 2, one wand with
-  its own 1-2 Splats), and **`[GAME_SETTINGS: {"wands": 2}]`** exactly once for any other game
-  played on more than one wand, as one line of JSON. Only the practice window reads it; the wand
-  never sees it. `splats` is how many Splats the solo wand drives (1 or 2), only for a type 2
-  game; `splat_host` is how many Splats the Splat host
-  holds (1 to 4), only for a Splat host game; `wands` is how many children's wands the game is
-  meant for (1 to 4, never counting a Splat host), 1 for
-  a game one child plays alone. The practice window shows that many wands, so a game that sends
+- **`[GAME_SETTINGS: {"wands": 2}]`** exactly once for any game played on more than one wand,
+  and **`[GAME_SETTINGS: {"splats": 2, "wands": 1}]`** for a game with a `[DEVICE: splat]` file,
+  as one line of JSON. Only the practice window reads it; no device sees it. `wands` is how many
+  children's wands the game is meant for (1 to 4), 1 for a game one child plays alone; `splats` is
+  how many Splats, each with its own companion, the game is meant for (1 to 4), only when the game
+  has a splat file. The practice window shows that many wands, so a game that sends
   messages between wands needs `wands` of at least 2.
 - **`[CHOICES: "option one", "option two", "option three"]`** optionally, as the very last line.
   Two to four short follow-up changes the teacher can tap instead of typing. Write each as the
@@ -62,6 +59,7 @@ files may still send several blocks in one reply.
 - Import only modules named in the device section or in the standard list below.
 - Standard modules available: `machine`, `time`, `math`, `random`, `json`, `struct`, `sys`, `gc`.
   `network` and `espnow` exist but belong to the ESP-NOW manager — never use them directly.
+  From `espnow_manager`, import only `get_unique_id` (see "One decider" in game patterns).
 
 ## Size budget
 
@@ -97,12 +95,34 @@ them:
 `status_poll`, `status_report`.
 
 Also never use these as a game's own type: `song`, `song_ack`, `colors`, `code_push`, `set_role`,
-`show`, `dance`, or anything starting with `pw_` (the lobby's own messages).
+`set_config`, `splat_join`, `show`, `dance`, or anything starting with `pw_` (messages of the retired
+lobby, which older wands still send).
+
+### Reserved key `cls` — never put it in a game message
+
+`"cls"` is the classroom label: the ID of the controller a device belongs to. Devices drop a
+message whose `cls` names another classroom, so a game that sets its own `"cls"` key can silently
+lose its messages. Never use `cls` as a key. (A game that should stay inside its own class sets
+`CLASS_ONLY = True` instead; the device adds the label for it.)
 
 A **list** (for example `["turnred"]`) arrives as `msg_type "colors"` (or `"stop"` / `"battery"` if
 it contains those words). Game messages are therefore always **dicts with the game's own `"type"`**,
 such as `{"type": "hit"}` or `{"type": "frogs", "from": "wand"}`. Using the game's slug as the type
 keeps two games from reacting to each other's messages.
+
+### Other classes nearby? (`CLASS_ONLY`)
+
+A broadcast reaches every device in range, including another class's devices on the same
+playground. For a game whose devices send each other messages, the teacher chooses:
+
+- **Everyone nearby** (the default): write nothing extra.
+- **Our class only**: put `CLASS_ONLY = True` near the top of **every** device file of the game.
+  While the game runs, each device labels the game's dict messages with its class, and devices
+  of other classes ignore them. Older devices ignore the line and play with everyone.
+
+If the teacher has not said, write the game for everyone nearby and offer "Our class only" as one
+of the `[CHOICES:]`. Add `CLASS_ONLY = True` when the teacher picks it or says another class plays
+nearby. A game whose devices never message each other does not need it.
 
 ### Stop and start reach every device
 

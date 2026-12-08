@@ -22,15 +22,16 @@ import {
 import { uploadPayload, validateGameCode, validateGameSignature, codeBytes, MAX_WAND_GAME_BYTES } from './upload.js';
 import { ROLES as ROLE_TABLE, roleInfo, DEFAULT_ROLE } from './roles.js';
 import { listSplatActions, unknownSplatActionsIn } from './splat/splatActionCheck.js';
-import { splatGameProblems } from './splat/splatGameCheck.js';
+import { splatGameProblems, companionGameProblems } from './splat/splatGameCheck.js';
 import { updateTagChecklist, setCardWriter, cardWriteEnded } from './nfc.js';
-import { EXAMPLES, CATEGORIES, findExample, loadExampleCode } from './examples.js';
+import { EXAMPLES, CATEGORIES, findExample, loadExampleCode, loadExampleSplatCode } from './examples.js';
 import { showView, showOverlay, hideOverlay, setConnectionBadge, toast, setSendProgress, showConnectToast, syncNavTabs } from './router.js';
 import { createDeviceLink, deviceShortName, deviceProductName } from './device/bboxDeviceLink.js';
 import { SerialAdapter } from './device/serialAdapter.js';
 import { NfcStationLink } from './device/nfcStationLink.js';
 import { formatPullEvent } from './device/pullEvent.js';
 import { DistributeOverlay } from './distribute.js';
+import { TagMakerOverlay } from './tagMaker.js';
 import { createWandDeviceLink } from './device/wandDeviceLink.js';
 import { subscribe, getEntries, toText } from './device/serialLog.js';
 import { setWorkspaceHandler } from './markdown.js';
@@ -39,14 +40,14 @@ import { loadUiMode, toggleUiMode, getUiMode } from './uiMode.js';
 import { loadDevMode, toggleDevMode } from './devMode.js';
 import { loadSavedGames, saveGame, findSavedGame, renameSavedGame, deleteSavedGame } from './library.js';
 import { validateGameName, slugify, remixName } from './gameName.js';
-import { buildHardwareReqs, formatHardwareReqs, requirementPills, baselineTags, deviceNeeds, deviceLine, isLobbyGame } from './hardware.js';
+import { buildHardwareReqs, formatHardwareReqs, requirementPills, baselineTags, deviceNeeds, deviceLine } from './hardware.js';
 import { initPaneSplit } from './paneSplit.js';
 import { initSerialSplit } from './serialSplit.js';
 import { initCodeDrawerSplit } from './codeDrawerSplit.js';
 import { iconSvg } from './icons.js';
 // LED icons for the display panel -- unrelated to icons.js, which is UI chrome.
 import {
-    iconNamesIn, missingIconsIn, iconFileText, listIcons,
+    iconNamesIn, missingIconsIn, iconFileText, listIcons, isDefaultIcon,
     getIcon, saveIcon, revertIcon, isCustom,
     setGameIcons, getGameIcons, onIconsChange,
 } from './ledicons/iconLibrary.js';
@@ -116,6 +117,15 @@ function primaryRoleCode() {
 }
 
 
+/** Wand file the preview runs for a game that has none: it does nothing,
+ * so the room's displays and Splats run the game's own files. */
+const STAND_IN_WAND = `import time
+
+def play(nfc, leds, buz, accel, i2c, enow, batt=None):
+    while True:
+        time.sleep_ms(100)
+`;
+
 /** Leading words of the user turn remixCurrentExample() sends. */
 const REMIX_PREFIX = 'I would like to remix';
 
@@ -143,18 +153,11 @@ function makeActivatable(el) {
 function savedGameDevices(g) {
     const code = g.code || '';
     const settings = g.simSettings || {};
-    const lobby = isLobbyGame(code);
-    // A Splat host game's Splats are all on its host (settings.splat_host),
-    // and the host is one more wand than the children's (settings.wands).
-    const host = /^SPLAT_HOST\s*=\s*True/m.test(code);
-    const wands = (settings.wands || 1) + (host ? 1 : 0);
-    const local = /^SPLATS_LOCAL\s*=/m.test(code);
-    const splats = host ? Math.max(1, settings.splat_host || 1)
-        : local ? Math.max(1, settings.splats || 1) : 0;
+    // Each Splat has its own companion running the game's splat file.
+    const splats = g.roleCode?.splat ? Math.max(1, settings.splats || 1) : 0;
     const base = baselineTags(g.hardware?.slug || slugify(g.name || ''));
     return deviceLine(deviceNeeds({
-        wands,
-        open: lobby,
+        wands: settings.wands || 1,
         displays: g.roleCode?.icon || g.iconCode ? 1 : 0,
         splats,
         nfcTags: (g.requiredTags || []).filter((t) => !base.includes(t)).length,
@@ -286,12 +289,12 @@ class App {
         dbg('app', 'loading encrypted key…');
         await loadEncryptedKey();
         this.showSerialWarning();
-        initAuthModal();
-        dbg('app', 'auth modal initialized — waiting for app:unlocked');
-
-        document.addEventListener('app:unlocked', () => {
+        document.addEventListener('app:unlocked', (e) => {
             dbg('app', 'received app:unlocked event');
+            if (e.detail?.restored) this.restoreLinkAfterReload();
         });
+        initAuthModal(); // may dispatch app:unlocked at once on a reload, so listen first
+        dbg('app', 'auth modal initialized — waiting for app:unlocked');
 
         document.addEventListener('uimode:change', (e) => {
             this.applyUiMode(e.detail.mode);
@@ -1046,6 +1049,26 @@ class App {
             // carry `where`, so this never toasts for the Box path.
             if (obj?.where === 'game_load') {
                 toast(`The wand couldn't start "${obj.slug}": ${obj.err || 'unknown error'}`, true);
+                // Fix in chat: the same sendProblemToChat path as a
+                // simulator failure, offered as a "Fix it" chip.
+                const ask = `The wand on USB couldn't load the game "${obj.slug}". `
+                    + 'Please find the problem in the current wand code and fix it.';
+                addMsg(`The wand on USB couldn't start "${obj.slug}".`, 'system');
+                this.renderChoiceChips([]);
+                const wrap = document.querySelector('#chat-box .choice-chips:last-child');
+                if (wrap) {
+                    const fix = document.createElement('button');
+                    fix.type = 'button';
+                    fix.className = 'starter-chip starter-chip-guided';
+                    fix.dataset.wandLoadFix = '';
+                    fix.textContent = 'Fix it in chat';
+                    fix.addEventListener('click', () => {
+                        if (this.isGenerating) return;
+                        wrap.remove();
+                        this.sendProblemToChat(ask, `${obj.err || 'unknown error'}`);
+                    });
+                    wrap.appendChild(fix);
+                }
             }
         });
         this.device.on('wrong_device', (obj) => {
@@ -1394,7 +1417,7 @@ class App {
         document.querySelectorAll('.mode-pill').forEach((btn) => {
             btn.addEventListener('click', () => {
                 if (btn.disabled) return;
-                this.openBoxLibrary();
+                this.openControllerMenu();
             });
         });
         document.querySelectorAll('.app-tab').forEach((btn) => {
@@ -1433,6 +1456,19 @@ class App {
             hideOverlay('send-confirm-overlay');
         });
         document.getElementById('btn-box-lib-close')?.addEventListener('click', () => hideOverlay('box-library-overlay'));
+        document.getElementById('btn-ctl-menu-close-x')?.addEventListener('click', () => hideOverlay('controller-menu-overlay'));
+        document.getElementById('btn-ctl-games')?.addEventListener('click', () => {
+            hideOverlay('controller-menu-overlay');
+            this.openBoxLibrary();
+        });
+        document.getElementById('btn-ctl-devices')?.addEventListener('click', () => {
+            hideOverlay('controller-menu-overlay');
+            this.openDevices();
+        });
+        document.getElementById('btn-ctl-tags')?.addEventListener('click', () => {
+            hideOverlay('controller-menu-overlay');
+            this.openTagMaker();
+        });
         document.getElementById('btn-box-lib-refresh')?.addEventListener('click', () => this.refreshBoxLibrary());
         document.getElementById('btn-box-lib-clear')?.addEventListener('click', () => this.clearBoxLibrary());
         document.getElementById('btn-box-stats-reset')?.addEventListener('click', () => this.resetBoxStats());
@@ -2037,7 +2073,7 @@ class App {
                 // don't mount a sim into a panel nobody is looking at.
                 if (token !== this._detailSimToken) return;
                 // <sim-room>: the wand plus whatever the game uses beside it
-                // (Splats and peer wands for a lobby game, the icon display
+                // (peer wands, each Splat's companion, the icon display
                 // for a two-device one).
                 const sim = document.createElement('sim-room');
                 sim.id = 'detail-sim';
@@ -2052,8 +2088,20 @@ class App {
                 // needed here, unlike a generated game.
                 sim.profile = null;
                 sim.source = null;
-                sim.game = ex.vendorGame;
+                if (ex.vendorGame) sim.game = ex.vendorGame;
                 host.appendChild(sim);
+                // A two-file example (wandFile + splatFile) has no vendored
+                // game: run its own files as source, the Splat half beside it.
+                if (!ex.vendorGame) {
+                    sim.profile = ex.simProfile || null;
+                    Promise.all([loadExampleCode(ex), loadExampleSplatCode(ex)])
+                        .then(([wand, splat]) => {
+                            if (token !== this._detailSimToken) return;
+                            sim.splatSource = splat;
+                            sim.source = wand;
+                        })
+                        .catch((err) => dbgError('sim', `example ${ex.id}: ${err.message}`));
+                }
                 host.classList.add('has-sim');
                 this._detailSim = sim;
                 if (empty) empty.classList.add('hidden');
@@ -2421,6 +2469,8 @@ class App {
         if (!code) return;
 
         setCode(code);
+        const splat = await this.fetchExampleSplatCode(ex);
+        if (splat) setCode(splat, 'splat');
         saveVersion(code, `${ex.name} (remix base)`);
         this.dirty = true;
 
@@ -2433,6 +2483,7 @@ class App {
             '```python',
             code,
             '```',
+            ...(splat ? ['', `And the ${ex.name} Splat companion code:`, '', '```python', splat, '```'] : []),
         ].join('\n');
 
         this.openWorkspace();
@@ -2447,8 +2498,20 @@ class App {
         try {
             return await loadExampleCode(ex);
         } catch (err) {
-            dbgError('app', `could not read ${ex.vendorGame}.py: ${err.message}`);
+            dbgError('app', `could not read ${ex.wandFile || ex.vendorGame + '.py'}: ${err.message}`);
             toast("Couldn't read that game's code — check the Simulator folder is being served.", true);
+            return null;
+        }
+    }
+
+    /** The companion half of a two-file Splat example, or null (none, or
+     * unreadable: surfaced, since the game would be sent without it). */
+    async fetchExampleSplatCode(ex) {
+        try {
+            return await loadExampleSplatCode(ex);
+        } catch (err) {
+            dbgError('app', `could not read ${ex.splatFile}: ${err.message}`);
+            toast("Couldn't read that game's Splat code.", true);
             return null;
         }
     }
@@ -2484,6 +2547,8 @@ class App {
         }
 
         setCode(code);
+        const splat = await this.fetchExampleSplatCode(ex);
+        if (splat) setCode(splat, 'splat');
         saveVersion(code, `${ex.name} as-is`);
         this.dirty = true;
         showView('workspace');
@@ -2501,10 +2566,11 @@ class App {
         const primary = primaryRoleCode();
         this.refreshHardware(primary?.code ?? wandCode);
 
-        // The preview shows the wand simulator whenever there is wand code,
-        // whichever role the code drawer is editing. A display-only game
-        // falls to the placeholder; its icons are in the Icons view.
-        const runnable = isRunnableCode(wandCode);
+        // The preview runs the game's own files. A game with no wand file
+        // (display-only, Splat-only) gets an idle stand-in wand so the room
+        // can run its other devices.
+        const simSource = isRunnableCode(wandCode) ? wandCode : (primary ? STAND_IN_WAND : null);
+        const runnable = !!simSource;
 
         document.getElementById('preview-panel').classList.toggle('hidden', !runnable);
         document.querySelector('.ws-body')?.classList.toggle('no-sim', !runnable);
@@ -2523,7 +2589,7 @@ class App {
         if (this.iconsViewOpen()) this.renderIconsList();
         if (runnable) {
             this.setupSim();
-            this.pushSimSource(wandCode, opts);
+            this.pushSimSource(simSource, opts);
         }
     }
 
@@ -2547,8 +2613,8 @@ class App {
      * only add to that wait. Safe to call repeatedly; the import runs once.
      *
      * #wand-sim is a <sim-room>: the wand, plus the panels the game uses
-     * (the icon display for a two-device game, Splats and virtual peer
-     * wands for a lobby game). It takes the same calls <wand-sim> did. */
+     * (the icon display for a two-device game, Splats and other
+     * wands). It takes the same calls <wand-sim> did. */
     setupSim() {
         if (this._simLoadPromise) return this._simLoadPromise;
         dbg('app', 'setupSim() — loading sim-room module');
@@ -2582,11 +2648,18 @@ class App {
                     this._simRecentLog.push(e.detail.text);
                     if (this._simRecentLog.length > SIM_LOG_FOR_CHAT) this._simRecentLog.shift();
                 });
-                this._sim.addEventListener('display-print', (e) => this.appendLog('sim', `display ${e.detail.text}`));
+                this._simPeerLog = { display: [], splat: [] };
+                this._sim.addEventListener('display-print', (e) => {
+                    this.appendLog('sim', `display ${e.detail.text}`);
+                    this._notePeerPrint('display', e.detail);
+                });
                 this._sim.addEventListener('sim-error', (e) => {
                     this.appendLog('sim', `error   ${e.detail.phase}: ${e.detail.message}`);
                 });
-                this._sim.addEventListener('room-radio', (e) => this.appendLog('radio', e.detail.text));
+                this._sim.addEventListener('companion-print', (e) => {
+                    this.appendLog('sim', `splat   ${e.detail.text}`);
+                    this._notePeerPrint('splat', e.detail);
+                });
                 this._sim.addEventListener('sim-enow-sent', (e) => {
                     const { kind, mac, data } = e.detail;
                     this.appendLog('radio', `wand → ${mac || 'all'}: ${kind} ${data}`);
@@ -2657,24 +2730,29 @@ class App {
         }
         // The display half runs beside the wand when the game has one.
         const display = getCode('icon') || null;
+        const splat = getCode('splat') || null;
         const settings = this.simSettings || null;
         const settingsKey = JSON.stringify(settings);
         if (code === this._simLastSource && display === this._simLastDisplay
+            && splat === this._simLastSplat
             && settingsKey === this._simLastSettings && !forcePlay) return;
         this._simLastSource = code;
         this._simLastDisplay = display;
+        this._simLastSplat = splat;
         this._simLastSettings = settingsKey;
         this._sim.hideOverlay();
         this._simPaused = false;
         this._sim.displayIcons = display ? this.simDisplayIcons(display) : null;
         this._sim.displaySource = display;
+        // Each Splat's companion file, like the display's (<sim-room>.splatSource).
+        this._sim.splatSource = splat;
         this.syncPreviewToolbar();
         // Workspace code is pushed as source — it may have been edited — so
         // _TEACHER_TABLE can't match it and capabilities fall back to "show
         // everything". The example's own profile is what narrows that back
         // down; a game generated from scratch has none and shows the lot.
         this._sim.profile = this.currentExample?.simProfile || null;
-        // Before the source: the room hands the Splat count to the wand
+        // Before the source: the room reads the wand and Splat counts
         // ahead of the game loading.
         this._sim.settings = settings;
         this._sim.source = code;
@@ -2707,6 +2785,47 @@ class App {
         }
     }
 
+    /** A print from the simulated icon display or Splat companion. Their
+     * hosts (Simulator/py/icon_host.py, companion_host.py) report a failed
+     * game as an optional JSON error line, then "[FAIL] game load" /
+     * "[FAIL] game_load", then the traceback. The first of those opens one
+     * failure (one pop-up); the lines after it are its traceback. */
+    _notePeerPrint(kind, { text, mac } = {}) {
+        const log = this._simPeerLog?.[kind];
+        if (!log) return;
+        text = String(text ?? '');
+        log.push(text);
+        if (log.length > SIM_LOG_FOR_CHAT) log.shift();
+        const t = text.trim();
+        let isJsonErr = false;
+        if (t.startsWith('{') && t.includes('"error"')) {
+            try { isJsonErr = JSON.parse(t)?.type === 'error'; } catch { /* not JSON */ }
+        }
+        const isFail = /\[FAIL\] game[ _]load/.test(t);
+        const cur = this._simPeerFail;
+        const same = cur && cur.kind === kind && cur.mac === mac;
+        if (isJsonErr || (isFail && !(same && cur.open && !cur.sawFail))) {
+            const device = kind === 'display' ? 'icon display' : 'Splat companion';
+            this._simPeerFail = { kind, mac, device, lines: [text], sawFail: isFail, open: true };
+            this._simLastError = { phase: 'run', device, mac, kind, message: t };
+            this._sim?.showOverlay?.('cant-simulate', {
+                title: `The ${device} hit an error`,
+                message: `the ${device}'s part of this game stopped with an error`,
+                buttons: [
+                    { action: 'close', label: 'Got it', style: 'ghost' },
+                    { action: 'debug-in-chat', label: 'Send problem to chat →', style: 'pink' },
+                ],
+            });
+            return;
+        }
+        if (same && cur.open) {
+            if (isFail) cur.sawFail = true;
+            if (cur.lines.length < SIM_LOG_FOR_CHAT) cur.lines.push(text);
+            const last = text.trim().split('\n').filter(Boolean).pop();
+            if (last) this._simLastError.message = last;
+        }
+    }
+
     /** Ask the chat to fix the game the simulator could not run. The
      * editor's code already travels in the system blocks, so the message
      * carries the phase and the simulator's error text. From the first
@@ -2716,6 +2835,16 @@ class App {
     async sendSimProblemToChat() {
         const err = this._simLastError;
         if (!err || this.isGenerating) return;
+        if (err.device) {
+            const fail = this._simPeerFail;
+            const recent = this._simPeerLog?.[err.kind] || [];
+            const lines = fail?.kind === err.kind && fail?.mac === err.mac ? fail.lines.join('\n') : err.message;
+            const ask = `The simulated ${err.device}${err.mac ? ` (${err.mac})` : ''} failed while running the game. `
+                + `The error is in the ${err.device}'s code, not the wand's. Please find the problem and fix it.`;
+            await this.sendProblemToChat(ask,
+                `${lines}\n\nRecent ${err.device} log:\n${recent.join('\n')}`);
+            return;
+        }
         const when = err.phase === 'load' ? 'loading the game' : 'running the game';
         // A run-phase error carries only the traceback's last line; the
         // full traceback is in the recent log.
@@ -2756,6 +2885,8 @@ class App {
         const out = splatGameProblems(code);
         const unknown = unknownSplatActionsIn(code);
         if (unknown.length) out.push(`The wand game uses Splat action names the Splats do not have: ${unknown.join(', ')}.`);
+        const splat = getCode('splat');
+        if (splat.trim()) out.push(...companionGameProblems(splat));
         return out;
     }
 
@@ -2851,6 +2982,26 @@ class App {
         }
     }
 
+    /**
+     * After a reload restored the unlock: reopen the last Box/Dial port once,
+     * without a prompt, from the ports Chrome already granted. Same path as a
+     * manual connect from 'waiting' on (identify nudges, identity handling).
+     * On nothing to reopen or any failure, stay idle with the normal Connect
+     * button and no error.
+     */
+    async restoreLinkAfterReload() {
+        if (this.device.kind === 'wand' || this.link.state !== 'idle') return;
+        if (!this.device.adapter?.loadSavedPortInfo?.()) return;
+        try {
+            if (await this.device.reconnect()) {
+                this.setLinkState('waiting');
+                toast(`Reconnected — waking up the ${this.deviceShort()}…`);
+            }
+        } catch (e) {
+            dbgWarn('device', `restoreLinkAfterReload() failed: ${e.message}`);
+        }
+    }
+
     /** Standalone header "Connect"/"Disconnect"/"Cancel" toggle. */
     async toggleConnect() {
         const s = this.link.state;
@@ -2919,17 +3070,21 @@ class App {
 
     /** Recompute the hardware requirements from the current code + declared tags. */
     refreshHardware(code) {
+        // Built from the files the game has: no wand file, no wand or tags.
+        const wand = !!getCode(DEFAULT_ROLE).trim();
         this.hardware = buildHardwareReqs({
-            code: code !== undefined ? code : getCode(DEFAULT_ROLE),
+            code: wand ? (code !== undefined ? code : getCode(DEFAULT_ROLE)) : '',
+            wand,
             gameName: this.gameName,
             declared: this.declaredTags,
             minWands: this.simSettings?.wands,
             displays: getCode('icon').trim() ? 1 : 0,
-            splats: (this.simSettings?.splat_host || 0) + (this.simSettings?.splats || 0),
-            // Every non-wand role with no simulator is a physical station
-            // the game needs, named for the send-confirm overlay.
+            // Each Splat has its own companion running the splat file.
+            splats: getCode('splat').trim() ? Math.max(1, this.simSettings?.splats || 1) : 0,
+            // Every other non-wand role with no simulator is a physical
+            // station the game needs, named for the send-confirm overlay.
             stations: ROLE_TABLE
-                .filter(r => r.key !== DEFAULT_ROLE && !r.hasPreview && getCode(r.key).trim())
+                .filter(r => r.key !== DEFAULT_ROLE && r.key !== 'splat' && !r.hasPreview && getCode(r.key).trim())
                 .map(r => r.label),
         });
         return this.hardware;
@@ -3182,8 +3337,8 @@ class App {
 
         // A multi-device game ships as several files in one raw-REPL session:
         // the wand's <slug>.py, and one <slug><designator>.py per other role
-        // that has code (plus, for icon, every icon that game names, under
-        // <slug>_icons/). The Box then serves each device whichever file its
+        // that has code (plus, for icon, every icon that game names that is
+        // not an unchanged default, under <slug>_icons/). The Box then serves each device whichever file its
         // hubtype asks for.
         const extraFiles = [];
         for (const info of ROLE_TABLE) {
@@ -3224,6 +3379,7 @@ class App {
             }
             if (info.hasIconLeg) {
                 for (const name of iconNamesIn(roleCode)) {
+                    if (isDefaultIcon(name)) continue;   // the display has it already
                     extraFiles.push({
                         path: `/flash/games/${slug}_icons/${name}.py`,
                         content: iconFileText(name),
@@ -3246,6 +3402,7 @@ class App {
             deviceShort: this.deviceShort(),
             role: primaryRole,
             meta,
+            files: Object.fromEntries(ROLE_TABLE.map(r => [r.key, getCode(r.key)])),
         });
         dbg('app', 'uploadPayload() result', result);
 
@@ -3277,6 +3434,33 @@ class App {
         this.showSendSuccess(check.pretty);
         if (isWand) toast('Sent! The wand is starting the game now.');
 
+    }
+
+    /** First page for a connected controller: Games / Devices / Make tags.
+     *  A wand (advanced-mode direct USB) goes straight to its game list. */
+    openControllerMenu() {
+        if (this.device?.kind !== 'box') return this.openBoxLibrary();
+        const title = document.getElementById('ctl-menu-title');
+        if (title) title.textContent = cap(this.deviceShort());
+        // A Box on pre-fleet firmware cannot scan.
+        document.getElementById('btn-ctl-devices')?.classList.toggle('hidden', this.boxWithoutFleet());
+        showOverlay('controller-menu-overlay');
+    }
+
+    /** Devices page: the distribute list with statuses, no game send. */
+    openDevices() {
+        if (!this._distribute) {
+            this._distribute = new DistributeOverlay({ app: this, showOverlay, hideOverlay, toast });
+        }
+        this._distribute.open(null, '');
+    }
+
+    /** Make tags walkthrough (js/tagMaker.js). */
+    openTagMaker() {
+        if (!this._tagMaker) {
+            this._tagMaker = new TagMakerOverlay({ app: this, showOverlay, hideOverlay, toast });
+        }
+        this._tagMaker.open();
     }
 
     async openBoxLibrary() {

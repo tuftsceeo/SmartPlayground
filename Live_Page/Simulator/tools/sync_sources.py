@@ -58,16 +58,17 @@ VERBATIM_LIBS = [
     "signals.py",
     "battery.py",
     "espnow_manager.py",
-    # Lobby games: pwire/lobby_game/splatpair run through the transform; pairing
-    # and splat_api run sync. Below splat_api, py/shims/splat_hub.py stands
-    # in for splat_hub/splat_link/ble_splat (BLE).
-    "pwire.py",
-    "lobby_game.py",
-    "splatpair.py",
-    "splat_host.py",
-    "pairing.py",
+    # finddevice.py's wand ID.
+    "device_cfg.py",
+    # The Splat companion (py/companion_host.py), copied from
+    # SplatCompanions/lib (LIB_SRC_FOR), not MockWand: the companion's notes
+    # stop themselves (2026-12-03). Only companion_host.py loads it.
+    # py/shims/splat_hub.py stands in for splat_hub/splat_link/ble_splat (BLE).
     "splat_api.py",
 ]
+LIB_SRC_FOR = {
+    "splat_api.py": os.path.join(REPO, "Bag3", "Code", "SplatCompanions", "lib"),
+}
 
 # The icon display's half of two-device games, for the display panel
 # (py/icon_host.py). Its libs come from the IconDisplay tree, not MockWand:
@@ -108,12 +109,12 @@ GAMES = [
     "goalrace.py",
     "color_quest.py",
     "finddevice.py",
-    # Solo Splat game (SPLATS_LOCAL): a bench game, not shipped to wands.
-    "colorpads.py",
-    # Splat host games (SPLAT_HOST = True): run on a wand in the host role.
-    "host_lobbytest.py",
-    "host_splattag.py",
-    "host_relaycolor.py",
+    "splatecho.py",
+    # From Wand Module/games/.
+    "colorsays.py",
+    "echobeat.py",
+    "movemixer.py",
+    "picturemoves.py",
     "target.py",
 ]
 
@@ -130,7 +131,7 @@ def collect_plan():
     """Return list of (src, dest_rel) pairs."""
     plan = []
     for name in VERBATIM_LIBS:
-        plan.append((os.path.join(LIB_SRC, name), os.path.join("lib", name)))
+        plan.append((os.path.join(LIB_SRC_FOR.get(name, LIB_SRC), name), os.path.join("lib", name)))
     for name in GAMES:
         plan.append((_game_src(name), os.path.join("games", name)))
     for src_rel, dest_rel in DISPLAY_FILES:

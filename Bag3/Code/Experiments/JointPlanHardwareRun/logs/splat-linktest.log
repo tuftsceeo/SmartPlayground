@@ -1,0 +1,11 @@
+host 15:22:35
+pace 50
+  SplatHub: unit 0 -> AB:42:00:00:71:7E
+  SplatLink: ready, Splat AB:42:00:00:71:7E (connects=1)
+ready True direct True connects 1 3630739
+3630740 setLEDsON red True
+waiting 25 s for pairing
+3655741 noteOn(1,255,4,16) True
+3656244 noteOff(1,255,4,16) True
+3656546 setLEDsON green True
+host 15:23:03

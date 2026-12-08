@@ -53,8 +53,6 @@ Box**, the app says "Hold a card on the device to write it".
 
 When a wand is on, a short row of lights shows each start-up step. This is normal.
 
-A Splat host wand that is turned on twice in a row with no Splat connected goes back to being an ordinary player the next time it starts. The teacher sees it restart and then behave like any other wand. To make it the Splat host again, tap the Splat host card: the card the SmartPlayground team gave you for the Splat host wand. If you don't have one, ask the team to make one. (The player card is what turns a Splat host wand back into an ordinary wand.)
-<!-- TODO: confirm the printed label on the Splat host card matches "Splat host card"; update this wording if it differs. -->
 
 ## Broadcast Box and Dial
 

@@ -1,0 +1,16 @@
+[   0.0s] # monitor: port opened
+[   1.1s] # booting -- Ctrl-C within 2s to stay at the REPL
+[   3.1s] 
+[   3.1s] ==================================================
+[   3.1s]   Mini Splat Companion 0.2.0  (hub type splat_mini)
+[   3.1s] ==================================================
+[   3.3s]   ESPNow: active (MAC: B4:3A:45:86:1C:8C)
+[   3.6s]   Battery: 4.04V, 82.4%
+[   5.4s]   Splat: pinned AB:42:00:00:7C:34
+[   5.4s] {"hub": "splat_mini", "games": ["jumpin", "splat_piano"], "version": "0.2.0", "device": "splat_mini", "type": "identity"}
+[   5.4s] 
+[   5.4s]   Waiting: Splat link, start_game / code_push over ESP-NOW
+[   5.4s] 
+[  10.4s] {"up": 12625, "type": "heartbeat"}
+[  15.4s] {"up": 17626, "type": "heartbeat"}
+[  15.4s] # monitor: done

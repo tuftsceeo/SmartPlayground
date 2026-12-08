@@ -1,0 +1,14 @@
+[1993.3s] {"slug": "rainbow_steps", "type": "game_end"}
+[1993.3s] MEM tag=post-game:rainbow_steps gct=296896 gcu=230640 gcf=66256 idf=51836 idfmax=40960
+[1993.4s] MEM tag=post-unload:rainbow_steps gct=296896 gcu=113408 gcf=183488 idf=51836 idfmax=40960
+[1993.4s] {"up": 2037354, "type": "heartbeat"}
+[1993.7s] # getcode (slug='flip_rainbow' host='5094') via espnow
+[1994.2s]   ESPNow: added peer 3C:DC:75:EE:50:94
+[1994.2s] [ENX] receiving /games/flip_rainbow.py from 3C:DC:75:EE:50:94: 1724 bytes, 8 chunks
+[1994.5s] [ENX] pre-compile: 1724 B source, gc free 180960, idf largest 40960
+[1994.6s] [ENX] OK flip_rainbow.py: 1724 B total 496 ms (offer 128, body 110, verify 224) 15.3 KB/s body, gets=1 frames=8 dup=0 min_gc_free=165840
+[1994.6s] {"type": "pull", "result": "True", "slug": "flip_rainbow", "why": "", "host": "5094", "total_ms": 496, "bytes": 1724}
+[1996.1s] MEM tag=pre-import:flip_rainbow gct=296896 gcu=115856 gcf=181040 idf=51836 idfmax=40960
+[1996.2s] MEMSPAN tag=import:flip_rainbow ms=171 dgcu=2288 gcf=178528 idf=51836
+[1996.3s] {"slug": "flip_rainbow", "type": "game_start"}
+[1996.3s]   flip_rainbow does not take 8 arguments; trying 7

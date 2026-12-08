@@ -1,0 +1,13 @@
+[1154.8s] [ENX] OK color_match.py: 1244 B total 620 ms (offer 209, body 119, verify 257) 10.2 KB/s body, gets=1 frames=6 dup=0 min_gc_free=137520
+[1154.8s] {"type": "pull", "result": "True", "slug": "color_match", "why": "", "host": "5094", "total_ms": 620, "bytes": 1244}
+[1156.2s] {"slug": "color_match", "type": "game_start"}
+[1176.4s] {"slug": "color_match", "type": "game_end"}
+[1176.9s] {"slug": "color_match", "type": "game_start"}
+[1373.4s] {"slug": "color_match", "type": "game_end"}
+[1373.6s] {"up": 2664546, "type": "heartbeat"}
+[1373.6s] # getcode (slug='rainbow_steps' host='5094') via espnow
+[1373.9s] [ENX] receiving /games/rainbow_steps.py from 3C:DC:75:EE:50:94: 1074 bytes, 5 chunks
+[1374.1s] [ENX] pre-compile: 1074 B source, gc free 148496, idf largest 10240
+[1374.3s] [ENX] OK rainbow_steps.py: 1074 B total 645 ms (offer 221, body 115, verify 274) 9.1 KB/s body, gets=1 frames=5 dup=0 min_gc_free=138400
+[1374.3s] {"type": "pull", "result": "True", "slug": "rainbow_steps", "why": "", "host": "5094", "total_ms": 645, "bytes": 1074}
+[1375.8s] {"slug": "rainbow_steps", "type": "game_start"}

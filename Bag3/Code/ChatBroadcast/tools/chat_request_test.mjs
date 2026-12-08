@@ -48,13 +48,34 @@ await test("every knowledge file is non-empty", () => {
 await test("knowledge text contains every file, policy first", () => {
     assert.ok(knowledge.indexOf("# SmartPlayground Game Helper") < knowledge.indexOf("# Device: Wand"));
     for (const h of ["# Platform rules", "# Game patterns", "# Troubleshooting",
-                     "# Device: Wand", "# Device: Icon display", "SPLAT ACTION NAMES"]) {
+                     "# Device: Wand", "# Device: Icon display", "# Device: Splat Companion",
+                     "SPLAT ACTION NAMES", "Reserved key `cls`", "CLASS_ONLY", "Pattern E — waiting screen"]) {
         assert.ok(knowledge.includes(h), `missing ${h}`);
     }
-    // The Splat Companion role is retired; its device file must not come back.
-    assert.ok(!knowledge.includes("# Device: Splat Companion"), "retired Splat Companion file is in the prompt");
+    // Joint plan §8: the companion is back as the `splat` role (devices/splat.md); the old
+    // October splat_companion.md, with its different play() contract, must not return.
+    assert.ok(knowledgePaths().includes("knowledge/devices/splat.md"), "devices/splat.md not listed");
     assert.ok(!knowledgePaths().some(p => p.includes("splat_companion")), "splat_companion.md still listed");
     assert.ok(!knowledge.includes("# Advanced mode"), "advanced.md must not be in the cached base");
+});
+
+await test("splat role: wand contract with the Splat 8th; names checked; file is <slug>_splat.py", async () => {
+    const { validateGameCode } = await import("../js/upload.js");
+    const { signatureFor } = await import("../js/roles.js");
+    const role = ROLES.find(r => r.key === "splat");
+    assert.equal(role.designator, "_splat");
+    assert.equal(role.hubtype, "splat_companion");
+    assert.equal(signatureFor("splat"),
+        "def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None)");
+    const md = readFileSync(resolve(ROOT, "knowledge/devices/splat.md"), "utf8");
+    const template = md.split("```python")[2].split("```")[0];       // the canonical template
+    assert.deepEqual(validateGameCode(template, "splat"), [true, null]);
+    const [ok1, e1] = validateGameCode(template.replace(", splats=None", ""), "splat");
+    assert.equal(ok1, false);
+    assert.match(e1, /missing parameters: splats/);
+    // app.js runs role.unknownNamesIn at send time and refuses on any name.
+    assert.deepEqual(role.unknownNamesIn(template), []);
+    assert.deepEqual(role.unknownNamesIn(template.replace('"dog"', '"dinosaur"')), ["dinosaur"]);
 });
 
 await test("missing knowledge file throws", () => {
@@ -185,8 +206,7 @@ await test("[GAME_SETTINGS:] is read for the simulator and hidden from the chat"
         "Here it is.",
         "[DEVICE: wand]",
         "```python",
-        "SPLATS_MIN = 1",
-        "def play(nfc, leds, buz, accel, i2c, enow, batt=None, net=None):",
+        "def play(nfc, leds, buz, accel, i2c, enow, batt=None):",
         "    pass",
         "```",
         "[GAME_NAME: Light the Splat]",
@@ -197,7 +217,7 @@ await test("[GAME_SETTINGS:] is read for the simulator and hidden from the chat"
     assert.ok(!shown.includes("GAME_SETTINGS"));
     assert.equal(extractCodeBlocks(reply).length, 1);
     // Out-of-range or non-integer fields are dropped; bad JSON is no settings.
-    assert.deepEqual(parseGameSettings('[GAME_SETTINGS: {"splats": 3, "wands": 2}]'), { wands: 2 });
+    assert.deepEqual(parseGameSettings('[GAME_SETTINGS: {"splats": 5, "wands": 2}]'), { wands: 2 });
     assert.equal(parseGameSettings('[GAME_SETTINGS: {"splats": "two"}]'), null);
     assert.equal(parseGameSettings("[GAME_SETTINGS: {splats: 2}]"), null);
     assert.equal(parseGameSettings("no marker"), null);
@@ -266,6 +286,9 @@ await test("brief JSON becomes a bulleted brief; empty fields are left out", () 
     }));
     assert.equal(message, "I have what I need.");
     assert.equal(brief, "- Title: Frog Hop\n- Wands: 1-4\n- How to play: Hop to a card\n- Defaults I chose: Green lights");
+    const tagged = briefFromJson(JSON.stringify({ title: "Tag", classes: "Yes: our class only" }));
+    assert.equal(tagged.brief, "- Title: Tag\n- Other classes nearby: Yes: our class only");
+    assert.ok(briefFormat().schema.required.includes("classes"));
     assert.throws(() => briefFromJson("What do the frogs do?"));
     assert.throws(() => briefFromJson(JSON.stringify({ title: " " })), /no title/);
 });

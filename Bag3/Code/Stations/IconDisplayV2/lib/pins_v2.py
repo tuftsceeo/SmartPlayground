@@ -20,8 +20,8 @@ BUTTON_PIN = 22
 NFC_PIN_D5 = 23
 NFC_PIN_D6 = 16
 
-I2C_SDA = None   # set from test_nfc.py's result
-I2C_SCL = None
+I2C_SDA = 16     # D6; test_nfc.py 2026-12-02, PN532 answered SDA=D6 SCL=D5
+I2C_SCL = 23     # D5
 I2C_FREQ = 100_000
 
 NUM_LEDS = 256

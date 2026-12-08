@@ -18,7 +18,22 @@ BUILTIN = (
     ("shakerainbow", "Shake Rainbow"), ("rainbow", "Rainbow"), ("jump", "Jump"),
     ("sound", "Sound"), ("nfcsound", "NFC Sound"), ("simpleicecream", "Ice Cream"),
     ("multiicecream", "Ice Cream Team"), ("gestures", "Gestures"),
+    ("colorsays", "Color Says"), ("movemixer", "Move Mixer"), ("echobeat", "Echo Beat"),
+    ("picturemoves", "Picture Moves"),
 )
+# The cards each built-in reads, after its Play card. Same lists as
+# TeacherTools BDialFirmware/ and BBoxFirmware/ builtin_games.py; source: each
+# game's COMMANDS in Wand Module/.
+BUILTIN_TAGS = {
+    "melody": ("note_c", "note_d", "note_e", "note_f", "note_g", "note_a", "note_b",
+               "note_c_high", "rest", "erase", "backspace", "double_length", "halve_length"),
+    "cooking": ("tomato", "milk", "cheese", "flour", "egg", "butter", "sugar"),
+    "nfcsound": ("note_c", "note_d", "note_e", "note_f", "note_g", "note_a", "note_b",
+                 "note_c_high"),
+    "freezedance": ("caller", "player", "go", "freeze", "rejoin"),
+    "colorsays": ("caller", "turnblue", "turnyellow", "turnpurple", "turnwhite"),
+    "movemixer": ("move_jump", "move_spin", "move_wave", "move_freeze", "move_twice", "share"),
+}
 COLORS = (0xBF75C9, 0x22C3A6, 0xEF4D92, 0x6C4CD1, 0xF2A33A, 0x2F6BFF, 0x34C759)
 
 
@@ -95,7 +110,8 @@ class Library:
                 f.write(json.dumps(nxt))
         except Exception:
             pass
-        self.games = [{"slug": s, "name": n, "flash": False, "color": _color(s), "tags": [], "bytes": 0}
+        self.games = [{"slug": s, "name": n, "flash": False, "color": _color(s),
+                       "tags": list(BUILTIN_TAGS.get(s, ())), "bytes": 0}
                       for s, n in BUILTIN] + flash
         self._set_active(flash)
 

@@ -32,9 +32,13 @@ import time
 # ─── Action vocabulary (card names) ───────────
 
 COLOR_RGB = {
-    "turnred": (255, 0, 0), "turngreen": (0, 255, 0),
-    "turnblue": (0, 0, 255), "turnpurple": (160, 0, 200),
-    "turnyellow": (255, 180, 0), "turnwhite": (200, 200, 200),
+    "turnred": (255, 0, 0), "turnorange": (255, 66, 0),
+    "turnyellow": (255, 230, 0), "turngreen": (0, 255, 0),
+    "turncyan": (0, 255, 200), "turnblue": (0, 5, 255),
+    "turnpurple": (110, 0, 255), "turnmagenta": (255, 0, 170),
+    "turnpink": (255, 49, 85), "turnwhite": (232, 255, 197),
+    "turnamber": (255, 140, 0), "turnlime": (150, 255, 0),
+    "turnteal": (0, 255, 110),
     "turnoff": (0, 0, 0),
 }
 
@@ -67,7 +71,7 @@ NOTE_OCTAVE = 4
 NOTE_VELOCITY = 127
 NOTE_INSTRUMENT = 17
 SOUND_VOLUME = 255
-KEEPALIVE_MS = 2500
+KEEPALIVE_MS = 60000   # Splat held a connection for minutes without one
 SWITCH_POLL_MS = 150         # readSwitches cadence while ready; 0 = off
 
 
@@ -189,14 +193,14 @@ class SplatAPI:
         return ok
 
     def off(self):
-        """Stop everything: the held note (if any), then allTasksOff and
-        allLEDsOff (allTasksOff alone can leave a static color lit)."""
+        """Stop everything: the held note (if any), then allLEDsOff.
+        Never soundOff or allTasksOff: both are PERSISTENT mutes -- the Splat
+        plays no notes after either until a playSound (setVolume does not undo
+        it). See known_issues/2026-12-03-splat-soundoff-alltasksoff-mute.md."""
         self._note_off()
         if not self.link.ready:
             return False
-        a = self._check(self.link.allTasksOff(), "off(allTasksOff)")
-        b = self._check(self.link.allLEDsOff(), "off(allLEDsOff)")
-        return a and b
+        return self._check(self.link.allLEDsOff(), "off(allLEDsOff)")
 
 
 EVENT_QUEUE_MAX = 16    # SplatGroup press/release events held between polls

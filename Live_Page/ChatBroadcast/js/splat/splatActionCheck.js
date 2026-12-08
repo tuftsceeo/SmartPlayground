@@ -9,6 +9,7 @@ import { COLORS, NOTES, SOUNDS, PARTS } from './splatActions.js';
 
 const BY_METHOD = {
     color: new Set(COLORS),
+    waiting: new Set(COLORS),
     note: new Set(NOTES),
     sound: new Set(SOUNDS),
 };
@@ -24,12 +25,12 @@ export function listSplatActions() {
  * Action names a Splat game passes as string literals that the device does
  * not have, sorted and de-duplicated.
  *
- * Checks the first argument of any `.color("x")`, `.note("x")` and
- * `.sound("x")` call against that category, and every string literal inside
+ * Checks the first argument of any `.color("x")`, `.waiting("x")` (a color),
+ * `.note("x")` and `.sound("x")` call against that category, and every string literal inside
  * a `.play([...])` or `.play((...))` list against all three, and a `.color("x", "part")`
  * second argument against PARTS ("inner", "outer", "left", "right"). The receiver is not checked, so
- * `net.splat(i).color("x")`, `splats.unit(0)` and an alias such as
- * `s = net.splat(i); s.color("x")` are all covered; `buz.play(name)` takes no
+ * `splats.unit(0).color("x")` and an alias such as
+ * `s = splats.unit(0); s.color("x")` are both covered; `buz.play(name)` takes no
  * list and is not matched. Names built at run time (a
  * variable, a table lookup) cannot be checked here; the device prints
  * `[ERR]` for those.
@@ -37,7 +38,7 @@ export function listSplatActions() {
 export function unknownSplatActionsIn(code) {
     if (!code) return [];
     const bad = new Set();
-    for (const m of code.matchAll(/\.(color|note|sound)\s*\(\s*["']([^"']*)["']/g)) {
+    for (const m of code.matchAll(/\.(color|waiting|note|sound)\s*\(\s*["']([^"']*)["']/g)) {
         if (!BY_METHOD[m[1]].has(m[2])) bad.add(m[2]);
     }
     for (const m of code.matchAll(/\.color\s*\(\s*["'][^"']*["']\s*,\s*(?:part\s*=\s*)?["']([^"']*)["']/g)) {

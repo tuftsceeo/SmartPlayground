@@ -19,7 +19,9 @@ import { EXAMPLES } from "../js/examples.js";
 // Expected game-specific tags, from the plan's pinned table.
 const EXPECTED = {
     melody: ["note_c","note_d","note_e","note_f","note_g","note_a","note_b","note_c_high","erase","melody","backspace","rest","double_length","halve_length"],
-    nfc_sound: ["note_c","note_d","note_e","note_f","note_g","note_a","note_b"],
+    // nfc_sound's note tags are the keys of its TAG_TO_NOTE map; read them
+    // from the source (below) rather than pinning a list that can drift.
+    nfc_sound: null,
     cooking: ["tomato","milk","cheese","flour","egg","butter","sugar","cooking"],
     gestures: ["red","green","blue","play"],
     freeze_dance: ["caller","player","go","freeze","rejoin"],
@@ -44,6 +46,14 @@ function gameSource(name) {
     }
     throw new Error(`no source for game ${name} in ${MW}/games or ${MW}`);
 }
+// Keys of a flat Python dict literal `NAME = { "k": ..., }` in `src`.
+function dictKeys(src, name) {
+    const m = src.match(new RegExp(`^${name}\\s*=\\s*\\{([\\s\\S]*?)^\\}`, "m"));
+    if (!m) throw new Error(`no ${name} dict in source`);
+    return [...m[1].matchAll(/["']([^"']+)["']\s*:/g)].map((k) => k[1]);
+}
+EXPECTED.nfc_sound = dictKeys(gameSource("nfc_sound"), "TAG_TO_NOTE");
+
 let fail = 0;
 const eq = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
 
@@ -63,8 +73,13 @@ for (const [name, want] of Object.entries(EXPECTED)) {
 
 console.log("\n== example gallery (code now loads from Simulator/vendor/games) ==");
 const VENDOR = resolve(HERE, "../../Simulator/vendor/games");
+// Same resolution as js/examples.js loadExampleCode: an example is either a
+// vendored game (vendorGame) or a repo file (wandFile, e.g. splat_piano).
+const CODE = resolve(HERE, "../..");
+const exampleSource = (ex) => readFileSync(
+    ex.wandFile ? `${CODE}/${ex.wandFile}` : `${VENDOR}/${ex.vendorGame}.py`, "utf8");
 for (const ex of EXAMPLES) {
-    const src = readFileSync(`${VENDOR}/${ex.vendorGame}.py`, "utf8");
+    const src = exampleSource(ex);
     const { declared, tags, unresolved } = extractGameTags(src);
     const reqs = buildHardwareReqs({ code: src, gameName: "My " + ex.name, declared: ex.tags });
     if (unresolved.length) fail++;

@@ -1,0 +1,27 @@
+[ 784.2s] {"up": 2075147, "type": "heartbeat"}
+[ 789.2s] {"up": 2080147, "type": "heartbeat"}
+[ 794.2s] {"up": 2085147, "type": "heartbeat"}
+[ 799.2s] {"up": 2090148, "type": "heartbeat"}
+[ 804.2s] {"up": 2095148, "type": "heartbeat"}
+[ 809.2s] {"up": 2100149, "type": "heartbeat"}
+[ 814.2s] {"up": 2105149, "type": "heartbeat"}
+[ 819.2s] {"up": 2110149, "type": "heartbeat"}
+[ 824.2s] {"up": 2115149, "type": "heartbeat"}
+[ 829.2s] {"up": 2120149, "type": "heartbeat"}
+[ 834.2s] {"up": 2125149, "type": "heartbeat"}
+[ 839.2s] {"up": 2130149, "type": "heartbeat"}
+[ 844.2s] {"up": 2135149, "type": "heartbeat"}
+[ 849.2s] {"up": 2140149, "type": "heartbeat"}
+[ 854.2s] {"up": 2145150, "type": "heartbeat"}
+[ 859.2s] {"up": 2150151, "type": "heartbeat"}
+[ 864.2s] {"up": 2155151, "type": "heartbeat"}
+[ 865.8s]   Reset via broadcast
+[ 866.9s] # getcode (slug='frog_tap' host='5094') via espnow
+[ 867.1s]   ESPNow: added peer 3C:DC:75:EE:50:94
+[ 867.1s] [ENX] receiving /games/frog_tap.py from 3C:DC:75:EE:50:94: 1088 bytes, 5 chunks
+[ 867.9s] [ENX] pre-compile: 1088 B source, gc free 148832, idf largest 10240
+[ 868.9s] [ENX] OK frog_tap.py: 1088 B total 1955 ms (offer 110, body 701, verify 1108) 1.5 KB/s body, gets=1 frames=5 dup=0 min_gc_free=138720
+[ 868.9s] {"type": "pull", "result": "True", "slug": "frog_tap", "why": "", "host": "5094", "total_ms": 1955, "bytes": 1088}
+[ 870.2s] {"slug": "frog_tap", "type": "game_start"}
+[ 891.9s] {"slug": "frog_tap", "type": "game_end"}
+[ 892.4s] {"slug": "frog_tap", "type": "game_start"}

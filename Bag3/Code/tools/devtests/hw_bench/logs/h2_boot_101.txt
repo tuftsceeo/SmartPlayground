@@ -1,0 +1,50 @@
+[   0.0s] # monitor: port opened
+[   0.1s] ESP-ROM:esp32c6-20220919
+[   0.1s] Build:Sep 19 2022
+[   0.1s] rst:0xc (SW_CPU),boot:0x1e (SPI_FAST_FLASH_BOOT)
+[   0.1s] Saved PC:0x4001975a
+[   0.1s] SPIWP:0xee
+[   0.1s] mode:DIO, clock div:2
+[   0.1s] load:0x40875730,len:0xdbc
+[   0.1s] load:0x4086b910,len:0xc34
+[   0.1s] load:0x4086e610,len:0x2e3c
+[   0.1s] entry 0x4086b910
+[   1.3s] [hubtype] wand (25 LEDs)
+[   4.0s] MEM tag=after-imports gct=300032 gcu=106704 gcf=193328 idf=183472 idfmax=172032
+[   4.0s] # booting -- Ctrl-C within 2s to stay at the REPL
+[   4.2s] # 2...
+[   5.2s] # 1...
+[   6.2s] 
+[   6.2s] ==================================================
+[   6.2s]   PlaygroundV5 -- Multi-Trigger Event Engine
+[   6.2s]   Hub type: wand
+[   6.2s]   Boot: fast
+[   6.2s] ==================================================
+[   6.4s]   ESPNow: active (MAC: B4:3A:45:8A:97:58)
+[   7.0s]   Battery: 4.04V, 81.2%
+[   7.0s]   PN532 firmware 1.6 (IC 0x32) -- NFC ready
+[   7.0s]   Accelerometer OK
+[   7.1s]   Accel wake-up (INT1) armed
+[   7.1s]   Light: 62 lux -> brightness x0.05
+[   7.1s]   Boot complete — all systems OK (879 ms)
+[   7.2s] {"hub": "wand", "games": ["colorquest", "colorsays", "cooking", "echobeat", "finddevice", "freezedance", "gestures", "goalrace", "jump", "jumpin", "melody", "movemixer", "multiicecream", "nfcsound", "picturemoves", "rainbow", "shake", "shakerainbow", "simpleicecream", "sound", "splatecho"], "version": "0.2.0", "device": "wand", "type": "identity"}
+[   7.2s] 
+[   7.2s]   Tap a TRIGGER tag to start programming
+[   7.2s] 
+[  12.5s] {"up": 11671, "type": "heartbeat"}
+[  17.7s] {"up": 16929, "type": "heartbeat"}
+[  23.0s] {"up": 22193, "type": "heartbeat"}
+[  28.3s] {"up": 27463, "type": "heartbeat"}
+[  33.5s] {"up": 32718, "type": "heartbeat"}
+[  37.6s]   NFC sleeping (30s idle) — move or press button to wake
+[  37.9s]   Movement detected — waking NFC
+[  39.0s] {"up": 38191, "type": "heartbeat"}
+[  44.2s] {"up": 43444, "type": "heartbeat"}
+[  49.5s] {"up": 48716, "type": "heartbeat"}
+[  54.8s] {"up": 53985, "type": "heartbeat"}
+[  60.0s] {"up": 59236, "type": "heartbeat"}
+[  65.3s] {"up": 64501, "type": "heartbeat"}
+[  68.0s]   NFC sleeping (30s idle) — move or press button to wake
+[  68.2s]   Movement detected — waking NFC
+[  70.8s] {"up": 69966, "type": "heartbeat"}
+[  75.3s] # monitor: done

@@ -2,7 +2,7 @@
 
 import json
 
-from game_tags import GAME_TAGS
+from game_tags import EXAMPLE_TAGS, GAME_TAGS
 
 try:
     import os
@@ -117,6 +117,11 @@ ALL_GAMES = [
     {"id": "simpleicecream", "label": "Ice Cream"},
     {"id": "multiicecream", "label": "Multi Ice Cream"},
     {"id": "gestures", "label": "Gestures"},
+    {"id": "echobeat", "label": "Echo Beat"},
+    {"id": "movemixer", "label": "Move Mixer"},
+    {"id": "colorsays", "label": "Color Says"},
+    {"id": "picturemoves", "label": "Picture Moves"},
+    {"id": "splat_piano", "label": "Splat Piano"},
 ]
 
 DEFAULT_ENABLED_IDS = [
@@ -158,7 +163,7 @@ def _sanitize_enabled_ids(ids):
     clean = []
     seen = set()
     for gid in ids:
-        if gid in GAME_TAGS and gid not in seen:
+        if (gid in GAME_TAGS or gid in EXAMPLE_TAGS) and gid not in seen:
             clean.append(gid)
             seen.add(gid)
     if not clean:
@@ -189,13 +194,13 @@ def save_enabled_ids(ids):
 
 
 def validate_config():
-    """Validate catalog and defaults against GAME_TAGS."""
+    """Validate catalog and defaults against GAME_TAGS and EXAMPLE_TAGS."""
     bad = []
     for g in ALL_GAMES:
-        if g["id"] not in GAME_TAGS:
+        if g["id"] not in GAME_TAGS and g["id"] not in EXAMPLE_TAGS:
             bad.append(g["id"])
     for gid in DEFAULT_ENABLED_IDS:
-        if gid not in GAME_TAGS:
+        if gid not in GAME_TAGS and gid not in EXAMPLE_TAGS:
             bad.append(gid)
     if bad:
         raise ValueError("Unknown game ids in config: %s" % ", ".join(bad))

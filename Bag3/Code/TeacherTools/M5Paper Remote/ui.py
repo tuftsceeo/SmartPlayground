@@ -58,7 +58,12 @@ from config import (
 )
 
 # status_report "kind" (sender's HUB_TYPE) -> row label prefix.
-KIND_PREFIX = {"wand": "W-", "icon_display": "D-"}
+KIND_PREFIX = {"wand": "W-", "icon_display": "D-", "paper_remote": "R-"}
+
+# Settings game list: smallest touch row before the list splits into pages,
+# and the height of the < page > strip above Save.
+SETTINGS_ROW_MIN_H = 64
+SETTINGS_NAV_H = 56
 
 # DejaVu font sizes present on this firmware. Map a point size to its
 # M5.Lcd.FONTS attribute name. ONLY these objects are passed to setFont() --
@@ -130,6 +135,10 @@ class RemoteUI(object):
         self._settings_row_h = 0
         self._save_y = 0
         self._settings_enabled = set()
+        self._settings_page = 0
+        self._settings_pages = 1
+        self._settings_prev_rect = None
+        self._settings_next_rect = None
         self._status_rows = []
         self._status_row_layout = []
         self._status_back_y = 0
@@ -142,11 +151,16 @@ class RemoteUI(object):
         self._last_tap_ms = 0
         self._last_sent = "Ready"
         self._active_game_id = None
+        self.pushed = []  # slugs from set_config gm (remote_games.py)
         self._build_layout()
 
     def _build_layout(self):
         self.buttons = []
-        rows = (len(self.commands) + 1) // 2
+        ids = [c["id"] for c in self.commands]
+        cmds = self.commands + [
+            {"id": s, "label": s} for s in self.pushed if s not in ids
+        ]
+        rows = (len(cmds) + 1) // 2
         if rows < 1:
             rows = 1
 
@@ -165,7 +179,7 @@ class RemoteUI(object):
             self._game_btn_h = 44
 
         col_w = (SCREEN_W - (2 * MARGIN) - GAP) // 2
-        for i, cmd in enumerate(self.commands):
+        for i, cmd in enumerate(cmds):
             row = i // 2
             col = i % 2
             x = MARGIN + col * (col_w + GAP)
@@ -204,18 +218,42 @@ class RemoteUI(object):
                 )
 
     def _build_settings_layout(self):
+        """Lay out the games on the current settings page; compute page count."""
         self._settings_rows = []
-        rows = (len(ALL_GAMES) + 1) // 2
         self._save_y = SCREEN_H - SETTINGS_MAC_H - GAP - SETTINGS_SAVE_H
         rows_top = TOP_BAR_H + GAP
-        rows_bottom = self._save_y - GAP
-        rows_area = rows_bottom - rows_top
+        rows_area = self._save_y - GAP - rows_top
+        total_rows = (len(ALL_GAMES) + 1) // 2
+        rpp = (rows_area + GAP) // (SETTINGS_ROW_MIN_H + GAP)
+        if total_rows > rpp:
+            # Reserve a nav strip (< page >) just above Save.
+            rows_area -= SETTINGS_NAV_H + GAP
+            rpp = (rows_area + GAP) // (SETTINGS_ROW_MIN_H + GAP)
+        if rpp < 1:
+            rpp = 1
+        rows = min(rpp, total_rows) or 1
         self._settings_row_h = (rows_area - (rows - 1) * GAP) // rows
-        if self._settings_row_h < 48:
-            self._settings_row_h = 48
+        if self._settings_row_h > 96:
+            self._settings_row_h = 96
+        per_page = rpp * 2
+        pages = (len(ALL_GAMES) + per_page - 1) // per_page
+        if pages < 1:
+            pages = 1
+        self._settings_pages = pages
+        if self._settings_page >= pages:
+            self._settings_page = pages - 1
+        if self._settings_page < 0:
+            self._settings_page = 0
+        nav_y = self._save_y - GAP - SETTINGS_NAV_H
+        self._settings_prev_rect = (MARGIN, nav_y, STATUS_NAV_W, SETTINGS_NAV_H)
+        self._settings_next_rect = (
+            SCREEN_W - MARGIN - STATUS_NAV_W, nav_y, STATUS_NAV_W, SETTINGS_NAV_H
+        )
+        self._settings_nav_y = nav_y
 
         col_w = (SCREEN_W - (2 * MARGIN) - GAP) // 2
-        for i, game in enumerate(ALL_GAMES):
+        start = self._settings_page * per_page
+        for i, game in enumerate(ALL_GAMES[start:start + per_page]):
             row = i // 2
             col = i % 2
             x = MARGIN + col * (col_w + GAP)
@@ -522,6 +560,17 @@ class RemoteUI(object):
         )
         for row in self._settings_rows:
             self._draw_settings_row(row, row["id"] in self._settings_enabled)
+        if self._settings_pages > 1:
+            self._draw_nav_button(self._settings_prev_rect, "<")
+            self._draw_nav_button(self._settings_next_rect, ">")
+            self._draw_text_centered(
+                "%d/%d" % (self._settings_page + 1, self._settings_pages),
+                SCREEN_W // 2,
+                self._settings_nav_y + SETTINGS_NAV_H // 2,
+                BLACK,
+                WHITE,
+                FONT_SETTINGS,
+            )
         save_x = MARGIN
         save_w = SCREEN_W - (2 * MARGIN)
         M5.Lcd.fillRect(save_x, self._save_y, save_w, SETTINGS_SAVE_H, BLACK)
@@ -925,6 +974,13 @@ class RemoteUI(object):
         finally:
             self._end_write()
 
+    def set_pushed(self, slugs):
+        """Pushed game slugs become start buttons after the enabled games."""
+        self.pushed = list(slugs)
+        self._build_layout()
+        if self.mode == "main":
+            self.paint_full()
+
     def paint_settings(self):
         self._epd_mode(quality=True)
         self._build_settings_layout()
@@ -949,9 +1005,26 @@ class RemoteUI(object):
     def open_settings(self):
         self.mode = "settings"
         self._settings_enabled = set(cmd["id"] for cmd in self.commands)
+        self._settings_page = 0
+        self.paint_settings()
+
+    def page_settings(self, step):
+        """Move the settings game list by step pages; enabled set is kept."""
+        page = self._settings_page + step
+        if page < 0 or page >= self._settings_pages:
+            return
+        self._settings_page = page
         self.paint_settings()
 
     def _settings_hit(self, x, y):
+        if self._settings_pages > 1:
+            for rect, name in (
+                (self._settings_prev_rect, "__prev__"),
+                (self._settings_next_rect, "__next__"),
+            ):
+                rx, ry, rw, rh = rect
+                if rx <= x < rx + rw and ry <= y < ry + rh:
+                    return name
         for row in self._settings_rows:
             if (
                 row["x"] <= x < row["x"] + row["w"]
@@ -1006,6 +1079,12 @@ class RemoteUI(object):
             hit = self._settings_hit(x, y)
             if hit == "__save__":
                 self._save_settings()
+                return None
+            if hit == "__prev__":
+                self.page_settings(-1)
+                return None
+            if hit == "__next__":
+                self.page_settings(1)
                 return None
             if hit is not None:
                 self._toggle_settings_row(hit)
