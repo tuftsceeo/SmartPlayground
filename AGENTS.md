@@ -109,6 +109,12 @@ Splat action names follow the same pattern: `Wand Module/lib/splat_api.py` (`COL
 `ChatBroadcast/tools/sync_splat_actions.py` (`--check` for drift). A Splat game naming an action
 outside that list is refused at send time.
 
+## Funding acknowledgment
+
+Where a document acknowledges funding, use this paragraph exactly, on its own, unchanged:
+
+> This material is based upon work supported by the National Science Foundation under Grant No. 2301249. Any opinions, findings, and conclusions or recommendations expressed in this material are those of the author(s) and do not necessarily reflect the views of the National Science Foundation.
+
 ## Naming
 
 New or renamed directories and files use no spaces (`CrowPanel5_Display`, not `CrowPanel5 Display`).

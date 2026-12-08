@@ -41,4 +41,6 @@ a device you need Chrome or Edge on a computer, and a USB cable.
 ## Acknowledgments
 
 Developed by the Future Education Technology (FET) Lab at the Tufts University Center for
-Engineering Education and Outreach. Funded in part by NSF Award #2301249.
+Engineering Education and Outreach.
+
+This material is based upon work supported by the National Science Foundation under Grant No. 2301249. Any opinions, findings, and conclusions or recommendations expressed in this material are those of the author(s) and do not necessarily reflect the views of the National Science Foundation.
