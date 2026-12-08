@@ -57,6 +57,17 @@ progress. Cross-generation compatibility is not a goal.
 - **Confirm before working a known issue.** If asked to explore or fix one, first state the issue
   in one sentence, cite its note, and get confirmation before attempting a resolution.
 
+- **Terms (moved from the README, 2026-12-08):**
+  - a **module** is small and handled by students (the wand is the most numerous, about one per student);
+  - a **station** (also "extension") is larger and mounted on playground equipment;
+  - Bag1 called the wand the **Plushie** module.
+- **Bag2 is the most fielded hardware.** A change that reaches Bag2 devices in classrooms needs a hardware test before merge.
+- **Developer pointers:**
+  - device code is uploaded with `mpremote` or the MicroPico VS Code extension (manual connect);
+  - Bag2 NFC cards are written with `Bag2/Utilities/writetoNFCcards.py`;
+  - the Bag2 game guide is `Bag2/Code/Wand Module/GAME_AUTHORING_GUIDE.md`;
+  - the site deploys `Live_Page/` from the branch named in `.github/workflows/static.yml`.
+
 - `Bag1/` is fielded and not under active development — ask before editing.
 - `Bag2/Code/Wand Module/` and `Bag3/Code/Wand Module/` are independent copies. Divergence is
   expected. Never apply a change to both silently; say which tree you touched.
