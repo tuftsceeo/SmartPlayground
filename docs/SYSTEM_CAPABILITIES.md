@@ -5,7 +5,7 @@
 **Reflects:** the code as written on 2026-10-01
 
 Smart Playground is a research prototype from the Tufts University Center for Engineering Education
-and Outreach (CEEO), FET Lab, funded in part by NSF Award #2301249. It adds small electronic
+and Outreach (CEEO), FET Lab. It adds small electronic
 devices to ordinary playground play. Children program the devices by tapping cards, and teachers
 start games from a laptop, a tablet-style remote, or an AI-assisted web app.
 
@@ -381,3 +381,7 @@ Bag 3 is a prototype, so these items are expected at this stage:
 ---
 
 *For technical detail, see the README and AGENTS.md files in each Bag folder.*
+
+## Acknowledgment
+
+This material is based upon work supported by the National Science Foundation under Grant No. 2301249. Any opinions, findings, and conclusions or recommendations expressed in this material are those of the author(s) and do not necessarily reflect the views of the National Science Foundation.

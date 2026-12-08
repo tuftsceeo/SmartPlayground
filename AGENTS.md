@@ -111,7 +111,7 @@ outside that list is refused at send time.
 
 ## Funding acknowledgment
 
-Where a document acknowledges funding, use this paragraph exactly, on its own, unchanged:
+Where a document acknowledges funding, use this paragraph exactly, on its own, unchanged. No shortened or reworded version is permitted anywhere: replace one with this paragraph or remove it.
 
 > This material is based upon work supported by the National Science Foundation under Grant No. 2301249. Any opinions, findings, and conclusions or recommendations expressed in this material are those of the author(s) and do not necessarily reflect the views of the National Science Foundation.
 
