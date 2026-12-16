@@ -45,6 +45,13 @@ python3 -m mpremote connect $PORT resume \
 python3 -m mpremote connect $PORT reset
 ```
 
+### Step-by-step flashing guide
+
+For a full flash or a batch of devices, follow
+[docs_and_design/tests_and_notes/2026-12-16-flashing-procedure.md](docs_and_design/tests_and_notes/2026-12-16-flashing-procedure.md).
+It covers port checks (Thonny, Chrome, other sessions), `deploy.py`, the Broadcast Box copy-then-reset path,
+and wands that refuse a raw REPL (delete `main.py`, then reset before redeploying; no home-made break-ins).
+
 ### Routine updates: reset, then copy what the commits changed
 
 1. List the changed device files:

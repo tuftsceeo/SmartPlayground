@@ -158,6 +158,8 @@ games, not classroom games. The Bag3 wand (`Bag3/Code/Wand Module/`, the Mock Wa
 ## Hardware Testing Rules
 
 Read `Bag3/Code/HARDWARE_PROTOCOL.md` for rules and  instructions to follow when working with physical hardware prototypes on USB ports, includes caveats for using `mpremote`.
+To flash or update wands, Icon Displays or M5 devices (Broadcast Box/Dial), follow the step-by-step guide
+[Bag3/Code/docs_and_design/tests_and_notes/2026-12-16-flashing-procedure.md](Bag3/Code/docs_and_design/tests_and_notes/2026-12-16-flashing-procedure.md), including what to do when a device won't break into the REPL.
 
 After flashing any Bag3 device, record its MAC address and the flashed commit in
 [Bag3/Code/DEVICE_VERSIONS.md](Bag3/Code/DEVICE_VERSIONS.md) (one section per device type).
