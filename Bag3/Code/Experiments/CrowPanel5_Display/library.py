@@ -70,7 +70,15 @@ class Library:
 
     def _tags(self, slug):
         try:
-            with open(f"{GAMES_DIR}/{slug}.tags.json") as f:
+            for suf in ("", "_icon", "_splat"):
+                try:
+                    f = open(f"{GAMES_DIR}/{slug}{suf}.tags.json")
+                    break
+                except OSError:
+                    f = None
+            if f is None:
+                return []
+            with f:
                 d = json.loads(f.read() or "[]")
             return [x for x in d if isinstance(x, str) and x] if isinstance(d, list) else []
         except Exception:
@@ -91,9 +99,14 @@ class Library:
             names = []
         nxt = {}
         for n in names:
-            if not n.endswith(".py") or n.endswith(STAGING):
+            if not n.endswith(".py"):
                 continue
             slug = n[:-3]
+            for suf in STAGING:     # icon/splat-only game: list under its base slug
+                if n.endswith(suf):
+                    slug = n[:-len(suf)]
+            if slug in nxt:
+                continue
             try:
                 size = os.stat(f"{GAMES_DIR}/{n}")[6]
             except OSError:
@@ -139,11 +152,12 @@ class Library:
         return [g for g in self.games if g["flash"]]
 
     def delete(self, slug):
-        for p in (f"{GAMES_DIR}/{slug}.py", f"{GAMES_DIR}/{slug}.tags.json"):
-            try:
-                os.remove(p)
-            except OSError:
-                pass
+        for suf in ("", "_icon", "_splat"):
+            for ext in (".py", ".tags.json"):
+                try:
+                    os.remove(f"{GAMES_DIR}/{slug}{suf}{ext}")
+                except OSError:
+                    pass
         self.scan()
 
     def clear(self):
