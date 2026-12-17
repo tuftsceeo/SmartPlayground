@@ -215,6 +215,36 @@ def _evaluate_recipe(scanned):
     return None, False
 
 
+# Optional StickS3 Narrator link (lib/narrator_link.py). Absent file: no-op.
+RECIPE_KEYS = (
+    (EGG, "recipe_egg"), (PANCAKES, "recipe_pancakes"), (PIZZA, "recipe_pizza"),
+    (PASTA, "recipe_pasta"), (CUPCAKE, "recipe_cupcake"),
+)
+_narrator = 0   # 0 = not looked up yet; None = narrator_link.py absent
+
+
+def _narrate(text, enow):
+    global _narrator
+    try:
+        if _narrator == 0:
+            try:
+                import narrator_link
+                _narrator = narrator_link
+            except ImportError:
+                _narrator = None
+        if _narrator:
+            _narrator.narrate("cooking", text, enow)
+    except Exception:
+        pass
+
+
+def _recipe_key(image):
+    for img, k in RECIPE_KEYS:
+        if img is image:
+            return k
+    return "recipe_unknown"
+
+
 # ─────────────────────────────────────────────
 # Game Class
 # ─────────────────────────────────────────────
@@ -258,7 +288,8 @@ class CookingGame:
         and keep adding more.
         """
         image, matched = _evaluate_recipe(self.scanned_ingredients)
-        
+        _narrate(_recipe_key(image) if matched else "recipe_unknown", self.enow)
+
         if matched:
             self.display.show_recipe(image)
             self.buz.play_note(NOTE_FREQ["noteb"], 300)
@@ -344,6 +375,7 @@ class CookingGame:
                             print("  Already added: %s" % command)
                         else:
                             self.scanned_ingredients.append(command)
+                            _narrate("ing_" + command, self.enow)
                             self.display.show_ingredient_feedback(command)
                             self.buz.play_note(NOTE_FREQ["notee"], 150)
                             time.sleep_ms(SCAN_FEEDBACK_MS)
@@ -367,7 +399,8 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None):
     Hardware is already initialized by the caller.
     """
     _play(buz, 'enter')
-    
+    _narrate("cooking", enow)
+
     print("\n  === COOKING GAME ===")
     
     try:
