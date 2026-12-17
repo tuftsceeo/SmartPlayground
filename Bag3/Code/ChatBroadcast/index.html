@@ -4,14 +4,15 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Wand &amp; Station Coder</title>
+        <link rel="stylesheet" href="css/tokens.css" />
         <link rel="stylesheet" href="css/app.css" />
         <link rel="stylesheet" href="css/editor.css" />
     </head>
     <body>
-        <div class="no-serial-banner" role="status">This browser can't send games to wands. Use Chrome or Edge on a computer.</div>
+        <div class="no-serial-banner" role="status" data-theme="light">This browser can't send games to wands. Use Chrome or Edge on a computer.</div>
         <div id="app-shell">
             <!-- Screen 1: Splash -->
-            <div id="view-splash" class="view-panel">
+            <div id="view-splash" class="view-panel" data-theme="light">
                 <div class="splash-inner">
                     <div class="splash-logo">✦</div>
                     <div class="splash-title">Wand &amp; Station Coder</div>
@@ -32,6 +33,14 @@
                             <h3>My saved games</h3>
                             <p>pick up where you left off</p>
                         </div>
+                    </div>
+                    <!-- Decoration only: the device family on a play mat, drawn in CSS. -->
+                    <div class="splash-scene" aria-hidden="true">
+                        <span class="dev dev-wand"><i class="px"></i></span>
+                        <span class="dev dev-dial"><i class="px"></i></span>
+                        <span class="dev dev-box"><i class="px"></i></span>
+                        <span class="dev dev-display"><i class="px"></i></span>
+                        <span class="dev dev-wand dev-wand-2"><i class="px"></i></span>
                     </div>
                 </div>
             </div>
