@@ -32,6 +32,10 @@ Teacher tool (boot order in `main.py`: radio first, then display, then everythin
 - `store.py`: groups and nicknames in `/flash/panel.json`.
 - `library.py`: built-in wand games plus `/flash/games/*.py` with `.tags.json`; card text per game.
 - `fleet.py`: roll call, find, staggered `code_push` with pause and retry (adapted from the Dial's).
+  It has no claim tag and sends `code_push` without `cls`, so every device keeps it; it ignores
+  `fleet.distribute` `unlabelled`. `panel.py` forwards the same status keys as the Dial (`cls`,
+  `nk`, `sh`, `co`, `r`, `v`), so ChatBroadcast groups devices and warns before a send to another
+  controller's.
 - `nfc.py`: PN532 on the touch bus behind the reader methods `card_writer.py` uses. Without a reader the card screens show the error.
 - Copies from `BDialFirmware/`: `code_link.py` (differs: no arm/disarm; `radio_on()` and `radio_off()`, and the radio serves code whenever it is on), `code_sender.py`, `json_link.py`, `stats_log.py`, `card_writer.py` (WS1850S class removed).
 - `pn532.py` (copy of `Wand Module/lib/pn532.py`), `pn532_bus.py` (field control, bounded detect).

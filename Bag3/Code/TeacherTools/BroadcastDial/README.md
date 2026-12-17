@@ -207,8 +207,8 @@ written, else `error` `not_serving`):
 - `fleet.start {slug, macs}`: unicasts `start_game` `{name, cls}` to each MAC.
 - `fleet.stop {macs}`: unicasts `stop` `{cls}` to each MAC; the running game exits.
   Replies `ok` with `total` and `acked` (the MACs that acked).
-- `fleet.distribute {slug, macs[, replace]}`: unicasts
-  `{"type":"code_push","mac","slug","host","cls"[,"replace"]}` to one MAC every 2.5 s, at most
+- `fleet.distribute {slug, macs[, replace][, unlabelled]}`: unicasts
+  `{"type":"code_push","mac","slug","host"[,"cls"][,"replace"]}` to one MAC every 2.5 s, at most
   3 unfinished at once. The device runs its getcode pull and launches the
   game. Each device sends `{"type":"dist_progress","done","total","mac","ok","why"}`
   (`ok` null and `why` `"pushed"` when sent; then true/false from its
@@ -218,6 +218,11 @@ written, else `error` `not_serving`):
   device gets its own (ChatBroadcast sends the game in the slot the teacher
   picked). A device holding three custom games drops `replace` if it has it,
   else its oldest, after the new game arrives.
+  `unlabelled` lists MACs (also in `macs`) whose `code_push` goes without
+  `cls`: devices another controller claimed, which ChatBroadcast sends to
+  only after the teacher confirms a warning. A claimed device drops a
+  `code_push` with another controller's `cls`, but keeps one with none. Its
+  claim does not change.
 - `fleet.cancel`: fails every unfinished device with `why` `"cancelled"`.
   Leaving the menus (scan, write, Read, keyboard) cancels with `"radio_off"`.
 

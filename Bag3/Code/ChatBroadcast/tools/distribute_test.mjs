@@ -201,8 +201,22 @@ t("headings: Mine, Not assigned, Other controller by cls vs host_id", () => {
   assert.deepEqual(s.selectedMacs(), [A]);                         // only Mine pre-ticked
   s.toggle(B, true);                                               // Not assigned: tickable
   assert.deepEqual(s.selectedMacs(), [A, B]);
-  s.toggle(C, true, true);                                         // other: not even by override
+  s.toggle(C, true, true);                                         // other: not before the warning
   assert.deepEqual(s.selectedMacs(), [A, B]);
+  assert.deepEqual(s.unlabelledMacs(), []);
+});
+t("other controller: tickable after the warning, sent unlabelled, kept on rescan", () => {
+  const s = new DistributeState(null, H);
+  s.upsertReport({ mac: A, kind: "wand", g: [], cls: H, v: "1" });
+  s.upsertReport({ mac: C, kind: "wand", g: [], cls: "beef", v: "1" });
+  s.otherOk = true;                                                // teacher confirmed
+  s.toggle(C, true);
+  assert.deepEqual(s.selectedMacs(), [A, C]);
+  assert.deepEqual(s.unlabelledMacs(), [C]);
+  s.upsertReport({ mac: C, kind: "wand", g: [], cls: "beef", v: "1" });
+  assert.deepEqual(s.selectedMacs(), [A, C]);
+  assert.deepEqual(s.startMacs("x"), []);                          // start/stop stay Mine only
+  assert.deepEqual(s.stopMacs(), [A]);
 });
 t("headings: empty groups left out; unknown host_id puts claimed devices under Other", () => {
   const s = new DistributeState(null, null);

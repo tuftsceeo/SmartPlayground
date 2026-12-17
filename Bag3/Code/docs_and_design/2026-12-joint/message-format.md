@@ -10,14 +10,14 @@ ESP-NOW messages are JSON dicts sent through `espnow_manager`. The 240-byte fram
 ## Identifiers
 | Name | Value | Where it comes from |
 |---|---|---|
-| `HOST_ID` | 4 lowercase hex digits | Existing: `code_link.HOST_ID = hexlify(machine.unique_id()[-2:])` on Dial and Box. Already in the controller's serial `identity` as `host_id`. |
+| `HOST_ID` | 4 lowercase hex digits | Existing: `code_link.HOST_ID = hexlify(machine.unique_id()[-2:])` on Dial, Box, Emulated Tag Dial and CrowPanel. Already in the controller's serial `identity` as `host_id`. |
 | Device label | Kind letter + last 6 hex digits of the device address, e.g. `W-85F06C` | W wand, D icon display, S Splat companion, X unknown `kind` |
 | ID colours | In this order, index 0–11: `RED ORANGE YELLOW LIME GREEN TEAL CYAN BLUE PURPLE MAGENTA PINK WHITE` (`leds.py` names; same list as the app's `ID_COLORS`) | Fixed 2026-12-02 |
 | ID colour (default) | `ID colours[(b[-3] + b[-2] + (b[-1] >> 2)) % 12]` on the address bytes | The last byte alone is always a multiple of 4 and would give 3 colours |
 | ID shapes | **Any** `SHAPE_*` name the device's own LED library defines (wand: `leds.py`; Icon Display: `shapes.py`), without `SHAPE_` (user decision 2026-12-02). The app offers every shape in `js/ledicons/shapes5.js`, which `sync_shapes5.py` generates from the wand's `leds.py`. A device that lacks the shape skips `sh` only and still applies the other fields. | Changed 2026-12-02 |
 | Splat companion `kind` | `"splat_companion"` (app letter S) | Bag3/AGENTS.md identity name |
 | Splat companion ID code | Three colours from the companion's address, in order, from 8 code colours `RED, YELLOW, GREEN, CYAN, BLUE, PURPLE, WHITE, PINK`: `v = (b[-3] << 16 | b[-2] << 8 | b[-1]) >> 2` (ESP32 MACs end in a multiple of 4, so the low 2 bits are always 0); `c1 = v % 8`, `c2 = (v // 8) % 8`, `c3 = (v // 64) % 8`; if `c2` equals `c1`, step `c2` to the next index; if `c3` equals `c2`, step `c3` to the next index. (Changed 2026-12-02 from per-byte over the 12 ID colours: a batch shares `b[-3]`, so light 1 was the same on every companion, and 12 colours merged at the companion's brightness. Changed 2026-12-03: `>> 2`, since light 1 could only be red, green or blue; WHITE and PINK added — known_issues/2026-12-03-companion-id-code-collisions.md.) Shown on the companion's 3 lights (light 1 = `c1`) and on its paired Splat in 3 segments. The app computes the same code from the address. | User decision 2026-12-03 |
-| Splat companion pull hub | `"splat_companion"`, served by `ROLE_FILES["splat_companion"] = ("_splat", False)` in Dial and Box `code_sender.py` | Added 2026-12-02 (S2 Q1/Q2) |
+| Splat companion pull hub | `"splat_companion"`, served by `ROLE_FILES["splat_companion"] = ("_splat", False)` in Dial and Box `code_sender.py` (not yet in the Emulated Tag Dial and CrowPanel copies) | Added 2026-12-02 (S2 Q1/Q2) |
 | Firmware version `v` | Dotted `MAJOR.MINOR.PATCH` string. Firmware with this plan reports `0.2.0` or later (wand: bump `WAND_VERSION` to `0.2.0`; icon display and companion use their own constant on the same scheme). The app treats a missing `v` or one below `MIN_DEVICE_VERSION = "0.2.0"` as "Needs update". | Added 2026-12-02 |
 
 ## On-device settings: `/device.json`
@@ -54,7 +54,7 @@ A new claim replaces `cls` only.
 |---|---|---|---|
 | `status_poll` | unchanged; no `cls` | broadcast ×3 | Reply once per scan window (fixes below). Never interrupts a game. |
 | `find_device` | `mac`, `cls` | broadcast ×3 (existing) | If for me and passes the `cls` rule: show ID for 5 s, beep, then **relaunch the interrupted game from its start**. Repeat copies while showing are ignored. |
-| `code_push` | existing + `cls` | unicast (existing) | Existing pull, subject to the `cls` rule |
+| `code_push` | existing + `cls` (none for an `unlabelled` device) | unicast (existing) | Existing pull, subject to the `cls` rule |
 | `set_config` | `mac`, `cls`, any of `nk` `sh` `co` (empty string clears) | unicast, acked | Apply only if the stored `cls` equals the message `cls`. Then reply with one `status_report`. |
 | `start_game` | `name`, `cls` | unicast to each chosen device | Existing start path, subject to the `cls` rule |
 
@@ -93,7 +93,7 @@ Reply-timing fixes in `_schedule_status_reply`:
 |---|---|---|
 | `fleet.scan` | unchanged | Forwards the new `status_report` keys |
 | `fleet.find` | `mac` | Adds `cls: HOST_ID` |
-| `fleet.distribute` | unchanged | Adds `cls: HOST_ID` to each `code_push` |
+| `fleet.distribute` | optional `unlabelled`: MACs in `macs` claimed by another controller (added 2026-12-17) | Adds `cls: HOST_ID` to each `code_push` except those, which go without `cls` so the device keeps them. ChatBroadcast fills it only after the teacher confirms a warning. The CrowPanel never adds `cls` and ignores the field. |
 | `fleet.set` | `mac`, any of `nk` `sh` `co` | Sends `set_config` with `cls: HOST_ID` |
 | `fleet.start` | `slug`, `macs` | Sends `start_game` with `cls: HOST_ID` to each |
 | `fleet.stop` | `macs` | Sends `stop` with `cls: HOST_ID` to each; old firmware ignores `cls` and stops |

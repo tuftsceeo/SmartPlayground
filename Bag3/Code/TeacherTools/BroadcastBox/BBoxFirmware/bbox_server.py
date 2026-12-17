@@ -923,8 +923,10 @@ class BboxServer:
                             "msg": "game name over %d letters" % fl.SLUG_MAX})
             return
         replace = cmd.get("replace")
+        unl = cmd.get("unlabelled")     # another controller's devices: no cls
         fl.distribute(self.code.mgr, slug, macs,
-                      replace if isinstance(replace, str) and replace else None)
+                      replace if isinstance(replace, str) and replace else None,
+                      unl if isinstance(unl, list) else None)
         self.link.send({"type": "ok", "id": rid, "cmd": "fleet.distribute",
                         "slug": slug, "total": len(macs)})
 

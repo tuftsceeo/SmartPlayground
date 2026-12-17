@@ -13,7 +13,10 @@ Serial events (to the app):
 
 ESP-NOW messages (to devices):
     status_poll, find_device {mac, cls}, set_config {mac, cls, nk/sh/co/gm},
-    start_game {name, cls}, stop {cls}, code_push {mac, slug, host, cls[, replace]}
+    start_game {name, cls}, stop {cls}, code_push {mac, slug, host[, cls][, replace]}
+
+code_push to a MAC in `unlabelled` (a device another controller claimed,
+which the teacher chose to send to anyway) has no cls, so that device keeps it.
 
 A device answers code_push with the normal getcode pull (code_req ...
 code_done); its code_done is the completion signal, reported by
@@ -49,6 +52,7 @@ class Fleet:
         self._slug = None
         self._replace = None      # slug a full device drops for this game
         self._queue = []          # macs not yet pushed
+        self._unlabelled = ()     # norm macs whose code_push has no cls
         self._inflight = {}       # norm mac -> (mac, deadline)
         self._next_at = 0
         self._done = 0
@@ -112,9 +116,10 @@ class Fleet:
         msg = {"type": "stop", "cls": HOST_ID}
         return [m for m in macs if self._send_one(m, msg)]
 
-    def distribute(self, mgr, slug, macs, replace=None):
+    def distribute(self, mgr, slug, macs, replace=None, unlabelled=None):
         self.mgr = mgr
         self._slug = slug
+        self._unlabelled = set(_norm(m) for m in unlabelled or ())
         self._replace = replace
         self._queue = list(macs)
         self._inflight = {}
@@ -190,8 +195,9 @@ class Fleet:
 
     def _push(self, mac, now):
         self._next_at = time.ticks_add(now, STAGGER_MS)
-        msg = {"type": "code_push", "mac": mac, "slug": self._slug, "host": HOST_ID,
-               "cls": HOST_ID}
+        msg = {"type": "code_push", "mac": mac, "slug": self._slug, "host": HOST_ID}
+        if _norm(mac) not in self._unlabelled:
+            msg["cls"] = HOST_ID
         if self._replace:
             msg["replace"] = self._replace
         if not self._send_one(mac, msg):

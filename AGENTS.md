@@ -90,6 +90,11 @@ on first use and uses the Dial's beeps. `dial_input.py` is identical in both tre
 `nt3h2111.py` (from `Experiments/EmulatedTagDial/`; its `tag_emulator.py` has diverged).
 `Bag3/Code/TeacherTools/StickS3Narrator/` holds copies of `espnow_manager.py` and `game_tags.py` from `Wand Module/lib/` at commit `de3404fe`.
 
+The teacher controllers (Broadcast Box, Broadcast Dial, Emulated Tag Dial, CrowPanel) each keep
+their own `code_link.py` and `code_sender.py`, and all but the Emulated Tag Dial their own
+`fleet.py`. A change to one controller's copy reaches only that controller: say which you touched,
+and check the others.
+
 Game tags are consumed in four places, with nothing enforcing consistency: each Bag's
 `lib/game_tags.py`, `Live_Page/WebApp2/hubCode2/game_tags.py`,
 `Live_Page/WebApp2/js/utils/commands.json`, and `Live_Page/wand_icons.html`.

@@ -189,16 +189,20 @@ Add logging that reports state at the moment of failure, not just that it
 failed. Remove or gate the instrumentation once resolved — verbose logging
 drowns the signal.
 
-## Reserved Box/Dial staging suffixes
+## Reserved controller staging suffixes
 
-A non-wand device's game is staged on the Box/Dial as `<slug><suffix>.py`.
+A non-wand device's game is staged on a teacher controller (Box, Dial,
+Emulated Tag Dial, CrowPanel) as `<slug><suffix>.py`.
 A slug ending in one of these is refused client-side
 (`ChatBroadcast/js/gameName.js`, `RESERVED_SUFFIXES`) and skipped by the
-boot-time menu scan on-device (`STAGING_SUFFIXES` in `bbox_server.py` /
-`bdial_server.py`) — both lists must agree. The Box/Dial `code_sender.py`
-(`ROLE_FILES`: role -> file suffix, serves icons) serves `wand` (suffix `''`)
-and `icon_display` (`_icon`, with icons) and `splat_companion` (`_splat`):
-companion games are sent over ESP-NOW.
+boot-time menu scan on-device (`STAGING_SUFFIXES` in `bbox_server.py`,
+`bdial_server.py` and `etdial_server.py`; `STAGING` in the CrowPanel's
+`library.py`) — all of these lists must agree. Each controller's
+`code_sender.py` (`ROLE_FILES`: role -> file suffix, serves icons) serves
+`wand` (suffix `''`) and `icon_display` (`_icon`, with icons); the Box and
+Dial copies also serve `splat_companion` (`_splat`), so companion games are
+sent over ESP-NOW. The Emulated Tag Dial and CrowPanel copies have no
+`splat_companion` entry yet (drift, 2026-12-17).
 
 An `icon_display` game's icons are staged in `games/<slug>_icons/` and served
 by name with the game: `.py` files only, at most 64 per game, names without

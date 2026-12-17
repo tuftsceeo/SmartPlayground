@@ -877,7 +877,9 @@ class BdialServer:
         replace = cmd.get("replace")
         if not (isinstance(replace, (str, dict)) and replace):
             replace = None      # str: one game for all; dict: {mac: game}
-        fl.distribute(self.code.mgr, slug, macs, replace)
+        unl = cmd.get("unlabelled")     # another controller's devices: no cls
+        fl.distribute(self.code.mgr, slug, macs, replace,
+                      unl if isinstance(unl, list) else None)
         self.link.send({"type": "ok", "id": rid, "cmd": "fleet.distribute",
                         "slug": slug, "total": len(macs)})
 

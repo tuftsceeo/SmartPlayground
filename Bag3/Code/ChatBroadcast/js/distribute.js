@@ -16,8 +16,13 @@
  * Classroom claim (docs_and_design/2026-12-01-joint-plan.md §9): each report
  * may carry `cls`, the HOST_ID of the controller the device is claimed by.
  * Rows sit under Mine (cls = this controller's identity host_id), Not
- * assigned (no cls) or Other controller (view only). Nickname, shape and
- * colour (`nk`, `sh`, `co`) live on the device and are set with fleet.set.
+ * assigned (no cls) or Other controller. Nickname, shape and colour
+ * (`nk`, `sh`, `co`) live on the device and are set with fleet.set.
+ * Other controller rows can be picked for a code send only after the
+ * teacher confirms a warning (they might be in another classroom); their
+ * MACs go in fleet.distribute `unlabelled`, so the controller sends their
+ * code_push without cls and the device keeps it. Find, edit, start and
+ * stop stay Mine only.
  *
  * DistributeState holds the rows and is DOM-free (tools/distribute_test.mjs);
  * DistributeOverlay paints it into #distribute-overlay.
@@ -51,7 +56,7 @@ export function cleanSlug(text, live = false) {
     .replace(/[^a-z0-9_-]/g, "").slice(0, PUSH_SLUG_MAX);
 }
 
-/** Headings, in order. Other controller's devices are view only. */
+/** Headings, in order. Other controller's devices: send only, after a warning. */
 export const GROUPS = [
   { key: "mine", title: "Mine" },
   { key: "free", title: "Not assigned" },
@@ -169,6 +174,7 @@ export class DistributeState {
   constructor(kinds = null, hostId = null) {
     this.kinds = kinds ? new Set(kinds) : null;
     this.hostId = hostId ? String(hostId).toLowerCase() : null;
+    this.otherOk = false; // the teacher confirmed sending to Other controller devices
     // {mac, kind, battery, rssi, role, games, cls, nk, sh, co, r, v, heard, selected, status, why}
     this.rows = [];
     this.scanning = false;
@@ -252,7 +258,7 @@ export class DistributeState {
         role: obj.role ?? (Array.isArray(obj.g) ? null : row.role),
         games: Array.isArray(obj.g) ? obj.g : row.games,
       }, cfg);
-      if (this.group(row) === "other" && !this.running) row.selected = false;
+      if (this.group(row) === "other" && !this.running && !this.otherOk) row.selected = false;
       return;
     }
     const kind = obj.kind ?? null;
@@ -333,13 +339,18 @@ export class DistributeState {
   toggle(mac, on, override = false) {
     const row = this._row(mac);
     if (!row || this.running) return;
-    if (on && this.group(row) === "other") return; // it drops our cls-labelled code_push
+    if (on && this.group(row) === "other" && !this.otherOk) return; // needs the warning first
     if (on && !override && (!this.fits(row) || this.needsUpdate(row))) return;
     row.selected = on;
   }
 
   selectedMacs() {
     return this.rows.filter((r) => r.selected).map((r) => r.mac);
+  }
+
+  /** Selected Other controller rows: fleet.distribute `unlabelled` (code_push without cls). */
+  unlabelledMacs() {
+    return this.rows.filter((r) => r.selected && this.group(r) === "other").map((r) => r.mac);
   }
 
   /** Mark the selection queued; returns the MACs to send. */
@@ -661,6 +672,8 @@ export class DistributeOverlay {
     this.render();
     const cmd = { cmd: "fleet.distribute", slug: this.slug, macs };
     if (replace && Object.keys(replace).length) cmd.replace = replace;
+    const unlabelled = this.state.unlabelledMacs();
+    if (unlabelled.length) cmd.unlabelled = unlabelled;
     try {
       await this.device.sendCmd(cmd);
     } catch (e) {
@@ -721,8 +734,11 @@ export class DistributeOverlay {
       this.render();
     } else if (t.closest(".dist-push") && grp !== "other") {
       this.openPush(row);
-    } else if (grp === "other" || (this.view && !t.closest(".dist-find, .dist-edit"))) {
-      // view only (another controller's device, or the Devices page)
+    } else if (this.view && !t.closest(".dist-find, .dist-edit")) {
+      // view only (the Devices page)
+    } else if (grp === "other") {
+      // another controller's device: send only, after the warning
+      if (!t.closest("button")) this._toggleOther(mac, t.matches("input.dist-check") ? t.checked : !row?.selected);
     } else if (t.matches("input.dist-check")) {
       this.state.toggle(mac, t.checked, !isSimple());
       this.render();
@@ -737,6 +753,22 @@ export class DistributeOverlay {
       this.state.toggle(mac, !row?.selected, !isSimple());
       this.render();
     }
+  }
+
+  /** Tick an Other controller device; the first tick asks the teacher to confirm. */
+  async _toggleOther(mac, on) {
+    if (on && !this.state.otherOk) {
+      this.render();      // undo the checkbox's own tick until confirmed
+      const ok = await this.app.confirmDialog?.({
+        title: "Another controller's device",
+        message: "This device is claimed by another controller. It might be in another classroom. Send to it anyway?",
+        okLabel: "Send anyway",
+      });
+      if (!ok) return;
+      this.state.otherOk = true;
+    }
+    this.state.toggle(mac, on, !isSimple());
+    this.render();
   }
 
   /** Paper remote "Push games": the controller's games, ticked if the remote has them. */
@@ -879,7 +911,7 @@ export class DistributeOverlay {
     }
   }
 
-  /** One device card; grp is "mine", "free" or "other" (view only). */
+  /** One device card; grp is "mine", "free" or "other" (send only, after a warning). */
   _card(r, grp) {
     const s = this.state;
     const label = deviceLabel(r.mac, r.kind);
@@ -889,8 +921,8 @@ export class DistributeOverlay {
     const unfit = !this.view && !s.fits(r);   // Devices page: no game, nothing is unfit
     const old = s.needsUpdate(r);
     // Simple mode cannot pick a device the game has no code for, or one
-    // whose firmware predates game slots. Nobody picks another controller's.
-    const locked = other || ((unfit || old) && isSimple() && !r.selected);
+    // whose firmware predates game slots. Another controller's asks first (_toggleOther).
+    const locked = (unfit || old) && isSimple() && !r.selected;
     const card = document.createElement("div");
     card.className = `dcard${r.selected && !r.status && !this.view ? " sel" : ""}${r.status ? ` dist-${r.status}` : ""}`
       + `${(unfit || old) && !r.status ? " dist-unfit" : ""}${other ? " dist-other" : ""}`;

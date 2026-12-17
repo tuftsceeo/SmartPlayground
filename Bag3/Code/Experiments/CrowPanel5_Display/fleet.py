@@ -2,6 +2,9 @@
 
 Events go to emit(dict), with the same shapes the Dial sent over serial:
 status_report, status_done, dist_progress, dist_done. Import after the radio is up.
+
+code_push carries no cls (the CrowPanel has no claim tag), so every device keeps it,
+including one another controller claimed; the app warns before sending to those.
 """
 
 import time

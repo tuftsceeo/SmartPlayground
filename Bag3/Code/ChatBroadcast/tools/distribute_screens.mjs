@@ -2,7 +2,8 @@
  * distribute_screens.mjs — the device list (js/distribute.js) in headless
  * Chromium with a fake controller: Mine / Not assigned / Other controller
  * headings, row details, "Needs update", the edit pop-up and its fleet.set,
- * Start (fleet.start), and a partial rescan. No hardware.
+ * Start (fleet.start), the warning before picking another controller's
+ * device and its fleet.distribute `unlabelled`, and a partial rescan. No hardware.
  *
  * The page is the real css/app.css plus the overlay markup cut from
  * index.html; the fake device answers sendCmd and the test pushes
@@ -58,10 +59,13 @@ const device = {
   },
 };
 const toasts = [];
+window.confirms = [];          // confirmDialog calls; answered with window.confirmAnswer
+window.confirmAnswer = false;
 window.device = device;
 window.toasts = toasts;
 window.dist = new DistributeOverlay({
-  app: { device, link: { state: "live", deviceInfo: device.deviceInfo }, _boxGames: [] },
+  app: { device, link: { state: "live", deviceInfo: device.deviceInfo }, _boxGames: [],
+         confirmDialog: async (o) => { window.confirms.push(o); return window.confirmAnswer; } },
   showOverlay: (id) => document.getElementById(id).classList.remove("hidden"),
   hideOverlay: (id) => document.getElementById(id).classList.add("hidden"),
   toast: (m, bad) => toasts.push([m, bad]),
@@ -148,7 +152,7 @@ try {
     assert.equal(await page.locator(".dcard .dist-find").count(), 5);
     assert.equal(await page.locator(".dcard .dist-edit").count(), 2);
     assert.equal(await page.locator(".dcard.dist-other .dist-find").count(), 0);
-    assert.equal(await page.locator(".dcard.dist-other input.dist-check:disabled").count(), 2);
+    assert.equal(await page.locator(".dcard.dist-other input.dist-check:disabled").count(), 0);
   });
   await step("Needs update on the devices with no v or v below 0.2.0", async () => {
     const card = page.locator('.dcard[data-mac="AA:BB:CC:00:11:22"]');
@@ -157,10 +161,13 @@ try {
     assert.deepEqual(await old.evaluateAll((els) => els.map((e) => e.dataset.mac)),
       ["AA:BB:CC:00:11:22", "AA:BB:CC:55:66:77"]);
   });
-  await step("Other controller rows cannot be picked or found", async () => {
+  await step("Other controller row: picking asks first; Cancel leaves it unpicked", async () => {
     await page.locator('.dcard[data-mac="AA:BB:CC:AB:CD:EF"] .dname').click();
+    await page.waitForFunction(() => window.confirms.length === 1);
+    assert.match(await page.evaluate(() => window.confirms[0].message), /another classroom/);
     const sel = await page.evaluate(() => window.dist.state.selectedMacs());
     assert.ok(!sel.includes("AA:BB:CC:AB:CD:EF"));
+    assert.equal(await page.locator('.dcard[data-mac="AA:BB:CC:AB:CD:EF"] input.dist-check').isChecked(), false);
   });
   await step("details expand: games, playing, version, controller", async () => {
     await page.locator('.dcard[data-mac="AA:BB:CC:85:F0:6C"] .dist-more').click();
@@ -224,6 +231,24 @@ try {
     assert.equal(await page.locator(".dist-badge.quiet", { hasText: "Not heard" }).count(), 3);
   });
   await shot("3-partial-rescan");
+
+  await step("Other controller row: confirmed once, then sent unlabelled", async () => {
+    await page.evaluate(() => {
+      window.dist.edit = null; window.dist.push = null; window.dist.picking = false;
+      window.dist.render();
+      window.confirmAnswer = true;
+    });
+    await page.locator('.dcard[data-mac="AA:BB:CC:AB:CD:EF"] input.dist-check').click();
+    await page.waitForFunction(() => window.dist.state.selectedMacs().includes("AA:BB:CC:AB:CD:EF"));
+    await page.locator('.dcard[data-mac="AA:BB:CC:FE:DC:BA"] .dname').click();      // no second warning
+    assert.equal(await page.evaluate(() => window.confirms.length), 2);
+    assert.equal(await page.locator('.dcard[data-mac="AA:BB:CC:FE:DC:BA"] .dist-find').count(), 0);
+    await shot("5-other-picked");
+    await page.locator("#btn-dist-send").click();
+    const cmd = await page.evaluate(() => window.device.sent.find((c) => c.cmd === "fleet.distribute"));
+    assert.deepEqual(cmd.unlabelled, ["AA:BB:CC:AB:CD:EF", "AA:BB:CC:FE:DC:BA"]);
+    for (const m of cmd.unlabelled) assert.ok(cmd.macs.includes(m));
+  });
 
   await step("Devices page (no game): same rows, Find Me/Edit, no checkboxes or Send", async () => {
     await page.evaluate(() => window.dist.open(null, ""));

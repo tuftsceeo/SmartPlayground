@@ -26,10 +26,11 @@ reconcile PEER-copied modules between the two trees — fix one copy and say whi
 Two more hand-kept sets (paths under `Code/`; fix one copy and say which):
 
 - `espnow_code.py`: `Wand Module/lib/`, `Experiments/EspnowModem/MockWandEUM/lib/` and `Stations/IconDisplay/lib/`.
-- `code_sender.py`: `TeacherTools/BroadcastBox/BBoxFirmware/`, `TeacherTools/BroadcastDial/BDialFirmware/` and `Experiments/EspnowModem/host/`.
+- `code_sender.py`: `TeacherTools/BroadcastBox/BBoxFirmware/`, `TeacherTools/BroadcastDial/BDialFirmware/`, `EmulatedTagDial/ETDialFirmware/`, `Experiments/CrowPanel5_Display/` and `Experiments/EspnowModem/host/`.
 
-**Do not add module-scope content to `code_link.py` (Box and Dial).** `bdial_server.py` /
-`bbox_server.py` import it before `prewarm()` brings the radio up, and the radio needs one large
+**Do not add module-scope content to `code_link.py` (Box, Dial, Emulated Tag Dial, CrowPanel).**
+`bdial_server.py`, `bbox_server.py`, `etdial_server.py` and the CrowPanel's `main.py` import it
+before `prewarm()` brings the radio up, and the radio needs one large
 contiguous DRAM block that nothing allocated earlier may fragment. A docstring or a format string
 added there is allocated at import, ahead of that block, and can make bring-up fail with
 `WiFi Out of Memory` at a healthy-looking `gc.mem_free()`. This has cost two sessions.

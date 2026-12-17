@@ -182,6 +182,9 @@ Outcome:
   - **Mine:** send, find, edit, start.
   - **Not assigned:** send, find.
   - **Other controller:** view only, with the note "Tap this controller to claim".
+    *Changed 2026-12-17 (user):* code can be sent to these after a warning that they might be
+    in another classroom; `fleet.distribute` `unlabelled` sends their `code_push` without
+    `cls`. Find, edit, start and stop stay Mine only; the claim does not change.
 - **Rows:**
   - Label = letter + last 6 digits (`deviceLabel`), or the nickname.
   - Kind letters: add S and X.

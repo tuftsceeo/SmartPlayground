@@ -110,6 +110,17 @@ class Joint(unittest.TestCase):
         fl.step()
         self.assertEqual([s for s in mgr.sent if s[0] == A][0][1]["cls"], fleet.HOST_ID)
 
+    def test_unlabelled_code_push_has_no_cls(self):
+        # Another controller's device: sent without cls so it keeps the push.
+        fl, link, ui, mgr = make()
+        fl.distribute(mgr, "g", [A, B], None, ["aa0000000002"])
+        fl.step()
+        NOW[0] += fleet.STAGGER_MS
+        fl.step()
+        pushes = dict((s[0], s[1]) for s in mgr.sent if s[0] in (A, B))
+        self.assertEqual(pushes[A]["cls"], fleet.HOST_ID)
+        self.assertNotIn("cls", pushes[B])
+
     def test_forwards_new_status_keys(self):
         fl, link, ui, mgr = make()
         fl.scan(mgr)

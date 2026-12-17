@@ -159,17 +159,23 @@ All present in `MockWand/main.py`.
 
 ---
 
-## Surface 2 — Broadcast Box and Dial
+## Surface 2 — teacher controllers (Box, Dial, Emulated Tag Dial, CrowPanel)
 
-Four files, two PEER pairs. **A fix in one is not a fix in the other.** Editing the
-Box's copy and not the Dial's leaves the device working on one and refused on the other.
+Eight files, four PEER copies of each. **A fix in one is not a fix in the others.**
+Editing the Box's copy and not the Dial's leaves the device working on one and refused
+on the other. The Emulated Tag Dial and CrowPanel copies have no `splat_companion`
+entry yet (drift, 2026-12-17).
 
 | File | Symbol | Change |
 |---|---|---|
-| `BroadcastBox/BBoxFirmware/code_sender.py` | `ROLE_FILES` | Role -> (file suffix, sends icons) |
-| `BroadcastDial/BDialFirmware/code_sender.py` | `ROLE_FILES` | Identical entry |
-| `BroadcastBox/BBoxFirmware/bbox_server.py:676` | `_boot_scan_games()` | Add the new designator to the skip list |
-| `BroadcastDial/BDialFirmware/bdial_server.py:668` | `_boot_scan_games()` | Identical change |
+| `TeacherTools/BroadcastBox/BBoxFirmware/code_sender.py` | `ROLE_FILES` | Role -> (file suffix, sends icons) |
+| `TeacherTools/BroadcastDial/BDialFirmware/code_sender.py` | `ROLE_FILES` | Identical entry |
+| `EmulatedTagDial/ETDialFirmware/code_sender.py` | `ROLE_FILES` | Identical entry |
+| `Experiments/CrowPanel5_Display/code_sender.py` | `ROLE_FILES` | Identical entry |
+| `TeacherTools/BroadcastBox/BBoxFirmware/bbox_server.py` | `STAGING_SUFFIXES` (`_boot_scan_games()`) | Add the new designator to the skip list |
+| `TeacherTools/BroadcastDial/BDialFirmware/bdial_server.py` | `STAGING_SUFFIXES` (`_boot_scan_games()`) | Identical change |
+| `EmulatedTagDial/ETDialFirmware/etdial_server.py` | `STAGING_SUFFIXES` | Identical change |
+| `Experiments/CrowPanel5_Display/library.py` | `STAGING` | Identical change |
 
 ### Rules
 
@@ -179,7 +185,7 @@ Box's copy and not the Dial's leaves the device working on one and refused on th
   hardware is worse than telling it there is nothing for it.
 - **`DEFAULT_ROLE = 'wand'` is untouched.** The `0xFF` sentinel is what lets one socket
   serve an un-updated wand and a hubtype-aware device.
-- **Every designator must be in both `_boot_scan_games()` copies.** A staging file that
+- **Every designator must be in every controller's skip list.** A staging file that
   is not skipped enrols in `index.json` as a playable game in its own right, appears in
   the menu under a name derived from its filename, and — being new this boot — can
   become the active game by mtime.

@@ -254,9 +254,12 @@ asserts that derivation against every game source.
 group, whatever is loaded.
 
 The protocol is hand-duplicated in `BBoxFirmware/code_sender.py`,
-`BroadcastDial/BDialFirmware/code_sender.py`, `EspnowModem/host/code_sender.py`
+`BroadcastDial/BDialFirmware/code_sender.py`,
+`EmulatedTagDial/ETDialFirmware/code_sender.py`,
+`Experiments/CrowPanel5_Display/code_sender.py`, `EspnowModem/host/code_sender.py`
 and the wand and display receivers (`espnow_code.py`); no shared module. Each carries a `PEER:` comment.
-Change them together.
+Change them together. (The Emulated Tag Dial and CrowPanel copies lack the
+`splat_companion` `ROLE_FILES` entry, 2026-12-17.)
 
 ## Files
 
@@ -287,8 +290,8 @@ Host sends `cmd`, device replies with `type`. See
 
 Commands: `identify`, `info`, `mode`, `repl`, `reboot`, `fleet.scan`,
 `fleet.find`, `fleet.distribute`, `fleet.cancel`, `fleet.set`, `fleet.start`, `fleet.stop`
-(as on the Dial, including `cls` on sends and the forwarded status keys;
-`fleet.py`; the Box has no per-device `replace` dict),
+(as on the Dial, including `cls` on sends, the forwarded status keys and
+`fleet.distribute` `unlabelled`; `fleet.py`; the Box has no per-device `replace` dict),
 `games.list`, `games.select`, `games.delete`, `games.clear`, `stats.get`,
 `stats.reset`
 
