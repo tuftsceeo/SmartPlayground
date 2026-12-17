@@ -1,3 +1,11 @@
+---
+status: historical
+note: >-
+  Old development note, kept as a record. Not current guidance: rules, paths and plans
+  here may be out of date. Check AGENTS.md and the code for current behavior.
+  Replaced by 2026-12-17-chatbroadcast-knowledge-alignment-v2.md, which carries every row.
+---
+
 # ChatBroadcast knowledge alignment review
 
 - **Date:** 2026-12-08
