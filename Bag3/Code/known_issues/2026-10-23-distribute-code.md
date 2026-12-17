@@ -135,7 +135,11 @@ Every item below is expected from reading the code, not observed.
   everything else: no handler, a game that ignored the push, a failed pull with no `code_done`. A
   failed `code_done` reports its own `why`.
 - **Slug.** The app sends the base slug, and the Dial checks it against `_index`. A game with no wand
-  file (for example icon-only) may not be in `_index`, which gives `unknown_slug`. Each device pulls
+  file (for example icon-only) used to be left out of `_index`, giving `unknown_slug`. Since
+  2026-12-16 the Dial's scan lists such a game under its base slug (menu, `games.list`, distribute);
+  flashed to one Dial, which listed `colorpals`; distribute not yet retried.
+  The same scan change is in `bbox_server.py`, both `etdial_server.py` copies and CrowPanel
+  `library.py` (compiled only, not flashed). Each device pulls
   its own role file (`<slug>.py` for a wand, `<slug>_icon.py` for an IconDisplay). A role whose file
   is missing fails on that device.
 - **Progress label.** It sits at y=60 on the top layer and can cover list text below the centre.
