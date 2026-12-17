@@ -120,6 +120,14 @@ playground. For a game whose devices send each other messages, the teacher choos
   While the game runs, each device labels the game's dict messages with its class, and devices
   of other classes ignore them. Older devices ignore the line and play with everyone.
 
+This only works on devices that belong to the class. A wand or display joins by tapping the
+Box or Dial's **claim** card; a Splat Companion joins only when a claimed wand running the game
+taps its Splat sticker. A device that never joined labels nothing and hears every class. A claimed
+wand also stops taking games and Start/Stop from other classes' Boxes and Dials. So when you add
+`CLASS_ONLY = True`, add a step to "How to play": tap every wand and display on the claim card,
+and tap each Splat's sticker with a wand. Say plainly that unlabelled messages from other classes
+can still get through.
+
 If the teacher has not said, write the game for everyone nearby and offer "Our class only" as one
 of the `[CHOICES:]`. Add `CLASS_ONLY = True` when the teacher picks it or says another class plays
 nearby. A game whose devices never message each other does not need it.
