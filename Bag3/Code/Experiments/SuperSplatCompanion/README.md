@@ -81,18 +81,77 @@ At 8 or more, `waiting()` never catches up, so presses and ESP-NOW wait about a 
 per-Splat write queue drained by time. A faster chip does not help, because the time is spent in `sleep`.
 
 **People and games.**
-- One-to-many was removed on 2026-12-02 because it confused users ("One device = four devices but
+- One-to-many (1-to-4) was removed on 2026-12-02 because it confused users ("One device = four devices but
   actually 5"). That hub was a wand that led a lobby. A fixed box may read differently; untested.
 - Keep each Splat visible as its own item with its own ID code. Today's code comes from the
   companion's address, so it would have to come from the Splat's.
 - `splat_join` is keyed on the Splat address, so stickers can keep working.
-- Games are blocking `play()` loops, so 12 separate companion games cannot run in one hub. Use one
-  game file with `splats.count` = N. `SplatGroup` already has that shape; the `SPLATS_LOCAL = 1` rule,
-  ChatBroadcast knowledge and Simulator would change.
-- Gain: one device decides. The 2026-12-04 Splat Piano problems came partly from several companions
-  each acting as leader. It is also one download and one status reply instead of 12.
+- Games are blocking `play()` loops, so 12 separate companion games cannot run in one hub. See
+  "Transparent layer" for the direction that follows from this.
+
+## Transparent layer (direction from the user, 2026-12-22)
+
+1-to-2 and 1-to-4 were confusing; 1-to-1 is clear. The hope is that one-to-all disappears from view: a
+game just has Splats. The hub may also need to serve two or more games at once. The worst Splat problem
+today is missed presses, and colours or sounds skipped in rapid sequences.
+
+**Shape that fits:**
+- **Relay, not game host.** The hub runs no wand game. It forwards presses and carries out commands.
+  This replaces the "one game file on the hub" idea in the first version of this note.
+- **Each Splat belongs to one game session at a time.** Presses go only to that session, and commands
+  from any other are refused. The key must be a session ID: two groups can play the same game, and
+  `cls` separates classrooms only.
+- **Joining stays a sticker tap.** `splat_join` already names the Splat and the running game.
+- **Presses and commands are acknowledged and numbered,** so a repeat is harmless and a loss is resent.
+  Broadcast receive lost 2-15 % on our benches; acknowledged unicast lost none.
+- **ESP-NOW allows 20 peers.** With about 30 wands the hub must swap peers or send to one leader wand
+  per game.
+
+**Open:** a game with Splats and no wands (Splat Piano) has no wand to run it. Also open: which wand
+decides in a group game.
+
+### Missed presses and skipped outputs: mostly our driver, so far
+
+`tools/tapsim.py` feeds taps through the real driver with a perfect radio, so every loss is ours.
+"Queued" is a prototype inside the script: a per-Splat queue drained by time, and every edge reported.
+
+| Splats | Game reaction | Today, 120 ms taps about every 1.1 s | Today, 60 ms taps about every 0.4 s | Queued, both |
+|---|---|---|---|---|
+| 1 | colour + sound | 0 % lost | 0 % | 0 % |
+| 1 | Splat Piano timing | 0 % | 24 % | 0 % |
+| 4 | Splat Piano timing | 38 % | 74 % | 0 % |
+| 12 | colour + sound | 3 % | 68 % | 0 % |
+| 12 | Splat Piano timing | 72 % | 91 % | 0 % |
+
+Causes in the code (`SplatCompanions/lib/`):
+- `SplatAPI.poll()` returns only the last edge (`events[-1]`). A tap that starts and ends between two
+  polls is reported as a release, so the press is lost.
+- Paced writes sleep, which makes those gaps long. Splat Piano adds its own 150 and 30 ms sleeps.
+- Two writes 50 ms apart at our end can still reach the Splat together, because the radio sends at
+  connection events. Not measured.
+- `_write_command` returns False when the stack refuses a write, and the command is not retried.
+
+The queue does not raise the Splat's own limit. At 50 ms spacing one Splat takes about 20 commands a
+second: colour + sound needs 2, one Splat Piano press about 5. The hub must therefore choose: only the
+newest colour matters, but sounds are never dropped. The `Experiments/SplatWriteAck` runs saw Splats
+misbehave with every write acknowledged, so the toy may also skip commands. That run was also affected
+by the shared `unique_id` bug, so it does not settle the question.
+
+### What processor this needs
+
+- **Load:** at most about 240 commands/s out for 12 Splats, plus presses, plus ESP-NOW from 30 wands.
+  Small messages, tight timing.
+- **Two chips, one radio each,** matter more than clock speed. One radio cannot listen on both sides.
+- **BLE side:** fixed-function, so a good fit for compiled firmware (ESP-IDF), which has no garbage
+  collector pauses. Espressif ships a 70-link central example for C6 and C5. Prototype in MicroPython.
+- **Upgrade path:** C6 first, because it is on hand. C5 (240 MHz, 8 MB PSRAM on the XIAO) if step 3
+  below shows a heap or time shortage. P4 and S31 add nothing this load needs.
 
 ## Proposed test order (stop at the first failure)
+
+0. **Splat command limit, one Splat.** Send colour and sound pairs 20 to 150 ms apart, with and without
+   waiting for each write's acknowledgement. Count skips. Then rerun with fast taps, old driver
+   against queued driver. This sets the ceiling for any hub.
 
 1. **Range.** One C6 logs RSSI and drops for Splats at real playground positions, with children or
    adults standing on them. Fail: go to B.
@@ -112,7 +171,7 @@ Starting values for step 3:
 
 - How far apart are the Splats in a real session, and where would the box sit?
 - Is the box wall or USB powered?
-- Do games need all 12 Splats together, or groups of 4?
+- How many games at once, and does any one game need all 12 Splats?
 
 ## Sources
 
