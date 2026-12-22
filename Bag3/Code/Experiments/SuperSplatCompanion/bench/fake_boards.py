@@ -38,16 +38,23 @@ def device_time():
 class Loopback:
     """Stands in for serial.Serial; the device program is on the other end."""
 
-    def __init__(self, path, modules, board):
+    def __init__(self, path, modules, board, sources=None):
+        """sources: name -> path of a device module to load with the same fakes."""
         self.board = board
         self.q = queue.Queue()
-        src = open(path).read()
+        with open(path) as f:
+            src = f.read()
         fake_sys = types.SimpleNamespace(stdin=self, path=[], modules={},
                                          print_exception=lambda e: self.print(repr(e)))
         names = dict(modules, time=device_time(), sys=fake_sys,
                      select=types.SimpleNamespace(poll=lambda: self, POLLIN=1))
 
         def imp(name, *a, **k):
+            if name not in names and name in (sources or {}):
+                m = names[name] = types.ModuleType(name)
+                m.__dict__.update(env, __name__=name)
+                with open(sources[name]) as f:
+                    exec(compile(f.read(), sources[name], "exec"), m.__dict__)
             return names[name] if name in names else builtins.__import__(name, *a, **k)
         env = {"__name__": "__main__", "print": self.print,
                "__builtins__": dict(vars(builtins), __import__=imp)}
@@ -152,3 +159,123 @@ class FakeStick:
         import binascii
         self.modules = {"M5": m5, "machine": types.SimpleNamespace(Pin=Pin, SoftI2C=SoftI2C),
                         "ubinascii": binascii, "os": FakeOS}
+
+
+class FakeSplat:
+    """A Splat behind a fake ubluetooth module. It ignores a light or note command
+    arriving less than deaf_ms after the previous one it took."""
+
+    def __init__(self, deaf_ms=0):
+        self.deaf_ms = deaf_ms
+        self.sent = []              # (time, bytes) of every write
+        self.lights = [(0, (0, 0, 0))]
+        self.notes = []             # [note bytes, on, off]
+        self.last = 0
+        self.up = False
+        self.timers = []
+        me = self
+
+        class UUID:
+            def __init__(self, v):
+                self.v = v.v if isinstance(v, UUID) else v
+
+            def __eq__(self, other):
+                return self.v == other.v
+
+            def __str__(self):
+                return "UUID(0x%x)" % self.v
+
+        class BLE:
+            _one = None
+
+            def __new__(cls):
+                cls._one = cls._one or object.__new__(cls)
+                return cls._one
+
+            def active(self, *a):
+                return True
+
+            def irq(self, handler):
+                me.irq = handler
+
+            def gap_scan(self, ms, *a):
+                adv = b"\x02\x01\x06\x06\x09Splat"
+                me.irq(5, (0, b"\x01\x02\x03\x04\x05\x06", 0, -70, adv))
+                me.irq(5, (0, b"\x01\x02\x03\x04\x05\x07", 0, -40, b"\x04\x09Pen"))
+
+            def gap_connect(self, addr_type, addr, ms, *interval):
+                me.up = True
+                me.interval = interval
+                me.irq(7, (0, addr_type, addr))
+
+            def gap_disconnect(self, conn):
+                me.up = False
+                me.irq(8, (0, 0, bytes(6)))
+
+            def gattc_discover_services(self, c):
+                me.irq(9, (0, 1, 9, UUID(0x1800)))
+                me.irq(9, (0, 10, 20, UUID(0xFFF0)))
+                me.irq(10, (0, 0))
+
+            def gattc_discover_characteristics(self, c, a, b):
+                if a == 10:
+                    me.irq(11, (0, 13, 12, 12, UUID(0xFFF3)))
+                    me.irq(11, (0, 20, 15, 16, UUID(0xFFF4)))
+                else:
+                    me.irq(11, (0, 9, 3, 2, UUID(0x2A00)))
+                me.irq(12, (0, 0))
+
+            def gattc_discover_descriptors(self, c, a, b):
+                me.irq(13, (0, b, UUID(0x2902)))
+                me.irq(14, (0, 0))
+
+            def gattc_read(self, c, h):
+                me.irq(15, (0, h, b"Splat"))
+                me.irq(16, (0, h, 0))
+
+            def gattc_write(self, c, h, data, resp=0):
+                if not me.up:
+                    raise OSError(128)
+                if h == 12:
+                    me.take(bytes(data))
+                if resp:
+                    me.irq(17, (0, h, 0))
+
+        class Timer:
+            ONE_SHOT = 0
+
+            def __init__(self, n):
+                self.t = None
+
+            def init(self, mode, period, callback):
+                self.t = threading.Timer(period / 1e3, callback, (self,))
+                self.t.daemon = True
+                self.t.start()
+
+            def deinit(self):
+                self.t.cancel()
+        self.modules = {"ubluetooth": types.SimpleNamespace(BLE=BLE, UUID=UUID), "os": FakeOS,
+                        "micropython": types.SimpleNamespace(),
+                        "machine": types.SimpleNamespace(Timer=Timer)}
+
+    def take(self, d):
+        now = time.perf_counter()
+        self.sent.append((now, d))
+        if d[:2] == b"\x05\x00":
+            self.irq(18, (0, 15, b"\x03\x01\x00"))
+            return
+        # Note-offs and lights-off always work, so a deaf Splat still starts each pair clean.
+        if d[:2] == b"\x03\x00":
+            self.lights.append((now, (0, 0, 0)))
+        elif d[:2] == b"\x01\x40":
+            for n in self.notes:
+                if n[0] == d[2:] and n[2] is None:
+                    n[2] = now
+        elif d[:2] in (b"\x01\x50", b"\x00\x40"):
+            if (now - self.last) * 1000 < self.deaf_ms:
+                return
+            self.last = now
+            if d[:2] == b"\x01\x50":
+                self.lights.append((now, tuple(d[4:7])))
+            else:
+                self.notes.append([d[2:], now, None])
