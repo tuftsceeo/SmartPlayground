@@ -11,8 +11,8 @@ Hub to ESP-NOW Robot Swarm") against our code, bench records and primary sources
 
 1. **12 links on one chip is a build setting on the ESP32-C6, not a silicon limit.** Our 4 is stock
    MicroPython's `CONFIG_BT_NIMBLE_MAX_CONNECTIONS`. No source or bench here shows 12 Splats running.
-2. **Preferred single box:** two XIAO C6, one for BLE (custom MicroPython build, cap raised) and one
-   for ESP-NOW, over UART. This is the existing `Stations/SplatCompanion/` design with a higher cap.
+2. **Preferred single box (revised 2026-12-22):** an ESP32-S3 with PSRAM for ESP-NOW and games, and a
+   XIAO C6 for BLE only (cap raised), over UART. See "Which two chips".
 3. **Fallback:** three boxes of 4 Splats, each one stock C6 doing BLE and ESP-NOW. No UART, no custom
    build, and each box can sit near its Splats.
 4. **Three things matter more than the chip:** range to all 12 Splats, a driver that blocks at 8 or
@@ -107,13 +107,19 @@ today is missed presses, and colours or sounds skipped in rapid sequences.
 - **ESP-NOW allows 20 peers.** With about 30 wands the hub must swap peers or send to one leader wand
   per game.
 
-**Open:** a game with Splats and no wands (Splat Piano) has no wand to run it. Also open: which wand
-decides in a group game.
+- **The hub replaces the one-to-one and one-to-two companions** (user, 2026-12-22).
+- **Splat-only games run on the hub.** A separate BLE chip keeps the timing, so a wand host is not needed
+  for performance. It would only save hub code: launching games and pulling their files. Limit: a game is
+  one blocking `play()` loop, so the hub hosts one at a time and a second needs a wand host. Relaying for
+  other games has to run inside the hosted game's `poll()` calls.
+
+**Open:** which wand decides in a group game.
 
 ### Missed presses and skipped outputs: mostly our driver, so far
 
 `tools/tapsim.py` feeds taps through the real driver with a perfect radio, so every loss is ours.
 "Queued" is a prototype inside the script: a per-Splat queue drained by time, and every edge reported.
+Its Splat Piano rows also leave out the game's own 150 ms and 30 ms sleeps.
 
 | Splats | Game reaction | Today, 120 ms taps about every 1.1 s | Today, 60 ms taps about every 0.4 s | Queued, both |
 |---|---|---|---|---|
@@ -132,8 +138,8 @@ Causes in the code (`SplatCompanions/lib/`):
 - `_write_command` returns False when the stack refuses a write, and the command is not retried.
 
 The queue does not raise the Splat's own limit. At 50 ms spacing one Splat takes about 20 commands a
-second: colour + sound needs 2, one Splat Piano press about 5. The hub must therefore choose: only the
-newest colour matters, but sounds are never dropped. The `Experiments/SplatWriteAck` runs saw Splats
+second: colour + sound needs 2, one Splat Piano press about 5. The queue keeps commands in order and drops a
+colour only in a real backlog; see `DRIVER_FIX_PLAN.md`. The `Experiments/SplatWriteAck` runs saw Splats
 misbehave with every write acknowledged, so the toy may also skip commands. That run was also affected
 by the shared `unique_id` bug, so it does not settle the question.
 
@@ -142,30 +148,66 @@ by the shared `unique_id` bug, so it does not settle the question.
 - **Load:** at most about 240 commands/s out for 12 Splats, plus presses, plus ESP-NOW from 30 wands.
   Small messages, tight timing.
 - **Two chips, one radio each,** matter more than clock speed. One radio cannot listen on both sides.
-- **BLE side:** fixed-function, so a good fit for compiled firmware (ESP-IDF), which has no garbage
-  collector pauses. Espressif ships a 70-link central example for C6 and C5. Prototype in MicroPython.
-- **Upgrade path:** C6 first, because it is on hand. C5 (240 MHz, 8 MB PSRAM on the XIAO) if step 3
-  below shows a heap or time shortage. P4 and S31 add nothing this load needs.
+
+### Which two chips
+
+| Hub + BLE chip | Against two C6 |
+|---|---|
+| **S3 + C6** (preferred) | Same BLE. PSRAM for games and sessions on the hub side. No custom build on the S3. The S3 cannot be the BLE side: 9 links at most |
+| **C5 + C6** | Also PSRAM and 240 MHz, but the XIAO C5 needs MicroPython v1.29.0, untested with our ESP-NOW code |
+| **C6 + C5 as BLE** | Same 70-link limit. In MicroPython it means v1.29.0, which has our Splat regression. Reasonable only in ESP-IDF |
+
+The C5's 5 GHz WiFi does not help: the C6 wands are 2.4 GHz only.
+
+### BLE chip: which language
+
+| | ESP-IDF | Custom MicroPython | Arduino (NimBLE-Arduino) |
+|---|---|---|---|
+| 12 links | Yes, a setting; its example covers up to 70 | Yes, rebuild with the cap raised | No: its docs give a maximum of 9 |
+| Spreads links evenly in time | Yes (`ble_gap_common_factor_set`) | Not exposed | Not checked |
+| Pauses | No garbage collector | Collector and interpreter lock can delay sends and presses | No garbage collector |
+| Team cost | New toolchain | Current tools and driver | New toolchain |
+
+Benefit of ESP-IDF here: likely steadier timing at 8 to 12 links. **Not measured**, and it does not fix the
+missed presses above. So: MicroPython first, behind a small UART protocol. Move to ESP-IDF if step 3
+shows late sends, dropped links or a heap shortage. The S3 stays in MicroPython either way.
 
 ## Proposed test order (stop at the first failure)
 
-0. **Splat command limit, one Splat.** Send colour and sound pairs 20 to 150 ms apart, with and without
-   waiting for each write's acknowledgement. Count skips. Then rerun with fast taps, old driver
-   against queued driver. This sets the ceiling for any hub.
-
+0. **Splat command limit, one Splat,** then old driver against new. See "Automated bench".
 1. **Range.** One C6 logs RSSI and drops for Splats at real playground positions, with children or
    adults standing on them. Fail: go to B.
 2. **Four Splats on one stock C6** with ESP-NOW traffic and the write queue. Proves the game shape and
    gives B its missing numbers.
 3. **Raise the cap.** Build v1.28.0 with 13 connections on a BLE-only C6. Connect 6, 8, 10, 12; log heap
    per link, drops, and time to connect all. Soak 30 minutes.
-4. **Add the ESP-NOW C6** and run a real game with wands.
+4. **Add the ESP-NOW chip** and run a real game with wands.
 
 Starting values for step 3:
 - **Interval:** Espressif's rule is interval > ((longest packet x 2) + 150 us) x links, about 52 ms for 12
   at full 251-byte packets. Start at 60 ms. `connect_direct()` already accepts an interval.
 - **Heap:** our notes give 2 to 6 KB per link, so 25 to 72 KB for 12, against about 143 KB free on a bare
-  C6 with BLE up. It fits only if game code stays small.
+  C6 with BLE up. Games run on the other chip.
+
+## Automated bench (proposed, not built)
+
+A laptop script drives the hub over USB, sensors watch the Splat, and the script scores each command.
+
+| Question | Stimulus | Measured by | Extra parts |
+|---|---|---|---|
+| Colours skipped? | Two colours, a set gap apart, then a wait. A skipped second colour leaves the first showing | Colour sensor over the Splat, in a dark box | Colour sensor |
+| Sounds skipped? | Two notes of different pitch, same gaps | Laptop microphone; script finds each pitch | None |
+| Presses lost in our code? | Fake button changes fed to the driver on the hub, radio live | Driver counters against the known count | None |
+| Presses lost in the Splat or radio? | Servo or solenoid taps, with a contact switch as the truth | Same counters | Tapper, switch |
+
+- **Start without the colour sensor:** a wand's light sensor can tell lit from dark. It averages over
+  100 ms, which is fine because the pair test reads the settled result.
+- **Sweep:** gaps of 20, 30, 40, 50, 75, 100 and 150 ms, in random order, writes with and without
+  acknowledgement, on at least 2 Splats. 300 pairs per setting: 0 misses then means under about 1 %.
+- **Check itself:** each run starts and ends with 500 ms gaps. If those do not score 100 %, the run is void.
+- **Output:** one line per command (time, gap, sent, seen), a summary table, and the shortest gap with no
+  misses. That number replaces the 50 ms guess.
+- **Later:** the same script reruns after each driver change and at 4, 8 and 12 Splats.
 
 ## Open questions
 
