@@ -209,6 +209,35 @@ A laptop script drives the hub over USB, sensors watch the Splat, and the script
   misses. That number replaces the 50 ms guess.
 - **Later:** the same script reruns after each driver change and at 4, 8 and 12 Splats.
 
+## What a Splat sends back, and commands we may be missing (proposed, not run)
+
+**Replies known today:**
+- **Delivery receipt:** the Splat's Bluetooth layer acknowledges a write sent "with response". Our driver
+  does not ask for it. `Experiments/SplatWriteAck` did, and every write was acknowledged. It proves
+  arrival, not that the colour or sound happened.
+- **Switch state:** presses, and answers to `readSwitches` (median 16-112 ms on our benches, timed to the next
+  notification of any kind).
+- **No "I did it" message found.** The driver ignores any reply it does not recognise unless verbose, and no
+  committed log shows one, so this has never been properly checked.
+
+**Pattern in our command list (inferred):** commands are two bytes, and the second byte's first digit
+matches the number of data bytes: `01 10` volume takes 1, `00 20` sound 2, `00 40` note 4, `01 50` LEDs 5,
+`01 60` sequence 6, `01 70` flash 7. `identifySplat` is `00 10` but we send no data byte, so ours may be
+incomplete. The numbering also has gaps (`02 20`, `03 20`, `00 50`, `00 60`, `00 70`, `07 00` up).
+
+**Steps, safest first:**
+1. **Ask the maker** for the command list. No public one was found in a search on 2026-12-22.
+2. **Look only.** List every service and characteristic, read the readable ones, and log every reply to
+   commands we already use. Our driver uses only `fff3` and `fff4` of service `fff0`.
+3. **Try the known but untested commands:** `flashLEDs`, `playLEDSequence`, `readBattery`, `identifySplat`
+   with a data byte, `playRecordedSound`. One flash or sequence command could replace many colour writes.
+4. **Record the maker's app** with Android's Bluetooth log while using each feature. Real commands, no guessing.
+5. **Guess the gaps last,** on one spare Splat, one command at a time, a health check after each.
+   Risk: a wrong command could mute, reset, erase or disable it. Needs the user's go-ahead.
+
+**Possible receipt without new commands:** send `readSwitches` straight after a command. A reply would show
+the Splat was still processing commands after it. It would not prove the colour changed.
+
 ## Open questions
 
 - How far apart are the Splats in a real session, and where would the box sit?
