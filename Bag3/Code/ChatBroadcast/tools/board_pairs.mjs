@@ -480,7 +480,7 @@ function measure() {
         // A button with a picture only goes by its spoken name.
         const words = clean(el.innerText || el.placeholder || "");
         const spoken = control ? el.getAttribute("aria-label") || el.title || "" : "";
-        boxes.push({ text: /[a-z0-9]/i.test(words) ? words.slice(0, 200) : spoken, control, id: el.id || "", ...place(r, dx, dy),
+        boxes.push({ text: /[a-z0-9]/i.test(words) ? words.slice(0, 200) : spoken, words: /[a-z0-9]/i.test(words), control, id: el.id || "", ...place(r, dx, dy),
             background: s.backgroundImage !== "none" ? s.backgroundImage.slice(0, 160) : clear(s.backgroundColor) ? "none" : s.backgroundColor,
             border: line < 0 ? "none" : `${border.join(" ")} ${s[`border${name}Style`]} ${s[`border${name}Color`]}`,
             radius: Math.min(parseFloat(s.borderTopLeftRadius) || 0, 999), shadow: s.boxShadow,
@@ -499,7 +499,11 @@ function measure() {
     });
     visit(document, document, 0, 0);
     sheets.forEach((s) => s.remove());
-    return { texts, boxes, fonts: [...new Set([...document.fonts].filter((f) => f.status === "loaded")
+    // A wrapper that repaints its parent's color in the same place shows nothing.
+    const plain = (b) => !b.control && b.border === "none" && b.shadow === "none";
+    const seen = boxes.filter((b, i) => !(plain(b) && boxes.slice(0, i).some((a) => plain(a) && a.background === b.background
+        && a.radius === b.radius && a.behind === b.behind && a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h)));
+    return { texts, boxes: seen, fonts: [...new Set([...document.fonts].filter((f) => f.status === "loaded")
         .map((f) => f.family.replace(/["']/g, "")))] };
 }
 
@@ -566,7 +570,9 @@ function differences(a, b, isText) {
         add("border", a.border === b.border ? 0 : a.border === "none" || b.border === "none" ? 20 : 10);
         add("radius", Math.min(Math.abs(Math.min(a.radius, a.h / 2) - Math.min(b.radius, b.h / 2)), 20));
         add("shadow", a.shadow === b.shadow ? 0 : 15);
-        add("padding", a.padding === b.padding ? 0
+        // An icon is centered in its box, so padding that leaves the size alone does not show.
+        const iconOnly = !a.words && !b.words && Math.abs(a.w - b.w) <= 1 && Math.abs(a.h - b.h) <= 1;
+        add("padding", a.padding === b.padding || iconOnly ? 0
             : Math.min(a.padding.split(" ").reduce((n, v, i) => n + Math.abs(v - b.padding.split(" ")[i]), 0) / 4, 15));
     }
     for (const k of ["x", "y", "w", "h"]) add(k, Math.abs(a[k] - b[k]) > 1 ? Math.min(Math.abs(a[k] - b[k]) / 4, 25) : 0);
@@ -579,10 +585,11 @@ function compare(app, board) {
     const b = pairUp(app.boxes, board.boxes, (a) => a.text && `${boardKey(a.text)}|${a.control}`, (x) => x.text && `${key(x.text)}|${x.control}`);
     const near = [];
     b.appOnly.forEach((a, i) => b.boardOnly.forEach((x, j) => {
-        const o = overlap(a, x);
-        if (o > 0.4 && a.behind === x.behind) near.push([o, i, j]);
+        const o = Math.round(overlap(a, x) * 100);
+        const gap = differences(a, x, false).reduce((n, d) => n + d[3], 0);
+        if (o > 40 && a.behind === x.behind) near.push([o, i, j, gap]);
     }));
-    near.sort((p, q) => q[0] - p[0]);
+    near.sort((p, q) => q[0] - p[0] || p[3] - q[3]);       // same place: the one that looks closest
     const ua = new Set(), ub = new Set();
     for (const [, i, j] of near) {
         if (ua.has(i) || ub.has(j)) continue;
