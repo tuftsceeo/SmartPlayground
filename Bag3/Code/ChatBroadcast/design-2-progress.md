@@ -16,7 +16,7 @@ Boards: private canvas. This repo is public, so board files and side-by-side pai
 | 7 | Send to hub | A | waiting | not tested on hardware |
 | 8 | Send to devices | A | waiting | not tested on hardware |
 | 9 | Teacher hub and Devices page | A | waiting | not tested on hardware |
-| 10 | Icons tab | C | in progress | n/a |
+| 10 | Icons tab | C | Icon Maker part merged; page around it waits for lane A | n/a |
 | 11 | Code drawer, Advanced, Developer | after lanes | waiting | logs not tested on hardware |
 | 12 | Full check, no publishing | last | waiting | not tested on hardware |
 
@@ -59,6 +59,15 @@ Step 2 choices:
 - The device scene is drawn in CSS and inline SVG, as on the board, and is hidden from screen readers.
 - Bug fixed so "Start from scratch" really opens fresh: a chat or interview answer still on its way is dropped when another game is opened or started (`js/app.js`, `cancelReply`). Before, the late answer landed in the new game.
 - Narrow windows (not drawn): scene goes below the cards under 1044px, one column at 520px.
+
+Step 10 choices (Icon Maker folder):
+
+- The crayon tray always holds at least 12: the icon's own colors, then default crayons, then black (off). Each crayon is named by its color ("Use orange"); the off crayon says "Use black", as on the board.
+- In the Icons tab, "Pixelation & segment colours" has a plain title and the More menu is its only switch, as drawn. On the Maker's own page the header still opens and closes it.
+- "snaps to <color>" stays in the brush color pop-up though the board leaves it out, because it tells people the color will change.
+- Bugs fixed: "Reset crop" failed in simple mode; Enter in the crop pop-up now applies once.
+- On the Maker's own page the LED preview moves under the drawing below 860px wide. Its top bar is crowded below about 800px, as before.
+- Drawing by touch-drag was not tested; that code is unchanged.
 
 ## Baseline (September_2026, e4c994b)
 
