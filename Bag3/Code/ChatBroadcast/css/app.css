@@ -1780,7 +1780,7 @@ body.no-serial .no-serial-banner { display: flex; }
 }
 .modal-error-row:has(> .modal-error:empty) { display: none; }
 .modal-error-row [data-icon] { display: flex; flex: none; }
-.modal-error-row .modal-error { font: 800 15px/20px var(--font-body); }
+.modal-error-row .modal-error { font: 800 15px/20px var(--font-body); color: var(--orange-deep); }
 
 
 
@@ -2089,14 +2089,13 @@ body.ui-advanced .plug-tile.advanced-only { display: flex !important; }
 }
 #serial-log-panel.open .log-pane.active { display: block; }
 
-.modal-error { color: var(--orange-deep); font: 13px 'Nunito', ui-rounded, system-ui, sans-serif; min-height: 1.2em; }
-
 @media (max-width: 1000px) {
     .ws-titlebar-game { padding: 10px 16px; }
 }
 @media (max-width: 768px) {
     .overlay-view { padding: 16px; }
     .overlay-card { padding: 32px 20px 24px; }
+    #send-confirm-form { padding-top: 4px; } /* the name field starts below the close button */
     .ws-body { flex-direction: column; }
     .chat-col {
         width: 100% !important;

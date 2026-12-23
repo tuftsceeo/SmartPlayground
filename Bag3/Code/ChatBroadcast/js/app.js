@@ -1373,9 +1373,10 @@ class App {
         // Editing the name after a duplicate-name warning armed the
         // "Replace existing game" second click (see confirmSend()) cancels
         // that arming -- otherwise a corrected, non-duplicate name would
-        // still show "Replace existing game" on the button.
-        document.getElementById('send-game-name')?.addEventListener('input', () => {
-            if (!this._pendingReplaceSlug) return;
+        // still show "Replace existing game" on the button. Any other problem
+        // with the name goes the same way; a code problem stays.
+        document.getElementById('send-game-name')?.addEventListener('input', (e) => {
+            if (!this._pendingReplaceSlug && e.target.getAttribute('aria-invalid') !== 'true') return;
             this._pendingReplaceSlug = null;
             document.getElementById('btn-send-confirm').textContent = 'Send';
             this.showSendError('');
@@ -3159,12 +3160,18 @@ class App {
         card.scrollTop = 0;
     }
 
+    /** The pop-up's name for screen readers follows the screen it shows. */
+    nameSendScreen(name) {
+        document.querySelector('#send-confirm-overlay .overlay-card').setAttribute('aria-label', name);
+    }
+
     /** Swap the send form for the "Sending…" screen, or back. */
     paintSending(busy) {
         const panel = document.getElementById('send-sending');
         if (!panel) return;
         document.getElementById('send-confirm-form').classList.toggle('hidden', busy);
         panel.hidden = !busy;
+        this.nameSendScreen(busy ? 'Sending…' : 'Send game');
         if (!busy) return;
         document.getElementById('sending-tile').innerHTML = gameIconThumb(this.gameIcon);
     }
@@ -3206,6 +3213,7 @@ class App {
     showSendSuccess() {
         document.getElementById('send-confirm-form').classList.add('hidden');
         document.getElementById('send-confirm-success').classList.remove('hidden');
+        this.nameSendScreen('Sent!');
         // "Reconnecting…" until the device is back from its restart.
         document.getElementById('send-success-note').textContent = this.link.state === 'live' ? '' : 'Reconnecting…';
         // A Dial, or a Box whose identity says fleet (S12), can push the new

@@ -58,6 +58,11 @@ async function form(app) {
     await app.waitFor("btn-send-confirm");
 }
 const files = async (app) => (await app.hub.sent()).filter((c) => c.cmd === "file.begin").map((c) => c.path);
+/** The pop-up's name for screen readers. */
+const sendName = (page) => page.getAttribute("#send-confirm-overlay .overlay-card", "aria-label");
+/** Errors are drawn in the same orange as their warning icon. */
+const orange = async (page, id) => assert.equal(
+    await page.evaluate((x) => getComputedStyle(document.getElementById(x)).color, id), "rgb(180, 81, 15)", `${id} color`);
 const focusInside = (page, id) => page.evaluate((x) => document.getElementById(x).contains(document.activeElement), id);
 
 // -- What did you plug in? --------------------------------------------------
@@ -92,6 +97,7 @@ await t("connect: nothing picked says so in the pop-up; the next try clears it",
     await app.hub.set({ pickFails: true });
     await page.click("#btn-connect-box");
     await says(page, "#connect-error", "Couldn't find a teacher hub — check the cable.");
+    await orange(page, "connect-error");
     await linkIs(page, "idle");
     await app.hub.set({ pickFails: false });
     await page.click("#btn-connect-box");
@@ -153,6 +159,10 @@ await t("name problems stop the send, in the pop-up only", {}, async (app, page)
         await says(page, "#send-name-error", words);
         assert.equal(await page.getAttribute("#send-game-name", "aria-invalid"), "true");
         assert.ok(!(await page.locator("#toast").isVisible() && /reserved|letters/.test(await text(page, "#toast"))));
+        await orange(page, "send-name-error");
+        await page.fill("#send-game-name", "Good name");
+        assert.equal(await page.getAttribute("#send-game-name", "aria-invalid"), "false", "a new name clears the mark");
+        assert.ok(!await open(page, "send-name-error"), "and the words");
     }
     assert.deepEqual(await files(app), []);
 });
@@ -185,6 +195,9 @@ await t("a code problem stops the send with its words in the pop-up", { saved: [
     await says(page, "#send-name-error", /play/);
     assert.equal(await page.getAttribute("#send-game-name", "aria-invalid"), "false", "the name is fine");
     assert.ok(await open(page, "btn-send-confirm"), "Send is back");
+    assert.equal(await sendName(page), "Send game");
+    await page.fill("#send-game-name", "Other name");
+    assert.ok(await open(page, "send-name-error"), "a new name does not fix the code");
     assert.deepEqual(await files(app), []);
     await linkIs(page, "live");
 });
@@ -234,6 +247,7 @@ await t("sending, sent, then Choose devices", {}, async (app, page) => {
     await page.keyboard.press("Enter");
     await app.waitFor("send-sending");
     assert.equal(await text(page, "#sending-title"), "Sending…");
+    assert.equal(await sendName(page), "Sending…");
     assert.match(await text(page, "#sending-label"), /^\d+%$/);
     assert.ok(await focusInside(page, "send-confirm-overlay"), "focus stays in the pop-up");
     assert.equal(await page.locator("#send-sending button:enabled").count(), 0);
@@ -243,6 +257,7 @@ await t("sending, sent, then Choose devices", {}, async (app, page) => {
     });
     await app.waitFor("send-confirm-success");
     assert.equal(await text(page, "#send-success-title"), "Sent!");
+    assert.equal(await sendName(page), "Sent!");
     assert.ok(!await open(page, "send-success-note"));
     assert.ok(await focusInside(page, "send-confirm-overlay"), "focus stays in the pop-up");
     await page.click("#btn-send-distribute");
@@ -339,7 +354,10 @@ async function fits(page, id, { scrolls = false } = {}) {
         if (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight) bad.push(`outside: ${r.left} ${r.top} ${r.right} ${r.bottom}`);
         if (card.scrollWidth > card.clientWidth) bad.push(`cut off sideways by ${card.scrollWidth - card.clientWidth}`);
         if (!scrolls && card.scrollHeight > card.clientHeight) bad.push(`scrolls by ${card.scrollHeight - card.clientHeight}`);
+        const x = card.querySelector(".overlay-close-x"), xr = x.getBoundingClientRect();
         for (const b of card.querySelectorAll("button, input")) {
+            const o = b.getBoundingClientRect();
+            if (b !== x && o.width && o.left < xr.right && o.right > xr.left && o.top < xr.bottom - 0.5 && o.bottom > xr.top) bad.push(`the close button overlaps ${b.id || b.className}`);
             if (!b.getClientRects().length || b.disabled || b.closest("#tag-checklist-list")) continue;
             if (scrolls) b.scrollIntoView({ block: "nearest" });
             const q = b.getBoundingClientRect();
