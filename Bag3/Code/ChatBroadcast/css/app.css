@@ -1785,27 +1785,24 @@ body.no-serial .no-serial-banner { display: flex; }
 
 
 /* Distribute code (js/distribute.js) */
-.dist-rename { border: 0; background: none; padding: 0 2px; color: var(--ink-soft); cursor: pointer; font-size: 13px; line-height: 1; }
-.dist-rename:hover { color: var(--sky-ink); }
 .dist-nick-input { font: 800 13px 'Nunito', ui-rounded, system-ui, sans-serif; width: 100%; max-width: 160px; padding: 2px 4px; border: 1px solid var(--sky); border-radius: 4px; }
-.dist-check { appearance: none; width: 18px; height: 18px; margin: 0; border: 2px solid var(--border); border-radius: 6px; background: #fff; cursor: pointer; display: grid; place-content: center; }
-.dist-check:checked { background: var(--mint-deep); border-color: var(--mint-deep); }
-.dist-check:checked::after { content: ''; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-1px, -1px); }
-.dist-check:disabled { opacity: 0.5; cursor: default; }
-.dist-code { display: inline-flex; gap: 3px; margin-left: 6px; vertical-align: middle; }
+.dist-check { flex: none; width: 22px; height: 22px; accent-color: var(--mint-deep); cursor: pointer; }
+.dist-check:disabled { cursor: default; }
+.dist-code { display: inline-flex; gap: 3px; flex: none; }
 .dist-code i { width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
-.dist-sig { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+.dist-sig { flex: none; display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
 .dist-sig i { width: 4px; background: var(--border); border-radius: 1px; }
-.dist-sig i:nth-child(1) { height: 5px; }
-.dist-sig i:nth-child(2) { height: 9px; }
-.dist-sig i:nth-child(3) { height: 13px; }
-.dist-sig-1 i:nth-child(-n+1), .dist-sig-2 i:nth-child(-n+2), .dist-sig-3 i { background: var(--mint); }
+.dist-sig i:nth-child(1) { height: 4px; }
+.dist-sig i:nth-child(2) { height: 8px; }
+.dist-sig i:nth-child(3) { height: 12px; }
+.dist-sig-1 i:nth-child(-n+1), .dist-sig-2 i:nth-child(-n+2), .dist-sig-3 i { background: var(--mint-deep); }
 .dist-top { position: absolute; top: 18px; right: 18px; display: flex; gap: 8px; z-index: 1; }
 .dist-top .dist-icon-btn { position: static; }
 #btn-dist-rescan { background: var(--white); border: 1.5px solid var(--border); color: var(--sky-ink); }
 .dist-icon-btn:disabled { opacity: 0.4; cursor: default; }
-.dist-note { font-size: 13px; color: var(--orange-deep); margin: 0 0 6px; }
-.dist-replace { background: var(--sky-wash); border: 2px solid var(--sky); border-radius: 18px; padding: 16px; margin: 0 0 12px; }
+.overlay-card-distribute .dist-note { font: 700 13px/18px var(--font-body); color: var(--orange-deep); }
+.dist-head { display: flex; align-items: center; gap: 14px; }
+.dist-replace { background: var(--sky-wash); border: 2px solid var(--sky); border-radius: 18px; padding: 16px; min-height: 0; overflow-y: auto; }
 .dist-replace-head h3 { margin: 0 0 4px; font: 800 17px 'Nunito', ui-rounded, system-ui, sans-serif; color: var(--ink-soft); }
 .dist-replace-head p { margin: 0 0 12px; font-size: 14px; color: var(--ink-soft); }
 .dist-replace-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
@@ -1813,10 +1810,11 @@ body.no-serial .no-serial-banner { display: flex; }
 .dist-push-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .dist-push-opt { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 14px; background: #fff; cursor: pointer; text-align: left; font: 800 15px 'Nunito', ui-rounded, system-ui, sans-serif; color: var(--ink-soft); }
 .dist-push-opt.on { border-color: var(--sky); background: var(--sky-wash); color: var(--sky-ink); }
+.dist-push-opt svg { flex: none; }
 .dist-push-opt:disabled { opacity: .5; cursor: not-allowed; }
 .dist-push-opt small { margin-left: auto; font-weight: 600; color: var(--ink-soft); }
-.dist-push-add { display: flex; gap: 8px; margin-top: 10px; }
-.dist-push-add input { flex: 1; min-width: 0; }
+.dist-edit-row.dist-push-add { display: flex; gap: 8px; margin: 10px 0 12px; }
+.dist-push-add input { flex: 1; min-width: 0; padding: 0 14px; border: 1.5px solid var(--border); border-radius: 14px; background: var(--white); font: 400 16px/20px var(--font-body); color: var(--ink); }
 .dist-replace-slot { font: 800 12px 'Nunito', ui-rounded, system-ui, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: var(--sky-ink); }
 .dist-replace-label { font: 600 12px 'Nunito', ui-rounded, system-ui, sans-serif; color: var(--ink-soft); }
 .dist-replace-game { display: flex; flex-direction: column; }
@@ -1827,16 +1825,18 @@ body.no-serial .no-serial-banner { display: flex; }
 .dist-replace-hint { margin: 10px 0 0; font-size: 12px; color: var(--ink-soft); }
 .dist-replace-foot { display: flex; justify-content: flex-end; margin-top: 12px; }
 /* Device list headings, details and edit pop-up (joint plan §9) */
-.dist-group { margin: 6px 0 -2px; font: 800 13px 'Nunito', ui-rounded, system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-soft); }
-.dist-group small { display: block; font: 400 14px 'Nunito', ui-rounded, system-ui, sans-serif; text-transform: none; letter-spacing: 0; color: var(--ink-soft); }
-.dcard.dist-other { cursor: default; background: var(--page-app); }
+.dist-group { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; font: 800 13px/16px var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--sky-ink); }
+.dist-group small { font: 700 13px/16px var(--font-body); text-transform: none; letter-spacing: 0; color: var(--ink-soft); }
 .dcard .thumb5 { flex: none; grid-template-columns: repeat(5, 6px); grid-auto-rows: 6px; gap: 1px; background: var(--screen); padding: 4px; border-radius: 6px; }
 .dcard .thumb5 i, .dist-edit-shapes .thumb5 i { border-radius: 1px; background: var(--pixel-off); }
-.dist-badge { font: 700 11px 'Nunito', ui-rounded, system-ui, sans-serif; padding: 2px 8px; border-radius: 999px; background: var(--orange-wash); color: var(--orange-deep) !important; white-space: nowrap; }
-.dist-badge.quiet { background: var(--page-app); color: var(--ink-soft) !important; }
-.dcard .dist-icon-act { border: 0; background: none; padding: 2px 4px; color: var(--ink-soft); cursor: pointer; display: inline-flex; }
-.dcard .dist-icon-act:hover { color: var(--sky-ink); }
-.dist-details { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 13px; }
+.dist-badge { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px; border: 1.5px solid #ffd9bd; border-radius: 999px; background: var(--orange-wash); font: 800 12px/22px var(--font-body); color: var(--orange-deep); white-space: nowrap; }
+button.dist-badge { cursor: pointer; }
+button.dist-badge:hover { border-color: var(--orange-deep); }
+.dist-badge.quiet { border-color: var(--border); background: var(--page-app); color: var(--ink-soft); }
+.dist-icon-act { flex: none; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1.5px solid var(--border); border-radius: 50%; background: var(--white); color: var(--sky-ink); cursor: pointer; }
+.dist-icon-act:hover, .dist-find:hover { background: var(--sky-wash); }
+.dist-more[aria-expanded="true"] svg { transform: rotate(180deg); }
+.dist-details { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font: 400 14px/18px var(--font-body); color: var(--ink-soft); }
 .dist-details b { font-weight: 700; color: var(--ink); }
 .dist-edit-row { margin: 0 0 12px; }
 .dist-edit-row > b { display: block; margin-bottom: 6px; font: 800 13px 'Nunito', ui-rounded, system-ui, sans-serif; }
@@ -1986,6 +1986,7 @@ body.ui-advanced .plug-tile.advanced-only { display: flex !important; }
 @media (min-width: 1200px) and (max-height: 760px) {
     body:has(.overlay-view:not(.hidden)) .toasts { align-items: flex-start; }
     body:has(.overlay-view:not(.hidden)) .toast { max-width: calc((100vw - 520px) / 2 - 32px); }
+    body:has(#distribute-overlay:not(.hidden)) .toast { max-width: calc((100vw - 640px) / 2 - 32px); }
 }
 @media (max-width: 1199px) and (max-height: 700px), (max-width: 520px) and (max-height: 860px) {
     body:has(.toast:not(.hidden)) .overlay-view { padding-bottom: 136px; }
@@ -2238,43 +2239,78 @@ body .connect-tiles.ctl-menu-tiles { grid-template-columns: repeat(3, minmax(0, 
 
 /* ---- Distribute: one card per device ---- */
 .overlay-card-distribute { max-width: 640px; text-align: left; }
-#dist-status { margin: 0 0 18px; }
-#dist-status:empty { display: none; }
-.dist-cards { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+/* The list, or the question in its place, scrolls by itself: the title and the buttons stay in view. */
+.overlay-card > .dist-main { flex: 0 1 auto; min-height: 150px; display: flex; flex-direction: column; gap: 10px; }
+.dist-cards { display: flex; flex-direction: column; gap: 10px; max-height: 520px; min-height: 0; overflow-y: auto; }
+.dist-cards:empty { display: none; }
+.dist-cards > * { flex: none; }
+.dist-run { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.dist-run:not(:has(> button:not(.hidden))):has(> p:empty) { display: none; }
+#dist-status { flex: 1; min-width: 160px; font: 400 14px/18px var(--font-body); }
 .dcard {
-    display: flex; align-items: center; gap: 14px; cursor: pointer;
-    border: 2.5px solid var(--border); background: #fff; border-radius: 20px; padding: 14px 16px;
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+    border: 1.5px solid var(--border); border-radius: 20px; background: var(--white); cursor: pointer;
 }
-.dcard.sel { border-color: var(--sky); background: var(--sky-wash); }
-.dcard.dist-done { border-width: 2px; background: var(--mint-wash); cursor: default; }
-.dcard.dist-queued, .dcard.dist-pulling, .dcard.dist-failed { border-width: 2px; cursor: default; }
-.dcard .dist-check { width: 26px; height: 26px; flex: none; }
-.dcard.dist-unfit { opacity: 0.55; }
-.dcard .dist-unfit-note { display: block; font-size: 0.85em; color: var(--orange-deep); }
-.dcard .dicon { display: inline-flex; flex: none; }
-.dcard .dname { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.dcard .dname span { color: var(--ink-soft); }
-.dcard .dname-row { display: flex; align-items: center; gap: 6px; }
-.dbatt {
-    display: flex; align-items: center; gap: 6px;
-    color: var(--mint-deep); background: var(--mint-wash); border-radius: 12px; padding: 6px 10px;
+.dcard.sel { border: 2px solid var(--mint-deep); background: var(--mint-wash); }
+.dcard.dist-other, .dcard:is(.dist-queued, .dist-pulling, .dist-done, .dist-failed), .dist-view .dcard { cursor: default; }
+.dcard.dist-other, .dcard.dist-unfit { opacity: 0.6; }
+.dist-unfit-note { font: 700 13px/18px var(--font-body); color: var(--orange-deep); }
+.dicon { flex: none; display: flex; padding: 8px; border-radius: 14px; background: var(--mint); color: var(--white); }
+.dname { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dname-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.dname-row b { font: 800 16px/20px var(--font-body); color: var(--ink); overflow-wrap: anywhere; }
+.dsub { display: flex; align-items: center; gap: 8px; font: 400 14px/18px var(--font-body); color: var(--ink-soft); }
+.dbatt { flex: none; font: 800 13px/16px var(--font-body); color: var(--ink-soft); }
+.dist-find {
+    flex: none; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px;
+    border: 1.5px solid var(--border); border-radius: 999px; background: var(--white);
+    font: 800 14px/16px var(--font-body); color: var(--sky-ink); cursor: pointer;
 }
-.dcard .dist-find {
-    display: flex; align-items: center; gap: 6px; color: var(--ink);
-    border: 2px solid var(--border); background: #fff; border-radius: 14px; padding: 10px 14px; cursor: pointer;
-}
-.dcard .dist-find svg { color: var(--sky-ink); }
-.dbar { height: 10px; border-radius: 5px; background: var(--page-app); overflow: hidden; }
-.dbar-fill { height: 100%; border-radius: 5px; width: 0; }
-.dbar-pulling { width: 45%; background: var(--sky); animation: dbar-slide 1.2s infinite ease-in-out; }
-.dbar-done { width: 100%; background: var(--mint); }
+.dbar { height: 8px; margin-top: 6px; border-radius: 999px; background: var(--page-app); overflow: hidden; }
+.dbar-fill { height: 100%; width: 0; }
+.dbar-pulling { width: 55%; background: var(--sky-ink); animation: dbar-slide 1.2s infinite ease-in-out; }
+.dbar-done { width: 100%; background: var(--mint-deep); }
 .dbar-failed { width: 100%; background: var(--orange-deep); }
-@keyframes dbar-slide { 0%, 100% { margin-left: 0; } 50% { margin-left: 55%; } }
-.dstatus { width: 150px; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+@keyframes dbar-slide { 0%, 100% { margin-left: 0; } 50% { margin-left: 45%; } }
+.dstatus { flex: none; display: flex; align-items: center; gap: 6px; font: 800 14px/18px var(--font-body); }
 .dstatus-queued { color: var(--ink-soft); }
 .dstatus-pulling { color: var(--sky-ink); }
 .dstatus-done { color: var(--mint-deep); }
 .dstatus-failed { color: var(--orange-deep); }
+/* On a phone the battery and Find Me go under the name. */
+@media (max-width: 520px) {
+    .dcard { flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+    .dname { flex-basis: calc(100% - 90px); }
+    .dstatus { margin-left: auto; }
+}
+
+/* "Wand needs an update" (opened from the list above) */
+#firmware-overlay .overlay-card { max-width: 540px; max-height: calc(100% + 4px); }
+.overlay-card > .fw-main { flex: 0 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; }
+.fw-main > * { flex: none; }
+/* It is drawn over the list, which stays in view, dimmed a second time. */
+#firmware-overlay { background: rgba(29, 27, 32, 0.3); backdrop-filter: none; }
+#distribute-overlay:has(~ #firmware-overlay:not(.hidden)) { background: rgba(29, 27, 32, 0.42); backdrop-filter: saturate(0.7); }
+.fw-tag { align-self: flex-start; height: 26px; padding: 0 12px; border-radius: 999px; background: var(--orange-wash); font: 800 13px/26px var(--font-body); color: var(--orange-deep); }
+#fw-text { color: var(--ink); }
+#btn-fw-open { height: 56px; text-decoration: none; }
+#btn-fw-back { font: 800 15px/18px var(--font-body); color: var(--sky-ink); }
+.fw-picks { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border: 1.5px solid var(--border); border-radius: 20px; background: var(--page-home); }
+.fw-picks-head { font: 800 13px/16px var(--font-body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--sky-ink); }
+.fw-pick { display: flex; align-items: center; gap: 12px; }
+.fw-pick-icon { flex: none; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: var(--mint); color: var(--white); }
+.fw-picks-head + .fw-pick .fw-pick-icon { background: var(--sky); }
+.fw-pick div { min-width: 0; display: flex; flex-direction: column; font: 700 13px/16px var(--font-body); color: var(--ink-soft); }
+.fw-pick b { font: 800 15px/20px var(--font-body); color: var(--ink); }
+#fw-version { font: 700 15px/20px ui-monospace, monospace; }
+.overlay-card .fw-plug { font: 400 20px/24px var(--font-hand); }
+.overlay-card .fw-note { font: 400 13px/18px var(--font-body); text-align: center; }
+@media (max-width: 520px) { #firmware-overlay .overlay-pic { height: 100px; } }
+@media (max-height: 760px) { #firmware-overlay .overlay-pic { height: 56px; } }
+@media (max-height: 640px) {
+    #firmware-overlay .overlay-pic { display: none; }
+    .dist-edit-shapes { max-height: 104px; }
+}
 
 /* ======================================================================
    Game workspace
@@ -2381,9 +2417,7 @@ body:not(.chat-fresh) .preview-col { animation: sim-in 0.35s ease-out; }
 .ng-idea:nth-child(3n) .ng-tile { background: var(--orange-wash); color: var(--orange-deep); }
 
 /* ---- Type sizes for the elements above, matched to the app's scale ---- */
-.dcard button, .connect-tile, .dstatus { font: 700 13px 'Nunito', ui-rounded, system-ui, sans-serif; }
-.dcard .dname span { font: 12px 'Nunito', ui-rounded, system-ui, sans-serif; }
-.dcard .dname b { font: 800 14px 'Nunito', ui-rounded, system-ui, sans-serif; }
+.connect-tile { font: 700 13px 'Nunito', ui-rounded, system-ui, sans-serif; }
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }

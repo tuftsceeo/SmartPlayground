@@ -52,6 +52,7 @@ const SAME_TEXT = {
     "Send to Box →": ["Send to teacher hub →"],
     "Restart the Box": ["Restart the teacher hub"],
     "Choose your Box or Dial…": ["Choose your teacher hub…"],
+    "Flasher will open with": ["In Flasher, pick"],
     "Matches your Box": ["Matches your teacher hub"],
 };
 
@@ -398,7 +399,12 @@ const DRIVERS = {
         await app.openTagChecklist();
         return app;
     },
-    PopFirmwareUpdate: null,
+    PopFirmwareUpdate: async () => {
+        const app = await sendDevices();
+        await app.page.click('[data-mac="A0:B7:65:07:E2:F9"] button.dist-badge');
+        await app.page.waitForSelector("#fw-picks:not(.hidden)");
+        return app;
+    },
 };
 
 // -- Measuring --------------------------------------------------------------

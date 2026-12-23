@@ -37,12 +37,6 @@ export async function installBoxFirmware(repl, adapter, onProgress, device = nul
     throw new Error("Not sure which device this is. Reconnect, then try again.");
   }
   const files = await loadFirmwareFiles(device);
-  // Only the file manifest needs a hard default (something has to be
-  // flashed) -- the display label stays generic when the device type
-  // genuinely isn't known yet, rather than guessing "Box".
-  const label = device === "broadcast_dial" ? "Dial"
-    : device === "emulated_tag_dial" ? "ET Dial"
-    : device === "broadcast_box" ? "Box" : "device";
 
   await repl.enterRepl();
   await repl.enterRawRepl();
@@ -59,7 +53,7 @@ export async function installBoxFirmware(repl, adapter, onProgress, device = nul
   const ok = await waitForTypedMessage(adapter, 10000);
   if (!ok) {
     throw new Error(
-      `Files uploaded, but the ${label} firmware did not confirm restart. Try Restart firmware, or power-cycle and reconnect.`
+      `Files uploaded, but the teacher hub firmware did not confirm restart. Try Restart firmware, or power-cycle and reconnect.`
     );
   }
 }
