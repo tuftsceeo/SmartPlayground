@@ -192,7 +192,7 @@ All ChatBroadcast `tools/*.mjs` tests pass except `chat_ui_smoke.mjs`, which is 
 
 ## Questions for Jenn
 
-None of these hold up work. Each is built the recommended way for now.
+None of these hold up work. Most are built the recommended way for now. Not built that way yet: 1, 2, 6, 11, 14 and 16.
 
 1. Should the simulated wand lights be brighter? Orange looks brown, as in today's app. Recommendation: yes, as a separate change, because it affects every game.
 2. Should tags appear in the order the game uses them, not alphabetically? Recommendation: yes, a small later change (`Simulator/py/runtime.py`).
