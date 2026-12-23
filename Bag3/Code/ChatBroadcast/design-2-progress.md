@@ -9,9 +9,9 @@ Boards: private canvas. This repo is public, so board files and side-by-side pai
 | --- | --- | --- | --- | --- |
 | 1 | Base and screenshot tool | alone | done, merged | n/a |
 | 2 | Home | A | done, merged | n/a |
-| 3 | Workspace and chat | A | in progress | not tested on hardware |
-| 4 | Simulator | B | in progress | n/a |
-| 5 | Games | A | waiting | n/a |
+| 3 | Workspace and chat | A | done, merged | not tested on hardware |
+| 4 | Simulator | B | done, merged | n/a |
+| 5 | Games | A | in progress | n/a |
 | 6 | Pop-ups without a device, no-code entry | A | waiting | n/a |
 | 7 | Send to hub | A | waiting | not tested on hardware |
 | 8 | Send to devices | A | waiting | not tested on hardware |
@@ -69,16 +69,45 @@ Step 10 choices (Icon Maker folder):
 - On the Maker's own page the LED preview moves under the drawing below 860px wide. Its top bar is crowded below about 800px, as before.
 - Drawing by touch-drag was not tested; that code is unchanged.
 
+Step 3 choices:
+
+- "Restart the teacher hub" shows only when the hub is stuck or silent (plan), though some boards draw it while connected.
+- "Send to teacher hub" stays dashed and disabled until a hub is connected and there is a game (today's rule). Boards draw it both ways.
+- The Simulation / Icons switch always shows, as drawn. Before, only for games with a display.
+- Simple and Advanced mode now share one look for chat and title bar.
+- Developer mode still shows in the More menu only in Advanced mode; the board shows it always. Decide in step 11.
+- When a wand or other test device is connected directly, the send button keeps that device's name.
+- Follow-up chips with "longer" or "more" get a plus icon, to match the More menu board.
+- Chat now stays scrolled to its end when chips or the simulator load. Before, chips and last lines could be hidden.
+- Narrow windows: chat minimum height 36% of the window; the "wand preview" placeholder is hidden there until there is a game.
+
+Step 4 choices:
+
+- "Click to Add Display" now shows for wand-only games in simple mode, as five Simulator boards draw it (the Workspace board does not). Before, only for display games.
+- The sound button shows in simple mode, as drawn.
+- Flip, Jump and Shake show only when the game uses them, as today. Boards always draw them.
+- LED colors and tag order come from the running game, as today (see questions).
+- All-devices view: each wand keeps its own tags and motion buttons, so cards are taller than drawn.
+- Wand 4 has no drawn color; pink was used.
+- A fully tilted wand slightly overlaps its neighbor; the boards' spacing was kept.
+- Bug fixed: dragging to reorder wands got stuck.
+- The Simulator loads pictures from `../ChatBroadcast/assets/characters/`, so the two folders must stay side by side.
+
 ## Baseline (September_2026, e4c994b)
 
 All ChatBroadcast `tools/*.mjs` tests pass except `chat_ui_smoke.mjs`, which is marked out of date in its own header (step 1 fixes it).
 
 ## Questions for Jenn
 
-None yet.
+None of these hold up work. Each is built the recommended way for now.
+
+1. Should the simulated wand lights be brighter? Orange looks brown, as in today's app. Recommendation: yes, as a separate change, because it affects every game.
+2. Should tags appear in the order the game uses them, not alphabetically? Recommendation: yes, a small later change (`Simulator/py/runtime.py`).
+3. Should "Restart the teacher hub" always show while connected? Recommendation: no, only when stuck.
+4. Should "Send to teacher hub" look ready when nothing is connected? Recommendation: no, dashed and disabled.
 
 ## Next
 
-- Lane A: step 3, then 5, 6, 7, 8, 9.
-- Lane B: step 4. Lane C: step 10 (its small `index.html` and `app.js` edits wait until lane A is finished).
-- Known leftovers for later steps: Example games cards overlap at 390 wide (step 5, there before); stray line beside the send button at 390 wide (step 3, there before).
+- Lane A: step 5, then 6, 7, 8, 9.
+- Lane B: done. Lane C: step 10 (its small `index.html` and `app.js` edits wait until lane A is finished).
+- Known leftovers for later steps: Example games cards overlap at 390 wide (step 5, there before).
