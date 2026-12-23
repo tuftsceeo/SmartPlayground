@@ -420,11 +420,11 @@ after a stop was already triggered. Can a release be missed for long? It depends
 | Case | Result |
 |---|---|
 | Several changes between two polls | The last one is reported, so the final state is right. A short press can be lost |
-| The release message is lost, link up | The next `readSwitches` reply corrects it. Replies took about 16-112 ms (median) on our benches. Simulated with a reply that says "up" |
+| The release message is lost, link up | **Corrected 2026-12-23:** nothing corrected it in the code audited here. A real Splat answers `readSwitches` with `05 00 xx`, and the driver only read messages starting with `03`, so every reply was dropped. The simulated Splat wrongly answered with `03`. Fixed on `claude/splat-library-cleanup`: the replies are read, and two in a row, at least 300 ms after the last button message, correct a lost press or release. Bench replies took about 104-148 ms (`claude/super-splat-bench-results`, commit `ecdc2c9e`) |
 | The game stops polling | Nothing is reported until it polls again. The piano's sleeps add about 0.2 s |
 | **The link drops while the button is held** | **The release is never reported.** The state is reset on reconnect (`splat_link.py:205-206`). The note runs to its maximum. If the link is still down then, the stop is not sent at all (`splat_api.py:258-259`) |
 
-So with the link up and the game polling, a missed release should last well under a second. A dropped link is
+So with the link up and the game polling, a missed release should last well under a second **once the replies are read (see the correction in the table)**. In the code audited here it lasted until the note's maximum. A dropped link is
 the case that needs your maximum. Whether a Splat stops its own note when the link drops is unknown.
 
 The 2026-12-02 fog-horn tone had no button involved, so a missed release cannot explain it.
