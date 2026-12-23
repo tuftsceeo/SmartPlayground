@@ -453,6 +453,14 @@ class App {
         dbg('app', 'icons view closed');
     }
 
+    /** The Simulation tab. Coming back opens the starting icon again, so
+     * unsaved changes are asked about first. */
+    async leaveIconsView() {
+        if (!this.iconsViewOpen()) return;
+        if (this.startingIconName() && await this.confirmUnsavedIcon() === 'cancel') return;
+        this.closeIconsView();
+    }
+
     syncPreviewTabs(iconsOpen) {
         for (const [id, on] of [['btn-sim-view', !iconsOpen], ['btn-icons-view', iconsOpen]]) {
             const tab = document.getElementById(id);
@@ -520,13 +528,16 @@ class App {
 
     /** Open one listed icon in the Maker. A missing name has no pixels to
      * open, so the Maker's current picture is kept and renamed to it; Save
-     * then creates it. */
+     * then creates it. Only a named picture's changes are lost that way. */
     async openIconInMaker(name, status) {
         const api = this.iconApi();
         if (!api) {
             toast('The icon editor is still loading.', true);
             return;
         }
+        const openName = api.getState().name;
+        const kept = status === 'missing' && (!openName || openName === name);
+        if (!kept && await this.confirmUnsavedIcon() === 'cancel') return;
         try {
             if (status === 'missing') api.doc.rename(name);
             else await api.library.open(name);
@@ -551,6 +562,29 @@ class App {
         for (let n = 2; getIcon(name); n++) name = `my_icon_${n}`;
         api.doc.rename(name);
         return true;
+    }
+
+    /** Keep the open icon with the game ("Save game icon").
+     * @returns {Promise<boolean>} false, with a message, when it was not kept */
+    async saveOpenIcon() {
+        const api = this.iconApi();
+        try {
+            if (!api) throw new Error('The icon editor is still loading.');
+            if (!this.nameNewIcon(api)) return false;
+            const saved = await api.library.save();
+            if (!isCustom(saved) || api.getState().unsaved) return false; // refused: the Maker says why
+            this.renderIconsList();
+            toast(`Saved “${saved}” into this game`);
+            return true;
+        } catch (e) {
+            toast(String(e?.message || e), true);
+            return false;
+        }
+    }
+
+    /** The open icon has changes that were not saved to this game. */
+    iconUnsaved() {
+        return this._makerStale === false && !!this.iconApi()?.getState().unsaved;
     }
 
     /** The embedded editor's API, or null before the drawer has loaded. */
@@ -578,18 +612,14 @@ class App {
         fileInput?.addEventListener('change', (e) => {
             const file = e.target.files?.[0];
             e.target.value = '';
-            if (file) run(() => api()?.source.importImage(file));
+            if (file) run(async () => {
+                if (await this.confirmUnsavedIcon() === 'cancel') return;
+                await api()?.source.importImage(file);
+            });
         });
 
         document.getElementById('btn-icon-undo')?.addEventListener('click', () => run(() => api()?.doc.undo()));
-        document.getElementById('btn-icon-save')?.addEventListener('click', () => run(async () => {
-            if (!api()) throw new Error('The icon editor is still loading.');
-            if (!this.nameNewIcon(api())) return;
-            const saved = await api().library.save();
-            if (!isCustom(saved)) return; // refused: the Maker says why
-            this.renderIconsList();
-            toast(`Saved “${saved}” into this game`);
-        }));
+        document.getElementById('btn-icon-save')?.addEventListener('click', () => this.saveOpenIcon());
 
         const moreBtn = document.getElementById('btn-icon-more');
         const panel = document.getElementById('icon-more-panel');
@@ -645,9 +675,10 @@ class App {
                     const canvas = document.createElement('canvas');
                     btn.append(canvas);
                     btn.addEventListener('click', async () => {
+                        hideOverlay('icon-samples-overlay');
+                        if (await this.confirmUnsavedIcon() === 'cancel') return;
                         try {
                             await api()?.source.loadSample(name);
-                            hideOverlay('icon-samples-overlay');
                         } catch (e) { toast(String(e?.message || e), true); }
                     });
                     // Only names with a saved icon: a stale Maker build can still
@@ -719,6 +750,11 @@ class App {
         dbg('app', 'icon maker wired to the open game’s icon store');
     }
 
+    /** The icon the tab opens on; '' for a game that has none. */
+    startingIconName() {
+        return startingIcon(getCode('icon')) || this.gameIconNames()[0] || '';
+    }
+
     /**
      * Start the editor on the display game's starting icon, or on an empty
      * grid when the game has none, rather than on the Maker's own apple sample.
@@ -728,11 +764,10 @@ class App {
      * first state with an icon in it is the reliable point to take over.
      */
     openStartingIcon(api) {
-        const wanted = startingIcon(getCode('icon'))
-            || this.gameIconNames()[0]
-            || '';
-        // Coming back to the tab of a game with no icons keeps the new drawing.
-        if (!wanted && this._makerStale === false) return;
+        const wanted = this.startingIconName();
+        // Coming back to the tab of a game with no icons keeps the new drawing,
+        // and a tab that a chat reply closed keeps its unsaved changes.
+        if (this._makerStale === false && (!wanted || this.iconUnsaved())) return;
         this._makerStale = false;
 
         const open = () => {
@@ -1520,7 +1555,7 @@ class App {
         });
 
         document.getElementById('btn-icons-view')?.addEventListener('click', () => this.openIconsView());
-        document.getElementById('btn-sim-view')?.addEventListener('click', () => this.closeIconsView());
+        document.getElementById('btn-sim-view')?.addEventListener('click', () => this.leaveIconsView());
         this.bindIconToolbar();
 
         this.bindGameNameEditor();
@@ -1598,15 +1633,18 @@ class App {
      * Save/Discard/Cancel for leaving a dirty workspace, replacing
      * window.confirm(). Resolves 'continue' (proceed -- saved first if the
      * teacher chose Save) or 'cancel' (stay put). No-ops straight to
-     * 'continue' when there's nothing to lose.
+     * 'continue' when there's nothing to lose. Changes in the open icon
+     * count too, so leaving a game asks once for both.
      */
-    confirmUnsavedWork() {
+    confirmUnsavedWork({ iconOnly = false } = {}) {
         // this.dirty alone, not getVersionCount()/chatHistory.length -- those
         // stay > 0 for the rest of the session once you've done anything at
         // all, save or no save, so ORing them in meant this prompted every
         // time regardless of whether there was anything actually unsaved
         // (e.g. right after clicking Save, which does clear this.dirty).
-        if (!this.dirty) return Promise.resolve('continue');
+        const icon = this.iconUnsaved();
+        const game = this.dirty && !iconOnly;
+        if (!icon && !game) return Promise.resolve('continue');
         return new Promise((resolve) => {
             const saveBtn = document.getElementById('btn-unsaved-save');
             const discardBtn = document.getElementById('btn-unsaved-discard');
@@ -1617,19 +1655,47 @@ class App {
                 discardBtn.removeEventListener('click', onDiscard);
                 cancelBtn.removeEventListener('click', onCancel);
                 xBtn.removeEventListener('click', onCancel);
+                document.removeEventListener('keydown', onKey);
             };
-            const onSave = () => { cleanup(); hideOverlay('unsaved-overlay'); this.onSaveGame(); resolve('continue'); };
-            const onDiscard = () => { cleanup(); hideOverlay('unsaved-overlay'); resolve('continue'); };
+            const onSave = async () => {
+                cleanup();
+                hideOverlay('unsaved-overlay');
+                if (icon && !await this.saveOpenIcon()) {
+                    if (!this.iconsViewOpen()) this.openIconsView(); // where the Maker says why
+                    resolve('cancel');
+                    return;
+                }
+                if (!iconOnly) this.onSaveGame(); // the icon is kept with the game
+                resolve(icon && !iconOnly && this.dirty ? 'cancel' : 'continue');
+            };
+            const onDiscard = () => {
+                cleanup();
+                hideOverlay('unsaved-overlay');
+                if (icon) this.iconApi().doc.discardChanges();
+                resolve('continue');
+            };
             const onCancel = () => { cleanup(); hideOverlay('unsaved-overlay'); resolve('cancel'); };
+            const onKey = (e) => { if (e.key === 'Escape') onCancel(); };
             saveBtn.addEventListener('click', onSave);
             discardBtn.addEventListener('click', onDiscard);
             cancelBtn.addEventListener('click', onCancel);
             xBtn.addEventListener('click', onCancel);
+            document.addEventListener('keydown', onKey);
             const named = this.gameName && this.gameName !== 'Your game';
-            document.getElementById('unsaved-text').textContent =
-                `${named ? `“${this.gameName}”` : 'This game'} hasn't been saved yet. What would you like to do?`;
+            const what = [];
+            if (game) what.push(`${named ? `“${this.gameName}”` : 'This game'} hasn't been saved yet`);
+            if (icon) {
+                const name = this.iconApi().getState().name;
+                what.push(`${game ? 'you' : 'You'} ${name ? `changed “${name}”` : 'drew a new icon'} but didn't save it`);
+            }
+            document.getElementById('unsaved-text').textContent = `${what.join(', and ')}. What would you like to do?`;
             showOverlay('unsaved-overlay');
         });
+    }
+
+    /** The same pop-up, before only the open icon's unsaved changes are lost. */
+    confirmUnsavedIcon() {
+        return this.confirmUnsavedWork({ iconOnly: true });
     }
 
     /**
@@ -2626,7 +2692,11 @@ class App {
         this.syncFreshChat();
         this.paintLink();
 
-        if (this.iconsViewOpen()) this.renderIconsList();
+        if (this.iconsViewOpen()) {
+            // Another game was opened with the tab showing: drop the last one's icon.
+            if (this._makerStale && this._makerChangeHooked) this.openStartingIcon(this.iconApi());
+            this.renderIconsList();
+        }
         if (runnable) {
             this.setupSim();
             this.pushSimSource(simSource, opts);

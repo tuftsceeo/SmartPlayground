@@ -1,7 +1,7 @@
 /**
  * icons_tab_test.mjs: the workspace's Icons tab by real clicks and keys: the
  * list, opening, drawing, undo, saving, the More menu, a game with no icons,
- * then the layout at several window sizes.
+ * the "Unsaved changes" pop-up, then the layout at several window sizes.
  *
  * Needs Playwright and Chromium. From ChatBroadcast/:
  *   NODE_PATH=$(npm root -g) node tools/icons_tab_test.mjs [--web] [--shots DIR]
@@ -11,7 +11,7 @@ import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { createRequire } from "node:module";
-import { startServer, openApp, pyodideDir, SERVE_ROOT, iconsGame } from "./app_harness.mjs";
+import { startServer, openApp, pyodideDir, SERVE_ROOT, iconsGame, fits } from "./app_harness.mjs";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -56,13 +56,20 @@ function tab(page) {
         pixelsAre: (now) => until((o) => JSON.stringify(
             document.getElementById("icon-maker-frame").contentWindow.iconMaker.doc.getPixels()) === o, now),
         /** Paint near the top left corner, dark in every icon used here. */
-        async draw() {
-            const crayon = maker.locator("button[aria-label^='Use ']").first();
-            await crayon.click();
+        async draw(tool = "button[aria-label^='Use ']") {
+            await maker.locator(tool).first().click();
             const grid = maker.locator("#gridCanvas");
             const { width } = await grid.boundingBox();
             await grid.click({ position: { x: width * 0.1, y: width * 0.1 } });
         },
+        /** Draw on the open icon; its pixels before and after. */
+        async stroke() {
+            const before = await this.pixels();
+            await this.draw();
+            await this.pixelsNot(before);
+            return { before, after: await this.pixels() };
+        },
+        unsaved: () => page.evaluate(() => document.getElementById("icon-maker-frame").contentWindow.iconMaker.getState().unsaved),
         toast: (text) => until((s) => document.getElementById("toast").textContent.trim() === s, text),
         list: () => page.locator("#icons-list button").evaluateAll((all) => all.map((b) =>
             `${b.querySelector(".icons-name").textContent} ${b.querySelector(".icons-badge").textContent}`)),
@@ -159,6 +166,7 @@ try {
     const sample = page.locator("#icon-samples-grid .samples-item").first();
     const was = await t.pixels();
     await sample.click();
+    await page.click("#btn-unsaved-discard");       // the click that closed the More menu drew a cell
     await app.waitFor("icon-samples-overlay", false);
     await t.pixelsNot(was);
     const sampled = await t.pixels();
@@ -174,6 +182,7 @@ try {
     const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.click("#btn-icon-upload-photo")]);
     await chooser.setFiles({ name: "red_block.png", mimeType: "image/png", buffer: Buffer.from(photo, "base64") });
     await t.pixelsNot(sampled);
+    assert.equal(await page.isVisible("#unsaved-overlay"), false, "nothing drawn, nothing asked");
 
     // A saved icon is unsaved work in the game: leaving asks first.
     await page.click("#btn-new-game");
@@ -212,6 +221,295 @@ try {
     await t.toast("Saved “dance_floor” into this game");
     assert.deepEqual(await t.list(), ["dance_floor custom"]);
     await done(app);
+
+    // -- Unsaved strokes -------------------------------------------------------
+    const PHOTO = (name) => ({ name, mimeType: "image/png", buffer: Buffer.from(photo, "base64") });
+    const popup = {
+        /** The pop-up is up and says `text`; press `button` in it (null: Escape). */
+        async answer(text, button) {
+            await app.waitFor("unsaved-overlay");
+            assert.equal(await page.innerText("#unsaved-text"), `${text} What would you like to do?`);
+            if (button) await page.click(`#btn-unsaved-${button}`);
+            else await page.keyboard.press("Escape");
+            await app.waitFor("unsaved-overlay", false);
+        },
+        none: async (why) => assert.equal(await page.isVisible("#unsaved-overlay"), false, why),
+    };
+    const SUN = "You changed “my_sun” but didn't save it.";
+    const savedIcons = () => page.evaluate(() => {
+        const g = window.__app;
+        return JSON.parse(localStorage.getItem(Object.keys(localStorage).find((k) =>
+            localStorage.getItem(k).includes('"roleCode"')))).find((x) => x.id === g.savedId).icons;
+    });
+    const flat = (pixels) => JSON.parse(pixels).flat();
+
+    ({ app, page, t } = await openIcons(["snowflake", "my_sun", "music", "dance_floor"]));
+    await t.item("my_sun").click();
+    await t.editing("my_sun");
+    await popup.none("opened, not changed");
+    let { before: sun, after: sunny } = await t.stroke();
+    assert.equal(await t.unsaved(), true);
+    await page.click("#btn-icon-undo");
+    await t.pixelsAre(sun);
+    assert.equal(await t.unsaved(), false, "drawn and undone is not unsaved");
+    await t.item("music").click();
+    await t.editing("music");
+    await popup.none("drawn and undone");
+
+    // Undo stops at the icon it belongs to.
+    const music = await t.pixels();
+    await page.click("#btn-icon-undo");
+    assert.equal(await t.pixels(), music, "nothing to undo in an icon just opened");
+    await t.item("my_sun").click();
+    await t.editing("my_sun");
+    await t.stroke();
+
+    // The list: Cancel, X and Escape stay, with the strokes and their undo.
+    for (const stay of ["cancel", "close-x", null]) {
+        await t.item("music").click();
+        await popup.answer(SUN, stay);
+        await t.editing("my_sun");
+        assert.equal(await t.pixels(), sunny);
+        assert.equal(await page.evaluate(() => document.activeElement.dataset.name), "music", "the focus goes back");
+    }
+    await page.click("#btn-icon-undo");
+    await t.pixelsAre(sun);
+    await t.stroke();
+    // A missing icon takes the open picture along, so "my_sun" would lose its change.
+    await t.item("dance_floor").click();
+    await popup.answer(SUN, "discard");
+    await t.editing("dance_floor");
+    await t.pixelsAre(sun);
+    await t.stroke();
+    await t.item("dance_floor").click();
+    await popup.none("the same missing icon keeps its drawing");
+    await t.pixelsAre(sunny);
+    await t.item("my_sun").click();
+    await popup.answer("You changed “dance_floor” but didn't save it.", "discard");
+    await t.editing("my_sun");
+    await t.pixelsAre(sun);
+    await page.click("#btn-icon-undo");
+    assert.equal(await t.pixels(), sun);
+    await t.stroke();
+    await t.item("my_sun").click();                 // opening it again would drop them too
+    await popup.answer(SUN, "save");
+    await t.toast("Saved “my_sun” into this game");
+    await t.pixelsAre(sunny);
+    assert.equal(await t.unsaved(), false);
+
+    // Open: a sample, then a photo. Looking at the samples loses nothing.
+    await t.item("music").click();
+    await t.editing("music");
+    await t.stroke();
+    const MUSIC = "You changed “music” but didn't save it.";
+    const pickSample = async () => {
+        await page.click("#btn-icon-import");
+        await app.waitFor("icon-samples-overlay");
+        await popup.none("only looking");
+        await page.locator("#icon-samples-grid .samples-item").first().click();
+    };
+    const drawnMusic = await t.pixels();
+    await pickSample();
+    await popup.answer(MUSIC, "cancel");
+    assert.equal(await page.isVisible("#icon-samples-overlay"), false);
+    assert.equal(await t.pixels(), drawnMusic);
+    await page.setInputFiles("#icon-file-input", PHOTO("red_block.png"));
+    await popup.answer(MUSIC, "cancel");
+    assert.equal(await t.pixels(), drawnMusic);
+    await pickSample();
+    await popup.answer(MUSIC, "save");
+    await t.pixelsNot(drawnMusic);
+    await t.item("music").click();
+    await t.editing("music");
+    await t.pixelsAre(drawnMusic);
+    await page.setInputFiles("#icon-file-input", PHOTO("red_block.png"));
+    await t.editing("red_block");
+    await popup.none("saved since");
+    // Undo inside a photo, and not past it.
+    const block = await t.stroke();
+    await page.click("#btn-icon-undo");
+    await t.pixelsAre(block.before);
+    await page.click("#btn-icon-undo");
+    assert.equal(await t.pixels(), block.before);
+    await t.stroke();
+    await page.setInputFiles("#icon-file-input", PHOTO("2034.png"));
+    await popup.answer("You changed “red_block” but didn't save it.", "discard");
+    await t.editing("2034");
+
+    // A name the Maker refuses: not kept, so it stays.
+    const refused = await t.stroke();
+    await t.item("music").click();
+    await popup.answer("You changed “2034” but didn't save it.", "save");
+    await t.maker.locator(".toast-error").first().waitFor();
+    await t.editing("2034");
+    assert.equal(await t.pixels(), refused.after);
+    await t.item("music").click();
+    await popup.answer("You changed “2034” but didn't save it.", "discard");
+    await t.editing("music");
+
+    // Cropping is a change like any other, and strokes stay on top of it.
+    await page.setInputFiles("#icon-file-input", PHOTO("red_block.png"));
+    await t.editing("red_block");
+    const uncropped = await t.pixels();
+    await t.maker.locator("#cropBtn").click();
+    await t.maker.locator(".cropper-view-box").waitFor();
+    await t.maker.locator(".crop-foot #cmCancel").click();
+    assert.equal(await t.unsaved(), false, "a crop called off changes nothing");
+    await t.maker.locator("#cropBtn").click();
+    await t.maker.locator(".cropper-view-box").waitFor();
+    await t.maker.locator(".cropper-crop-box[role=group]").waitFor();   // set when it takes drags
+    const corner = t.maker.locator(".cropper-point.point-se");
+    await corner.hover();                           // waits until the dialog stops moving
+    const at = await corner.boundingBox();
+    await page.mouse.down();
+    await page.mouse.move(at.x - 90, at.y - 90, { steps: 4 });
+    await page.mouse.up();
+    if (shots) await page.screenshot({ path: join(shots, "crop.png") });
+    await t.maker.locator("#cmApply").click();
+    await t.pixelsNot(uncropped);
+    assert.equal(await t.unsaved(), true);
+    await t.item("snowflake").click();
+    await popup.answer("You changed “red_block” but didn't save it.", "discard");
+    await t.editing("snowflake");
+
+    // The Simulation tab: coming back opens the starting icon again.
+    const tabs = async (sim) => {
+        await page.waitForSelector("#icons-view", { state: sim ? "hidden" : "visible" });
+        assert.equal(await page.getAttribute("#btn-sim-view", "aria-selected"), String(sim));
+    };
+    const FLAKE = "You changed “snowflake” but didn't save it.";
+    const flake = await t.stroke();
+    await page.click("#btn-sim-view");
+    await popup.answer(FLAKE, "cancel");
+    await tabs(false);
+    assert.equal(await t.pixels(), flake.after);
+    // A chat reply can close the tab without a click: the strokes are kept.
+    await page.evaluate(() => window.__app.closeIconsView());
+    await page.click("#btn-icons-view");
+    await tabs(false);
+    assert.equal(await t.pixels(), flake.after);
+    await page.click("#btn-sim-view");
+    await popup.answer(FLAKE, "discard");
+    await tabs(true);
+    await page.click("#btn-icons-view");
+    await t.editing("snowflake");
+    await t.pixelsAre(flake.before);
+    await t.stroke();
+    await page.click("#btn-sim-view");
+    await popup.answer(FLAKE, "save");
+    await tabs(true);
+    await page.click("#btn-icons-view");
+    await t.pixelsAre(flake.after);
+    await page.click("#btn-sim-view");
+    await tabs(true);
+    await popup.none("saved");
+    await done(app);
+
+    // Leaving a game: one pop-up covers the icon and the game.
+    ({ app, page, t } = await openIcons(["my_sun", "music"]));
+    ({ before: sun, after: sunny } = await t.stroke());
+    await page.click("#btn-new-game");
+    await popup.answer(SUN, "cancel");
+    assert.equal(await t.pixels(), sunny);
+    await t.item("my_sun").focus();
+    await page.click("#btn-new-game");
+    await popup.answer(SUN, "save");
+    await page.waitForSelector('[data-ng="interview"]');
+    await popup.none("one pop-up for one click");
+    await app.openSaved();
+    await page.click("#btn-icons-view");
+    await t.editing("my_sun");
+    await t.pixelsAre(sunny);
+    assert.deepEqual((await savedIcons()).my_sun, flat(sunny), "saved with the game, not only into it");
+
+    await t.item("music").click();
+    await t.editing("music");
+    const note = await t.stroke();
+    await page.click("#btn-icon-save");
+    await t.toast("Saved “music” into this game");
+    await t.item("my_sun").click();
+    await t.editing("my_sun");
+    await page.click("#btn-icon-undo");
+    assert.equal(await t.pixels(), sunny);
+    await t.draw('[data-tool="eraser"]');
+    await t.pixelsNot(sunny);
+    const name = await page.evaluate(() => window.__app.gameName);
+    const both = `“${name}” hasn't been saved yet, and you changed “my_sun” but didn't save it.`;
+    await page.locator(".brand-home:visible").click();
+    await popup.answer(both, "cancel");
+    await page.locator(".brand-home:visible").click();
+    await popup.answer(both, "discard");
+    await app.waitFor("btn-saved");
+    assert.equal(await t.unsaved(), false, "discarded, so not asked about again");
+    // The tab was left showing: the next game shows its own icon there.
+    await app.openSaved();
+    await t.editing("my_sun");
+    await t.pixelsAre(sunny);
+    assert.notDeepEqual((await savedIcons()).music, flat(note.after), "discarded with the game");
+    await done(app);
+
+    // A drawing without a name follows the same rule.
+    ({ app, page, t } = await openIcons([]));
+    const NEW = "You drew a new icon but didn't save it.";
+    const drawing = await t.stroke();
+    await page.click("#btn-sim-view");
+    await tabs(true);
+    await popup.none("this drawing is kept");
+    await page.click("#btn-icons-view");
+    assert.equal(await t.pixels(), drawing.after);
+    await pickSample();
+    await popup.answer(NEW, "cancel");
+    await t.editing(null);
+    await page.click("#btn-new-game");
+    await popup.answer(NEW, "save");
+    await page.waitForSelector('[data-ng="interview"]');
+    await app.openSaved();
+    await page.click("#btn-icons-view");
+    await t.editing("my_icon");
+    await t.pixelsAre(drawing.after);
+    await done(app);
+
+    // Named by picking the missing icon: nothing is lost, nothing asked.
+    ({ app, page, t } = await openIcons(["dance_floor"], {}, null));
+    const dance = await t.stroke();
+    await t.item("dance_floor").click();
+    await t.editing("dance_floor");
+    await popup.none("the drawing got its name");
+    assert.equal(await t.pixels(), dance.after);
+    await done(app);
+
+    // The pop-up with its longest sentence.
+    for (const [width, height] of [[390, 844], [820, 1180], [1440, 900], [1920, 1080]]) {
+        ({ app, page, t } = await openIcons(["my_sun"], { viewport: { width, height } }));
+        await t.stroke();
+        await page.evaluate(() => { window.__app.gameName = "Freeze Dance With Friends"; window.__app.dirty = true; });
+        await page.click("#btn-new-game");
+        await app.waitFor("unsaved-overlay");
+        if (shots) await page.screenshot({ path: join(shots, `unsaved-${width}.png`) });
+        await fits(page, "unsaved-overlay");
+        await done(app);
+    }
+
+    // The Icon Maker's own page forgets the last icon's strokes too.
+    {
+        const own = await browser.newPage();
+        own.on("pageerror", (e) => errors.push(String(e)));
+        await own.route((u) => u.origin !== server.origin, (r) => r.fulfill({ status: 204, body: "" }));
+        await own.goto(`${server.origin}/IconEditor/webapp/`);
+        await own.waitForFunction(() => window.iconMaker?.getState().hasIcon);
+        const px = () => own.evaluate(() => JSON.stringify(window.iconMaker.doc.getPixels()));
+        await own.locator("#gridCanvas").click({ position: { x: 20, y: 20 } });
+        await own.waitForSelector("#btnUndo:enabled");
+        await own.selectOption("#fixtureSelect", "lemon");
+        await own.waitForFunction(() => window.iconMaker.getState().name === "lemon");
+        await own.waitForSelector("#btnUndo:disabled");
+        const lemon = await px();
+        await own.locator("#gridCanvas").click({ position: { x: 20, y: 20 } });
+        assert.notEqual(await px(), lemon);
+        await own.click("#btnUndo:enabled");
+        assert.equal(await px(), lemon);
+        await own.close();
+    }
 
     // -- Window sizes ---------------------------------------------------------
     for (const [width, height] of [[390, 667], [390, 844], [768, 600], [820, 600], [820, 1180], [1024, 768], [1200, 800], [1440, 600], [1920, 1080]]) {
