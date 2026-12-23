@@ -70,5 +70,5 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
             time.sleep_ms(LOOP_MS)
             frame += 1
     finally:
-        splats.unit(0).off()
+        splats.unit(0).color("turnoff")
         leds.off()

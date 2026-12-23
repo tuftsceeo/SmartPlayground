@@ -6,7 +6,7 @@ beside splatsoak.py, the wand file. Runs until ESP-NOW "stop" or "start_game".
 
 Load, like a class: the Splat changes colour every second (6 colours in turn)
 and plays the cat sound every 20 s. Each press is answered at once with a
-white flash on the Splat (no note: notes droned on hardware); the colour comes back FLASH_MS later.
+white flash on the Splat (no note); the colour comes back FLASH_MS later.
 
 Log lines:
   soak press <n> at <ms> replied <ms> (+<d> ms) [ok|FAILED]

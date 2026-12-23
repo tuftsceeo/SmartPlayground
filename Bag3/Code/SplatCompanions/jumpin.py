@@ -2,11 +2,12 @@
 jumpin.py -- Mini Splat Companion test game (one Splat)
 ========================================================
 Wand-contract game: play(nfc, leds, buz, accel, i2c, enow, batt, splats).
-SPLATS_LOCAL = 1, so main.py hands it the mini's GameSplats and refuses to
-start it unless the Splat is connected.
+Declares SPLATS_LOCAL = 1, so main.py hands it the mini's GameSplats. The
+Splat may connect after the game starts.
 
 At start the Splat gets a random color and the cat sound. Held: the Splat
-shows the color, the sound plays on the press; released: dark.
+shows the color, the sound plays on the press; released: one light of that
+color spins (waiting()), so the Splat is never dark.
 Every change broadcasts {"type": "jumpin", "from": "splat", "unit": 0,
 "event": "press"|"release", "rgb": [r, g, b]} (plus "tone" on a press).
 A {"type": "jumpin", "from": "wand"} flashes the Splat green. The companion's
@@ -42,9 +43,17 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
     tone = _pick(_TONES)
     print("  jumpin: Splat -> %s, %s" % (cname, sound))
     unit = splats.unit(0)
-    unit.off()
     held = False
     green_until = None
+    lit = False          # the Splat shows its state on this connection
+
+    def show():
+        if held:
+            unit.color(cname)
+        else:
+            unit.color("turnoff", "outer")
+            unit.waiting(cname)
+
     while True:
         mt, data, mac = enow.poll()
         if mt in ("stop", "start_game"):
@@ -71,8 +80,13 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
                     msg["tone"] = tone
                 enow.broadcast(msg)
                 if green_until is None:
-                    unit.color(cname if held else "turnoff")
+                    show()
         if green_until is not None and time.ticks_diff(time.ticks_ms(), green_until) >= 0:
             green_until = None
-            unit.color(cname if held else "turnoff")
+            show()
+        if not unit.connected:
+            lit = False
+        elif not lit:                # at the start, and after a reconnect
+            lit = True
+            show()
         time.sleep_ms(1)

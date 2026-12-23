@@ -1,7 +1,7 @@
 """
 Splat Piano - Splat Companion bench test game (one Splat). Press claims a
 note (shared over ESP-NOW with other companions) and holds it until release
-(note(name, hold=True); off() on release, or after HOLD_MS held). Saved from
+(note(name, hold=True); note_off() on release, or after HOLD_MS held). From
 companion usbmodem1101 /games/splat_piano.py, 2026-12-03.
 """
 import time
@@ -15,12 +15,20 @@ COLORS = ("turnred", "turnyellow", "turngreen", "turnblue",
           "turnpurple", "turnwhite", "turnred", "turnyellow")
 
 
+def _wait(pad):
+    """Stop the note; spin a light until the next press (never dark)."""
+    pad.note_off()
+    pad.color("turnoff", "outer")
+    pad.waiting("turnwhite")
+
+
 def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
     pad = splats.unit(0)
     mine = -1            # my note number, -1 = none yet
     taken = set()        # note numbers already claimed by any Splat
     last_id = None       # setup number of the wand's last start
     down_at = None       # when the Splat was pressed, None = not pressed
+    _wait(pad)
     while True:
         msg_type, data, _mac = enow.poll()
         if msg_type in ("stop", "start_game"):
@@ -32,7 +40,7 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
                 last_id = data.get("id")     # new low-to-high setup
                 mine = -1
                 taken = set()
-                pad.off()
+                _wait(pad)
                 down_at = None
             elif e == "claim":
                 taken.add(data.get("n"))
@@ -48,18 +56,15 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
                                         "e": "claim", "n": i})
                         break
             if mine >= 0:
-                pad.off()                    # reset so the note plays again
-                time.sleep_ms(150)           # longer gap after the reset
-                pad.note(NOTES[mine], hold=True)   # held until release (off())
-                time.sleep_ms(30)
+                pad.note(NOTES[mine], hold=True)   # held until release
                 pad.color(COLORS[mine])
                 down_at = time.ticks_ms()
         elif ev and ev[0] == "release":
-            pad.off()
+            _wait(pad)
             down_at = None
 
         if down_at is not None and time.ticks_diff(time.ticks_ms(), down_at) > HOLD_MS:
-            pad.off()
+            _wait(pad)
             down_at = None
 
         time.sleep_ms(LOOP_MS)

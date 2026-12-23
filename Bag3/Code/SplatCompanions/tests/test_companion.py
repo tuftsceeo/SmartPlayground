@@ -8,10 +8,18 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import compboot  # noqa: E402
-from compboot import SPLAT_A, SPLAT_B, boot  # noqa: E402
+from compboot import SPLAT_A, SPLAT_B  # noqa: E402
 import wandsim  # noqa: E402
 
 check = wandsim.Checker()
+BOOTS = []             # every boot, for the check on the bytes sent at the end
+
+
+def boot(*a, **k):
+    b = compboot.boot(*a, **k)
+    BOOTS.append(b)
+    return b
+
 
 LOBBY = "SPLATS_MIN = 2\n\ndef play(nfc, leds, buz, accel, i2c, enow, batt=None, net=None):\n    pass\n"
 
@@ -794,11 +802,11 @@ def press_at(ms_hold=100):
 for _ in range(3):              # 3 presses 2 s apart; the game never stops a note
     press_at()
     b.run(1900)
-w = [(t, n) for t, n, d in b.splat().writes[p0:] if n in ("noteOn", "noteOff", "soundOff")]
+w = [(t, n) for t, n, d in b.splat().writes[p0:] if n in ("noteOn", "noteOff")]
 ons = [t for t, n in w if n == "noteOn"]
 offs = [t for t, n in w if n == "noteOff"]
 check("notes: every press sends noteOn (3 presses, 3 notes)", len(ons) == 3, str(w))
-check("notes: each noteOn is followed by noteOff within 1 s, never soundOff (it mutes later notes)",
+check("notes: each noteOn is followed by noteOff within 1 s",
       len(offs) == 3 and all(0 < off - on <= 1000 for on, off in zip(ons, offs))
       and [n for t, n in w] == ["noteOn", "noteOff"] * 3, str(w))
 print("  note lengths (ms): %s" % [off - on for on, off in zip(ons, offs)])
@@ -807,7 +815,7 @@ press_at()                      # two presses 250 ms apart: the second stops the
 b.run(150)
 press_at()
 b.run(1500)
-w = [(t, n, tuple(d[2:4])) for t, n, d in b.splat().writes[p1:] if n in ("noteOn", "noteOff", "soundOff")]
+w = [(t, n, tuple(d[2:4])) for t, n, d in b.splat().writes[p1:] if n in ("noteOn", "noteOff")]
 check("notes: a second press of the same note sends noteOff, then noteOn again",
       [n for t, n, _ in w] == ["noteOn", "noteOff", "noteOn", "noteOff"]
       and w[0][2] == w[2][2] and w[3][0] - w[2][0] <= 1000, str(w))
@@ -817,23 +825,116 @@ b.bcast({"type": "stop"})
 b.run(500)
 check("notes: game ended", starts(b) == ["noteg"] and len(b.emitted("game_end")) == 1)
 
-# off() never sends soundOff (persistent mute); sound() stops a playing note first.
+# sound() stops a playing note first; note_off() with nothing playing writes nothing.
 p2 = len(b.splat().writes)
 u.note("note_e")
 u.sound("cat")
 b.run(2000)
-u.off()
-w = [n for t, n, d in b.splat().writes[p2:] if n in ("noteOn", "noteOff", "soundOff", "playSound",
-                                                     "allTasksOff", "allLEDsOff")]
-check("notes: sound() after a note stops it first; off() sends no soundOff",
-      w == ["noteOn", "noteOff", "playSound", "allLEDsOff"], str(w))
+check("notes: note_off() with no note playing is True", u.note_off() is True)
+w = [n for t, n, d in b.splat().writes[p2:] if n not in ("readSwitches", "keepAlive")]
+check("notes: sound() after a note stops it first; note_off() then writes nothing",
+      w == ["noteOn", "noteOff", "playSound"], str(w))
 import splat_api  # noqa: E402  (the flash copy)
 check("notes: NOTE_MS at most 1000", 0 < splat_api.NOTE_MS <= 1000, str(splat_api.NOTE_MS))
+check("driver: no off(), soundOff() or allTasksOff()",
+      not [n for o in (u, b.m.splat.group, u.link) for n in ("off", "soundOff", "allTasksOff") if hasattr(o, n)])
 
-# Splat Piano (the user's failing ChatBroadcast game, 2026-12-03): press = off(), 150 ms,
-# note() + color(); release = off(). The second press of the same note must send noteOn
-# again, with noteOff (and no soundOff) between the two noteOns.
-PIANO = """
+# ── A stop is never lost: refused noteOff, link loss, new note while a stop is pending ──
+OFFB = b"\x01\x40"      # noteOff
+ONB = b"\x00\x40"       # noteOn
+
+
+def refuse(b, code, times):
+    """Make the BLE stack refuse the next `times` writes starting with code.
+    Returns the list of refusal times."""
+    ble = b.comp.ble
+    real = ble.gattc_write
+    left = [times]
+    at = []
+
+    def write(conn, handle, data, mode=0):
+        if bytes(data[:2]) == code and left[0] > 0:
+            left[0] -= 1
+            at.append(b.sim.now)
+            raise OSError(12)
+        return real(conn, handle, data, mode)
+    ble.gattc_write = write
+    return at
+
+
+def notes_since(b, q):
+    return [(t, n, tuple(d[2:4])) for t, n, d in b.splat().writes[q:] if n in ("noteOn", "noteOff")]
+
+
+def names_since(b, q):
+    return [n for t, n, a in notes_since(b, q)]
+
+
+def drive(b, fn):
+    """Call fn (which writes to the Splat) with its prints captured."""
+    return b._cap(fn)
+
+
+b = boot()
+u = b.m.splat.group.unit(0)
+q = len(b.splat().writes)
+drive(b, lambda: u.note("note_c", hold=True))
+at = refuse(b, OFFB, 3)
+check("refused noteOff: note_off() returns False and keeps the note",
+      drive(b, u.note_off) is False and u._active_note is not None)
+b.run(1000)
+w = notes_since(b, q)
+check("refused noteOff: poll() sends it again until accepted, once",
+      [n for t, n, a in w] == ["noteOn", "noteOff"] and w[0][2] == w[1][2]
+      and u._active_note is None and u.note_off() is True, str(w))
+gaps = [t2 - t1 for t1, t2 in zip(at, at[1:])]
+check("refused noteOff: tries are at least STOP_RETRY_MS apart",
+      len(at) == 3 and min(gaps) >= splat_api.STOP_RETRY_MS, str(at))
+b.run(1000)
+check("refused noteOff: nothing more is sent afterwards", len(notes_since(b, q)) == 2)
+at = refuse(b, OFFB, 10 ** 6)
+drive(b, lambda: u.note("note_c", hold=True))
+t0 = b.sim.now
+for _ in range(100):               # a game calling note_off() in every loop
+    drive(b, u.note_off)
+    b.run(10)
+check("refused noteOff: a game calling note_off() every loop does not flood the link",
+      8 <= len(at) <= 11, "%d tries in %d ms" % (len(at), b.sim.now - t0))
+
+b = boot()                         # the timed stop at the maximum is refused
+u = b.m.splat.group.unit(0)
+q = len(b.splat().writes)
+drive(b, lambda: u.note("note_c", hold=True))
+refuse(b, OFFB, 1)
+b.run(splat_api.HOLD_MAX_MS + 500)
+w = notes_since(b, q)
+check("refused noteOff at the maximum: sent again", [n for t, n, a in w] == ["noteOn", "noteOff"]
+      and w[1][0] - w[0][0] <= splat_api.HOLD_MAX_MS + 3 * splat_api.STOP_RETRY_MS, str(w))
+
+b = boot()                         # a new note, then a sound, while a stop is pending
+u = b.m.splat.group.unit(0)
+q = len(b.splat().writes)
+drive(b, lambda: u.note("note_c", hold=True))
+refuse(b, OFFB, 1)
+ok = drive(b, lambda: u.note("note_e"))
+check("stop pending: a new note is not started over the old one", ok is False
+      and names_since(b, q) == ["noteOn"], str(notes_since(b, q)))
+b.run(300)
+ok = drive(b, lambda: u.note("note_e"))
+b.run(1000)
+w = notes_since(b, q)
+check("stop pending: the old note stops first, then the next note plays", ok is True
+      and [(n, a[0]) for t, n, a in w] == [("noteOn", 1), ("noteOff", 1), ("noteOn", 6), ("noteOff", 6)], str(w))
+q = len(b.splat().writes)
+drive(b, lambda: u.note("note_c", hold=True))
+refuse(b, OFFB, 1)
+ok = drive(b, lambda: u.sound("cat"))
+b.run(500)
+w = [n for t, n, d in b.splat().writes[q:] if n in ("noteOn", "noteOff", "playSound")]
+check("stop pending: a sound plays, and the note's stop still goes out", ok is True
+      and w == ["noteOn", "playSound", "noteOff"], str(w))
+
+HOLDG = """
 SPLATS_LOCAL = 1
 import time
 
@@ -844,46 +945,186 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
         if mt in ("stop", "start_game"):
             return
         ev = splats.poll()
+        if ev:
+            print("holdg:", ev[0], time.ticks_ms())
         if ev and ev[0] == "press":
-            pad.off()
-            time.sleep_ms(150)
-            pad.note("note_c")
+            pad.note("note_c", hold=True)
             pad.color("turnred")
-        elif ev and ev[0] == "release":
-            pad.off()
+        elif ev and ev[0] == "release" and not IGNORE:
+            pad.note_off()
         time.sleep_ms(1)
 """
-SOUNDISH = ("noteOn", "noteOff", "soundOff", "allTasksOff", "allLEDsOff")
-for hold in (200, 1500):        # release before / after the automatic stop
-    b = boot(games={"piano": PIANO})
+
+
+def holdg(ignore=False):
+    b = boot(games={"holdg": "IGNORE = %s\n" % ignore + HOLDG})
     b.run(1500)
-    b.send({"type": "start_game", "name": "piano"})
+    b.send({"type": "start_game", "name": "holdg"})
     b.run(500)
-    q = len(b.splat().writes)
-    for _ in range(2):
-        b.comp.ble.button(SPLAT_A, True)
-        b.run(hold)
-        b.comp.ble.button(SPLAT_A, False)
-        b.run(800)
-    w = [(t, n) for t, n, d in b.splat().writes[q:] if n in SOUNDISH]
-    names = [n for t, n in w]
-    ons = [i for i, n in enumerate(names) if n == "noteOn"]
-    between = names[ons[0] + 1:ons[1]] if len(ons) == 2 else []
-    check("piano (hold %d ms): press, release, press sends noteOn twice, noteOff between, no soundOff"
-          % hold, len(ons) == 2 and "noteOff" in between and "soundOff" not in names, str(names))
-    t_on = [t for t, n in w if n == "noteOn"]
-    t_off = [t for t, n in w if n == "noteOff"]
-    check("piano (hold %d ms): every noteOn stopped within 1 s" % hold,
-          len(t_off) >= 2 and all(any(0 < o - on <= 1000 for o in t_off) for on in t_on), str(w))
+    return b, len(b.splat().writes)
+
+
+def held(b, ms, after=500):
+    b.comp.ble.button(SPLAT_A, True)
+    b.run(ms)
+    b.comp.ble.button(SPLAT_A, False)
+    b.run(after)
+
+
+for ms in (300, 2000):
+    b, q = holdg()
+    held(b, ms)
+    w = notes_since(b, q)
+    check("hold: the note lasts as long as the press (%d ms)" % ms,
+          [n for t, n, a in w] == ["noteOn", "noteOff"] and abs(w[1][0] - w[0][0] - ms) <= 100, str(w))
+b, q = holdg(ignore=True)          # the release is never acted on
+held(b, 300, 5000)
+w = notes_since(b, q)
+check("hold: a missed release stops at HOLD_MAX_MS", [n for t, n, a in w] == ["noteOn", "noteOff"]
+      and 0 <= w[1][0] - w[0][0] - splat_api.HOLD_MAX_MS <= 100, str(w))
+
+b, q = holdg()                     # the link drops while the Splat is pressed
+b.comp.ble.button(SPLAT_A, True)
+b.run(500)
+b.comp.ble.drop(SPLAT_A)
+b.run(50)
+ev = [ln.split()[1] for ln in b.out().splitlines() if ln.startswith("holdg:")]
+check("link dropped mid-hold: the game gets a release at once", ev == ["press", "release"], str(ev))
+check("link dropped mid-hold: no noteOff yet, the note is kept", names_since(b, q) == ["noteOn"])
+b.run(3000)
+w = notes_since(b, q)
+check("link dropped mid-hold: the noteOff goes out after the reconnect", b.m.splat.connected
+      and [n for t, n, a in w] == ["noteOn", "noteOff"] and w[0][2] == w[1][2], str(w))
+held(b, 300)
+check("link dropped mid-hold: the next press plays again",
+      names_since(b, q) == ["noteOn", "noteOff"] * 2, str(notes_since(b, q)))
+
+BLACK = [0xFF, 0x3F, 0, 0, 0]      # setLEDs on all 14, off
+
+
+def cleared(b, q):
+    """(index of the noteOff, index of the all-off write) since q, or None each."""
+    ws = b.splat().writes[q:]
+    off = [i for i, (t, n, d) in enumerate(ws) if n == "noteOff"]
+    dark = [i for i, (t, n, d) in enumerate(ws) if n == "setLEDs" and list(d[2:]) == BLACK]
+    return (off[0] if off else None, dark[-1] if dark else None)
+
+
+b, q = holdg()                     # the game ends mid-note
+b.comp.ble.button(SPLAT_A, True)
+b.run(500)
+b.bcast({"type": "stop"})
+b.run(500)
+off, dark = cleared(b, q)
+check("game end mid-note: noteOff sent, then the lights cleared", len(b.emitted("game_end")) == 1
+      and None not in (off, dark) and off < dark, str(b.splat().cmds()[-8:]))
+b, q = holdg()
+b.comp.ble.button(SPLAT_A, True)
+b.run(500)
+refuse(b, OFFB, 2)
+b.bcast({"type": "stop"})
+b.run(1000)
+off, dark = cleared(b, q)
+check("game end mid-note, noteOff refused: the idle loop sends it", None not in (off, dark)
+      and b.m.splat.group.unit(0)._active_note is None, str(b.splat().cmds()[-8:]))
+b, q = holdg()
 u = b.m.splat.group.unit(0)
-api = sys.modules[type(u).__module__]      # this boot's splat_api
-api.OFF_SENDS_ALLTASKS = False
+u.waiting("turnblue")
+b.comp.ble.drop(SPLAT_A)
+b.bcast({"type": "stop"})
+b.run(100)
+check("game end with the link down: waiting() does not go on after it", u._spin is None)
+
+# ── Splat Piano (built in): press = held note, release = note_off, never dark ──
+PIANO_LIT = {"inner": 0x1555, "outer": 0x2AAA}
+
+
+def piano():
+    b = boot()
+    b.run(sys.modules["mini_splat"].PAIR_SETTLE_MS + 500)
+    b.send({"type": "start_game", "name": "splat_piano"})
+    b.run(1000)
+    return b, len(b.splat().writes)
+
+
+def led_states(b, since=0):
+    """The 14 LEDs after every setLEDs write from `since` on: [(ms, (rgb, ...)), ...]."""
+    leds, out = [(0, 0, 0)] * 14, []
+    for i, (t, n, d) in enumerate(b.splat().writes):
+        if n != "setLEDs":
+            continue
+        m = d[2] | d[3] << 8
+        leds = [tuple(d[4:7]) if m >> k & 1 else c for k, c in enumerate(leds)]
+        if i >= since:
+            out.append((t, tuple(leds)))
+    return out
+
+
+def lit_parts(leds):
+    return [p for p, m in PIANO_LIT.items() if all(any(leds[k]) for k in range(14) if m >> k & 1)]
+
+
+for ms in (150, 2000):
+    b, q = piano()
+    check("piano: waits with the inner ring lit", lit_parts(led_states(b)[-1][1]) == ["inner"])
+    held(b, ms)
+    w = notes_since(b, q)
+    check("piano: a %d ms press plays for as long as it is held" % ms,
+          [n for t, n, a in w] == ["noteOn", "noteOff"] and abs(w[1][0] - w[0][0] - ms) <= 100, str(w))
+    st = led_states(b, q)
+    check("piano: all lit while pressed, the hint again after the release, never dark",
+          lit_parts(st[0][1]) == ["inner", "outer"] and lit_parts(st[-1][1]) == ["inner"]
+          and all(any(map(any, l)) for t, l in st), str(st))
+b, q = piano()
+for _ in range(5):
+    held(b, 100, 100)
+b.run(500)
+check("piano: five quick presses (100 ms on, 100 ms off) give five notes",
+      names_since(b, q) == ["noteOn", "noteOff"] * 5, str(notes_since(b, q)))
+b, q = piano()
+held(b, splat_api.HOLD_MAX_MS + 1500)
+w = notes_since(b, q)
+check("piano: held past the maximum, the note stops at HOLD_MAX_MS and the hint returns",
+      [n for t, n, a in w] == ["noteOn", "noteOff"]
+      and abs(w[1][0] - w[0][0] - splat_api.HOLD_MAX_MS) <= 150
+      and lit_parts(led_states(b)[-1][1]) == ["inner"], str(w))
+held(b, 200)
+check("piano: plays again after the maximum", names_since(b, q) == ["noteOn", "noteOff"] * 2)
+b, q = piano()
+b.comp.ble.button(SPLAT_A, True)
+b.run(400)
+b.comp.ble.drop(SPLAT_A)
+b.run(3000)
+check("piano: link dropped mid-press: stopped after the reconnect, hint relit",
+      names_since(b, q) == ["noteOn", "noteOff"] and b.m.splat.connected
+      and lit_parts(led_states(b)[-1][1]) == ["inner"], str(notes_since(b, q)))
+b.comp.ble.button(SPLAT_A, True)
+b.run(300)
+b.bcast({"type": "stop"})
+b.run(500)
+off, dark = cleared(b, len(b.splat().writes) - 12)
+check("piano: ended mid-note: note stopped and lights cleared", None not in (off, dark),
+      str(b.splat().cmds()[-8:]))
+
+# ── jumpin (built in): never dark ──
+b = boot()
+b.run(sys.modules["mini_splat"].PAIR_SETTLE_MS + 500)
+b.send({"type": "start_game", "name": "jumpin"})
+b.run(1000)
 q = len(b.splat().writes)
-u.off()
-check("off(): OFF_SENDS_ALLTASKS = False drops allTasksOff only",
-      [n for t, n, d in b.splat().writes[q:] if n in SOUNDISH] == ["allLEDsOff"],
-      str(b.splat().cmds()[-3:]))
-api.OFF_SENDS_ALLTASKS = False   # default: allTasksOff mutes notes
+b.run(1000)
+check("jumpin: spins while it waits", any(any(map(any, l)) for t, l in led_states(b, q)))
+held(b, 500, 1000)
+# waiting() clears the ring one write before it lights its first LED.
+st = led_states(b, q)
+dark = [t2 - t1 for (t1, l), (t2, _) in zip(st, st[1:]) if not any(map(any, l))]
+check("jumpin: never dark longer than one write", any(any(map(any, l)) for t, l in st[-2:])
+      and max(dark or [0]) <= 60, str(dark))
+b.comp.ble.drop(SPLAT_A)
+b.run(3000)
+q = len(b.splat().writes)
+b.run(1000)
+check("jumpin: spins again after a reconnect", any(any(map(any, l)) for t, l in led_states(b, q)))
 
 # ── Pairing (user 2026-12-03): nothing kept; first Splat seen, after a random wait;
 # a failed attempt or a drop forgets it and searches again; the ID code goes to the
@@ -1006,15 +1247,15 @@ gaps = [t2 - t1 for (t1, _), (t2, _) in zip(lit, lit[1:])]
 check("waiting: steps no faster than SPIN_MS (>= 300), at most 2 writes a step",
       api.SPIN_MS >= 300 and gaps and min(gaps) >= api.SPIN_MS
       and len(w) <= 2 * (len(lit) + 1), "SPIN_MS %d gaps %s writes %d lit %d" % (api.SPIN_MS, gaps[:4], len(w), len(lit)))
-for stop in (lambda: u.color("turnred"), lambda: u.sound("cat"), lambda: u.off(),
-             lambda: u.note("note_c"), lambda: u.play(["turngreen"])):
+for stop in (lambda: u.color("turnred"), lambda: u.sound("cat"), lambda: u.note("note_c"),
+             lambda: u.play(["turngreen"])):
     u.waiting("turngreen")
     b.run(1000)
     stop()
     q = len(b.splat().writes)
     b.run(2000)
     left = [x for x in spin_writes(b, q)]
-    check("waiting: stopped by color/sound/off/note/play (no spinner writes after)", left == [], str(left[:3]))
+    check("waiting: stopped by color/sound/note/play (no spinner writes after)", left == [], str(left[:3]))
 
 WAITG = """
 SPLATS_LOCAL = 1
@@ -1083,9 +1324,22 @@ b.run(b.m.splat._linked_at + sys.modules["mini_splat"].PAIR_SETTLE_MS + 500 - b.
 q = len(b.splat().cmds())
 b.send({"type": "start_game", "name": "pressg"})
 b.run(500)
-check("game start: the Splat is cleared", "allLEDsOff" in [n for n, d in b.splat().cmds()[q:]],
+check("game start: the Splat is cleared", ("setLEDs", [0x01, 0x50] + BLACK) in [(n, list(d)) for n, d in b.splat().cmds()[q:]],
       str(b.splat().cmds()[q:]))
 b.bcast({"type": "stop"})
 b.run(500)
+
+# ── The two mute commands can never reach a Splat ──
+u = b.m.splat.group.unit(0)
+q = len(b.splat().writes)
+check("mute commands: refused by the low-level write",
+      [drive(b, lambda: u.link._write_command(bytearray(x)))
+       for x in (b"\x02\x00", b"\x04\x00", b"\x02\x00\x01")] == [False] * 3
+      and drive(b, lambda: u.link.send_and_wait((0x04, 0x00))) == []
+      and drive(b, lambda: u.link.LEDsOff(1, 0)) is True, str(b.splat().writes[q:]))
+bad = [(t, d) for x in BOOTS for p in x.comp.ble.periphs for t, n, d in p.writes
+       if bytes(d[:2]) in (b"\x02\x00", b"\x04\x00")]
+check("mute commands: no 02 00 or 04 00 written in any test above (%d boots)" % len(BOOTS),
+      len(BOOTS) > 30 and bad == [], str(bad[:3]))
 
 check.finish("companion tests passed")

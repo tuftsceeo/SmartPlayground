@@ -151,8 +151,14 @@ class MiniSplat:
 
     def after_game(self):
         """A game may leave any Splat state behind: clear it, restore the glow."""
-        self.group.off()
+        self.clear()
         self.glow()
+
+    def clear(self):
+        """Stop a note still playing, then lights out (this also ends waiting()).
+        A noteOff that cannot go out now is sent by a later poll()."""
+        self.group.note_off()
+        self.group.color("turnoff")
 
     def pause_search(self):
         """No discovery scan while a game runs: at 100% duty it starved
@@ -181,14 +187,14 @@ class GameSplats:
     Wand Module/lib/splatpair.py GameSplats).
 
     count    1
-    unit(i)  the Splat: color / note / sound / play / off
+    unit(i)  the Splat: color / note / note_off / sound / play / waiting
     poll()   ("press", i), ("release", i) or None; call every loop
     """
 
     def __init__(self, ctl):
         self._ctl = ctl
         self._pending = []
-        ctl.group.off()                # no leftover ID code in the game
+        ctl.clear()                    # no leftover ID code or note in the game
         self._paused = False
         self._pause()
 

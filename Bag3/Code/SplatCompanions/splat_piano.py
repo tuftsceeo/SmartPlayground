@@ -1,8 +1,8 @@
 """
 Splat Piano - Splat Companion built-in game (one Splat). Each Splat gets
-its own note: one press plays it for NOTE_MS (250 ms, as Melody), whatever the release
-does. (Held-while-pressed sustain is set aside for later.) From tests/games/splat_piano.py
-(companion usbmodem1101, 2026-12-03).
+its own note and plays it for as long as it is pressed; the driver stops it
+after splat_api.HOLD_MAX_MS if the release was missed. While it waits, the
+inner ring shows the note's colour.
 
 Notes are handed out as in ChatBroadcast/knowledge/game_patterns.md ("One
 note per Splat"): every companion says "here" about once a second; the one
@@ -18,7 +18,6 @@ except ImportError:
 
 SPLATS_LOCAL = 1
 LOOP_MS = 20
-NOTE_MS = 250        # every press plays the note this long (Wand melody.py SCAN_NOTE_MS); release is ignored
 SAY_MS = 1000        # "here" and the note list, about once a second
 GONE_MS = 2000       # a src not heard for this long is dropped
 NOTES = ("note_c", "note_d", "note_e", "note_f",
@@ -26,17 +25,6 @@ NOTES = ("note_c", "note_d", "note_e", "note_f",
 # The wand Melody game's note colours (Wand Module/melody.py NOTE_COLOR).
 COLORS = ("turnred", "turnorange", "turnyellow", "turngreen",
           "turnblue", "turnpurple", "turnpink", "turnwhite")
-
-
-def _stop(pad):
-    """Stop the note and LEDs, then send the noteOff a second time so a
-    lost write cannot leave the note sounding."""
-    n = pad._active_note
-    pad.off()
-    if n is not None and pad.connected:
-        import splat_api
-        time.sleep_ms(30)
-        pad.link.noteOff(n[0], splat_api.NOTE_VELOCITY, n[1], splat_api.NOTE_INSTRUMENT)
 
 
 def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
@@ -88,23 +76,21 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
         if not pad.connected:
             shown = -1                       # relight the hint on reconnect
         elif mine >= 0 and down_at is None and shown != mine:
-            pad.color("turnoff")             # outer points off
             pad.color(COLORS[mine], "inner")   # inner ring: the note's colour
+            pad.color("turnoff", "outer")
             shown = mine
 
         ev = splats.poll()
-        if ev and ev[0] == "press":
-            if mine >= 0:
-                pad.off()                    # reset so the note plays again
-                time.sleep_ms(150)           # longer gap after the reset
-                pad.note(NOTES[mine], hold=True)   # stopped after NOTE_MS
-                time.sleep_ms(30)
-                pad.color(COLORS[mine])
-                down_at = time.ticks_ms()
-                shown = -1
-        if down_at is not None and time.ticks_diff(time.ticks_ms(), down_at) > NOTE_MS:
-            _stop(pad)
+        if ev and ev[0] == "press" and mine >= 0:
+            down_at = time.ticks_ms()
+            pad.note(NOTES[mine], hold=True)
+            pad.color(COLORS[mine])
+            shown = mine
+        elif down_at is not None and (
+                (ev and ev[0] == "release")
+                or time.ticks_diff(time.ticks_ms(), down_at) > splat_api.HOLD_MAX_MS):
             down_at = None
-            shown = -1
+            pad.note_off()
+            pad.color("turnoff", "outer")    # back to the hint: the inner ring stays lit
 
         time.sleep_ms(LOOP_MS)

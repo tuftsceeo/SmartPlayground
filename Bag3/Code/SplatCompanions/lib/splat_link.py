@@ -1,8 +1,8 @@
 """
 splat_link.py -- non-blocking BLE link to one Splat
 ===================================================
-SplatLink subclasses OpenSplat (lib/ble_splat.py, a byte copy of
-Bag3/Code/lib/ble_splat.py) and
+SplatLink subclasses OpenSplat (lib/ble_splat.py; diverged from
+Bag3/Code/lib/ble_splat.py, which can still send the two mute commands) and
 replaces its blocking connect() with a state machine advanced by
 service(now), so the main loop keeps polling ESP-NOW while BLE scans,
 connects, discovers services, and reconnects.

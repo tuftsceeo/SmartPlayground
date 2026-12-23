@@ -42,9 +42,7 @@ UUID_CHARACTERISTIC_WRITE = ubluetooth.UUID(0xfff3)
 
 # Command constants
 KEEP_ALIVE = 0x01, 0x00
-SOUND_OFF = 0x02, 0x00
 ALL_LEDS_OFF = 0x03, 0x00
-ALL_TASKS_OFF = 0x04, 0x00
 READ_SWITCHES = 0x05, 0x00
 READ_BATTERY = 0x06, 0x00
 IDENTIFY_SPLAT = 0x00, 0x10
@@ -353,7 +351,12 @@ class OpenSplat():
                 print("Subscription failed: %s" % str(e))
 
     def _write_command(self, data):
-        """Write command with pacing."""
+        """Write command with pacing. Refuses 02 00 and 04 00: each mutes the
+        Splat until the next playSound, even across a power cycle (known_issues/
+        2026-12-03-splat-soundoff-alltasksoff-mute.md)."""
+        if len(data) > 1 and data[0] in (0x02, 0x04) and data[1] == 0x00:
+            print("  [ERR] Splat command %02X 00 refused: it mutes the Splat" % data[0])
+            return False
         if not self.connected or self._tx_char_handle is None:
             if self._verbose:
                 print("Not connected or TX characteristic not found")
@@ -510,14 +513,8 @@ class OpenSplat():
     def keepAlive(self):
         return self._write_command(bytearray(KEEP_ALIVE))
 
-    def soundOff(self):
-        return self._write_command(bytearray(SOUND_OFF))
-
     def allLEDsOff(self):
         return self._write_command(bytearray(ALL_LEDS_OFF))
-
-    def allTasksOff(self):
-        return self._write_command(bytearray(ALL_TASKS_OFF))
 
     def readSwitches(self):
         return self._write_command(bytearray(READ_SWITCHES))

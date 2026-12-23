@@ -52,7 +52,7 @@ MINI_VERSION = "0.2.0"
 PULL_HUB = "splat_companion"
 STATUS_KIND = "splat_companion"
 FIND_MS = 5000          # Find Me: show the ID colour this long
-FIND_SOUND = "cat"      # the user's pick (2026-12-02); notes droned on hardware
+FIND_SOUND = "cat"      # the user's pick (2026-12-02); also clears a mute
 # No light sensor: a fixed brightness.MULTIPLIER stands in for the wand's
 # OPT3002 calibration. The leds wrapper applies it to every pixel write.
 FIXED_BRIGHTNESS = 0.1   # user 2026-12-02: 0.5 was far too bright
