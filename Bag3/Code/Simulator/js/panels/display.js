@@ -1,11 +1,10 @@
 /**
- * Icon displays for <sim-room>: 16x16 icon displays, about the size of the
- * wand's screen, standing in the wand's controls pane under the gesture
- * buttons (wand-sim's "ctrl" slot), each its own device on the room's bus.
+ * Icon displays for <sim-room>: 16x16 icon displays standing beside the wand
+ * (wand-sim's "ctrl" slot), each its own device on the room's bus.
  *
- * A display starts as a placeholder: the outline of a display with "?" and
- * "Click to Add Display" that runs nothing and is not on the radio. Clicking it, "+ Add a
- * display", or loading a game with a display file, wakes it: it boots its own Pyodide running
+ * While there is no display, simple mode shows "Click to Add Display" in its
+ * place (not in a preview, see wand-sim.js). Clicking it, "+ Add a display", or loading a game with a display
+ * file, adds one: it boots its own Pyodide running
  * py/icon_host.py, which copies IconDisplay/main.py's idle loop and runs the
  * display game against a simulated Matrix. Frames come back as the logical
  * 768-byte src plus intensity and are drawn as 16x16 square cells.
@@ -15,10 +14,8 @@
  *
  * A game with a display file wakes every display, adding one if there are
  * none, and the room unicasts start_game to each. A game without one takes
- * away the displays it added and sends stop to the rest. Advanced mode adds
- * a button on each to take it away; the
- * all-wands overlay adds them (up to MAX_DISPLAYS); simple mode shows the displays only while the game uses
- * them.
+ * away the displays it added and sends stop to the rest. The x on each takes
+ * it away; the all-wands overlay adds more (up to MAX_DISPLAYS).
  *
  *   createDisplaysPanel({ mount, room })
  *     .sync(game, stale)   the room loaded a game; game = room.displayGame
@@ -26,17 +23,18 @@
  *     .stop() / .restart()  the room paused / restarted: stop or start the display game
  *     .placeIn(el)         move the displays into el (the all-wands dialog), or back with null
  *     .add()               add a display and start it
+ *     .refresh()           the mode or the game's Splats changed
  *     .displays, .full     the devices, in order; whether there are MAX_DISPLAYS
  *
  *   createDisplayDevice({ bus, clock, mac, onLive })
- *     .el, .live, .ready, .lastFrameHex, .prints, wake(), setGame(), setIcons(), destroy()
+ *     .el, .live, .ready, .lastFrameHex, .prints, setSmall(), wake(), setGame(), setIcons(), destroy()
  */
 
 import { PYODIDE_CDN } from "../../wand-sim.js";
 import { hexToBytes, bytesToHex } from "../radio.js";
 import { loadPyodideNoJspi } from "../pyboot.js";
 import { icon } from "../icons.js";
-import { addMinimize } from "./minimize.js";
+import { deviceHead } from "./minimize.js";
 
 const W = 16;
 
@@ -73,50 +71,48 @@ function simUrl(rel) {
   return new URL(`../../${rel}`, import.meta.url).href;
 }
 
+const PAUSED_PICTURE = new URL("../../../ChatBroadcast/assets/characters/icon-display-gray.png", import.meta.url).href;
+
 export const DISPLAY_STYLE = `
-.display-shelf { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
-.display-shelf:empty { display: none; }
-.display-dev { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.display-dev .rm { align-self: flex-end; }
-.display-case { position: relative; width: 128px; height: 128px; box-sizing: border-box; padding: 7%;
-  border-radius: 10px; background: linear-gradient(160deg, #3b3a40, #232228);
-  box-shadow: inset 0 2px 0 rgba(255,255,255,.14), inset 0 -3px 0 rgba(0,0,0,.35), 0 5px 0 #15141a, 0 8px 14px rgba(30,20,50,.18);
-  display: flex; align-items: center; justify-content: center; }
-.display-case canvas { display: block; width: 100%; height: 100%; border-radius: 3px; background: #101012;
-  box-shadow: inset 0 0 0 1px #000, 0 0 0 2px #0c0c0e; }
-.display-case::after { content: ""; position: absolute; inset: 7%; border-radius: 3px; pointer-events: none;
-  background: linear-gradient(155deg, rgba(255,255,255,.10), rgba(255,255,255,0) 40%); }
-.display-case canvas[hidden] { display: none; }
-button.display-case { flex-direction: column; gap: 8px; box-shadow: none; border: 3px solid #c2b8d6; background: #fff; cursor: pointer;
-  padding: 0; font: 900 44px/1 'Nunito', system-ui, sans-serif; color: #8b859a; }
-button.display-case b { font: 800 12px/1.2 'Nunito', system-ui, sans-serif; color: #231f2e; }
-button.display-case:hover { border-color: #6c4cd1; color: #6c4cd1; }
-button.display-case:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(108,76,209,.2); }
-.display-dev .display-status { min-height: 16px; font: 700 11px/1.4 'Nunito', system-ui, sans-serif; color: #5b5468; text-align: center; }
-.wand-card .display-dev { align-self: stretch; align-items: flex-start; margin-top: var(--wand-pad-top, 0); }
-.display-shelf { margin-top: 0; }
-.display-shelf, .display-shelf .display-dev { width: 100%; }
-/* A pale mint ring, a white outline, a dark bezel and an inset screen,
-   beside the wand and in the all-wands dialog. In both it is as wide as
-   the wand's square pad (--wand-pad). */
-.display-dev .display-case { height: auto; aspect-ratio: 1;
-  margin: 8px; padding: 5.5%; border-radius: 26px; background: #2b2a30;
-  box-shadow: 0 0 0 4px #fff, 0 0 0 9px #dff5ec, 0 14px 28px rgba(30,20,50,.16); }
-.display-dev .display-case canvas { border-radius: 12px; box-shadow: none; }
-.display-dev .display-case::after { display: none; }
-.display-dev button.display-case { background: #fff; box-shadow: none; }
-.display-shelf .display-case { width: min(var(--wand-pad, 272px), calc(100% - 16px)); }
-.display-label { display: none; }
-.display-shelf .display-label { display: flex; align-items: center; gap: 6px;
-  font: 800 17px 'Nunito', system-ui, sans-serif; color: #231f2e; }
-/* The all-wands dialog's display card: its own card, as wide as the display. */
-.wand-card.display-card { width: fit-content; max-width: 100%; justify-self: start; }
-.wand-card .display-case { width: var(--wand-pad, 220px); }
-.wand-card .display-case canvas { width: 100%; height: 100%; }
-.wand-card .chip.display-name { background: #f1f0f4; color: #231f2e; }
-:host(:not([advanced])) .box[data-panel="displays"],
-:host(:not([advanced])) .display-dev .rm { display: none; }
-:host(:not([advanced])) .display-shelf:not(.in-game) { display: none; }
+/* The displays stand in the wand's row of devices, wrapping with it. */
+.display-shelf { display: contents; }
+.display-dev { isolation: isolate; display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 100%; }
+.display-body { position: relative; width: 242px; max-width: 100%; box-sizing: border-box; padding: 22px 22px 70px;
+  border-radius: 30px; background: #fff; border: 3px solid #c9dbea; box-shadow: 0 12px 14px rgba(43,37,35,.12); }
+.display-lug { position: absolute; z-index: -1; top: -26px; left: 34px; width: 54px; height: 44px; box-sizing: border-box;
+  border-radius: 27px 27px 8px 8px; background: #4fd4ba; display: flex; justify-content: center; padding-top: 12px; }
+.display-lug + .display-lug { left: auto; right: 34px; }
+.display-lug::before { content: ""; width: 18px; height: 18px; border-radius: 50%; background: #e6f8f4; }
+.display-screen { height: 198px; overflow: hidden; border-radius: 14px; background: #1d1b20; }
+.display-screen canvas { display: block; }
+.display-ring { position: absolute; left: 28px; bottom: 16px; width: 40px; height: 40px; box-sizing: border-box;
+  border-radius: 50%; border: 5px solid #ff9a55; box-shadow: inset 0 0 0 5px #fff, inset 0 0 0 9px #ff9a55; }
+.display-knob { position: absolute; right: 30px; bottom: 22px; width: 26px; height: 26px; border-radius: 50%;
+  background: #4fd4ba; box-shadow: 0 3px 0 #1b7d6a; }
+.display-dev .rm { position: absolute; right: -14px; top: -14px; width: 40px; height: 40px;
+  border: 2px solid #3a3330; color: #2b2523; }
+.display-status { max-width: 242px; font: 400 16px/20px 'Patrick Hand', 'Nunito', system-ui, sans-serif; color: #5f5753; text-align: center; }
+.display-status:empty { display: none; }
+.display-dev.small .display-body { width: 178px; }
+.display-dev.small .display-screen { height: 134px; }
+.display-dev.small .display-lug { left: 18px; }
+.display-dev.small .display-lug + .display-lug { left: auto; right: 18px; }
+.display-dev.min .display-body, .display-dev.min .display-status { display: none; }
+.add-display { flex: none; box-sizing: border-box; width: 236px; height: 236px; padding: 0; border-radius: 34px;
+  background: #fff; border: 3px dashed #c9dbea; color: #5aaee8; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  font: 600 52px/1 'Fredoka', 'Nunito', system-ui, sans-serif; transition: transform .3s cubic-bezier(.3,1.7,.5,1); }
+.add-display b { font: 800 15px/18px 'Nunito', system-ui, sans-serif; color: #2b2523; }
+.add-display img { display: none; width: 96px; height: 150px; object-fit: contain; }
+.add-display:hover { transform: translateY(-2px); }
+.add-display:focus-visible { outline: 3px solid #004591; outline-offset: 3px; }
+.add-display[hidden] { display: none; }
+wand-sim[overlay="paused"] .add-display img { display: block; }
+wand-sim[overlay="paused"] .add-display span { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .add-display { transition: none; }
+  .add-display:hover { transform: none; }
+}
 `;
 
 // LED duty -> screen color, from IconEditor/webapp/js/pipeline/ledGamut.js
@@ -139,22 +135,19 @@ function ledScreenRgb(duty) {
   });
 }
 
-/** 16x16 flat square cells with gaps on an inset black screen, colored as
- * the icon editor shows them; unlit cells stay visible as dark gray. */
-function drawSquares(canvas, pixels) {
-  const cell = 16, gap = 3, margin = 8;
-  canvas.width = W * cell + 2 * margin;
-  canvas.height = W * cell + 2 * margin;
+/** 16x16 flat square cells of `cell` px with gaps on the dark screen, colored
+ * as the icon editor shows them; unlit cells stay visible. */
+function drawSquares(canvas, pixels, cell) {
+  const gap = 2, margin = 12, sharp = 2;
+  const size = W * (cell + gap) - gap + 2 * margin;
+  canvas.width = canvas.height = size * sharp;
+  canvas.style.width = canvas.style.height = `${size}px`;
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#121214";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.scale(sharp, sharp);
   pixels.forEach((px, i) => {
-    const s = cell - gap;
-    const x = margin + (i % W) * cell + gap / 2, y = margin + Math.floor(i / W) * cell + gap / 2;
-    const lit = px.some(Boolean);
-    ctx.fillStyle = lit ? `rgb(${ledScreenRgb(px).join(",")})` : "#2a2a30";
+    ctx.fillStyle = px.some(Boolean) ? `rgb(${ledScreenRgb(px).join(",")})` : "#2a272f";
     ctx.beginPath();
-    ctx.roundRect(x, y, s, s, 3);
+    ctx.roundRect(margin + (i % W) * (cell + gap), margin + Math.floor(i / W) * (cell + gap), cell, cell, cell > 6 ? 2 : 1);
     ctx.fill();
   });
 }
@@ -163,26 +156,23 @@ export function createDisplayDevice({ bus, clock, mac, onLive }) {
   const el = document.createElement("div");
   el.className = "display-dev";
   el.dataset.mac = mac;
-  const ghost = document.createElement("button");
-  ghost.type = "button";
-  ghost.className = "display-case";
-  ghost.innerHTML = `?<b>Click to Add Display</b>`;
-  ghost.addEventListener("click", () => { wake().catch(() => {}); });
-  const label = document.createElement("div");
-  label.className = "display-label";
-  label.innerHTML = `${icon("grid-3x3", 18)}Icon display`;
+  const body = document.createElement("div");
+  body.className = "display-body";
+  body.innerHTML = `<span class="display-lug"></span><span class="display-lug"></span>
+    <div class="display-screen" role="img" aria-label="Icon display"><canvas data-el="display-canvas"></canvas></div>
+    <span class="display-ring"></span><span class="display-knob"></span>`;
+  const canvas = body.querySelector("canvas");
   const statusEl = document.createElement("div");
   statusEl.className = "display-status";
   statusEl.setAttribute("aria-live", "polite");
-  el.append(label, ghost, statusEl);
+  el.append(deviceHead(el, "Icon display"), body, statusEl);
 
-  let face = null;
-  let canvas = null;
+  let pixels = new Array(W * W).fill([0, 0, 0]);
+  let small = false;
   let py = null;
   let host = null;
   let booting = null;
   let detach = null;
-  let renderer = null;
   let ready = false;
   let lastFrameHex = "";
   const printLog = [];
@@ -191,17 +181,17 @@ export function createDisplayDevice({ bus, clock, mac, onLive }) {
     statusEl.textContent = text;
   }
 
-  async function draw(srcHex, intensity) {
+  function draw() {
+    drawSquares(canvas, pixels, small ? 5 : 9);
+  }
+  draw();
+
+  function showFrame(srcHex) {
     lastFrameHex = srcHex;
     const bytes = hexToBytes(srcHex);
-    const pixels = [];
+    pixels = [];
     for (let i = 0; i < bytes.length; i += 3) pixels.push([bytes[i], bytes[i + 1], bytes[i + 2]]);
-    if (!renderer) renderer = (px) => drawSquares(canvas, px);
-    // A later frame may have arrived while the renderer loaded.
-    if (srcHex === lastFrameHex) {
-      renderer(pixels, Number(intensity));
-      canvas.hidden = false;
-    }
+    draw();
   }
 
   async function boot() {
@@ -225,9 +215,7 @@ export function createDisplayDevice({ bus, clock, mac, onLive }) {
       py.FS.mkdirTree(path.slice(0, path.lastIndexOf("/")));
       py.FS.writeFile(path, text);
     }
-    py.globals.set("_disp_frame", (hex, inten) => {
-      draw(String(hex), inten).catch((err) => console.error("icon display draw failed", err));
-    });
+    py.globals.set("_disp_frame", (hex, _intensity) => showFrame(String(hex)));
     py.globals.set("_disp_print", (line) => {
       printLog.push(String(line));
       if (printLog.length > 400) printLog.splice(0, printLog.length - 400);
@@ -262,18 +250,9 @@ _host.sim_state.set_radio_tx(_disp_tx)
     setStatus("");
   }
 
-  /** Turn the placeholder into a running display (once). */
+  /** Start the display (once). */
   async function wake() {
     if (!booting) {
-      face = document.createElement("div");
-      face.className = "display-case";
-      face.setAttribute("role", "img");
-      face.setAttribute("aria-label", "Icon display");
-      canvas = document.createElement("canvas");
-      canvas.dataset.el = "display-canvas";
-      canvas.hidden = true;
-      face.appendChild(canvas);
-      ghost.replaceWith(face);
       setStatus("starting the display…");
       booting = boot().catch((err) => {
         setStatus(`display failed to start: ${err.message || err}`);
@@ -293,6 +272,14 @@ _host.sim_state.set_radio_tx(_disp_tx)
     get lastFrameHex() { return lastFrameHex; },
     get prints() { return printLog.slice(); },
     wake,
+
+    /** The size for the all-wands dialog and advanced mode's narrow pane. */
+    setSmall(v) {
+      if (small === v) return;
+      small = v;
+      el.classList.toggle("small", v);
+      draw();
+    },
 
     /** Install the display game and its icons ({name: file text | duty[768]}). */
     async setGame(slug, src, icons = {}) {
@@ -321,14 +308,22 @@ _host.sim_state.set_radio_tx(_disp_tx)
 }
 
 export function createDisplaysPanel({ mount, room }) {
-  // The displays stand in the wand's controls pane, under the gesture
-  // buttons (wand-sim's "ctrl" slot).
+  // The displays stand beside the wand (wand-sim's "ctrl" slot).
   const shelf = document.createElement("div");
   shelf.className = "display-shelf";
   shelf.slot = "ctrl";
   room.wand.appendChild(shelf);
 
-  /** [{ dev, auto, card }] in order; auto = added for the game, taken away after it. */
+  const addBtn = document.createElement("button");
+  addBtn.type = "button";
+  addBtn.className = "add-display";
+  addBtn.innerHTML = `<span>?</span><img src="${PAUSED_PICTURE}" alt=""><b>Click to Add Display</b>`;
+  addBtn.addEventListener("click", () => {
+    addAwake()?.dev.el.querySelector(".rm").focus();
+  });
+  shelf.appendChild(addBtn);
+
+  /** [{ dev, auto }] in order; auto = added for the game, taken away after it. */
   let list = [];
   let game = null;
   let placedIn = null;
@@ -356,14 +351,11 @@ export function createDisplaysPanel({ mount, room }) {
 
   function draw() {
     room.panel("wands")?.redraw();
-    markPaired();
-  }
-
-  /** The wand shows its "Wand" label while a display stands beside it. */
-  function markPaired() {
-    const shown = !placedIn && list.length > 0
-      && (room.hasAttribute("advanced") || shelf.classList.contains("in-game"));
-    room.wand.toggleAttribute("paired", shown);
+    const advanced = room.hasAttribute("advanced");
+    addBtn.hidden = advanced || list.length > 0 || !!room.splatGame || room.wand.hasAttribute("preview");
+    for (const d of list) d.dev.setSmall(advanced || !!placedIn);
+    // The wand is named while a display stands beside it.
+    room.wand.toggleAttribute("paired", !placedIn && list.length > 0);
   }
 
   function freeMac() {
@@ -376,11 +368,14 @@ export function createDisplaysPanel({ mount, room }) {
   function wrap(d) {
     const rm = document.createElement("button");
     rm.type = "button";
-    rm.className = "wbtn small sq rm";
+    rm.className = "dev-btn rm";
     rm.setAttribute("aria-label", "Take this display away");
-    rm.innerHTML = icon("close", 15);
-    rm.addEventListener("click", () => remove(d));
-    d.dev.el.prepend(rm);
+    rm.innerHTML = icon("close");
+    rm.addEventListener("click", () => {
+      remove(d);
+      if (!addBtn.hidden) addBtn.focus();
+    });
+    d.dev.el.querySelector(".display-body").appendChild(rm);
   }
 
   function add(auto) {
@@ -403,38 +398,28 @@ export function createDisplaysPanel({ mount, room }) {
 
   function remove(d) {
     list = list.filter((x) => x !== d);
-    d.card?.remove();
     d.dev.destroy().catch((err) => console.error("icon display stop", err));
     draw();
   }
 
   function place(d) {
-    if (placedIn) {
-      d.card = document.createElement("div");
-      d.card.className = "wand-card display-card";
-      d.card.innerHTML = `<div class="chips"><span class="chip device-name display-name">Icon display</span></div>`;
-      // The remove button joins the card's label row, as on a wand card.
-      const rm = d.dev.el.querySelector(":scope > .rm");
-      if (rm) d.card.firstElementChild.appendChild(rm);
-      d.card.appendChild(d.dev.el);
-      d.card.classList.toggle("min", !!d.min);
-      addMinimize(d.card, d.card.firstElementChild, "Icon display");
-      d.card.querySelector(".min-btn")?.addEventListener("click", () => { d.min = d.card.classList.contains("min"); });
-      placedIn.appendChild(d.card);
-    } else {
-      shelf.appendChild(d.dev.el);
-    }
+    (placedIn || shelf).appendChild(d.dev.el);
+  }
+
+  /** A display that starts at once, or null when there are MAX_DISPLAYS. */
+  function addAwake() {
+    const d = add(false);
+    d?.dev.wake().catch((err) => console.error("icon display start", err));
+    return d;
   }
 
   draw();
   return {
     get displays() { return list.map((d) => d.dev); },
     get full() { return list.length >= MAX_DISPLAYS; },
-    /** "+ Add a display": a display that starts at once. */
-    add: () => {
-      const d = add(false);
-      d?.dev.wake().catch((err) => console.error("icon display start", err));
-    },
+    /** "+ Add a display". */
+    add: () => { addAwake(); },
+    refresh: draw,
 
     async sync(g, stale) {
       game = g;
@@ -468,14 +453,8 @@ export function createDisplaysPanel({ mount, room }) {
 
     placeIn(el) {
       placedIn = el;
-      markPaired();
-      for (const d of list) {
-        const rm = d.card?.querySelector(".chips .rm");
-        if (rm) d.dev.el.prepend(rm);
-        d.card?.remove();
-        d.card = null;
-        place(d);
-      }
+      for (const d of list) place(d);
+      draw();
     },
   };
 }
