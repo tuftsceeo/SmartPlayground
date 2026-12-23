@@ -5,7 +5,7 @@ Write pacing, response capture, WRITE_DONE status tracking, always-on
 error logging, button debouncing.
 
 Several OpenSplat instances can share the one ubluetooth.BLE() radio when a
-caller routes IRQ events to them (see Stations/SplatCompanion/Companion/splat_hub.py):
+caller routes IRQ events to them (splat_hub.py):
 
 - Disconnect and GATT events are acted on only when their conn_handle is
   this instance's.
@@ -59,7 +59,7 @@ NOTE_OFF = 0x01, 0x40
 # Button debounce
 _DEBOUNCE_MS = 80
 
-# Minimum ms between BLE writes to let Splat process each command
+# Minimum ms between BLE writes; splat_link.py sets its own value
 _WRITE_PACE_MS = 20
 
 # Max response notifications to keep in ring buffer
@@ -351,9 +351,8 @@ class OpenSplat():
                 print("Subscription failed: %s" % str(e))
 
     def _write_command(self, data):
-        """Write command with pacing. Refuses 02 00 and 04 00: each mutes the
-        Splat until the next playSound, even across a power cycle (known_issues/
-        2026-12-03-splat-soundoff-alltasksoff-mute.md)."""
+        """Write command with pacing."""
+        # 02 00 and 04 00 mute a Splat: known_issues/2026-12-03-splat-soundoff-alltasksoff-mute.md
         if len(data) > 1 and data[0] in (0x02, 0x04) and data[1] == 0x00:
             print("  [ERR] Splat command %02X 00 refused: it mutes the Splat" % data[0])
             return False

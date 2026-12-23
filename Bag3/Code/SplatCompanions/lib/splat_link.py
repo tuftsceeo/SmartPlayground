@@ -1,8 +1,7 @@
 """
 splat_link.py -- non-blocking BLE link to one Splat
 ===================================================
-SplatLink subclasses OpenSplat (lib/ble_splat.py; diverged from
-Bag3/Code/lib/ble_splat.py, which can still send the two mute commands) and
+SplatLink subclasses OpenSplat (lib/ble_splat.py) and
 replaces its blocking connect() with a state machine advanced by
 service(now), so the main loop keeps polling ESP-NOW while BLE scans,
 connects, discovers services, and reconnects.
@@ -35,9 +34,8 @@ import ble_splat
 from ble_splat import OpenSplat
 
 # Minimum ms between two commands to one Splat, switch reads and keepalives
-# included: a Splat occasionally drops a command that arrives 20-30 ms after
-# the previous one. ble_splat._write_command reads this module global on
-# every write.
+# included. A cautious value: the Splat's real limit is not measured.
+# ble_splat._write_command reads this module global on every write.
 ble_splat._WRITE_PACE_MS = 50
 
 

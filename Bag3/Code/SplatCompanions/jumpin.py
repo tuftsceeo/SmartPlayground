@@ -1,11 +1,11 @@
 """
-jumpin.py -- Mini Splat Companion test game (one Splat)
+jumpin.py -- Splat Companion test game (one Splat)
 ========================================================
 Wand-contract game: play(nfc, leds, buz, accel, i2c, enow, batt, splats).
-Declares SPLATS_LOCAL = 1, so main.py hands it the mini's GameSplats. The
+Declares SPLATS_LOCAL = 1, so main.py hands it the GameSplats. The
 Splat may connect after the game starts.
 
-At start the Splat gets a random color and the cat sound. Held: the Splat
+A color and a sound are picked at the start. Held: the Splat
 shows the color, the sound plays on the press; released: one light of that
 color spins (waiting()), so the Splat is never dark.
 Every change broadcasts {"type": "jumpin", "from": "splat", "unit": 0,
@@ -28,7 +28,7 @@ _COLORS = (
     ("turnyellow", (60, 40, 0)),
     ("turnwhite", (40, 40, 40)),
 )
-_SOUNDS = ("cat",)      # the user's pick for testing (2026-12-02)
+_SOUNDS = ("cat",)
 _TONES = (392, 523, 659, 784, 988, 1175)
 DARK = (0, 0, 0)
 

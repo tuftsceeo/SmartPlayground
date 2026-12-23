@@ -14,7 +14,7 @@ import time
 try:
     from espnow_manager import get_unique_id    # the radio address
 except ImportError:
-    from machine import unique_id as get_unique_id   # devices not yet updated
+    from machine import unique_id as get_unique_id
 
 SPLATS_LOCAL = 1
 LOOP_MS = 20

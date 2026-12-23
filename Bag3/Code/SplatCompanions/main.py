@@ -1,13 +1,12 @@
 """
 Mini Splat Companion: one Splat <-> the playground. XIAO ESP32-C6, 3 NeoPixels.
-Forked from Wand Module/main.py (see README.md); hubtype.txt = splat_mini.
+hubtype.txt = splat_mini.
 hubtype.txt = splat_capsule: M5Stack Capsule, one LED (README "Capsule companion").
 """
 
 # Radio prewarm, before any other import (AGENTS.md: nothing may allocate
 # before the radio claims its memory). ESP-NOW first, then BLE: BLE first
-# fails with "WiFi Out of Memory". ONBOARD antenna: GPIO14 = 0 (the Wand
-# prewarm uses 1 = external). Same rxbuf as lib/espnow_manager.py.
+# fails with "WiFi Out of Memory". ONBOARD antenna: GPIO14 = 0. Same rxbuf as lib/espnow_manager.py.
 try:
     import network, espnow
     from machine import Pin
@@ -52,14 +51,12 @@ MINI_VERSION = "0.2.0"
 PULL_HUB = "splat_companion"
 STATUS_KIND = "splat_companion"
 FIND_MS = 5000          # Find Me: show the ID colour this long
-FIND_SOUND = "cat"      # the user's pick (2026-12-02); also clears a mute
-# No light sensor: a fixed brightness.MULTIPLIER stands in for the wand's
-# OPT3002 calibration. The leds wrapper applies it to every pixel write.
-FIXED_BRIGHTNESS = 0.1   # user 2026-12-02: 0.5 was far too bright
-# ID code: 8 colours, not the 12 ID_COLORS. Set by eye against a wand
-# 2026-12-03 (two companions, a gap between lights): each value is the tuned
-# peak pixel x 17, so 0.6 (BREATH_HI) x 0.1 (FIXED_BRIGHTNESS) brings it back to
-# that pixel (red 7, 0, 0; purple 5, 0, 8). Dimmer than before by design.
+FIND_SOUND = "cat"      # a sound also clears a mute
+# No light sensor, so a fixed brightness.MULTIPLIER. The leds wrapper applies it to every pixel write.
+FIXED_BRIGHTNESS = 0.1
+# ID code: 8 colours, not the 12 ID_COLORS, matched by eye to a wand. Each value
+# is the tuned peak pixel x 17, so 0.6 (BREATH_HI) x 0.1 (FIXED_BRIGHTNESS)
+# brings it back to that pixel (red 7, 0, 0; purple 5, 0, 8).
 ID_CODE_COLORS = ("RED", "YELLOW", "GREEN", "CYAN", "BLUE", "PURPLE", "WHITE", "PINK")
 ID_RGB = {"RED": (119, 0, 0), "YELLOW": (119, 85, 0), "GREEN": (0, 119, 0),
           "CYAN": (0, 119, 102), "BLUE": (0, 0, 136), "PURPLE": (85, 0, 136),
@@ -201,8 +198,8 @@ def _is_arity_error(e):
 
 
 def _start_play(play_func, name, enow, batt, net):
-    """Call play(nfc, leds, buz, accel, i2c, enow, batt, net), tolerating the
-    older six- and seven-parameter games (same rule as the Wand's)."""
+    """Call play(nfc, leds, buz, accel, i2c, enow, batt, net), tolerating
+    six- and seven-parameter games."""
     args = (nfc_stub, leds_stub, buz_stub, accel_stub, i2c, enow, batt, net)
     code = getattr(play_func, "__code__", None)
     n = getattr(code, "co_argcount", None) if code is not None else None
@@ -230,8 +227,7 @@ def _splat_decls(mod):
 
 
 def _run_games(name, enow, batt):
-    """Run a game and chain start_game force-switches without going idle.
-    Find Me ends the game, shows the ID, then relaunches it from its start."""
+    """Run a game and chain start_game force-switches without going idle."""
     global _running
     while is_game(name):
         try:
@@ -242,7 +238,6 @@ def _run_games(name, enow, batt):
             _game_fail(name, e)
             return
         if lobby:
-            # Lobby and host games need pairing/lobby machinery the mini lacks.
             print("  [REFUSED] %s is a lobby/host game; the mini has no lobby" % name)
             _emit({"type": "error", "where": "game_load", "slug": name,
                    "err": "lobby/host game unsupported on splat_mini"})
@@ -453,8 +448,8 @@ def _take_join(enow, data):
 def _id_code_names(b):
     """The companion ID code from address bytes b (message-format.md, "Splat
     companion ID code"): the last 3 bytes as one number, read as 3 base-8
-    digits (lowest first) over ID_CODE_COLORS. All of a batch share b[-3], so
-    the old per-byte rule gave every companion the same light 1 (2026-12-02)."""
+    digits (lowest first) over ID_CODE_COLORS. Companions of one batch share
+    b[-3], so the bytes are never used one by one."""
     n = len(ID_CODE_COLORS)
     v = ((b[-3] << 16) | (b[-2] << 8) | b[-1]) >> 2   # ESP32 MACs end in a multiple of 4
     i1 = v % n
@@ -517,12 +512,12 @@ def _find_me(enow):
 
 
 # ── Status on the 3 pixels: always the ID code, idle and in games ──
-# Light 1..3 = c1..c3 (_id_code), regular colours under the 0.5 library scalar.
+# Light 1..3 = c1..c3 (_id_code), under the FIXED_BRIGHTNESS scalar.
 # Splat not paired: steady at BREATH_HI. Paired: breathes BREATH_LO..BREATH_HI, a
-# sine of BREATH_MS (as Bag2 leds.breathe, time-based). Battery at or below
+# sine of BREATH_MS. Battery at or below
 # LOW_SOC: all 3 blink red 3 times every LOW_EVERY_MS, over the code. Redrawn
 # at most every BREATH_STEP_MS, from the idle loop and from a game's enow.poll().
-BREATH_LO = 0.45   # was 0.30: colours washed out at the dim end (2026-12-02)
+BREATH_LO = 0.45   # lower levels wash the colours out
 BREATH_HI = 0.60
 BREATH_MS = 3000
 BREATH_STEP_MS = 40
@@ -560,7 +555,7 @@ def _status_pixels(code, linked, soc, now_ms):
 
 
 def _claimed(now_ms):
-    """New cls taken: hold the lights green ~600 ms (the wand's claim check),
+    """New cls taken: hold the lights green ~600 ms,
     drawn by _status_tick so nothing blocks; status resumes after."""
     global _claim_until
     _claim_until = time.ticks_add(now_ms, 600)
@@ -608,7 +603,7 @@ def _boot():
         sys.print_exception(e)
     import device_cfg    # after the radio claim
     import brightness
-    brightness.set_multiplier(FIXED_BRIGHTNESS)   # where the wand calibrates
+    brightness.set_multiplier(FIXED_BRIGHTNESS)
     global cfg
     cfg = device_cfg.load()
     enow.cls = cfg.get("cls")
@@ -645,7 +640,7 @@ def _boot():
     return enow, batt, last_soc
 
 
-GRACE_S = 2     # as the Wand: a Ctrl-C window before main() takes the board
+GRACE_S = 2     # a Ctrl-C window before main() takes the board
 
 
 def _boot_grace(drain):

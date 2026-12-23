@@ -1,15 +1,13 @@
 """
 mini_splat.py -- the mini's one Splat link, and the `splats` game argument
 ===========================================================================
-Replaces the Wand's card-based pairing (lib/splatpair.py): there is no NFC
-here, so the mini connects to the first Splat it sees advertising by name,
+The companion connects to the first Splat it sees advertising by name,
 after a random wait of up to CONNECT_JITTER_MS so that companions switched on
 together do not all try the same Splat at once. Nothing is kept: every boot
 starts unpaired, and a failed attempt or a dropped link forgets the Splat and
-searches again (user 2026-12-03: a battery swap must just work). A connected
+searches again, so a battery swap just works. A connected
 Splat stops advertising (splat_hub.close_all), so another companion cannot
-find it. Older builds pinned the Splat in /splat_mac.txt; it is deleted at
-boot.
+find it. A saved /splat_mac.txt is deleted at boot.
 
 Import only after the radio is up (main.py's prewarm and ESPNowManager.init).
 """
@@ -21,16 +19,15 @@ import time
 from splat_hub import SplatHub
 from splat_api import SplatGroup
 
-MAC_PATH = "/splat_mac.txt"     # older builds' pin; deleted at boot, never read
+MAC_PATH = "/splat_mac.txt"     # deleted at boot, never read
 CONNECT_JITTER_MS = 1500       # random wait before each connect attempt
 PAIR_SETTLE_MS = 5000          # link up this long before the ID code is shown
-UNIT_DRAIN = 8                 # events taken per poll(), as splatpair.UNIT_DRAIN
+UNIT_DRAIN = 8                 # events taken per poll()
 GLOW = (0, 12, 24)             # dim blue on the Splat when no ID code is set
 # The Splat's 14 LEDs in 3 segments for the companion's ID code (c1, c2, c3).
-# Left / middle / right bands, 4/3/3 LEDs, chosen on hardware 2026-12-03 so
-# neighbouring colours do not blend in the diffuser (bottom and lower-right
-# tips, upper-right and top tips left dark). splatmap on hardware: indexes run clockwise from the lower-left
-# arm, each arm an inner (even) + outer (odd) pair: 0-1 lower-left, 2-3 left,
+# Left / middle / right bands, 4/3/3 LEDs, so neighbouring colours do not
+# blend in the diffuser (bottom and lower-right tips, upper-right and top tips
+# stay dark). Indexes run clockwise from the lower-left arm, each arm an inner (even) + outer (odd) pair: 0-1 lower-left, 2-3 left,
 # 4-5 top, 6-7 upper-right, 8-9 right, 10-11 lower-right, 12-13 bottom.
 SEGMENTS = ((0, 1, 2, 3), (4, 6, 12), (8, 9, 10))
 
@@ -161,8 +158,8 @@ class MiniSplat:
         self.group.color("turnoff")
 
     def pause_search(self):
-        """No discovery scan while a game runs: at 100% duty it starved
-        ESP-NOW on the C6 (splatpair.pause_search). A Splat with a known
+        """No discovery scan while a game runs: at 100% duty it starves
+        ESP-NOW on the C6. A Splat with a known
         address still reconnects."""
         h = self.hub
         if h.discovering:
@@ -183,8 +180,7 @@ class MiniSplat:
 
 
 class GameSplats:
-    """The 'splats' play() argument of a SPLATS_LOCAL game (same shape as
-    Wand Module/lib/splatpair.py GameSplats).
+    """The 'splats' play() argument of a SPLATS_LOCAL game.
 
     count    1
     unit(i)  the Splat: color / note / note_off / sound / play / waiting

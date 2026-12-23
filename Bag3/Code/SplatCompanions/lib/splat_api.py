@@ -1,29 +1,19 @@
 """
-splat_api.py -- the `splat` object games receive
-==================================================
-play(splat, leds, enow, batt=None) games get a SplatGroup instead of the
-wand's five hardware objects: there is no NFC, buzzer, motor or
-accelerometer here, and the Splats themselves are BLE, not local
-peripherals.
+splat_api.py -- the Splat calls games use
+=========================================
+SplatAPI drives one Splat over its splat_link.SplatLink; a game gets it as
+splats.unit(0) (mini_splat.GameSplats). SplatGroup holds one SplatAPI per
+link of a splat_hub.SplatHub: its calls act on every Splat, poll() reports a
+press or release from any of them with last_index saying which, and unit(i)
+is one Splat's own SplatAPI.
 
-SplatGroup drives every Splat this station is configured for (hubtype.py
-max_splats / splat_macs; 4 by default) through one SplatAPI per Splat:
-color/sound/note/note_off/play act on all of them, poll() reports a press or
-release from any of them with last_index saying which, and unit(i) is one
-Splat's own SplatAPI. With one Splat it behaves exactly as that Splat's
-SplatAPI.
+poll() must run every loop iteration: it alone services the BLE link, the
+button debounce, note stops and waiting(). The idle loop and the running
+game take turns, so exactly one loop polls at a time.
 
-A game MUST call splat.poll() every loop iteration, exactly as it polls
-enow. main.py hands the same SplatGroup to the idle loop (companion.py)
-and to each game in turn, so exactly one loop polls it at a time and
-nothing else services the BLE links, their keepalives or their button
-debounce.
-
-This file is the single source of the action vocabulary below.
-ChatBroadcast's js/splat/splatActions.js is generated from it by
-ChatBroadcast/tools/sync_splat_actions.py -- run that after editing any of
-COLOR_RGB, NOTE_VALUES or ANIMAL_SOUNDS (--check reports drift). The names
-are the Bag2 wand's action-card names.
+The action names below are the action-card names. ChatBroadcast's
+splatActions.js takes them from Wand Module/lib/splat_api.py
+(ChatBroadcast/tools/sync_splat_actions.py), so change a name there too.
 """
 
 import time
@@ -43,7 +33,7 @@ COLOR_RGB = {
 }
 
 # The 14 Splat LEDs: even indexes are the inner ring, odd the outer points;
-# 0-6 the left half, 7-13 the right (left/right not yet checked on a Splat).
+# 0-6 the left half, 7-13 the right (the halves are not verified on a Splat).
 LED_PARTS = {
     "inner": (0, 2, 4, 6, 8, 10, 12),
     "outer": (1, 3, 5, 7, 9, 11, 13),
@@ -51,10 +41,8 @@ LED_PARTS = {
     "right": (7, 8, 9, 10, 11, 12, 13),
 }
 
-# name -> (note value, octave offset). Values from the Jan 2026 wand-side
-# controller (Bag2 SP_NOTE_MAP), which played a scale on bench Splats
-# 2026-12-03. The older values (0..11, velocity 127, instrument 17) are not
-# used: results with them were inconsistent.
+# name -> (note value, octave offset). The Splat's own numbers, not semitones;
+# with the NOTE_ settings below they play a C major scale.
 NOTE_VALUES = {
     "note_c": (1, 0), "note_d": (3, 0), "note_e": (6, 0), "note_f": (7, 0),
     "note_g": (10, 0), "note_a": (13, 0), "note_b": (15, 0),
@@ -72,21 +60,15 @@ NOTE_OCTAVE = 4
 NOTE_VELOCITY = 255
 NOTE_INSTRUMENT = 16
 SOUND_VOLUME = 255
-# Bench testing: a file /splat_volume.txt on the companion (e.g. "0") sets
-# the volume instead; delete it for games. The volume is sent (setVolume) on
-# every connect. Note: volume 0 is quiet, not silent.
+# Sent (setVolume) on every connect. For bench tests a file /splat_volume.txt
+# on the companion overrides it; delete it for games. 0 is quiet, not silent.
 try:
     with open("/splat_volume.txt") as _f:
         SOUND_VOLUME = max(0, min(255, int(_f.read().strip())))
 except (OSError, ValueError):
     pass
-# note(): every call plays a short note. The previous one is stopped first and
-# each note is stopped (noteOff) NOTE_MS after it starts, from poll(), so a
-# game never needs to stop it. User rule: a note off within 1 s; only a held
-# note may be longer. There is no call that silences a Splat: the commands
-# 02 00 and 04 00 mute it until the next playSound, even across a power cycle,
-# and ble_splat._write_command refuses them (known_issues/2026-12-03-splat-
-# soundoff-alltasksoff-mute.md).
+# note(): poll() stops the note this long after it starts. A note lasts at most
+# 1 s; only a held one may be longer.
 NOTE_MS = 400
 # note(name, hold=True): the note keeps sounding until note_off() or the next
 # note -- press starts it, release stops it. HOLD_MAX_MS stops it if the
@@ -97,8 +79,8 @@ HOLD_MAX_MS = 3000
 STOP_RETRY_MS = 100
 # waiting(): one lit LED steps around the inner ring every SPIN_MS (>= 300),
 # 2 setLEDs writes per step, from poll(). Any color/sound/note/play stops it;
-# note_off() does not. Shows that a game is running and waiting for a press
-# (user 2026-12-03: a Splat in a game is never dark).
+# note_off() does not. A Splat in a game is never dark: this shows that the
+# game is running and waiting for a press.
 SPIN_MS = 400
 KEEPALIVE_MS = 60000   # a spare: readSwitches already gives constant traffic
 SWITCH_POLL_MS = 150         # readSwitches cadence while ready; 0 = off
@@ -129,9 +111,7 @@ class SplatAPI:
         """Service the BLE link; return "press", "release", or None.
 
         Only the most recent debounced edge is reported when more than one
-        arrived since the last poll() -- a game loop that polls every
-        `time.sleep_ms(1)` iteration never falls behind enough for that to
-        matter in practice.
+        arrived since the last poll(), so a slow loop can miss a short press.
 
         A link lost while the Splat is pressed returns "release" at once: the
         real one can never arrive. If it is still pressed after a reconnect,
@@ -319,7 +299,7 @@ class SplatGroup:
 
     @property
     def count(self):
-        """Splats this station is configured for (not how many are up)."""
+        """Splats configured (not how many are up)."""
         return len(self.units)
 
     @property
