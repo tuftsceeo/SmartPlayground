@@ -798,6 +798,7 @@ export class DistributeOverlay {
   async openUpdate(row) {
     const one = KINDS[row.kind] ? kindName(row.kind).toLowerCase() : "device";
     this._back = { mac: row.mac, act: "button.dist-badge" };
+    this.el("fw-device-icon").innerHTML = iconSvg(kindIcon(row.kind), { size: 20 });
     const paint = (picks) => {
       this.el("fw-title").textContent = `${displayName(row)} needs a firmware update`;
       this.el("fw-text").textContent = `This ${one} is on older firmware`
@@ -848,6 +849,7 @@ export class DistributeOverlay {
     if (!slug) return;
     if (!p.extra.includes(slug)) p.extra.push(slug);
     if (p.slugs.size < PUSH_MAX) p.slugs.add(slug);
+    input.value = "";
     this.render();
     this.el("dist-replace").querySelector(".dist-push-input")?.focus();
   }

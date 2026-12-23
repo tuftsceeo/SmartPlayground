@@ -39,8 +39,8 @@ async function got(app, cmd, n = 1) {
 const focused = (page, sel) => page.waitForFunction((s) => document.activeElement?.matches(s), sel);
 
 /** Freeze dance is sent to the hub and "Send to wands" has its list. */
-async function devices(app, wands = NEARBY_WANDS) {
-    await app.hub.set({ games: [], active: null, wands });
+async function devices(app, wands = NEARBY_WANDS, games = []) {
+    await app.hub.set({ games, active: null, wands });
     await app.openSaved(0);
     await app.connectHub();
     await app.page.click("#btn-send-box");
@@ -120,8 +120,13 @@ await t("paper remote: Push games sends the chosen list", {}, async (app, page) 
     assert.equal(await page.locator(`${row(SPLAT.mac)} .dist-code i`).count(), 3);
     await says(page, `${row(SPLAT.mac)} .dsub`, "Splat host");
     await page.click(`${row(REMOTE.mac)} .dist-push`);
-    await page.fill(".dist-push-input", "tag");
-    await page.keyboard.press("Enter");
+    for (const name of ["freeze_dance", "tag"]) {          // one on the list already, then a new one
+        await page.focus(".dist-push-input");
+        await page.keyboard.type(name);
+        await page.keyboard.press("Enter");
+        assert.equal(await page.inputValue(".dist-push-input"), "");
+        await focused(page, ".dist-push-input");
+    }
     await page.click('[data-act="push"]');
     assert.deepEqual((await got(app, "fleet.set")).gm.sort(), ["freeze_dance", "tag"]);
 });
@@ -217,6 +222,19 @@ await t("needs update: what to pick in Flasher, and back to the same list", {}, 
     assert.equal((await sent(app, "fleet.scan")).length, scans, "no new scan");
 });
 
+await t("needs update: the device has its own picture", {}, async (app, page) => {
+    const old = { ...SPLAT, mac: "A0:B7:65:AA:00:03", v: "0.1.0" };
+    await devices(app, [...NEARBY_WANDS, old]);
+    for (const mac of [OLD, old.mac]) {
+        const drawn = await page.locator(`${row(mac)} .dicon svg`).innerHTML();
+        await page.click(`${row(mac)} button.dist-badge`);
+        await app.waitFor("firmware-overlay");
+        assert.equal(await page.locator("#fw-device-icon svg").innerHTML(), drawn);
+        await page.click("#btn-fw-back");
+        await app.waitFor("firmware-overlay", false);
+    }
+});
+
 await t("needs update: Open Flasher opens a new tab", {}, async (app, page) => {
     await devices(app);
     await page.click(`${row(OLD)} button.dist-badge`);
@@ -252,7 +270,10 @@ const MANY = [...NEARBY_WANDS, REMOTE, SPLAT, { ...SPLAT, mac: "A0:B7:65:AA:00:0
     { mac: "A0:B7:65:AA:00:04", kind: "icon_display", battery: 100, rssi: -90, cls: HOST, nk: "WWWWWWWW", g: [], v: "0.1.0", sh: "HEART", co: "RED" },
     { ...NEARBY_WANDS[0], g: [["a_one", 1, "p"], ["b_two", 1, "p"], ["c_three", 1, "p"]] }]
     .filter((w, i, all) => all.findLastIndex((x) => x.mac === w.mac) === i);
-const SIZES = [[390, 844], [820, 1180], [1440, 600], [1440, 900], [1920, 1080], [820, 600], [390, 664]];
+// Names as long as they can be, and enough games for the "holds N games" note.
+const LONG = ["rainbow_marathon", "wwwwwwwwwwwwwwww"];
+const GAMES = Array.from({ length: 14 }, (_, i) => ({ slug: LONG[i] || `game_${i}`, name: LONG[i] || `game_${i}` }));
+const SIZES = [[390, 844], [820, 1180], [1024, 768], [1440, 600], [1440, 900], [1920, 1080], [820, 600], [390, 664]];
 for (const [width, height] of SIZES) {
     const small = width < 1200 && height < 700;
     await t(`fits at ${width}x${height}`, { viewport: { width, height } }, async (app, page) => {
@@ -263,8 +284,11 @@ for (const [width, height] of SIZES) {
             if (shots) await page.screenshot({ path: `${shots}/${width}x${height}_${name}.png` });
             await fits(page, id, { scrolls: small });
             assert.deepEqual(await overlaps(page), [], name);
+            assert.deepEqual(await page.locator("#dist-replace button").evaluateAll((all) => all
+                .filter((b) => b.scrollWidth > b.clientWidth).map((b) => b.textContent)), [], `${name}: words outside a button`);
         };
-        await devices(app, MANY);
+        await devices(app, MANY, GAMES);
+        await says(page, "#dist-note", "holds 15 games");
         await look("distribute-overlay", "pick");
         await page.click(`${row(PIP)} .dist-edit`);
         await look("distribute-overlay", "edit");

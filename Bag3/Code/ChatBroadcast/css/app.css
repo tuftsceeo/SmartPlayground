@@ -1807,9 +1807,10 @@ body.no-serial .no-serial-banner { display: flex; }
 .dist-replace-head p { margin: 0 0 12px; font-size: 14px; color: var(--ink-soft); }
 .dist-replace-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 .dist-replace-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 44px; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 14px; background: #fff; cursor: pointer; text-align: left; font: 800 15px 'Nunito', ui-rounded, system-ui, sans-serif; color: var(--ink-soft); }
-.dist-push-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.dist-push-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px; }
 .dist-push-opt { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 14px; background: #fff; cursor: pointer; text-align: left; font: 800 15px 'Nunito', ui-rounded, system-ui, sans-serif; color: var(--ink-soft); }
 .dist-push-opt.on { border-color: var(--sky); background: var(--sky-wash); color: var(--sky-ink); }
+.dist-push-opt span { min-width: 0; overflow-wrap: anywhere; }
 .dist-push-opt svg { flex: none; }
 .dist-push-opt:disabled { opacity: .5; cursor: not-allowed; }
 .dist-push-opt small { margin-left: auto; font-weight: 600; color: var(--ink-soft); }
@@ -1986,10 +1987,17 @@ body.ui-advanced .plug-tile.advanced-only { display: flex !important; }
 @media (min-width: 1200px) and (max-height: 760px) {
     body:has(.overlay-view:not(.hidden)) .toasts { align-items: flex-start; }
     body:has(.overlay-view:not(.hidden)) .toast { max-width: calc((100vw - 520px) / 2 - 32px); }
-    body:has(#distribute-overlay:not(.hidden)) .toast { max-width: calc((100vw - 640px) / 2 - 32px); }
 }
 @media (max-width: 1199px) and (max-height: 700px), (max-width: 520px) and (max-height: 860px) {
     body:has(.toast:not(.hidden)) .overlay-view { padding-bottom: 136px; }
+}
+/* "Send to wands" is up to 806px tall, so it meets them on taller windows too. */
+@media (min-width: 1200px) and (max-height: 1060px) {
+    body:has(#distribute-overlay:not(.hidden)) .toasts { align-items: flex-start; }
+    body:has(#distribute-overlay:not(.hidden)) .toast { max-width: calc((100vw - 640px) / 2 - 32px); }
+}
+@media (max-width: 1199px) and (max-height: 1060px) {
+    body:has(.toast:not(.hidden)) :is(#distribute-overlay, #firmware-overlay) { padding-bottom: 136px; }
 }
 .toast.saved { background: var(--white); }
 .toast.busy { background: var(--sky-wash); }
