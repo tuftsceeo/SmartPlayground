@@ -6,7 +6,7 @@
  */
 
 import { state, setState, onStateChange } from "./state/store.js";
-import { doc, resetDoc, releaseSource, overlayToObject, overlayFromObject, pushUndoSnapshot, popUndo } from "./state/doc.js";
+import { doc, resetDoc, releaseSource, overlayToObject, overlayFromObject, pushUndoSnapshot, popUndo, markKept } from "./state/doc.js";
 
 import {
   decodeToWorking,
@@ -159,6 +159,7 @@ class App {
   loadFromLibrary(name, pixels) {
     doc.rasterPixels = pixels.map((p) => p.slice());
     doc.overlay.clear();
+    doc.undoStack = []; // the last icon's strokes are not this one's to undo
     doc.source = null;
     // A stored icon is a map, not a photo. Without clearing these the panel
     // keeps showing -- and offering to crop -- whichever image happened to be
@@ -179,6 +180,12 @@ class App {
       customPaletteColors: [],
     });
     this.recomputePixelsFromOverlay();
+    markKept();
+  }
+
+  /** Back to the pixels as opened or last saved. */
+  discardChanges() {
+    if (doc.keptPixels) this.loadFromLibrary(state.iconName, doc.keptPixels);
   }
 
   // ── device wiring ───────────────────────────────────────────────────
@@ -404,6 +411,7 @@ class App {
       showToast(String(e.message || e), { kind: "error" });
       return;
     }
+    markKept();
     this.library?.refreshList?.(saved);
 
     // Embedded, saving means "into the open game" and stops there: the only
@@ -476,6 +484,7 @@ class App {
       showToast(`Library save failed: ${reply.error || res.status}`, { kind: "error" });
       return;
     }
+    markKept();
     let where = `saved ${name} to the icon library`;
     if (state.deviceRunning) {
       try {
@@ -933,6 +942,7 @@ class App {
     doc.transform = xform;
     const { imageData } = renderWorking(source, xform);
     this.applyLoad(imageData, null, DEFAULT_MAX_SEGMENTS, name, null);
+    markKept();
 
     if (needsFraming) this.openCropTool();
   }

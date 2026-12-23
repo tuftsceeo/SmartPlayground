@@ -23,6 +23,7 @@ export const doc = {
 
   rasterPixels: null, // Array<[r,g,b]>, post connect-pass, PRE overlay/floor (tier T4 cache)
   pixels: null, // Array<[r,g,b]>, post overlay+floor -- what's actually shown/exported
+  keptPixels: null, // `pixels` as opened or last saved; an edit, a crop too, differs from it
   winner: null, // Int16Array(256), segment id per cell or -1
 
   existingMap: null, // the loaded maps/<name>.json, or null
@@ -45,6 +46,16 @@ export function resetDoc() {
   doc.pixels = null;
   doc.winner = null;
   doc.existingMap = null;
+}
+
+/** The open icon is now as opened or saved: nothing would be lost. */
+export function markKept() {
+  doc.keptPixels = doc.pixels; // never changed in place: each edit makes a new array
+}
+
+export function hasUnsavedPixels() {
+  if (!doc.pixels || doc.pixels === doc.keptPixels) return false;
+  return doc.pixels.some((rgb, i) => rgb.some((c, k) => c !== doc.keptPixels?.[i]?.[k]));
 }
 
 /** Free the previous source's ImageBitmap + object URL before loading a new one. */
