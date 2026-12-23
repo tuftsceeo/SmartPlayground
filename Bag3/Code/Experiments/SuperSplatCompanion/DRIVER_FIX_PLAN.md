@@ -1,7 +1,18 @@
-# Splat driver fix: planned, not started
+# Splat driver fix: queue work planned, not started
 
-**Bag3 experiment: super splat companion.** Written 2026-12-22. No firmware has been changed. Needs the
-user's go-ahead before any code.
+**Bag3 experiment: super splat companion.** Written 2026-12-22, updated 2026-12-23. The queue work below
+(changes 1 to 4 and 6) needs the user's go-ahead before any code.
+
+**Approved by the user on 2026-12-23, done separately** on branch `claude/splat-library-cleanup`:
+- `off()` is deleted from the driver, with no version kept for older saved games. Games use `note_off()`
+  and `color("turnoff")`.
+- `soundOff` is never used: it mutes the Splat, even after a power cycle. That branch removes it and
+  `allTasksOff` from the live driver.
+- A `noteOff` is kept and retried until it is accepted, and sent after a reconnect.
+- Splat Piano holds until release or a maximum, with no "reset" and no sleeps.
+
+Build the queue on top of that branch. Evidence:
+`docs_and_design/2026-12-23-splat-command-map-and-knowledge-audit.md` on `claude/splat-knowledge-audit`.
 
 **Goal:** no lost presses, and no colour or sound skipped by our code, for 1 to 12 Splats on one hub.
 
@@ -45,15 +56,17 @@ record problems 1 and 2. Simulated losses are in `README.md`, from `tools/tapsim
 
 **3. Retry refused writes** (`lib/splat_link.py`)
 - Leave the command at the head of the queue and try again after 10 ms, 3 times. Then count a failure.
-- Clear the queue when the link drops.
+- Clear the queue when the link drops, except a `noteOff` for a note that is still playing. Send that
+  first after a reconnect. A `noteOff` is never given up while the link is up.
 
 **4. Time notes from when they are sent** (`lib/splat_api.py`)
 - `NOTE_MS` and `HOLD_MAX_MS` start when the note leaves the queue, not when the game calls `note()`.
-- `off()` clears waiting game commands, then queues note-off and LEDs off.
+- At game end the runtime clears waiting game commands, then queues `noteOff` and all LEDs to black.
 
 **5. Remove the sleeps from Splat Piano** (`splat_piano.py`)
 - Required, not optional: the queue only moves when `poll()` runs, so a game that sleeps holds it up.
-- The 150 ms gap after a reset was added so the note replays. Keep it as a queue delay of 150 ms.
+- Done on `claude/splat-library-cleanup`. The 150 ms "reset" is very likely a leftover from before the mute
+  was found, so do not carry it into the queue. A five-press hardware test should confirm.
 - Check for other sleeps: `main.py` sleeps 120 ms on an idle press.
 
 **6. Count what happens** (`lib/splat_link.py`)
