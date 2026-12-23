@@ -540,11 +540,13 @@ class App {
     /** A new, empty drawing has no name yet: give it one before it is kept.
      * @returns {boolean} false, with a message, when nothing is drawn */
     nameNewIcon(api) {
-        if (api.getState().name) return true;
+        const named = api.getState().name;
+        if (named && getIcon(named)) return true;
         if (!api.doc.getPixels().some((rgb) => rgb.some(Boolean))) {
             toast('Nothing to save yet. Draw or open an icon first.', true);
             return false;
         }
+        if (named) return true; // a missing icon, now drawn
         let name = 'my_icon';
         for (let n = 2; getIcon(name); n++) name = `my_icon_${n}`;
         api.doc.rename(name);
@@ -594,6 +596,8 @@ class App {
         moreBtn?.addEventListener('click', () => {
             const open = panel.classList.toggle('hidden') === false;
             moreBtn.setAttribute('aria-expanded', String(open));
+            // In a narrow column the card scrolls and would cut the menu off.
+            if (open) panel.scrollIntoView({ block: 'nearest' });
         });
         document.addEventListener('click', (e) => {
             if (!e.target.closest('#icon-more-panel, #btn-icon-more')) this.closeIconMenu();

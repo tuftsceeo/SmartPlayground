@@ -26,13 +26,13 @@ const errors = [];
 const done = async (app) => { errors.push(...app.errors); await app.close(); };
 
 /** The Icons tab of a saved game that uses `icons`. */
-async function openIcons(icons, o = {}) {
+async function openIcons(icons, o = {}, first = icons[0] || null) {
     const app = await openApp(browser, { origin: server.origin, pyodide, web: process.argv.includes("--web"),
         saved: [iconsGame(icons)], ...o });
     await app.openSaved();
     await app.page.click("#btn-icons-view");
     const t = tab(app.page);
-    await t.editing(icons[0] || null);
+    await t.editing(first);
     return { app, page: app.page, t };
 }
 
@@ -200,8 +200,21 @@ try {
     assert.deepEqual(await t.list(), ["my_icon custom"]);
     await done(app);
 
+    // Saving a missing icon before anything is drawn keeps it missing.
+    ({ app, page, t } = await openIcons(["dance_floor"], {}, null));
+    await t.item("dance_floor").click();
+    await t.editing("dance_floor");
+    await page.click("#btn-icon-save");
+    await t.toast("Nothing to save yet. Draw or open an icon first.");
+    assert.deepEqual(await t.list(), ["dance_floor missing"]);
+    await t.draw();
+    await page.click("#btn-icon-save");
+    await t.toast("Saved “dance_floor” into this game");
+    assert.deepEqual(await t.list(), ["dance_floor custom"]);
+    await done(app);
+
     // -- Window sizes ---------------------------------------------------------
-    for (const [width, height] of [[390, 844], [820, 600], [820, 1180], [1200, 800], [1440, 600], [1920, 1080]]) {
+    for (const [width, height] of [[390, 667], [390, 844], [768, 600], [820, 600], [820, 1180], [1024, 768], [1200, 800], [1440, 600], [1920, 1080]]) {
         ({ app, page, t } = await openIcons(["music", "snowflake", "my_sun", "dance_floor"], { viewport: { width, height } }));
         const at = `${width}x${height}`;
         const inside = async (loc, what) => {
@@ -211,7 +224,21 @@ try {
         };
         for (const name of ["music", "snowflake", "my_sun", "dance_floor"]) await inside(t.item(name), name);
         for (const id of ["btn-icon-import", "btn-icon-undo", "btn-icon-save", "btn-icon-more"]) await inside(page.locator(`#${id}`), id);
-        await page.click("#btn-icon-more");
+        // The menu shows whole wherever its button is; trial clicks would scroll to it.
+        await page.evaluate(() => {
+            const view = document.getElementById("icons-view");
+            const button = document.getElementById("btn-icon-more").getBoundingClientRect();
+            view.scrollTop += Math.max(0, button.bottom + 10 - view.getBoundingClientRect().bottom);
+        });
+        await page.locator("#btn-icon-more").focus();
+        await page.keyboard.press("Enter");
+        await t.until(() => {
+            const el = document.getElementById("icon-more-panel");
+            if (el.getAnimations().length) return false;
+            const [m, v, body] = [el, document.getElementById("icons-view"), document.querySelector(".ws-body")]
+                .map((e) => e.getBoundingClientRect());
+            return m.top >= Math.max(v.top, body.top) && m.bottom <= Math.min(v.bottom, body.bottom, innerHeight);
+        }).catch(() => assert.fail(`the More menu is cut off at ${at}`));
         for (const id of ["btn-icon-adjust", "btn-icon-export"]) await inside(page.locator(`#${id}`), id);
         await page.keyboard.press("Escape");
         await inside(t.maker.locator("button[aria-label^='Use ']").last(), "the last crayon");
@@ -221,11 +248,12 @@ try {
             const [v, chat] = [r("#icons-view"), r(".chat-col")];
             const apart = v.right <= chat.left + 0.5 || v.bottom <= chat.top + 0.5;
             const wide = document.documentElement.scrollWidth - innerWidth;
-            return { apart, wide, tall: Math.round(v.height) };
+            return { apart, wide, tall: Math.round(v.height), maker: r("#icon-maker-frame").height };
         });
         assert.ok(over.apart, `the editor lies over the chat at ${at}`);
         assert.ok(over.wide <= 0, `the page scrolls sideways at ${at}`);
         assert.ok(over.tall >= 240, `only ${over.tall}px high at ${at}`);
+        assert.ok(over.maker >= 240, `the Maker is only ${over.maker}px high at ${at}`);
         if (shots) await page.screenshot({ path: join(shots, `icons-${at}.png`) });
         await done(app);
     }

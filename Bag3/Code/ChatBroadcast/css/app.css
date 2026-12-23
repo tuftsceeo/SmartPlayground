@@ -1314,7 +1314,7 @@ body:not(.ui-advanced) :is(#btn-station-catalog, #station-catalog-status) { disp
 .icons-toolbar .btn-quiet { flex: none; }
 .icons-toolbar .btn-more svg { width: 20px; height: 20px; }
 #btn-icon-save [data-icon] { color: var(--mint-deep); }
-#icon-more-panel { top: calc(100% - 9px); right: -0.6px; width: 320px; }
+#icon-more-panel { top: calc(100% - 9px); right: -0.6px; width: 320px; scroll-margin-block: 12px; }
 .more-item-label { display: flex; align-items: center; gap: 10px; }
 .more-item-label [data-icon] { display: flex; color: var(--sky-ink); }
 .samples-grid {
@@ -2173,9 +2173,12 @@ body.ui-advanced .plug-tile.advanced-only { display: flex !important; }
     /* Chat has priority; the preview is capped and the simulator drawn
        smaller to fit the cap instead of scrolling inside it. */
     .preview-col { flex: 0 1 auto; max-height: 40vh; min-width: 0; min-height: 69px; /* the switch */ }
-    /* The Icons tab needs its height even beside a long chat. */
-    .preview-col:has(> .icons-view:not(.hidden)) { flex: 1 1 40vh; max-height: none; }
-    .preview-col:has(> .icons-view:not(.hidden)) ~ .chat-col { flex: 0 0 auto; height: 22vh; min-height: 170px; }
+    /* The Icons tab needs its height even beside a long chat: on a short
+       window the two scroll together. The side padding holds the column to
+       730px, so the list is always on top here (see the @container rules). */
+    .ws-body:has(> .preview-col > .icons-view:not(.hidden)) { overflow-y: auto; }
+    .preview-col:has(> .icons-view:not(.hidden)) { flex: 1 0 40vh; min-height: 360px; max-height: none; padding-inline: max(0px, 50vw - 365px); }
+    .preview-col:has(> .icons-view:not(.hidden)) ~ .chat-col { flex: 0 0 auto; height: 20vh; min-height: 170px; }
     .preview-col > .preview-segment { margin: 10px 16px 8px; }
     .preview-empty { display: none; } /* no room to spare for a placeholder */
     #preview-panel { padding: 0 6px 6px; }
