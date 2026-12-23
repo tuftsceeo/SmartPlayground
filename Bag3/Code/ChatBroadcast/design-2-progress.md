@@ -15,8 +15,8 @@ Boards: private canvas. This repo is public, so board files and side-by-side pai
 | 6 | Pop-ups without a device, no-code entry | A | done, merged | n/a |
 | 7 | Send to hub | A | done, merged | not tested on hardware |
 | 8 | Send to devices | A | done, merged | not tested on hardware |
-| 9 | Teacher hub and Devices page | A | in progress | not tested on hardware |
-| 10 | Icons tab | C | Icon Maker part merged; page around it waits for lane A | n/a |
+| 9 | Teacher hub and Devices page | A | done, merged | not tested on hardware |
+| 10 | Icons tab | C | Icon Maker part merged; page around it in progress | n/a |
 | 11 | Code drawer, Advanced, Developer | after lanes | waiting | logs not tested on hardware |
 | 12 | Full check, no publishing | last | waiting | not tested on hardware |
 
@@ -134,6 +134,17 @@ Step 8 choices:
 - Failure codes show as short sentences.
 - Small windows: messages move beside or above the pop-up so they do not cover Send.
 
+Step 9 choices:
+
+- Refresh, Usage and Reset stats now show for everyone, as drawn. They were Advanced only (see questions).
+- A written tag shows the drawn tick. How many times it was written is in the tooltip.
+- The Devices page has no board. It uses the look of "games and usage" with step 8's device rows, a "Devices" title, and Refresh at the bottom.
+- Make tags shows the freeze dance picture only for freeze dance. Other games get the wand-with-tags picture.
+- If the teacher hub is unplugged while a page is open, the page says so and reloads when it is back. A waiting tag shows "Didn't work." with Try again.
+- The open game row's arrow points up, as today; the board draws it down.
+- On phones the menu tiles wrap and the tag choices use one column.
+- The X in every pop-up's close button moved 1.5px to sit in the middle.
+
 ## Baseline (September_2026, e4c994b)
 
 All ChatBroadcast `tools/*.mjs` tests pass except `chat_ui_smoke.mjs`, which is marked out of date in its own header (step 1 fixes it).
@@ -150,11 +161,12 @@ None of these hold up work. Each is built the recommended way for now.
 6. May three bits of wording change? Recommendation: yes. My games with no search results: "No games match your search." "Use as-is" tooltip: "Connect to the teacher hub first". Melody's tag note: drop the repeat.
 7. Should "Sent! Hold a card on the device to write it." appear after a send? Recommendation: no, the send pop-up already says "Sent!".
 8. Should Sending keep its close X, which the board leaves out? Recommendation: yes, so nobody is stuck if a send hangs.
-9. Which Flasher version should an old Bag3 wand be told to pick? The board says "Stable — May 2026"; the app says "Bag3 — September 2026". Recommendation: Bag3, because no Bag3 wand build was found for May 2026.
+9. Which Flasher version should an old Bag3 wand be told to pick? The board says "Stable — May 2026"; the app says "Bag3 — September 2026". Recommendation: Bag3, because the May 2026 branch has early Bag3 wand files but not the ready-made build Flasher installs.
 10. Should "Find Me" stay on a wand that needs an update? Recommendation: yes, it helps find the wand to plug in.
+11. Should Usage and Reset stats show for everyone? The board draws them, so they do now, but Usage is raw text such as `pulls: {"freeze_dance":12}`. Recommendation: Advanced only until that text is readable. Refresh stays for everyone.
 
 ## Next
 
-- Lane A: step 9, then step 10's page edits.
-- Lane B: done. Lane C: step 10 (its small `index.html` and `app.js` edits wait until lane A is finished).
+- Lane A: done. Now step 10's page edits, then step 11.
+- Lane B: done.
 - Step 12: when Flasher reads `version` and `device` from the link, put the board's wording back in the firmware update pop-up.
