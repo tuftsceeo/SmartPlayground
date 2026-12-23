@@ -18,7 +18,7 @@ Boards: private canvas. This repo is public, so board files and side-by-side pai
 | 9 | Teacher hub and Devices page | A | done, merged | not tested on hardware |
 | 10 | Icons tab | C | done, merged | n/a |
 | 11 | Code drawer, Advanced, Developer | after lanes | done, merged | logs not tested on hardware |
-| 12 | Full check, no publishing | last | in progress | not tested on hardware |
+| 12 | Full check, no publishing | last | done, merged. Not tested on hardware | not tested on hardware |
 
 ## Decisions
 
@@ -175,6 +175,17 @@ Step 11 choices:
 - Developer mode stays Advanced only, as today, though the menu board draws it for everyone.
 - Removed `css/editor.css` and 11 icons that nothing uses.
 
+Step 12, full check (nothing published):
+
+- All 43 built boards were compared with the combined app, and 12 of them again after the fixes. All 26 app test scripts, the Simulator tests and the copy checks pass.
+- Every row of "Keeping every control" was checked. It found 20 problems: 3 from the redesign, all fixed, and 17 that today's app has too, 14 of them fixed.
+- Hand edits to code are kept as a "Your edit" version, and leaving a game with unsaved edits asks first.
+- "Use as-is" clears the last game first, so its display code is no longer sent with the example.
+- If the cable is pulled during a send to devices, the rows fail with a reason and the pop-up can be closed. Unplugged errors read "Not connected. Check the cable."
+- A game with no code in its chat gets "See the code" in its "Loaded ..." line.
+- Not fixed: the "All done" screen in Make tags is never reached (question 16). The Icon Maker's own page at 390 px has covered buttons, and in Advanced a tiny grid (question 17).
+- Not checked: real hardware, sending to a hub without JSON upload, Chrome's own replug event, and the starting and failed texts on a simulated display or Splat.
+
 ## Baseline (September_2026, e4c994b)
 
 All ChatBroadcast `tools/*.mjs` tests pass except `chat_ui_smoke.mjs`, which is marked out of date in its own header (step 1 fixes it).
@@ -198,8 +209,11 @@ None of these hold up work. Each is built the recommended way for now.
 13. Answered by Jenn: yes, warn before unsaved strokes are lost, using the "Unsaved changes" pop-up design. Built and merged, with the Undo fix.
 14. Should switching to Simulation keep unsaved icon strokes instead of asking? It asks now, because coming back reopens the first icon. Recommendation: keep the strokes and do not ask, since teachers flip between the tabs often.
 15. Should the Simulator's own page (`Simulator/index.html`) also lose its purple buttons and dark log? No board covers it. Recommendation: leave it, since it is a developer page.
+16. Should "All done" show after the last tag in Make tags? Today the last tag offers Again and Done, and Done closes the pop-up, so that screen is never seen. Recommendation: remove the unused screen and keep Again and Done.
+17. Should the Icon Maker's own page work on a phone? It does not today either; the Icons tab inside the app does. Recommendation: no, leave it.
 
 ## Next
 
-- Lanes A, B and C: done. Step 11: done. Now the full check in step 12, without publishing.
-- Step 12: when Flasher reads `version` and `device` from the link, put the board's wording back in the firmware update pop-up.
+- All steps are built and merged into `design-2`. Nothing is published, and nothing was tested on hardware.
+- Jenn: answer the questions above, and try steps 3, 7, 8 and 9 with a real teacher hub and wands before this reaches classrooms.
+- When Flasher reads `version` and `device` from the link, put the board's wording back in the firmware update pop-up.
