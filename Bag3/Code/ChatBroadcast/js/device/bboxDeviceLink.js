@@ -349,11 +349,12 @@ export class BboxDeviceLink {
   }
 
   _requireJson() {
-    if (!this.json) throw new Error("not connected — call connect() first");
+    if (!this.json) throw new Error("Not connected. Check the cable.");
     return this.json;
   }
 
-  sendCmd(cmd, opts) {
+  /** Rejects, never throws, when the hub is unplugged. */
+  async sendCmd(cmd, opts) {
     return this._requireJson().send(cmd, opts);
   }
 

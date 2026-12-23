@@ -213,6 +213,12 @@ export class TagMakerOverlay {
     this.hideOverlay("tagmaker-overlay");
   }
 
+  /** The hub went away (up = false) or came back while this is open. */
+  linkChanged(up) {
+    if (!up) this.tm?.linkLost();
+    else if (this.tm?.error) this.tm.load(this.app._lastSentSlug);
+  }
+
   _onClick(e) {
     const tm = this.tm;
     if (!tm) return;

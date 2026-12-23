@@ -46,7 +46,7 @@ export function renderMarkdown(el, text) {
 }
 
 /** The simple-mode stand-in for a code block: a link that opens the code drawer. */
-function buildSeeCodeLink(code) {
+export function buildSeeCodeLink(code) {
     const link = document.createElement("button");
     link.type = "button";
     link.className = "see-code";

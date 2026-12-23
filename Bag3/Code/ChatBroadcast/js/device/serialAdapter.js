@@ -304,7 +304,7 @@ export class SerialAdapter {
     const bytes = typeof data === "string" ? new TextEncoder().encode(data) : data;
     if (!this.writer) {
       logError(`write(${bytes.length}B) failed -- no writer (not connected)`);
-      throw new Error("Not connected to serial port");
+      throw new Error("Not connected. Check the cable.");
     }
     logTx(typeof data === "string" ? data : `<${bytes.length} binary bytes>`, { bytes: bytes.length });
     await this.writer.write(bytes);
@@ -316,7 +316,7 @@ export class SerialAdapter {
     const bytes = typeof data === "string" ? new TextEncoder().encode(data) : data;
     if (!this.writer) {
       logError(`writeChunked(${bytes.length}B) failed -- no writer (not connected)`);
-      throw new Error("Not connected to serial port");
+      throw new Error("Not connected. Check the cable.");
     }
     const nChunks = Math.ceil(bytes.length / chunkSize);
     logTx(typeof data === "string" ? data : `<${bytes.length} binary bytes>`, {

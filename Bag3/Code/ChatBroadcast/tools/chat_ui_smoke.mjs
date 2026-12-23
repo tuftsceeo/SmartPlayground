@@ -253,7 +253,6 @@ await test("Start from scratch drops an answer still on its way, and the next on
     const release = await holdAnswer("Make freeze dance");
     await leaveGame();
     await page.click("#btn-scratch");
-    await discard();
     await page.waitForSelector('[data-ng="interview"]');
     await release();
     assert.deepEqual(await gameState(), { name: "Your game", dirty: false, busy: false, history: 0 });
@@ -270,7 +269,6 @@ await test("a dropped answer does not end the wait for the new game's answer", a
     const releaseOld = await holdAnswer("Old game");
     await leaveGame();
     await page.click("#btn-scratch");
-    await discard();
     const releaseNew = await holdAnswer("New game");
     app.replies.push("Old answer.", "New answer.");
     await releaseOld();

@@ -26,7 +26,7 @@ export class BboxLink {
 
   stop() {
     if (this.adapter.onData === this._boundOnData) this.adapter.onData = null;
-    for (const { reject } of this._pending.values()) reject(new Error("link stopped"));
+    for (const { reject } of this._pending.values()) reject(new Error("Not connected. Check the cable."));
     this._pending.clear();
     logInfo("bboxLink detached");
   }
