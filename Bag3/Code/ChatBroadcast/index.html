@@ -354,10 +354,11 @@
 
         <!-- Tag checklist -->
         <div id="tag-checklist-overlay" class="overlay-view hidden">
-            <div class="overlay-card overlay-card-tags left">
-                <button type="button" class="overlay-close-x" id="tag-checklist-close-x" title="Close">
+            <div class="overlay-card overlay-card-tags" role="dialog" aria-modal="true" aria-labelledby="tag-checklist-title">
+                <button type="button" class="overlay-close-x" id="tag-checklist-close-x" title="Close" aria-label="Close">
                     <span data-icon="close" data-icon-size="18"></span>
                 </button>
+                <img class="overlay-pic" src="assets/characters/wand-with-stack-of-tags.png" alt="" width="159" height="130" loading="lazy" />
                 <h2 id="tag-checklist-title">This game needs tags</h2>
                 <p id="tag-checklist-subtitle"></p>
                 <div class="tag-bars" id="tag-checklist-bars"></div>
@@ -380,53 +381,65 @@
 
         <!-- Connect (send-while-disconnected / errors) -->
         <div id="connect-overlay" class="overlay-view hidden">
-            <div class="overlay-card overlay-card-send">
-                <button type="button" class="overlay-close-x" id="btn-connect-close-x" title="Close">
+            <div class="overlay-card overlay-card-send" role="dialog" aria-modal="true" aria-labelledby="connect-title">
+                <button type="button" class="overlay-close-x" id="btn-connect-close-x" title="Close" aria-label="Close">
                     <span data-icon="close" data-icon-size="18"></span>
                 </button>
-                <h2 class="connect-title">What did you plug in?</h2>
-                <p class="connect-sub">Connect over USB, then pick it from the browser’s list.</p>
-                <div class="connect-tiles">
+                <h2 id="connect-title">What did you plug in?</h2>
+                <p>Connect over USB, then pick it from the browser’s list.</p>
+                <div class="plug-tiles">
                     <!-- Wand direct-USB send hidden until tested on hardware: known_issues/2026-12-03-chatbroadcast-direct-wand-send.md -->
-                    <button class="connect-tile advanced-only" id="btn-connect-wand" type="button">
-                        <span class="tile-icon" data-icon="wand" data-icon-size="96" data-icon-stroke="1.3"></span>
-                        Wand
+                    <button class="plug-tile advanced-only" id="btn-connect-wand" type="button">
+                        <img src="assets/characters/wand-orange-smiling.png" alt="" width="360" height="192" loading="lazy" />
+                        <span>Wand</span>
                     </button>
-                    <button class="connect-tile" id="btn-connect-box" type="button">
-                        <span class="tile-icon" data-icon="teacherHub" data-icon-size="96" data-icon-stroke="1.3"></span>
-                        Teacher hub
+                    <button class="plug-tile" id="btn-connect-box" type="button">
+                        <img src="assets/characters/teacher-hub-plugged-into-laptop.png" alt="" width="360" height="192" loading="lazy" />
+                        <span>Teacher hub</span>
                     </button>
                 </div>
+                <div class="modal-error-row" role="alert">
+                    <span data-icon="warning" data-icon-size="18"></span>
+                    <p id="connect-error" class="modal-error"></p>
+                </div>
                 <button class="btn-text" id="btn-connect-cancel" type="button">Not now</button>
-                <p id="connect-error" class="modal-error"></p>
             </div>
         </div>
 
         <!-- Send confirm -->
         <div id="send-confirm-overlay" class="overlay-view hidden">
-            <div class="overlay-card overlay-card-send">
-                <button type="button" class="overlay-close-x" id="btn-send-close-x" title="Close">
+            <div class="overlay-card overlay-card-send" role="dialog" aria-modal="true" aria-label="Send game">
+                <button type="button" class="overlay-close-x" id="btn-send-close-x" title="Close" aria-label="Close">
                     <span data-icon="close" data-icon-size="18"></span>
                 </button>
                 <div id="send-confirm-form">
-                    <label class="send-name-label" for="send-game-name">Game name</label>
-                    <div class="send-name-field">
-                        <input type="text" id="send-game-name" maxlength="48" placeholder="Game name" />
-                        <span class="send-name-pencil" data-icon="pencil" data-icon-size="15" aria-hidden="true"></span>
+                    <div class="send-name">
+                        <label for="send-game-name">Game name</label>
+                        <div class="send-name-field">
+                            <input type="text" id="send-game-name" maxlength="48" placeholder="Game name" aria-describedby="send-name-error" />
+                            <span class="send-name-pencil" data-icon="pencil" data-icon-size="16" aria-hidden="true"></span>
+                        </div>
                     </div>
-                    <p id="send-name-error" class="modal-error"></p>
+                    <div class="modal-error-row" role="alert">
+                        <span data-icon="warning" data-icon-size="18"></span>
+                        <p id="send-name-error" class="modal-error"></p>
+                    </div>
+                    <img class="overlay-pic" src="assets/characters/wand-with-two-tags.png" alt="" width="179" height="120" loading="lazy" />
                     <div class="send-need-label" id="send-need-label" hidden>To play you need</div>
                     <ul class="send-requirements" id="send-requirements"></ul>
-                    <button class="btn-primary" id="btn-send-confirm" type="button">Send</button>
-                    <button class="btn-text" id="btn-send-cancel" type="button">Not yet</button>
+                    <div class="send-actions">
+                        <button class="btn-primary" id="btn-send-confirm" type="button">Send</button>
+                        <button class="btn-text" id="btn-send-cancel" type="button">Not yet</button>
+                    </div>
                 </div>
                 <!-- The form is swapped for this while sending (app.js paintSending). -->
                 <div id="send-sending" hidden>
-                    <div class="sending-hero">
-                        <div class="sending-dots"><i></i><i></i><i></i></div>
-                        <div class="sending-tile" id="sending-tile"></div>
-                    </div>
                     <h2 id="sending-title">Sending…</h2>
+                    <div class="sending-hero" aria-hidden="true">
+                        <div class="sending-tile" id="sending-tile"></div>
+                        <div class="sending-dots"><i></i><i></i><i></i></div>
+                        <img src="assets/characters/teacher-hub-broadcasting.png" alt="" width="216" height="164" />
+                    </div>
                     <p>Keep the cable plugged in.</p>
                     <div class="sending-track"><div id="sending-bar"></div></div>
                     <div id="sending-label"></div>
@@ -437,16 +450,14 @@
                      The device's own reboot happens after this and is
                      expected, not something this screen waits on. -->
                 <div id="send-confirm-success" class="hidden">
-                    <div class="send-success-icon" data-icon="circle-check" data-icon-size="40"></div>
+                    <div class="send-success-icon" data-icon="circle-check" data-icon-size="56" data-icon-stroke="1.8"></div>
                     <h2 id="send-success-title">Sent!</h2>
                     <p id="send-success-note"></p>
                     <div class="send-next" id="send-next">
-                        <div class="send-next-head">
-                            <span data-icon="station" data-icon-size="44" data-icon-stroke="1.3"></span>
-                            <div><b>Send it to devices now?</b><span>The teacher hub shares the game with wands and stations nearby.</span></div>
-                        </div>
-                        <button class="btn-teal hidden" id="btn-send-distribute" type="button">Choose devices</button>
+                        <img src="assets/characters/teacher-hub-sending-to-devices.png" alt="" width="132" height="120" loading="lazy" />
+                        <div><b>Send it to devices now?</b><span>The teacher hub shares the game with wands and stations nearby.</span></div>
                     </div>
+                    <button class="btn-teal hidden" id="btn-send-distribute" type="button">Choose devices</button>
                     <button class="btn-text" id="btn-send-done" type="button">Done for now</button>
                 </div>
             </div>

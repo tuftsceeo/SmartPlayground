@@ -1493,10 +1493,8 @@ body:not(.ui-advanced) :is(#btn-station-catalog, #station-catalog-status) { disp
 .overlay-card h2 { padding: 0 44px; }
 .overlay-card.left h2,
 .overlay-card-distribute h2,
-.overlay-card-tagmaker h2,
-#send-confirm-form h2 { padding: 0 44px 0 0; }
+.overlay-card-tagmaker h2 { padding: 0 44px 0 0; }
 .overlay-card-distribute h2 { padding-right: 88px; }
-.overlay-card > .modal-error:empty { display: none; }
 /* Kill switch: always-present, always-enabled dismiss control. Never gets
    hidden/disabled by an overlay's own busy state (see app.js setSendBusy) --
    that's the whole point, so there is always a way out. */
@@ -1519,89 +1517,211 @@ body:not(.ui-advanced) :is(#btn-station-catalog, #station-catalog-status) { disp
 }
 .overlay-close-x svg { width: 20px; height: 20px; }
 .overlay-close-x:hover { background: var(--sky-wash); }
-.overlay-card-tags { max-width: 520px; }
 .overlay-card-samples { max-width: 720px; }
 .overlay-card-mybox { max-width: 640px; text-align: left; }
+/* ---- What did you plug in? ---- */
+#connect-overlay .overlay-card { max-width: 520px; }
+.plug-tiles { display: flex; justify-content: center; gap: 16px; }
+.plug-tile {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+}
+.plug-tile img { max-width: 100%; object-fit: contain; }
+.plug-tile span {
+    height: 56px;
+    padding: 0 28px;
+    border: 2px solid var(--outline);
+    border-radius: 999px;
+    background: var(--pink);
+    box-shadow: var(--shadow-hard);
+    display: inline-flex;
+    align-items: center;
+    font: 600 22px/26px var(--font-display);
+    white-space: nowrap;
+    transition: transform 0.3s cubic-bezier(0.3, 1.7, 0.5, 1), box-shadow 0.2s;
+}
+.plug-tile:hover span { box-shadow: 0 7px 0 var(--outline); }
+.plug-tile:active span { box-shadow: 0 0 0 var(--outline); }
+@media (prefers-reduced-motion: no-preference) {
+    .plug-tile:hover span { transform: translateY(-2px); }
+    .plug-tile:active span { transform: translateY(4px); }
+}
+/* Advanced mode adds the Wand tile: two smaller pictures side by side. */
+body.ui-advanced .plug-tile { flex: 1 1 0; }
+body.ui-advanced .plug-tile img { height: 140px; }
+@media (max-width: 520px) {
+    body.ui-advanced .plug-tile span { padding: 0 16px; font-size: 19px; }
+}
+
+/* ---- Send: name and check, sending, sent (three screens in one panel) ---- */
+#send-confirm-overlay .overlay-card { max-width: 480px; }
+#send-confirm-overlay .overlay-card:has(> #send-confirm-form:not(.hidden)) { max-width: 500px; }
+#send-confirm-form,
+#send-sending,
+#send-confirm-success { display: flex; flex-direction: column; gap: 18px; }
+#send-confirm-form { text-align: left; }
+.send-name { display: flex; flex-direction: column; gap: 8px; }
+.send-name label,
+.send-need-label { font: 800 14px/18px var(--font-body); }
+.send-name-field { position: relative; }
+#send-game-name {
+    width: 100%;
+    height: 56px;
+    padding: 0 44px 0 22px;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    background: var(--white);
+    color: var(--ink);
+    font: var(--text-body);
+}
+#send-game-name::placeholder { color: var(--ink-soft); opacity: 1; }
+#send-game-name[aria-invalid="true"] { border: 2px solid var(--orange); }
+.send-name-pencil {
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink-soft);
+    display: flex;
+    pointer-events: none;
+}
+#send-confirm-form .modal-error-row { justify-content: flex-start; align-items: flex-start; }
+#send-confirm-form .modal-error { min-width: 0; white-space: pre-line; overflow-wrap: anywhere; }
+/* What this game needs in the room -- wands, stations, tags. */
+.send-requirements {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.send-requirements:empty { display: none; }
+.send-pill,
+.send-req-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: var(--sky-wash);
+    font: 800 15px/18px var(--font-body);
+    color: var(--sky-ink);
+}
+.send-req-row { padding: 10px 16px; border-radius: 20px; overflow-wrap: anywhere; }
+.send-req-label { min-width: 0; }
+.send-req-icon { display: flex; flex: none; }
+.send-actions { display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 6px; }
+
+#send-sending[hidden] { display: none; }
+.sending-hero { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 6px 0; }
+.sending-hero img { min-width: 0; object-fit: contain; }
+.sending-tile { flex: none; }
+.sending-tile .thumb5 {
+    grid-template-columns: repeat(5, 12px);
+    grid-auto-rows: 12px;
+    gap: 3px;
+    padding: 10px;
+    border-radius: 16px;
+    background: var(--screen);
+}
+.sending-tile .thumb5 i { border-radius: 1.5px; background: var(--pixel-off); }
+.sending-dots { display: flex; flex: none; gap: 6px; }
+.sending-dots i {
+    width: 12px; height: 12px; border-radius: 50%; background: var(--mint);
+    animation: sending-dot 1.2s infinite ease-in-out;
+}
+.sending-dots i:nth-child(2) { animation-delay: 0.2s; }
+.sending-dots i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes sending-dot { 0%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+.sending-track { height: 14px; border-radius: 999px; background: var(--page-app); overflow: hidden; }
+#sending-bar { width: 0; height: 100%; background: var(--mint); border-radius: 999px; transition: width 0.2s; }
+#sending-label { font: 800 14px/18px var(--font-body); color: var(--ink-soft); }
+#send-sending .btn-secondary { padding: 0 24px; }
 
 .send-success-icon {
     display: flex;
     justify-content: center;
     color: var(--mint-deep);
-    margin-bottom: 8px;
+    animation: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
-#send-confirm-success .btn-primary { margin-top: 12px; }
-
-/* Send-confirm name: it IS editable, so make it look like a field. */
-.send-name-label {
-    display: block;
-    font: 700 11px 'Nunito', ui-rounded, system-ui, sans-serif;
-    letter-spacing: .04em;
-    text-transform: uppercase;
-    color: var(--ink-soft);
-    margin-bottom: 6px;
-}
-.send-name-field {
-    position: relative;
-    margin-bottom: 12px;
-}
-#send-game-name {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 10px 34px 10px 12px;
-    border: 1.5px solid var(--border);
-    border-radius: 10px;
-    background: var(--page-app);
-    font: 700 15px 'Nunito', ui-rounded, system-ui, sans-serif;
-    text-align: center;
-}
-#send-game-name:focus {
-    outline: none;
-    background: #fff;
-    border-color: var(--sky);
-    box-shadow: 0 0 0 3px rgba(90, 174, 232, .14);
-}
-.send-name-pencil {
-    position: absolute;
-    right: 10px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--ink-soft);
-    display: inline-flex;
-    pointer-events: none;
-}
-#send-game-name:focus + .send-name-pencil { color: var(--link); }
-
-/* What this game needs in the room -- wands, stations, tags. */
-.send-requirements {
-    list-style: none;
-    padding: 0;
-    margin: 0 0 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-.send-req-row {
+#send-success-note:empty { display: none; }
+.send-next {
     display: flex;
     align-items: center;
-    gap: 9px;
-    padding: 8px 11px;
-    border-radius: 10px;
-    background: var(--page-app);
-    font: 700 12.5px 'Nunito', ui-rounded, system-ui, sans-serif;
-    color: var(--ink);
-}
-.send-req-icon { display: inline-flex; color: var(--link); flex: none; }
-.send-requirements.send-pills { flex-direction: row; flex-wrap: wrap; justify-content: center; }
-.send-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 6px 12px;
-    border-radius: 999px;
+    gap: 14px;
+    padding: 16px;
+    border-radius: 20px;
     background: var(--sky-wash);
-    font: 800 12.5px 'Nunito', ui-rounded, system-ui, sans-serif;
-    color: var(--ink);
+    text-align: left;
 }
+.send-next[hidden] { display: none; }
+.send-next img { flex: none; object-fit: contain; }
+.send-next div { display: flex; flex-direction: column; gap: 2px; }
+.send-next b { font: 800 16px/20px var(--font-body); }
+.send-next div span { font: 400 14px/20px var(--font-body); color: var(--ink-soft); }
+
+/* ---- This game needs tags ---- */
+.overlay-card-tags { max-width: 520px; }
+#tag-checklist-subtitle:empty { display: none; }
+.tag-bars { display: flex; gap: 6px; }
+.tag-bar { flex: 1; height: 10px; border-radius: 999px; background: var(--border); }
+.tag-bar.done { background: var(--mint); }
+.tag-bar.next { background: var(--orange); }
+/* A long list scrolls by itself; the title and Done stay in view. */
+.overlay-card > #tag-checklist-list { flex: 0 1 auto; min-height: 66px; overflow: auto; display: flex; flex-direction: column; gap: 18px; }
+.tag-row {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 66px;
+    padding: 12px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    background: var(--white);
+}
+.tag-row.done { background: var(--mint-wash); border-color: var(--mint-deep); }
+.tag-row.next { background: var(--orange-wash); border-color: var(--orange-deep); }
+.tag-row svg { display: block; flex: none; color: var(--ink-soft); }
+.tag-row.done svg { color: var(--mint-deep); }
+.tag-row.next svg { color: var(--orange-deep); }
+.tag-row .tag-name { flex: 1; min-width: 0; text-align: left; font: 800 16px/20px var(--font-body); overflow-wrap: anywhere; }
+.tag-row .tag-status { font: 800 13px/16px var(--font-body); color: var(--ink-soft); }
+.tag-row.next .tag-status { color: var(--orange-deep); }
+.tag-write-btn {
+    flex: none;
+    height: 40px;
+    padding: 0 18px;
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    background: var(--white);
+    color: var(--sky-ink);
+    font: 800 14px/16px var(--font-body);
+    cursor: pointer;
+}
+.tag-write-btn:hover:not(:disabled) { background: var(--sky-wash); }
+.tag-write-btn:disabled { background: var(--page-app); border-style: dashed; color: var(--ink-soft); cursor: not-allowed; }
+#tag-checklist-list :focus-visible { outline-offset: -3px; }
+
+/* Short windows: smaller pictures, so the buttons stay in view. */
+@media (max-height: 640px) {
+    #connect-overlay .plug-tile img { height: 130px; }
+    #send-confirm-form .overlay-pic { height: 64px; }
+    .sending-hero img { height: 130px; }
+    .send-next img { height: 88px; width: auto; }
+    .overlay-card-tags .overlay-pic { height: 56px; }
+}
+
 .no-serial-note {
     display: flex;
     gap: 14px;
@@ -1662,25 +1782,6 @@ body.no-serial .no-serial-banner { display: flex; }
 .modal-error-row [data-icon] { display: flex; flex: none; }
 .modal-error-row .modal-error { font: 800 15px/20px var(--font-body); }
 
-.tag-bars { display: flex; gap: 6px; margin-bottom: 18px; }
-.tag-bar { flex: 1; height: 8px; border-radius: 5px; background: var(--page-app); }
-.tag-bar.done, .tag-bar.next { background: var(--orange); }
-.tag-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 11px 12px;
-    border-radius: 12px;
-    background: var(--page-app);
-    margin-bottom: 8px;
-    font: 700 13px 'Nunito', ui-rounded, system-ui, sans-serif;
-    color: var(--ink);
-}
-.tag-row.next { background: var(--orange-wash); }
-.tag-row.done { background: var(--mint-wash); }
-.tag-row .tag-name { flex: 1; }
-.tag-row .tag-status { color: var(--ink-soft); font: 700 11px 'Nunito', ui-rounded, system-ui, sans-serif; }
-.tag-row.done .tag-status { color: var(--mint-deep); }
 
 
 /* Distribute code (js/distribute.js) */
@@ -1847,9 +1948,7 @@ body.no-serial .no-serial-banner { display: flex; }
 body.ui-advanced .advanced-only { display: revert !important; }
 body.ui-advanced .mybox-stats.advanced-only { display: block !important; }
 body.ui-advanced .more-item.advanced-only { display: flex !important; }
-body.ui-advanced .connect-tile.advanced-only { display: flex !important; }
-/* Simple mode hides the Wand tile; the Teacher hub tile spans the row. */
-body:not(.ui-advanced) .connect-tiles { grid-template-columns: minmax(0, 1fr); }
+body.ui-advanced .plug-tile.advanced-only { display: flex !important; }
 .muted { color: var(--ink-soft); font-size: 13px; }
 
 /* ── Short messages, bottom middle ── */
@@ -1881,6 +1980,15 @@ body:not(.ui-advanced) .connect-tiles { grid-template-columns: minmax(0, 1fr); }
     overflow-wrap: anywhere;
     pointer-events: auto;
     animation: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+/* A pop-up on a small window reaches down to the messages, so they go beside it,
+   or, with no room there, the pop-up moves up. */
+@media (min-width: 1200px) and (max-height: 760px) {
+    body:has(.overlay-view:not(.hidden)) .toasts { align-items: flex-start; }
+    body:has(.overlay-view:not(.hidden)) .toast { max-width: calc((100vw - 520px) / 2 - 32px); }
+}
+@media (max-width: 1199px) and (max-height: 700px), (max-width: 520px) and (max-height: 860px) {
+    body:has(.toast:not(.hidden)) .overlay-view { padding-bottom: 136px; }
 }
 .toast.saved { background: var(--white); }
 .toast.busy { background: var(--sky-wash); }
@@ -2064,8 +2172,6 @@ body:not(.ui-advanced) .connect-tiles { grid-template-columns: minmax(0, 1fr); }
 .box-tag-count { font: 700 11px 'Nunito', ui-rounded, system-ui, sans-serif; }
 .box-tag-note { font: 11px 'Nunito', ui-rounded, system-ui, sans-serif; color: var(--ink-soft); margin: 4px 0 0; }
 
-#send-game-name:disabled { color: var(--ink-soft); cursor: not-allowed; }
-
 
 /* ======================================================================
    Design-canvas boards (2026-11-11 simple-mode corrections). Rules here
@@ -2079,8 +2185,7 @@ body:not(.ui-advanced) .simple-only { display: revert !important; }
 body:not(.ui-advanced) .simple-only[hidden] { display: none !important; }
 body:not(.ui-advanced) .adv-only { display: none !important; }
 
-/* ---- Connect: USB title row and two tiles ---- */
-#connect-overlay .overlay-card { max-width: 520px; }
+/* ---- Tiles of the teacher hub menu ---- */
 .connect-tiles {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2132,77 +2237,6 @@ body .connect-tiles.ctl-menu-tiles { grid-template-columns: repeat(3, minmax(0, 
 /* Devices page (distribute overlay with no game): no checkboxes. */
 .dist-view .dist-check { display: none; }
 
-/* ---- Send game ---- */
-#send-confirm-overlay .overlay-card { max-width: 500px; text-align: left; }
-.send-name-label,
-.send-need-label {
-    color: var(--ink-soft);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-}
-.send-need-label { margin: 18px 0 10px; }
-.send-requirements.send-pills { justify-content: flex-start; }
-.send-pill {
-    gap: 10px;
-    padding: 10px 14px;
-    border-radius: 14px;
-    background: var(--page-app);
-}
-#send-game-name {
-    text-align: left;
-    padding: 14px 20px;
-    border: 2px solid var(--border);
-    border-radius: 18px;
-    background: var(--page-app);
-}
-.send-name-field { margin-bottom: 0; }
-#send-confirm-form { padding-top: 12px; }
-#send-confirm-form .btn-primary { margin-bottom: 14px; }
-#btn-send-cancel { display: flex; margin: 0 auto; }
-
-/* ---- Sending: the form is swapped for this while the file is written ---- */
-#send-sending { display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; }
-#send-sending[hidden] { display: none; }
-.sending-hero { display: flex; align-items: center; gap: 22px; }
-.sending-dots { display: flex; gap: 8px; }
-.sending-dots i {
-    width: 14px; height: 14px; border-radius: 50%; background: var(--orange);
-    animation: sending-dot 1.2s infinite ease-in-out;
-}
-.sending-dots i:nth-child(2) { animation-delay: 0.2s; }
-.sending-dots i:nth-child(3) { animation-delay: 0.4s; }
-@keyframes sending-dot { 0%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
-.sending-tile {
-    width: 84px; height: 84px; border-radius: 22px; background: var(--mint); color: var(--ink);
-    display: flex; align-items: center; justify-content: center;
-}
-#send-sending h2, #send-sending p { margin: 0; }
-.sending-track { align-self: stretch; height: 18px; border-radius: 9px; background: var(--page-app); overflow: hidden; }
-#sending-bar { width: 0; height: 100%; background: var(--mint); border-radius: 9px; transition: width 0.2s; }
-#sending-label { align-self: stretch; font: 12px 'Nunito', ui-rounded, system-ui, sans-serif; color: var(--ink-soft); min-height: 1.4em; }
-#send-sending .btn-secondary { align-self: stretch; }
-
-/* ---- Sent ---- */
-#send-confirm-success { text-align: center; }
-#send-confirm-success .send-success-icon {
-    width: 96px; height: 96px; border-radius: 50%; background: var(--mint-wash); color: var(--mint-deep);
-    margin: 0 auto 22px; display: flex; align-items: center; justify-content: center;
-}
-#send-success-note:empty { display: none; }
-.send-next {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    text-align: left;
-    border: 2px solid var(--border);
-    border-radius: 22px;
-    padding: 20px;
-    margin: 22px 0 14px;
-}
-.send-next[hidden] { display: none; }
-.send-next-head { display: flex; align-items: center; gap: 14px; color: var(--sky-ink); }
-.send-next-head b { display: block; color: var(--ink); }
-.send-next-head div span { color: var(--ink-soft); }
 /* ---- Distribute: one card per device ---- */
 .overlay-card-distribute { max-width: 640px; text-align: left; }
 #dist-status { margin: 0 0 18px; }
@@ -2349,9 +2383,8 @@ body:not(.chat-fresh) .preview-col { animation: sim-in 0.35s ease-out; }
 
 /* ---- Type sizes for the elements above, matched to the app's scale ---- */
 .dcard button, .connect-tile, .dstatus { font: 700 13px 'Nunito', ui-rounded, system-ui, sans-serif; }
-#send-sending h2 { font: 800 18px 'Nunito', ui-rounded, system-ui, sans-serif; }
-.dcard .dname span, .send-next-head div span { font: 12px 'Nunito', ui-rounded, system-ui, sans-serif; }
-.dcard .dname b, .send-next-head b { font: 800 14px 'Nunito', ui-rounded, system-ui, sans-serif; }
+.dcard .dname span { font: 12px 'Nunito', ui-rounded, system-ui, sans-serif; }
+.dcard .dname b { font: 800 14px 'Nunito', ui-rounded, system-ui, sans-serif; }
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }

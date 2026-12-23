@@ -8,6 +8,7 @@
  */
 
 import { iconSvg } from "./icons.js";
+import { showOverlay, hideOverlay } from "./router.js";
 
 let _live = null; // { tags, render } while the overlay is open
 let _cardWriter = null; // { write(tag, { game, index, total }) => Promise, cancel() }; set while a device that writes on request is linked
@@ -42,6 +43,7 @@ export function showTagChecklist({ title, subtitle, tags, written }) {
             last = counts;
             const done = (t) => (counts && counts[t] > 0);
             const nextIdx = tags.findIndex((t) => !done(t));
+            const focused = list.contains(document.activeElement) ? document.activeElement.dataset.tag : null;
             list.innerHTML = "";
             bars.innerHTML = "";
             tags.forEach((tag, i) => {
@@ -53,19 +55,20 @@ export function showTagChecklist({ title, subtitle, tags, written }) {
 
                 const row = document.createElement("div");
                 row.className = "tag-row" + (isDone ? " done" : isNext ? " next" : "");
-                const iconColor = isDone ? "#22c3a6" : isNext ? "#b36b00" : "#8b859a";
                 const statusHtml = isDone
-                    ? iconSvg("circle-check", { size: 16 })
+                    ? `<span class="tag-status" role="img" aria-label="done">${iconSvg("circle-check", { size: 20 })}</span>`
                     : isNext
                       ? `<span class="tag-status">next</span>`
                       : `<span class="tag-status">not yet</span>`;
                 row.innerHTML =
-                    `<span style="color:${iconColor};display:inline-flex">${iconSvg("nfcCard", { size: 16 })}</span>` +
+                    iconSvg("nfcCard", { size: 20 }) +
                     `<span class="tag-name">${escapeHtml(tag)}</span>` +
                     statusHtml;
                 if (_cardWriter) {
                     const btn = document.createElement("button");
+                    btn.type = "button";
                     btn.className = "tag-write-btn";
+                    btn.dataset.tag = tag;
                     const mine = _writing === tag;
                     btn.textContent = mine ? "Cancel" : "Write";
                     btn.disabled = _writing !== null && !mine;
@@ -83,11 +86,12 @@ export function showTagChecklist({ title, subtitle, tags, written }) {
                 }
                 list.appendChild(row);
             });
+            if (focused) [...list.querySelectorAll(".tag-write-btn")].find((b) => b.dataset.tag === focused)?.focus();
         }
 
         render(written || {});
         _live = { tags, render, rerender: () => render(last) };
-        overlay.classList.remove("hidden");
+        showOverlay(overlay.id);
 
         function cleanup() {
             _live = null;
@@ -97,12 +101,12 @@ export function showTagChecklist({ title, subtitle, tags, written }) {
         }
         function onContinue() {
             cleanup();
-            overlay.classList.add("hidden");
+            hideOverlay(overlay.id);
             resolve({ action: "continue" });
         }
         function onBack() {
             cleanup();
-            overlay.classList.add("hidden");
+            hideOverlay(overlay.id);
             resolve({ action: "back" });
         }
         // Kill switch: always available, independent of the tag-writing
@@ -110,7 +114,7 @@ export function showTagChecklist({ title, subtitle, tags, written }) {
         // but the X is here so one added later can't remove the only exit.
         function onDismiss() {
             cleanup();
-            overlay.classList.add("hidden");
+            hideOverlay(overlay.id);
             resolve({ action: "dismiss" });
         }
 
