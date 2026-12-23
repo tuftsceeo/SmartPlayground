@@ -154,9 +154,15 @@ Step 10 page choices:
 - "Saved" shows only when the icon was really kept.
 - Narrow windows put the list above the editor and the card scrolls. On very short windows the chat box is reached by scrolling.
 
+Unsaved icon warning (Jenn's answer to question 13):
+
+- Uses the "Unsaved changes" pop-up. If the game is unsaved too, one pop-up covers both.
+- "Unsaved" means the pixels differ from what was opened or saved. A photo opened but not changed does not count.
+- Leaving a game with "Save & Continue" saves the icon and the game.
+- Undo no longer reaches into the icon that was open before, also on the Icon Maker's own page.
+
 Seen in step 10, not fixed (existing behavior):
 
-- Draw on one icon, open another, press Undo: the second icon changes, because the Icon Maker keeps the first icon's undo history.
 - `tools/devtests/icon_panel.mjs` was already broken: it imports a file that does not exist.
 
 ## Baseline (September_2026, e4c994b)
@@ -179,7 +185,8 @@ None of these hold up work. Each is built the recommended way for now.
 10. Should "Find Me" stay on a wand that needs an update? Recommendation: yes, it helps find the wand to plug in.
 11. Should Usage and Reset stats show for everyone? The board draws them, so they do now, but Usage is raw text such as `pulls: {"freeze_dance":12}`. Recommendation: Advanced only until that text is readable. Refresh stays for everyone.
 12. Answered by Jenn: yes, keep `my_icon`, and number from the second one (`my_icon_2`). Built that way.
-13. Answered by Jenn: yes, warn before unsaved strokes are lost, using the "Unsaved changes" pop-up design. In progress with the Undo fix (branch `d2-icon-unsaved`).
+13. Answered by Jenn: yes, warn before unsaved strokes are lost, using the "Unsaved changes" pop-up design. Built and merged, with the Undo fix.
+14. Should switching to Simulation keep unsaved icon strokes instead of asking? It asks now, because coming back reopens the first icon. Recommendation: keep the strokes and do not ask, since teachers flip between the tabs often.
 
 ## Next
 
