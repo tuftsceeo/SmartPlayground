@@ -488,7 +488,22 @@ class WandSim extends HTMLElement {
     this._openOverlay = { kind, nodes: [scrim, card].filter(Boolean) };
     this.setAttribute("overlay", kind);
     // Focus the primary action so the pop-up is reachable by keyboard.
-    if (!spec.banner) card.querySelector(".ov-btn")?.focus({ preventScroll: true });
+    if (!spec.banner && this._mayTakeFocus()) card.querySelector(".ov-btn")?.focus({ preventScroll: true });
+  }
+
+  /** A pop-up can open at any time (a slow load failing, a game ending), so
+   * it takes the focus only from this simulator (the whole <sim-room> when
+   * in one) or from nothing, and never while a pop-up of the page is open
+   * (.overlay-view: ChatBroadcast's, not all marked aria-modal). Otherwise
+   * Tab still reaches its buttons. */
+  _mayTakeFocus() {
+    let sim = this;
+    while (sim.getRootNode().host) sim = sim.getRootNode().host;
+    for (const el of document.querySelectorAll('[aria-modal="true"], .overlay-view')) {
+      if (!el.contains(sim) && el.getClientRects().length) return false;
+    }
+    const active = document.activeElement;
+    return !active || active === document.body || sim.matches(":focus-within");
   }
 
   /** Which overlay is showing, or null. */

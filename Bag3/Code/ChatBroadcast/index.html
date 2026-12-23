@@ -368,17 +368,12 @@
 
         <!-- Sample library: previews of the saved device icons -->
         <div id="icon-samples-overlay" class="overlay-view hidden">
-            <div class="overlay-card overlay-card-samples left">
-                <button type="button" class="overlay-close-x" id="icon-samples-close-x" title="Close">
+            <div class="overlay-card overlay-card-samples left" role="dialog" aria-modal="true" aria-label="Open an icon">
+                <button type="button" class="overlay-close-x" id="icon-samples-close-x" title="Close" aria-label="Close">
                     <span data-icon="close" data-icon-size="18"></span>
                 </button>
                 <h2>Open an icon</h2>
-                <p class="samples-intro">Pick an icon to start from, or
-                    <button type="button" class="btn-quiet" id="btn-icon-upload-photo">
-                        <span data-icon="folder-open" data-icon-size="14"></span>
-                        Upload a photo
-                    </button>
-                </p>
+                <p class="samples-intro">Pick an icon to start from, or<button type="button" class="btn-quiet" id="btn-icon-upload-photo"><span data-icon="folder-open" data-icon-size="16"></span>Upload a photo</button></p>
                 <div class="samples-grid" id="icon-samples-grid"></div>
             </div>
         </div>
@@ -550,23 +545,20 @@
             </div>
         </div>
 
-        <!-- Sent banner -->
-        <div id="sent-banner" class="hidden">
-            <span data-icon="circle-check" data-icon-size="16"></span>
-            Sent! Hold a card on the device to write it.
-        </div>
-
         <!-- Unsaved-work choice: Save/Discard/Cancel, replaces window.confirm()
              for leaving a dirty workspace (Home, New game). -->
         <div id="unsaved-overlay" class="overlay-view hidden">
-            <div class="overlay-card overlay-card-send">
-                <button type="button" class="overlay-close-x" id="btn-unsaved-close-x" title="Close">
+            <div class="overlay-card overlay-card-send" role="dialog" aria-modal="true" aria-label="Unsaved changes">
+                <button type="button" class="overlay-close-x" id="btn-unsaved-close-x" title="Close" aria-label="Close">
                     <span data-icon="close" data-icon-size="18"></span>
                 </button>
+                <img class="overlay-pic" src="assets/characters/game-cards-and-open-box.png" alt="" width="231" height="130" loading="lazy" />
                 <h2>Unsaved changes</h2>
                 <p id="unsaved-text">This game hasn't been saved yet. What would you like to do?</p>
-                <button class="btn-primary" id="btn-unsaved-save" type="button">Save &amp; Continue</button>
-                <button class="btn-secondary" id="btn-unsaved-discard" type="button">Discard</button>
+                <div class="overlay-stack">
+                    <button class="btn-primary" id="btn-unsaved-save" type="button">Save &amp; Continue</button>
+                    <button class="btn-secondary" id="btn-unsaved-discard" type="button">Discard</button>
+                </div>
                 <button class="btn-text" id="btn-unsaved-cancel" type="button">Cancel</button>
             </div>
         </div>
@@ -574,20 +566,25 @@
         <!-- Generic yes/no confirm, replaces window.confirm() for destructive
              device actions (clear library, reset stats). -->
         <div id="confirm-overlay" class="overlay-view hidden">
-            <div class="overlay-card overlay-card-send">
-                <button type="button" class="overlay-close-x" id="btn-confirm-close-x" title="Close">
+            <div class="overlay-card overlay-card-send" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+                <button type="button" class="overlay-close-x" id="btn-confirm-close-x" title="Close" aria-label="Close">
                     <span data-icon="close" data-icon-size="18"></span>
                 </button>
+                <img class="overlay-pic" src="assets/characters/three-wands-sad.png" alt="" width="192" height="130" loading="lazy" />
                 <h2 id="confirm-title">Are you sure?</h2>
                 <p id="confirm-message"></p>
-                <button class="btn-primary" id="btn-confirm-ok" type="button">Confirm</button>
-                <button class="btn-secondary" id="btn-confirm-cancel" type="button">Cancel</button>
+                <div class="overlay-row">
+                    <button class="btn-secondary" id="btn-confirm-cancel" type="button">Cancel</button>
+                    <button class="btn-primary" id="btn-confirm-ok" type="button">Confirm</button>
+                </div>
             </div>
         </div>
 
         <!-- Passphrase modal -->
         <div class="overlay-view" id="modal-overlay" data-persistent="true">
-            <div class="overlay-card overlay-card-send">
+            <div class="overlay-card overlay-card-send" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+                <img class="overlay-pic hop" src="assets/characters/icon-display-unlocking-door.png" alt="" width="226" height="160" />
+                <img class="overlay-pic overlay-pic-no-serial" src="assets/characters/teacher-hub-unplugged-from-laptop.png" alt="" width="242" height="120" loading="lazy" />
                 <div id="no-serial-note" class="no-serial-note hidden" role="alert">
                     <span data-icon="warning" data-icon-size="26"></span>
                     <div>
@@ -597,16 +594,25 @@
                 </div>
                 <h2 id="modal-title">Welcome!</h2>
                 <p id="modal-sub">Enter the magic code to get started.</p>
-                <input type="password" id="modal-passphrase" placeholder="Magic code…" />
-                <div id="modal-error" class="modal-error"></div>
+                <input type="password" id="modal-passphrase" placeholder="Magic code…" aria-label="Magic code…" data-focus />
+                <div class="modal-error-row" role="alert">
+                    <span data-icon="warning" data-icon-size="18"></span>
+                    <div id="modal-error" class="modal-error"></div>
+                </div>
                 <button class="btn-primary" id="btn-modal-unlock" type="button">Unlock</button>
+                <button class="btn-text" id="btn-modal-skip" type="button">Continue without a code</button>
             </div>
         </div>
 
-        <div id="toast" class="hidden"></div>
-        <div id="connect-toast" class="connect-toast hidden">
-            <span class="connect-toast-spin" data-icon="spinner" data-icon-size="14"></span>
-            Choose your Box or Dial…
+        <!-- Short messages, bottom middle, above any pop-up -->
+        <div class="toasts">
+            <div id="sent-banner" class="toast hidden" role="status">
+                <span data-icon="circle-check" data-icon-size="18"></span>Sent! Hold a card on the device to write it.
+            </div>
+            <div id="toast" class="toast hidden" role="status"></div>
+            <div id="connect-toast" class="toast busy hidden" role="status">
+                <span data-icon="refresh" data-icon-size="18"></span>Choose your teacher hub…
+            </div>
         </div>
 
         <div id="serial-log-panel" class="hidden">

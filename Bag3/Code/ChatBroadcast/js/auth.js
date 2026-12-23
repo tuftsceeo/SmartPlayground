@@ -1,4 +1,5 @@
 import { dbg, dbgWarn, dbgError } from "./debug.js";
+import { hideOverlay } from "./router.js";
 
 const ENCRYPTED_KEY_URL = "https://raw.githubusercontent.com/tuftsceeo/SmartPlayground/refs/heads/beta_January_2026/Bag2/Utilities/encrypted_key.txt";
 
@@ -54,6 +55,20 @@ function loadUnlock() {
     try { return sessionStorage.getItem(UNLOCK_KEY) || ""; } catch { return ""; }
 }
 
+/**
+ * "Continue without a code": closes the pop-up and leaves no code behind.
+ * What needs the code asks for it again (app.js needsCode()). Bound before
+ * the key is fetched, so a slow network does not hold anyone at the door.
+ */
+export function initSkipCode() {
+    document.getElementById("btn-modal-skip").addEventListener("click", () => {
+        dbg("auth", "continuing without a code");
+        document.getElementById("modal-passphrase").value = "";
+        document.getElementById("modal-error").textContent = "";
+        hideOverlay("modal-overlay");
+    });
+}
+
 export function initAuthModal() {
     const overlay = document.getElementById("modal-overlay");
     const unlockBtn = document.getElementById("btn-modal-unlock");
@@ -90,7 +105,7 @@ export function initAuthModal() {
             }
             dbg("auth", "unlock succeeded — hiding modal, dispatching app:unlocked");
             saveUnlock(passphrase);
-            overlay.classList.add("hidden");
+            hideOverlay("modal-overlay");
             document.dispatchEvent(new CustomEvent("app:unlocked", { detail: { restored: false } }));
         } catch (e) {
             dbgError("auth", `unlock threw during decrypt: ${e}`, e);

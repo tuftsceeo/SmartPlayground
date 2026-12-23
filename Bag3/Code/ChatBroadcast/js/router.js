@@ -38,6 +38,9 @@ export function syncNavTabs(viewName) {
     });
 }
 
+/** What had the keyboard focus when each pop-up opened, by its id. */
+const openers = new Map();
+
 export function showOverlay(id) {
     const el = document.getElementById(id);
     if (!el) {
@@ -46,6 +49,12 @@ export function showOverlay(id) {
     }
     dbg("router", `showOverlay("${id}")`);
     el.classList.remove("hidden");
+    // Keyboard focus moves into the pop-up, and hideOverlay() puts it back.
+    if (el.contains(document.activeElement)) return;
+    openers.set(id, document.activeElement);
+    const target = el.querySelector("[data-focus]") || el.querySelector(".overlay-card");
+    if (target?.matches(".overlay-card")) target.tabIndex = -1;
+    target?.focus({ preventScroll: true });
 }
 
 export function hideOverlay(id) {
@@ -55,7 +64,10 @@ export function hideOverlay(id) {
         return;
     }
     dbg("router", `hideOverlay("${id}")`);
+    const hadFocus = el.contains(document.activeElement);
     el.classList.add("hidden");
+    if (hadFocus) openers.get(id)?.focus({ preventScroll: true });
+    openers.delete(id);
 }
 
 function all(sel) {
@@ -268,13 +280,24 @@ export function setConnectionBadge(link) {
     // naming one device, so there is no single `product` to render into it.
 }
 
+/** A toast's color (css .toast) and icon, from what it says. */
+function toastLook(msg, isError) {
+    if (isError) return ["error", "warning"];
+    if (msg.endsWith("…")) return ["busy", "refresh"];
+    if (/^(Saved|Updated) “[^”]*”$/.test(msg)) return ["saved", "save"];
+    return ["", "circle-check"];
+}
+
 export function toast(msg, isError = false) {
     const el = document.getElementById("toast");
     if (!el) return;
     (isError ? dbgWarn : dbg)("router", `toast: ${msg}`);
-    el.textContent = msg;
-    el.classList.toggle("error", isError);
-    el.classList.remove("hidden");
+    const [look, icon] = toastLook(String(msg), isError);
+    const text = document.createElement("span");
+    text.textContent = msg;
+    el.innerHTML = iconSvg(icon, { size: 18 });
+    el.append(text);
+    el.className = `toast ${look}`;
     clearTimeout(toast._t);
     toast._t = setTimeout(() => el.classList.add("hidden"), 5000);
 }

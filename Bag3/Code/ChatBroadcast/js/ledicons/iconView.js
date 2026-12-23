@@ -54,6 +54,35 @@ export function drawIcon(canvas, name, intensity) {
     return { ok: true };
 }
 
+/** Tile of 16x16 square pixels, 91px: 4px cells 1px apart, 6px around. */
+const TILE = 91;
+
+/** LED duty -> a bright screen color. */
+const screenByte = (duty) => Math.round(255 * (duty / 255) ** (1 / 2.2));
+
+/**
+ * Draw one named icon as flat square pixels, every unlit one showing too
+ * (the "Open an icon" list; drawIcon() is the panel as the eye sees it).
+ *
+ * @returns {boolean} false, and nothing drawn, for a name with no saved icon
+ */
+export function drawIconCells(canvas, name) {
+    const flat = getIcon(name);
+    if (!flat) return false;
+    const scale = Math.ceil(window.devicePixelRatio || 1);
+    canvas.width = canvas.height = TILE * scale;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(scale, scale);
+    for (let i = 0; i < W * H; i++) {
+        const rgb = [0, 1, 2].map((c) => screenByte(flat[i * 3 + c]));
+        ctx.fillStyle = rgb.some(Boolean) ? `rgb(${rgb.join(',')})` : '#2a272f'; // --pixel-off
+        ctx.beginPath();
+        ctx.roundRect(6 + (i % W) * 5, 6 + Math.floor(i / W) * 5, 4, 4, 1);
+        ctx.fill();
+    }
+    return true;
+}
+
 /**
  * Every icon a game uses, each marked by where it comes from.
  *
