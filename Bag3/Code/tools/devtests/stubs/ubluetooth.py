@@ -40,7 +40,7 @@ CMD_NAMES = {
     (0x00, 0x10): "identify",
 }
 NOISE = ("keepAlive", "readSwitches")
-REPLY_MS = 40                       # readSwitches write -> state notification
+REPLY_MS = 130                      # readSwitches write -> its reply (bench: 120-145 ms)
 
 
 class UUID:
@@ -226,11 +226,13 @@ class BLE:
         name = CMD_NAMES.get((data[0], data[1]), "?%02X%02X" % (data[0], data[1]))
         p.writes.append((time.ticks_ms(), name, data))
         if name == "readSwitches" and p.subscribed and p.answers:
-            self._later(REPLY_MS, lambda: self._reply(p, conn))
+            down = p.pressed         # sampled now, so a reply can be out of date
+            self._later(REPLY_MS, lambda: self._reply(p, conn, down))
 
-    def _reply(self, p, conn):
+    def _reply(self, p, conn, down):
         if p.conn == conn and p.answers:
-            self.handler(18, (conn, H_RECV, bytes([3, 0, 1 if p.pressed else 0])))
+            # A reply starts with 05; a button change (button()) with 03.
+            self.handler(18, (conn, H_RECV, bytes([5, 0, 0x0F if down else 0])))
 
     def gap_disconnect(self, conn):
         p = self._by_conn(conn)

@@ -990,8 +990,8 @@ t0 = b.sim.now
 b.splat().pressed = False
 b.run(1000)
 w = notes_since(b, q)
-check("hold: a lost release message is corrected by the next switch reply",
-      [n for t, n, a in w] == ["noteOn", "noteOff"] and 0 < w[1][0] - t0 <= 400, "%s from %d" % (w, t0))
+check("hold: a lost release message is corrected by the switch replies",
+      [n for t, n, a in w] == ["noteOn", "noteOff"] and 0 < w[1][0] - t0 <= 700, "%s from %d" % (w, t0))
 
 b, q = holdg(ignore=True)          # a change the IRQ saw but could not queue
 b.comp.ble.button(SPLAT_A, True)
@@ -1014,15 +1014,61 @@ check("hold: stops HOLD_QUIET_MS after the last button message",
       [n for t, n, a in w] == ["noteOn", "noteOff"]
       and 0 <= w[1][0] - t0 - splat_api.HOLD_QUIET_MS <= 100, "%s from %d" % (w, t0))
 
-b, q = holdg()                     # one reply about every 1.2 s is enough
+b, q = holdg()                     # a reply or two every 1.4 s is enough
 b.comp.ble.button(SPLAT_A, True)
 for _ in range(6):
     b.splat().answers = False
     b.run(1000)
     b.splat().answers = True
-    b.run(200)
+    b.run(400)
 check("hold: unanswered reads for 1 s at a time do not stop it", names_since(b, q) == ["noteOn"],
       str(notes_since(b, q)))
+
+# ── readSwitches replies (05 00 xx) against button change messages (03 00 xx) ──
+def events_of(b):
+    return [ln.split()[1] for ln in b.out().splitlines() if ln.startswith("holdg:")]
+
+
+b, q = holdg()                     # the press message never arrives
+b.splat().pressed = True
+b.run(1000)
+check("replies: a lost press message is corrected by the switch replies",
+      events_of(b) == ["press"] and names_since(b, q) == ["noteOn"], str(events_of(b)))
+b.comp.ble.button(SPLAT_A, False)
+b.run(1000)
+check("replies: and its release ends it, once", events_of(b) == ["press", "release"]
+      and names_since(b, q) == ["noteOn", "noteOff"], str(events_of(b)))
+
+for delay in (130, 280):           # replies sampled before a change arrive after it: one, or two
+    b, q = holdg()
+    sys.modules["ubluetooth"].REPLY_MS = delay
+    edges = []
+    for k in range(24):            # changes at every phase of the 150 ms poll
+        b.comp.ble.button(SPLAT_A, k % 2 == 0)
+        edges.append("press" if k % 2 == 0 else "release")
+        b.run(507)
+    check("replies: out-of-date ones (%d ms) make no false press or release" % delay, events_of(b) == edges,
+          "%d events for %d changes" % (len(events_of(b)), len(edges)))
+
+b, q = holdg()                     # one stray reply, as 05 00 0F on an idle Splat
+link = b.m.splat.hub.links[0]
+drive(b, lambda: link._process_notification(b"\x05\x00\x0f"))
+b.run(1000)
+check("replies: a single stray one makes no press", events_of(b) == [], str(events_of(b)))
+
+got = []
+link._handle_button = lambda v, polled=False: got.append((v, polled))
+for msg, want in ((b"\x03\x00\x0f", [(15, False)]), (b"\x05\x00\x00", [(0, True)]),
+                  (b"\x05\x00\x00\x05\x00\x0f", [(0, True), (15, True)]),
+                  (b"\x05\x00\x00\x03\x00\x01", [(0, True), (1, False)]),
+                  (b"\x05\x00\x00" * 4, [(0, True)] * 4),
+                  (b"", []), (b"\x05", []), (b"\x05\x00", []), (b"\x05\x01\x0f", []),
+                  (b"\x05\x00\x00\x05", []), (b"\x05\x00\x0f\x00\x20\x13", []),
+                  (b"\x00\x20\x13\x00", []), (b"\x00\x00\x0f", [])):
+    del got[:]
+    drive(b, lambda: link._process_notification(memoryview(msg)))
+    check("replies: %s is read as %s" % (msg.hex() or "an empty message", want or "nothing"), got == want, str(got))
+del link._handle_button
 
 b = boot()                         # hold=True with the button up (a wand event)
 u = b.m.splat.group.unit(0)

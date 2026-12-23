@@ -50,6 +50,12 @@ CONN_INTERVAL_US = None      # None = stack default, or (min_us, max_us)
 DIRECT_RETRY_GAP_MS = 0
 EVENT_QUEUE_MAX = 16
 DEBOUNCE_MS = 80             # same window as ble_splat._DEBOUNCE_MS
+# A readSwitches reply takes about 150 ms, so one asked for before a button
+# change can arrive after it with the old state. A reply changes the state only
+# this long after the last button change message, and when POLL_AGREE replies in
+# a row say so.
+POLL_STALE_MS = 300
+POLL_AGREE = 2
 
 ST_IDLE = 0
 ST_CONNECTING = 1
@@ -70,6 +76,8 @@ class SplatLink(OpenSplat):
         self._raw_q = []             # (ticks_ms, pressed), appended in the IRQ
         self._irq_raw = False        # last raw state seen by the IRQ
         self.heard_at = 0            # ticks_ms of the last button state heard, changed or not
+        self._told_at = 0            # ticks_ms of the last button change message (03)
+        self._poll_against = 0       # readSwitches replies in a row against _irq_raw
         self._raw = False            # last raw state seen by the main loop
         self._last_change = 0
         self._events = []
@@ -91,19 +99,30 @@ class SplatLink(OpenSplat):
 
     # ─── IRQ side ─────────────────────────────
 
-    def _handle_button(self, value):
+    def _handle_button(self, value, polled=False):
         """Override: runs in the BLE IRQ. Records the time of every state
-        message (button notifications and readSwitches replies), and raw
-        changes."""
-        self.heard_at = time.ticks_ms()
+        message, and raw changes. A readSwitches reply (polled) only corrects
+        a change message that was lost (POLL_STALE_MS)."""
+        now = time.ticks_ms()
+        self.heard_at = now
         pressed = bool(value & 0x0F)
+        if not polled:
+            self._told_at = now
         if pressed == self._irq_raw:
+            self._poll_against = 0
             return
+        if polled:
+            if time.ticks_diff(now, self._told_at) < POLL_STALE_MS:
+                return
+            self._poll_against += 1
+            if self._poll_against < POLL_AGREE:
+                return
+        self._poll_against = 0
         self._irq_raw = pressed
         if len(self._raw_q) >= EVENT_QUEUE_MAX:
             self.events_dropped += 1
             return
-        self._raw_q.append((time.ticks_ms(), pressed))
+        self._raw_q.append((now, pressed))
 
     # ─── Main-loop side ───────────────────────
 
@@ -207,6 +226,7 @@ class SplatLink(OpenSplat):
         self._reset_connection_state()
         self._raw_q = []
         self._irq_raw = self._raw = self.splat_pressed = False
+        self._poll_against = 0
         self._events = []
         self.attempts += 1
         self.state = ST_CONNECTING

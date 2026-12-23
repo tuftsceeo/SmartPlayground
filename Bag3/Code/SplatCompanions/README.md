@@ -53,7 +53,9 @@ are tested off-device only (`tests/test_companion.py`).**
     and `poll()` sends `noteOff` after `NOTE_MS` (400 ms).
   - **`note(name, hold=True)`** sounds for as long as the Splat is pressed, with no time limit, or
     until `note_off()` or the next note. `poll()` stops it when the button is up, even if the game
-    missed the release. `readSwitches` asks for the button every 150 ms; if no button message
+    missed the release. `readSwitches` asks for the button every 150 ms and the Splat replies
+    `05 00 <state>` (a change sends `03 00 <state>`), which also corrects a lost change message.
+    If no button message
     arrives for `HOLD_QUIET_MS` (2 s), or the link drops, the note stops too. Called while the
     Splat is not pressed (for example on a wand's message), it is a short note.
   - **`note_off()`** sends `noteOff` only. It returns False if the stop could not be sent; the note

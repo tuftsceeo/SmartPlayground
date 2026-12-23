@@ -295,14 +295,20 @@ class OpenSplat():
                 print("Received date/time")
 
         else:
-            data = [d for d in buffer]
-            # Button state notification: [3, X, button_byte]
-            if data[0] == 3 and len(data) == 3:
-                self._handle_button(data[2])
+            # Button state, 3 bytes: 03 xx <state> when it changes, 05 00 <state>
+            # in reply to readSwitches. Several can arrive joined.
+            n = len(raw)
+            ok = n > 0 and n % 3 == 0
+            for i in range(0, n if ok else 0, 3):
+                if raw[i] != 3 and (raw[i] != 5 or raw[i + 1] != 0):
+                    ok = False
+            if ok:
+                for i in range(0, n, 3):
+                    self._handle_button(raw[i + 2], raw[i] == 5)
             elif self._verbose:
-                print("Notification: %s" % ' '.join('%02X' % b for b in data))
+                print("Notification: %s" % ' '.join('%02X' % b for b in raw))
 
-    def _handle_button(self, value):
+    def _handle_button(self, value, polled=False):
         """Runs in the BLE IRQ. Compares against the accepted state, so a
         change rejected inside _DEBOUNCE_MS is taken on a later
         notification rather than dropped."""
