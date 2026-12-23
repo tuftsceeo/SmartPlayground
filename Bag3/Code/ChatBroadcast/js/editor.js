@@ -30,9 +30,7 @@ function slot(role) {
     return roleState[role || activeRole] || roleState[activeRole];
 }
 
-/* Same "GitHub Light" palette as the chat code blocks (see app.css --code-*
-   variables) — referenced by var() here so there is one source of truth and
-   the two never drift apart again. */
+/* The colors of the chat code blocks (app.css --code-*). */
 const lightHighlightStyle = HighlightStyle.define([
     { tag: tags.keyword, color: 'var(--code-keyword)' },
     { tag: tags.operator, color: 'var(--code-keyword)' },
@@ -54,10 +52,11 @@ const lightEditorTheme = EditorView.theme({
     },
     '.cm-scroller': { overflow: 'auto' },
     '.cm-content': { caretColor: 'var(--code-text)' },
-    '.cm-gutters': { backgroundColor: 'var(--code-bg)', color: 'var(--muted)', border: 'none' },
-    '.cm-activeLine': { backgroundColor: 'rgba(9,105,218,0.06)' },
-    '.cm-activeLineGutter': { backgroundColor: 'rgba(9,105,218,0.06)' },
-    '.cm-selectionBackground, ::selection': { backgroundColor: 'rgba(84,174,255,0.35) !important' },
+    '.cm-gutters': { backgroundColor: 'var(--code-bg)', color: 'var(--ink-soft)', border: 'none' },
+    // See-through: CodeMirror draws the selection under the line.
+    '.cm-activeLine': { backgroundColor: 'color-mix(in srgb, var(--sky) 12%, transparent)' },
+    '.cm-activeLineGutter': { backgroundColor: 'color-mix(in srgb, var(--sky) 12%, transparent)' },
+    '.cm-selectionBackground, ::selection': { backgroundColor: 'color-mix(in srgb, var(--sky) 35%, transparent) !important' },
 }, { dark: false });
 
 export function initEditor() {
