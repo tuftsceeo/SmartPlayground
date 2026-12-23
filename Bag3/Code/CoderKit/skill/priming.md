@@ -1283,8 +1283,9 @@ Write all eight in this order: the Splat arrives in the eighth place.
 | `batt` | battery gauge | **May be `None`** |
 | `splats` | this companion's one Splat | Never `None` (see below) |
 
-The companion starts the game only when its Splat is connected, so `splats` is never `None` and
-`splats.count` is 1. Never create Bluetooth (`ubluetooth`), another `ESPNowManager` or `Leds`.
+`splats` is never `None` and `splats.count` is 1, but the Splat may not be connected yet, and it can
+drop out and come back. `pad.connected` says whether it is there; show its lights again when that
+becomes `True`. Never create Bluetooth (`ubluetooth`), another `ESPNowManager` or `Leds`.
 Never declare `SPLATS_LOCAL = 2`, `SPLAT_HOST`, `SPLATS_MIN` or `PLAYERS_MIN`: the companion
 refuses those games.
 
@@ -1294,17 +1295,21 @@ It holds this companion's one Splat:
 
 | Member | Meaning |
 |---|---|
-| `splats.unit(0)` | the Splat: `color(name)`, `color(name, part)`, `note(name)`, `sound(name)`, `play([name, ...])`, `waiting(color)`, `off()` |
+| `splats.unit(0)` | the Splat: `color(name)`, `color(name, part)`, `note(name)`, `note(name, hold=True)`, `note_off()`, `sound(name)`, `play([name, ...])`, `waiting(color)`; `connected` (not a call) |
 | `splats.poll()` | call every loop: `("press", 0)`, `("release", 0)` or `None` |
 
 Never leave the Splat dark while a game runs. When it is waiting for a press, call
 `pad.waiting(color)` (a color name such as `"turnblue"`): one light spins around the inner ring
-until the next `color`, `sound`, `note`, `play` or `off`. Call it again when a press's effect
+until the next `color`, `sound`, `note` or `play`. Call it again when a press's effect
 ends (for example after the color flash). It changes only the inner ring.
 
-Sounds: `note(name)` plays a short note (about 0.4 s) every time it is called and stops by
-itself. Never hold, time or stop a note (no sleeps or timers around it, no `off()` for it). Call
-it once per press, not every loop. `sound(name)` plays an animal sound.
+Sounds: `note(name)` plays a short note (about 0.4 s) and stops by itself. To play a note for as
+long as the Splat is pressed, call `note(name, hold=True)` on the `"press"` and `note_off()` on the
+`"release"`. The companion stops a held note after 3 seconds if the release is missed. Call `note`
+once per press, not every loop, and put no sleep before or after it. `note_off()` stops only the
+note: the lights stay, and so does `waiting()`. `color("turnoff")` turns the lights off.
+`sound(name)` plays an animal sound. In a `play([...])` use one note or one sound, not both. To be
+quiet, play nothing: there is no silence command. Never use `pad.link`.
 
 Use only names from the SPLAT ACTION NAMES list. A Splat's lights split as **inner/outer** or
 **left/right** for `color(name, part)`; use one split at a time. The companion turns the Splat off
@@ -1336,7 +1341,7 @@ FLASH_MS = 500
 
 def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
     pad = splats.unit(0)
-    pad.waiting("turngreen")       # never dark: spin while waiting for a press
+    was_connected = False
     flash_end = None
     while True:
         msg_type, data, _mac = enow.poll()
@@ -1346,6 +1351,9 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
         # if msg_type == "raw" and isinstance(data, dict) and data.get("type") == "your_game": ...
 
         ev = splats.poll()
+        if pad.connected and not was_connected:   # at the start, and if the Splat comes back
+            pad.waiting("turngreen")   # never dark: spin while waiting for a press
+        was_connected = pad.connected
         if ev and ev[0] == "press":
             pad.color("turnblue")
             pad.sound("dog")
@@ -1371,6 +1379,7 @@ Splat names it, for example by a color the wand chose. Keep each file short: und
 - `enow.poll()` every loop; return on `"stop"` / `"start_game"`.
 - `splats.poll()` every loop; only SPLAT ACTION NAMES.
 - The Splat is never dark during the game: `pad.waiting(color)` while it waits for a press.
+- A note held with `hold=True` has a `note_off()` on the release.
 - No NFC, sound, motion, shapes or Bluetooth code, and no `leds` calls: show everything on the Splat.
 
 
@@ -1384,11 +1393,11 @@ For the Splat from splats.unit(0) (in a [DEVICE: splat] file only):
 - notes (.note): note_a, note_b, note_c, note_c_high, note_d, note_e, note_f, note_g, playnote
 - sounds (.sound): cat, chicken, cow, dog, duck, elephant, goat, horse, pig
 
-.play([...]) takes any mix of these. Use these names only.
+.play([...]) takes a list of these: a color, and one note or one sound, not both (a sound cuts the note off). Use these names only.
 
 # ICONS CURRENTLY AVAILABLE ON THE ICON DISPLAY
 
-agua_fresca, airplane, ambulance, apple, arrow_down_green, arrow_left_blue, arrow_right_orange, astronaut, baguette, ball, balloon, banana, barn, bat, beans, bee, bell_pepper, bicycle, bird, blocks, book, book_closed, books, brazil_flag, broccoli, bubbles, bunny, burger, bus, butterfly, cactus, calavera, cambodia_flag, camel, canada_flag, candy, candy_corn, car, carrot, castle, cat, cat2, cat_eyes, caterpillar, cauldron, cauliflower, cave, cement_mixer, check, checker_flag, cheese, cherries, chicken, chicken_leg, chili_pepper, churro, circle, cloud, coin, concha, cookie, cross, cupcake, deer, desert, dino, doctor, dog, dog2, dolphin, donut, dove, dragon, drum, duck, egg, elephant, elephant2, elote, elsalvador_flag, embarrassed, eye, eyes_up, fairy, fields, fire_truck, firefighter, fireperson, fish, fishing_rod, flame, flour_bag, flower, flowerpot, forest, fried_egg, frog, garlic, gem, ghost, goat, grapes, grass, green_flag, griffin, guatemala_flag, guitar, hand, happy, heart_eyes, hedgehog, helicopter, hospital, hot_chocolate, hot_dog, hourglass, house, humpback, icecream, igloo, jack_o_lantern, jump_rope, jungle, key, kite, kiwi, laugh, leaf, lemon, light_bulb, lightning, lion, lips, listen_ear, love_heart_pink, mad, mail, mail_carrier, maracas, marigold, medal, mex_flag, milk, monarch, monkey, monkey_bars, monster, moon, mouse, mug, mushroom, music, ocean, octopus, ofrenda_candle, orange, owl, padlock, paleta, pan_de_muerto, pancakes, papel_picado, parrot, parsnip, pause_button, pencil, penguin, person_arms_out, person_armsup, person_handstand, person_jumping, person_kickingball, person_sitting, pie, pig, pinata, pineapple, pizza, polar_bear, police, pond, potato, pumpkin, pumpkin2, pumpkin_pie, pupusa, question, radish, rain_cloud, rainbow, ready_green_check, red_cabbage, red_up_arrow, refresh_arrow_ccw, refresh_arrow_cw, rice_bowl, robot, rocket, running_person, sad, sandbox, sandcastle, sandwich, school, seed, seesaw, shark, sheep, ship, shopping_cart, shrimp, silly, skull, sky, sleepy, slide, snake, snowflake, snowflake2, soup, spaghetti, sparkles, speech_bubble, speech_bubble_exclaim, speech_bubble_exclaim_spanish, speech_bubble_hi, speech_bubble_question, speech_bubble_question_spanish, speech_bubbles_conversation, spider, spinning_person, splat, splat_cyan, splat_green, splat_magenta, splat_off, splat_purple, splat_rainbow, splat_red, splat_white, splat_yellow, sprout, square, square_purple, star, star_white, steak, storm_cloud, strawberry, sugar_cubes, sun, sunflower, surprised, swan, swings, taco, target_pink, teddy_bear, toast, tomato, tongue, tooth, torogoz, tortillas, train, treasure_chest, tree, trex, triangle, tricycle, trophy, trumpet, turtle, umbrella, usa_flag, vietnam_flag, wand_lighton_sound, wand_lights_off, wand_lights_on, water_drop, watermelon, whale, white_flag, whitebunny, wind, witch_hat, worm, worried_fear, x, xmas_tree
+agua_fresca, airplane, ambulance, apple, arrow_down_green, arrow_left_blue, arrow_right_orange, astronaut, baguette, ball, balloon, banana, barn, bat, beans, bee, bell_pepper, bicycle, bird, blocks, book, book_closed, books, brazil_flag, broccoli, bubbles, bunny, burger, bus, butterfly, cactus, calavera, cambodia_flag, camel, canada_flag, candy, candy_corn, car, carrot, castle, cat, cat2, cat_eyes, caterpillar, cauldron, cauliflower, cave, cement_mixer, check, checker_flag, cheese, cherries, chicken, chicken_leg, chili_pepper, churro, circle, cloud, coin, concha, cookie, corn, cross, cupcake, deer, desert, dino, doctor, dog, dog2, dolphin, donut, dove, dragon, drum, duck, egg, elephant, elephant2, elote, elsalvador_flag, embarrassed, eye, eyes_up, fairy, fields, fire_truck, firefighter, fireperson, fish, fishing_rod, flame, flour_bag, flower, flowerpot, forest, fried_egg, frog, garlic, gem, ghost, goat, grapes, grass, green_flag, griffin, guatemala_flag, guitar, hand, happy, heart_eyes, hedgehog, helicopter, hospital, hot_chocolate, hot_dog, hourglass, house, humpback, icecream, igloo, jack_o_lantern, jump_rope, jungle, key, kite, kiwi, laugh, leaf, lemon, light_bulb, lightning, lion, lips, listen_ear, love_heart_pink, mad, mail, mail_carrier, maracas, marigold, medal, mex_flag, milk, monarch, monkey, monkey_bars, monster, moon, mouse, mug, mushroom, music, ocean, octopus, ofrenda_candle, orange, owl, padlock, paleta, pan_de_muerto, pancakes, papel_picado, parrot, parsnip, pause_button, pencil, penguin, person_arms_out, person_armsup, person_handstand, person_jumping, person_kickingball, person_sitting, pie, pig, pinata, pineapple, pizza, polar_bear, police, pond, potato, pumpkin, pumpkin2, pumpkin_pie, pupusa, question, radish, rain_cloud, rainbow, ready_green_check, red_cabbage, red_up_arrow, refresh_arrow_ccw, refresh_arrow_cw, rice_bowl, robot, rocket, running_person, sad, sandbox, sandcastle, sandwich, school, seed, seesaw, shark, sheep, ship, shopping_cart, shrimp, silly, skull, sky, sleepy, slide, snake, snowflake, snowflake2, soup, spaghetti, sparkles, speech_bubble, speech_bubble_exclaim, speech_bubble_exclaim_spanish, speech_bubble_hi, speech_bubble_question, speech_bubble_question_spanish, speech_bubbles_conversation, spider, spinning_person, splat, splat_cyan, splat_green, splat_magenta, splat_off, splat_purple, splat_rainbow, splat_red, splat_white, splat_yellow, sprout, square, square_purple, star, star_white, steak, storm_cloud, strawberry, sugar_cubes, sun, sunflower, surprised, swan, swings, taco, target_pink, teddy_bear, toast, tomato, tongue, tooth, torogoz, tortillas, train, treasure_chest, tree, trex, triangle, tricycle, trophy, trumpet, turtle, umbrella, usa_flag, vietnam_flag, wand_lighton_sound, wand_lights_off, wand_lights_on, water_drop, watermelon, whale, white_flag, whitebunny, wind, witch_hat, worm, worried_fear, x, xmas_tree
 
 Refer to icons by these names only. If a game needs a picture that is not in this list, say so and suggest the closest one rather than inventing a name.
 
