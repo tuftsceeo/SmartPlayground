@@ -326,7 +326,7 @@ class App {
         window.onUploadProgress = (p) => {
             const pct = p.total ? Math.round((p.current / p.total) * 100) : 0;
             dbg('upload', `${p.status} ${p.file} (${p.current}/${p.total}, ${pct}%)`);
-            setSendProgress(pct, `${p.status}: ${p.file}`);
+            setSendProgress(pct, `${pct}%`);
         };
 
         setWorkspaceHandler(async (code) => {
@@ -1373,13 +1373,13 @@ class App {
         // Editing the name after a duplicate-name warning armed the
         // "Replace existing game" second click (see confirmSend()) cancels
         // that arming -- otherwise a corrected, non-duplicate name would
-        // still show "Replace existing game" on the button.
-        document.getElementById('send-game-name')?.addEventListener('input', () => {
-            if (!this._pendingReplaceSlug) return;
+        // still show "Replace existing game" on the button. Any other problem
+        // with the name goes the same way; a code problem stays.
+        document.getElementById('send-game-name')?.addEventListener('input', (e) => {
+            if (!this._pendingReplaceSlug && e.target.getAttribute('aria-invalid') !== 'true') return;
             this._pendingReplaceSlug = null;
             document.getElementById('btn-send-confirm').textContent = 'Send';
-            const errEl = document.getElementById('send-name-error');
-            if (errEl) errEl.textContent = '';
+            this.showSendError('');
         });
         document.getElementById('btn-send-done').addEventListener('click', () => this.finishSend());
         document.getElementById('btn-send-distribute')?.addEventListener('click', () => this.openDistribute());
@@ -2943,6 +2943,7 @@ class App {
         if (errEl) errEl.textContent = '';
         this.setLinkState('opening');
         showConnectToast(true);
+        const picked = kind === 'wand' ? 'wand' : 'teacher hub'; // it has not said what it is yet
         try {
             await this.device.connect();
             dbg('app', 'device.connect() resolved (port open; awaiting heartbeat/identity)');
@@ -2950,16 +2951,16 @@ class App {
             showConnectToast(false);
             this.setLinkState('waiting');
             if (this.pendingSendAfterConnect) {
-                toast(`Connected — waking up the ${this.deviceShort()}, then we will send…`);
+                toast(`Connected — waking up the ${picked}, then we will send…`);
             } else {
-                toast(`Connected — waking up the ${this.deviceShort()}…`);
+                toast(`Connected — waking up the ${picked}…`);
             }
         } catch (e) {
             dbgError('app', `device.connect() rejected: ${e.message}`, e);
             showConnectToast(false);
             // Header connect: show overlay so the error is visible; send-flow already has it open.
             showOverlay('connect-overlay');
-            if (errEl) errEl.textContent = `Couldn't find a ${this.deviceProduct()} — check the cable.`;
+            if (errEl) errEl.textContent = `Couldn't find a ${picked} — check the cable.`;
             this.setLinkState('idle');
         }
     }
@@ -3082,7 +3083,6 @@ class App {
         if (!el) return;
         el.innerHTML = '';
         // Pills, plus the "tag list may be short" warning as a sentence row.
-        el.classList.add('send-pills');
         const rows = [...requirementPills(this.hardware),
             ...formatHardwareReqs(this.hardware).filter((r) => r.label.startsWith('tag list may be short'))];
         const need = document.getElementById('send-need-label');
@@ -3091,7 +3091,7 @@ class App {
             const li = document.createElement('li');
             li.className = row.label.startsWith('tag list') ? 'send-req-row' : 'send-pill';
             li.innerHTML =
-                `<span class="send-req-icon">${iconSvg(row.icon, { size: 17, strokeWidth: 1.7 })}</span>` +
+                `<span class="send-req-icon">${iconSvg(row.icon, { size: 18 })}</span>` +
                 `<span class="send-req-label"></span>`;
             li.querySelector('.send-req-label').textContent = row.label;
             el.appendChild(li);
@@ -3100,8 +3100,7 @@ class App {
 
     async showSendConfirm() {
         const nameInput = document.getElementById('send-game-name');
-        const errEl = document.getElementById('send-name-error');
-        if (errEl) errEl.textContent = '';
+        this.showSendError('');
         if (nameInput) {
             nameInput.value = this.gameName && this.gameName !== 'Your game' ? this.gameName : '';
             // DIAGNOSTIC (temporary -- name-field-appears-blank investigation,
@@ -3136,17 +3135,45 @@ class App {
         showOverlay('send-confirm-overlay');
     }
 
+    /**
+     * A problem that stops a send, or '' to clear it. It shows in the pop-up,
+     * or at the bottom of the page when the pop-up was closed meanwhile.
+     */
+    showSendError(msg, aboutName = false) {
+        const errEl = document.getElementById('send-name-error');
+        errEl.textContent = msg;
+        document.getElementById('send-game-name').setAttribute('aria-invalid', String(!!msg && aboutName));
+        if (!msg) return;
+        if (document.getElementById('send-confirm-overlay').classList.contains('hidden')) toast(msg, true);
+        else errEl.scrollIntoView({ block: 'nearest' });
+    }
+
+    /** The button with the keyboard focus went away with its screen: the pop-up takes the focus. */
+    keepSendFocus() {
+        const overlay = document.getElementById('send-confirm-overlay');
+        const at = document.activeElement;
+        const kept = overlay.contains(at) && !at.disabled && at.getClientRects().length;
+        if (kept || overlay.classList.contains('hidden')) return;
+        const card = overlay.querySelector('.overlay-card');
+        card.tabIndex = -1;
+        card.focus({ preventScroll: true });
+        card.scrollTop = 0;
+    }
+
+    /** The pop-up's name for screen readers follows the screen it shows. */
+    nameSendScreen(name) {
+        document.querySelector('#send-confirm-overlay .overlay-card').setAttribute('aria-label', name);
+    }
+
     /** Swap the send form for the "Sending…" screen, or back. */
     paintSending(busy) {
         const panel = document.getElementById('send-sending');
         if (!panel) return;
         document.getElementById('send-confirm-form').classList.toggle('hidden', busy);
         panel.hidden = !busy;
+        this.nameSendScreen(busy ? 'Sending…' : 'Send game');
         if (!busy) return;
-        const name = document.getElementById('send-game-name')?.value.trim() || this.gameName;
-        document.getElementById('sending-title').textContent = `Sending ${name}…`;
-        // The computer is what sends, to either device.
-        document.getElementById('sending-tile').innerHTML = iconSvg('laptop', { size: 48, strokeWidth: 1.8 });
+        document.getElementById('sending-tile').innerHTML = gameIconThumb(this.gameIcon);
     }
 
     /**
@@ -3166,6 +3193,7 @@ class App {
         this.paintSending(busy);
         if (cancel) cancel.classList.toggle('hidden', busy);
         if (nameInput) nameInput.disabled = busy;
+        this.keepSendFocus();
     }
 
     /**
@@ -3182,10 +3210,10 @@ class App {
         return info?.device === 'broadcast_box' && !(info.fleet >= 1);
     }
 
-    showSendSuccess(prettyName) {
+    showSendSuccess() {
         document.getElementById('send-confirm-form').classList.add('hidden');
         document.getElementById('send-confirm-success').classList.remove('hidden');
-        document.getElementById('send-success-title').textContent = `${prettyName} is on the ${this.deviceShort()}!`;
+        this.nameSendScreen('Sent!');
         // "Reconnecting…" until the device is back from its restart.
         document.getElementById('send-success-note').textContent = this.link.state === 'live' ? '' : 'Reconnecting…';
         // A Dial, or a Box whose identity says fleet (S12), can push the new
@@ -3198,6 +3226,7 @@ class App {
         // The question card holds the Distribute button.
         const nextCard = document.getElementById('send-next');
         if (nextCard) nextCard.hidden = !canDistribute;
+        this.keepSendFocus();
         this._reconnectNote = this.link.state !== 'live';
         clearTimeout(this._sendSuccessTimer);
         // No auto-close while Distribute is offered: it would hide the button.
@@ -3242,7 +3271,6 @@ class App {
     async confirmSend() {
         dbg('app', 'confirmSend() — "Send" clicked on confirm overlay');
         const primary = primaryRoleCode();
-        const errEl0 = document.getElementById('send-name-error');
         if (!primary) {
             toast('Generate some code first — describe your game in chat.', true);
             return;
@@ -3250,13 +3278,11 @@ class App {
         const { role: primaryRole, info: primaryInfo, code } = primary;
         if (this.device.kind === 'wand' && primaryRole !== DEFAULT_ROLE) {
             // wandGameInstaller.js installs only <slug>.py on the wand.
-            const msg = `This game has no wand code, so it cannot be installed on a wand. Send it to a Box or Dial instead.`;
-            if (errEl0) errEl0.textContent = msg;
-            toast(msg, true);
+            const msg = `This game has no wand code, so it cannot be installed on a wand. Send it to a teacher hub instead.`;
+            this.showSendError(msg);
             return;
         }
         const nameInput = document.getElementById('send-game-name');
-        const errEl = document.getElementById('send-name-error');
         const pretty = (nameInput?.value || this.gameName || '').trim();
         const existing = this.device.kind === 'wand'
             ? (this.device.deviceInfo?.games || [])
@@ -3272,17 +3298,17 @@ class App {
             // of a native confirm() popup. Editing the name (see its input
             // listener in bindEvents()) disarms this.
             this._pendingReplaceSlug = check.slug;
-            if (errEl) errEl.textContent = `"${pretty}" is already on the ${this.deviceShort()}. Click Replace to overwrite it, or change the name.`;
+            this.showSendError(`"${pretty}" is already on the ${this.deviceShort()}. Click Replace to overwrite it, or change the name.`, true);
             if (btn) btn.textContent = 'Replace existing game';
             return;
         }
         if (!check.ok) {
             this._pendingReplaceSlug = null;
             if (btn) btn.textContent = 'Send';
-            if (errEl) errEl.textContent = check.reason || 'Invalid name.';
+            this.showSendError(check.reason || 'Invalid name.', true);
             return;
         }
-        if (errEl) errEl.textContent = '';
+        this.showSendError('');
         if (btn) btn.textContent = 'Send';
         this.gameName = check.pretty;
         const slug = check.slug;
@@ -3332,8 +3358,7 @@ class App {
             // file again and sends it as meta.destPath.
             const [ok, err] = validateGameCode(roleCode, info.key);
             if (!ok) {
-                if (errEl) errEl.textContent = err;
-                toast(err, true);
+                this.showSendError(err);
                 return;
             }
             if (info.unknownNamesIn) {
@@ -3341,8 +3366,7 @@ class App {
                 if (unknown.length) {
                     // The device would print [ERR] and do nothing for each.
                     const msg = `The ${info.label} game uses names the device does not have: ${unknown.join(', ')}.`;
-                    if (errEl) errEl.textContent = msg;
-                    toast(msg, true);
+                    this.showSendError(msg);
                     return;
                 }
             }
@@ -3351,8 +3375,7 @@ class App {
                 if (missing.length) {
                     // Sending blanks would leave a dark panel and no explanation.
                     const msg = `The display game asks for icons that do not exist: ${missing.join(', ')}.`;
-                    if (errEl) errEl.textContent = msg;
-                    toast(msg, true);
+                    this.showSendError(msg);
                     return;
                 }
             }
@@ -3374,7 +3397,7 @@ class App {
             meta.extraFiles = extraFiles;
         }
 
-        setSendProgress(0, 'Starting…');
+        setSendProgress(0, '0%');
         this.setSendBusy(true);
 
         this.setLinkState('sending');
@@ -3393,7 +3416,7 @@ class App {
         if (!result.ok) {
             // Stay on the overlay so the teacher can fix the name and retry.
             dbgError('app', `send failed: ${result.error}`);
-            toast(result.error || 'Send failed — try again.', true);
+            this.showSendError(result.error || 'Send failed — try again.');
             this.setLinkState(this.device.isConnected() ? 'live' : 'lost');
             return;
         }
@@ -3413,7 +3436,7 @@ class App {
         this._lastSentSlug = slug;
         // status_report kinds are the roles' hubtypes (roles.js).
         this._lastSentKinds = ROLE_TABLE.filter((r) => getCode(r.key).trim()).map((r) => r.hubtype);
-        this.showSendSuccess(check.pretty);
+        this.showSendSuccess();
         if (isWand) toast('Sent! The wand is starting the game now.');
 
     }

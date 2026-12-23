@@ -392,7 +392,12 @@ const DRIVERS = {
         await app.page.waitForTimeout(200);
         return app;
     },
-    PopTagChecklist: null,
+    PopTagChecklist: async () => {
+        // No click opens this one, so the app's own function is called.
+        const app = await workspace();
+        await app.openTagChecklist();
+        return app;
+    },
     PopFirmwareUpdate: null,
 };
 

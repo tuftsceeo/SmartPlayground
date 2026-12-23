@@ -249,6 +249,8 @@ export const NEARBY_WANDS = [
  * Replaces navigator.serial. serial: "none" (browser without USB), "idle"
  * (the port picker never returns) or "hub" (a teacher hub answers).
  * __hub.stall names a command that gets no answer; __hub.log has every one.
+ * __hub.pickFails makes the port picker
+ * return nothing, __hub.unplug() pulls the cable.
  * __hub.opens counts port openings since the page loaded. A picked hub stays
  * granted after a reload, as in Chrome.
  */
@@ -272,9 +274,16 @@ function installFakes({ serial, games, wands, hostId, storage }) {
     }
     let out = null, buf = "", timer = null;
     const hub = { stall: null, log: [], opens: 0, games: structuredClone(games), wands, active: games[0]?.slug,
+        pickFails: false,
         writes: { GO: 1, FREEZE: 1 } };
     window.__hub = hub;
     hub.emit = (o) => out?.enqueue(new TextEncoder().encode(JSON.stringify(o) + "\n"));
+    hub.unplug = () => {
+        clearInterval(timer);
+        const pulled = out;
+        out = null;
+        pulled?.error(new DOMException("The device has been lost.", "NetworkError"));
+    };
     const answers = {
         identify: () => ({ type: "identity", device: "broadcast_dial", version: "1.4.2", fleet: 1, upload: 1,
             nfc: true, host_id: hostId }),
@@ -326,6 +335,7 @@ function installFakes({ serial, games, wands, hostId, storage }) {
         getPorts: async () => sessionStorage.getItem("test.portGranted") ? [port] : [],
         requestPort: () => {
             if (serial !== "hub") return new Promise(() => {});
+            if (hub.pickFails) return Promise.reject(new DOMException("No port selected by the user.", "NotFoundError"));
             sessionStorage.setItem("test.portGranted", "1");
             return Promise.resolve(port);
         },
@@ -489,6 +499,18 @@ export class App {
     async openConnect() {
         await this.visible("[data-connect-header]").click();
         await this.waitFor("connect-overlay");
+    }
+
+    /** "This game needs tags", GO written, on a hub that writes a tag when asked. */
+    async openTagChecklist(tags = FREEZE_TAGS, written = { GO: 1 }) {
+        await this.page.evaluate(async ([tags, written]) => {
+            const nfc = await import("./js/nfc.js");
+            window.__cards = [];
+            nfc.setCardWriter({ write: async (tag) => { window.__cards.push(tag); }, cancel: () => window.__cards.push("cancel") });
+            nfc.showTagChecklist({ title: "This game needs tags", tags, written })
+                .then((r) => { window.__checklist = r.action; });
+        }, [tags, written]);
+        await this.waitFor("tag-checklist-overlay");
     }
 
     async openHubMenu() {

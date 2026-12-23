@@ -220,7 +220,7 @@ export function validateJumpin(code) {
 
 export async function uploadPayload(device, code, onProgress, opts = {}) {
     // App passes link.state; only live/sending may push.
-    const product = opts.deviceProduct || "Broadcast Box";
+    const product = opts.deviceProduct || "teacher hub";
     if (opts.linkState) {
         if (opts.linkState !== "live" && opts.linkState !== "sending") {
             return { ok: false, error: `Connect your ${product} first.` };
@@ -240,7 +240,7 @@ export async function uploadPayload(device, code, onProgress, opts = {}) {
     try {
         const meta = { ...(opts.meta || {}) };
         if (!meta.deviceLabel) {
-            meta.deviceLabel = opts.deviceShort || "Box";
+            meta.deviceLabel = opts.deviceShort || "teacher hub";
         }
         return await device.sendGame(code, meta, onProgress);
     } catch (e) {
