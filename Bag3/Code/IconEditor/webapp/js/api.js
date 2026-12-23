@@ -111,12 +111,15 @@ export function createIconMakerApi(app, { embedded = false } = {}) {
             /**
              * Rename the open icon. The name is how a generated game refers to
              * the picture, so an unusable one is rejected rather than mangled.
+             * `another`: this starts another icon from the open picture, so
+             * the strokes so far are not its to undo.
              */
-            rename(name) {
+            rename(name, { another = false } = {}) {
                 const clean = (name || "").trim();
                 if (!isValidIconName(clean)) {
                     throw new Error(`"${clean}" is not a usable icon name — letters, digits and _ or - only, up to 24 characters`);
                 }
+                if (another) doc.undoStack = [];
                 setState({ iconName: clean });
                 return clean;
             },

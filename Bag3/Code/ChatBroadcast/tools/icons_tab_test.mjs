@@ -11,7 +11,7 @@ import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { createRequire } from "node:module";
-import { startServer, openApp, pyodideDir, SERVE_ROOT, iconsGame, fits } from "./app_harness.mjs";
+import { startServer, openApp, pyodideDir, SERVE_ROOT, SAVED_GAMES, iconsGame, fits } from "./app_harness.mjs";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -56,18 +56,35 @@ function tab(page) {
         pixelsAre: (now) => until((o) => JSON.stringify(
             document.getElementById("icon-maker-frame").contentWindow.iconMaker.doc.getPixels()) === o, now),
         /** Paint near the top left corner, dark in every icon used here. */
-        async draw(tool = "button[aria-label^='Use ']") {
+        async draw(tool = "button[aria-label^='Use ']", y = 0.1) {
             await maker.locator(tool).first().click();
             const grid = maker.locator("#gridCanvas");
             const { width } = await grid.boundingBox();
-            await grid.click({ position: { x: width * 0.1, y: width * 0.1 } });
+            await grid.click({ position: { x: width * 0.1, y: width * y } });
         },
         /** Draw on the open icon; its pixels before and after. */
-        async stroke() {
+        async stroke(y) {
             const before = await this.pixels();
-            await this.draw();
+            await this.draw(undefined, y);
             await this.pixelsNot(before);
             return { before, after: await this.pixels() };
+        },
+        /** Two strokes: undoing the second alone shows, wherever it happens. */
+        async strokes() {
+            const { before } = await this.stroke();
+            return { before, after: (await this.stroke(0.22)).after };
+        },
+        /** The icon just opened has nothing to undo, and Undo leaves it alone. */
+        async nothingToUndo(why) {
+            const state = () => page.evaluate(() => {
+                const { canUndo, unsaved } = document.getElementById("icon-maker-frame").contentWindow.iconMaker.getState();
+                return { canUndo, unsaved };
+            });
+            const opened = await this.pixels();
+            assert.deepEqual(await state(), { canUndo: false, unsaved: false }, why);
+            await page.click("#btn-icon-undo");
+            assert.equal(await this.pixels(), opened, why);
+            assert.equal((await state()).unsaved, false, why);
         },
         unsaved: () => page.evaluate(() => document.getElementById("icon-maker-frame").contentWindow.iconMaker.getState().unsaved),
         toast: (text) => until((s) => document.getElementById("toast").textContent.trim() === s, text),
@@ -257,9 +274,13 @@ try {
     await popup.none("drawn and undone");
 
     // Undo stops at the icon it belongs to.
-    const music = await t.pixels();
-    await page.click("#btn-icon-undo");
-    assert.equal(await t.pixels(), music, "nothing to undo in an icon just opened");
+    await t.item("my_sun").click();
+    await t.editing("my_sun");
+    await t.strokes();
+    await t.item("music").click();
+    await popup.answer(SUN, "discard");
+    await t.editing("music");
+    await t.nothingToUndo("a listed icon");
     await t.item("my_sun").click();
     await t.editing("my_sun");
     await t.stroke();
@@ -300,7 +321,7 @@ try {
     // Open: a sample, then a photo. Looking at the samples loses nothing.
     await t.item("music").click();
     await t.editing("music");
-    await t.stroke();
+    await t.strokes();
     const MUSIC = "You changed “music” but didn't save it.";
     const pickSample = async () => {
         await page.click("#btn-icon-import");
@@ -319,6 +340,7 @@ try {
     await pickSample();
     await popup.answer(MUSIC, "save");
     await t.pixelsNot(drawnMusic);
+    await t.nothingToUndo("a sample");
     await t.item("music").click();
     await t.editing("music");
     await t.pixelsAre(drawnMusic);
@@ -329,12 +351,12 @@ try {
     const block = await t.stroke();
     await page.click("#btn-icon-undo");
     await t.pixelsAre(block.before);
-    await page.click("#btn-icon-undo");
-    assert.equal(await t.pixels(), block.before);
-    await t.stroke();
+    await t.nothingToUndo("a photo with its stroke undone");
+    await t.strokes();
     await page.setInputFiles("#icon-file-input", PHOTO("2034.png"));
     await popup.answer("You changed “red_block” but didn't save it.", "discard");
     await t.editing("2034");
+    await t.nothingToUndo("a photo");
 
     // A name the Maker refuses: not kept, so it stays.
     const refused = await t.stroke();
@@ -448,6 +470,18 @@ try {
     assert.notDeepEqual((await savedIcons()).music, flat(note.after), "discarded with the game");
     await done(app);
 
+    // The next game has no icons: an empty grid, with nothing to undo.
+    const { id, updatedAt } = SAVED_GAMES()[1];
+    ({ app, page, t } = await openIcons(["my_sun"], { saved: [iconsGame(["my_sun"]), { ...iconsGame([]), id, updatedAt }] }));
+    await t.strokes();
+    await page.locator(".brand-home:visible").click();
+    await popup.answer(SUN, "discard");
+    await app.openSaved(1);
+    await t.editing(null);
+    assert.ok(flat(await t.pixels()).every((c) => !c));
+    await t.nothingToUndo("an empty grid");
+    await done(app);
+
     // A drawing without a name follows the same rule.
     ({ app, page, t } = await openIcons([]));
     const NEW = "You drew a new icon but didn't save it.";
@@ -476,7 +510,31 @@ try {
     await t.editing("dance_floor");
     await popup.none("the drawing got its name");
     assert.equal(await t.pixels(), dance.after);
+    await page.click("#btn-icon-undo");             // still its own stroke
+    await t.pixelsAre(dance.before);
     await done(app);
+
+    // A missing icon starts from the open picture, saved or dropped or saved
+    // earlier; that picture's strokes are not its own to undo.
+    for (const how of ["save", "discard", "button"]) {
+        ({ app, page, t } = await openIcons(["my_sun", "dance_floor"]));
+        const drawn = await t.strokes();
+        if (how === "button") {
+            await page.click("#btn-icon-save");
+            await t.toast("Saved “my_sun” into this game");
+        }
+        await t.item("dance_floor").click();
+        if (how !== "button") await popup.answer(SUN, how);
+        await t.editing("dance_floor");
+        await t.pixelsAre(how === "discard" ? drawn.before : drawn.after);
+        await popup.none("nothing left to lose");
+        await t.nothingToUndo(`a missing icon, ${how}`);
+        const own = await t.stroke(0.34);
+        assert.equal(await t.unsaved(), true);
+        await page.click("#btn-icon-undo");
+        await t.pixelsAre(own.before);
+        await done(app);
+    }
 
     // The pop-up with its longest sentence.
     for (const [width, height] of [[390, 844], [820, 1180], [1440, 900], [1920, 1080]]) {

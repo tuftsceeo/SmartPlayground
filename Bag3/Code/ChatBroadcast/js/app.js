@@ -539,7 +539,7 @@ class App {
         const kept = status === 'missing' && (!openName || openName === name);
         if (!kept && await this.confirmUnsavedIcon() === 'cancel') return;
         try {
-            if (status === 'missing') api.doc.rename(name);
+            if (status === 'missing') api.doc.rename(name, { another: !kept });
             else await api.library.open(name);
         } catch (e) {
             toast(String(e?.message || e), true);
