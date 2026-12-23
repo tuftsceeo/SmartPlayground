@@ -1306,17 +1306,17 @@ body:not(.ui-advanced) :is(#btn-station-catalog, #station-catalog-status) { disp
 .icons-toolbar {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--border);
+    gap: 10px;
+    padding: 12px 18px;
+    border-bottom: 1.5px solid var(--border);
     flex: none;
-    position: relative;
 }
-.icons-toolbar .btn-quiet,
-.icons-toolbar .icon-btn { flex: none; height: 36px; }
-.icons-toolbar #btn-icon-import { margin-left: auto; }
-.more-item-label { display: flex; align-items: center; gap: 8px; }
-.more-item-label [data-icon] { display: flex; color: var(--ink-soft); }
+.icons-toolbar .btn-quiet { flex: none; }
+.icons-toolbar .btn-more svg { width: 20px; height: 20px; }
+#btn-icon-save [data-icon] { color: var(--mint-deep); }
+#icon-more-panel { top: calc(100% - 9px); right: -0.6px; width: 320px; }
+.more-item-label { display: flex; align-items: center; gap: 10px; }
+.more-item-label [data-icon] { display: flex; color: var(--sky-ink); }
 .samples-grid {
     display: flex;
     flex-direction: column;
@@ -1356,71 +1356,98 @@ body:not(.ui-advanced) :is(#btn-station-catalog, #station-catalog-status) { disp
     flex: 1;
     display: flex;
     min-height: 0;
-    background: #fff;
+    margin: -4px 24px 24px;
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 34px;
+    overflow: hidden;
 }
 .icons-view.hidden { display: none; }
 .preview-stage.hidden { display: none; }
 .icons-list-col {
     flex: none;
-    width: 200px;
+    box-sizing: border-box;
+    width: 262px;
     display: flex;
     flex-direction: column;
-    border-right: 1px solid var(--border);
+    gap: 10px;
+    padding: 16px 12px;
+    border-right: 1.5px solid var(--border);
     min-height: 0;
 }
 .icons-list-head {
-    font: 800 12px 'Nunito', ui-rounded, system-ui, sans-serif;
-    color: var(--ink-soft);
-    padding: 14px 14px 8px;
+    margin: 0;
+    padding: 0 6px;
+    font: 600 18px/22px var(--font-display);
+    color: var(--ink);
 }
 .icons-list {
     list-style: none;
     margin: 0;
-    padding: 0 8px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
     overflow-y: auto;
-    flex: 1;
     min-height: 0;
 }
 .icons-item {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     width: 100%;
-    border: 1.5px solid transparent;
+    border: 2px solid transparent;
     background: transparent;
-    border-radius: 10px;
-    padding: 4px 6px;
+    border-radius: 14px;
+    padding: 6px 8px;
     cursor: pointer;
-    font: 700 13px 'Nunito', ui-rounded, system-ui, sans-serif;
+    font: 800 14px/18px var(--font-body);
     color: var(--ink);
     text-align: left;
 }
 .icons-item:hover { background: var(--page-app); }
-.icons-item.active { border-color: var(--sky); }
+.icons-item.active { background: var(--sky-wash); border-color: var(--sky); }
+/* Inside the edge: the list scrolls and would clip a ring around it. */
+.icons-item:focus-visible { outline-offset: -3px; }
 .icons-thumb {
-    width: 28px;
-    height: 28px;
-    border-radius: 4px;
-    background: #0a0a0c;
+    box-sizing: border-box;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: var(--screen);
     flex: none;
+}
+.icons-item.missing .icons-thumb {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px dashed var(--pink);
+    background: none;
+    font: 600 18px/1 var(--font-display);
+    color: var(--pink-deep);
 }
 .icons-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .icons-badge {
     flex: none;
-    font: 800 10px 'Nunito', ui-rounded, system-ui, sans-serif;
-    padding: 2px 6px;
-    border-radius: 6px;
+    font: 800 11px/14px var(--font-body);
+    padding: 3px 9px;
+    border-radius: 999px;
     background: var(--page-app);
     color: var(--ink-soft);
 }
-.icons-badge.custom { background: var(--sky-wash); color: var(--sky-ink); }
-.icons-badge.missing { background: var(--orange-wash); color: var(--sky-ink); }
+.icons-badge.custom { background: var(--mint-wash); color: var(--mint-deep); }
+.icons-badge.missing,
+.icons-list-note.missing { background: #ffeef5; color: var(--pink-deep); }
 .icons-list-note {
+    flex: none;
     margin: 0;
-    padding: 8px 14px 14px;
-    font: 600 12px 'Nunito', ui-rounded, system-ui, sans-serif;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: var(--page-app);
+    font: 700 13px/18px var(--font-body);
     color: var(--ink-soft);
 }
+.icons-list-note:empty { display: none; }
 .icons-editor-col {
     flex: 1;
     min-width: 0;
@@ -1428,12 +1455,13 @@ body:not(.ui-advanced) :is(#btn-station-catalog, #station-catalog-status) { disp
     flex-direction: column;
 }
 .icons-editing {
-    font: 800 13px 'Nunito', ui-rounded, system-ui, sans-serif;
+    flex: 1;
+    min-width: 0;
+    font: 600 18px/22px var(--font-display);
     color: var(--ink);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    min-width: 0;
 }
 #icon-maker-frame {
     flex: 1;
@@ -1441,6 +1469,29 @@ body:not(.ui-advanced) :is(#btn-station-catalog, #station-catalog-status) { disp
     width: 100%;
     border: none;
 }
+/* By the column's width, not the window's: the drag bar changes it too.
+   First the icon's name gets its own row, then the list goes on top and the
+   whole card scrolls. */
+.preview-col:has(> .icons-view:not(.hidden)) { container-type: inline-size; }
+@container (max-width: 840px) {
+    .icons-toolbar { flex-wrap: wrap; justify-content: flex-end; }
+    .icons-editing { flex: 1 0 100%; }
+}
+@container (max-width: 730px) {
+    .icons-view { flex-direction: column; margin-inline: 12px; margin-bottom: 12px; border-radius: 20px; overflow-y: auto; }
+    .icons-list-col { width: auto; border-right: 0; border-bottom: 1.5px solid var(--border); }
+    .icons-list { overflow: visible; }
+    .icons-editor-col { flex: none; }
+    .icons-toolbar { gap: 8px; padding: 12px; }
+    #icon-maker-frame { flex: none; height: 592px; } /* all of the Maker, without a second scroll bar */
+}
+@container (max-width: 440px) {
+    .icons-toolbar { gap: 6px; padding-inline: 8px; }
+    .icons-toolbar .btn-quiet { gap: 6px; padding: 0 10px; }
+    #icon-more-panel { width: min(320px, 100cqw - 48px); }
+    #icon-maker-frame { height: 510px; }
+}
+@container (max-width: 380px) { .icons-toolbar .btn-quiet [data-icon] { display: none; } }
 
 /* ── Pop-ups: backdrop, panel, title, close button ── */
 .overlay-view {
@@ -2123,9 +2174,8 @@ body.ui-advanced .plug-tile.advanced-only { display: flex !important; }
        smaller to fit the cap instead of scrolling inside it. */
     .preview-col { flex: 0 1 auto; max-height: 40vh; min-width: 0; min-height: 69px; /* the switch */ }
     /* The Icons tab needs its height even beside a long chat. */
-    .preview-col:has(> .icons-view:not(.hidden)) { flex-basis: 40vh; }
-    .preview-col:has(> .icons-view:not(.hidden)) ~ .chat-col { flex-basis: 0; }
-    .icons-list-col { overflow: auto; }
+    .preview-col:has(> .icons-view:not(.hidden)) { flex: 1 1 40vh; max-height: none; }
+    .preview-col:has(> .icons-view:not(.hidden)) ~ .chat-col { flex: 0 0 auto; height: 22vh; min-height: 170px; }
     .preview-col > .preview-segment { margin: 10px 16px 8px; }
     .preview-empty { display: none; } /* no room to spare for a placeholder */
     #preview-panel { padding: 0 6px 6px; }
