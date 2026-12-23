@@ -178,8 +178,8 @@ None of these hold up work. Each is built the recommended way for now.
 9. Which Flasher version should an old Bag3 wand be told to pick? The board says "Stable — May 2026"; the app says "Bag3 — September 2026". Recommendation: Bag3, because the May 2026 branch has early Bag3 wand files but not the ready-made build Flasher installs.
 10. Should "Find Me" stay on a wand that needs an update? Recommendation: yes, it helps find the wand to plug in.
 11. Should Usage and Reset stats show for everyone? The board draws them, so they do now, but Usage is raw text such as `pulls: {"freeze_dance":12}`. Recommendation: Advanced only until that text is readable. Refresh stays for everyone.
-12. Is `my_icon` a good name for an icon drawn in a game that has none? The tab has no name field. Recommendation: keep it.
-13. Should picking another icon warn when the open one has unsaved strokes? Today they are dropped without asking. Recommendation: yes, in a later change, together with the Undo fix above.
+12. Answered by Jenn: yes, keep `my_icon`, and number from the second one (`my_icon_2`). Built that way.
+13. Answered by Jenn: yes, warn before unsaved strokes are lost, using the "Unsaved changes" pop-up design. In progress with the Undo fix (branch `d2-icon-unsaved`).
 
 ## Next
 
