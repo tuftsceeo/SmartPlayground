@@ -3,18 +3,24 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Wand &amp; Station Coder</title>
+        <title>Playground Coder</title>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&amp;family=Nunito:wght@400;700;800&amp;family=Patrick+Hand&amp;display=swap" />
         <link rel="stylesheet" href="css/app.css" />
         <link rel="stylesheet" href="css/editor.css" />
     </head>
     <body>
-        <div class="no-serial-banner" role="status">This browser can't send games to wands. Use Chrome or Edge on a computer.</div>
+        <div class="no-serial-banner" role="status"><span data-icon="warning" data-icon-size="18"></span>This browser can't send games to wands. Use Chrome or Edge on a computer.</div>
         <div id="app-shell">
             <!-- Screen 1: Splash -->
             <div id="view-splash" class="view-panel">
+                <header class="app-header app-header-home">
+                    <div class="app-brand">
+                        <span class="px-face" aria-hidden="true"></span>
+                        <span class="brand-title">Playground Coder</span>
+                    </div>
+                </header>
                 <div class="splash-inner">
-                    <div class="splash-logo">✦</div>
-                    <div class="splash-title">Wand &amp; Station Coder</div>
+                    <div class="splash-title">Playground Coder</div>
                     <div class="splash-tagline">make magic for your playground</div>
                     <div class="splash-actions">
                         <div class="splash-card" id="btn-scratch">
@@ -40,11 +46,9 @@
             <div id="view-gallery" class="view-panel hidden">
                 <header class="app-header" data-tab="gallery">
                     <button type="button" class="app-brand brand-home" title="Back to home">
-                        <span class="brand-gem">
-                            <span class="brand-glyph-rest">✦</span>
-                            <span class="brand-glyph-hover">◀</span>
-                        </span>
-                        <span class="brand-title">Wand &amp; Station Coder</span>
+                        <span class="px-face" aria-hidden="true"></span>
+                        <span class="brand-back" data-icon="arrow-left" data-icon-size="22" aria-hidden="true"></span>
+                        <span class="brand-title">Playground Coder</span>
                     </button>
                     <!-- No device controls while browsing games. Connecting,
                          the link status and the Box library all belong where
@@ -80,11 +84,9 @@
             <div id="view-detail" class="view-panel hidden">
                 <header class="app-header" data-tab="examples">
                     <button type="button" class="app-brand brand-home" title="Back to home">
-                        <span class="brand-gem">
-                            <span class="brand-glyph-rest">✦</span>
-                            <span class="brand-glyph-hover">◀</span>
-                        </span>
-                        <span class="brand-title">Wand &amp; Station Coder</span>
+                        <span class="px-face" aria-hidden="true"></span>
+                        <span class="brand-back" data-icon="arrow-left" data-icon-size="22" aria-hidden="true"></span>
+                        <span class="brand-title">Playground Coder</span>
                     </button>
                     <!-- No device controls here either -- see the gallery header. -->
                     <div class="header-actions">
@@ -123,11 +125,9 @@
                      are the tabs. -->
                 <header class="app-header" data-tab="home">
                     <button type="button" class="app-brand brand-home" title="Back to home">
-                        <span class="brand-gem">
-                            <span class="brand-glyph-rest">✦</span>
-                            <span class="brand-glyph-hover">◀</span>
-                        </span>
-                        <span class="brand-title">Wand &amp; Station Coder</span>
+                        <span class="px-face" aria-hidden="true"></span>
+                        <span class="brand-back" data-icon="arrow-left" data-icon-size="22" aria-hidden="true"></span>
+                        <span class="brand-title">Playground Coder</span>
                     </button>
                     <div class="header-actions">
                         <button type="button" class="open-saved-pill" id="btn-open-saved-pill" title="Open a saved game">
@@ -146,16 +146,16 @@
                         </button>
                         <div class="more-menu">
                             <button class="icon-btn btn-more" id="btn-more" type="button" title="More"
-                                    aria-haspopup="true" aria-expanded="false">⋮</button>
+                                    aria-haspopup="true" aria-expanded="false"><span data-icon="more"></span></button>
                             <div class="more-panel hidden" id="more-panel">
                                 <button class="more-item" id="btn-mode-gear" type="button" title="Switch to advanced mode">
                                     Advanced mode
-                                    <span class="more-check" data-icon="check" data-icon-size="15"></span>
+                                    <span class="more-check" data-icon="tick" data-icon-size="16"></span>
                                 </button>
-                                <button class="more-item more-subitem advanced-only" id="btn-dev-mode" type="button"
+                                <button class="more-item advanced-only" id="btn-dev-mode" type="button"
                                         title="Show the device, simulator and radio logs" aria-pressed="false">
                                     Developer mode
-                                    <span class="more-check" data-icon="check" data-icon-size="15"></span>
+                                    <span class="more-check" data-icon="tick" data-icon-size="16"></span>
                                 </button>
                             </div>
                         </div>
@@ -172,7 +172,7 @@
                     <input type="text" class="ws-name-input hidden" id="ws-name-input" maxlength="48"
                            aria-label="Game name" />
                     <button class="icon-btn" id="btn-new-game" type="button" title="New game (clears the chat and code)" aria-label="New game (clears the chat and code)">
-                        <span class="code-glyph">+</span>
+                        <span data-icon="plus"></span>
                     </button>
                     <button class="icon-btn" id="btn-save-game" type="button" title="Save (updates this game, no duplicate)" aria-label="Save (updates this game, no duplicate)">
                         <span data-icon="save" data-icon-size="15"></span>
@@ -240,14 +240,14 @@
                                     </button>
                                     <div class="more-menu">
                                         <button class="icon-btn btn-more" id="btn-icon-more" type="button" title="More"
-                                                aria-haspopup="true" aria-expanded="false">⋮</button>
+                                                aria-haspopup="true" aria-expanded="false"><span data-icon="more"></span></button>
                                         <div class="more-panel hidden" id="icon-more-panel">
                                             <button class="more-item" id="btn-icon-adjust" type="button">
                                                 <span class="more-item-label">
                                                     <span data-icon="wrench" data-icon-size="15"></span>
                                                     Pixelation &amp; segment colors
                                                 </span>
-                                                <span class="more-check" data-icon="check" data-icon-size="15"></span>
+                                                <span class="more-check" data-icon="tick" data-icon-size="16"></span>
                                             </button>
                                             <button class="more-item" id="btn-icon-export" type="button">
                                                 <span class="more-item-label">
@@ -364,7 +364,7 @@
                         Teacher hub
                     </button>
                 </div>
-                <button class="btn-secondary" id="btn-connect-cancel" type="button">Not now</button>
+                <button class="btn-text" id="btn-connect-cancel" type="button">Not now</button>
                 <p id="connect-error" class="modal-error"></p>
             </div>
         </div>
@@ -385,7 +385,7 @@
                     <div class="send-need-label" id="send-need-label" hidden>To play you need</div>
                     <ul class="send-requirements" id="send-requirements"></ul>
                     <button class="btn-primary" id="btn-send-confirm" type="button">Send</button>
-                    <button class="btn-secondary" id="btn-send-cancel" type="button">Not yet</button>
+                    <button class="btn-text" id="btn-send-cancel" type="button">Not yet</button>
                 </div>
                 <!-- The form is swapped for this while sending (app.js paintSending). -->
                 <div id="send-sending" hidden>
@@ -414,7 +414,7 @@
                         </div>
                         <button class="btn-teal hidden" id="btn-send-distribute" type="button">Choose devices</button>
                     </div>
-                    <button class="btn-primary" id="btn-send-done" type="button">Done for now</button>
+                    <button class="btn-text" id="btn-send-done" type="button">Done for now</button>
                 </div>
             </div>
         </div>
@@ -485,7 +485,7 @@
                         <span data-icon="modeServe" data-icon-size="14"></span>
                         <span id="mybox-mode-label">Box</span>
                     </div>
-                    <button type="button" class="drawer-close" id="btn-box-lib-close" title="Close">
+                    <button type="button" class="overlay-close-x" id="btn-box-lib-close" title="Close">
                         <span data-icon="close" data-icon-size="18"></span>
                     </button>
                 </div>
@@ -529,7 +529,7 @@
                 <p id="unsaved-text">This game hasn't been saved yet. What would you like to do?</p>
                 <button class="btn-primary" id="btn-unsaved-save" type="button">Save &amp; Continue</button>
                 <button class="btn-secondary" id="btn-unsaved-discard" type="button">Discard</button>
-                <button class="btn-secondary" id="btn-unsaved-cancel" type="button">Cancel</button>
+                <button class="btn-text" id="btn-unsaved-cancel" type="button">Cancel</button>
             </div>
         </div>
 
