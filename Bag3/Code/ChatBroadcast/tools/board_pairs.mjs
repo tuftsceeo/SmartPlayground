@@ -357,7 +357,7 @@ const DRIVERS = {
         return app;
     },
     PopBoxLibrary: async () => {
-        const app = await hubLibrary({ mode: "advanced" });
+        const app = await hubLibrary();
         await app.page.locator('#box-library-list [title="Which tags are written?"]').first().click();
         await app.page.locator('#box-library-list [title^="Delete"]').nth(2).click();
         return app;

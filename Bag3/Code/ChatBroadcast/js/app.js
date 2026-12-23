@@ -259,6 +259,11 @@ class App {
         return deviceShortName(this.link.deviceInfo);
     }
 
+    /** The same on the teacher hub's own pages, which are named before it has said what it is. */
+    hubShort() {
+        return this.link.deviceInfo || this.device.kind === 'wand' ? this.deviceShort() : 'teacher hub';
+    }
+
     /** Product UI name ("Teacher hub" or "Wand"). */
     deviceProduct() {
         if (this.device.kind === 'wand') return 'Wand';
@@ -1155,6 +1160,7 @@ class App {
         const prev = this.link.state;
         dbg('device', `link state ${prev} → ${state}`);
         this.link.state = state;
+        const down = state === 'idle' || state === 'lost';
         if (state === 'live' && this._reconnectNote) {
             this._reconnectNote = false;
             const note = document.getElementById('send-success-note');
@@ -1168,7 +1174,7 @@ class App {
         } else {
             this._clearIdentifyNudge();
         }
-        if (state === 'idle' || state === 'lost') {
+        if (down) {
             this.link.boxMode = null;
             this.link.deviceInfo = null;
             this.link.detail = null;
@@ -1196,10 +1202,16 @@ class App {
             }
         }
         this.paintLink();
+        // The teacher hub pages follow the cable while they are open.
+        if (state === prev || !(down || state === 'live')) return;
+        if (!document.getElementById('box-library-overlay').classList.contains('hidden')) this.refreshBoxLibrary();
+        this._distribute?.linkChanged(!down);
+        if (down) this._tagMaker?.tm?.linkLost();
     }
 
     paintLink() {
         setConnectionBadge({ ...this.link, kind: this.device.kind });
+        this.paintMyBoxHealth();
         // Use as-is is a send shortcut — only useful when a device is live.
         const useBtn = document.getElementById('btn-use-as-is');
         if (useBtn) {
@@ -3446,7 +3458,7 @@ class App {
     openControllerMenu() {
         if (this.device?.kind !== 'box') return this.openBoxLibrary();
         const title = document.getElementById('ctl-menu-title');
-        if (title) title.textContent = cap(this.deviceShort());
+        if (title) title.textContent = cap(this.hubShort());
         // A Box on pre-fleet firmware cannot scan.
         document.getElementById('btn-ctl-devices')?.classList.toggle('hidden', this.boxWithoutFleet());
         showOverlay('controller-menu-overlay');
@@ -3469,6 +3481,8 @@ class App {
     }
 
     async openBoxLibrary() {
+        document.querySelector('#box-library-overlay .overlay-card')
+            .setAttribute('aria-label', `${cap(this.hubShort())} games`);
         showOverlay('box-library-overlay');
         await this.refreshBoxLibrary();
     }
@@ -3489,13 +3503,19 @@ class App {
         const statsEl = document.getElementById('box-stats-text');
         this.paintMyBoxHealth();
         if (!list) return;
+        const hadFocus = list.contains(document.activeElement);
         if (this.link.state !== 'live') {
-            if (status) status.textContent = `Connect to the ${this.deviceShort()} first.`;
+            status?.classList.remove('hidden');
+            if (status) status.textContent = `Connect to the ${this.hubShort()} first.`;
             list.innerHTML = '';
             if (statsEl) statsEl.textContent = '—';
+            if (hadFocus) list.closest('.overlay-card').focus({ preventScroll: true });
             return;
         }
-        if (status) status.textContent = 'Loading…';
+        if (status) {
+            status.textContent = 'Loading…';
+            status.classList.toggle('hidden', !!list.children.length);
+        }
         try {
             const games = await this.fetchBoxGames();
             let stats = {};
@@ -3509,18 +3529,18 @@ class App {
             if (status) {
                 status.textContent = games.length
                     ? ''
-                    : `No games on the ${this.deviceShort()} yet — send one from chat.`;
+                    : `No games on the ${this.hubShort()} yet — send one from chat.`;
                 status.classList.toggle('hidden', !!games.length);
             }
             list.innerHTML = '';
             games.forEach((g) => {
                 const li = document.createElement('li');
                 const isActive = g.slug === active;
+                li.classList.toggle('active', isActive);
                 const radio = document.createElement('button');
                 radio.type = 'button';
                 radio.className = 'box-lib-radio' + (isActive ? ' active' : '');
-                radio.title = isActive ? `Active on the ${this.deviceShort()}` : `Select "${g.name || g.slug}"`;
-                radio.innerHTML = iconSvg(isActive ? 'radioOn' : 'radio', { size: 17 });
+                radio.title = isActive ? `Active on the ${this.hubShort()}` : `Select "${g.name || g.slug}"`;
                 radio.addEventListener('click', () => {
                     if (!isActive) this.selectBoxGame(g.slug);
                 });
@@ -3534,15 +3554,15 @@ class App {
                 const del = document.createElement('button');
                 del.type = 'button';
                 del.className = 'box-lib-del';
-                del.title = `Delete from ${this.deviceShort()}`;
-                del.innerHTML = iconSvg('trash', { size: 15 });
+                del.title = `Delete from ${this.hubShort()}`;
+                del.innerHTML = iconSvg('trash', { size: 18 });
                 del.addEventListener('click', () => this.askDeleteBoxGame(li, g));
 
                 // Dial, or a Box with fleet (see showSendSuccess): push this
                 // game to nearby wands and stations.
                 const dist = document.createElement('button');
                 dist.type = 'button';
-                dist.className = 'btn-secondary btn-compact box-lib-dist';
+                dist.className = 'box-lib-dist';
                 dist.textContent = 'Distribute';
                 dist.title = `Send "${g.name || g.slug}" to nearby wands and stations`;
                 dist.classList.toggle('hidden', this.boxWithoutFleet());
@@ -3558,13 +3578,14 @@ class App {
                 expand.type = 'button';
                 expand.className = 'box-lib-expand';
                 expand.title = 'Which tags are written?';
-                expand.innerHTML = iconSvg('chevronDown', { size: 15 });
+                expand.setAttribute('aria-expanded', 'false');
+                expand.innerHTML = iconSvg('chevronDown', { size: 18 });
                 const tagsWrap = document.createElement('div');
                 tagsWrap.className = 'box-lib-tags hidden';
                 this.renderWrittenChecklist(tagsWrap, g, writes);
                 expand.addEventListener('click', () => {
-                    const open = tagsWrap.classList.toggle('hidden');
-                    expand.classList.toggle('open', !open);
+                    const closed = tagsWrap.classList.toggle('hidden');
+                    expand.setAttribute('aria-expanded', String(!closed));
                 });
 
                 li.appendChild(radio);
@@ -3576,6 +3597,8 @@ class App {
                 li.appendChild(tagsWrap);
                 list.appendChild(li);
             });
+            // The rows are new, so the keyboard goes on from the page itself.
+            if (hadFocus) list.closest('.overlay-card').focus({ preventScroll: true });
             if (statsEl) {
                 const pulls = JSON.stringify(stats.pulls || {}, null, 0);
                 const writes = JSON.stringify(stats.writes || {}, null, 0);
@@ -3584,11 +3607,15 @@ class App {
             this.paintMyBoxHealth();
         } catch (e) {
             dbgError('app', `refreshBoxLibrary: ${e.message}`, e);
+            if (this.link.state !== 'live') {
+                await this.refreshBoxLibrary(); // the cable came out: "Connect to…"
+                return;
+            }
             if (status) {
                 status.classList.remove('hidden');
                 status.textContent = `Could not load library: ${e.message}`;
             }
-            toast(`Could not talk to the ${this.deviceShort()} library.`, true);
+            toast(`Could not talk to the ${this.hubShort()} library.`, true);
         }
     }
 
@@ -3614,10 +3641,10 @@ class App {
             const n = (writes && writes[tag]) || 0;
             const row = document.createElement('div');
             row.className = 'box-tag-row' + (n > 0 ? ' done' : '');
-            row.innerHTML =
-                `<span class="box-tag-icon">${iconSvg(n > 0 ? 'circle-check' : 'nfcCard', { size: 14 })}</span>` +
-                `<span class="box-tag-name"></span>` +
-                `<span class="box-tag-count">${n > 0 ? n + '\u00d7' : 'not written'}</span>`;
+            row.innerHTML = `${iconSvg('nfcCard', { size: 16 })}<span class="box-tag-name"></span>`
+                + (n > 0
+                    ? `<span class="box-tag-count" role="img" aria-label="written ${n}\u00d7" title="Written ${n}\u00d7">${iconSvg('tick', { size: 14 })}</span>`
+                    : '<span class="box-tag-count">not written</span>');
             row.querySelector('.box-tag-name').textContent = tag;
             wrap.appendChild(row);
         });
@@ -3639,10 +3666,10 @@ class App {
         // reflected something this overlay controls.
         if (chip && label) {
             chip.classList.remove('write');
-            label.textContent = this.link.state === 'live' ? `${cap(this.deviceShort())} ready` : cap(this.deviceShort());
+            label.textContent = this.link.state === 'live' ? `${cap(this.hubShort())} ready` : cap(this.hubShort());
             chip.title = this.link.state === 'live'
-                ? `Games, health & battery on the ${this.deviceShort()}.`
-                : `Connect to see ${this.deviceShort()} status.`;
+                ? `Games, health & battery on the ${this.hubShort()}.`
+                : `Connect to see ${this.hubShort()} status.`;
         }
         const nfc = document.getElementById('mybox-nfc');
         const nfcStatus = document.getElementById('mybox-nfc-status');
@@ -3658,12 +3685,15 @@ class App {
                   : 'NFC reader not responding';
         }
         if (nfcStatus) {
-            nfcStatus.innerHTML = iconSvg(hasNfcField && !nfcOk ? 'close' : 'check', { size: 12 });
+            nfcStatus.innerHTML = iconSvg(hasNfcField && !nfcOk ? 'close' : 'tick', { size: 12 });
         }
         const fw = document.getElementById('mybox-fw-version');
         if (fw) {
             fw.textContent = info.version ? `v${info.version}` : 'v—';
         }
+        // The Devices page shows the same three.
+        const copy = document.getElementById('dist-health');
+        if (copy && chip) copy.innerHTML = chip.parentNode.innerHTML.replace(/ id="[^"]*"/g, '');
     }
 
     askDeleteBoxGame(li, g) {
@@ -3675,6 +3705,7 @@ class App {
         confirmBtn.textContent = 'Delete?';
         confirmBtn.addEventListener('click', () => this.deleteBoxGame(g.slug, true));
         existing.replaceWith(confirmBtn);
+        confirmBtn.focus({ preventScroll: true });
     }
 
     async selectBoxGame(slug) {

@@ -104,7 +104,7 @@ try {
 
   await step("controller menu: Games, Devices, Make tags", async () => {
     await page.evaluate(() => document.getElementById("controller-menu-overlay").classList.remove("hidden"));
-    const tiles = await page.locator("#controller-menu-overlay .connect-tile").allInnerTexts();
+    const tiles = await page.locator("#controller-menu-overlay .hub-tile").allInnerTexts();
     assert.deepEqual(tiles.map((s) => s.trim()), ["Games", "Devices", "Make tags"]);
     await shot("0-controller-menu", "#controller-menu-overlay .overlay-card");
     await page.evaluate(() => document.getElementById("controller-menu-overlay").classList.add("hidden"));
@@ -147,12 +147,12 @@ try {
     assert.deepEqual(await sent(), ["tags.games", "tags.write", "tags.write", "tags.cancel"]);
     assert.equal(await page.locator("#tagmaker-overlay").isHidden(), true);
   });
-  await step("emulate mode: Tap wand on Dial with Next; close X sends tags.cancel", async () => {
+  await step("emulate mode: Tap wand on teacher hub with Next; close X sends tags.cancel", async () => {
     await page.evaluate(() => { window.device.sent = []; window.device.mode = "emulate"; return window.tmo.open(); });
     await page.locator('.tm-game[data-game="utilities"]').click();
     await page.locator('#tm-foot [data-act="start"]').click();
     await page.evaluate(() => window.device.emit({ type: "tag_write", label: "Claim", state: "showing" }));
-    assert.equal(await page.locator(".tm-line").innerText(), "Tap wand on Dial");
+    assert.equal(await page.locator(".tm-line").innerText(), "Tap wand on teacher hub");
     assert.deepEqual(await foot(), ["Done"]);          // one tag: last step
     await shot("5-emulate");
     await page.locator("#btn-tm-close-x").click();

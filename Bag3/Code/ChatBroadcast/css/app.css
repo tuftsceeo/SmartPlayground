@@ -1515,10 +1515,11 @@ body:not(.ui-advanced) :is(#btn-station-catalog, #station-catalog-status) { disp
     cursor: pointer;
     z-index: 1;
 }
+.overlay-close-x [data-icon] { display: flex; }
 .overlay-close-x svg { width: 20px; height: 20px; }
 .overlay-close-x:hover { background: var(--sky-wash); }
 .overlay-card-samples { max-width: 720px; }
-.overlay-card-mybox { max-width: 640px; text-align: left; }
+.overlay-card-mybox { max-width: 640px; }
 /* ---- What did you plug in? ---- */
 #connect-overlay .overlay-card { max-width: 520px; }
 .plug-tiles { display: flex; justify-content: center; gap: 16px; }
@@ -1798,7 +1799,8 @@ body.no-serial .no-serial-banner { display: flex; }
 .dist-sig-1 i:nth-child(-n+1), .dist-sig-2 i:nth-child(-n+2), .dist-sig-3 i { background: var(--mint-deep); }
 .dist-top { position: absolute; top: 18px; right: 18px; display: flex; gap: 8px; z-index: 1; }
 .dist-top .dist-icon-btn { position: static; }
-#btn-dist-rescan { background: var(--white); border: 1.5px solid var(--border); color: var(--sky-ink); }
+#btn-dist-rescan.dist-icon-btn { background: var(--white); border: 1.5px solid var(--border); color: var(--sky-ink); }
+.dist-icon-btn .dist-rescan-text { display: none; }
 .dist-icon-btn:disabled { opacity: 0.4; cursor: default; }
 .overlay-card-distribute .dist-note { font: 700 13px/18px var(--font-body); color: var(--orange-deep); }
 .dist-head { display: flex; align-items: center; gap: 14px; }
@@ -1834,9 +1836,9 @@ body.no-serial .no-serial-banner { display: flex; }
 button.dist-badge { cursor: pointer; }
 button.dist-badge:hover { border-color: var(--orange-deep); }
 .dist-badge.quiet { border-color: var(--border); background: var(--page-app); color: var(--ink-soft); }
-.dist-icon-act { flex: none; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1.5px solid var(--border); border-radius: 50%; background: var(--white); color: var(--sky-ink); cursor: pointer; }
-.dist-icon-act:hover, .dist-find:hover { background: var(--sky-wash); }
-.dist-more[aria-expanded="true"] svg { transform: rotate(180deg); }
+.dist-icon-act, .box-lib-expand, .box-lib-del { flex: none; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1.5px solid var(--border); border-radius: 50%; background: var(--white); color: var(--sky-ink); cursor: pointer; }
+:is(.dist-icon-act, .dist-find, .box-lib-expand, .box-lib-del, .box-lib-dist, .box-lib-radio):hover { background: var(--sky-wash); }
+:is(.dist-more, .box-lib-expand)[aria-expanded="true"] svg { transform: rotate(180deg); }
 .dist-details { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font: 400 14px/18px var(--font-body); color: var(--ink-soft); }
 .dist-details b { font-weight: 700; color: var(--ink); }
 .dist-edit-row { margin: 0 0 12px; }
@@ -1850,104 +1852,106 @@ button.dist-badge:hover { border-color: var(--orange-deep); }
 .dist-edit-foot { display: flex; justify-content: flex-end; gap: 8px; }
 .dist-edit-foot button { width: auto; margin-top: 0 !important; padding: 8px 18px; }
 
-/* My Box */
-.mybox-top {
+/* Teacher hub games and usage (the Devices page has the same top and foot) */
+.mybox-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: -10px; padding-right: 44px; }
+.mybox-chip {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    margin-bottom: 16px;
+    gap: 6px;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: var(--sky-wash);
+    font: 800 13px/16px var(--font-body);
+    color: var(--sky-ink);
 }
-.mybox-mode-chip {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    background: var(--mint-wash);
-    color: var(--mint-deep);
-    font: 800 12px 'Nunito', ui-rounded, system-ui, sans-serif;
-    padding: 7px 13px;
-    border-radius: 14px;
-}
-.mybox-mode-chip.write { background: var(--sky-wash); color: var(--sky-ink); }
-.mybox-health {
-    display: flex;
-    gap: 16px;
-    margin-bottom: 16px;
-    align-items: center;
-}
-.mybox-nfc {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-}
-.mybox-nfc.ok { color: var(--mint-deep); }
-.mybox-nfc.bad { color: var(--orange-deep); }
-.mybox-fw {
-    font: 700 11px ui-monospace, monospace;
-    color: var(--ink-soft);
-}
-.box-library-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    border-top: 1px solid var(--border);
-}
+.mybox-chip [data-icon] { display: flex; }
+.mybox-mode-chip { padding: 0 12px; background: var(--mint-wash); color: var(--mint-deep); }
+.mybox-nfc { gap: 4px; }
+.mybox-nfc.ok [data-icon="tick"] { color: var(--mint-deep); }
+.mybox-nfc.bad { background: var(--orange-wash); color: var(--orange-deep); }
+/* The list scrolls by itself: the top and the buttons stay in view. */
+.box-library-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 430px; overflow-y: auto; }
+.overlay-card > .box-library-list { flex: 0 1 auto; min-height: 60px; }
+.box-library-list:empty { display: none; }
+.box-library-list :focus-visible { outline-offset: -3px; }
 .box-library-list li {
+    flex: none;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 9px;
-    padding: 9px 0;
-    border-bottom: 1px solid var(--page-app);
-    font: 700 13px 'Nunito', ui-rounded, system-ui, sans-serif;
+    column-gap: 12px;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    background: var(--white);
 }
+.box-library-list li.active { border-color: var(--mint-deep); background: var(--mint-wash); }
 .box-lib-radio {
-    border: none;
-    background: none;
-    cursor: pointer;
+    flex: none;
+    width: 28px;
+    height: 28px;
     padding: 0;
-    color: var(--ink-soft);
-    display: inline-flex;
-}
-.box-lib-radio.active { color: var(--link); }
-.box-lib-name { flex: 1; color: var(--ink); }
-.box-lib-pulls { font: 11px 'Nunito', ui-rounded, system-ui, sans-serif; color: var(--ink-soft); }
-.overlay-card .box-lib-dist { margin-top: 0; flex: none; }
-.box-lib-del {
-    border: none;
-    background: none;
-    cursor: pointer;
-    color: var(--ink-soft);
-    padding: 2px;
-    display: inline-flex;
-}
-.box-lib-del-confirm {
-    border: none;
-    background: var(--orange-wash);
-    color: var(--orange-deep);
-    border-radius: 8px;
-    padding: 5px 8px;
-    cursor: pointer;
-    font: 700 11px 'Nunito', ui-rounded, system-ui, sans-serif;
-}
-.mybox-footer {
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    background: var(--white);
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-top: 14px;
+    justify-content: center;
+    cursor: pointer;
 }
-.mybox-stats { margin-top: 16px; }
-.mybox-stats h3 { font: 800 13px 'Nunito', ui-rounded, system-ui, sans-serif; margin: 0 0 8px; }
+.box-lib-radio.active { border-color: var(--mint-deep); }
+.box-lib-radio.active::after { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--mint-deep); }
+.box-lib-name { flex: 1; min-width: 0; font: 800 16px/20px var(--font-body); overflow-wrap: anywhere; }
+.box-lib-pulls { font: 800 14px/18px var(--font-body); color: var(--ink-soft); }
+.box-lib-dist, .box-lib-del-confirm {
+    flex: none;
+    height: 36px;
+    padding: 0 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    background: var(--white);
+    font: 800 14px/16px var(--font-body);
+    color: var(--sky-ink);
+    cursor: pointer;
+}
+.box-lib-del { color: var(--orange-deep); }
+.box-lib-del-confirm { border-color: var(--orange-deep); background: var(--orange-wash); color: var(--orange-deep); }
+.box-lib-tags { flex-basis: 100%; margin: 8px 0 0 40px; display: flex; flex-direction: column; gap: 6px; }
+.box-tag-row { display: flex; align-items: center; gap: 8px; font: 700 14px/18px var(--font-body); }
+.box-tag-row svg { display: block; flex: none; color: var(--ink-soft); }
+.box-tag-row.done svg { color: var(--mint-deep); }
+.box-tag-name { min-width: 0; overflow-wrap: anywhere; }
+.box-tag-count, .overlay-card .box-tag-note { font: 400 13px/18px var(--font-body); color: var(--ink-soft); }
+.mybox-footer { display: flex; flex-wrap: wrap; gap: 12px; }
+.mybox-footer [data-icon] { display: flex; color: var(--sky-ink); }
+#btn-box-lib-clear { color: var(--orange-deep); }
+.mybox-stats { border-top: 1.5px solid var(--border); padding-top: 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.mybox-stats h3 { margin: 0; font: 600 20px/24px var(--font-display); }
 .box-stats-text {
-    text-align: left;
+    align-self: stretch;
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: 14px;
     background: var(--page-app);
-    border-radius: 8px;
-    padding: 10px;
-    font: 12px/1.4 ui-monospace, monospace;
+    font: 400 13px/18px ui-monospace, monospace;
+    color: var(--ink);
     max-height: 120px;
     overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
+/* On a phone the count and the buttons go under the name. */
+@media (max-width: 520px) {
+    .box-library-list li { justify-content: flex-end; row-gap: 8px; }
+    .box-lib-name { flex-basis: calc(100% - 40px); }
+}
+@media (max-height: 640px) {
+    .box-stats-text { max-height: 42px; }
+}
+
 .advanced-only { display: none !important; }
 body.ui-advanced .advanced-only { display: revert !important; }
-body.ui-advanced .mybox-stats.advanced-only { display: block !important; }
 body.ui-advanced .more-item.advanced-only { display: flex !important; }
 body.ui-advanced .plug-tile.advanced-only { display: flex !important; }
 .muted { color: var(--ink-soft); font-size: 13px; }
@@ -1991,13 +1995,13 @@ body.ui-advanced .plug-tile.advanced-only { display: flex !important; }
 @media (max-width: 1199px) and (max-height: 700px), (max-width: 520px) and (max-height: 860px) {
     body:has(.toast:not(.hidden)) .overlay-view { padding-bottom: 136px; }
 }
-/* "Send to wands" is up to 806px tall, so it meets them on taller windows too. */
+/* "Send to wands" and the hub's own lists are tall lists, so they meet them on taller windows too. */
 @media (min-width: 1200px) and (max-height: 1060px) {
-    body:has(#distribute-overlay:not(.hidden)) .toasts { align-items: flex-start; }
-    body:has(#distribute-overlay:not(.hidden)) .toast { max-width: calc((100vw - 640px) / 2 - 32px); }
+    body:has(:is(#distribute-overlay, #box-library-overlay, #tagmaker-overlay):not(.hidden)) .toasts { align-items: flex-start; }
+    body:has(:is(#distribute-overlay, #box-library-overlay, #tagmaker-overlay):not(.hidden)) .toast { max-width: calc((100vw - 640px) / 2 - 32px); }
 }
 @media (max-width: 1199px) and (max-height: 1060px) {
-    body:has(.toast:not(.hidden)) :is(#distribute-overlay, #firmware-overlay) { padding-bottom: 136px; }
+    body:has(.toast:not(.hidden)) :is(#distribute-overlay, #firmware-overlay, #box-library-overlay, #tagmaker-overlay) { padding-bottom: 136px; }
 }
 .toast.saved { background: var(--white); }
 .toast.busy { background: var(--sky-wash); }
@@ -2149,38 +2153,6 @@ body.ui-advanced .plug-tile.advanced-only { display: flex !important; }
 }
 
 
-/* Per-game written-tag checklist inside My Box. */
-.box-library-list li { flex-wrap: wrap; }
-.box-lib-expand {
-    border: none;
-    background: none;
-    cursor: pointer;
-    color: var(--ink-soft);
-    padding: 2px;
-    display: inline-flex;
-    transition: transform .15s ease;
-}
-.box-lib-expand.open { transform: rotate(180deg); color: var(--link); }
-.box-lib-tags {
-    flex-basis: 100%;
-    margin: 4px 0 6px 26px;
-}
-.box-tag-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 5px 0;
-    font: 600 12px 'Nunito', ui-rounded, system-ui, sans-serif;
-    color: var(--ink-soft);
-}
-.box-tag-row.done { color: var(--ink); }
-.box-tag-icon { display: inline-flex; flex: none; color: var(--ink-soft); }
-.box-tag-row.done .box-tag-icon { color: var(--mint-deep); }
-.box-tag-name { flex: 1; }
-.box-tag-count { font: 700 11px 'Nunito', ui-rounded, system-ui, sans-serif; }
-.box-tag-note { font: 11px 'Nunito', ui-rounded, system-ui, sans-serif; color: var(--ink-soft); margin: 4px 0 0; }
-
-
 /* ======================================================================
    Design-canvas boards (2026-11-11 simple-mode corrections). Rules here
    apply in every mode unless scoped to body:not(.ui-advanced), which is
@@ -2193,55 +2165,111 @@ body:not(.ui-advanced) .simple-only { display: revert !important; }
 body:not(.ui-advanced) .simple-only[hidden] { display: none !important; }
 body:not(.ui-advanced) .adv-only { display: none !important; }
 
-/* ---- Tiles of the teacher hub menu ---- */
-.connect-tiles {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-}
-.connect-tiles .connect-tile {
-    color: var(--ink);
-    background: #fff;
-    border: 2px solid var(--border);
-    border-radius: 24px;
-    padding: 28px 12px;
+/* ---- Teacher hub menu: Games, Devices, Make tags ---- */
+.overlay-card-hub { max-width: 680px; }
+.hub-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+.hub-tile {
+    flex: 1;
+    min-width: 150px;
+    height: 190px;
+    padding: 1px 6px;
+    border: 2px solid var(--outline);
+    border-radius: 28px;
+    background: var(--sky);
+    box-shadow: var(--shadow-hard);
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 16px;
-    margin: 0;
-    font: 800 15px 'Nunito', ui-rounded, system-ui, sans-serif;
+    justify-content: center;
+    gap: 14px;
+    font: 600 22px/26px var(--font-display);
+    color: var(--ink);
     cursor: pointer;
-    transition: border-color 0.15s, background 0.15s;
+    transition: transform 0.3s cubic-bezier(0.3, 1.7, 0.5, 1), box-shadow 0.2s;
 }
-.connect-tiles .connect-tile:hover,
-.connect-tiles .connect-tile:focus-visible { border-color: var(--sky); background: var(--sky-wash); outline: none; }
-/* Both tiles are equal choices: one icon color, no device color. */
-.tile-icon { color: var(--sky-ink); display: flex; height: 116px; align-items: center; justify-content: center; }
-/* Controller menu: three equal tiles (Games / Devices / Make tags). */
-#controller-menu-overlay .overlay-card { max-width: 680px; }
-body .connect-tiles.ctl-menu-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.ctl-menu-tiles .tile-icon { height: 88px; }
-@media (max-width: 520px) { body .connect-tiles.ctl-menu-tiles { grid-template-columns: minmax(0, 1fr); } }
-/* Make tags walkthrough (js/tagMaker.js). */
+#btn-ctl-devices { background: var(--mint); }
+#btn-ctl-tags { background: var(--orange); }
+.hub-tile img { object-fit: contain; }
+.hub-tile-wands { position: relative; width: 164px; height: 116px; }
+.hub-tile-wands img { position: absolute; left: 5px; top: 12px; transform: rotate(-10deg); }
+.hub-tile-wands img:nth-child(2) { left: 55px; top: 5px; z-index: 1; transform: none; }
+.hub-tile-wands img:nth-child(3) { left: 105px; transform: rotate(10deg); }
+@media (max-width: 520px) {
+    .hub-tile { min-width: 140px; }
+    .hub-tile img { max-width: 100%; }
+    .hub-tile-wands { zoom: 0.85; }
+}
+.hub-tile:hover { box-shadow: 0 7px 0 var(--outline); }
+.hub-tile:active { box-shadow: 0 0 0 var(--outline); }
+@media (prefers-reduced-motion: no-preference) {
+    .hub-tile:hover { transform: translateY(-2px); }
+    .hub-tile:active { transform: translateY(4px); }
+}
+
+/* ---- Make tags (js/tagMaker.js) ---- */
 .overlay-card-tagmaker { max-width: 520px; text-align: left; }
-.tm-games, .tm-tags { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; max-height: 50vh; overflow: auto; }
-.tm-game { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 2px solid var(--border);
-    border-radius: 16px; background: #fff; color: var(--ink); text-align: left; cursor: pointer; font-size: 16px; }
-.tm-game:hover, .tm-game:focus-visible { border-color: var(--sky); background: var(--sky-wash); outline: none; }
-.tm-game b { flex: 1; }
-.tm-game span { color: var(--ink-soft); }
-.tm-tag { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 12px; font-size: 16px; cursor: pointer; }
-.tm-tag input { width: 20px; height: 20px; }
-.tm-step { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 0; text-align: center; }
-.tm-glyph { color: var(--sky-ink); }
-.tm-written .tm-glyph { color: var(--mint-deep); }
-.tm-failed .tm-glyph { color: var(--orange-deep); }
-.tm-label { font-size: 22px; }
-.tm-line { font-size: 18px; margin: 8px 0; }
-.tm-bad { color: var(--orange-deep); }
-.tm-foot { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
-.tm-foot button { width: auto; min-width: 96px; }
+.overlay-card-tagmaker.tm-single { max-width: 460px; text-align: center; }
+#tm-title { overflow-wrap: anywhere; }
+.overlay-card-tagmaker.tm-single h2 { padding: 0 44px; }
+/* A long list scrolls by itself: the title and the buttons stay in view. */
+.overlay-card > #tm-body { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 18px; }
+#tm-body > p { flex: none; }
+.tm-games, .tm-tags { min-height: 0; max-height: 400px; overflow-y: auto; display: grid; gap: 8px; }
+.tm-tags { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 10px; }
+@media (max-width: 520px) { .tm-tags { grid-template-columns: minmax(0, 1fr); } }   /* tag names stay whole */
+#tm-body :focus-visible { outline-offset: -3px; }
+.tm-game {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 10px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    background: var(--white);
+    font: 800 16px/20px var(--font-body);
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+}
+.tm-game:hover { background: var(--sky-wash); }
+.tm-game svg { flex: none; color: var(--sky-ink); }
+.tm-game b { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.tm-game span { font: 800 14px/18px var(--font-body); color: var(--ink-soft); }
+.tm-tag {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    min-height: 55px;
+    padding: 0 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    background: var(--white);
+    font: 800 16px/20px var(--font-body);
+    cursor: pointer;
+}
+.tm-tag:has(:checked) { min-height: 56px; border: 2px solid var(--mint-deep); background: var(--mint-wash); }
+.tm-tag input { flex: none; width: 22px; height: 22px; accent-color: var(--mint-deep); cursor: pointer; }
+.tm-tag svg { flex: none; color: var(--ink-soft); }
+.tm-tag:has(:checked) svg { color: var(--mint-deep); }
+.tm-tag span { min-width: 0; overflow-wrap: anywhere; }
+.tm-step { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 8px 0; }
+.tm-pic-hub { display: flex; width: 200px; height: 173px; animation: preview-hop 2.4s ease-in-out infinite; }
+.tm-pic-hub img { flex: none; object-fit: contain; }
+.tm-label { font: 600 28px/34px var(--font-display); overflow-wrap: anywhere; }
+.overlay-card .tm-line { font: 400 18px/27px var(--font-body); color: var(--ink); }
+.overlay-card .tm-written .tm-line, .tm-glyph { color: var(--mint-deep); }
+.overlay-card :is(.tm-failed .tm-line, .tm-bad) { color: var(--orange-deep); }
+.tm-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
+.tm-single .tm-foot { justify-content: center; }
+.tm-foot:empty { display: none; }
+.tm-foot button.btn-primary, .tm-foot button.btn-secondary { width: auto; }
+@media (max-height: 640px) {
+    #tm-pic { height: 56px; }
+    .tm-pic-hub { height: 112px; width: 158px; }
+    .tm-pic-hub img { width: 158px; height: 112px; }
+}
 /* Devices page (distribute overlay with no game): no checkboxes. */
 .dist-view .dist-check { display: none; }
 
@@ -2423,9 +2451,6 @@ body:not(.chat-fresh) .preview-col { animation: sim-in 0.35s ease-out; }
 }
 .ng-idea:nth-child(3n + 2) .ng-tile { background: var(--mint-wash); color: var(--mint-deep); }
 .ng-idea:nth-child(3n) .ng-tile { background: var(--orange-wash); color: var(--orange-deep); }
-
-/* ---- Type sizes for the elements above, matched to the app's scale ---- */
-.connect-tile { font: 700 13px 'Nunito', ui-rounded, system-ui, sans-serif; }
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }

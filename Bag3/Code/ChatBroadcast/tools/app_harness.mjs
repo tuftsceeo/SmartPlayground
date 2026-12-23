@@ -553,7 +553,7 @@ export async function fits(page, id, { scrolls = false } = {}) {
             const o = b.getBoundingClientRect();
             if (b !== x && o.width && o.left < xr.right && o.right > xr.left && o.top < xr.bottom - 0.5 && o.bottom > xr.top) bad.push(`the close button overlaps ${b.id || b.className}`);
             if (!b.getClientRects().length || b.disabled || b.closest("#tag-checklist-list")) continue;
-            if (scrolls || b.closest(".dist-cards, .dist-replace")) b.scrollIntoView({ block: "nearest" });
+            if (scrolls || b.closest(".dist-cards, .dist-replace, .box-library-list, .tm-games, .tm-tags")) b.scrollIntoView({ block: "nearest" });
             const q = b.getBoundingClientRect();
             for (const y of [q.top + 3, q.top + q.height / 2, q.bottom - 3]) {
                 const hit = document.elementFromPoint(q.left + q.width / 2, y);

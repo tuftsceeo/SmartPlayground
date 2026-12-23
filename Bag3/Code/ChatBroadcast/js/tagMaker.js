@@ -53,7 +53,8 @@ export class TagMaker {
     this.onChange(this);
   }
 
-  async load() {
+  /** slug: the game just sent, opened at once if the controller holds it. */
+  async load(slug = null) {
     this.stage = "loading";
     this.error = null;
     this._changed();
@@ -66,7 +67,8 @@ export class TagMaker {
       this.error = e.message;
       this.stage = "games";
     }
-    this._changed();
+    if (slug && this.games.some((g) => g.slug === slug)) this.pickGame(slug);
+    else this._changed();
   }
 
   pickGame(slug) {
@@ -122,6 +124,14 @@ export class TagMaker {
     this._changed();
   }
 
+  /** The controller went away: a tag it was waiting for will not come. */
+  linkLost() {
+    if (this.stage !== "step" || !["waiting", "showing"].includes(this.step)) return;
+    this.step = "failed";
+    this.why = "not connected";
+    this._changed();
+  }
+
   /** Same tag again (Again / Try again). */
   again() {
     return this._write();
@@ -155,7 +165,7 @@ export function stepText(tm) {
   const t = tm.current;
   if (!t) return { head: "", line: "" };
   if (tm.mode === "emulate") {
-    return { head: t.label, line: tm.step === "failed" ? "Didn't work." : "Tap wand on Dial" };
+    return { head: t.label, line: tm.step === "failed" ? "Didn't work." : "Tap wand on teacher hub" };
   }
   const line = { waiting: `Tap a tag: ${t.label}`, written: "Written ✓", failed: "Didn't work.",
     showing: `Tap a tag: ${t.label}` }[tm.step] || `Tap a tag: ${t.label}`;
@@ -194,7 +204,7 @@ export class TagMakerOverlay {
     if (this.tm) this.tm.finish();
     this.tm = new TagMaker(this.app.device, () => this.render());
     this.showOverlay("tagmaker-overlay");
-    await this.tm.load();
+    await this.tm.load(this.app._lastSentSlug);
   }
 
   close() {
@@ -217,39 +227,63 @@ export class TagMakerOverlay {
     else if (b.dataset.act === "done") this.close();
   }
 
+  /** Every render makes new controls, so the focused one is found again. */
   render() {
+    const card = this.el("tagmaker-overlay").querySelector(".overlay-card");
+    const on = document.activeElement;
+    const had = card.contains(on);
+    const attr = ["data-label", "data-game", "data-act"].find((a) => on?.hasAttribute(a));
+    const same = attr && `[${attr}="${CSS.escape(on.getAttribute(attr))}"]`;
+    const top = card.querySelector(".tm-tags")?.scrollTop || 0;
+    this._paint();
+    const tags = card.querySelector(".tm-tags");
+    if (tags) tags.scrollTop = top;
+    if (had && !card.contains(document.activeElement)) {
+      const next = same && card.querySelector(same);
+      (next && !next.disabled ? next : card).focus({ preventScroll: true });
+    }
+  }
+
+  _paint() {
     const tm = this.tm;
     if (!tm) return;
     const title = this.el("tm-title");
     const body = this.el("tm-body");
     const foot = this.el("tm-foot");
+    const pic = this.el("tm-pic");
+    const single = tm.stage === "step" || tm.stage === "done";
+    body.closest(".overlay-card").classList.toggle("tm-single", single);
+    body.setAttribute("aria-live", single ? "polite" : "off");
+    pic.classList.toggle("hidden", tm.stage !== "pick");
     const btn = (b) => `<button type="button" class="${b.primary ? "btn-primary" : "btn-secondary"}" data-act="${b.act}">${esc(b.text)}</button>`;
     if (tm.stage === "loading") {
       title.textContent = "Make tags";
-      body.innerHTML = `<p class="tm-line">Loading…</p>`;
+      body.innerHTML = `<p>Loading…</p>`;
       foot.innerHTML = "";
     } else if (tm.stage === "games") {
       title.textContent = "Pick a game";
-      body.innerHTML = tm.error ? `<p class="tm-line tm-bad">Can't load games.</p>`
-        : !tm.games.length ? `<p class="tm-line">No games yet.</p>`
+      body.innerHTML = tm.error ? `<p class="tm-bad">Can't load games.</p>`
+        : !tm.games.length ? `<p>No games yet.</p>`
         : `<div class="tm-games">${tm.games.map((g) => `<button type="button" class="tm-game" data-game="${esc(g.slug)}">`
-          + `${iconSvg("nfcCard", { size: 20, strokeWidth: 2 })}<b>${esc(g.name || g.slug)}</b>`
+          + `${iconSvg("nfcCard", { size: 18 })}<b>${esc(g.name || g.slug)}</b>`
           + `<span>${(g.tags || []).length}</span></button>`).join("")}</div>`;
       foot.innerHTML = btn({ act: "done", text: "Close" });
     } else if (tm.stage === "pick") {
       title.textContent = tm.game.name || tm.game.slug;
-      body.innerHTML = `<p class="tm-line">Which tags?</p><div class="tm-tags">`
+      // The drawn tags say GO, FREEZE, DANCE, RESET: right for that game only.
+      pic.src = `assets/characters/${tm.game.slug === "freeze_dance" ? "freeze-dance-tags" : "wand-with-two-tags"}.png`;
+      body.innerHTML = `<p>Which tags?</p><div class="tm-tags">`
         + (tm.game.tags || []).map((t) => `<label class="tm-tag"><input type="checkbox" class="tm-check"`
-          + ` data-label="${esc(t.label)}" ${tm.chosen.has(t.label) ? "checked" : ""}><span>${esc(t.label)}</span></label>`).join("")
+          + ` data-label="${esc(t.label)}" ${tm.chosen.has(t.label) ? "checked" : ""}>`
+          + `${iconSvg("nfcCard", { size: 18 })}<span>${esc(t.label)}</span></label>`).join("")
         + `</div>`;
       foot.innerHTML = btn({ act: "back", text: "Back" })
         + `<button type="button" class="btn-primary" data-act="start" ${tm.chosen.size ? "" : "disabled"}>Start</button>`;
     } else if (tm.stage === "step") {
       const { head, line } = stepText(tm);
       title.textContent = `Tag ${tm.i + 1} of ${tm.steps.length}`;
-      const glyph = tm.step === "written" ? "circle-check" : tm.step === "failed" ? "warning" : "nfcCard";
       body.innerHTML = `<div class="tm-step tm-${tm.step || "waiting"}">`
-        + `<span class="tm-glyph">${iconSvg(glyph, { size: 56, strokeWidth: 1.6 })}</span>`
+        + `<span class="tm-pic-hub"><img src="assets/characters/teacher-hub-writing-tag.png" alt="" width="244" height="173"></span>`
         + `<b class="tm-label">${esc(head)}</b><p class="tm-line">${esc(line)}</p></div>`;
       foot.innerHTML = stepButtons(tm).map(btn).join("");
     } else if (tm.stage === "done") {
