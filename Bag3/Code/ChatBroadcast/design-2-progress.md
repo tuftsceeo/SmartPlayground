@@ -8,8 +8,8 @@ Boards: private canvas. This repo is public, so board files and side-by-side pai
 | # | Step | Lane | Status | Hardware |
 | --- | --- | --- | --- | --- |
 | 1 | Base and screenshot tool | alone | done, merged | n/a |
-| 2 | Home | A | in progress | n/a |
-| 3 | Workspace and chat | A | waiting | not tested on hardware |
+| 2 | Home | A | done, merged | n/a |
+| 3 | Workspace and chat | A | in progress | not tested on hardware |
 | 4 | Simulator | B | in progress | n/a |
 | 5 | Games | A | waiting | n/a |
 | 6 | Pop-ups without a device, no-code entry | A | waiting | n/a |
@@ -54,6 +54,12 @@ Step 1 choices:
 - The unused pictures (4 of 25) are kept in `assets/characters/`. Files are the originals, 5.9 MB in total, not shrunk.
 - Steps 4 and 10 stay inside their own folders. Their additions to the comparison tool are applied by the orchestrator.
 
+Step 2 choices:
+
+- The device scene is drawn in CSS and inline SVG, as on the board, and is hidden from screen readers.
+- Bug fixed so "Start from scratch" really opens fresh: a chat or interview answer still on its way is dropped when another game is opened or started (`js/app.js`, `cancelReply`). Before, the late answer landed in the new game.
+- Narrow windows (not drawn): scene goes below the cards under 1044px, one column at 520px.
+
 ## Baseline (September_2026, e4c994b)
 
 All ChatBroadcast `tools/*.mjs` tests pass except `chat_ui_smoke.mjs`, which is marked out of date in its own header (step 1 fixes it).
@@ -64,6 +70,6 @@ None yet.
 
 ## Next
 
-- Lane A: step 2, then 3, 5, 6, 7, 8, 9.
+- Lane A: step 3, then 5, 6, 7, 8, 9.
 - Lane B: step 4. Lane C: step 10 (its small `index.html` and `app.js` edits wait until lane A is finished).
 - Known leftovers for later steps: Example games cards overlap at 390 wide (step 5, there before); stray line beside the send button at 390 wide (step 3, there before).
