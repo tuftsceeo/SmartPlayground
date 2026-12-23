@@ -2,17 +2,15 @@
 @import url("tokens.css");
 
 :root {
-    --muted: var(--ink-soft); /* editor.js reads this name */
-
-    --code-bg: #f6f8fa;
-    --code-border: #d0d7de;
-    --code-text: #24292e;
-    --code-keyword: #cf222e;
-    --code-string: #0a3069;
-    --code-comment: #6e7781;
-    --code-number: #0550ae;
-    --code-function: #8250df;
-    --code-literal: #953800;
+    /* Code in the chat and in the editor (js/editor.js reads these). */
+    --code-bg: var(--page-home);
+    --code-text: var(--ink);
+    --code-keyword: var(--pink-deep);
+    --code-string: var(--sky-ink);
+    --code-comment: var(--ink-soft);
+    --code-number: var(--link);
+    --code-function: var(--mint-deep);
+    --code-literal: var(--orange-deep);
 }
 
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -27,6 +25,7 @@ body {
     background: var(--page-app);
     color: var(--ink);
     height: 100vh;
+    padding-bottom: var(--log-height, 0px); /* room for the open logs, set by app.js */
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -814,28 +813,12 @@ body:not(.ui-advanced) :is(#btn-station-catalog, #station-catalog-status) { disp
 .ws-name [data-icon] { color: var(--ink-soft); display: flex; flex: none; }
 .ws-name-input { width: 260px; border-color: var(--sky); }
 
-/* Device tabs in the code drawer (#code-device-tabs). */
-.device-tab {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    border: none;
-    padding: 7px 12px;
-    border-radius: 10px;
-    cursor: pointer;
-    font: 800 12px 'Nunito', ui-rounded, system-ui, sans-serif;
-    font-family: 'Nunito', ui-rounded, system-ui, sans-serif;
-    background: transparent;
-    color: var(--ink-soft);
-}
-.device-tab [data-icon] { display: flex; color: inherit; }
-.device-tab:hover:not(.disabled):not(.active) { color: var(--ink); }
-.device-tab.active {
-    background: #fff;
-    color: var(--sky-ink);
-    box-shadow: 0 2px 6px rgba(90, 174, 232, 0.12);
-}
-.device-tab.disabled { color: var(--ink-soft); opacity: 0.7; cursor: default; }
+/* Device tabs in the code drawer: .preview-segment and .preview-tab. */
+.drawer-device-tabs { align-self: flex-start; flex: none; max-width: calc(100% - 32px); margin: 16px 16px 0; }
+.drawer-device-tabs .preview-tab { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 14px; font-size: 14px; }
+.drawer-device-tabs .preview-tab:disabled { opacity: 0.7; cursor: default; }
+.drawer-device-tabs [data-icon] { display: flex; flex: none; }
+@media (max-width: 520px) { .drawer-device-tabs [data-icon] { display: none; } }
 
 /* Not positioned: the simulator's pop-ups cover all of .preview-col, the
    Simulation / Icons switch included. */
@@ -985,8 +968,8 @@ body:not(.ui-advanced) :is(#btn-station-catalog, #station-catalog-status) { disp
 
 .code-block-wrap {
     background: var(--code-bg);
-    border: 1px solid var(--border);
-    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
     overflow: hidden;
     margin: 0.6em 0;
 }
@@ -994,10 +977,10 @@ body:not(.ui-advanced) :is(#btn-station-catalog, #station-catalog-status) { disp
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 6px 10px;
-    background: var(--page-app);
-    border-bottom: 1px solid var(--border);
-    font: 11px ui-monospace, monospace;
+    padding: 6px 6px 6px 14px;
+    background: var(--sky-wash);
+    border-bottom: 1.5px solid var(--border);
+    font: 13px/16px ui-monospace, monospace;
     color: var(--ink-soft);
 }
 .code-block-actions { display: flex; gap: 6px; }
@@ -1005,15 +988,18 @@ body:not(.ui-advanced) :is(#btn-station-catalog, #station-catalog-status) { disp
 .code-block-wrap.is-collapsed .code-block-bar { border-bottom: none; }
 .msg.user .code-block-wrap { text-align: left; color: var(--ink); }
 .code-action-btn {
-    background: #fff;
+    height: 36px;
+    padding: 0 14px;
+    background: var(--white);
     border: 1.5px solid var(--border);
+    border-radius: 999px;
+    font: var(--text-label);
     color: var(--ink);
-    padding: 3px 9px;
-    border-radius: 8px;
-    font: 700 11px 'Nunito', ui-rounded, system-ui, sans-serif;
+    white-space: nowrap;
     cursor: pointer;
 }
-.code-action-btn:hover { border-color: var(--sky); color: var(--sky-ink); }
+.code-action-btn:hover { color: var(--sky-ink); border-color: var(--sky); }
+.code-block-wrap :focus-visible { outline-offset: -3px; }
 .code-block-wrap pre {
     padding: 10px 12px;
     overflow-x: auto;
@@ -1199,32 +1185,22 @@ body:not(.ui-advanced) :is(#btn-station-catalog, #station-catalog-status) { disp
 .ws-body:not(.no-sim) #preview-empty { display: none; }
 .ws-body:not(.no-sim) #preview-panel.hidden { display: none !important; }
 
-.version-pill {
-    font: 700 12px 'Nunito', ui-rounded, system-ui, sans-serif;
-    color: var(--ink-soft);
-    background: var(--page-app);
-    border-radius: 14px;
-    padding: 6px 12px;
-    border: none;
-    cursor: pointer;
-}
-.version-pill:disabled { opacity: 0.4; cursor: default; }
-
 /* ── Code drawer ── */
 #code-drawer {
     position: fixed;
     top: 0;
     right: 0;
-    bottom: 0;
+    bottom: var(--log-height, 0px); /* the logs stay in reach under it */
     width: 480px;
     max-width: 92vw;
-    background: #fff;
+    background: var(--white);
     z-index: 100;
     display: flex;
     flex-direction: column;
-    box-shadow: -8px 0 32px rgba(90, 174, 232, 0.18);
-    border-left: 1px solid var(--border);
-    border-radius: 20px 0 0 20px;
+    box-shadow: var(--shadow-soft);
+    border: 1.5px solid var(--border);
+    border-width: 0 0 0 1.5px;
+    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
 }
 .code-drawer-resizer {
     position: absolute;
@@ -1242,27 +1218,23 @@ body:not(.ui-advanced) :is(#btn-station-catalog, #station-catalog-status) { disp
     left: 3px;
     top: 50%;
     transform: translateY(-50%);
-    width: 3px;
-    height: 36px;
-    border-radius: 2px;
-    background: transparent;
+    width: 4px;
+    height: 40px;
+    border-radius: 999px;
+    background: var(--ink-soft);
 }
-.code-drawer-resizer:hover::after,
-.code-drawer-resizer.dragging::after,
-.code-drawer-resizer:focus-visible::after {
-    background: var(--orange);
-}
-.code-drawer-resizer:focus-visible { outline: none; }
+.code-drawer-resizer:is(:hover, .dragging)::after { background: var(--sky-deep); }
+.code-drawer-resizer:focus-visible,
+.serial-log-resizer:focus-visible { outline: 3px solid var(--sky-deep); outline-offset: -3px; }
 .drawer-header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
-    padding: 14px 20px;
-    border-bottom: 1px solid var(--border);
-    color: var(--ink);
-    background: #fff;
+    gap: 8px;
+    padding: 14px 16px 14px 24px;
+    border-bottom: 1.5px solid var(--border);
 }
-.drawer-title { font: 800 14px 'Nunito', ui-rounded, system-ui, sans-serif; }
+.drawer-title { font: var(--text-subheading); outline: none; }
 .drawer-tools {
     margin-left: auto;
     display: flex;
@@ -1270,7 +1242,7 @@ body:not(.ui-advanced) :is(#btn-station-catalog, #station-catalog-status) { disp
     gap: 8px;
 }
 #version-label {
-    font: 700 12px 'Nunito', ui-rounded, system-ui, sans-serif;
+    font: 800 14px/18px var(--font-body);
     color: var(--ink-soft);
     min-width: 40px;
     text-align: center;
@@ -1278,6 +1250,10 @@ body:not(.ui-advanced) :is(#btn-station-catalog, #station-catalog-status) { disp
 #code-editor-container {
     flex: 1;
     min-height: 0;
+    margin: 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    background: var(--code-bg);
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -1294,13 +1270,6 @@ body:not(.ui-advanced) :is(#btn-station-catalog, #station-catalog-status) { disp
 }
 #code-editor .cm-scroller {
     overflow: auto !important;
-}
-
-.drawer-device-tabs {
-    display: flex;
-    gap: 4px;
-    padding: 12px 16px 0;
-    flex: none;
 }
 
 .icons-toolbar {
@@ -2012,7 +1981,7 @@ body.ui-advanced .plug-tile.advanced-only { display: flex !important; }
     position: fixed;
     left: 0;
     right: 0;
-    bottom: 40px;
+    bottom: calc(40px + var(--log-height, 0px));
     z-index: 300;
     padding: 0 16px;
     display: flex;
@@ -2059,23 +2028,25 @@ body.ui-advanced .plug-tile.advanced-only { display: flex !important; }
 .toast.error { background: var(--orange-wash); }
 .toast svg, .toast [data-icon] { display: block; flex: none; }
 
+/* ── Logs (Developer mode) ── */
 #serial-log-panel {
     position: fixed;
     bottom: 0;
     left: 0;
     right: 0;
     z-index: 50;
-    background: #2a2640;
-    color: #c9c3e0;
-    font: 11px ui-monospace, monospace;
-    border-top: 1px solid #4a4466;
+    background: var(--page-home);
+    color: var(--ink);
+    font: 13px/18px ui-monospace, monospace;
+    border-top: 1.5px solid var(--border);
     display: flex;
     flex-direction: column;
     min-height: 0;
+    max-height: 65vh;
 }
-#serial-log-panel.hidden { display: none !important; }
+/* The open code drawer ends where the logs start: leave it room for the code. */
+body:has(#code-drawer:not(.hidden)) #serial-log-panel { max-height: 40vh; }
 .serial-log-resizer {
-    display: block;
     height: 10px;
     margin-top: -5px;
     cursor: ns-resize;
@@ -2091,52 +2062,29 @@ body.ui-advanced .plug-tile.advanced-only { display: flex !important; }
     top: 3px;
     transform: translateX(-50%);
     width: 40px;
-    height: 3px;
-    border-radius: 2px;
-    background: #6b6588;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--ink-soft);
 }
-.serial-log-resizer:hover::after,
-.serial-log-resizer.dragging::after,
-.serial-log-resizer:focus-visible::after {
-    background: var(--sky);
-}
-.serial-log-resizer:focus-visible {
-    outline: none;
-}
+.serial-log-resizer:is(:hover, .dragging)::after { background: var(--sky-deep); }
 .serial-log-bar {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 6px 12px;
-    background: #231f2e;
+    gap: 12px;
+    margin-top: -5px;
+    padding: 8px 16px;
+    background: var(--white);
     flex-shrink: 0;
 }
-.serial-log-bar button {
-    font: 700 11px 'Nunito', ui-rounded, system-ui, sans-serif;
-    padding: 4px 10px;
-    cursor: pointer;
-    border-radius: 8px;
-    border: 1px solid #4a4466;
-    background: #3a3450;
-    color: #e8e4f4;
-}
-.log-tabs { display: flex; gap: 4px; flex: none; }
-.serial-log-bar .log-tab {
-    border-radius: 20px;
-    border-color: transparent;
-    background: transparent;
-    color: #a9a3c4;
-}
-.serial-log-bar .log-tab:hover { color: #e8e4f4; }
-#serial-log-panel.open .log-tab.active {
-    background: #3a3450;
-    border-color: #4a4466;
-    color: #e8e4f4;
-}
+#serial-log-panel.open .serial-log-bar { border-bottom: 1.5px solid var(--border); }
+.serial-log-bar .log-tabs { flex: none; }
+.serial-log-bar .preview-tab { height: 36px; padding: 0 14px; font-size: 14px; }
+/* The tab of the open log is the raised one; with the logs shut none is. */
+#serial-log-panel:not(.open) .preview-tab.active { background: none; color: var(--ink-soft); box-shadow: none; }
 .log-preview {
     flex: 1;
     min-width: 0;
-    opacity: 0.7;
+    color: var(--ink-soft);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -2144,14 +2092,19 @@ body.ui-advanced .plug-tile.advanced-only { display: flex !important; }
 #serial-log-panel:not([data-log="serial"]) #btn-copy-log { display: none; }
 .log-pane {
     margin: 0;
-    padding: 8px 12px;
+    padding: 10px 24px;
     flex: 1 1 auto;
     min-height: 0;
     overflow: auto;
     display: none;
-    box-sizing: border-box;
+    font: inherit;
 }
 #serial-log-panel.open .log-pane.active { display: block; }
+@media (max-width: 520px) {
+    .serial-log-bar { gap: 8px; padding: 8px; }
+    .serial-log-bar .preview-tab { padding: 0 10px; }
+    .log-pane { padding: 10px 14px; }
+}
 
 @media (max-width: 1000px) {
     .ws-titlebar-game { padding: 10px 16px; }
@@ -2182,7 +2135,13 @@ body.ui-advanced .plug-tile.advanced-only { display: flex !important; }
     .preview-col > .preview-segment { margin: 10px 16px 8px; }
     .preview-empty { display: none; } /* no room to spare for a placeholder */
     #preview-panel { padding: 0 6px 6px; }
-    #preview-panel sim-room { zoom: 0.55; }
+    /* The simulator draws its devices at this size, and its pop-ups full size.
+       Advanced mode has fields and sliders to read and tap, so it scrolls instead. */
+    body:not(.ui-advanced) #preview-panel sim-room { --sim-zoom: 0.55; }
+    /* Advanced mode has more under the wand, and the logs take height: the two scroll together. */
+    body.ui-advanced .ws-body { overflow-y: auto; }
+    body.ui-advanced .ws-body:not(.no-sim) > .preview-col:not(:has(> .icons-view:not(.hidden))) { min-height: 200px; }
+    body.ui-advanced .chat-col { flex: 1 0 36vh; } /* not its content's height: a long chat scrolls in its own box */
     .ws-resizer { display: none; }
     .ws-titlebar { flex-wrap: wrap; }
     .ws-titlebar-game { flex-basis: 100%; }

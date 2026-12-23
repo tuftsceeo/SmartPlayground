@@ -213,7 +213,7 @@ await t("My games, code, Icons tab, hub, devices, tags and sending need no code"
         await app.waitFor("gallery-grid");
         await app.openSaved();
         assert.ok(await page.isVisible("#preview-panel"));
-        await page.click("#btn-icons-view");
+        await page.click("#btn-icons-view", { force: true });   // through the simulator's pop-up
         await app.waitFor("icons-view");
         await app.connectHub();
         await app.openHubMenu();

@@ -335,12 +335,11 @@ class App {
         };
 
         setWorkspaceHandler(async (code) => {
-            const drawer = document.getElementById('code-drawer');
             // A block that is already some device's code just shows it.
             const role = rolesWithCode().find((r) => getCode(r).trim() === code.trim());
             if (role) {
                 if (role !== getActiveRole()) this.selectRole(role);
-                drawer.classList.remove('hidden');
+                showOverlay('code-drawer');
                 return;
             }
             dbg('app', `workspace handler: code block sent to editor (${code.length} chars)`);
@@ -348,7 +347,7 @@ class App {
             saveVersion(code, 'From chat (sent manually)');
             this.dirty = true;
             addProcessMsg(`Code sent to editor (v${getVersionCount()})`);
-            document.getElementById('code-drawer').classList.remove('hidden');
+            showOverlay('code-drawer');
             this.updatePreview();
             await this.checkNewGame();
         });
@@ -412,8 +411,11 @@ class App {
     }
 
     closeMoreMenu() {
-        document.getElementById('more-panel')?.classList.add('hidden');
-        document.getElementById('btn-more')?.setAttribute('aria-expanded', 'false');
+        const panel = document.getElementById('more-panel');
+        const button = document.getElementById('btn-more');
+        if (panel?.contains(document.activeElement)) button?.focus();
+        panel?.classList.add('hidden');
+        button?.setAttribute('aria-expanded', 'false');
     }
 
     /**
@@ -905,18 +907,20 @@ class App {
             panel.classList.add('hidden');
             panel.classList.remove('open');
             this.serialOpen = false;
-            document.body.style.paddingBottom = '';
+            document.body.style.removeProperty('--log-height');
         }
     }
 
     reserveSerialPadding() {
         const panel = document.getElementById('serial-log-panel');
         if (!panel || panel.classList.contains('hidden')) {
-            document.body.style.paddingBottom = '';
+            document.body.style.removeProperty('--log-height');
             return;
         }
         requestAnimationFrame(() => {
-            document.body.style.paddingBottom = `${panel.offsetHeight}px`;
+            // css/app.css caps the height; the arrow keys count from this one.
+            if (parseFloat(panel.style.height) > panel.offsetHeight) panel.style.height = `${panel.offsetHeight}px`;
+            document.body.style.setProperty('--log-height', `${panel.offsetHeight}px`);
         });
     }
 
@@ -974,6 +978,8 @@ class App {
                 this.reserveSerialPadding();
             });
         });
+        // The cap changes with the window and when the code drawer opens.
+        new ResizeObserver(() => this.reserveSerialPadding()).observe(panel);
         initSerialSplit({
             onResize: () => this.reserveSerialPadding(),
             onOpenChange: (open) => {
@@ -1425,9 +1431,7 @@ class App {
         document.getElementById('btn-remix').addEventListener('click', () => this.remixCurrentExample());
         document.getElementById('btn-use-as-is').addEventListener('click', () => this.useExampleAsIs());
         document.getElementById('btn-send').addEventListener('click', () => this.onSend());
-        document.getElementById('btn-close-code').addEventListener('click', () => {
-            document.getElementById('code-drawer').classList.add('hidden');
-        });
+        document.getElementById('btn-close-code').addEventListener('click', () => hideOverlay('code-drawer'));
         document.getElementById('btn-send-box').addEventListener('click', () => this.startSendFlow());
         document.getElementById('btn-prev').addEventListener('click', () => {
             onPrevVersion(addMsg);
@@ -1555,6 +1559,13 @@ class App {
         });
 
         document.getElementById('btn-icons-view')?.addEventListener('click', () => this.openIconsView());
+        // A simulator pop-up dims the tabs too. A click there closes it, and
+        // must still reach the tab under it.
+        document.querySelector('.preview-col')?.addEventListener('click', (e) => {
+            if (!e.composedPath()[0]?.classList?.contains('ov-scrim')) return;
+            document.elementsFromPoint(e.clientX, e.clientY)
+                .find((el) => el.matches('.preview-col .preview-tab'))?.click();
+        });
         document.getElementById('btn-sim-view')?.addEventListener('click', () => this.leaveIconsView());
         this.bindIconToolbar();
 

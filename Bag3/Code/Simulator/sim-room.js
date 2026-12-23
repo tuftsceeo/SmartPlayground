@@ -75,7 +75,7 @@ class SimRoom extends HTMLElement {
   /**
    * Register an output panel.
    *   id       unique name
-   *   slot     "panels" (beside the wand), "strip" (below it) or "top" (above it, right-aligned)
+   *   slot     "panels" (beside the wand), "strip" (below it) or "top" (above it)
  *   bare     no box border or background
    *   title    heading shown above the panel; null = none, and no padding
    *            (the panel draws its own header)
@@ -195,18 +195,19 @@ class SimRoom extends HTMLElement {
     this._root.innerHTML = `
       <style>
         :host { display: block; }
-        .room { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+        .room { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; justify-content: center; }
         .wand { flex: 0 1 500px; min-width: 0; }
         .wand wand-sim { width: 100%; }
         /* Simple mode is one column, all of it inside wand-sim. */
         :host(:not([advanced])) .wand { flex: 1 1 100%; }
         .panels { display: flex; flex-direction: column; gap: 16px; flex: 1 1 240px; min-width: 0; }
+        :host([advanced]) .panels:not(:has(.box:not([hidden]))) { display: none; }
         .strip { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
-        .box { background: #fff; border: 1.5px solid #e8e6f0; border-radius: 16px; padding: 14px 16px;
-          color: #231f2e; font-family: 'Nunito', system-ui, sans-serif; }
+        .box { background: #fff; border: 1.5px solid #c9dbea; border-radius: 16px; padding: 14px 16px;
+          color: #2b2523; font-family: 'Nunito', system-ui, sans-serif; }
         .box.flush { padding: 0; }
         .box[hidden], .box:empty { display: none; }
-        .top { display: flex; justify-content: flex-end; }
+        .top { display: flex; justify-content: center; }
         .top:not(:has(.box:not([hidden]))) { display: none; }
         :host(:not([advanced])) .top { display: block; }
         :host(:not([advanced])) .strip { display: none; }

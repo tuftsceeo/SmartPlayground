@@ -132,7 +132,7 @@ export const CONTROLS_STYLE = `
 
 /* ── Left pane: the wand and its pad ─────────────────────────────────── */
 .sim-pane-wand {
-  flex: 0 0 clamp(220px, 60%, 360px); min-width: 0;
+  flex: 0 0 clamp(220px, 59%, 360px); min-width: 0;
   display: flex; flex-direction: column; gap: 6px;
   padding: 14px 0 14px 14px; box-sizing: border-box;
 }
@@ -142,10 +142,10 @@ export const CONTROLS_STYLE = `
 .pad-hint.used { visibility: hidden; }
 .axis-row { display: flex; flex-wrap: wrap; gap: 6px 12px; }
 .axis { display: flex; align-items: center; gap: 5px; }
-.axis-name { font: 700 10px ui-monospace, monospace; color: #8b859a; }
-.axis-track { position: relative; width: 44px; height: 6px; border-radius: 3px; background: #e8e6f0; }
-.axis-fill { position: absolute; top: 0; bottom: 0; background: #22c3a6; border-radius: 3px; transition: all .12s; }
-.axis-val { font: 700 10px ui-monospace, monospace; color: #5b5468; width: 30px; text-align: right; }
+.axis-name { font: 700 12px/16px ui-monospace, monospace; color: #5f5753; }
+.axis-track { position: relative; width: 44px; height: 6px; border-radius: 999px; background: #c9dbea; }
+.axis-fill { position: absolute; top: 0; bottom: 0; background: #1b7d6a; border-radius: 999px; transition: all .12s; }
+.axis-val { font: 700 12px/16px ui-monospace, monospace; color: #2b2523; width: 32px; text-align: right; }
 
 .devices { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 40px; }
 /* Above its neighbors: a wand turned on its side is wider than its column. */
@@ -168,13 +168,13 @@ export const CONTROLS_STYLE = `
 }
 
 .pad-foot { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
-.status { flex: 1 1 auto; display: flex; gap: 6px; align-items: center; font: 700 11px 'Nunito', system-ui, sans-serif; color: #5b5468; min-width: 0; }
-.status-dot { width: 7px; height: 7px; border-radius: 50%; background: #22c3a6; flex: none; transition: background .2s; }
+.status { flex: 1 1 auto; display: flex; gap: 6px; align-items: center; font: 800 13px/16px 'Nunito', system-ui, sans-serif; color: #5f5753; min-width: 0; }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: #1b7d6a; flex: none; transition: background .2s; }
 .status-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.status.is-loading .status-dot { background: #ffd23f; animation: status-pulse 1s ease-in-out infinite; }
-.status.is-error { color: #b3261e; }
-.status.is-error .status-dot { background: #b3261e; }
-.status.is-stopped .status-dot { background: #c2b8d6; }
+.status.is-loading .status-dot { background: #ff8a3d; animation: status-pulse 1s ease-in-out infinite; }
+.status.is-error { color: #b4510f; }
+.status.is-error .status-dot { background: #b4510f; }
+.status.is-stopped .status-dot { background: #5f5753; }
 @keyframes status-pulse { 50% { opacity: .35 } }
 
 /* ── Right pane: the controls ────────────────────────────────────────── */
@@ -217,64 +217,50 @@ export const CONTROLS_STYLE = `
 .move-grid > .btn-stack { flex: 1 1 0; min-width: 0; }
 .shake-strength { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .shake-strength input[type=range] { flex: 1 1 auto; min-width: 40px; }
-.shake-strength > span:first-child { font: 700 11px 'Nunito', system-ui, sans-serif; color: #231f2e; flex: none; }
-.shake-val { font: 700 10px 'Nunito', system-ui, sans-serif; color: #5b5468; width: 38px; text-align: right; flex: none; }
+.shake-strength > span:first-child { font: 800 13px/16px 'Nunito', system-ui, sans-serif; color: #2b2523; flex: none; }
+.shake-val { font: 800 13px/16px 'Nunito', system-ui, sans-serif; color: #5f5753; width: 50px; text-align: right; flex: none; }
 
-.field-row { display: flex; gap: 6px; }
-.field-row.divided { border-top: 1px solid #f4f2fa; padding-top: 9px; }
+.field-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .field {
-  flex: 1; min-width: 0; padding: 8px 11px; border-radius: 12px;
-  border: 1.5px solid #e8e6f0; background: #fafafd; color: #231f2e;
-  font: 600 11.5px 'Nunito', system-ui, sans-serif;
+  flex: 1 1 130px; min-width: 0; height: 44px; padding: 0 14px; border-radius: 12px; box-sizing: border-box;
+  border: 1.5px solid #c9dbea; background: #fff; color: #2b2523;
+  font: 400 14px/20px 'Nunito', system-ui, sans-serif;
 }
-.field:focus { border-color: #ef4d92; box-shadow: 0 0 0 3px rgba(233,78,155,.14); background: #fff; outline: none; }
-.btn-pink, .btn-purple {
-  padding: 0 13px; border-radius: 12px; border: none; color: #fff;
-  font: 800 11px 'Nunito', system-ui, sans-serif; cursor: pointer; flex: none;
+.field::placeholder { color: #5f5753; opacity: 1; }
+.adv-btn {
+  flex: none; height: 44px; padding: 0 16px; border-radius: 999px; box-sizing: border-box;
+  border: 1.5px solid #c9dbea; background: #fff; color: #2b2523;
+  font: 800 14px/16px 'Nunito', system-ui, sans-serif; white-space: nowrap; cursor: pointer;
 }
-.btn-pink { background: linear-gradient(135deg, #ef4d92, #d13a7c); }
-.btn-purple { background: linear-gradient(135deg, #6c4cd1, #4f36a3); }
+.adv-btn:hover, .drawer-toggle:hover { background: #e8f4fd; }
+:is(.field, .adv-btn, .drawer-toggle, input[type=range]):focus-visible { outline: 3px solid #004591; outline-offset: 2px; }
 
 .zero-state { font: 400 16px/20px 'Patrick Hand', 'Nunito', system-ui, sans-serif; color: #5f5753; text-align: center; }
 
 /* ── Advanced ────────────────────────────────────────────────────────── */
 .adv-block { display: flex; flex-direction: column; gap: 6px; margin-top: auto; }
-.uses-row { font: 700 11px ui-monospace, monospace; color: #c2b8d6; }
+.uses-row { font: 400 13px/18px 'Nunito', system-ui, sans-serif; color: #5f5753; }
 .drawer-toggle {
-  width: 100%; display: flex; justify-content: space-between; align-items: center;
-  background: none; border: 0; padding: 2px 0; color: #8b859a;
-  font: 800 11px 'Nunito', system-ui, sans-serif; cursor: pointer;
-  border-top: 1px solid #f4f2fa;
+  width: 100%; min-height: 44px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  background: none; border: 0; border-top: 1.5px solid #c9dbea; padding: 6px 4px; color: #2b2523;
+  font: 800 13px/16px 'Nunito', system-ui, sans-serif; text-align: left; cursor: pointer;
 }
-.drawer-toggle:hover { color: #6c4cd1; }
-.drawer-body { display: flex; flex-direction: column; gap: 7px; padding: 8px 0 0; }
+.drawer-body { display: flex; flex-direction: column; gap: 10px; padding: 2px 0 8px; }
 .dial-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.dial-row label { font: 700 11px 'Nunito', system-ui, sans-serif; color: #8b859a; display: flex; gap: 6px; align-items: center; }
-.dial-row input[type=range] { width: 84px; }
-.ctrl-btn {
-  font: 700 11px 'Nunito', system-ui, sans-serif; padding: 6px 11px;
-  border-radius: 12px; border: 1.5px solid #e8e6f0; background: #fff;
-  color: #5b5468; cursor: pointer; transition: all .15s;
-}
-.ctrl-btn:hover { border-color: #6c4cd1; color: #6c4cd1; }
-.adv-status { font: 700 11px ui-monospace, monospace; color: #8b859a; }
+.dial-row label { font: 800 13px/16px 'Nunito', system-ui, sans-serif; color: #2b2523; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.dial-row input[type=range] { width: 110px; }
+.adv-status { font: 700 12px/16px ui-monospace, monospace; color: #5f5753; }
 
 /* ESP-NOW: buttons that fake what a caller would broadcast. */
-.radio-block { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid #f4f2fa; padding-top: 7px; }
-.radio-label { font: 800 10px 'Nunito', system-ui, sans-serif; letter-spacing: .06em; color: #c2b8d6; }
-.radio-row { display: flex; flex-wrap: wrap; gap: 5px; }
-.radio-btn {
-  padding: 5px 10px; border-radius: 20px; border: 1.5px solid #e8e6f0;
-  background: #f2eefc; color: #6c4cd1; cursor: pointer;
-  font: 700 10.5px ui-monospace, monospace; transition: all .15s;
-}
-.radio-btn:hover { border-color: #6c4cd1; background: #e9e2fb; }
+.radio-block { display: flex; flex-direction: column; gap: 8px; }
+.radio-label { font: 800 13px/16px 'Nunito', system-ui, sans-serif; color: #5f5753; }
+.radio-row { display: flex; flex-wrap: wrap; gap: 8px; }
 
-input[type=range] { accent-color: #ef4d92; }
+input[type=range] { height: 28px; margin: 0; accent-color: #1b7d6a; }
 
 /* One column once the shell is too narrow for two panes — ChatBroadcast's
    preview column is user-resizable down past this. */
-@container wand-sim (max-width: 420px) {
+@container wand-sim (max-width: 499px) {
   .sim-pane-wand { flex: 1 1 100%; padding: 14px 14px 0; }
   .sim-pane-ctrl { flex: 1 1 100%; padding: 9px 14px 14px; }
 }
@@ -390,7 +376,7 @@ export function createControls(container, handlers = {}) {
       <div class="ctrl-toolbar" data-el="toolbar">
         <button type="button" class="icon-btn" data-act="mute" aria-pressed="false"></button>
         <button type="button" class="icon-btn" data-act="restart"
-                title="Start over">${icon("mop-sparkles", 18)}</button>
+                title="Start over" aria-label="Start over">${icon("mop-sparkles", 18)}</button>
       </div>
 
       <div class="move-grid" data-el="move-grid" hidden>
@@ -414,17 +400,17 @@ export function createControls(container, handlers = {}) {
       <div class="adv-block" data-adv hidden>
         <div class="uses-row" data-el="uses" hidden></div>
 
-        <button type="button" class="drawer-toggle" data-act="drawer-msg">
-          Custom tag or radio message<span data-el="caret-msg">▼</span>
+        <button type="button" class="drawer-toggle" data-act="drawer-msg" aria-expanded="false">
+          Custom tag or radio message<span data-el="caret-msg" aria-hidden="true">▼</span>
         </button>
         <div class="drawer-body" data-el="drawer-msg" hidden>
           <div class="field-row">
-            <input class="field" data-act="free-tag-input2" placeholder="type any tag word">
-            <button type="button" class="btn-pink" data-act="free-tag-send2">Scan</button>
+            <input class="field" data-act="free-tag-input2" placeholder="type any tag word" aria-label="Tag word">
+            <button type="button" class="adv-btn" data-act="free-tag-send2">Scan</button>
           </div>
           <div class="field-row">
-            <input class="field" data-act="enow-input" placeholder="message from another wand">
-            <button type="button" class="btn-purple" data-act="enow-send">Send</button>
+            <input class="field" data-act="enow-input" placeholder="message from another wand" aria-label="Message from another wand">
+            <button type="button" class="adv-btn" data-act="enow-send">Send</button>
           </div>
 
           <div class="radio-block">
@@ -433,8 +419,8 @@ export function createControls(container, handlers = {}) {
           </div>
         </div>
 
-        <button type="button" class="drawer-toggle" data-act="drawer-dials">
-          Hardware dials<span data-el="caret-dials">▼</span>
+        <button type="button" class="drawer-toggle" data-act="drawer-dials" aria-expanded="false">
+          Hardware dials<span data-el="caret-dials" aria-hidden="true">▼</span>
         </button>
         <div class="drawer-body" data-el="drawer-dials" hidden>
           <div class="dial-row">
@@ -735,6 +721,7 @@ export function createControls(container, handlers = {}) {
     toggle.addEventListener("click", () => {
       body.hidden = !body.hidden;
       caret.textContent = body.hidden ? "▼" : "▲";
+      toggle.setAttribute("aria-expanded", String(!body.hidden));
     });
   }
 
@@ -753,7 +740,7 @@ export function createControls(container, handlers = {}) {
     for (const m of msgs) {
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "radio-btn";
+      b.className = "adv-btn";
       b.textContent = m.label;
       b.title = m.data
         ? `Receive ${m.data} as if a caller broadcast it`

@@ -95,18 +95,18 @@ const SHELL_STYLE = `
   box-shadow: var(--wand-shadow, 0 12px 14px rgba(43,37,35,.12));
   box-sizing: border-box;
 }
-:host([advanced]) {
-  container-type: inline-size;
-  container-name: wand-sim;
-  position: relative;
-  overflow: hidden;
-}
+/* The container is .wrap, not the host, so that a pop-up covers what the page
+   around the wand gives it in this mode too. */
+:host([advanced]) .wrap { container: wand-sim / inline-size; overflow: hidden; }
 /* A minimized wand is out of the way; its pop-ups still cover the dialog. */
-:host([small][minimized]) { position: static; overflow: visible; container-type: normal; min-height: 0; }
+:host([small][minimized]) { min-height: 0; }
 :host([small][minimized]) .wrap { display: none; }
 :host([preview]:not([small], [advanced])) { position: relative; padding: 24px; }
 /* Room for the tallest pop-up. */
 :host([preview][overlay]:not([small], [advanced], [overlay="paused"])) { min-height: 620px; }
+/* --sim-zoom draws the devices smaller on a phone (ChatBroadcast), but not the
+   pop-ups or the all-wands dialog. */
+:host(:not([small])) .wrap { zoom: var(--sim-zoom, 1); }
 /* :host's box-sizing doesn't inherit into the shadow tree (box-sizing
    isn't an inherited property), so every bordered element below would size
    as content-box by default — a border adding to, rather than eating into,

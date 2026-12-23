@@ -6,7 +6,6 @@
         <title>Playground Coder</title>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&amp;family=Nunito:wght@400;700;800&amp;family=Patrick+Hand&amp;display=swap" />
         <link rel="stylesheet" href="css/app.css" />
-        <link rel="stylesheet" href="css/editor.css" />
     </head>
     <body>
         <div class="no-serial-banner" role="status"><span data-icon="warning" data-icon-size="18"></span>This browser can't send games to wands. Use Chrome or Edge on a computer.</div>
@@ -315,35 +314,39 @@
         </div>
 
         <!-- Code drawer -->
-        <div id="code-drawer" class="hidden">
+        <div id="code-drawer" class="hidden" role="region" aria-labelledby="drawer-title">
             <div class="code-drawer-resizer" id="code-drawer-resizer" role="separator" aria-orientation="vertical" aria-label="Resize code drawer" tabindex="0"></div>
             <div class="drawer-header">
-                <span class="drawer-title">&lt;/&gt; generated code</span>
+                <span class="drawer-title" id="drawer-title" data-focus tabindex="-1">&lt;/&gt; generated code</span>
                 <div class="drawer-tools">
-                    <button class="version-pill" id="btn-prev" type="button" title="Previous version">◄</button>
-                    <span id="version-label">v0/0</span>
-                    <button class="version-pill" id="btn-next" type="button" title="Next version">►</button>
-                    <button class="icon-btn" id="btn-download" type="button" title="Download">
-                        <span data-icon="download" data-icon-size="15"></span>
+                    <button class="icon-btn" id="btn-prev" type="button" title="Previous version" aria-label="Previous version">
+                        <span data-icon="arrow-left" data-icon-size="18"></span>
                     </button>
-                    <button class="icon-btn" id="btn-close-code" type="button" title="Close">
+                    <span id="version-label">v0/0</span>
+                    <button class="icon-btn" id="btn-next" type="button" title="Next version" aria-label="Next version">
+                        <span data-icon="arrow-right" data-icon-size="18"></span>
+                    </button>
+                    <button class="icon-btn" id="btn-download" type="button" title="Download" aria-label="Download">
+                        <span data-icon="download" data-icon-size="18"></span>
+                    </button>
+                    <button class="icon-btn" id="btn-close-code" type="button" title="Close" aria-label="Close the code">
                         <span data-icon="close" data-icon-size="18"></span>
                     </button>
                 </div>
             </div>
             <!-- The editor has always held one file per role; until now the
                  only way to switch was a rail that simple mode hid. -->
-            <div class="drawer-device-tabs hidden" id="code-device-tabs">
-                <button type="button" class="device-tab active" data-role="wand" title="Wands">
-                    <span data-icon="wand" data-icon-size="13"></span>
+            <div class="drawer-device-tabs preview-segment hidden" id="code-device-tabs">
+                <button type="button" class="device-tab preview-tab active" data-role="wand" title="Wands">
+                    <span data-icon="wand" data-icon-size="16"></span>
                     Wand code
                 </button>
-                <button type="button" class="device-tab" data-role="icon" title="Icon display">
-                    <span data-icon="gamepad" data-icon-size="13"></span>
+                <button type="button" class="device-tab preview-tab" data-role="icon" title="Icon display">
+                    <span data-icon="gamepad" data-icon-size="16"></span>
                     Display code
                 </button>
-                <button type="button" class="device-tab" data-role="splat" title="Splat Companion">
-                    <span data-icon="splat" data-icon-size="13"></span>
+                <button type="button" class="device-tab preview-tab" data-role="splat" title="Splat Companion">
+                    <span data-icon="splat" data-icon-size="16"></span>
                     Splat code
                 </button>
             </div>
@@ -674,13 +677,13 @@
         <div id="serial-log-panel" class="hidden">
             <div class="serial-log-resizer" id="serial-log-resizer" role="separator" aria-orientation="horizontal" aria-label="Resize logs" tabindex="0"></div>
             <div class="serial-log-bar">
-                <div class="log-tabs" role="tablist" aria-label="Logs">
-                    <button type="button" class="log-tab active" role="tab" data-log="serial" aria-selected="true">Serial</button>
-                    <button type="button" class="log-tab" role="tab" data-log="sim" aria-selected="false">Simulator</button>
-                    <button type="button" class="log-tab" role="tab" data-log="radio" aria-selected="false">Radio</button>
+                <div class="log-tabs preview-segment" role="tablist" aria-label="Logs">
+                    <button type="button" class="log-tab preview-tab active" role="tab" data-log="serial" aria-selected="true">Serial</button>
+                    <button type="button" class="log-tab preview-tab" role="tab" data-log="sim" aria-selected="false">Simulator</button>
+                    <button type="button" class="log-tab preview-tab" role="tab" data-log="radio" aria-selected="false">Radio</button>
                 </div>
                 <span id="serial-log-preview" class="log-preview"></span>
-                <button type="button" id="btn-copy-log">Copy</button>
+                <button type="button" class="btn-quiet" id="btn-copy-log">Copy</button>
             </div>
             <pre id="serial-log-text" class="log-pane active" data-log="serial"></pre>
             <pre id="sim-log-text" class="log-pane" data-log="sim"></pre>
