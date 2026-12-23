@@ -148,7 +148,8 @@ export const CONTROLS_STYLE = `
 .axis-val { font: 700 10px ui-monospace, monospace; color: #5b5468; width: 30px; text-align: right; }
 
 .devices { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 40px; }
-.wand-col { display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 0; }
+/* Above its neighbors: a wand turned on its side is wider than its column. */
+.wand-col { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 0; }
 .pad { position: relative; touch-action: none; cursor: pointer; }
 .pad.is-pressed { cursor: grabbing; }
 .pad-guide { position: absolute; inset: 0; pointer-events: none; }

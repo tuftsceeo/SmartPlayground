@@ -12,7 +12,8 @@
  *
  * Attributes the element or <sim-room> sets for styling: overlay (the pop-up
  * showing), paired and splats (an icon display or Splats stand beside the
- * wand), small and minimized (in a card of the all-wands dialog).
+ * wand), small and minimized (in a card of the all-wands dialog), preview (the
+ * host page sizes the wand itself: a padded card that keeps its pop-ups).
  *
  * Events:
  *   sim-ready, sim-frame, sim-print, sim-stopped, sim-ended (play() returned)
@@ -100,6 +101,12 @@ const SHELL_STYLE = `
   position: relative;
   overflow: hidden;
 }
+/* A minimized wand is out of the way; its pop-ups still cover the dialog. */
+:host([small][minimized]) { position: static; overflow: visible; container-type: normal; min-height: 0; }
+:host([small][minimized]) .wrap { display: none; }
+:host([preview]:not([small], [advanced])) { position: relative; padding: 24px; }
+/* Room for the tallest pop-up. */
+:host([preview][overlay]:not([small], [advanced], [overlay="paused"])) { min-height: 620px; }
 /* :host's box-sizing doesn't inherit into the shadow tree (box-sizing
    isn't an inherited property), so every bordered element below would size
    as content-box by default — a border adding to, rather than eating into,
@@ -148,6 +155,9 @@ const SHELL_STYLE = `
 /* On a phone the practice window is too short to hold a card. */
 @media (max-width: 768px) {
   .ov-scrim, .ov-card:not(.is-banner) { position: fixed; }
+}
+@media (min-width: 769px) {
+  :host([preview]:not([small], [advanced])) .ov-scrim { border-radius: inherit; }
 }
 @keyframes ov-pop { from { opacity: 0; transform: translateY(16px) scale(.96) } }
 @media (prefers-reduced-motion: reduce) {

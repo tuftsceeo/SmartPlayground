@@ -3,7 +3,7 @@
  * (wand-sim's "ctrl" slot), each its own device on the room's bus.
  *
  * While there is no display, simple mode shows "Click to Add Display" in its
- * place. Clicking it, "+ Add a display", or loading a game with a display
+ * place (not in a preview, see wand-sim.js). Clicking it, "+ Add a display", or loading a game with a display
  * file, adds one: it boots its own Pyodide running
  * py/icon_host.py, which copies IconDisplay/main.py's idle loop and runs the
  * display game against a simulated Matrix. Frames come back as the logical
@@ -352,7 +352,7 @@ export function createDisplaysPanel({ mount, room }) {
   function draw() {
     room.panel("wands")?.redraw();
     const advanced = room.hasAttribute("advanced");
-    addBtn.hidden = advanced || list.length > 0 || !!room.splatGame;
+    addBtn.hidden = advanced || list.length > 0 || !!room.splatGame || room.wand.hasAttribute("preview");
     for (const d of list) d.dev.setSmall(advanced || !!placedIn);
     // The wand is named while a display stands beside it.
     room.wand.toggleAttribute("paired", !placedIn && list.length > 0);

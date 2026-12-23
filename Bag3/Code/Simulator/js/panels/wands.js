@@ -66,8 +66,11 @@ dialog.all-wands { position: fixed; inset: 30px; width: auto; height: auto; max-
   background: #f3f8fc; color: #2b2523; font-family: 'Nunito', system-ui, sans-serif; box-shadow: 0 8px 0 #3a3330; }
 dialog.all-wands[open] { display: flex; flex-direction: column; gap: 22px; }
 dialog.all-wands::backdrop { background: rgba(29,27,32,.42); }
-.aw-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+/* The x stays at the top right when the rest wraps. */
+.aw-head { position: relative; padding-right: 54px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.aw-head [data-el="close"] { position: absolute; top: 0; right: 0; }
 .aw-head h2 { margin: 0 auto 0 0; font: 600 28px/34px 'Fredoka', 'Nunito', system-ui, sans-serif; }
+@media (max-width: 900px) { .aw-head h2 { font-size: 20px; line-height: 26px; } }
 /* The padding leaves room for the shadows of the devices inside the scroller. */
 .aw-grid { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: -4px -30px -26px; padding: 4px 30px 26px;
   display: flex; flex-wrap: wrap; align-content: flex-start; align-items: flex-start; gap: 18px; }
@@ -82,7 +85,7 @@ dialog.all-wands::backdrop { background: rgba(29,27,32,.42); }
 .wand-card .dev-btn.rm { color: #2b2523; }
 .wand-card .playing { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .wand-card wand-sim { --wand-bg: transparent; --wand-shadow: none; }
-.wand-card wand-sim[minimized] { display: none; }
+.wand-card.min { gap: 0; }
 /* Pop-ups on several wands lie over each other; only the first dims. */
 .wand-card:has(wand-sim[overlay]) ~ .wand-card { --ov-scrim: transparent; }
 :host([advanced]) .wand-card { width: 372px; align-items: stretch; }

@@ -233,6 +233,8 @@ class SimRoom extends HTMLElement {
     if (this._source) wand.source = this._source;
     if (this._profile) wand.profile = this._profile;
     if (this._autostart !== null) wand.autostart = this._autostart;
+    // A host page that sizes the wand itself shows a preview, not a workspace.
+    wand.toggleAttribute("preview", !!getComputedStyle(this).getPropertyValue("--wand-art-width").trim());
     this.wand = wand;
     for (const type of FORWARDED) {
       wand.addEventListener(type, (e) => {
