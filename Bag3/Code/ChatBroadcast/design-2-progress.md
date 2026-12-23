@@ -14,8 +14,8 @@ Boards: private canvas. This repo is public, so board files and side-by-side pai
 | 5 | Games | A | done, merged | n/a |
 | 6 | Pop-ups without a device, no-code entry | A | done, merged | n/a |
 | 7 | Send to hub | A | done, merged | not tested on hardware |
-| 8 | Send to devices | A | in progress | not tested on hardware |
-| 9 | Teacher hub and Devices page | A | waiting | not tested on hardware |
+| 8 | Send to devices | A | done, merged | not tested on hardware |
+| 9 | Teacher hub and Devices page | A | in progress | not tested on hardware |
 | 10 | Icons tab | C | Icon Maker part merged; page around it waits for lane A | n/a |
 | 11 | Code drawer, Advanced, Developer | after lanes | waiting | logs not tested on hardware |
 | 12 | Full check, no publishing | last | waiting | not tested on hardware |
@@ -123,6 +123,17 @@ Step 7 choices:
 - The game picture on Sending is the game's own; a game without one shows a dark tile.
 - In small windows the pictures shrink so the buttons stay in view.
 
+Step 8 choices:
+
+- The device list keeps the status line and "Start on N / Stop on N", which the board leaves out, so it is 54px taller.
+- "Find Me" stays on wands that need an update; the board leaves it out (see questions).
+- "Needs a firmware update" is new. It opens from the "Needs update" mark on any device.
+- That pop-up tells people what to pick in Flasher instead of saying it is already picked, because Flasher cannot do that until step 12. The link already carries `version` and `device`.
+- Version and device names come from Flasher's own list (`Live_Page/Flasher/js/devices.js`). If it cannot load, that panel is left out. "Matches your Box" is left out because the app cannot know it.
+- Which devices are too old to get games has not changed.
+- Failure codes show as short sentences.
+- Small windows: messages move beside or above the pop-up so they do not cover Send.
+
 ## Baseline (September_2026, e4c994b)
 
 All ChatBroadcast `tools/*.mjs` tests pass except `chat_ui_smoke.mjs`, which is marked out of date in its own header (step 1 fixes it).
@@ -139,8 +150,11 @@ None of these hold up work. Each is built the recommended way for now.
 6. May three bits of wording change? Recommendation: yes. My games with no search results: "No games match your search." "Use as-is" tooltip: "Connect to the teacher hub first". Melody's tag note: drop the repeat.
 7. Should "Sent! Hold a card on the device to write it." appear after a send? Recommendation: no, the send pop-up already says "Sent!".
 8. Should Sending keep its close X, which the board leaves out? Recommendation: yes, so nobody is stuck if a send hangs.
+9. Which Flasher version should an old Bag3 wand be told to pick? The board says "Stable — May 2026"; the app says "Bag3 — September 2026". Recommendation: Bag3, because no Bag3 wand build was found for May 2026.
+10. Should "Find Me" stay on a wand that needs an update? Recommendation: yes, it helps find the wand to plug in.
 
 ## Next
 
-- Lane A: step 8, then 9.
+- Lane A: step 9, then step 10's page edits.
 - Lane B: done. Lane C: step 10 (its small `index.html` and `app.js` edits wait until lane A is finished).
+- Step 12: when Flasher reads `version` and `device` from the link, put the board's wording back in the firmware update pop-up.
