@@ -13,8 +13,8 @@ Boards: private canvas. This repo is public, so board files and side-by-side pai
 | 4 | Simulator | B | done, merged | n/a |
 | 5 | Games | A | done, merged | n/a |
 | 6 | Pop-ups without a device, no-code entry | A | done, merged | n/a |
-| 7 | Send to hub | A | in progress | not tested on hardware |
-| 8 | Send to devices | A | waiting | not tested on hardware |
+| 7 | Send to hub | A | done, merged | not tested on hardware |
+| 8 | Send to devices | A | in progress | not tested on hardware |
 | 9 | Teacher hub and Devices page | A | waiting | not tested on hardware |
 | 10 | Icons tab | C | Icon Maker part merged; page around it waits for lane A | n/a |
 | 11 | Code drawer, Advanced, Developer | after lanes | waiting | logs not tested on hardware |
@@ -114,6 +114,15 @@ Step 6 choices:
 - "Sent! Hold a card on the device to write it." is styled but never shown, as today (see questions).
 - Bugs fixed: the Icons tab closed itself when the simulator loaded late; a simulator pop-up could take the cursor from the magic code box.
 
+Step 7 choices:
+
+- Problems that stop a send show once, inside the pop-up, instead of also as a message at the bottom.
+- Titles are "Sending…" and "Sent!", as drawn, so the game's name is no longer in them.
+- Sending keeps today's close X, which the board leaves out. Closing does not stop the send (see questions).
+- Connection messages say "teacher hub" where they said "Device".
+- The game picture on Sending is the game's own; a game without one shows a dark tile.
+- In small windows the pictures shrink so the buttons stay in view.
+
 ## Baseline (September_2026, e4c994b)
 
 All ChatBroadcast `tools/*.mjs` tests pass except `chat_ui_smoke.mjs`, which is marked out of date in its own header (step 1 fixes it).
@@ -129,8 +138,9 @@ None of these hold up work. Each is built the recommended way for now.
 5. Should "Send games to NFC Station" show for everyone, as drawn? Recommendation: no, Advanced only, because teachers do not have the NFC Station yet.
 6. May three bits of wording change? Recommendation: yes. My games with no search results: "No games match your search." "Use as-is" tooltip: "Connect to the teacher hub first". Melody's tag note: drop the repeat.
 7. Should "Sent! Hold a card on the device to write it." appear after a send? Recommendation: no, the send pop-up already says "Sent!".
+8. Should Sending keep its close X, which the board leaves out? Recommendation: yes, so nobody is stuck if a send hangs.
 
 ## Next
 
-- Lane A: step 7, then 8, 9.
+- Lane A: step 8, then 9.
 - Lane B: done. Lane C: step 10 (its small `index.html` and `app.js` edits wait until lane A is finished).
