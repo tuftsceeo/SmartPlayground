@@ -4,7 +4,7 @@
 
 function deviceBtnStyle(state) {
   if (state.deviceRunning) return { bg: "#dff3e3", border: "#4c9463", color: "#356b47", dot: "#4c9463" };
-  if (!state.deviceConnected) return { bg: "#f0d9f4", border: "#8a4a92", color: "#6b3572", dot: "#c9c0aa" };
+  if (!state.deviceConnected) return { bg: "#fff", border: "var(--border)", color: "var(--sky-ink)", dot: "#c9c0aa" };
   return { bg: "#fdf0c8", border: "#a9871f", color: "#8a6d15", dot: "#e2a93d" };
 }
 
@@ -44,7 +44,7 @@ export function createSimpleDeviceBar(state, cb) {
         </div>
         <button type="button" id="livePushBtn" class="flex items-center justify-between border-2 border-[var(--border)] rounded-[11px] px-2.5 py-2 cursor-pointer bg-transparent w-full"
                 ${state.deviceCapabilities.liveFrames ? "" : "disabled"}>
-          <span class="font-bold text-[12.5px] text-[#823f82]">Show on device</span>
+          <span class="font-bold text-[12.5px] text-[var(--sky-ink)]">Show on device</span>
           <div class="toggle-switch ${state.devicePushEnabled ? "is-on" : ""}"></div>
         </button>
         ${

@@ -1,5 +1,5 @@
 /**
- * simpleSegmentList.js -- eye + crayon swatch; zero-cell rows auto-hide.
+ * simpleSegmentList.js -- eye, switch + round colour dot; zero-cell rows auto-hide.
  */
 import { swatchStyle } from "../../pipeline/ledGamut.js";
 
@@ -12,7 +12,7 @@ function isRowHidden(state, i) {
 
 export function createSimpleSegmentList(state, callbacks) {
   const el = document.createElement("div");
-  el.className = "flex flex-col gap-2 max-w-[360px]";
+  el.className = "flex flex-col gap-2";
 
   if (!state.fills.length) {
     el.innerHTML = `<div class="text-sm font-semibold text-[var(--muted2)]">No icon loaded.</div>`;
@@ -27,19 +27,20 @@ export function createSimpleSegmentList(state, callbacks) {
     const colorStyle = swatchStyle(d.color);
 
     const row = document.createElement("div");
-    row.className = "flex items-center gap-2.5 border-2 border-[var(--border)] rounded-[11px] px-2.5 py-2";
+    row.className = "seg-row";
     row.dataset.segIdx = i;
 
     row.innerHTML = `
-      <button type="button" data-color title="Pick colour"
-              class="swatch-crayon w-[18px] h-[38px] ${visible ? "" : "opacity-35"}"
+      <button type="button" data-color title="Pick colour" aria-label="Pick colour, seg ${i}"
+              class="seg-dot act ${visible ? "" : "is-hidden"}"
               style="background:${colorStyle}"></button>
-      <span class="font-bold text-[13px] flex-1">seg ${i}</span>
+      <span class="seg-name ${visible ? "" : "is-hidden"}">seg ${i}</span>
       <button type="button" data-eye title="${visible ? "Hide this colour" : "Show this colour"}"
-              class="icon-btn">
-        <i data-lucide="${visible ? "eye" : "eye-off"}" class="w-4 h-4"></i>
+              aria-label="${visible ? "Hide this colour" : "Show this colour"}, seg ${i}" class="round-btn act">
+        <i data-lucide="${visible ? "eye" : "eye-off"}" class="w-[18px] h-[18px]"></i>
       </button>
-      <div data-toggle class="toggle-switch ${visible ? "is-on" : ""}"></div>
+      <button type="button" data-toggle role="switch" aria-checked="${visible}" aria-label="Show seg ${i}"
+              class="toggle-switch ${visible ? "is-on" : ""}"></button>
     `;
 
     row.querySelector("[data-eye]")?.addEventListener("click", () => {

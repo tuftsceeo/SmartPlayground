@@ -17,7 +17,7 @@ export function createSegmentList(state, callbacks) {
   const detailRow = document.createElement("div");
   detailRow.className = "flex flex-col gap-1.5";
   detailRow.innerHTML = `
-    <span class="font-bold text-[12.5px] text-[#823f82]">Detail · ${state.maxSegments} segments</span>
+    <span class="font-bold text-[12.5px] text-[var(--sky-ink)]">Detail · ${state.maxSegments} segments</span>
     <div class="flex items-center gap-2 font-semibold text-[11.5px] text-[var(--muted2)]">
       <span>fewer</span>
       <input type="range" id="drawerSegSlider" min="1" max="${state.maxSegments > 12 ? state.maxSegments : 12}"
@@ -69,7 +69,7 @@ export function createSegmentList(state, callbacks) {
             ? `<div class="flex items-center gap-1.5 flex-1 min-w-[130px]">
                 <span class="font-semibold text-[10px] text-[var(--muted)]">priority</span>
                 <input type="range" data-priority min="0.1" max="3.0" step="0.1" value="${d.priority}" class="flex-1" />
-                <span data-priorityVal class="font-bold text-[10px] text-[#823f82] w-[26px] text-right">${d.priority.toFixed(1)}</span>
+                <span data-priorityVal class="font-bold text-[10px] text-[var(--sky-ink)] w-[26px] text-right">${d.priority.toFixed(1)}</span>
               </div>`
             : ""
         }

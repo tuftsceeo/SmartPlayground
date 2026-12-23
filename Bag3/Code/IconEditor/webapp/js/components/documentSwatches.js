@@ -2,7 +2,7 @@
  * documentSwatches.js -- the "Palette": colours from the current
  * segmentation, plus any manually added via the brush dropper / "+" button.
  * In simple mode each swatch is drawn as an actual Crayon.svg with its
- * MainColor group recoloured; overlap is intentional -- a box of crayons.
+ * MainColor group recoloured, standing in a tray -- a box of crayons.
  */
 import { ledDeltaE, JND, OFF_DUTY, isOff, swatchStyle } from "../pipeline/ledGamut.js";
 import { doc } from "../state/doc.js";
@@ -65,10 +65,83 @@ function collectDocumentColors(decisions, overlay, intensity, customColors) {
   return out;
 }
 
+/* The box always holds at least a dozen crayons: the icon's own colours
+   first, then these as far as they fit, leaving out the ones most like the
+   icon's own, then "off". Duties whose on-screen colour is the design's. */
+const BOX_SIZE = 12;
+const CRAYON_NAMES = {
+  orange: [180, 105, 0], yellow: [210, 225, 0], red: [201, 55, 20], pink: [190, 135, 120],
+  purple: [93, 56, 176], "sky blue": [70, 144, 166], blue: [24, 53, 80], mint: [86, 224, 105],
+  green: [55, 155, 15], brown: [45, 40, 5], white: [185, 255, 150],
+};
+const BOX_CRAYONS = Object.values(CRAYON_NAMES);
+
+/** "Use orange" and so on, by the closest named crayon; a second orange is
+ *  "Use orange 2". */
+function crayonLabels(colors, intensity) {
+  const used = {};
+  return colors.map((c) => {
+    const name = c.off
+      ? "black"
+      : Object.keys(CRAYON_NAMES)
+          .map((n) => [ledDeltaE(CRAYON_NAMES[n], c.duty, intensity), n])
+          .sort((a, b) => a[0] - b[0])[0][1];
+    used[name] = (used[name] || 0) + 1;
+    return `Use ${name}${used[name] > 1 ? ` ${used[name]}` : ""}`;
+  });
+}
+
+function fillCrayonBox(colors, intensity) {
+  const own = colors.filter((c) => !c.off);
+  const nearest = (duty) => Math.min(Infinity, ...own.map((c) => ledDeltaE(c.duty, duty, intensity)));
+  const room = Math.max(0, BOX_SIZE - 1 - own.length);
+  const kept = BOX_CRAYONS.filter((duty) => nearest(duty) >= JND)
+    .sort((a, b) => nearest(b) - nearest(a))
+    .slice(0, room);
+  const defaults = BOX_CRAYONS.filter((duty) => kept.includes(duty)).map((duty) => ({ duty: duty.slice(), off: false }));
+  return [...own, ...defaults, { duty: OFF_DUTY.slice(), off: true }];
+}
+
+/** Simple mode: a tray of Crayon.svg vectors, the brush colour's one raised. */
+function createCrayonTray(state, { onPick, onAddColor }) {
+  const el = document.createElement("div");
+  el.className = "crayon-tray";
+  el.setAttribute("role", "group");
+  el.setAttribute("aria-label", "Palette: box of crayons");
+  const own = state.mode ? collectDocumentColors(state.decisions, doc.overlay, state.intensity, state.customPaletteColors) : [];
+  const colors = fillCrayonBox(own, state.intensity);
+  const labels = crayonLabels(colors, state.intensity);
+  const picked = colors.findIndex((c) => state.brushColor && c.duty.every((v, k) => v === state.brushColor[k]));
+
+  el.innerHTML = `
+    <div class="crayon-tray-back"></div>
+    <div class="crayon-row">
+      ${colors
+        .map((c, i) => {
+          return `
+          <button type="button" data-swatch="${i}" title="${labels[i]}" aria-label="${labels[i]}" aria-pressed="${i === picked}"
+                  class="crayon act">${crayonSwatchHtml(c.off ? "var(--ink)" : swatchStyle(c.duty))}</button>`;
+        })
+        .join("")}
+      <button type="button" id="addColorBtn" class="crayon-add act" title="Add a colour" aria-label="Add a colour">
+        <i data-lucide="plus" class="w-4 h-4" stroke-width="2.5"></i>
+      </button>
+    </div>
+    <div class="crayon-tray-front" aria-hidden="true"><span>My crayons</span></div>
+  `;
+
+  el.querySelectorAll("[data-swatch]").forEach((btn) => {
+    btn.addEventListener("click", () => onPick(colors[Number(btn.dataset.swatch)].duty.slice()));
+  });
+  const addBtn = el.querySelector("#addColorBtn");
+  addBtn.addEventListener("click", () => onAddColor?.(addBtn));
+  return el;
+}
+
 export function createDocumentSwatches(state, { onPick, onAddColor }) {
+  if (state.uiMode === "simple") return createCrayonTray(state, { onPick, onAddColor });
   const el = document.createElement("div");
   el.className = "panel flex flex-col gap-2.5";
-  const simple = state.uiMode === "simple";
 
   if (!state.mode) {
     el.innerHTML = `
@@ -83,7 +156,7 @@ export function createDocumentSwatches(state, { onPick, onAddColor }) {
 
   el.innerHTML = `
     <span class="panel-label">Palette</span>
-    <div class="flex flex-wrap ${simple ? "swatch-crayon-box" : "gap-2 justify-center"}">
+    <div class="flex flex-wrap gap-2 justify-center">
       ${colors
         .map((c, i) => {
           const selected =
@@ -92,15 +165,13 @@ export function createDocumentSwatches(state, { onPick, onAddColor }) {
             brush[0] === c.duty[0] &&
             brush[1] === c.duty[1] &&
             brush[2] === c.duty[2];
-          const artInner = simple && !c.off ? crayonSwatchHtml(swatchStyle(c.duty)) : "";
-          const bg = simple && !c.off ? "" : `background:${swatchStyle(c.duty)}`;
           return `
           <button type="button" data-swatch="${i}" title="${c.off ? "off" : "Use this colour"}"
-                  class="swatch-crayon ${simple ? "swatch-crayon-art" : ""} ${selected ? "is-selected" : ""}"
-                  style="${bg}">${artInner}</button>`;
+                  class="swatch-crayon ${selected ? "is-selected" : ""}"
+                  style="background:${swatchStyle(c.duty)}"></button>`;
         })
         .join("")}
-      <button type="button" id="addColorBtn" class="swatch-crayon-add ${simple ? "swatch-crayon-art" : ""}" title="Add a colour">
+      <button type="button" id="addColorBtn" class="swatch-crayon-add" title="Add a colour">
         <i data-lucide="plus" class="w-3.5 h-3.5"></i>
       </button>
     </div>

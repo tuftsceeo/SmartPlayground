@@ -63,7 +63,7 @@ export function createTopBar(
       </select>
       <button type="button" id="btnAdjust" title="Pixelation &amp; segment colours"
               class="icon-btn-square"
-              style="background:${adjustOn ? "#fdeaa8" : "#fff9e8"};border-color:var(--gold);color:var(--hw-ink)">
+              style="background:${adjustOn ? "var(--sky-wash)" : "#fff"};border-color:${adjustOn ? "var(--sky)" : "var(--border)"};color:var(--sky-ink)">
         <i data-lucide="sliders-horizontal" class="w-[18px] h-[18px]"></i>
       </button>
       <button type="button" id="modeGear" title="${cropOpen ? "Finish cropping first" : "Switch to simple mode"}"

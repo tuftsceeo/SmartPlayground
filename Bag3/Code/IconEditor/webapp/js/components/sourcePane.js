@@ -11,7 +11,7 @@ export function createImportControls(state, { onFilePicked, onOpenCrop, onLoadFi
   el.innerHTML = `
     ${
       s
-        ? `<button type="button" id="cropBtn" class="font-bold text-[10px] text-[var(--teal)] cursor-pointer bg-transparent border-none p-0">crop &amp; scale…</button>`
+        ? `<button type="button" id="cropBtn" class="crop-link act">crop &amp; scale…</button>`
         : `<span class="font-bold text-[10px] text-[var(--muted2)]">drop a photo</span>`
     }
     <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,application/json,.json" class="hidden" />
