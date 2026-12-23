@@ -49,9 +49,9 @@ import { iconSvg } from './icons.js';
 import {
     iconNamesIn, missingIconsIn, iconFileText, listIcons, isDefaultIcon,
     getIcon, saveIcon, revertIcon, isCustom,
-    setGameIcons, getGameIcons, onIconsChange,
+    setGameIcons, getGameIcons, onIconsChange, W, H,
 } from './ledicons/iconLibrary.js';
-import { gameIconEntries, startingIcon, drawIcon, drawIconCells } from './ledicons/iconView.js';
+import { gameIconEntries, startingIcon, drawIconCells, SMALL_TILE } from './ledicons/iconView.js';
 import { groupIcons } from './ledicons/iconCategories.js';
 import { gameIconThumb, gameTint } from './ledicons/thumb5.js';
 import { GAME_ICONS } from './ledicons/shapes5.js';
@@ -468,7 +468,7 @@ class App {
     /**
      * Fill the Icons view's list: every icon the wand and display code use
      * plus this game's own, each marked built-in, custom or missing, with a
-     * thumbnail drawn as the panel shows it. Selecting one opens it in the
+     * small picture of it. Selecting one opens it in the
      * Maker; a missing one opens as a new icon under that name.
      */
     renderIconsList() {
@@ -477,6 +477,9 @@ class App {
         if (!list) return;
         const entries = gameIconEntries([getCode('wand'), getCode('icon')]);
         const openName = this.iconApi()?.getState().name;
+        // Drawn again on every change in the Maker: the button that was
+        // pressed keeps the keyboard's place.
+        const focused = list.contains(document.activeElement) ? document.activeElement.dataset.name : null;
         list.innerHTML = '';
         for (const { name, status } of entries) {
             const li = document.createElement('li');
@@ -484,24 +487,27 @@ class App {
             btn.type = 'button';
             btn.className = `icons-item ${status}` + (name === openName ? ' active' : '');
             btn.dataset.name = name;
-            const canvas = document.createElement('canvas');
-            canvas.className = 'icons-thumb';
-            canvas.width = 48;
-            canvas.height = 48;
+            if (name === openName) btn.setAttribute('aria-current', 'true');
+            const thumb = document.createElement(status === 'missing' ? 'span' : 'canvas');
+            thumb.className = 'icons-thumb';
+            thumb.setAttribute('aria-hidden', 'true');
+            if (status === 'missing') thumb.textContent = '?';
+            else drawIconCells(thumb, name, SMALL_TILE);
             const label = document.createElement('span');
             label.className = 'icons-name';
             label.textContent = name;
             const badge = document.createElement('span');
             badge.className = `icons-badge ${status}`;
             badge.textContent = status;
-            btn.append(canvas, label, badge);
+            btn.append(thumb, label, badge);
             btn.addEventListener('click', () => this.openIconInMaker(name, status));
             li.appendChild(btn);
             list.appendChild(li);
-            if (status !== 'missing') drawIcon(canvas, name, 0.3);
+            if (name === focused) btn.focus();
         }
         const missing = entries.filter((e) => e.status === 'missing').map((e) => e.name);
         if (note) {
+            note.classList.toggle('missing', !!missing.length);
             note.textContent = !entries.length
                 ? 'This game uses no icons yet.'
                 : missing.length
@@ -509,7 +515,7 @@ class App {
                     : '';
         }
         const editing = document.getElementById('icons-editing');
-        if (editing) editing.textContent = openName ? `Editing “${openName}”` : 'Select an icon';
+        if (editing) editing.textContent = openName ? `Editing “${openName}”` : 'No icon open';
     }
 
     /** Open one listed icon in the Maker. A missing name has no pixels to
@@ -529,6 +535,22 @@ class App {
             return;
         }
         this.renderIconsList();
+    }
+
+    /** A new, empty drawing has no name yet: give it one before it is kept.
+     * @returns {boolean} false, with a message, when nothing is drawn */
+    nameNewIcon(api) {
+        const named = api.getState().name;
+        if (named && getIcon(named)) return true;
+        if (!api.doc.getPixels().some((rgb) => rgb.some(Boolean))) {
+            toast('Nothing to save yet. Draw or open an icon first.', true);
+            return false;
+        }
+        if (named) return true; // a missing icon, now drawn
+        let name = 'my_icon';
+        for (let n = 2; getIcon(name); n++) name = `my_icon_${n}`;
+        api.doc.rename(name);
+        return true;
     }
 
     /** The embedded editor's API, or null before the drawer has loaded. */
@@ -561,7 +583,10 @@ class App {
 
         document.getElementById('btn-icon-undo')?.addEventListener('click', () => run(() => api()?.doc.undo()));
         document.getElementById('btn-icon-save')?.addEventListener('click', () => run(async () => {
-            const saved = await api()?.library.save();
+            if (!api()) throw new Error('The icon editor is still loading.');
+            if (!this.nameNewIcon(api())) return;
+            const saved = await api().library.save();
+            if (!isCustom(saved)) return; // refused: the Maker says why
             this.renderIconsList();
             toast(`Saved “${saved}” into this game`);
         }));
@@ -571,18 +596,29 @@ class App {
         moreBtn?.addEventListener('click', () => {
             const open = panel.classList.toggle('hidden') === false;
             moreBtn.setAttribute('aria-expanded', String(open));
+            // In a narrow column the card scrolls and would cut the menu off.
+            if (open) panel.scrollIntoView({ block: 'nearest' });
         });
         document.addEventListener('click', (e) => {
             if (!e.target.closest('#icon-more-panel, #btn-icon-more')) this.closeIconMenu();
         });
+        // A click in the Maker's frame only shows up here as lost focus.
+        window.addEventListener('blur', () => {
+            if (document.activeElement?.id === 'icon-maker-frame') this.closeIconMenu();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') this.closeIconMenu();
+        });
 
         document.getElementById('btn-icon-adjust')?.addEventListener('click', () => run(() => {
             const on = api()?.doc.toggleAdjust();
-            document.getElementById('btn-icon-adjust').classList.toggle('active', !!on);
+            const item = document.getElementById('btn-icon-adjust');
+            item.classList.toggle('active', !!on);
+            item.setAttribute('aria-checked', String(!!on));
         }));
         document.getElementById('btn-icon-export')?.addEventListener('click', () => run(() => {
-            api()?.exportFile.icon();
             this.closeIconMenu();
+            if (api() && this.nameNewIcon(api())) api().exportFile.icon();
         }));
         document.getElementById('icon-samples-close-x')?.addEventListener('click', () => hideOverlay('icon-samples-overlay'));
     }
@@ -626,8 +662,20 @@ class App {
     }
 
     closeIconMenu() {
-        document.getElementById('icon-more-panel')?.classList.add('hidden');
-        document.getElementById('btn-icon-more')?.setAttribute('aria-expanded', 'false');
+        const panel = document.getElementById('icon-more-panel');
+        const button = document.getElementById('btn-icon-more');
+        if (panel?.contains(document.activeElement)) button?.focus();
+        panel?.classList.add('hidden');
+        button?.setAttribute('aria-expanded', 'false');
+    }
+
+    /**
+     * Load the open game's own icons, {} for none. The Maker still holds the
+     * last game's picture until openStartingIcon() replaces it.
+     */
+    loadGameIcons(map) {
+        setGameIcons(map);
+        this._makerStale = true;
     }
 
     /**
@@ -657,7 +705,7 @@ class App {
         }
         api.library.setBackend({
             list: () => this.gameIconNames(),
-            get: (name) => getIcon(name),
+            get: (name) => (name ? getIcon(name) : new Array(W * H * 3).fill(0)), // '': a new, empty icon
             save: (name, duty) => saveIcon(name, duty),
             revert: (name) => revertIcon(name),
             isCustom: (name) => isCustom(name),
@@ -672,8 +720,8 @@ class App {
     }
 
     /**
-     * Start the editor on the display game's starting icon, rather than on
-     * the Maker's own apple sample.
+     * Start the editor on the display game's starting icon, or on an empty
+     * grid when the game has none, rather than on the Maker's own apple sample.
      *
      * The Maker boots by loading that sample asynchronously, so opening
      * immediately would be overwritten when the sample lands. Waiting for the
@@ -681,8 +729,11 @@ class App {
      */
     openStartingIcon(api) {
         const wanted = startingIcon(getCode('icon'))
-            || this.gameIconNames()[0];
-        if (!wanted) return;
+            || this.gameIconNames()[0]
+            || '';
+        // Coming back to the tab of a game with no icons keeps the new drawing.
+        if (!wanted && this._makerStale === false) return;
+        this._makerStale = false;
 
         const open = () => {
             try {
@@ -1863,7 +1914,7 @@ class App {
         // were per-game has none, and falls back to the shared starter
         // palette and the shipped defaults -- which is what it was drawing
         // from at the time.
-        setGameIcons(g.icons || {});
+        this.loadGameIcons(g.icons || {});
         showView('workspace');
         const box = document.getElementById('chat-box');
         box.innerHTML = '';
@@ -2398,7 +2449,7 @@ class App {
         // Edited icons go the same way, for the same reason -- and so a new
         // game starts from the shipped pictures, not the last game's.
         clearAllRoles();
-        setGameIcons({});
+        this.loadGameIcons({});
         this.syncRoleRail();
         this.currentExample = null;
         this.declaredTags = null;
@@ -2527,7 +2578,7 @@ class App {
         this.simSettings = null;
         this.gameIcon = null;
         // A new game starts from the shipped pictures, not the last one's edits.
-        setGameIcons({});
+        this.loadGameIcons({});
 
         const code = await this.fetchExampleCode(ex);
         if (!code) {

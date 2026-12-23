@@ -1,83 +1,62 @@
 /**
  * Icon helpers for the workspace Icons view: which icons a game uses, which
- * one a display game starts on, and drawing one as the panel would show it.
- *
- * The renderer is the Icon Maker's, reached through IconEditor/webapp/js/pipeline/
- * rather than reimplemented -- it models the device's truncating LUT and the
- * additive bloom of real LEDs.
+ * one a display game starts on, and drawing one for a list.
  */
-import { renderPreview } from '../../../IconEditor/webapp/js/pipeline/preview.js';
 import {
     getIcon, getGameIcons, isCustom, iconNamesIn, missingIconsIn, W, H,
 } from './iconLibrary.js';
 
-/** Library flat duty -> the 256 [r,g,b] triples renderPreview wants. */
-function toTriples(flat) {
-    const out = new Array(W * H);
-    for (let i = 0; i < W * H; i++) {
-        out[i] = [flat[i * 3], flat[i * 3 + 1], flat[i * 3 + 2]];
-    }
-    return out;
+/** Where `name` is first quoted in the code; after everything when it is not. */
+function mentionedAt(name, code) {
+    const at = code.search(new RegExp(`["']${name}["']`));
+    return at < 0 ? Infinity : at;
 }
 
-const BLANK = new Array(W * H).fill(null).map(() => [0, 0, 0]);
+/** Order for sort(): as the code mentions them, then by name. */
+const byMention = (code) => (a, b) => {
+    const [i, j] = [mentionedAt(a, code), mentionedAt(b, code)];
+    return i === j ? a.localeCompare(b) : i - j;
+};
 
 /**
  * The icon a display game shows first.
  *
  * Games name their resting picture in a module constant -- IDLE_ICON or
  * ICON_READY by convention -- so that is preferred; otherwise the first icon
- * the file mentions at all. Returns null when the game names none.
+ * the file mentions that exists. Returns null when the game names none.
  */
 export function startingIcon(code) {
     if (!code) return null;
     const named = code.match(/^\s*(?:IDLE_ICON|ICON_READY|ICON_IDLE)\s*=\s*["']([a-z0-9_]+)["']/m);
     if (named && getIcon(named[1])) return named[1];
-    const all = iconNamesIn(code);
-    return all.length ? all[0] : null;
+    return iconNamesIn(code).sort(byMention(code)).find((n) => getIcon(n)) || null;
 }
 
-/**
- * Draw one named icon into a canvas at a given intensity.
- * An unknown name draws a dark panel and says so, rather than silently
- * showing the last icon.
- *
- * @returns {{ok: boolean, error?: string}}
- */
-export function drawIcon(canvas, name, intensity) {
-    const flat = name ? getIcon(name) : null;
-    if (!flat) {
-        renderPreview(BLANK, intensity, canvas);
-        return { ok: false, error: name ? `No icon named "${name}".` : 'This game names no icon.' };
-    }
-    renderPreview(toTriples(flat), intensity, canvas);
-    return { ok: true };
-}
-
-/** Tile of 16x16 square pixels, 91px: 4px cells 1px apart, 6px around. */
-const TILE = 91;
+/** Tiles of 16x16 pixels: cell size and corner, cell to cell, edge around them. */
+const TILE = { size: 91, cell: 4, radius: 1, step: 5, pad: 6 };       // "Open an icon"
+export const SMALL_TILE = { size: 40, cell: 2, radius: 1, step: 2, pad: 4 }; // the Icons view's list
 
 /** LED duty -> a bright screen color. */
 const screenByte = (duty) => Math.round(255 * (duty / 255) ** (1 / 2.2));
 
 /**
- * Draw one named icon as flat square pixels, every unlit one showing too
- * (the "Open an icon" list; drawIcon() is the panel as the eye sees it).
+ * Draw one named icon as flat pixels, every unlit one showing too.
  *
  * @returns {boolean} false, and nothing drawn, for a name with no saved icon
  */
-export function drawIconCells(canvas, name) {
+export function drawIconCells(canvas, name, tile = TILE) {
     const flat = getIcon(name);
     if (!flat) return false;
     const scale = Math.ceil(window.devicePixelRatio || 1);
-    canvas.width = canvas.height = TILE * scale;
+    canvas.width = canvas.height = tile.size * scale;
     const ctx = canvas.getContext('2d');
     ctx.scale(scale, scale);
     for (let i = 0; i < W * H; i++) {
         const rgb = [0, 1, 2].map((c) => screenByte(flat[i * 3 + c]));
         ctx.fillStyle = rgb.some(Boolean) ? `rgb(${rgb.join(',')})` : '#2a272f'; // --pixel-off
         ctx.beginPath();
-        ctx.roundRect(6 + (i % W) * 5, 6 + Math.floor(i / W) * 5, 4, 4, 1);
+        ctx.roundRect(tile.pad + (i % W) * tile.step, tile.pad + Math.floor(i / W) * tile.step,
+            tile.cell, tile.cell, tile.radius);
         ctx.fill();
     }
     return true;
@@ -90,7 +69,8 @@ export function drawIconCells(canvas, name) {
  * only reads known names, plus missingIconsIn for the read_icon() calls that
  * name nothing in the library) and every icon the game has its own version
  * of. status is 'custom' for this game's own version, 'missing' for a name
- * the library cannot resolve, otherwise 'built-in'.
+ * the library cannot resolve, otherwise 'built-in'. In the order the code
+ * mentions them, missing ones last.
  *
  * @param {string[]} codes  source files to scan (wand, display)
  * @returns {{name: string, status: 'built-in'|'custom'|'missing'}[]}
@@ -103,8 +83,11 @@ export function gameIconEntries(codes) {
         iconNamesIn(code).forEach((n) => names.add(n));
         missingIconsIn(code).forEach((n) => { names.add(n); missing.add(n); });
     }
-    return [...names].sort().map((name) => ({
-        name,
-        status: missing.has(name) ? 'missing' : isCustom(name) ? 'custom' : 'built-in',
-    }));
+    const code = codes.filter(Boolean).join('\n');
+    return [...names]
+        .sort((a, b) => missing.has(a) - missing.has(b) || byMention(code)(a, b))
+        .map((name) => ({
+            name,
+            status: missing.has(name) ? 'missing' : isCustom(name) ? 'custom' : 'built-in',
+        }));
 }

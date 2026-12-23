@@ -256,7 +256,7 @@
                              embedded Icon Maker beside it. -->
                         <div id="icons-view" class="icons-view hidden">
                             <div class="icons-list-col">
-                                <div class="icons-list-head">This game's icons</div>
+                                <h3 class="icons-list-head">This game's icons</h3>
                                 <ul class="icons-list" id="icons-list" aria-label="Icons this game uses"></ul>
                                 <p class="icons-list-note" id="icons-list-note"></p>
                             </div>
@@ -264,32 +264,32 @@
                                 <div class="icons-toolbar">
                                     <span class="icons-editing" id="icons-editing">No icon open</span>
                                     <button class="btn-quiet" id="btn-icon-import" type="button" title="Open an icon from the sample library, or upload a photo">
-                                        <span data-icon="folder-open" data-icon-size="14"></span>
+                                        <span data-icon="folder-open" data-icon-size="18"></span>
                                         Open
                                     </button>
                                     <input type="file" id="icon-file-input" class="hidden"
                                            accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" />
-                                    <button class="icon-btn" id="btn-icon-undo" type="button" title="Undo">
-                                        <span data-icon="undo" data-icon-size="15"></span>
+                                    <button class="icon-btn" id="btn-icon-undo" type="button" title="Undo" aria-label="Undo">
+                                        <span data-icon="undo" data-icon-size="18"></span>
                                     </button>
                                     <button class="btn-quiet" id="btn-icon-save" type="button" title="Save this icon into the game">
-                                        <span data-icon="save" data-icon-size="14"></span>
+                                        <span data-icon="save" data-icon-size="18"></span>
                                         Save game icon
                                     </button>
                                     <div class="more-menu">
-                                        <button class="icon-btn btn-more" id="btn-icon-more" type="button" title="More"
-                                                aria-haspopup="true" aria-expanded="false"><span data-icon="more"></span></button>
-                                        <div class="more-panel hidden" id="icon-more-panel">
-                                            <button class="more-item" id="btn-icon-adjust" type="button">
+                                        <button class="icon-btn btn-more" id="btn-icon-more" type="button" title="More" aria-label="More"
+                                                aria-haspopup="true" aria-expanded="false"><span data-icon="more" data-icon-size="20"></span></button>
+                                        <div class="more-panel hidden" id="icon-more-panel" role="menu" aria-label="More">
+                                            <button class="more-item" id="btn-icon-adjust" type="button" role="menuitemcheckbox" aria-checked="false">
                                                 <span class="more-item-label">
-                                                    <span data-icon="wrench" data-icon-size="15"></span>
+                                                    <span data-icon="wrench" data-icon-size="18"></span>
                                                     Pixelation &amp; segment colors
                                                 </span>
                                                 <span class="more-check" data-icon="tick" data-icon-size="16"></span>
                                             </button>
-                                            <button class="more-item" id="btn-icon-export" type="button">
+                                            <button class="more-item" id="btn-icon-export" type="button" role="menuitem">
                                                 <span class="more-item-label">
-                                                    <span data-icon="download" data-icon-size="15"></span>
+                                                    <span data-icon="download" data-icon-size="18"></span>
                                                     Export icon file
                                                 </span>
                                             </button>
