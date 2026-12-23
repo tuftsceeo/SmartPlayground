@@ -1,15 +1,19 @@
 /**
  * <wand-sim> — embeddable wand game simulator (Pyodide + shadow DOM).
  *
- * The panel follows the "Wand Simulator v4" design artboard
- * (BroadcastBox/docs_and_design/simlution v4/): a white rounded shell
- * holding the wand on its tilt/press pad at the left and the controls at
- * the right, with four pop-ups available over the whole shell.
+ * The wand on its tilt/press pad with its controls (js/controls.js), and four
+ * pop-ups. In simple mode the element is not a containing block, so a pop-up
+ * covers the host's nearest positioned ancestor rather than only the panel.
  *
  * Attributes/props: game, autostart, controls, source, muted, advanced
  * (shows the axis readout, the custom tag / radio message drawer and the
  * hardware dials; off by default). The panel draws no console or log: every
  * line goes out as a sim-log event for the host to show.
+ *
+ * Attributes the element or <sim-room> sets for styling: overlay (the pop-up
+ * showing), paired and splats (an icon display or Splats stand beside the
+ * wand), small and minimized (in a card of the all-wands dialog), preview (the
+ * host page sizes the wand itself: a padded card that keeps its pop-ups).
  *
  * Events:
  *   sim-ready, sim-frame, sim-print, sim-stopped, sim-ended (play() returned)
@@ -28,45 +32,51 @@ import { createRenderer, dutyRgbToCss, WAND_STYLE } from "./js/renderer.js";
 import { getAccel, setPadTilt, setPose, fireMove, cancelMove } from "./js/motion.js";
 import { createAudio } from "./js/audio.js";
 import { createControls, CONTROLS_STYLE } from "./js/controls.js";
+import { DEVICE_STYLE } from "./js/panels/minimize.js";
 import { icon } from "./js/icons.js";
 import { bootWand, wireCallbacks, loadPyodideNoJspi } from "./js/pyboot.js";
 
 const PYODIDE_VERSION = "0.27.0";
 const PYODIDE_CDN = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
 
+/** The character pictures ChatBroadcast/ holds, beside this folder. */
+const PICTURES = "../ChatBroadcast/assets/characters/";
+
 /**
- * The four pop-ups from the "Wand Sim Overlays" artboard. `banner` ones sit
- * at the bottom of the shell with no scrim; the rest are centered cards over
- * a scrim. Copy is the artboard's, verbatim.
+ * The four pop-ups. The `banner` one sits at the bottom with no scrim; the
+ * rest are centered cards over a scrim. Of the button styles, "ghost" is
+ * outlined, "link" is text only and the others are the main action, which is
+ * drawn first wherever it is in the list.
  */
 const OVERLAYS = {
   "game-over": {
-    icon: "tag", tintBg: "#fff0f6", tintFg: "#d13a7c",
+    picture: { file: "wands-and-hub-with-trophy.png", width: 214, height: 180 },
     title: "Game over", message: "the stop card ended the round",
     buttons: [
-      { action: "close", label: "Close", style: "ghost" },
       { action: "play-again", label: "Play again →", style: "pink" },
+      { action: "close", label: "Close", style: "ghost" },
     ],
   },
   "cant-simulate": {
-    icon: "message-circle-exclamation", tintBg: "#f2eefc", tintFg: "#6c4cd1",
-    title: "Can't simulate", message: "it needs two wands talking — try it on the wand",
+    picture: { file: "wand-confused-by-tangle.png", width: 191, height: 140 },
+    title: "Can't simulate",
+    message: "this game is a bit too tricky for the practice window — send it to the chat first so we can check the code for bugs before you try it on your wand",
     buttons: [
-      { action: "close", label: "Got it", style: "ghost" },
-      { action: "send-to-box", label: "Send to teacher hub →", style: "teal" },
+      { action: "debug-in-chat", label: "Check it in chat first →", style: "pink" },
+      { action: "send-to-box", label: "Send to teacher hub anyway", style: "ghost" },
+      { action: "close", label: "Got it", style: "link" },
     ],
   },
   welcome: {
-    icon: "wand", tintBg: "#fff8e0", tintFg: "#8a6a00",
+    picture: { file: "three-wands-jumping-in-window.png", width: 218, height: 150 },
     title: "Welcome", message: "chat an idea, or load a saved game",
     buttons: [
-      { action: "load-saved", label: "Load saved code", style: "ghost" },
       { action: "start-chat", label: "Start a chat →", style: "pink" },
+      { action: "load-saved", label: "Load saved code", style: "ghost" },
     ],
   },
   paused: {
     banner: true,
-    icon: "sparkles", tintBg: "#e9fbf6", tintFg: "#12967f",
     title: "Simulation paused", message: "play it to start again",
     buttons: [{ action: "play-it", label: "Play it →", style: "pink" }],
   },
@@ -74,22 +84,29 @@ const OVERLAYS = {
 
 const SHELL_STYLE = `
 :host {
-  /* The pad is a square sized by its width, so the element is as tall as
-     its content; --wand-min-height can set a floor. */
+  /* As tall as its content; --wand-min-height can set a floor. */
   display: flex;
   flex-direction: column;
   min-height: var(--wand-min-height, 0);
-  container-type: inline-size;
-  container-name: wand-sim;
   font-family: var(--wand-font, 'Nunito', ui-sans-serif, system-ui, sans-serif);
-  color: var(--wand-fg, #231f2e);
+  color: var(--wand-fg, #2b2523);
   background: var(--wand-bg, #ffffff);
   border-radius: var(--wand-radius, 24px);
-  box-shadow: var(--wand-shadow, 0 18px 40px rgba(108, 76, 209, 0.18));
+  box-shadow: var(--wand-shadow, 0 12px 14px rgba(43,37,35,.12));
   box-sizing: border-box;
+}
+:host([advanced]) {
+  container-type: inline-size;
+  container-name: wand-sim;
   position: relative;
   overflow: hidden;
 }
+/* A minimized wand is out of the way; its pop-ups still cover the dialog. */
+:host([small][minimized]) { position: static; overflow: visible; container-type: normal; min-height: 0; }
+:host([small][minimized]) .wrap { display: none; }
+:host([preview]:not([small], [advanced])) { position: relative; padding: 24px; }
+/* Room for the tallest pop-up. */
+:host([preview][overlay]:not([small], [advanced], [overlay="paused"])) { min-height: 620px; }
 /* :host's box-sizing doesn't inherit into the shadow tree (box-sizing
    isn't an inherited property), so every bordered element below would size
    as content-box by default — a border adding to, rather than eating into,
@@ -99,57 +116,58 @@ const SHELL_STYLE = `
 .wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 
 /* ── Overlays ────────────────────────────────────────────────────────── */
-.ov-scrim {
-  position: absolute; inset: 0; z-index: 8;
-  background: rgba(35,31,46,.35);
-}
+.ov-scrim { position: absolute; inset: 0; z-index: 8; background: var(--ov-scrim, rgba(29,27,32,.42)); }
 .ov-card {
-  position: absolute; left: 24px; right: 24px; top: 50%;
-  transform: translateY(-50%); z-index: 9; background: #fff;
-  border-radius: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.22);
-  padding: 22px; display: flex; flex-direction: column; gap: 12px;
-  animation: ov-pop .15s ease;
+  position: absolute; inset: 0; margin: auto; z-index: 9;
+  width: 420px; max-width: calc(100% - 48px); height: fit-content; max-height: calc(100% - 48px); overflow: auto;
+  padding: 30px; border-radius: 34px; background: #fff; border: 2px solid #3a3330; box-shadow: 0 8px 0 #3a3330;
+  display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center;
+  animation: ov-pop .45s cubic-bezier(.3,1.6,.5,1) both;
 }
-.ov-card.is-banner {
-  top: auto; bottom: 22px; transform: none; border: 1.5px solid #e8e6f0;
-  padding: 16px 18px; flex-direction: row; align-items: center; gap: 12px;
-}
-.ov-head { display: flex; align-items: center; gap: 10px; }
-.ov-tint {
-  display: flex; width: 64px; height: 64px; flex: none; border-radius: 18px;
-  align-items: center; justify-content: center;
-}
-.is-banner .ov-tint { width: 52px; height: 52px; border-radius: 16px; }
-.ov-copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.ov-title { font: 900 24px 'Nunito', system-ui, sans-serif; color: #231f2e; line-height: 1.1; }
-.ov-sub { font: 400 15px 'Patrick Hand', 'Nunito', system-ui, sans-serif; color: #8b859a; line-height: 1.2; }
-.is-banner .ov-head { flex: 1; min-width: 0; }
-.is-banner .ov-title { font: 800 14px 'Nunito', system-ui, sans-serif; text-wrap: pretty; }
-.is-banner .ov-sub { font-size: 13px; }
-.ov-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
-.is-banner .ov-actions { flex: none; }
+.ov-card img { flex: none; object-fit: contain; }
+.ov-title { margin: 0; font: 600 28px/34px 'Fredoka', 'Nunito', system-ui, sans-serif; }
+.ov-sub { margin: 0; font: 400 20px/26px 'Patrick Hand', 'Nunito', system-ui, sans-serif; color: #5f5753; }
+.ov-actions { align-self: stretch; display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
 .ov-btn {
-  padding: 10px 15px; border-radius: 14px; cursor: pointer;
-  font: 800 12px 'Nunito', system-ui, sans-serif; border: none;
-  transition: all .15s;
+  flex: none; display: flex; align-items: center; justify-content: center;
+  min-height: 52px; padding: 0 24px; border-radius: 999px; cursor: pointer; color: #2b2523;
+  background: #4fd4ba; border: 2px solid #3a3330; box-shadow: 0 4px 0 #3a3330;
+  font: 800 16px/20px 'Nunito', system-ui, sans-serif;
+  transition: transform .3s cubic-bezier(.3,1.7,.5,1), box-shadow .2s;
 }
-.is-banner .ov-btn { padding: 9px 14px; font-size: 11.5px; }
-.ov-btn.ghost { border: 1.5px solid #e8e6f0; background: #fff; color: #5b5468; }
-.ov-btn.ghost:hover { border-color: #ef4d92; color: #d13a7c; background: #fff0f6; }
-.ov-btn.pink {
-  background: linear-gradient(135deg, #ef4d92, #d13a7c); color: #fff;
-  box-shadow: 0 10px 22px rgba(239,77,146,.35);
+.ov-btn.ghost { padding: 0 22px; background: #fff; border-color: #c9dbea; box-shadow: none; }
+.ov-btn.link { min-height: 44px; padding: 0 12px; background: none; border: 0; box-shadow: none; color: #1f6ea8; font-size: 15px; }
+.ov-btn:hover { transform: translateY(-2px); }
+.ov-btn:not(.ghost, .link):hover { box-shadow: 0 7px 0 #3a3330; }
+.ov-btn:not(.ghost, .link):active { transform: translateY(4px); box-shadow: 0 0 0 #3a3330; }
+.ov-btn:focus-visible { outline: 3px solid #004591; outline-offset: 3px; }
+.ov-card.is-banner {
+  inset: auto 24px 24px; width: fit-content; max-width: none; margin: 0 auto; overflow: visible;
+  padding: 12px 12px 12px 14px; border-radius: 999px; box-shadow: 0 4px 0 #3a3330;
+  flex-direction: row; text-align: left;
 }
-.ov-btn.teal { background: linear-gradient(135deg, #22c3a6, #12967f); color: #fff; }
-@keyframes ov-pop { 0% { opacity: 0; transform: scale(.94) } 100% { opacity: 1 } }
-.ov-card.is-banner { animation-name: ov-pop-banner; }
-@keyframes ov-pop-banner { 0% { opacity: 0; transform: scale(.94) } 100% { opacity: 1; transform: none } }
+.ov-card:not(.is-banner) .ov-copy { display: contents; }
+.is-banner .ov-icon { display: flex; padding: 8px; border-radius: 50%; background: #4fd4ba; color: #fff; }
+.is-banner .ov-title { font: 800 16px/20px 'Nunito', system-ui, sans-serif; }
+.is-banner .ov-sub { font-size: 16px; line-height: 18px; }
+.is-banner .ov-actions { padding: 0; }
+.is-banner .ov-btn { min-height: 44px; font-size: 15px; white-space: nowrap; }
+/* On a phone the practice window is too short to hold a card. */
+@media (max-width: 768px) {
+  .ov-scrim, .ov-card:not(.is-banner) { position: fixed; }
+}
+@media (min-width: 769px) {
+  :host([preview]:not([small], [advanced])) .ov-scrim { border-radius: inherit; }
+}
+@keyframes ov-pop { from { opacity: 0; transform: translateY(16px) scale(.96) } }
 @media (prefers-reduced-motion: reduce) {
   .ov-card { animation: none; }
+  .ov-btn { transition: none; }
+  .ov-btn:hover, .ov-btn:not(.ghost, .link):active { transform: none; }
 }
 `;
 
-const STYLE = SHELL_STYLE + WAND_STYLE + CONTROLS_STYLE;
+const STYLE = SHELL_STYLE + DEVICE_STYLE + WAND_STYLE + CONTROLS_STYLE;
 
 /**
  * A Python bytes literal for `str`, hex-escaped throughout so nothing in
@@ -404,13 +422,13 @@ class WandSim extends HTMLElement {
   // ── Overlays ────────────────────────────────────────────────────────
 
   /**
-   * Show one of the pop-ups over the whole panel.
+   * Show one of the pop-ups.
    *
    * kind: "game-over" | "cant-simulate" | "welcome" | "paused"
    * opts.title / opts.message override the built-in copy (the auto-shown
    *   "cant-simulate" uses this to say which phase failed).
    * opts.buttons overrides the button row, as
-   *   [{ action, label, style: "ghost"|"pink"|"teal" }].
+   *   [{ action, label, style: "ghost"|"link"|"pink"|"teal" }].
    *
    * Every button dispatches `sim-overlay-action` with { kind, action } and
    * then closes the overlay; a host that wants it to stay open can call
@@ -423,7 +441,9 @@ class WandSim extends HTMLElement {
 
     const title = opts.title != null ? opts.title : spec.title;
     const message = opts.message != null ? opts.message : spec.message;
-    const buttons = opts.buttons || spec.buttons;
+    // The main action leads, then the outlined ones, then the text ones.
+    const rank = (b) => ["ghost", "link"].indexOf(b.style || "ghost");
+    const buttons = [...(opts.buttons || spec.buttons)].sort((a, b) => rank(a) - rank(b));
 
     const frag = document.createDocumentFragment();
     let scrim = null;
@@ -441,15 +461,14 @@ class WandSim extends HTMLElement {
     card.className = `ov-card${spec.banner ? " is-banner" : ""}`;
     card.setAttribute("role", spec.banner ? "status" : "dialog");
     if (!spec.banner) card.setAttribute("aria-modal", "true");
+    const pic = spec.picture;
     card.innerHTML = `
-      <div class="ov-head">
-        <span class="ov-tint" style="background:${spec.tintBg};color:${spec.tintFg}">
-          ${icon(spec.icon, spec.banner ? 32 : 40)}
-        </span>
-        <div class="ov-copy">
-          <div class="ov-title">${title}</div>
-          <div class="ov-sub">${message}</div>
-        </div>
+      ${pic
+    ? `<img src="${assetUrl(PICTURES + pic.file)}" alt="" width="${pic.width}" height="${pic.height}">`
+    : `<span class="ov-icon">${icon("play")}</span>`}
+      <div class="ov-copy">
+        <h2 class="ov-title">${title}</h2>
+        <p class="ov-sub">${message}</p>
       </div>
       <div class="ov-actions">
         ${buttons.map((b) => `<button type="button" class="ov-btn ${b.style || "ghost"}" data-action="${b.action}">${b.label}</button>`).join("")}
@@ -467,8 +486,9 @@ class WandSim extends HTMLElement {
 
     this._root.appendChild(frag);
     this._openOverlay = { kind, nodes: [scrim, card].filter(Boolean) };
+    this.setAttribute("overlay", kind);
     // Focus the primary action so the pop-up is reachable by keyboard.
-    if (!spec.banner) card.querySelector(".ov-btn:last-child")?.focus();
+    if (!spec.banner) card.querySelector(".ov-btn")?.focus({ preventScroll: true });
   }
 
   /** Which overlay is showing, or null. */
@@ -478,6 +498,7 @@ class WandSim extends HTMLElement {
     if (!this._openOverlay) return;
     for (const n of this._openOverlay.nodes) n.remove();
     this._openOverlay = null;
+    this.removeAttribute("overlay");
   }
 
   async _boot() {
@@ -561,17 +582,14 @@ class WandSim extends HTMLElement {
   _fail(phase, err) {
     const message = err && err.message ? err.message : String(err);
     this._setStatus("error", message);
-    this.showOverlay("cant-simulate", {
-      message: phase === "boot"
-        // boot = Pyodide itself never came up, so no game is at fault.
-        ? "the practice window isn't available right now — you can still send this game to your wand"
-        // load = it wouldn't compile; run = it crashed mid-play. Same advice.
-        : "this game is a bit too tricky for the practice window — send it to your wand to try it for real",
-      // A game that failed to compile or crashed can be handed back to the
-      // chat; a boot failure has no game error to report.
-      buttons: phase === "boot" ? undefined : [
-        ...OVERLAYS["cant-simulate"].buttons,
-        { action: "debug-in-chat", label: "Send problem to chat →", style: "pink" },
+    // boot = Pyodide itself never came up, so there is no game to check in
+    // the chat. load = it wouldn't compile; run = it crashed mid-play: the
+    // pop-up's own copy covers both.
+    this.showOverlay("cant-simulate", phase !== "boot" ? {} : {
+      message: "the practice window isn't available right now — you can still send this game to your wand",
+      buttons: [
+        { action: "send-to-box", label: "Send to teacher hub →", style: "teal" },
+        { action: "close", label: "Got it", style: "link" },
       ],
     });
     this.dispatchEvent(new CustomEvent("sim-error", { detail: { message: String(err), phase } }));

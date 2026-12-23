@@ -305,6 +305,40 @@ await test("a saved game keeps its own name and chat when an old answer comes in
     assert.deepEqual(await gameState(), { name: "Rainbow race", dirty: false, busy: false, history: 0 });
 });
 
+/** Is the last chip fully inside the chat, and does a stacked preview end above the chat? */
+const chatFit = () => page.evaluate(() => {
+    const box = (s) => document.querySelector(s).getBoundingClientRect();
+    const chat = box("#chat-box");
+    const chip = [...document.querySelectorAll("#chat-box .choice-chips .starter-chip")].pop().getBoundingClientRect();
+    const drawn = [...document.querySelectorAll(".preview-segment, .preview-empty *")].map((e) => e.getBoundingClientRect().bottom);
+    return { chipInView: chip.top >= chat.top && chip.bottom <= chat.bottom, previewClear: innerWidth > 768 || Math.max(...drawn) <= chat.top };
+});
+const FITS = { chipInView: true, previewClear: true };
+
+await test("the last chip stays in view: interview, a new game, a growing message; wide and narrow", async () => {
+    for (const [width, height] of [[1440, 700], [390, 844], [768, 700]]) {
+        const at = `${width}x${height}`;
+        await page.setViewportSize({ width, height });
+        await freshWorkspace();
+        await page.click('[data-ng="interview"]');
+        for (let i = 0; i < 2; i++) {
+            app.replies.push("Nice idea, tell me a little more about it. What should the wands do when the children stop moving?");
+            await send("They run around and tap cards with their friends");
+            assert.deepEqual(await chatFit(), FITS, `${at}, interview answer ${i + 1}`);
+        }
+        await freshWorkspace();
+        app.replies.push(freezeReply({ choices: ["One more idea", "Add a sound"] }));
+        await send("Make freeze dance: wands glow orange while music plays and turn white when it stops.");
+        await page.waitForTimeout(500);
+        assert.deepEqual(await chatFit(), FITS, `${at}, new game`);
+        await page.focus("#user-input");
+        for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+Enter");
+        await page.waitForTimeout(100);
+        assert.deepEqual(await chatFit(), FITS, `${at}, growing message`);
+        await page.fill("#user-input", "");
+    }
+});
+
 await test("no page errors during the run", () => {
     assert.deepEqual(pageErrors, []);
 });

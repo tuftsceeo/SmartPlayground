@@ -1,14 +1,7 @@
 /**
- * Wand-face renderer — builds the wand in CSS/DOM per the
- * "Wand v4" design artboard (BroadcastBox/docs_and_design/simlution v4/
- * Wand v4.dc.html): gradient case, white front face carrying a mic dot, a
- * speaker cone and a dark 5x5 LED panel over a physical button, a plain
- * purple back face with a "hidden face" mini inset, and a "BUZZ" badge for
- * the vibration motor.
- *
- * It replaces an earlier pass that inlined assets/wand/WAND_FRONT.svg and
- * drove its named layers; that file is still in assets/wand/ but is no
- * longer rendered.
+ * Wand renderer — builds the wand in CSS/DOM as the design boards draw it: a
+ * white face in a mint frame, carrying a mic dot, the speaker, a dark 5x5 LED
+ * panel and the round button, with a "BUZZ" badge for the vibration motor.
  *
  * Incoming LED bytes are the wand's actual NeoPixel duty cycle — leds.py
  * has already applied brightness.MULTIPLIER (max 0.5, see brightness.py)
@@ -36,15 +29,8 @@ export function dutyRgbToCss([r, g, b], gain = 1) {
   return `rgb(${dutyToDisplayByte(r, gain)},${dutyToDisplayByte(g, gain)},${dutyToDisplayByte(b, gain)})`;
 }
 
-// The artboard's unlit pixel: the product ink color, not black, so an off
-// LED still reads as a pixel sitting in the panel rather than a hole in it.
-const LED_OFF = "#231f2e";
-const LED_OFF_GLOW = "inset 0 0 0 1px rgba(255,255,255,.05)";
-const SPEAKER_IDLE = "#2d2d2d";
-
-// Button shadow/transform pairs, from the artboard's btnShadow/btnPress.
-const BTN_UP_SHADOW = "0 5px 0 #17141f, 0 7px 10px rgba(23,20,31,.3)";
-const BTN_DOWN_SHADOW = "0 1px 0 #17141f, 0 2px 4px rgba(23,20,31,.3)";
+// An unlit pixel stays visible on the panel.
+const LED_OFF = "#2a272f";
 
 // Marks thrown off the case while the motor runs ("agitrons", the comic
 // convention for a vibrating object).
@@ -56,35 +42,6 @@ const GESTURE_ANIM = {
   shake: ["wandShake", "ease-in-out"],
   flip: ["wandFlip", "cubic-bezier(.4,.05,.3,1)"],
 };
-
-// Front-face markup, reused verbatim for the full-size face and the small
-// "hidden face" inset — the inset is the same wand, just scaled, so its LED
-// cells and speaker dot are driven from the same applyFrame call.
-function faceMarkup(scope) {
-  const cells = new Array(25)
-    .fill(0)
-    .map((_, i) => `<div class="wand-led" data-${scope}-led="${i}"></div>`)
-    .join("");
-  return `
-    <div class="wand-face">
-      <div class="wand-face-top">
-        <div class="wand-mic"></div>
-        <div class="wand-speaker">
-          <div class="wand-speaker-mesh">
-            <div class="wand-speaker-dot" data-${scope}-speaker></div>
-          </div>
-        </div>
-      </div>
-      <div class="wand-face-mid">
-        <div class="wand-panel">${cells}</div>
-        <div class="wand-btn-well">
-          <button type="button" class="wand-btn" data-${scope}-btn
-                  aria-label="Wand button — tap, or hold for 0.45s"
-                  title="Tap, or hold for 0.45s"></button>
-        </div>
-      </div>
-    </div>`;
-}
 
 /**
  * Shadow-DOM CSS for everything this module builds. wand-sim.js
@@ -102,49 +59,32 @@ export const WAND_STYLE = `
 }
 .wand-body { position: relative; pointer-events: auto; }
 
-/* ── Case ───────────────────────────────────────────────────────────── */
+/* ── Case ─────────────────────────────────────────────────────────────
+   Drawn at 236x388 and scaled by --u, one drawn pixel, with every size
+   rounded down to whole pixels as the boards are. --art is the case's width
+   (js/controls.js sets it for each layout); --wand-frame its frame color. */
 .wand-case {
-  position: relative; aspect-ratio: 439/730;
-  border-radius: 13% / 7.8%; padding: 3.4% 3.6% 4.4%;
-  background: linear-gradient(105deg, #a98bb7 0%, #bb9fc9 38%, #e9d9f4 100%);
-  box-shadow:
-    0 16px 30px rgba(108,76,209,.24),
-    inset 0 1.5px 0 rgba(255,255,255,.6),
-    inset 0 -2px 0 rgba(83,60,102,.35);
+  --u: calc(var(--art, 236px) / 236);
+  position: relative; box-sizing: border-box;
+  width: round(down, calc(236.05 * var(--u)), 1px);
+  height: round(down, calc(388.05 * var(--u)), 1px);
+  padding-top: round(down, calc(58.05 * var(--u)), 1px);
+  border: round(down, calc(10.05 * var(--u)), 1px) solid var(--wand-frame, #4fd4ba);
+  border-radius: round(down, calc(36.05 * var(--u)), 1px);
+  background: #fff; box-shadow: 0 12px 14px rgba(43,37,35,.12);
+  display: flex; flex-direction: column; align-items: center;
+  gap: round(down, calc(34.05 * var(--u)), 1px);
 }
-/* Width-driven, with height following from aspect-ratio. Inside the pad,
-   js/controls.js sets the width from the pad's own size; elsewhere
-   --wand-art-width is the knob a host turns. */
-.wand-case-main { width: var(--wand-art-width, 176px); }
-.wand-case-mini { width: 66px; }
-
-.wand-face {
-  width: 100%; height: 100%; border-radius: 11.2% / 6.7%;
-  background: linear-gradient(168deg, #ffffff 0%, #fdfdff 60%, #f4f2fa 100%);
-  box-shadow: inset 0 2px 0 rgba(255,255,255,.9), 0 1px 3px rgba(83,60,102,.28);
-  display: flex; flex-direction: column; padding: 7% 7.5% 6.5%;
-}
-.wand-back {
-  width: 100%; height: 100%; border-radius: 11.2% / 6.7%;
-  background: linear-gradient(105deg, #a68ab5 0%, #b699c6 40%, #d9c8ea 100%);
-  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.35), 0 1px 3px rgba(83,60,102,.25);
-}
-.wand-face[hidden], .wand-back[hidden], .wand-mini[hidden] { display: none; }
-
-.wand-face-top { display: flex; align-items: flex-start; justify-content: space-between; width: 100%; }
 .wand-mic {
-  width: 7%; aspect-ratio: 1; border-radius: 50%;
-  background: radial-gradient(circle at 34% 30%, #4a4550, #1d1a24);
-  box-shadow: inset 0 -1px 1px rgba(0,0,0,.5);
+  position: absolute; border-radius: 50%; background: #2b2523;
+  left: round(down, calc(20.05 * var(--u)), 1px); top: round(down, calc(20.05 * var(--u)), 1px);
+  width: max(6px, round(down, calc(10.05 * var(--u)), 1px)); aspect-ratio: 1;
 }
 .wand-speaker {
-  width: 27%; aspect-ratio: 1; border-radius: 50%;
-  background: radial-gradient(circle at 36% 28%, #3b3644 0%, #1a1720 55%, #0f0d14 100%);
-  display: flex; align-items: center; justify-content: center;
-}
-.wand-speaker-mesh {
-  width: 80%; height: 80%; border-radius: 50%;
-  background: repeating-radial-gradient(circle, #302b39 0 1.5px, #14111a 1.5px 4px);
+  position: absolute; border-radius: 50%; background: #2b2523;
+  right: round(down, calc(16.05 * var(--u)), 1px); top: round(down, calc(14.05 * var(--u)), 1px);
+  width: round(down, calc(34.05 * var(--u)), 1px); aspect-ratio: 1;
+  box-shadow: 0 0 0 round(down, calc(4.05 * var(--u)), 1px) #e8f4fd;
   display: flex; align-items: center; justify-content: center;
 }
 /* A melody.py note is ~150ms, so the dot fades rather than snapping. The
@@ -153,59 +93,27 @@ export const WAND_STYLE = `
 .wand-speaker-dot {
   width: 46%; height: 46%; border-radius: 50%;
   transition: background .4s ease-out, box-shadow .4s ease-out;
-  background: ${SPEAKER_IDLE};
-}
-
-.wand-face-mid {
-  flex: 1; display: flex; flex-direction: column; align-items: center;
-  justify-content: center; gap: 9%; width: 100%; padding-top: 5%;
 }
 .wand-panel {
-  width: 84%; aspect-ratio: 1; border-radius: 12%; background: #141119;
-  box-shadow: inset 0 3px 10px rgba(0,0,0,.75), 0 0 0 1.5px rgba(83,60,102,.25);
-  padding: 6.5%; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6%;
+  flex: none; display: grid; background: #1d1b20;
+  grid-template-columns: repeat(5, round(down, calc(24.05 * var(--u)), 1px));
+  gap: round(down, calc(6.05 * var(--u)), 1px);
+  padding: round(down, calc(12.05 * var(--u)), 1px);
+  border-radius: round(down, calc(18.05 * var(--u)), 1px);
 }
 .wand-led {
-  aspect-ratio: 1; border-radius: 26%;
-  transition: background .1s, box-shadow .1s;
-  background: ${LED_OFF}; box-shadow: ${LED_OFF_GLOW};
-}
-.wand-btn-well {
-  width: 52%; aspect-ratio: 1; border-radius: 50%; background: #f4f2fa;
-  box-shadow: inset 0 2px 5px rgba(83,60,102,.3);
-  display: flex; align-items: center; justify-content: center;
+  aspect-ratio: 1; border-radius: round(down, calc(4.05 * var(--u)), 1px);
+  transition: background .1s; background: ${LED_OFF};
 }
 .wand-btn {
-  width: 78%; height: 78%; border-radius: 50%; border: none; padding: 0;
-  cursor: pointer; transition: transform .07s, box-shadow .07s;
-  background: radial-gradient(circle at 34% 26%, #6a6472 0%, #332e3d 46%, #17141f 100%);
-  box-shadow: ${BTN_UP_SHADOW};
+  flex: none; width: round(down, calc(84.05 * var(--u)), 1px); aspect-ratio: 1;
+  border-radius: 50%; border: 0; padding: 0; background: #2b2523; cursor: pointer;
+  box-shadow: 0 0 0 round(down, calc(9.05 * var(--u)), 1px) #e8f4fd,
+    0 round(down, calc(6.05 * var(--u)), 1px) 0 round(down, calc(9.05 * var(--u)), 1px) #c9dbea;
+  transition: transform .07s;
 }
-.wand-btn:focus-visible { outline: 2px solid #ef4d92; outline-offset: 3px; }
-
-/* ── "The hidden face": a live thumbnail of the front while the wand is
-   turned over, so LED output stays readable face-down ─────────────────── */
-.wand-mini {
-  position: absolute; right: 5%; bottom: 5%;
-  display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
-}
-.wand-mini .wand-case {
-  box-shadow: 0 0 0 4px #fff, 0 10px 20px rgba(108,76,209,.24);
-}
-.wand-mini .wand-face { background: linear-gradient(168deg, #ffffff 0%, #f4f2fa 100%); box-shadow: none; }
-.wand-mini .wand-mic { background: #2a2632; box-shadow: none; }
-.wand-mini .wand-speaker { background: #17141f; }
-.wand-mini .wand-speaker-mesh { background: none; }
-.wand-mini .wand-panel { box-shadow: none; }
-.wand-mini .wand-btn-well { box-shadow: inset 0 1px 2px rgba(83,60,102,.3); }
-/* Not interactive at this size — the full-size button is the control. */
-.wand-mini .wand-btn { cursor: default; pointer-events: none; }
-/* Reads against the back face's purple, not the pad's near-white, so it
-   takes the darker ink rather than the muted gray used elsewhere. */
-.wand-mini-caption {
-  font: 400 13px 'Patrick Hand', 'Nunito', system-ui, sans-serif; color: #5b5468;
-  line-height: 1; white-space: nowrap;
-}
+.wand-btn.is-down { transform: scale(.94); }
+.wand-btn:focus-visible { outline: 3px solid #004591; outline-offset: 3px; }
 
 /* ── Motor + buzzer feedback ─────────────────────────────────────────── */
 .wand-buzz {
@@ -213,13 +121,13 @@ export const WAND_STYLE = `
   display: flex; justify-content: center; pointer-events: none;
 }
 .wand-buzz > span {
-  padding: 3px 11px; border-radius: 20px; background: #f2eefc;
-  border: 1.5px solid #ded8ec; color: #6c4cd1;
+  padding: 3px 11px; border-radius: 999px; background: #fff;
+  border: 1.5px solid #c9dbea; color: #17527f;
   font: 800 9px 'Nunito', system-ui, sans-serif; letter-spacing: .1em;
   transition: opacity .2s; opacity: 0;
 }
 .wand-agitron {
-  position: absolute; pointer-events: none; font-weight: 800; color: #c2b8d6;
+  position: absolute; pointer-events: none; font-weight: 800; color: #5f5753;
   animation: agitron .5s ease-out forwards;
 }
 .wand-ping {
@@ -281,13 +189,12 @@ export function createRenderer(container, opts = {}) {
     <div class="wand-gesture" data-el="gesture">
       <div class="wand-tilt" data-el="tilt">
         <div class="wand-body" data-el="body">
-          <div class="wand-case wand-case-main">
-            ${faceMarkup("main")}
-            <div class="wand-back" data-el="back" hidden></div>
-            <div class="wand-mini" data-el="mini" hidden>
-              <div class="wand-mini-caption">the hidden face</div>
-              <div class="wand-case wand-case-mini">${faceMarkup("mini")}</div>
-            </div>
+          <div class="wand-case">
+            <div class="wand-mic"></div>
+            <div class="wand-speaker"><div class="wand-speaker-dot" data-el="speaker"></div></div>
+            <div class="wand-panel" role="img" aria-label="Wand lights">${'<div class="wand-led"></div>'.repeat(25)}</div>
+            <button type="button" class="wand-btn" aria-label="Wand button — tap, or hold for 0.45s"
+                    title="Tap, or hold for 0.45s"></button>
             <div class="wand-buzz"><span data-el="buzz">≋ BUZZ</span></div>
           </div>
         </div>
@@ -298,21 +205,9 @@ export function createRenderer(container, opts = {}) {
   const tiltEl = root.querySelector('[data-el="tilt"]');
   const bodyEl = root.querySelector('[data-el="body"]');
   const buzzEl = root.querySelector('[data-el="buzz"]');
-  const btnEl = root.querySelector("[data-main-btn]");
-
-  // Both faces' cells are driven together so the mini stays live.
-  const ledEls = [];
-  for (let i = 0; i < 25; i++) {
-    ledEls.push([
-      root.querySelector(`[data-main-led="${i}"]`),
-      root.querySelector(`[data-mini-led="${i}"]`),
-    ]);
-  }
-  const speakerEls = [
-    root.querySelector("[data-main-speaker]"),
-    root.querySelector("[data-mini-speaker]"),
-  ];
-  const miniBtnEl = root.querySelector("[data-mini-btn]");
+  const btnEl = root.querySelector(".wand-btn");
+  const speakerEl = root.querySelector('[data-el="speaker"]');
+  const ledEls = [...root.querySelectorAll(".wand-led")];
 
   const timers = {};
   let seq = 0;
@@ -352,14 +247,7 @@ export function createRenderer(container, opts = {}) {
     for (let i = 0; i < 25; i++) {
       const p = list[i] || [0, 0, 0];
       const lit = (p[0] || 0) + (p[1] || 0) + (p[2] || 0) > 0;
-      const css = lit ? dutyRgbToCss(p, displayGain) : LED_OFF;
-      const glow = lit
-        ? `0 0 10px ${css}, inset 0 0 4px rgba(255,255,255,.45)`
-        : LED_OFF_GLOW;
-      for (const el of ledEls[i]) {
-        el.style.background = css;
-        el.style.boxShadow = glow;
-      }
+      ledEls[i].style.background = lit ? dutyRgbToCss(p, displayGain) : LED_OFF;
     }
   }
 
@@ -368,21 +256,13 @@ export function createRenderer(container, opts = {}) {
   }
 
   function setButtonDown(down) {
-    const shadow = down ? BTN_DOWN_SHADOW : BTN_UP_SHADOW;
-    btnEl.style.boxShadow = shadow;
-    btnEl.style.transform = down ? "translateY(4px)" : "none";
-    // The mini's button is a fraction of the size, so the full 4px travel
-    // would swallow it — 2px reads as the same press at that scale.
-    miniBtnEl.style.boxShadow = down ? "0 0 0 #17141f" : "0 2px 0 #17141f";
-    miniBtnEl.style.transform = down ? "translateY(2px)" : "none";
+    btnEl.classList.toggle("is-down", down);
   }
 
   /** cssColor: a CSS color while the buzzer plays, or null/falsy for idle. */
   function setSpeakerColor(cssColor) {
-    for (const el of speakerEls) {
-      el.style.background = cssColor || SPEAKER_IDLE;
-      el.style.boxShadow = cssColor ? `0 0 16px ${cssColor}` : "none";
-    }
+    speakerEl.style.background = cssColor || "transparent";
+    speakerEl.style.boxShadow = cssColor ? `0 0 16px ${cssColor}` : "none";
   }
 
   /** 3D tilt from the pad's -100..100 coordinates. */
@@ -390,8 +270,7 @@ export function createRenderer(container, opts = {}) {
   // rolls the wand up to 90deg in the screen plane toward the pointer,
   // clockwise toward Right Up and counterclockwise toward Left Up, and up/down tips its face toward
   // the top or bottom of the screen. Pitch stops short of 90deg so the face
-  // stays in view. The wand keeps one size throughout; the pad sizes it to
-  // fit every pose (js/controls.js).
+  // stays in view. The wand keeps one size throughout.
   let roll = 0;
   let pitch = 0;
   let inverted = false;
@@ -493,9 +372,6 @@ export function createRenderer(container, opts = {}) {
     clearInterval(timers.agitron);
     Object.keys(timers).forEach((k) => clearTimeout(timers[k]));
   }
-
-  setSpeakerColor(null);
-  setButtonDown(false);
 
   return {
     applyFrame, setDisplayGain, setButtonDown, setSpeakerColor,

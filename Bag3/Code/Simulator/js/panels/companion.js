@@ -28,7 +28,7 @@ import { PYODIDE_CDN } from "../../wand-sim.js";
 import { hexToBytes, bytesToHex } from "../radio.js";
 import { loadPyodideNoJspi } from "../pyboot.js";
 import { createSplat } from "../splats.js";
-import { createSplatToy, splatCard } from "./splats.js";
+import { createSplatToy } from "./splats.js";
 import { ROOM_MAC } from "./display.js";
 
 export const MAX_COMPANIONS = 4;
@@ -64,16 +64,16 @@ function simUrl(rel) {
 }
 
 export const COMPANION_STYLE = `
-.companion-shelf { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 12px; }
-.companion-shelf:empty { display: none; }
-.companion-dev { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+/* The Splats stand in the wand's row of devices, wrapping with it. */
+.companion-shelf { display: contents; }
+.companion-dev { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .companion-lights { display: flex; gap: 6px; }
-.companion-lights i { width: 10px; height: 10px; border-radius: 50%; background: #2a2a30;
-  box-shadow: inset 0 0 0 1px rgba(0,0,0,.3); }
+.companion-lights i { width: 14px; height: 14px; border-radius: 50%; background: #2a272f; }
 .companion-lights.paired i { animation: companion-breathe 2.4s ease-in-out infinite; }
 @keyframes companion-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
-.companion-status { min-height: 16px; font: 700 11px/1.4 'Nunito', system-ui, sans-serif; color: #5b5468; text-align: center; }
-.wand-card .companion-dev .splat-toy { width: var(--wand-pad, 220px) !important; height: var(--wand-pad, 220px) !important; }
+.companion-status { max-width: 170px; font: 400 16px/20px 'Patrick Hand', 'Nunito', system-ui, sans-serif; color: #5f5753; text-align: center; }
+.companion-status:empty { display: none; }
+.aw-grid .splat-toy, :host([advanced]) .splat-toy { width: 134px; height: 134px; }
 `;
 
 /** ID colour name -> CSS colour (the app's swatches, ChatBroadcast/js/distribute.js). */
@@ -102,8 +102,12 @@ export function createCompanionDevice({ bus, clock, mac, label = "Splat" }) {
   const printLog = [];
 
   const splat = createSplat({ mac, onChange: () => toy.refresh() });
-  const toy = createSplatToy(splat, { label, size: 104, onButton: (down) => press(down) });
-  el.append(toy.el, lights, statusEl);
+  const toy = createSplatToy(splat, { label, onButton: (down) => press(down) });
+  const head = document.createElement("div");
+  head.className = "dev-head";
+  head.innerHTML = `<span class="dev-name"></span>`;
+  head.firstElementChild.textContent = label;
+  el.append(head, toy.el, lights, statusEl);
 
   function press(down) {
     splat.setPressed(down);
@@ -222,13 +226,13 @@ _host.sim_state.set_radio_tx(_comp_tx)
 }
 
 export function createCompanionPanel({ room }) {
-  // The companions stand in the wand's controls pane, after the displays.
+  // The companions stand beside the wand, after the displays.
   const shelf = document.createElement("div");
   shelf.className = "companion-shelf";
   shelf.slot = "ctrl";
   room.wand.appendChild(shelf);
 
-  /** [{ dev, card, starting }] in order. */
+  /** [{ dev }] in order. */
   let list = [];
   let game = null;
   let placedIn = null;
@@ -246,15 +250,7 @@ export function createCompanionPanel({ room }) {
   }
 
   function place(d) {
-    d.card?.remove();
-    d.card = null;
-    if (placedIn) {
-      d.card = splatCard(d.dev.el);
-      d.card.querySelector(".splat-name").textContent = `Splat ${list.indexOf(d) + 1}`;
-      placedIn.appendChild(d.card);
-    } else {
-      shelf.appendChild(d.dev.el);
-    }
+    (placedIn || shelf).appendChild(d.dev.el);
   }
 
   function add() {
@@ -268,12 +264,18 @@ export function createCompanionPanel({ room }) {
 
   function remove(d) {
     list = list.filter((x) => x !== d);
-    d.card?.remove();
     d.dev.destroy().catch((err) => console.error("splat companion stop", err));
+  }
+
+  /** The wand is drawn smaller while Splats stand beside it. */
+  function markSplats() {
+    room.wand.toggleAttribute("splats", !placedIn && list.length > 0);
   }
 
   function redraw() {
     room.panel("wands")?.redraw?.();
+    room.panel("displays")?.refresh();
+    markSplats();
   }
 
   return {
@@ -300,6 +302,7 @@ export function createCompanionPanel({ room }) {
     placeIn(el) {
       placedIn = el;
       for (const d of list) place(d);
+      markSplats();
     },
   };
 }

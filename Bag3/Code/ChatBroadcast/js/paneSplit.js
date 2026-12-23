@@ -12,7 +12,7 @@
 const KEY = "wandcoder.chatWidth";
 const MIN_WIDTH = 260;
 const MIN_PREVIEW_WIDTH = 332;
-const DEFAULT_WIDTH = 340;
+const DEFAULT_WIDTH = 520;
 const KEYBOARD_STEP = 24;
 
 function loadWidth() {

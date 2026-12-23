@@ -36,7 +36,7 @@ import { join, resolve } from "node:path";
 import { createRequire } from "node:module";
 import { STARTER_IDEAS, drawStarterIdeas } from "../js/starterIdeas.js";
 import { startServer, openApp, pyodideDir, SERVE_ROOT, SAVED_GAMES, SPLAT_GAME,
-    FREEZE_TAGS, displayGame, iconsGame, freezeReply } from "./app_harness.mjs";
+    FREEZE_TAGS, FREEZE_ANSWER, freezeDance, displayGame, iconsGame, freezeReply } from "./app_harness.mjs";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -49,7 +49,7 @@ const arg = (name) => {
 
 /** Decided wording: board text -> what the app may say instead. */
 const SAME_TEXT = {
-    "Send to Box →": ["Send to teacher hub →", "Send to Device →"],
+    "Send to Box →": ["Send to teacher hub →"],
     "Restart the Box": ["Restart the teacher hub"],
     "Choose your Box or Dial…": ["Choose your teacher hub…"],
     "Matches your Box": ["Matches your teacher hub"],
@@ -174,6 +174,13 @@ async function iconsTab(icons, openName = "my_sun") {
 }
 const BOARD_ICONS = ["music", "snowflake", "my_sun", "dance_floor"];
 
+/** The tags the practice window boards draw. */
+const SIM_TAGS = ["GO", "FREEZE", "DANCE", "RESET", "orange", "pink"];
+/** Freeze dance as those boards draw it: the wand reads its accelerometer too. */
+const simWand = () => freezeDance(SIM_TAGS).replace("button =", "accel.read()\n    button =");
+/** The settings line that asks for more Splats or wands. */
+const simText = (settings) => `${FREEZE_ANSWER}\n[GAME_SETTINGS: ${JSON.stringify(settings)}]`;
+
 /** Every board except HomeAppText, in the plan's groups. null: no driver yet. */
 const DRIVERS = {
     // Home and galleries
@@ -227,20 +234,34 @@ const DRIVERS = {
     NoSerialBanner: () => workspace({ serial: "none" }),
 
     // Practice window
-    SimPanel: () => workspace(),
+    SimPanel: () => workspace({ reply: { tags: SIM_TAGS, text: simText({ wands: 2 }), extra: { wand: simWand() } } }),
     SimWandDisplay: async () => {
-        const app = await workspace({ reply: { extra: { icon: displayGame(["happy"]) } } });
+        const app = await workspace({ reply: { tags: SIM_TAGS, extra: { wand: simWand(), icon: displayGame(["happy"]) } } });
         await app.waitFor("btn-icons-view");
         await app.page.waitForTimeout(3000);          // the display starts after the wand
         return app;
     },
     SimSplats: async () => {
-        const app = await workspace({ reply: { extra: { splat: SPLAT_GAME } } });
+        const app = await workspace({ reply: { tags: SIM_TAGS, text: simText({ splats: 2 }),
+            extra: { wand: simWand(), splat: SPLAT_GAME } } });
         await app.page.waitForTimeout(3000);
         return app;
     },
-    SimAllWands: null,
-    SimWelcome: null,
+    SimAllWands: async () => {
+        const app = await workspace({ reply: { text: simText({ wands: 3 }),
+            extra: { icon: displayGame(["happy"]) } } });
+        await app.page.waitForTimeout(2000);
+        await app.page.locator('#preview-panel [data-el="open"]').click();
+        await app.page.locator('dialog.all-wands [data-el="add"]').click();
+        await app.page.locator(".wand-card .min-btn").nth(3).click();
+        await app.page.waitForTimeout(12000);         // every wand starts its own Pyodide
+        return app;
+    },
+    SimWelcome: async () => {
+        const app = await workspace();
+        await app.page.evaluate(() => document.getElementById("wand-sim").showOverlay("welcome"));
+        return app;
+    },
     SimGameOver: async () => {
         const app = await workspace();
         await app.page.evaluate(() => document.getElementById("wand-sim").showOverlay("game-over"));
