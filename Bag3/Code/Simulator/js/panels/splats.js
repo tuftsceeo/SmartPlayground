@@ -6,7 +6,8 @@
  * where two meet, adding as light does (mixLight); a zone that is off is
  * the window's gray. A click on one is a press on its button (held at
  * least MIN_PRESS_MS, so a quick click registers with a game that polls).
- * Sounds and notes play a short tone and pulse the toy.
+ * A sound plays a short tone, a note a tone until its noteOff; both pulse
+ * the toy.
  *
  *   createSplatToy(splat, { onButton(down), label, size })   .el, .refresh()
  *   splatCard(el)   an all-wands dialog card holding one Splat
@@ -150,15 +151,43 @@ function unlockAudio() {
   if (AC) audio = new AC();
 }
 
-function tone(freq, ms) {
-  if (!audio) return;
-  const osc = audio.createOscillator();
-  const gain = audio.createGain();
-  osc.frequency.value = freq;
-  gain.gain.value = 0.08;
-  osc.connect(gain).connect(audio.destination);
-  osc.start();
-  osc.stop(audio.currentTime + ms / 1000);
+const SOUND_TONE_MS = 120;
+/** A note's tone ends on noteOff. This only ends one whose companion has gone
+ * away; it is longer than splat_api.HOLD_MAX_MS. */
+const NOTE_TONE_MAX_MS = 5000;
+
+/** The Splat's voice: call the returned function after every change. ctx() is the
+ * AudioContext, or null before the first press. */
+export function createVoice(splat, ctx) {
+  let heard = splat.sounds;
+  let osc = null;          // the note now sounding
+
+  function tone(freq, ms) {
+    const ac = ctx();
+    if (!ac) return null;
+    const o = ac.createOscillator();
+    const gain = ac.createGain();
+    o.frequency.value = freq;
+    gain.gain.value = 0.08;
+    o.connect(gain).connect(ac.destination);
+    o.start();
+    o.stop(ac.currentTime + ms / 1000);
+    return o;
+  }
+
+  /** Returns true when a new sound or note started. */
+  return () => {
+    const started = heard !== splat.sounds;
+    if (osc && (started || !splat.note)) {
+      osc.stop();
+      osc = null;
+    }
+    if (!started) return false;
+    heard = splat.sounds;
+    if (splat.note) osc = tone(noteFreq(splat.note) || 262, NOTE_TONE_MAX_MS);
+    else if (splat.sound) tone(330, SOUND_TONE_MS);
+    return true;
+  };
 }
 
 /** What the Splat is doing, for its accessible name. */
@@ -207,7 +236,7 @@ export function createSplatToy(splat, { onButton, label = "Splat", size = 56 }) 
   const sideLayer = btn.querySelector(".zone.side");
   const spinDot = btn.querySelector(".spin");
   let lastKey = null;
-  let heard = splat.sounds;
+  const voice = createVoice(splat, () => audio);
   let releaseAt = 0;
   let held = false;
   let timer = null;
@@ -283,13 +312,10 @@ export function createSplatToy(splat, { onButton, label = "Splat", size = 56 }) 
     btn.setAttribute("aria-label", `${label}, ${describe(splat)}`);
     btn.classList.toggle("down", splat.pressed);
     btn.classList.toggle("lost", !splat.ready);
-    if (heard !== splat.sounds) {
-      heard = splat.sounds;
+    if (voice()) {
       btn.classList.remove("chirp");
       void btn.offsetWidth;
       btn.classList.add("chirp");
-      if (splat.note) tone(noteFreq(splat.note) || 262, 250);
-      else if (splat.sound) tone(330, 120);
     }
   }
 

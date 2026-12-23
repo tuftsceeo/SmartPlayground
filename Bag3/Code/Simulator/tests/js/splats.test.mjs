@@ -7,12 +7,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { COLOR_RGB, NOTE_VALUES, ANIMAL_SOUNDS, createSplat } from "../../js/splats.js";
-import { spinnerLed } from "../../js/panels/splats.js";
+import { COLOR_RGB, NOTE_VALUES, NOTE_OCTAVE, ANIMAL_SOUNDS, createSplat, noteFreq } from "../../js/splats.js";
+import { spinnerLed, createVoice } from "../../js/panels/splats.js";
 
 const SIM = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
-test("splats.js action names match splat_api.py", () => {
+test("splats.js action names and values match splat_api.py", () => {
   const src = readFileSync(join(SIM, "vendor/lib/splat_api.py"), "utf8");
   const block = (name) => src.slice(src.indexOf(`${name} = {`), src.indexOf("}", src.indexOf(`${name} = {`)));
   const keys = (name) => [...block(name).matchAll(/"([a-z_]+)":/g)].map((m) => m[1]).sort();
@@ -22,6 +22,13 @@ test("splats.js action names match splat_api.py", () => {
   for (const [, name, r, g, b] of block("COLOR_RGB").matchAll(/"([a-z_]+)": \((\d+), (\d+), (\d+)\)/g)) {
     assert.deepEqual(COLOR_RGB[name], [+r, +g, +b], name);   // the same values, whatever they are
   }
+  const notes = Object.fromEntries([...block("NOTE_VALUES").matchAll(/"([a-z_]+)": \((\d+), (\d+)\)/g)]
+    .map(([, name, v, o]) => [name, [+v, +o]]));
+  assert.deepEqual(NOTE_VALUES, notes);
+  const sounds = Object.fromEntries([...block("ANIMAL_SOUNDS").matchAll(/"([a-z_]+)": (\d+)/g)]
+    .map(([, name, v]) => [name, +v]));
+  assert.deepEqual(ANIMAL_SOUNDS, sounds);
+  assert.equal(NOTE_OCTAVE, +src.match(/^NOTE_OCTAVE = (\d+)/m)[1]);
 });
 
 test("a companion's link writes (py/shims/splat_hub.py) color the Splat model", () => {
@@ -37,16 +44,76 @@ test("a companion's volume write (sent on every connect) is accepted (P9)", () =
   assert.doesNotThrow(() => s.applyWrite("volume", [10]));
 });
 
-test("a companion's note writes: noteOn sets the note, soundOff clears it", () => {
+test("a companion's note writes: noteOn sets the note, noteOff clears it", () => {
   const s = createSplat({ mac: "5A:00:0E:01:00:00" });
-  s.applyWrite("noteOn", [0, 4]);
-  assert.equal(s.note, "note_c");
-  s.applyWrite("noteOff", [0, 4]);
-  s.applyWrite("soundOff", []);
-  assert.equal(s.note, null);
-  s.applyWrite("noteOn", [0, 4]);
-  assert.equal(s.note, "note_c");
-  assert.equal(s.sounds, 2);
+  for (const [name, [v, o]] of Object.entries(NOTE_VALUES)) {
+    if (name === "playnote") continue;        // the same note as note_c
+    s.applyWrite("noteOn", [v, NOTE_OCTAVE + o]);
+    assert.equal(s.note, name);
+    s.applyWrite("noteOff", [v, NOTE_OCTAVE + o]);
+    assert.equal(s.note, null);
+  }
+  assert.equal(s.sounds, 8);
+});
+
+test("the note cards sound as a C major scale", () => {
+  const hz = ["note_c", "note_d", "note_e", "note_f", "note_g", "note_a", "note_b", "note_c_high"]
+    .map((n) => Math.round(noteFreq(n)));
+  assert.deepEqual(hz, [262, 294, 330, 349, 392, 440, 494, 523]);
+  assert.equal(noteFreq("playnote"), noteFreq("note_c"));
+  assert.equal(noteFreq("note 2/4"), null);
+});
+
+test("soundOff and tasksOff mute notes until the next sound, also across a reconnect", () => {
+  for (const op of ["soundOff", "tasksOff"]) {
+    const s = createSplat({ mac: "5A:00:0E:01:00:00" });
+    s.applyWrite("noteOn", [1, 4]);
+    s.applyWrite(op, []);
+    assert.equal(s.note, null);
+    s.applyWrite("noteOn", [1, 4]);
+    s.applyWrite("volume", [255]);
+    s.setReady(false);
+    s.setReady(true);
+    s.applyWrite("noteOn", [3, 4]);
+    s.applyAction("note", "note_e");
+    assert.deepEqual([s.muted, s.note, s.sounds], [true, null, 1], op);
+    s.applyWrite("sound", [19]);
+    s.applyWrite("noteOn", [3, 4]);
+    assert.deepEqual([s.muted, s.note, s.sounds], [false, "note_d", 3], op);
+  }
+});
+
+test("there is no \"off\" action, as splat_api has no off()", () => {
+  assert.throws(() => createSplat({}).applyAction("off"), /unknown Splat op/);
+});
+
+test("a note's tone sounds until noteOff; a new note ends the old tone", () => {
+  const tones = [];
+  const ctx = {
+    currentTime: 0,
+    destination: {},
+    createGain: () => ({ gain: {}, connect: (x) => x }),
+    createOscillator: () => {
+      const o = { frequency: {}, stops: [], connect: (x) => x, start() {}, stop(at) { this.stops.push(at); } };
+      tones.push(o);
+      return o;
+    },
+  };
+  const s = createSplat({ mac: "5A:00:0E:01:00:00" });
+  const voice = createVoice(s, () => ctx);
+  s.onChange = voice;
+  s.applyWrite("noteOn", [10, 4]);
+  assert.equal(Math.round(tones[0].frequency.value), 392);
+  assert.ok(tones[0].stops[0] > 3, "the safety stop is past the longest held note");
+  s.applyWrite("leds", [255, 0, 0]);
+  assert.equal(tones[0].stops.length, 1);
+  s.applyWrite("noteOff", [10, 4]);
+  assert.deepEqual(tones[0].stops.slice(1), [undefined]);   // stopped now
+  s.applyWrite("noteOn", [1, 4]);
+  s.applyWrite("noteOn", [3, 4]);
+  assert.equal(tones.length, 3);
+  assert.deepEqual(tones[1].stops.slice(1), [undefined]);
+  assert.equal(tones[2].stops.length, 1);
 });
 
 test("waiting(): one lit inner-ring LED is drawn as the spinner; more than one is not", () => {

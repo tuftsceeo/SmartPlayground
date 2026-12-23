@@ -80,17 +80,65 @@ def test_splat_rules_pass_a_well_behaved_splat():
     assert out["one decider"] is None       # one copy: nothing to compare
 
 
-def test_splat_rules_catch_mute_dark_held_note_and_no_exit():
+HOLD_LOOP = '''    pad.waiting("turnblue")
+    while True:
+        msg_type, data, mac = enow.poll()
+        if msg_type in ("stop", "start_game"):
+            return
+        ev = splats.poll()
+        if ev and ev[0] == "press" and not played:
+            played = True
+            NOTE
+        time.sleep_ms(20)
+'''
+
+
+def test_a_held_note_passes_up_to_the_drivers_maximum():
+    # The release is ignored: the driver stops the note at HOLD_MAX_MS.
+    game = SPLAT_HEAD + "    played = False\n" + HOLD_LOOP
+    out = rules({"splat": game.replace("NOTE", 'pad.note("note_c", hold=True)')}, splat=1)
+    assert out["game errors"] == [] and out["notes off"] == []
+    # The driver never stops this one, and it is not marked as held.
+    out = rules({"splat": game.replace("NOTE", "pad.link.noteOn(1, 255, 4, 16)")}, splat=1)
+    assert out["notes off"]
+
+
+def test_hold_limits_from_the_writes():
+    r = room.Room("roomt", {"splat": ""}, {"splat": 1})
+
+    def bad(ms, *extra):
+        r.events = [(0, {"ev": "splat", "op": op, "args": args, "t": t}) for op, args, t in
+                    [("noteOn", [1, 4], 0), *extra, ("noteOff", [1, 4], ms)]]
+        return r.rule_notes_off()
+    hold = ("hold", [], 0)
+    top = room.hold_max_ms()
+    assert not bad(1000) and bad(1100)
+    assert not bad(1100, hold) and not bad(top + 50, hold) and bad(top + 1000, hold)
+
+
+def test_mute_commands_fail_notes_play():
+    # The companion's driver cannot send them, so the writes are made here.
+    for op in ("soundOff", "tasksOff"):
+        r = room.Room("roomt", {"splat": ""}, {"splat": 1})
+        r.events = [(0, {"ev": "splat", "op": op, "args": [], "t": 5})]
+        assert r.rule_notes_play()
+
+
+def test_a_game_calling_a_mute_command_fails():
+    game = SPLAT_HEAD + "    pad.link.soundOff()\n"
+    assert rules({"splat": game}, splat=1)["game errors"]
+
+
+def test_splat_rules_catch_dark_held_note_and_no_exit():
     bad = SPLAT_HEAD + '''    link = pad.link
     while True:
         ev = splats.poll()
         if ev and ev[0] == "press":
             link.noteOn(0, 100, 4, 0)
-            link.soundOff()
         time.sleep_ms(20)
 '''
     out = rules({"splat": bad}, splat=1)
-    assert out["notes off"] and out["notes play"] and out["splat lit"] and out["exits on stop"]
+    assert out["notes off"] and out["splat lit"] and out["exits on stop"]
 
 
 def test_a_crash_is_a_game_error():

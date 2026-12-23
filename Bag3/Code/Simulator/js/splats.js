@@ -6,9 +6,14 @@
  * ANIMAL_SOUNDS); the names are checked against the generated
  * ChatBroadcast/js/splat/splatActions.js by tests/js/peers.test.mjs.
  *
+ * soundOff and tasksOff mute the Splat, as on the toy: notes stay silent
+ * until the next sound, also after a reconnect (known_issues/
+ * 2026-12-03-splat-soundoff-alltasksoff-mute.md). The companion's driver
+ * cannot send either.
+ *
  * Two ways in:
  *   applyAction(op, v)   the pw_cmd / splat_api level: op "color" | "color_part" | "sound" |
- *                        "note" | "play" | "off", v a card name or name list
+ *                        "note" | "play", v a card name or name list
  *                        ("color_part": v is [name, part], part a PARTS key)
  *   applyWrite(op, args) the BLE-write level py/shims/splat_hub.py reports
  *                        for the simulated wand's own Splats ("leds",
@@ -19,7 +24,7 @@
  * part's [r,g,b] (its first lit LED, else dark; PARTS says which LEDs);
  * rgb [r,g,b] (the inner ring's color, or the outer's when the inner
  * is dark), color (name or null), sound (name or null), note
- * (name or null), ready (link up), pressed, and sounds (count of sounds and
+ * (name or null), muted, ready (link up), pressed, and sounds (count of sounds and
  * notes started, so a view can tell a repeat from no change).
  * onChange(splat, what) fires after every change; what is "color" |
  * "sound" | "note" | "off" | "ready" | "press".
@@ -37,8 +42,15 @@ export const COLOR_RGB = {
 };
 
 export const NOTE_VALUES = {
-  note_c: [0, 0], note_d: [2, 0], note_e: [4, 0], note_f: [5, 0], note_g: [7, 0],
-  note_a: [9, 0], note_b: [11, 0], note_c_high: [0, 1], playnote: [0, 0],
+  note_c: [1, 0], note_d: [3, 0], note_e: [6, 0], note_f: [7, 0], note_g: [10, 0],
+  note_a: [13, 0], note_b: [15, 0], note_c_high: [1, 1], playnote: [1, 0],
+};
+
+/** Semitones above C for each note card. The Splat's own note numbers above
+ * are not semitones, so the pitch comes from the name. */
+const SEMITONES = {
+  note_c: 0, note_d: 2, note_e: 4, note_f: 5, note_g: 7, note_a: 9, note_b: 11,
+  note_c_high: 12, playnote: 0,
 };
 
 export const ANIMAL_SOUNDS = {
@@ -60,9 +72,8 @@ export const NOTE_OCTAVE = 4;
 
 /** Frequency in Hz of a note card, at splat_api's octave. */
 export function noteFreq(name) {
-  const v = NOTE_VALUES[name];
-  if (!v) return null;
-  const midi = 12 * (NOTE_OCTAVE + v[1] + 1) + v[0];
+  if (!(name in SEMITONES)) return null;
+  const midi = 12 * (NOTE_OCTAVE + 1) + SEMITONES[name];
   return 440 * 2 ** ((midi - 69) / 12);
 }
 
@@ -100,6 +111,7 @@ export function createSplat({ mac, owner = null, onChange = null } = {}) {
     color: null,
     sound: null,
     note: null,
+    muted: false,
     ready: true,
     pressed: false,
     sounds: 0,
@@ -141,6 +153,12 @@ export function createSplat({ mac, owner = null, onChange = null } = {}) {
 
   function setSound(name) {
     if (!(name in ANIMAL_SOUNDS)) throw new Error(`unknown Splat sound: ${name}`);
+    startSound(name);
+  }
+
+  /** Any sound clears a mute. */
+  function startSound(name) {
+    s.muted = false;
     s.sound = name;
     s.sounds++;
     changed("sound");
@@ -148,17 +166,14 @@ export function createSplat({ mac, owner = null, onChange = null } = {}) {
 
   function setNote(name) {
     if (!(name in NOTE_VALUES)) throw new Error(`unknown Splat note: ${name}`);
+    startNote(name);
+  }
+
+  function startNote(name) {
+    if (s.muted) return;
     s.note = name;
     s.sounds++;
     changed("note");
-  }
-
-  function off() {
-    setRgb([0, 0, 0], null);
-    s.color = null;
-    s.sound = null;
-    s.note = null;
-    changed("off");
   }
 
   s.applyAction = (op, v) => {
@@ -168,7 +183,6 @@ export function createSplat({ mac, owner = null, onChange = null } = {}) {
     else if (op === "color_part") setColor(v[0], v[1]);
     else if (op === "sound") setSound(v);
     else if (op === "note") setNote(v);
-    else if (op === "off") off();
     else if (op === "play") {
       if (!Array.isArray(v)) throw new Error(`play needs a list of names, got ${JSON.stringify(v)}`);
       for (const name of v) {
@@ -193,24 +207,17 @@ export function createSplat({ mac, owner = null, onChange = null } = {}) {
       setLeds(args[0], [args[1] | 0, args[2] | 0, args[3] | 0]);
       changed("color");
     } else if (op === "sound") {
-      s.sound = soundName(args[0]);
-      s.sounds++;
-      changed("sound");
+      startSound(soundName(args[0]));
     } else if (op === "noteOn") {
-      s.note = noteName(args[0], args[1]);
-      s.sounds++;
-      changed("note");
+      startNote(noteName(args[0], args[1]));
     } else if (op === "noteOff") {
       s.note = null;
       changed("note");
-    } else if (op === "soundOff") {
+    } else if (op === "soundOff" || op === "tasksOff") {
+      s.muted = true;
       s.sound = null;
       s.note = null;
       changed("note");
-    } else if (op === "tasksOff") {
-      s.sound = null;
-      s.note = null;
-      changed("off");
     } else if (op === "volume") {
       s.volume = args[0] | 0;       // splat_api sends it on every connect
     } else if (op === "ledsOff") {

@@ -61,9 +61,9 @@
       "vendor_sha256": "59b0d8a328a4415f5f880f618bb84dceb2e5e96cfd2bb71c5d5a8fe60ec6a5d4"
     },
     "games/cooking.py": {
-      "sha256": "930c1b7c6a78c2d8190650c1de0058c1c5620207fdadb381c0a3c63b1b2b1df6",
+      "sha256": "ef8bb2f4920f6981a21e41b7093e83873307aa6a911034ac943ea5fa79dbb57a",
       "source": "Bag3/Code/Wand Module/cooking.py",
-      "vendor_sha256": "930c1b7c6a78c2d8190650c1de0058c1c5620207fdadb381c0a3c63b1b2b1df6"
+      "vendor_sha256": "ef8bb2f4920f6981a21e41b7093e83873307aa6a911034ac943ea5fa79dbb57a"
     },
     "games/echobeat.py": {
       "sha256": "01886a9533bfa38ebe64dc0edb2ae98cb212c27b770765150418c6303810ed36",
@@ -196,9 +196,9 @@
       "vendor_sha256": "b77d41263a9fc6c5121cea597cb3091102888cd892754fcaa295adf5c25b07f4"
     },
     "lib/game_tags.py": {
-      "sha256": "2b4c4efffb677893c1fc8e53d0f4115cc3aea9041e5ca590710aa359456a081e",
+      "sha256": "af5b7788ecb62b42d4ea6e9659724debe4fd40a3343dc155b2bd1f284ef5cc3d",
       "source": "Bag3/Code/Wand Module/lib/game_tags.py",
-      "vendor_sha256": "2b4c4efffb677893c1fc8e53d0f4115cc3aea9041e5ca590710aa359456a081e"
+      "vendor_sha256": "af5b7788ecb62b42d4ea6e9659724debe4fd40a3343dc155b2bd1f284ef5cc3d"
     },
     "lib/hubtype.py": {
       "sha256": "96537a3f8eff7a860044e2c6ae273c8bb5b07d613f498dc9a54d05e454630432",
@@ -216,9 +216,9 @@
       "vendor_sha256": "ca9e2988accc1d026cc824a38d0e68df287be8b010254a297718839c890cd7e2"
     },
     "lib/splat_api.py": {
-      "sha256": "a326f068d555d730c13009e41445efe5bcabfd394dcf7cbc2edecb0ffa20a86f",
+      "sha256": "dac67b6ead6d6fd02555f629e4bae8baf22f12e7db15409f8b9b33dcde4f3a7f",
       "source": "Bag3/Code/SplatCompanions/lib/splat_api.py",
-      "vendor_sha256": "a326f068d555d730c13009e41445efe5bcabfd394dcf7cbc2edecb0ffa20a86f"
+      "vendor_sha256": "dac67b6ead6d6fd02555f629e4bae8baf22f12e7db15409f8b9b33dcde4f3a7f"
     }
   },
   "version": 1

@@ -119,8 +119,7 @@ NOTE_GAME = GAME.replace('pad.color("turnred")', 'pad.note("note_c")')
 
 async def test_note_on_every_press_and_stops_itself(host):
     """splat_api note(): each press plays (noteOn), and the note stops
-    (noteOff only) within 1 s without the game stopping it. soundOff is
-    never sent: it mutes later notes (known_issues 2026-12-03)."""
+    (noteOff only) within 1 s without the game stopping it."""
     h = host
     h.set_game("comp", NOTE_GAME)
     await h.start()
@@ -132,8 +131,31 @@ async def test_note_on_every_press_and_stops_itself(host):
             sys.modules["splat_hub"].press(h.splat_mac)
             assert await _until(lambda: [op for _, op, _ in h.writes].count("noteOn") == k)
             assert await _until(lambda: [op for _, op, _ in h.writes].count("noteOff") == k)
-        notes = [op for _, op, _ in h.writes if op in ("noteOn", "noteOff", "soundOff", "tasksOff")]
+        notes = [op for _, op, _ in h.writes if op in ("noteOn", "noteOff")]
         assert notes == ["noteOn", "noteOff"] * 2
+    finally:
+        await h.stop()
+
+
+HOLD_GAME = GAME.replace('pad.color("turnred")', 'pad.note("note_c", hold=True)')
+
+
+async def test_game_end_stops_a_held_note_and_clears_the_lights(host):
+    """main.py after_game(): the note stop goes out, then all LEDs off."""
+    h = host
+    h.set_game("comp", HOLD_GAME)
+    await h.start()
+    try:
+        _send(h, {"type": "start_game", "name": "comp"})
+        assert await _until(lambda: h.running_game == "comp")
+        assert await _until(lambda: h.status and h.status[-1]["paired"])
+        sys.modules["splat_hub"].press(h.splat_mac)
+        assert await _until(lambda: any(op == "noteOn" for _, op, _ in h.writes))
+        n = len(h.writes)
+        _send(h, {"type": "stop"})
+        assert await _until(lambda: h.running_game is None)
+        ops = [(op, a) for _, op, a in h.writes[n:]]
+        assert ops[:2] == [("noteOff", [1, 4]), ("leds", [0, 0, 0])]
     finally:
         await h.stop()
 

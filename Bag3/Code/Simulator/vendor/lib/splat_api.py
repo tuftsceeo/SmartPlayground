@@ -8,7 +8,7 @@ peripherals.
 
 SplatGroup drives every Splat this station is configured for (hubtype.py
 max_splats / splat_macs; 4 by default) through one SplatAPI per Splat:
-color/sound/note/play/off act on all of them, poll() reports a press or
+color/sound/note/note_off/play act on all of them, poll() reports a press or
 release from any of them with last_index saying which, and unit(i) is one
 Splat's own SplatAPI. With one Splat it behaves exactly as that Splat's
 SplatAPI.
@@ -53,7 +53,8 @@ LED_PARTS = {
 
 # name -> (note value, octave offset). Values from the Jan 2026 wand-side
 # controller (Bag2 SP_NOTE_MAP), which played a scale on bench Splats
-# 2026-12-03; the Bag2 companion's NOTE_MIDI values were never heard there.
+# 2026-12-03. The older values (0..11, velocity 127, instrument 17) are not
+# used: results with them were inconsistent.
 NOTE_VALUES = {
     "note_c": (1, 0), "note_d": (3, 0), "note_e": (6, 0), "note_f": (7, 0),
     "note_g": (10, 0), "note_a": (13, 0), "note_b": (15, 0),
@@ -81,26 +82,25 @@ except (OSError, ValueError):
     pass
 # note(): every call plays a short note. The previous one is stopped first and
 # each note is stopped (noteOff) NOTE_MS after it starts, from poll(), so a
-# game never needs to stop it. User rule: a note off within 1 s.
-# NEVER send soundOff (02 00) or allTasksOff (04 00) here: both are PERSISTENT.
-# After either one the Splat plays no notes until the next playSound
-# (setVolume does not undo it), so games played only their first note. Confirmed on 7C:34, 2026-12-03 (see
-# Experiments/JointPlanHardwareRun/2026-12-03-splat-soundoff-report.md).
+# game never needs to stop it. User rule: a note off within 1 s; only a held
+# note may be longer. There is no call that silences a Splat: the commands
+# 02 00 and 04 00 mute it until the next playSound, even across a power cycle,
+# and ble_splat._write_command refuses them (known_issues/2026-12-03-splat-
+# soundoff-alltasksoff-mute.md).
 NOTE_MS = 400
-# note(name, hold=True): the note keeps sounding until off(), note_off() or
-# the next note -- e.g. press starts it, release stops it. HOLD_MAX_MS is a
-# safety stop for a game that never releases it.
+# note(name, hold=True): the note keeps sounding until note_off() or the next
+# note -- press starts it, release stops it. HOLD_MAX_MS stops it if the
+# release was missed.
 HOLD_MAX_MS = 3000
-# allTasksOff (04 00) is ALSO a persistent mute: after it, no notes until the
-# next playSound (confirmed on 7C:34, 2026-12-03). Bag2's working stop never
-# sent it. Keep False; off() then sends noteOff + allLEDsOff only.
-OFF_SENDS_ALLTASKS = False
+# A noteOff the BLE stack refused, or one due while the link was down, is sent
+# again from poll(), at most once every STOP_RETRY_MS until it is accepted.
+STOP_RETRY_MS = 100
 # waiting(): one lit LED steps around the inner ring every SPIN_MS (>= 300),
-# 2 setLEDs writes per step, from poll(). Any color/sound/note/play/off
-# stops it. Shows that a game is running and waiting for a press (user
-# 2026-12-03: a Splat in a game is never dark).
+# 2 setLEDs writes per step, from poll(). Any color/sound/note/play stops it;
+# note_off() does not. Shows that a game is running and waiting for a press
+# (user 2026-12-03: a Splat in a game is never dark).
 SPIN_MS = 400
-KEEPALIVE_MS = 60000   # Splat held a connection for minutes without one
+KEEPALIVE_MS = 60000   # a spare: readSwitches already gives constant traffic
 SWITCH_POLL_MS = 150         # readSwitches cadence while ready; 0 = off
 
 
@@ -108,8 +108,11 @@ class SplatAPI:
     def __init__(self, link):
         self.link = link
         self.write_failures = 0
-        self._active_note = None       # (value, octave), or None
+        self._active_note = None       # (value, octave) until its noteOff is accepted
         self._note_end = 0             # ticks_ms when poll() stops it
+        self._stopping = False         # the active note's noteOff is still to be sent
+        self._stop_at = 0              # ticks_ms of the last noteOff attempt
+        self._down = False             # the last event returned was "press"
         self._spin = None              # waiting() rgb, or None
         self._spin_i = 0
         self._spin_at = 0
@@ -129,14 +132,21 @@ class SplatAPI:
         arrived since the last poll() -- a game loop that polls every
         `time.sleep_ms(1)` iteration never falls behind enough for that to
         matter in practice.
+
+        A link lost while the Splat is pressed returns "release" at once: the
+        real one can never arrive. If it is still pressed after a reconnect,
+        that is a new "press".
         """
         now = time.ticks_ms()
         self.link.service(now)
         if (self._active_note is not None
-                and time.ticks_diff(now, self._note_end) >= 0):
-            self._note_off()
+                and (self._stopping or time.ticks_diff(now, self._note_end) >= 0)):
+            self.note_off()
         if not self.link.ready:
             self._vol_sent = False
+            if self._down:
+                self._down = False
+                return "release"
             return None
         if not self._vol_sent:
             self._vol_sent = True
@@ -153,7 +163,8 @@ class SplatAPI:
         events = self.link.take_events()
         if not events:
             return None
-        return "press" if events[-1] == 1 else "release"
+        self._down = events[-1] == 1
+        return "press" if self._down else "release"
 
     def _check(self, ok, what):
         if not ok:
@@ -165,8 +176,8 @@ class SplatAPI:
     def waiting(self, color="turnblue"):
         """Show that the game waits for a press: one LED of card color
         `color` steps around the inner ring every SPIN_MS, from poll(). The
-        outer LEDs are left as they are. Stopped by color, sound, note,
-        play or off; call it again when a press's effect ends."""
+        outer LEDs are left as they are. Stopped by color, sound, note
+        or play; call it again when a press's effect ends."""
         if not self.link.ready:
             return False
         rgb = COLOR_RGB.get(color)
@@ -209,7 +220,8 @@ class SplatAPI:
 
     def sound(self, name):
         """Play an animal sound card name, e.g. "cat". Stops a playing note
-        first, so the note's automatic stop cannot cut the sound short."""
+        first. The sound plays even if that stop is refused; poll() sends the
+        stop again."""
         self._spin = None
         if not self.link.ready:
             return False
@@ -217,13 +229,15 @@ class SplatAPI:
         if idx is None:
             print("  [ERR] splat.sound: unknown name %r" % name)
             return False
-        self._note_off()
+        self.note_off()
         return self._check(self.link.playSound(idx, SOUND_VOLUME), "sound")
 
     def note(self, name, hold=False):
         """Play a short note card name, e.g. "note_c", on every call: stops
         the previous note, sends noteOn, and poll() stops it NOTE_MS later.
-        Only one note plays at a time through this call."""
+        hold=True: it sounds until note_off(), at most HOLD_MAX_MS. Only one
+        note plays at a time: if the previous note's stop is refused, no new
+        note starts (False) and poll() sends the stop again."""
         self._spin = None
         if not self.link.ready:
             return False
@@ -231,7 +245,8 @@ class SplatAPI:
         if v is None:
             print("  [ERR] splat.note: unknown name %r" % name)
             return False
-        self._note_off()
+        if not self.note_off():
+            return False
         value, octave_offset = v
         octave = NOTE_OCTAVE + octave_offset
         ok = self._check(
@@ -244,22 +259,29 @@ class SplatAPI:
         return ok
 
     def note_off(self):
-        """Stop a held (or short) note now, with noteOff only."""
-        self._note_off()
-
-    def _note_off(self):
-        """Stop the playing note with noteOff only (soundOff is persistent:
-        it mutes every later note until a playSound; see NOTE_MS).
-        Clears the state with no writes if the link is down."""
+        """Stop the playing note now (noteOff only; the lights and waiting()
+        go on). True when no note is left playing. False when the noteOff
+        could not be sent (refused, or the link is down): the note is kept
+        and poll() sends its noteOff again, after a reconnect too. Calls
+        less than STOP_RETRY_MS after a failed try write nothing."""
         if self._active_note is None:
-            return
-        value, octave = self._active_note
-        self._active_note = None
+            return True
+        now = time.ticks_ms()
+        if self._stopping and time.ticks_diff(now, self._stop_at) < STOP_RETRY_MS:
+            return False
+        self._stopping = True
+        self._stop_at = now
         if not self.link.ready:
-            return
-        self._check(
-            self.link.noteOff(value, NOTE_VELOCITY, octave, NOTE_INSTRUMENT),
-            "note_off")
+            return False
+        value, octave = self._active_note
+        if not self._check(
+                self.link.noteOff(value, NOTE_VELOCITY, octave, NOTE_INSTRUMENT),
+                "note_off"):
+            self._stop_at = time.ticks_ms()     # after the write's pacing wait
+            return False
+        self._active_note = None
+        self._stopping = False
+        return True
 
     def play(self, names):
         """Play a group of card action names together: colors, notes and
@@ -279,21 +301,6 @@ class SplatAPI:
                 print("  [ERR] splat.play: unknown action %r" % name)
                 ok = False
         return ok
-
-    def off(self):
-        """Stop everything: noteOff for the playing note (if any),
-        allTasksOff (if OFF_SENDS_ALLTASKS) and allLEDsOff (allTasksOff
-        alone can leave a static color lit)."""
-        self._spin = None
-        self._note_off()
-        if not self.link.ready:
-            return False
-        # No soundOff, and allTasksOff off by default: both are persistent
-        # and mute every later note until a playSound.
-        a = (not OFF_SENDS_ALLTASKS
-             or self._check(self.link.allTasksOff(), "off(allTasksOff)"))
-        b = self._check(self.link.allLEDsOff(), "off(allLEDsOff)")
-        return a and b
 
 
 EVENT_QUEUE_MAX = 16    # SplatGroup press/release events held between polls
@@ -359,14 +366,17 @@ class SplatGroup:
         return ev
 
     def _each(self, call):
-        """call(unit) on every connected unit. True only if at least one is
-        connected and every connected unit's write succeeded."""
+        """call(unit) on every unit; one with no link writes nothing but
+        still ends its waiting(). True only if at least one is connected and
+        every connected unit's write succeeded."""
         any_up = False
         ok = True
         for u in self.units:
-            if u.connected:
+            up = u.connected
+            done = call(u)
+            if up:
                 any_up = True
-                ok = call(u) and ok
+                ok = done and ok
         return any_up and ok
 
     def color(self, name, part=None):
@@ -379,18 +389,14 @@ class SplatGroup:
         return self._each(lambda u: u.note(name, hold))
 
     def note_off(self):
-        return self._each(lambda u: u.note_off())
+        """Stop every unit's note. True when no note is left playing."""
+        ok = True
+        for u in self.units:
+            ok = u.note_off() and ok
+        return ok
 
     def play(self, names):
         return self._each(lambda u: u.play(names))
 
     def waiting(self, color="turnblue"):
         return self._each(lambda u: u.waiting(color))
-
-    def off(self):
-        """Stop everything on every Splat, connected or not (each unit's
-        off() clears its held-note state either way)."""
-        ok = True
-        for u in self.units:
-            ok = u.off() and ok
-        return ok
