@@ -152,7 +152,7 @@ A trial version with no reset and no sleeps gave three. It is not in the repo.
 | 7 | `OFF_SENDS_ALLTASKS` switch | `splat_api.py:94-97, 285, 293-294`; `test_companion.py:879-888` | Added to compare with and without, `6e20058d` | **Stale.** Its only effect if used is a mute | Remove the switch and its test |
 | 8 | "reset so the note plays again": `off()`, then 150 ms | `splat_piano.py:98-99`; `tests/games/splat_piano.py:51-52`; tested as "the user's failing game" in `test_companion.py:833-854` | In the game before the mute was found. `6e20058d` describes it at 12:22 local; the fix was at 17:29 | **Stale, very likely.** The old `off()` was itself sending the mute. But every *heard* piano run had this step, so "not needed" is not proven by itself. The chat-made piano of 12-04 called `note()` with no reset, and you reported three Splats "all doing the same note", so notes did play | Remove. Confirm with test 1 |
 | 9 | 30 ms sleep after the note | `splat_piano.py:101` | Same debugging period; Bag2 code has the same sleep | **Stale.** The driver already spaces writes by 50 ms | Remove |
-| 10 | Send noteOff twice "so a lost write cannot leave the note sounding" | `splat_piano.py:31-39` | `a1dfd703`, 2026-12-04 01:01 local. No test behind it. The later write test logged every write acknowledged | **Unproven.** It also calls `pad.link` directly, which games are told not to do | Remove. The maximum length already covers a lost stop |
+| 10 | Send noteOff twice "so a lost write cannot leave the note sounding" | `splat_piano.py:31-39` | `a1dfd703`, 2026-12-04 01:01 local. No test behind it. The later write test logged every write acknowledged | **Unproven.** It also calls `pad.link` directly, which games are told not to do | Remove, once a refused noteOff is retried (section 9). The maximum length does **not** cover a refused stop |
 | 11 | Fixed 250 ms note, release ignored | `splat_piano.py:4-5, 21` | `dbb274ea`, 2026-12-04 01:33 local, after red and blue Splats "misbehaved" with held notes (`SplatWriteAck/README.md:18`). What was heard is not recorded | **Contradicts your 2026-12-23 decision.** ChatBroadcast also describes it as "plays its own note while pressed" (`examples.js:138`) | Press: `note(hold=True)`. Release: `note_off()`. See question 3 first |
 | 12 | "Splat button notifications corrupt the note engine" | `Bag2/Code/Splat Companion/ble_splat.py:161, 223`; quoted in `2026-12-03-splat-notes-report.md:21` | Bag2, `ac497a04`, 2026-03-13 | **Stale, mute-confounded.** That file sends `allTasksOff` on every release (:279), which would mute the next note. F2 and H1 play notes from presses | Mark as probably explained by the mute. Drop as a design input |
 | 13 | The extra stop writes may land next to a new note and cut it off | `docs_and_design/2026-12-03-splat-diff-summary.md:102` | A guess before the fix | **Stale** | Add "superseded by the mute finding" at the top |
@@ -276,13 +276,14 @@ Each item can be approved on its own. Nothing here has been started.
 4. **Simulator sound.** Correct the note numbers, model the mute, and end the tone on noteOff. Make the
    test compare values.
 5. **Room test and driver comment.** Replace the 1 s limit with the agreed one.
-6. **Driver tidy-up.** Remove `OFF_SENDS_ALLTASKS` and the `allTasksOff` branch, with its test. Correct
+6. **Retry a refused noteOff** (section 9). Do this before or with item 2.
+7. **Driver tidy-up.** Remove `OFF_SENDS_ALLTASKS` and the `allTasksOff` branch, with its test. Correct
    the comments in rows 16, 17, 22 and 24. Make `note_off()` return True or False, like the other calls.
-7. **Documents.** Correct `SplatCompanions/README.md`, `splatgame/README.md`, `main.py:55` and the mute
+8. **Documents.** Correct `SplatCompanions/README.md`, `splatgame/README.md`, `main.py:55` and the mute
    known issue. Mark `2026-12-03-splat-diff-summary.md` as superseded. Correct `AGENTS.md` on note values.
-8. **Optional: clear an old mute.** Needs question 4.
-9. **Optional: `jumpin`.** Use `waiting()` so it is never dark.
-10. **Live site.** Copy the approved ChatBroadcast and Simulator changes to `Live_Page/`.
+9. **Optional: clear an old mute.** Needs question 4.
+10. **Optional: `jumpin`.** Use `waiting()` so it is never dark.
+11. **Live site.** Copy the approved ChatBroadcast and Simulator changes to `Live_Page/`.
 
 ### Bag2, separately
 
@@ -344,3 +345,89 @@ One Splat, full volume. First play an animal sound, so the Splat is not muted. N
 - **Existing tests:** `test_companion.py`, the Simulator's companion, room and Splat model tests, and the
   Splat and send check tests all pass. They pass with the errors above in place.
 - **History:** traced with full git history, since the integration branch is squashed.
+
+## 8. Does the library need `off()`?
+
+You asked for this to be considered. This section gives the facts. It decides nothing.
+
+### Who calls it
+
+Only live callers are listed. "Both" means stop the note and clear the lights.
+
+| Caller | Where | Needs |
+|---|---|---|
+| Game start | `SplatCompanions/mini_splat.py:191` | Lights cleared, so no ID code is left. No note should be playing |
+| Game end | `mini_splat.py:154` | Both. A game can end in the middle of a held note |
+| Splat Piano, before a note | `splat_piano.py:98` | Nothing, if the reset is a leftover. `note()` already stops the old note |
+| Splat Piano, stop | `splat_piano.py:35` | Both. The idle hint then redraws the lights |
+| `jumpin`, start | `jumpin.py:45` | Lights only, and the runtime has just cleared them |
+| `SplatGroup.off()` | `splat_api.py:390-396` | Calls each Splat's `off()` |
+| Simulator companion | `Simulator/py/companion_host.py:85, 208` | Same as game start and game end |
+| Simulator drawing model | `Simulator/js/splats.js:156, 171` | A separate "off" action, not this function |
+| Tests | `test_companion.py:825, 848, 853, 882, 1009`; bench game `tests/games/splat_piano.py:35, 51, 58, 62` | They test `off()` itself, or copy the piano |
+| Knowledge | `splat.md:47` lists it; `:51-52` says it stops `waiting()`; `:56` says not to use it for a note | The template does not call it |
+| Example and demo games | none | `splatgame` and both saved chat-made pianos do not call it |
+
+Historical code in `Stations/SplatCompanion/` and `Experiments/` has its own copies and callers.
+
+### Would `note_off()` plus `color("turnoff")` cover it?
+
+**In our code, yes, for every caller above.** Both ways send noteOff, then one lights command, and both stop
+`waiting()`. `note_off()` alone does not stop `waiting()`.
+
+| | `off()` | `note_off()` + `color("turnoff")` |
+|---|---|---|
+| Lights command | `03 00` (allLEDsOff) | `01 50 FF 3F 00 00 00` (all 14 set to black) |
+| Evidence | Sent in the fixed piano, F2. You reported "splat lights off" on 2026-12-02 | Used for the piano's hint and `jumpin`'s release. I found no report about it alone |
+
+**Is there a difference on the Splat?** Unknown. `03 00` might also stop a built-in light sequence. We never
+start one. No test compares the two.
+
+### What `off()` does not do
+
+- **It does not stop an animal sound.** `sound("cat")` then `off()` sends only `00 20 13 FF`, then `03 00`.
+- **Nothing safe does.** The only commands seen to cut a sound also mute. A new sound replaces the old one
+  (`SPLAT_GAME_AUTHORING_GUIDE.md:30`). Sounds are short: 0.5 to 1 s.
+- **It does not clear a mute,** and it does not disconnect the Splat.
+
+### What would break if it were removed
+
+- **The runtime and Simulator callers above,** until they are changed.
+- **Splat Piano and `jumpin`,** until they are changed.
+- **Stored games that call it.** The game would stop with an error at that line. The knowledge has listed
+  `off()` since 2026-12-02, so some stored games may use it. I cannot see what is on hubs or companions.
+- **Tests** listed above.
+
+A middle way exists: leave `off()` in the driver so old games run, and take it out of the knowledge.
+
+## 9. Lost stops: three more checks
+
+Run off-device on the current driver.
+
+**1. A refused noteOff is never sent again. Confirmed.** `_note_off()` clears its record before it writes,
+and ignores the result (`splat_api.py:256-262`). I made the first noteOff fail. The log showed noteOn, then
+nothing for 6 s. The 3 s maximum did not help. A later `off()` sent only the lights command. If the timed stop
+at 3 s is the one refused, the result is the same. No committed log shows a refused write, so this is a
+weakness, not a known cause.
+
+**2. No evidence of a lost write was found.** The second noteOff was added "so a lost write cannot leave the
+note sounding". The write test logged every write acknowledged (`SplatWriteAck/README.md:18-20`). The
+early 12-03 logs had no `[ERR]` lines (results line 34).
+
+**3. Could the second noteOff have covered a button release that we missed?** Not directly: it is only sent
+after a stop was already triggered. Can a release be missed for long? It depends:
+
+| Case | Result |
+|---|---|
+| Several changes between two polls | The last one is reported, so the final state is right. A short press can be lost |
+| The release message is lost, link up | The next `readSwitches` reply corrects it. Replies took about 16-112 ms (median) on our benches. Simulated with a reply that says "up" |
+| The game stops polling | Nothing is reported until it polls again. The piano's sleeps add about 0.2 s |
+| **The link drops while the button is held** | **The release is never reported.** The state is reset on reconnect (`splat_link.py:205-206`). The note runs to its maximum. If the link is still down then, the stop is not sent at all (`splat_api.py:258-259`) |
+
+So with the link up and the game polling, a missed release should last well under a second. A dropped link is
+the case that needs your maximum. Whether a Splat stops its own note when the link drops is unknown.
+
+The 2026-12-02 fog-horn tone had no button involved, so a missed release cannot explain it.
+
+**Suggested change:** keep the record until the noteOff is accepted, and try again from `poll()`. Also send a
+pending noteOff after a reconnect.
