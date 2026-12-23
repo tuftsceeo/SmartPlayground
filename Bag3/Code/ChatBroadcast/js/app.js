@@ -161,10 +161,10 @@ function savedGameDevices(g) {
     }));
 }
 
-/** "Wand · 8 NFC tags": the devices an example game needs. */
+/** "Wand · Splat · 8 NFC tags": the devices an example game needs. */
 function exampleDevices(ex) {
     const base = baselineTags(ex.id);
-    return deviceLine(deviceNeeds({ nfcTags: (ex.tags || []).filter((t) => !base.includes(t)).length }));
+    return deviceLine(deviceNeeds({ splats: ex.splatFile ? 1 : 0, nfcTags: (ex.tags || []).filter((t) => !base.includes(t)).length }));
 }
 
 /**
@@ -176,9 +176,9 @@ function exampleDevices(ex) {
  */
 function gameCard({ name, gameIcon, devices, note, menu }) {
     const card = document.createElement('div');
-    card.className = 'example-card game-card';
+    card.className = 'game-card';
     card.innerHTML =
-        `<div class="example-thumb game-thumb" style="background:${gameTint(gameIcon)}">${gameIconThumb(gameIcon)}</div>` +
+        `<div class="game-thumb" style="background:${gameTint(gameIcon)}">${gameIconThumb(gameIcon, `${name} game icon`)}</div>` +
         `<div class="card-body" data-card-body>` +
         `<h3>${escapeHtml(name)}</h3>` +
         `<p class="card-devices">${escapeHtml(devices)}</p>` +
@@ -186,7 +186,7 @@ function gameCard({ name, gameIcon, devices, note, menu }) {
         `<div class="card-actions">` +
         `<button type="button" class="card-open" data-open>Open</button>` +
         (menu
-            ? `<button type="button" class="card-more" data-more aria-label="More options for ${escapeHtml(name)}" aria-haspopup="true">${iconSvg('more', { size: 18 })}</button>` +
+            ? `<button type="button" class="icon-btn card-more" data-more aria-label="More options for ${escapeHtml(name)}" aria-haspopup="true">${iconSvg('more', { size: 18 })}</button>` +
               `<div class="card-menu hidden">` +
               `<button type="button" data-rename>${iconSvg('pencil', { size: 16 })}Rename</button>` +
               `<button type="button" data-delete>${iconSvg('trash', { size: 16 })}Delete</button>` +
@@ -1671,11 +1671,15 @@ class App {
             const el = document.createElement('button');
             el.type = 'button';
             el.className = 'chip' + (c.id === 'all' ? ' active' : '');
-            el.innerHTML = (c.icon ? iconSvg(c.icon, { size: 14 }) + ' ' : '') + escapeHtml(c.label);
+            el.innerHTML = (c.icon ? iconSvg(c.icon === 'palette' ? 'paintPalette' : c.icon, { size: 16 }) : '') + escapeHtml(c.label);
+            el.setAttribute('aria-pressed', String(c.id === 'all'));
             el.dataset.id = c.id;
             el.addEventListener('click', () => {
                 this.galleryFilter = c.id;
-                chips.querySelectorAll('.chip').forEach((x) => x.classList.toggle('active', x.dataset.id === c.id));
+                chips.querySelectorAll('.chip').forEach((x) => {
+                    x.classList.toggle('active', x.dataset.id === c.id);
+                    x.setAttribute('aria-pressed', String(x.dataset.id === c.id));
+                });
                 this.renderGallery();
             });
             chips.appendChild(el);
@@ -1685,7 +1689,8 @@ class App {
     renderGallery() {
         const title = document.getElementById('gallery-title');
         const chips = document.getElementById('gallery-chips');
-        const q = document.getElementById('gallery-search').value.toLowerCase();
+        const search = document.getElementById('gallery-search');
+        const q = search.value.toLowerCase();
         const grid = document.getElementById('gallery-grid');
         grid.innerHTML = '';
         document.body.dataset.galleryMode = this.galleryMode;
@@ -1695,9 +1700,10 @@ class App {
             .classList.toggle('hidden', this.galleryMode !== 'saved');
         document.getElementById('station-catalog-status')
             .classList.toggle('hidden', this.galleryMode !== 'saved');
+        search.placeholder = this.galleryMode === 'saved' ? 'Find a game…' : 'search games…';
+        search.setAttribute('aria-label', search.placeholder);
         if (this.galleryMode === 'saved') {
             title.textContent = 'My games';
-            document.getElementById('gallery-search').placeholder = 'Find a game…';
             chips.classList.add('hidden');
             const saved = loadSavedGames().filter((g) => {
                 if (!q) return true;
@@ -1705,7 +1711,7 @@ class App {
             });
             if (saved.length === 0) {
                 const empty = document.createElement('p');
-                empty.style.cssText = 'grid-column:1/-1;color:#8b859a;padding:24px;';
+                empty.className = 'gallery-empty';
                 empty.textContent = 'No saved games yet — open a workspace and tap Save.';
                 grid.appendChild(empty);
                 return;
@@ -1747,7 +1753,6 @@ class App {
         }
 
         title.textContent = 'Example games';
-        document.getElementById('gallery-search').placeholder = 'Find a game…';
         chips.classList.remove('hidden');
         EXAMPLES.filter((ex) => {
             if (this.galleryFilter !== 'all' && ex.category !== this.galleryFilter) return false;
@@ -1780,11 +1785,12 @@ class App {
     startRenameSaved(card, g) {
         const body = card.querySelector('[data-card-body]');
         if (!body) return;
+        card.querySelector('.card-menu').classList.add('hidden');
         body.innerHTML =
             `<div class="card-rename-row">` +
-            `<input type="text" value="${escapeHtml(g.name)}" maxlength="48" />` +
-            `<button type="button" class="card-rename-ok" title="Save name">${iconSvg('circle-check', { size: 16 })}</button>` +
-            `<button type="button" class="card-rename-cancel" title="Cancel">${iconSvg('close', { size: 16 })}</button>` +
+            `<input type="text" value="${escapeHtml(g.name)}" maxlength="48" aria-label="Game name" />` +
+            `<button type="button" class="icon-btn card-rename-ok" title="Save name">${iconSvg('circle-check', { size: 16 })}</button>` +
+            `<button type="button" class="icon-btn card-rename-cancel" title="Cancel">${iconSvg('close', { size: 16 })}</button>` +
             `</div>`;
         const input = body.querySelector('input');
         input.focus();
@@ -1813,8 +1819,8 @@ class App {
         const actions = card.querySelector('.card-actions');
         if (!actions) return;
         actions.innerHTML =
-            `<button type="button" class="card-action-btn danger" data-confirm-del>Delete?</button>` +
-            `<button type="button" class="card-action-btn" data-cancel-del title="Cancel">${iconSvg('close', { size: 14 })}</button>`;
+            `<button type="button" class="card-delete" data-confirm-del>Delete?</button>` +
+            `<button type="button" class="icon-btn" data-cancel-del title="Cancel">${iconSvg('close', { size: 14 })}</button>`;
         actions.querySelector('[data-confirm-del]').addEventListener('click', (e) => {
             e.stopPropagation();
             deleteSavedGame(g.id);
@@ -1988,7 +1994,9 @@ class App {
         dbg('app', `openDetail("${id}")`, ex);
         this.currentExample = ex;
         document.getElementById('detail-title').textContent = ex.name;
+        document.getElementById('detail-thumb').innerHTML = gameIconThumb(GAME_ICONS[ex.id], `${ex.name} game icon`);
         document.getElementById('detail-desc').textContent = ex.description;
+        document.getElementById('detail-devices').textContent = exampleDevices(ex);
         const note = document.getElementById('detail-tag-note');
         if (ex.tagNote) {
             note.textContent = `needs ${ex.tags.length} NFC tags — ${ex.tagNote.toLowerCase()}`;
@@ -2052,7 +2060,11 @@ class App {
                         })
                         .catch((err) => dbgError('sim', `example ${ex.id}: ${err.message}`));
                 }
-                host.classList.add('has-sim');
+                // A pop-up dims the whole panel, not only the wand's box.
+                new MutationObserver(() => {
+                    const kind = sim.wand.getAttribute('overlay');
+                    host.classList.toggle('has-popup', !!kind && kind !== 'paused');
+                }).observe(sim.wand, { attributes: true, attributeFilter: ['overlay'] });
                 this._detailSim = sim;
                 if (empty) empty.classList.add('hidden');
             })
@@ -2069,7 +2081,7 @@ class App {
         // and disposes its audio; dropping the reference lets Pyodide go.
         this._detailSim?.remove();
         this._detailSim = null;
-        document.getElementById('detail-preview')?.classList.remove('has-sim');
+        document.getElementById('detail-preview')?.classList.remove('has-popup');
     }
 
     /** Every exit from the detail screen (back, home, remix, use-as-is,

@@ -199,7 +199,12 @@ const DRIVERS = {
         return app;
     },
     GameDetail: async () => {
-        const app = await DRIVERS.GalleryExamples();
+        // With a teacher hub, as drawn: without one "Use as-is" is off.
+        const app = await open({ serial: "hub" });
+        await app.newGame();
+        await app.connectHub();
+        await app.goHome();
+        await app.page.click("#btn-gallery");
         await app.page.locator('#gallery-grid [data-id="freezedance"] [data-open]').click();
         await app.waitFor("btn-remix");
         await app.simRunning().catch(() => {});       // the preview may stay unlit

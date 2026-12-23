@@ -16,7 +16,7 @@ function screenRgb(duty) {
  */
 export function gameTint(gameIcon) {
     const duty = LED_COLORS[gameIcon?.color];
-    if (!duty) return "#f7f7fb";
+    if (!duty) return "var(--sky-wash)";
     const mix = screenRgb(duty).map((c) => Math.round(255 - (255 - c) * 0.1));
     return `rgb(${mix.join(",")})`;
 }
@@ -25,8 +25,9 @@ export function gameTint(gameIcon) {
  * @param {{shape: string, color: string}|null} gameIcon  start signature
  * @returns {string} HTML for a 5x5 grid; every cell unlit when the shape or
  *   color is missing or unknown
+ * @param {string} [label]  what a screen reader says
  */
-export function gameIconThumb(gameIcon) {
+export function gameIconThumb(gameIcon, label = "Game icon") {
     const lit = SHAPES5[gameIcon?.shape];
     const duty = LED_COLORS[gameIcon?.color];
     const on = new Set(lit && duty ? lit : []);
@@ -35,5 +36,5 @@ export function gameIconThumb(gameIcon) {
     for (let i = 0; i < 25; i++) {
         cells += on.has(i) ? `<i style="background:${color}"></i>` : "<i></i>";
     }
-    return `<span class="thumb5" role="img" aria-label="Game icon">${cells}</span>`;
+    return `<span class="thumb5" role="img" aria-label="${label.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}">${cells}</span>`;
 }

@@ -535,158 +535,227 @@ textarea:focus-visible,
 .scene-hub-lines span:nth-child(2) { width: 40px; background: var(--sky); }
 .scene-hub-lines span:nth-child(3) { width: 48px; background: var(--orange-soft); }
 
-/* ── Gallery ── */
-.gallery-toolbar {
+/* ── Games: Example games, My games and game detail ── */
+/* Scrolls under the header, full width so its scrollbar is at the window's
+   edge; the content is at most 1160px wide. */
+.games-main {
+    --games-pad: 40px;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 36px max(var(--games-pad), calc(50% - 580px));
     display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 20px 0;
+    flex-direction: column;
+    gap: 22px;
 }
-.gallery-toolbar h1 { font: 800 16px 'Nunito', ui-rounded, system-ui, sans-serif; margin: 0; }
-.gallery-toolbar input {
-    margin-left: auto;
+.gallery-toolbar, .detail-toolbar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.gallery-toolbar h1, .detail-toolbar h1 { margin: 0; font: 600 40px/48px var(--font-display); }
+.gallery-toolbar h1 { margin-right: auto; }
+.gallery-search { position: relative; width: 320px; }
+.gallery-search [data-icon] {
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    color: var(--ink-soft);
+    pointer-events: none;
+}
+.gallery-search input {
+    display: block;
+    width: 100%;
+    height: 52px;
+    padding: 0 20px 0 46px;
     border: 1.5px solid var(--border);
-    border-radius: 10px;
-    padding: 9px 14px;
-    font: 14px 'Nunito', ui-rounded, system-ui, sans-serif;
-    width: 220px;
-}
-.chips { display: flex; gap: 8px; padding: 12px 20px 4px; flex-wrap: wrap; }
-.chip {
-    font: 700 13px 'Nunito', ui-rounded, system-ui, sans-serif;
-    padding: 7px 16px;
-    border-radius: 20px;
-    cursor: pointer;
+    border-radius: 999px;
     background: var(--white);
     color: var(--ink);
-    border: 1.5px solid var(--border);
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+    font: var(--text-body);
 }
-.chip:hover { background: var(--sky-wash); }
-.chip.active { background: var(--ink); border-color: var(--ink); color: #fff; }
-.chip svg { flex: none; }
-.gallery-grid {
-    flex: 1;
-    overflow: auto;
-    padding: 16px 20px 20px;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-    gap: 14px;
-    align-content: start;
-}
-.example-card {
-    border: 1.5px solid var(--border);
-    border-radius: 16px;
-    padding: 14px;
-    cursor: pointer;
-    position: relative;
-    background: #fff;
-}
-.example-card:hover { border-color: var(--sky); }
-.thumb5 { display: grid; }
-
+.gallery-search input::placeholder { color: var(--ink-soft); }
 /* The NFC Station catalog is an advanced-mode tool. */
-body:not(.ui-advanced) #btn-station-catalog { display: none; }
+body:not(.ui-advanced) :is(#btn-station-catalog, #station-catalog-status) { display: none; }
+#station-catalog-status { flex-basis: 100%; text-align: right; font: 400 14px/20px var(--font-body); color: var(--ink-soft); }
+#station-catalog-status:empty { display: none; }
 
-.example-card:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+.chips { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border);
+    background: var(--white);
+    color: var(--ink);
+    font: 800 15px/18px var(--font-body);
+    white-space: nowrap;
+    cursor: pointer;
+}
+.chip.active { background: var(--mint-wash); border: 2px solid var(--mint-deep); color: var(--mint-deep); }
 
-.example-thumb {
-    height: 64px;
-    border-radius: 10px;
-    background: var(--sky-wash);
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+.gallery-empty { grid-column: 1 / -1; margin: 0; padding: 24px 0; font: var(--text-body); color: var(--ink-soft); }
+.game-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow-soft);
+    cursor: pointer;
+}
+.game-thumb {
+    height: 150px;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--ink-soft);
-    margin-bottom: 10px;
+    border-radius: 18px 18px 0 0;
 }
-.example-card h3 { font: 800 13px 'Nunito', ui-rounded, system-ui, sans-serif; margin: 0 0 2px; color: var(--ink); }
-.example-card p { font: 11px 'Nunito', ui-rounded, system-ui, sans-serif; color: var(--ink-soft); margin: 0 0 10px; }
-.card-actions { display: flex; gap: 6px; }
-.card-action-btn {
-    border: 1.5px solid var(--border);
-    background: #fff;
-    border-radius: 9px;
-    padding: 6px 9px;
+.thumb5 { display: grid; }
+:is(.game-thumb, .detail-thumb) .thumb5 {
+    grid-template-columns: repeat(5, 14px);
+    grid-auto-rows: 14px;
+    gap: 4px;
+    padding: 12px;
+    border-radius: 16px;
+    background: var(--screen);
+}
+:is(.game-thumb, .detail-thumb) .thumb5 i { border-radius: 1.5px; background: var(--pixel-off); }
+.game-card .card-body { padding: 16px 18px 6px; min-height: 114px; display: flex; flex-direction: column; gap: 4px; }
+.game-card h3 { margin: 0; font: var(--text-subheading); overflow-wrap: anywhere; }
+.game-card p { margin: 0; }
+.game-card .card-devices { font: 800 13px/18px var(--font-body); color: var(--sky-ink); }
+/* Two lines at most, and always two lines tall, so cards line up. */
+.game-card .card-note {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 40px;
+    font: 400 14px/20px var(--font-body);
+    color: var(--ink-soft);
+}
+.game-card .card-actions { position: relative; margin-top: auto; padding: 8px 18px 18px; display: flex; gap: 8px; align-items: center; }
+.card-open, .card-delete {
+    flex: 1;
+    height: 44px;
+    border-radius: 999px;
+    background: var(--sky-wash);
+    border: 1.5px solid var(--sky);
+    color: var(--sky-ink);
+    font: 800 15px/18px var(--font-body);
     cursor: pointer;
-    color: var(--ink-soft);
-    display: inline-flex;
+}
+.card-delete { background: var(--orange-wash); border-color: var(--orange-deep); color: var(--orange-deep); }
+.icon-btn.card-more { color: var(--ink); }
+.card-menu {
+    position: absolute;
+    right: 18px;
+    bottom: 70px;
+    z-index: 5;
+    box-sizing: content-box;
+    width: 170px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow-soft);
+    animation: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.card-menu button {
+    height: 44px;
+    padding: 0 12px;
+    display: flex;
     align-items: center;
+    gap: 10px;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    color: var(--ink);
+    font: 800 15px/18px var(--font-body);
+    cursor: pointer;
 }
-.card-action-btn.danger {
-    border: none;
-    background: var(--orange-wash);
-    color: var(--orange-deep);
-    font: 700 11px 'Nunito', ui-rounded, system-ui, sans-serif;
-}
+.card-menu button:is(:hover, :focus-visible) { background: var(--sky-wash); }
+.card-menu svg { color: var(--sky-ink); }
+.card-menu [data-delete], .card-menu [data-delete] svg { color: var(--orange-deep); }
 .card-rename-row { display: flex; gap: 6px; align-items: center; }
 .card-rename-row input {
     flex: 1;
     min-width: 0;
+    height: 44px;
+    padding: 0 12px;
     border: 1.5px solid var(--sky);
-    border-radius: 8px;
-    padding: 5px 8px;
-    font: 700 13px 'Nunito', ui-rounded, system-ui, sans-serif;
+    border-radius: 12px;
+    background: var(--white);
+    color: var(--ink);
+    font: 700 16px/24px var(--font-body);
 }
-.card-rename-ok { border: none; background: none; color: var(--mint-deep); cursor: pointer; padding: 2px; }
-.card-rename-cancel { border: none; background: none; color: var(--orange-deep); cursor: pointer; padding: 2px; }
-.tag-badge {
-    font: 700 11px 'Nunito', ui-rounded, system-ui, sans-serif;
-    color: var(--orange-deep);
-    background: var(--orange-wash);
-    border-radius: 8px;
-    padding: 3px 8px;
-    width: fit-content;
-    margin-top: 8px;
+.chip, .game-card, .card-open, .card-delete, .card-menu button { transition: transform 0.3s cubic-bezier(0.3, 1.7, 0.5, 1), box-shadow 0.2s, background 0.2s; }
+@media (prefers-reduced-motion: no-preference) {
+:is(.chip, .game-card, .card-open, .card-delete, .card-menu button):hover { transform: translateY(-2px); }
 }
+/* A lifted card stays above its neighbors, so its menu does too. */
+.game-card:is(:hover, :focus-within) { z-index: 1; }
 
-/* ── Detail ── */
-.detail-toolbar {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 20px 0;
-}
-.detail-toolbar h1 { font: 800 16px 'Nunito', ui-rounded, system-ui, sans-serif; margin: 0; }
-.detail-body { flex: 1; display: flex; gap: 28px; padding: 16px 20px 20px; min-height: 0; }
+/* Game detail */
+#view-detail .games-main { padding-top: 28px; gap: 20px; }
+.detail-body { flex: 1 0 auto; display: flex; flex-wrap: wrap; gap: 40px; }
 .detail-preview {
-    flex: 1;
+    position: relative;
+    flex: 1 1 611px;
     min-width: 0;
-    border-radius: 16px;
     display: flex;
     align-items: center;
     justify-content: center;
-    overflow: auto;
-    padding: 12px;
+    background: var(--page-app);
+    border: 1.5px solid var(--border);
+    border-radius: 34px;
 }
-.detail-preview.has-sim {
-    background: #fff;
-    align-items: stretch;
-    padding: 0;
-}
+/* The simulator reads --wand-art-width to know it is a preview. It has its
+   own 24px padding; the negative margin only gives a tall game more room. */
 .detail-preview sim-room {
     flex: 1;
     min-width: 0;
-    --wand-art-width: 140px;
+    --wand-art-width: 224px;
+    --wand-bg: transparent;
+    --wand-shadow: none;
+    --wand-radius: 0;
 }
-.detail-preview-empty {
-    margin: 0;
-    text-align: center;
-    font: 12px ui-monospace, monospace;
-    color: var(--ink-soft);
+.detail-preview sim-room:not([advanced]) { margin-block: -10px; }
+/* A simulator pop-up (z-index 9) dims the whole panel. At 768px and below the
+   simulator centers it on the window and dims the window itself. */
+@media (min-width: 769px) {
+    .detail-preview.has-popup sim-room { --ov-scrim: transparent; }
+    .detail-preview.has-popup::after {
+        content: '';
+        position: absolute;
+        inset: -1.5px;
+        z-index: 8;
+        border-radius: inherit;
+        background: rgba(29, 27, 32, 0.42);
+    }
 }
-.detail-side { width: 280px; display: flex; flex-direction: column; gap: 14px; flex: none; }
-.detail-desc { font: 14px/1.5 'Nunito', ui-rounded, system-ui, sans-serif; color: var(--ink-soft); }
-.back-link {
-    font: 16px 'Nunito', ui-rounded, system-ui, sans-serif;
-    color: var(--ink-soft);
-    cursor: pointer;
-    border: none;
-    background: none;
-    padding: 4px 8px;
+.detail-preview-empty { margin: 0; padding: 24px; text-align: center; font: var(--text-body); color: var(--ink-soft); }
+.detail-side { flex: 1 1 360px; min-width: 0; max-width: 440px; display: flex; flex-direction: column; gap: 18px; justify-content: center; }
+.detail-thumb { display: flex; }
+.detail-thumb .thumb5 { grid-template-columns: repeat(5, 16px); grid-auto-rows: 16px; padding: 14px; border-radius: 18px; }
+.detail-desc { margin: 0; font: 400 20px/30px var(--font-body); }
+.detail-devices { margin: 0; font: 800 14px/18px var(--font-body); color: var(--sky-ink); }
+.tag-badge {
+    width: fit-content;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--orange-wash);
+    color: var(--orange-deep);
+    font: var(--text-label);
 }
+.detail-side :is(.btn-primary, .btn-secondary) { height: 56px; font-size: 17px; }
+.detail-side [data-icon] { display: flex; }
 
 /* ── Workspace ── */
 .ws-body { display: flex; flex: 1; min-height: 0; }
@@ -1925,6 +1994,9 @@ body:not(.ui-advanced) .connect-tiles { grid-template-columns: minmax(0, 1fr); }
     .header-actions { width: 100%; justify-content: flex-end; gap: 8px; }
     .splash-inner { padding: 32px 24px 40px; gap: 32px; }
     .splash-main, .splash-scene { flex-basis: 100%; }
+    .games-main, #view-detail .games-main { --games-pad: 16px; padding-block: 24px 32px; }
+    .gallery-toolbar h1, .detail-toolbar h1 { font-size: 32px; line-height: 40px; }
+    .gallery-search { width: 100%; }
 }
 @media (max-width: 520px) {
     .splash-title { font: var(--text-display); }
@@ -2248,119 +2320,11 @@ body:not(.chat-fresh) .preview-col { animation: sim-in 0.35s ease-out; }
 .ng-idea:nth-child(3n + 2) .ng-tile { background: var(--mint-wash); color: var(--mint-deep); }
 .ng-idea:nth-child(3n) .ng-tile { background: var(--orange-wash); color: var(--orange-deep); }
 
-/* ======================================================================
-   My games and Example games (design board "Saved games"): the gallery
-   view's own header and the one game card both lists use
-   ====================================================================== */
-#view-gallery .gallery-toolbar { padding: 24px 28px; }
-/* Category chips line up with the cards and keep a gap above them. */
-#gallery-chips { padding: 0 28px 18px; }
-#gallery-search {
-    width: 340px;
-    border: 1.5px solid var(--border);
-    border-radius: 20px;
-    padding: 12px 18px;
-}
-.gallery-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 20px;
-    padding: 0 28px 28px;
-}
-.game-card {
-    padding: 0;
-    border-radius: 22px;
-    overflow: visible;
-    display: flex;
-    flex-direction: column;
-    cursor: default;
-    position: relative;
-}
-.game-card .game-thumb {
-    height: 132px;
-    margin: 0;
-    border-radius: 22px 22px 0 0;
-    align-items: center;
-    justify-content: center;
-}
-.game-card .thumb5 {
-    grid-template-columns: repeat(5, 15px);
-    grid-auto-rows: 15px;
-    gap: 3px;
-    background: var(--screen);
-    padding: 8px;
-    border-radius: 10px;
-}
-.game-card .thumb5 i { border-radius: 3px; background: var(--pixel-off); }
-.game-card .card-body { padding: 14px 16px 6px; display: flex; flex-direction: column; gap: 4px; }
-.game-card h3 { margin: 0; }
-.game-card p { margin: 0; color: var(--ink-soft); }
-.game-card .card-devices { color: var(--ink-soft); }
-/* Two lines at most, and always two lines tall, so cards line up. */
-.game-card .card-note {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    line-height: 1.4;
-    min-height: 2.8em;
-}
-.game-card .card-actions { position: relative; padding: 8px 16px 14px; display: flex; gap: 8px; align-items: center; }
-.game-card .card-open {
-    flex: 1;
-    border: 0;
-    border-radius: 14px;
-    padding: 11px;
-    background: var(--sky-wash);
-    color: var(--sky-ink);
-    cursor: pointer;
-}
-.game-card .card-more {
-    width: 44px;
-    height: 44px;
-    flex: none;
-    border-radius: 14px;
-    border: 1.5px solid var(--border);
-    background: #fff;
-    color: var(--ink-soft);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-}
-.card-menu {
-    position: absolute;
-    right: 16px;
-    bottom: 64px;
-    z-index: 5;
-    min-width: 150px;
-    background: #fff;
-    border: 1.5px solid var(--border);
-    border-radius: 14px;
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
-    padding: 6px;
-    display: flex;
-    flex-direction: column;
-}
-.card-menu.hidden { display: none; }
-.card-menu button {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    border: 0;
-    background: none;
-    border-radius: 10px;
-    padding: 10px 12px;
-    color: var(--ink);
-    cursor: pointer;
-    text-align: left;
-}
-.card-menu button:hover { background: var(--page-app); }
-
 /* ---- Type sizes for the elements above, matched to the app's scale ---- */
-.dcard button, .game-card button, .connect-tile, .dstatus { font: 700 13px 'Nunito', ui-rounded, system-ui, sans-serif; }
+.dcard button, .connect-tile, .dstatus { font: 700 13px 'Nunito', ui-rounded, system-ui, sans-serif; }
 #send-sending h2 { font: 800 18px 'Nunito', ui-rounded, system-ui, sans-serif; }
-.dcard .dname span, .game-card p, .game-card .card-devices, .send-next-head div span { font: 12px 'Nunito', ui-rounded, system-ui, sans-serif; }
-.dcard .dname b, .game-card h3, .send-next-head b { font: 800 14px 'Nunito', ui-rounded, system-ui, sans-serif; }
+.dcard .dname span, .send-next-head div span { font: 12px 'Nunito', ui-rounded, system-ui, sans-serif; }
+.dcard .dname b, .send-next-head b { font: 800 14px 'Nunito', ui-rounded, system-ui, sans-serif; }
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
