@@ -230,7 +230,8 @@ class StickSense(Sense):
         self.board.on_line = self._line
 
     def start(self):
-        mpremote(self.board.port, "run", "--no-follow", os.path.join(HERE, "stick_sense.py"))
+        mpremote(self.board.port, "run", "--no-follow", os.path.join(HERE, "stick_sense.py"),
+                 timeout=180)       # a busy M5 board took 85 s to break into
         self.info = self.board.open()
         self.board.sync()
         return self.info

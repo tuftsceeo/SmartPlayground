@@ -122,4 +122,4 @@ separate them, repeat a run with `--interval-ms 15` and compare.
 | `auto_run.py` | Laptop | The unattended run; see `AUTO_RUN.md` |
 | `scoring.py` | Laptop | Decides seen, skipped or unclear, and writes the summary |
 | `benchlib.py` | Laptop | USB links, clock matching, sensor data |
-| `fake_boards.py`, `test_*.py` | Laptop | Off-device tests: `python3 run_tests.py` (about two minutes) |
+| `fake_boards.py`, `test_*.py` | Laptop | Off-device tests: `python3 run_tests.py` (about a minute) |

@@ -8,22 +8,23 @@ It also counts presses our current driver loses.
 ## Physical setup (a person, about 10 minutes)
 
 **Parts:** a laptop, a XIAO ESP32-C6 with only MicroPython v1.28.0 on it, an M5 StickS3, the Dexter light and
-colour sensor, one charged Splat, a Grove cable you can modify, a dark cloth or box, two USB data cables.
+colour sensor, one charged Splat, a Grove cable, a dark cloth or box, two USB data cables.
 
-**Why the red wire moves:** the Stick's Grove port supplies 5 V. The sensor board accepts 3.3 V or 5 V, but its
-data lines probably follow its supply, and the Stick's data pins are 3.3 V parts. On 3.3 V, nothing goes over 3.3 V.
+**Sensor power:** the sensor plugs straight into the Stick, so it runs on 5 V and every command needs
+`--grove-5v`. From photos of the board, its data lines are probably pulled up to 5 V through 10 kOhm. The Stick's
+pins are 3.3 V parts, so this is out of spec, at roughly 0.15 mA per pin. The user chose this on 2026-12-23.
+The in-spec alternative: move the cable's red wire to the C6's `3V3` pin, join C6 and Stick `GND`, and leave out
+`--grove-5v`.
 
 1. **Unplug** both boards from USB.
-2. **Free** the red wire from the Stick end of the Grove cable. Leave black, white and yellow in the plug.
-3. **Connect** that red wire to the C6's `3V3` pin. Not `5V`.
-4. **Add** a wire from the C6's `GND` to the black Grove wire (or any Stick `GND`).
-5. **Plug** the Grove cable into the sensor and the Stick.
-6. **Lay** the sensor face down on the part of the Splat that lights up, and tape it there.
-7. **Put** the Stick beside the Splat, not under the cloth's folds, so its microphone hears the notes.
-8. **Cover** the Splat and sensor so no room light gets in.
-9. **Switch off** every other Splat and every Splat companion nearby.
-10. **Plug** both boards into the same laptop. Unplug other USB boards. Quit Thonny and browser tabs using USB.
-11. **Stay** for the preflight (about 2 minutes). Then leave the room, quiet and with the door shut.
+2. **Unplug** the card reader from the Stick, if it was a Broadcast Box.
+3. **Plug** the Grove cable into the sensor and the Stick.
+4. **Tape** the sensor face down (the side with the white LED) on the part of the Splat that lights up.
+5. **Put** the Stick beside the Splat, clear of the cloth, so its microphone hears the notes.
+6. **Cover** the Splat and sensor so no room light gets in.
+7. **Switch off** every other Splat and every Splat companion nearby.
+8. **Plug** both boards into the same laptop. Unplug other USB boards. Quit Thonny and browser tabs using USB.
+9. **Stay** for the preflight (about 2 minutes). Then leave the room, quiet and with the door shut.
 
 It plays two notes over and over for about 10 minutes. Animal sounds are sent at volume 0.
 
@@ -34,11 +35,22 @@ cd Bag3/Code/Experiments/SuperSplatCompanion/bench
 python3 -m pip install mpremote numpy
 python3 run_tests.py
 python3 splat_bench.py ports
-python3 auto_run.py --c6 PORT --stick PORT --preflight
-python3 auto_run.py --c6 PORT --stick PORT
+python3 stick_check.py park PORT          # the Stick
+python3 auto_run.py --c6 PORT --stick PORT --grove-5v --preflight
+python3 auto_run.py --c6 PORT --stick PORT --grove-5v
 ```
 
-On a Mac put `caffeinate -i` before the last command, so the laptop does not sleep.
+**A Stick that was a Broadcast Box:** `park` renames its `main.py` to `main_parked.py`, puts a one-line stub in
+its place and restarts it, so the Box program does not hold the radio, microphone and Grove port. Nothing else on
+it changes: the bench program runs from memory. When finished:
+
+```bash
+python3 stick_check.py restore PORT       # the Stick is a Broadcast Box again
+```
+
+Then unplug the sensor and plug the card reader back in.
+
+On a Mac put `caffeinate -i` before the last `auto_run.py` command, so the laptop does not sleep.
 
 | Part of the full run | About |
 |---|---|
@@ -54,13 +66,13 @@ On a Mac put `caffeinate -i` before the last command, so the laptop does not sle
 - **Exit code:** 0 all parts good, 1 some failed or VOID, 2 nothing usable.
 - **Results:** `runs/<time>_auto/`: `summary.md`, `commands_*.csv`, `raw_*.txt`.
 - **Precision:** about 60 pairs per gap. No misses then means a true miss rate under about 5 %, not zero.
-- **Never use `--grove-5v`** unless a person measured the sensor's data lines at 3.3 V with 5 V power.
+- **After a crash** the Stick can keep its Grove 5 V on: `python3 stick_check.py grove-off PORT`.
 
 ## If the preflight fails
 
 | Message | Check |
 |---|---|
-| Colour sensor NOT found | Red wire on `3V3`, shared ground, white and yellow seated in the Stick's plug |
+| Colour sensor NOT found | Is `--grove-5v` there? Are both ends of the Grove cable fully in? |
 | Sensor does not see the Splat | Sensor position; is another Splat on? |
 | A colour reads too close to dark | Sensor position, cover |
 | Not loud enough over the room | Move the Stick closer; quieter room |

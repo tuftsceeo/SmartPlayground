@@ -20,7 +20,7 @@ def one(name):
 
 
 names = sorted(ids(unittest.defaultTestLoader.discover(HERE, "test_*.py")))
-with ThreadPoolExecutor(4) as pool:         # timing tests: do not crowd the computer
+with ThreadPoolExecutor(8) as pool:         # timing tests: do not crowd the computer
     results = list(pool.map(one, names))
 bad = [r for r in results if r[1]]
 for name, code, text in results:

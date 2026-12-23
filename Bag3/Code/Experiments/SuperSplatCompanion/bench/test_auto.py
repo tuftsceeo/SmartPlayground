@@ -4,12 +4,14 @@ import os
 import tempfile
 import types
 import unittest
+from unittest import mock
 
 import auto_run as ar
 import scoring
 import splat_bench as sb
+import test_stick
 from benchlib import BenchError
-from fake_boards import FakeSplat
+from fake_boards import FakeSplat, FakeStick
 from test_bench import FakeSense, connect
 
 
@@ -126,6 +128,19 @@ class Auto(unittest.TestCase):
         rig.c6.scan = lambda: [{"i": 0, "rssi": -40}, {"i": 1, "rssi": -50}]
         with self.assertRaises(BenchError):
             rig.connect()
+
+    def test_grove_power(self):
+        for on in (True, False):
+            stick = FakeStick()
+            sense = test_stick.connect(stick)
+            sense.start = lambda: sense.info
+            rig = ar.Rig("fake", "fake", tempfile.mkdtemp(), grove_5v=on)
+            with mock.patch.object(ar.benchlib, "StickSense", lambda *a: sense), \
+                    mock.patch.object(sb, "C6"):
+                rig.open()
+            self.assertEqual((stick.grove, rig.sensor), (on, on))
+            sense.close()
+            self.assertFalse(stick.grove)       # put back as it was found
 
     def test_out_of_time(self):
         got = ar.run_all(self.rig(), [("look", ar.look_part)], 0)

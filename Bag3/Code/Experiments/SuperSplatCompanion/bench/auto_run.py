@@ -6,7 +6,7 @@
 Asks nothing. The colour sensor picks the Splat it is lying on. Exit code: 0 all parts good,
 1 some parts failed or VOID, 2 nothing usable. Results: bench/runs/<time>_auto/summary.md.
 
-Never switches on the Stick's Grove 5 V output unless --grove-5v is given (see README, wiring).
+Never switches on the Stick's Grove 5 V output unless --grove-5v is given (see AUTO_RUN.md).
 Never sends soundOff, allTasksOff or the untested commands.
 """
 import argparse
@@ -286,7 +286,7 @@ def main():
     p.add_argument("--preflight", action="store_true", help="connect and calibrate only")
     p.add_argument("--minutes", type=float, default=30)
     p.add_argument("--grove-5v", action="store_true",
-                   help="power the sensor from the Stick's Grove 5 V. Only after measuring its data lines at 3.3 V")
+                   help="the sensor is plugged straight into the Stick: switch on its Grove 5 V (AUTO_RUN.md)")
     p.add_argument("--controls", type=int, default=10)
     p.add_argument("--taps", type=int, default=40)
     p.add_argument("--seed", type=int, default=random.randrange(10 ** 6))

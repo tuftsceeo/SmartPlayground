@@ -5,6 +5,8 @@
   python3 stick_check.py all PORT           sensor, colours, microphone, then both at once
   python3 stick_check.py live PORT          live colour readings until Ctrl-C
   python3 stick_check.py grove-off PORT     switch the Stick's Grove 5 V off after a crash
+  python3 stick_check.py park PORT          stop the Stick's own program (a Broadcast Box) starting
+  python3 stick_check.py restore PORT       put its own program back
 
 Needs: pip install mpremote numpy. Results go to bench/runs/.
 """
@@ -18,7 +20,8 @@ import wave
 
 import numpy as np
 
-from benchlib import BenchError, StickSense, list_ports, new_run_dir, yes
+from benchlib import BenchError, StickSense, list_ports, mpremote, new_run_dir, yes
+from splat_bench import mpremote_reset
 
 WARM_UP_S = 1.5         # the ES8311 can return zeros for about 1 s after power-up
 GROVE_WARNING = """
@@ -30,6 +33,59 @@ BEFORE THE SENSOR IS PLUGGED IN
      and measure SDA and SCL against GND. Each should read about 3.3 V, not 5 V.
   No marking and no measurement: stop here.
 """
+
+
+# On the Stick. The stub keeps UIFlow2's normal start and then leaves the prompt free.
+PARK = """
+import os
+os.chdir('/flash')
+names = os.listdir()
+if 'main_parked.py' in names:
+    print('PARK already parked')
+elif 'main.py' in names:
+    os.rename('main.py', 'main_parked.py')
+    with open('main.py', 'w') as f:
+        f.write('# Bench stub. The real program is main_parked.py\\n')
+    print('PARK parked')
+else:
+    print('PARK no main.py, nothing to park')
+"""
+RESTORE = """
+import os
+os.chdir('/flash')
+names = os.listdir()
+if 'main_parked.py' in names:
+    if 'main.py' in names:
+        os.remove('main.py')
+    os.rename('main_parked.py', 'main.py')
+    print('PARK restored')
+else:
+    print('PARK nothing parked, nothing changed')
+"""
+
+
+def swap_program(port, code, wait_s=90):
+    """Run PARK or RESTORE, then restart the Stick. Nothing but main.py changes."""
+    out = mpremote(port, "exec", code, timeout=180)     # breaking into a busy M5 board took 85 s
+    said = [x[5:] for x in out.splitlines() if x.startswith("PARK ")]
+    if not said:
+        raise BenchError("Unexpected answer from the Stick: %r" % out)
+    print("Stick: %s." % said[0])
+    mpremote_reset(port)
+    if code != PARK:
+        print("Restarted. A Broadcast Box needs over 20 s to start.")
+        return
+    end = time.time() + wait_s          # the USB port goes away and comes back
+    while True:
+        try:
+            mpremote(port, "exec", "print('up')")
+            print("Restarted and ready.")
+            return
+        except BenchError as e:
+            if time.time() > end:
+                raise BenchError("The Stick did not come back on %s. Is it under another port name now?\n%s"
+                                 % (port, e))
+            time.sleep(3)
 
 
 def rate_stats(times, start, end):
@@ -186,7 +242,7 @@ def check_both(sense, alone, report):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("what", choices=["ports", "mic", "all", "live", "grove-off"])
+    p.add_argument("what", choices=["ports", "mic", "all", "live", "grove-off", "park", "restore"])
     p.add_argument("port", nargs="?")
     a = p.parse_args()
     if a.what == "ports":
@@ -194,6 +250,9 @@ def main():
         return
     if not a.port:
         p.error("name the Stick's port (see: python3 stick_check.py ports)")
+    if a.what in ("park", "restore"):
+        swap_program(a.port, PARK if a.what == "park" else RESTORE)
+        return
     out = new_run_dir("stick_" + a.what)
     report = {}
     sense = StickSense(a.port, os.path.join(out, "raw_stick.txt"))

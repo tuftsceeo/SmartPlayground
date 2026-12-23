@@ -1,4 +1,6 @@
 """Bag3 experiment: super splat companion bench. Off-device test of Tool 1. Run: python3 test_stick.py"""
+import contextlib
+import io
 import os
 import tempfile
 import time
@@ -62,6 +64,34 @@ class StickTest(unittest.TestCase):
         report = {}
         self.assertFalse(stick_check.check_mic(s, tempfile.mkdtemp(), report))
         s.close()
+
+    def test_park_and_restore(self):
+        d = tempfile.mkdtemp()
+
+        def run(code):
+            out = io.StringIO()
+            here = os.getcwd()
+            try:
+                with contextlib.redirect_stdout(out):
+                    exec(code.replace("/flash", d), {})
+            finally:
+                os.chdir(here)
+            return out.getvalue().strip()
+
+        def main():
+            with open(os.path.join(d, "main.py")) as f:
+                return f.read()
+        self.assertIn("nothing to park", run(stick_check.PARK))
+        with open(os.path.join(d, "main.py"), "w") as f:
+            f.write("box")
+        self.assertEqual(run(stick_check.PARK), "PARK parked")
+        self.assertEqual(main().count("\n"), 1)
+        self.assertTrue(main().startswith("#"))
+        self.assertEqual(run(stick_check.PARK), "PARK already parked")
+        self.assertEqual(run(stick_check.RESTORE), "PARK restored")
+        self.assertEqual((main(), os.listdir(d)), ("box", ["main.py"]))
+        self.assertIn("nothing changed", run(stick_check.RESTORE))
+        self.assertEqual(main(), "box")
 
     def test_verdicts(self):
         flat = stick_check.audio_stats([0] * 16000, 16000, 1)
