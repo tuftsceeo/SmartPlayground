@@ -2042,7 +2042,10 @@ body.ui-advanced .plug-tile.advanced-only { display: flex !important; }
     display: flex;
     flex-direction: column;
     min-height: 0;
+    max-height: 65vh;
 }
+/* The open code drawer ends where the logs start: leave it room for the code. */
+body:has(#code-drawer:not(.hidden)) #serial-log-panel { max-height: 40vh; }
 .serial-log-resizer {
     height: 10px;
     margin-top: -5px;
@@ -2137,8 +2140,8 @@ body.ui-advanced .plug-tile.advanced-only { display: flex !important; }
     body:not(.ui-advanced) #preview-panel sim-room { --sim-zoom: 0.55; }
     /* Advanced mode has more under the wand, and the logs take height: the two scroll together. */
     body.ui-advanced .ws-body { overflow-y: auto; }
-    body.ui-advanced .ws-body:not(.no-sim) > .preview-col:not(:has(> .icons-view:not(.hidden))) { flex-shrink: 0; min-height: 40vh; }
-    body.ui-advanced .chat-col { flex-shrink: 0; }
+    body.ui-advanced .ws-body:not(.no-sim) > .preview-col:not(:has(> .icons-view:not(.hidden))) { min-height: 200px; }
+    body.ui-advanced .chat-col { flex: 1 0 36vh; } /* not its content's height: a long chat scrolls in its own box */
     .ws-resizer { display: none; }
     .ws-titlebar { flex-wrap: wrap; }
     .ws-titlebar-game { flex-basis: 100%; }

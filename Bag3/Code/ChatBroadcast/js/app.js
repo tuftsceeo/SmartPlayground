@@ -883,6 +883,8 @@ class App {
             return;
         }
         requestAnimationFrame(() => {
+            // css/app.css caps the height; the arrow keys count from this one.
+            if (parseFloat(panel.style.height) > panel.offsetHeight) panel.style.height = `${panel.offsetHeight}px`;
             document.body.style.setProperty('--log-height', `${panel.offsetHeight}px`);
         });
     }
@@ -941,6 +943,8 @@ class App {
                 this.reserveSerialPadding();
             });
         });
+        // The cap changes with the window and when the code drawer opens.
+        new ResizeObserver(() => this.reserveSerialPadding()).observe(panel);
         initSerialSplit({
             onResize: () => this.reserveSerialPadding(),
             onOpenChange: (open) => {

@@ -325,6 +325,59 @@ await t("Advanced: the detail preview and its pop-up are centered", { mode: "adv
     for (const d of await off.jsonValue()) assert.ok(d <= 1, `off by ${d}`);
 });
 
+for (const [w, h] of [[390, 844], [768, 1024]]) {
+    await t(`${w}x${h}: a long chat scrolls in its own box, the message box stays in the window`, {
+        mode: "advanced", viewport: { width: w, height: h } }, async (app, page) => {
+        // No scrollIntoView here: this is what the window shows by itself.
+        const shown = (sel) => page.waitForFunction((sel) => {
+            const r = document.querySelector(sel).getBoundingClientRect();
+            return r.top >= 0 && r.bottom <= innerHeight && document.querySelector(".ws-body").scrollTop === 0;
+        }, sel);
+        await app.newGame();
+        await shown("#user-input");
+        await app.freezeDanceChat();
+        await app.simRunning();
+        await shown("#user-input");
+        app.replies.push(Array(40).fill("A paragraph of a long answer.").join("\n\n"));
+        await app.send("Tell me more.");
+        await page.waitForFunction(() => {
+            const c = document.getElementById("chat-box");
+            return c.scrollHeight > 2 * c.clientHeight && c.scrollTop + c.clientHeight >= c.scrollHeight - 2;
+        });
+        await shown("#user-input");
+        await shown("#btn-send");
+    });
+}
+
+for (const [w, h] of [[390, 844], [820, 600], [1440, 900]]) {
+    await t(`${w}x${h}: the tallest logs leave the drawer room for the code, also in a shorter window`, {
+        mode: "advanced", viewport: { width: w, height: h } }, async (app, page) => {
+        await app.freezeDanceChat();
+        await app.simRunning();
+        await developer(app, page);
+        await page.click('.log-tab[data-log="serial"]');
+        await page.focus("#serial-log-resizer");
+        for (let i = 0; i < 20; i++) await page.keyboard.press("ArrowUp");
+        const alone = await height(page);
+        assert.ok(alone > h * 0.6, `logs ${alone}`);
+        await page.getByRole("button", { name: "View code" }).last().dispatchEvent("click");
+        await app.waitFor("code-drawer");
+        const room = () => page.waitForFunction(() => {
+            const code = document.getElementById("code-editor-container").getBoundingClientRect();
+            const logs = document.getElementById("serial-log-panel").getBoundingClientRect();
+            return code.height >= 200 && code.bottom <= logs.top;
+        });
+        await room();
+        await page.setViewportSize({ width: w, height: 600 });
+        await room();
+        // The first arrow press already makes the logs shorter.
+        const was = await height(page);
+        await page.focus("#serial-log-resizer");
+        await page.keyboard.press("ArrowDown");
+        assert.ok(await height(page) < was);
+    });
+}
+
 // -- Everything open, at several sizes --------------------------------------
 
 /** Each control, scrolled to, is inside the window and gets a click at its middle. */
