@@ -23,11 +23,13 @@ import { readFile } from "node:fs/promises";
 import { existsSync, mkdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { deepEqual } from "node:assert/strict";
 import { dirname, resolve, extname, join, sep } from "node:path";
 import { tmpdir } from "node:os";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const SERVE_ROOT = resolve(HERE, "../..");          // Bag3/Code
+const FLASHER_LISTS = resolve(SERVE_ROOT, "../../Live_Page/Flasher/js/devices.js");
 const PAGE = "/ChatBroadcast/index.html";
 export const PASS = "testpass";
 const FAKE_KEY = "sk-ant-fake-key";
@@ -238,9 +240,9 @@ export const HOST_ID = "7a3f";
 export const NEARBY_WANDS = [
     { mac: "A0:B7:65:3F:A2:1C", kind: "wand", battery: 88, rssi: -50, g: [], cls: HOST_ID, nk: "PIP", v: "0.2.0" },
     { mac: "A0:B7:65:91:C0:D4", kind: "wand", battery: 64, rssi: -60, g: [], cls: HOST_ID, v: "0.2.0" },
-    { mac: "A0:B7:65:55:AB:10", kind: "wand", battery: 41, rssi: -60, g: [], v: "0.2.0" },
-    { mac: "A0:B7:65:07:E2:F9", kind: "wand", battery: 72, rssi: -60 },
-    { mac: "A0:B7:65:C4:D8:8E", kind: "wand", battery: 50, rssi: -75, g: [], cls: "beef", v: "0.2.0" },
+    { mac: "A0:B7:65:55:AB:10", kind: "wand", battery: 41, rssi: -80, g: [], v: "0.2.0" },
+    { mac: "A0:B7:65:07:E2:F9", kind: "wand", battery: 72, rssi: -50 },
+    { mac: "A0:B7:65:C4:D8:8E", kind: "wand", battery: 50, rssi: -60, g: [], cls: "beef", v: "0.2.0" },
 ];
 
 // -- Runs in the page before the app ----------------------------------------
@@ -379,6 +381,11 @@ export async function openApp(browser, o) {
         if (url.includes("esm.sh/")) return route.fulfill({ contentType: "text/javascript", body: CM_STUB });
         if (url.includes("encrypted_key.txt")) return route.fulfill({ contentType: "text/plain", body: xorB64(FAKE_KEY, PASS) });
         if (url.startsWith("https://api.anthropic.com/v1/messages")) return app._answer(route);
+        // Flasher's lists, from this repo. flasher: false is a site that does not answer.
+        if (url.endsWith("/Flasher/js/devices.js") && o.flasher !== false) {
+            return route.fulfill({ contentType: "text/javascript", headers: { "Access-Control-Allow-Origin": "*" },
+                body: await readFile(FLASHER_LISTS, "utf8") });
+        }
         if (o.web && REAL_WEB.test(url)) return route.continue();
         const py = url.match(/\/pyodide\/v[\d.]+\/full\/([^?]+)/);
         if (py && o.pyodide) {
@@ -524,4 +531,37 @@ export class App {
     }
 
     async close() { await this.page.context().close(); }
+}
+
+/**
+ * The pop-up is inside the window, nothing in it is cut off sideways, and
+ * every button is on screen and gets its own click, with a long error message
+ * at the bottom of the page. Lists that scroll by themselves are scrolled to it.
+ */
+export async function fits(page, id, { scrolls = false } = {}) {
+    const why = await page.evaluate(({ id, scrolls }) => {
+        const t = document.getElementById("toast");
+        t.className = "toast error";
+        t.textContent = "The teacher hub isn't answering. If it stays quiet, try Restart the teacher hub.";
+        const card = document.querySelector(`#${id} .overlay-card`), r = card.getBoundingClientRect();
+        const bad = [];
+        if (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight) bad.push(`outside: ${r.left} ${r.top} ${r.right} ${r.bottom}`);
+        if (card.scrollWidth > card.clientWidth) bad.push(`cut off sideways by ${card.scrollWidth - card.clientWidth}`);
+        if (!scrolls && card.scrollHeight > card.clientHeight) bad.push(`scrolls by ${card.scrollHeight - card.clientHeight}`);
+        const x = card.querySelector(".overlay-close-x"), xr = x.getBoundingClientRect();
+        for (const b of card.querySelectorAll("button, input, a")) {
+            const o = b.getBoundingClientRect();
+            if (b !== x && o.width && o.left < xr.right && o.right > xr.left && o.top < xr.bottom - 0.5 && o.bottom > xr.top) bad.push(`the close button overlaps ${b.id || b.className}`);
+            if (!b.getClientRects().length || b.disabled || b.closest("#tag-checklist-list")) continue;
+            if (scrolls || b.closest(".dist-cards, .dist-replace")) b.scrollIntoView({ block: "nearest" });
+            const q = b.getBoundingClientRect();
+            for (const y of [q.top + 3, q.top + q.height / 2, q.bottom - 3]) {
+                const hit = document.elementFromPoint(q.left + q.width / 2, y);
+                if (!b.contains(hit)) bad.push(`${b.id || b.className} is covered by ${hit?.id || hit?.className}`);
+            }
+        }
+        t.className = "toast hidden";
+        return bad;
+    }, { id, scrolls });
+    deepEqual(why, [], `${id} at ${page.viewportSize().width}x${page.viewportSize().height}`);
 }

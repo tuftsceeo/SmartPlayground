@@ -1,5 +1,5 @@
 /**
- * distribute.js — "Distribute code" overlay for a Broadcast Dial.
+ * distribute.js — "Distribute code" overlay for the teacher hub (Broadcast Box or Dial).
  *
  * After a send, the Dial scans for nearby wands and stations
  * (`fleet.scan` → `status_report` … `status_done`), the user picks devices,
@@ -401,7 +401,7 @@ const STATUS_TEXT = {
   done: "Ready",
   failed: "Failed",
 };
-const STATUS_GLYPH = { queued: "spinner", pulling: "download", done: "check", failed: "warning" };
+const STATUS_GLYPH = { queued: "refresh", pulling: "refresh", done: "circle-check", failed: "warning" };
 
 /** "Games 2 of 3: a (host game), b" for a card; "" if the device does not report slots. */
 export function slotsText(games, slug) {
@@ -421,6 +421,40 @@ export function unfitText(kind, simple) {
 /** Why a device is greyed out: firmware from before game slots. */
 export const NEEDS_UPDATE_TEXT = "Needs a firmware update before it can get new games.";
 
+/** Why a send to one device failed: dist_progress `why` in words. Any other code shows as it is. */
+const WHY_TEXT = {
+  needs_update: NEEDS_UPDATE_TEXT,
+  no_ack: "It did not answer.",
+  timeout: "It did not answer in time.",
+  radio_off: "The teacher hub's radio went off.",
+  cancelled: "The send was canceled.",
+};
+
+/** The public Flasher (README.md). It lists the versions and devices a person can pick. */
+export const FLASHER_URL = "https://tuftsceeo.github.io/SmartPlayground/Flasher/";
+let flasherLists = null;
+/** Flasher's own VERSIONS and DEVICES, or null when its site can't be read. */
+function loadFlasherLists() {
+  flasherLists ||= import(`${FLASHER_URL}js/devices.js`).catch(() => { flasherLists = null; return null; });
+  return flasherLists;
+}
+
+/**
+ * What to pick in Flasher for a status_report kind, from Flasher's own lists:
+ * {version: {label, ref}, device: {id, label, chip}}, or null when not known.
+ * Only Bag3 firmware reports a kind, so where Flasher names a Bag3 version or
+ * device, that is the one.
+ */
+export function flasherPicks(kind, lists) {
+  const bag3 = (x) => /^Bag3\b/.test(x.label);
+  const devices = (lists?.DEVICES || []).filter((d) => kind && (d.hubTypeValue === kind || d.hubTypeAlias === kind));
+  const device = devices.find(bag3) || (devices.length === 1 ? devices[0] : null);
+  const version = (lists?.VERSIONS || []).find(bag3);
+  if (!device || !version) return null;
+  return { version: { label: version.label, ref: version.ref },
+    device: { id: device.id, label: device.label, chip: device.blurb?.match(/XIAO ESP32-\w+/)?.[0] || "" } };
+}
+
 /** Card icon for a status_report kind. */
 function kindIcon(kind) {
   if (kind === "wand") return "wand";
@@ -432,11 +466,10 @@ function kindIcon(kind) {
 
 /** Card icon: the device's ID shape in its ID colour when both are set. A Splat
  * companion always gets its own icon; its ID is the 3-colour code beside the name. */
-function rowIcon(r, color) {
+function rowIcon(r) {
   if (r.sh && r.co && KINDS[r.kind]?.prefix !== "S") return gameIconThumb({ shape: `SHAPE_${r.sh}`, color: r.co });
-  return `<span class="dicon" style="color:${color}">${iconSvg(kindIcon(r.kind), { size: 36, strokeWidth: 2 })}</span>`;
+  return `<span class="dicon">${iconSvg(kindIcon(r.kind), { size: 22 })}</span>`;
 }
-
 
 /** LED colour name → a CSS colour for a swatch. */
 function swatch(name) {
@@ -444,6 +477,9 @@ function swatch(name) {
     TEAL: "#10b8a0", CYAN: "#18b8f0", BLUE: "#2050f0", PURPLE: "#7a30e0", MAGENTA: "#c020c0",
     PINK: "#f07ab0", WHITE: "#f4f4f4" }[name] || "#ccc";
 }
+
+/** The controls on a card. */
+const CARD_ACTS = [".dist-check", "button.dist-badge", ".dist-push", ".dist-edit", ".dist-more", ".dist-find"];
 
 /**
  * DOM controller. `app` supplies `device` (the BboxDeviceLink) and
@@ -456,9 +492,7 @@ export function isNotServing(e) {
   return /^not_serving\b/.test(e?.message ?? "");
 }
 
-export function cardScreenText(name = "Box") {
-  return `The ${name} is on a card screen — press back on it.`;
-}
+export const CARD_SCREEN_TEXT = "The teacher hub is on a card screen — press back on it.";
 
 /** fleet.scan; on not_serving, send card.exit once (back to home, radio on)
  *  and retry the scan once. Firmware without card.exit answers it with an
@@ -488,6 +522,8 @@ export class DistributeOverlay {
     this.edit = null; // {mac, nk, sh, co}: the edit pop-up is showing
     this.push = null; // {mac, slugs: Set}: the paper remote "Push games" pop-up is showing
     this.expanded = new Set(); // norm MACs whose details are open
+    this._back = null; // {mac, act} or an element: gets the focus when a pop-up closes
+    this._top = 0; // how far the list is scrolled
     this._unsub = [];
     this.el = (id) => document.getElementById(id);
     try { localStorage.removeItem(OLD_NICK_KEY); } catch {}
@@ -496,15 +532,15 @@ export class DistributeOverlay {
     this.startBtn = document.createElement("button");
     this.startBtn.type = "button";
     this.startBtn.id = "btn-dist-start";
-    this.startBtn.className = "btn-secondary hidden";
-    send.before(this.startBtn);
+    this.startBtn.className = "btn-secondary btn-compact hidden";
+    this.el("dist-run").append(this.startBtn);
     this.startBtn.addEventListener("click", () => this.start());
     // Stop: fleet.stop to the chosen Mine devices; their running game exits.
     this.stopBtn = document.createElement("button");
     this.stopBtn.type = "button";
     this.stopBtn.id = "btn-dist-stop";
-    this.stopBtn.className = "btn-secondary hidden";
-    send.before(this.stopBtn);
+    this.stopBtn.className = "btn-secondary btn-compact hidden";
+    this.el("dist-run").append(this.stopBtn);
     this.stopBtn.addEventListener("click", () => this.stop());
     this.el("btn-dist-close-x").addEventListener("click", () => this.close());
     this.el("btn-dist-rescan").addEventListener("click", () => this.scan());
@@ -512,6 +548,7 @@ export class DistributeOverlay {
       if (this.state.allFinished()) this.close();
       else this.distribute();
     });
+    for (const id of ["btn-fw-close-x", "btn-fw-back"]) this.el(id).addEventListener("click", () => this.closeUpdate());
     this.el("dist-cards").addEventListener("click", (e) => this._onCardClick(e));
     this.el("dist-replace").addEventListener("click", (e) => {
       const b = e.target.closest("button");
@@ -551,12 +588,14 @@ export class DistributeOverlay {
     this.picking = false;
     this.edit = null;
     this.push = null;
+    this._back = null;
+    this._top = 0;
     // _boxGames is the list fetched before this send; count the new game too.
     const held = (this.app._boxGames || []).map((g) => g.slug);
     const n = held.length + (held.includes(slug) ? 0 : 1);
     const note = this.el("dist-note");
     note.textContent = n > CONTROLLER_GAMES_NOTE
-      ? `The ${this.app.deviceShort?.() || "Dial"} holds ${n} games. You can delete old ones from its games list.` : "";
+      ? `The ${this.app.deviceShort?.() || "teacher hub"} holds ${n} games. You can delete old ones from its games list.` : "";
     note.classList.toggle("hidden", this.view || n <= CONTROLLER_GAMES_NOTE);
     this._setStatus(isSimple() ? "Reconnecting…" : "Waiting for the teacher hub to restart…");
     this.render();
@@ -639,8 +678,7 @@ export class DistributeOverlay {
       await scanLeavingCardScreen((cmd) => this.device.sendCmd(cmd));
     } catch (e) {
       this.state.endScan();
-      const name = this.device?.deviceInfo?.device === "broadcast_dial" ? "Dial" : "Box";
-      this._setStatus(isNotServing(e) ? cardScreenText(name)
+      this._setStatus(isNotServing(e) ? CARD_SCREEN_TEXT
         : isSimple() ? "Scan failed." : `Scan failed: ${e.message}`);
       this.toast(`Scan failed: ${e.message}`, true);
       this.render();
@@ -651,7 +689,9 @@ export class DistributeOverlay {
   async distribute(slot) {
     if (slot === undefined && this.state.slotOptions(this.slug).length) {
       this.picking = true;
+      this._back = this.el("btn-dist-send");
       this.render();
+      this.el("dist-replace").querySelector("button")?.focus();
       return;
     }
     const replace = slot === undefined ? null : this.state.replaceFor(this.slug, slot);
@@ -719,6 +759,8 @@ export class DistributeOverlay {
       if (this.expanded.has(k)) this.expanded.delete(k);
       else this.expanded.add(k);
       this.render();
+    } else if (t.closest("button.dist-badge")) {
+      this.openUpdate(row);
     } else if (t.closest(".dist-push") && grp !== "other") {
       this.openPush(row);
     } else if (grp === "other" || (this.view && !t.closest(".dist-find, .dist-edit"))) {
@@ -730,6 +772,7 @@ export class DistributeOverlay {
       this.device.sendCmd({ cmd: "fleet.find", mac })
         .catch((err) => this.toast(`Find failed: ${err.message}`, true));
     } else if (t.closest(".dist-edit") && grp === "mine") {
+      this._back = { mac, act: ".dist-edit" };
       this.edit = { mac, nk: row.nk || "", sh: row.sh || "", co: row.co || "" };
       this.render();
       this.el("dist-replace").querySelector("input")?.focus();
@@ -746,6 +789,39 @@ export class DistributeOverlay {
     }
     // extra: typed slugs and ones already on the remote but not on the controller.
     this.push = { mac: row.mac, slugs: new Set((row.gm || []).slice(0, PUSH_MAX)), extra: [...(row.gm || [])] };
+    this._back = { mac: row.mac, act: ".dist-push" };
+    this.render();
+    this.el("dist-replace").querySelector("button:enabled, input")?.focus();
+  }
+
+  /** "Needs update" on a card: the pop-up that points to Flasher. The list stays as it is behind it. */
+  async openUpdate(row) {
+    const one = KINDS[row.kind] ? kindName(row.kind).toLowerCase() : "device";
+    this._back = { mac: row.mac, act: "button.dist-badge" };
+    this.el("fw-device-icon").innerHTML = iconSvg(kindIcon(row.kind), { size: 20 });
+    const paint = (picks) => {
+      this.el("fw-title").textContent = `${displayName(row)} needs a firmware update`;
+      this.el("fw-text").textContent = `This ${one} is on older firmware`
+        + `${this.state.needsUpdate(row) ? ", so it can't get new games yet" : ""}. Flasher updates it over USB.`
+        + (picks ? " Pick the settings below when it opens." : "");
+      this.el("fw-picks").classList.toggle("hidden", !picks);
+      this.el("fw-version").textContent = picks?.version.label || "";
+      this.el("fw-device").textContent = picks ? [picks.device.label, picks.device.chip].filter(Boolean).join(" · ") : "";
+      this.el("fw-plug").textContent = `Plug the ${one} in with a USB cable, then press Connect in Flasher.`;
+      this.el("btn-fw-back").textContent = `Back to ${deviceNoun(this.state.rows)}`;
+      // Flasher does not read these yet; until it does, the person picks them.
+      this.el("btn-fw-open").href = FLASHER_URL
+        + (picks ? `?${new URLSearchParams({ version: picks.version.ref, device: picks.device.id })}` : "");
+    };
+    const forRow = this._back;
+    paint(null);
+    this.showOverlay("firmware-overlay");
+    const picks = flasherPicks(row.kind, await loadFlasherLists());
+    if (picks && this._back === forRow) paint(picks);
+  }
+
+  closeUpdate() {
+    this.hideOverlay("firmware-overlay");
     this.render();
   }
 
@@ -773,6 +849,7 @@ export class DistributeOverlay {
     if (!slug) return;
     if (!p.extra.includes(slug)) p.extra.push(slug);
     if (p.slugs.size < PUSH_MAX) p.slugs.add(slug);
+    input.value = "";
     this.render();
     this.el("dist-replace").querySelector(".dist-push-input")?.focus();
   }
@@ -801,6 +878,7 @@ export class DistributeOverlay {
   /** Push pop-up: one toggle per controller game; slugs over 16 letters can't go. */
   _renderPush() {
     const box = this.el("dist-replace");
+    const top = box.querySelector(".dist-push-list")?.scrollTop || 0;
     const p = this.push;
     const row = this.state._row(p.mac);
     const games = (this.app._boxGames || []).map((g) => ({ slug: g.slug, name: g.name || g.slug }))
@@ -824,6 +902,7 @@ export class DistributeOverlay {
       + `<button type="button" class="btn-secondary btn-compact" data-act="add">Add</button></div>`
       + `<div class="dist-edit-foot"><button type="button" class="btn-secondary btn-compact" data-act="cancel">Cancel</button>`
       + `<button type="button" class="btn-primary btn-compact" data-act="push">Push ${p.slugs.size}</button></div>`;
+    box.querySelector(".dist-push-list").scrollTop = top;
   }
 
   /** Edit pop-up buttons: pick a shape or colour, Save or Cancel. */
@@ -868,6 +947,15 @@ export class DistributeOverlay {
   _renderCards() {
     const s = this.state;
     const wrap = this.el("dist-cards");
+    const busy = this.picking || !!this.edit || !!this.push;   // a question stands in the list's place
+    const shown = !wrap.classList.contains("hidden");
+    if (shown) this._top = wrap.scrollTop;
+    // Every render makes new cards, so the focused control is found again.
+    const on = document.activeElement;
+    const focus = wrap.contains(on)
+      ? { mac: on.closest(".dcard")?.dataset.mac, act: CARD_ACTS.find((a) => on.matches(a)) }
+      : !busy && this.el("firmware-overlay").classList.contains("hidden") ? this._back : null;
+    wrap.classList.toggle("hidden", busy);
     wrap.textContent = "";
     const rows = s.running || s.allFinished() ? this._sentRows() : s.rows;
     for (const g of s.grouped(rows)) {
@@ -877,6 +965,9 @@ export class DistributeOverlay {
       wrap.appendChild(head);
       for (const r of g.rows) wrap.appendChild(this._card(r, g.key));
     }
+    if (busy) return;
+    wrap.scrollTop = this._top;
+    if (focus?.act) wrap.querySelector(`.dcard[data-mac="${CSS.escape(focus.mac)}"] ${focus.act}`)?.focus({ preventScroll: true });
   }
 
   /** One device card; grp is "mine", "free" or "other" (view only). */
@@ -895,18 +986,15 @@ export class DistributeOverlay {
     card.className = `dcard${r.selected && !r.status && !this.view ? " sel" : ""}${r.status ? ` dist-${r.status}` : ""}`
       + `${(unfit || old) && !r.status ? " dist-unfit" : ""}${other ? " dist-other" : ""}`;
     card.dataset.mac = r.mac;
-    const color = r.status === "failed" ? "#b0281c" : r.status === "done" ? "#1c9a82"
-      : r.status ? "#6c4cd1" : r.selected ? "#231f2e" : "#c9c4dc";
     let tail;
     if (r.status) {
       tail = `<span class="dstatus dstatus-${r.status}" title="${esc(r.why || "")}">`
-        + `${iconSvg(STATUS_GLYPH[r.status], { size: 22, strokeWidth: 2.5 })}`
+        + `${iconSvg(STATUS_GLYPH[r.status], { size: 20 })}`
         + `${r.why === "needs_update" ? "Needs update" : STATUS_TEXT[r.status]}</span>`;
     } else {
-      const batt = r.battery == null ? ""
-        : `<span class="dbatt">${iconSvg("battery", { size: 20, strokeWidth: 2 })}${r.battery}%</span>`;
+      const batt = r.battery == null ? "" : `<span class="dbatt" title="Battery">${r.battery}%</span>`;
       tail = batt + (other ? "" : `<button type="button" class="dist-find" title="Find Me" aria-label="Find Me ${esc(name)}">`
-        + `${iconSvg("locate", { size: 18, strokeWidth: 2 })}Find Me</button>`);
+        + `${iconSvg("search", { size: 16 })}Find Me</button>`);
     }
     const open = this.expanded.has(norm(r.mac));
     const ctl = !r.cls ? "None" : grp === "mine" ? "This one" : r.cls;
@@ -917,21 +1005,23 @@ export class DistributeOverlay {
         + `<span>Controller</span><b>${esc(ctl)}</b></div>` : "";
     const detail = r.status
       ? `<div class="dbar"><div class="dbar-fill dbar-${r.status}"></div></div>`
-      : `<span>${esc(sub)}${r.role === "splat_host" ? " · Splat host" : ""} <span class="dist-sig dist-sig-${signalLevel(r.rssi)}" title="${r.rssi ?? "?"} dBm"><i></i><i></i><i></i></span></span>`
+        + (r.why ? `<span class="dist-unfit-note">${esc(WHY_TEXT[r.why] || r.why)}</span>` : "")
+      : `<span class="dsub">${esc(sub)}${r.role === "splat_host" ? " · Splat host" : ""} <span class="dist-sig dist-sig-${signalLevel(r.rssi)}" role="img" aria-label="Signal ${Math.max(signalLevel(r.rssi), 0)} of 3" title="${r.rssi ?? "?"} dBm"><i></i><i></i><i></i></span></span>`
         + (unfit ? `<span class="dist-unfit-note">${esc(unfitText(r.kind, isSimple()))}</span>`
           : old ? `<span class="dist-unfit-note">${esc(NEEDS_UPDATE_TEXT)}</span>` : "")
         + details;
-    const badges = (s.outdated(r) ? `<span class="dist-badge">Needs update</span>` : "")
+    const badges = (s.outdated(r) ? `<button type="button" class="dist-badge" title="Update this ${KINDS[r.kind] ? kindName(r.kind).toLowerCase() : "device"} in Flasher"`
+      + ` aria-label="Needs update: ${esc(name)}">Needs update${iconSvg("chevronRight", { size: 12, strokeWidth: 2.6 })}</button>` : "")
       + (r.heard === false ? `<span class="dist-badge quiet">Not heard</span>` : "");
     const acts = r.status ? "" : (r.kind === "paper_remote" && grp !== "other"
-      ? `<button type="button" class="dist-icon-act dist-push" title="Push games" aria-label="Push games to ${esc(name)}">${iconSvg("send", { size: 16, strokeWidth: 2 })}</button>` : "")
+      ? `<button type="button" class="dist-icon-act dist-push" title="Push games" aria-label="Push games to ${esc(name)}">${iconSvg("send", { size: 18 })}</button>` : "")
       + (grp === "mine"
-      ? `<button type="button" class="dist-icon-act dist-edit" title="Edit" aria-label="Edit ${esc(name)}">${iconSvg("pencil", { size: 16, strokeWidth: 2 })}</button>` : "")
+      ? `<button type="button" class="dist-icon-act dist-edit" title="Edit" aria-label="Edit ${esc(name)}">${iconSvg("pencil", { size: 18 })}</button>` : "")
       + `<button type="button" class="dist-icon-act dist-more" title="Details" aria-label="Details for ${esc(name)}" aria-expanded="${open}">`
-      + `${iconSvg("chevronDown", { size: 16, strokeWidth: 2 })}</button>`;
+      + `${iconSvg("chevronDown", { size: 18 })}</button>`;
     card.innerHTML =
       `<input type="checkbox" class="dist-check" ${r.selected ? "checked" : ""} ${r.status ? "hidden" : ""} ${locked ? "disabled" : ""} aria-label="Send to ${esc(name)}">`
-      + rowIcon(r, color)
+      + rowIcon(r)
       + `<div class="dname"><div class="dname-row"><b title="${esc(r.mac)}">${esc(name)}</b>`
       + (r.kind === "splat_companion" ? `<span class="dist-code" title="ID code: ${companionCode(r.mac).join(", ").toLowerCase()}">`
         + companionCode(r.mac).map((c) => `<i style="background:${swatch(c)}"></i>`).join("") + "</span>" : "")
@@ -974,6 +1064,20 @@ export class DistributeOverlay {
   _renderPicker() {
     const box = this.el("dist-replace");
     box.classList.toggle("hidden", !this.picking && !this.edit && !this.push);
+    // Drawing it again (a tick, a device report) keeps the focused control and the typed words.
+    const on = document.activeElement;
+    const was = [...box.querySelectorAll("button, input")].indexOf(on);
+    const typed = was >= 0 && on.matches("input") ? { value: on.value, at: on.selectionStart } : null;
+    this._paintPicker(box);
+    const now = was < 0 ? null : box.querySelectorAll("button, input")[was];
+    if (!now || box.classList.contains("hidden")) return;
+    now.focus({ preventScroll: true });
+    if (!typed || !now.matches("input")) return;
+    now.value = typed.value;
+    now.setSelectionRange(typed.at, typed.at);
+  }
+
+  _paintPicker(box) {
     if (this.push) {
       this._renderPush();
       const input = box.querySelector(".dist-push-input");
@@ -1015,7 +1119,9 @@ export class DistributeOverlay {
     const s = this.state;
     this._renderCards();
     this._renderPicker();
+    this.el("dist-run").classList.toggle("hidden", this.picking || !!this.edit || !!this.push);
     const finished = s.allFinished();
+    this.el("dist-pic").classList.toggle("hidden", !s.running && !finished);
     const noun = deviceNoun(s.running || finished ? this._sentRows() : s.rows);
     this.el("dist-title").textContent = this.view ? "Devices" : s.running
       ? `Sending to ${noun}…`
@@ -1033,5 +1139,7 @@ export class DistributeOverlay {
     const stops = s.stopMacs().length;
     this.stopBtn.classList.toggle("hidden", this.view || !stops || s.running || s.scanning || this.picking || !!this.edit || !!this.push);
     this.stopBtn.textContent = `Stop on ${stops}`;
+    if (this._back instanceof Element && !this.picking) this._back.focus({ preventScroll: true });
+    if (!this.picking && !this.edit && !this.push && this.el("firmware-overlay").classList.contains("hidden")) this._back = null;
   }
 }

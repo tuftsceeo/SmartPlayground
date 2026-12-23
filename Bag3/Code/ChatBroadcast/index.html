@@ -466,7 +466,7 @@
         <!-- Distribute code (Dial only): scan, pick devices, push getcode.
              js/distribute.js -->
         <div id="distribute-overlay" class="overlay-view hidden">
-            <div class="overlay-card overlay-card-distribute">
+            <div class="overlay-card overlay-card-distribute" role="dialog" aria-modal="true" aria-labelledby="dist-title">
                 <div class="dist-top">
                     <button type="button" class="overlay-close-x dist-icon-btn" id="btn-dist-rescan" title="Refresh" aria-label="Refresh">
                         <span data-icon="refresh" data-icon-size="18"></span>
@@ -475,12 +475,50 @@
                         <span data-icon="close" data-icon-size="18"></span>
                     </button>
                 </div>
-                <h2 id="dist-title">Send to devices</h2>
+                <div class="dist-head">
+                    <img id="dist-pic" class="hidden" src="assets/characters/wand-holding-heart-card.png" alt="" width="77" height="84" />
+                    <h2 id="dist-title">Send to devices</h2>
+                </div>
                 <p id="dist-note" class="dist-note hidden"></p>
-                <p id="dist-status"></p>
-                <div id="dist-replace" class="dist-replace hidden"></div>
-                <div id="dist-cards" class="dist-cards"></div>
+                <div class="dist-main">
+                    <div id="dist-replace" class="dist-replace hidden"></div>
+                    <div id="dist-cards" class="dist-cards"></div>
+                    <!-- js/distribute.js adds Start and Stop beside the status. -->
+                    <div id="dist-run" class="dist-run"><p id="dist-status" role="status"></p></div>
+                </div>
                 <button class="btn-primary hidden" id="btn-dist-send" type="button">Send</button>
+            </div>
+        </div>
+
+        <!-- "Needs update" on a device in the list above (js/distribute.js). -->
+        <div id="firmware-overlay" class="overlay-view hidden">
+            <div class="overlay-card left" role="dialog" aria-modal="true" aria-labelledby="fw-title">
+                <button type="button" class="overlay-close-x" id="btn-fw-close-x" title="Close" aria-label="Close">
+                    <span data-icon="close" data-icon-size="20"></span>
+                </button>
+                <div class="fw-main">
+                    <img class="overlay-pic" src="assets/characters/wand-updating-in-dock.png" alt="" width="174" height="130" loading="lazy" />
+                    <span class="fw-tag">Needs update</span>
+                    <h2 id="fw-title"></h2>
+                    <p id="fw-text"></p>
+                    <div id="fw-picks" class="fw-picks hidden">
+                        <div class="fw-picks-head">In Flasher, pick</div>
+                        <div class="fw-pick">
+                            <span class="fw-pick-icon" data-icon="versions" data-icon-size="20"></span>
+                            <div><span>Version</span><b id="fw-version"></b></div>
+                        </div>
+                        <div class="fw-pick">
+                            <span class="fw-pick-icon" id="fw-device-icon"></span>
+                            <div><span>Device</span><b id="fw-device"></b></div>
+                        </div>
+                    </div>
+                    <p id="fw-plug" class="fw-plug"></p>
+                </div>
+                <div class="overlay-stack">
+                    <a class="btn-primary" id="btn-fw-open" target="_blank" rel="noopener">Open Flasher<span data-icon="square-arrow-out-up-right" data-icon-size="18" data-icon-stroke="2.2"></span></a>
+                    <button class="btn-text" id="btn-fw-back" type="button">Back to devices</button>
+                </div>
+                <p class="fw-note">Opens in a new tab · Chrome or Edge required</p>
             </div>
         </div>
 

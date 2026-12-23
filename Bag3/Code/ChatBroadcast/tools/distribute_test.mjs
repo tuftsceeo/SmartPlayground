@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { DistributeState, deviceLabel, signalLevel, deviceNoun, slotsText, displayName,
   cleanNick, versionOld, companionCode, cleanSlug,
-  scanLeavingCardScreen, isNotServing, cardScreenText } from "../js/distribute.js";
+  scanLeavingCardScreen, isNotServing, CARD_SCREEN_TEXT, flasherPicks } from "../js/distribute.js";
 
 let failed = 0;
 function t(name, fn) {
@@ -366,9 +366,23 @@ await at("other errors: no card.exit, no retry", async () => {
   await assert.rejects(scanLeavingCardScreen(d.fn), /timed out/);
   assert.deepEqual(d.sent, ["fleet.scan"]);
 });
+const flasher = await import("../../../../Live_Page/Flasher/js/devices.js");
+t("Flasher picks come from Flasher's own lists", () => {
+  const wand = flasherPicks("wand", flasher);
+  assert.ok(flasher.VERSIONS.some((v) => v.label === wand.version.label && v.ref === wand.version.ref));
+  assert.equal(wand.device.id, "wand3");
+  assert.equal(wand.device.chip, "XIAO ESP32-C6");
+  assert.equal(flasherPicks("icon_display", flasher).device.label, "Icon Display");
+  assert.equal(flasherPicks("splat_companion", flasher).device.label, "Splat Companion");
+});
+t("Flasher picks: null when the lists or the device are not known", () => {
+  for (const args of [["wand", null], [null, flasher], ["new_thing", flasher],
+    ["wand", { ...flasher, VERSIONS: flasher.VERSIONS.filter((v) => !v.label.startsWith("Bag3")) }]]) {
+    assert.equal(flasherPicks(...args), null);
+  }
+});
 t("card-screen message tells the teacher what to do", () => {
-  assert.equal(cardScreenText("Box"), "The Box is on a card screen — press back on it.");
-  assert.equal(cardScreenText("Dial"), "The Dial is on a card screen — press back on it.");
+  assert.equal(CARD_SCREEN_TEXT, "The teacher hub is on a card screen — press back on it.");
 });
 
 if (failed) { console.log(`\n${failed} failed`); process.exit(1); }

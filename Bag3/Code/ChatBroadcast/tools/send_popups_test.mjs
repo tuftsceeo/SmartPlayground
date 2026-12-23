@@ -13,7 +13,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
-import { startServer, openApp, SERVE_ROOT, SAVED_GAMES, SPLAT_GAME, displayGame } from "./app_harness.mjs";
+import { startServer, openApp, fits, SERVE_ROOT, SAVED_GAMES, SPLAT_GAME, displayGame } from "./app_harness.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const at = process.argv.indexOf("--shots");
@@ -338,39 +338,6 @@ await t("tag checklist: states, Write, Cancel, a written tag, Done and X", {}, a
 });
 
 // -- Window sizes -----------------------------------------------------------
-
-/**
- * The pop-up is inside the window, nothing in it is cut off sideways, and
- * every button is on screen and gets its own click, with a long error message
- * at the bottom of the page.
- */
-async function fits(page, id, { scrolls = false } = {}) {
-    const why = await page.evaluate(({ id, scrolls }) => {
-        const t = document.getElementById("toast");
-        t.className = "toast error";
-        t.textContent = "The teacher hub isn't answering. If it stays quiet, try Restart the teacher hub.";
-        const card = document.querySelector(`#${id} .overlay-card`), r = card.getBoundingClientRect();
-        const bad = [];
-        if (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight) bad.push(`outside: ${r.left} ${r.top} ${r.right} ${r.bottom}`);
-        if (card.scrollWidth > card.clientWidth) bad.push(`cut off sideways by ${card.scrollWidth - card.clientWidth}`);
-        if (!scrolls && card.scrollHeight > card.clientHeight) bad.push(`scrolls by ${card.scrollHeight - card.clientHeight}`);
-        const x = card.querySelector(".overlay-close-x"), xr = x.getBoundingClientRect();
-        for (const b of card.querySelectorAll("button, input")) {
-            const o = b.getBoundingClientRect();
-            if (b !== x && o.width && o.left < xr.right && o.right > xr.left && o.top < xr.bottom - 0.5 && o.bottom > xr.top) bad.push(`the close button overlaps ${b.id || b.className}`);
-            if (!b.getClientRects().length || b.disabled || b.closest("#tag-checklist-list")) continue;
-            if (scrolls) b.scrollIntoView({ block: "nearest" });
-            const q = b.getBoundingClientRect();
-            for (const y of [q.top + 3, q.top + q.height / 2, q.bottom - 3]) {
-                const hit = document.elementFromPoint(q.left + q.width / 2, y);
-                if (!b.contains(hit)) bad.push(`${b.id || b.className} is covered by ${hit?.id || hit?.className}`);
-            }
-        }
-        t.className = "toast hidden";
-        return bad;
-    }, { id, scrolls });
-    assert.deepEqual(why, [], `${id} at ${page.viewportSize().width}x${page.viewportSize().height}`);
-}
 
 const SIZES = [[390, 844], [820, 1180], [1440, 600], [1440, 900], [1920, 1080], [820, 600], [390, 664]];
 for (const [width, height] of SIZES) {
