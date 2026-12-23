@@ -54,6 +54,22 @@ export function addMsg(text, cls = "bot") {
 }
 
 /**
+ * When the chat box gets shorter (the simulator loads above it on a narrow
+ * window, the message box grows), keep showing the end if the end was in
+ * view. Someone reading further up is left where they are.
+ */
+export function keepChatAtBottom() {
+    const box = document.getElementById("chat-box");
+    let height = 0;
+    new ResizeObserver(() => {
+        if (!box.clientHeight) return; // not on screen
+        const below = box.scrollHeight - box.scrollTop - height;
+        height = box.clientHeight;
+        if (below < 8) box.scrollTop = box.scrollHeight;
+    }).observe(box);
+}
+
+/**
  * A row with the coder's pixel face beside the bubble. Callers hold the
  * inner .msg, so removing it also removes its row.
  */

@@ -2,7 +2,7 @@ import { loadEncryptedKey, initAuthModal, getApiKey, hasEncryptedKey } from './a
 import {
     addMsg, addThinkingMsg, removeTyping, extractCodeBlocks, collapseEarlier,
     parseNfcCards, parseGameName, parseChoices, parseGameSettings, parseGameIcon, parseNextDevice, stripAllMarkers,
-    hideOpenCode,
+    hideOpenCode, keepChatAtBottom,
     parseGameBrief, stripGameBrief,
     trimForHistory, loadKnowledgeBase, getKnowledgeFiles, getKnowledgeFileCount,
 } from './chat.js';
@@ -275,6 +275,7 @@ class App {
         this.bindEvents();
         dbg('app', 'event listeners bound');
         initPaneSplit();
+        keepChatAtBottom();
         initCodeDrawerSplit();
         this.watchDetailView();
         this.setupGallery();
@@ -2286,6 +2287,8 @@ class App {
             this.answerInterview('That is all I want to say. Please write the summary now.', true);
         });
         wrap.appendChild(done);
+        const box = document.getElementById('chat-box');
+        box.scrollTop = box.scrollHeight;
     }
 
     /** After the brief: build the game from it, or interview again. */
@@ -3862,6 +3865,8 @@ class App {
             const reply = stripAllMarkers(rawReply);
             if (!botDiv) botDiv = addMsg('', 'bot');
             renderMarkdown(botDiv, hideOpenCode(reply));
+            const chatBox = document.getElementById('chat-box');
+            chatBox.scrollTop = chatBox.scrollHeight;
 
             if (result.stopReason === 'max_tokens') {
                 // A truncated reply usually ends mid-code-block; extracting it
@@ -4075,6 +4080,9 @@ function fitUserInput() {
     const el = document.getElementById('user-input');
     // Hidden (another view is showing): nothing to measure; openWorkspace refits.
     if (!el || !el.getClientRects().length) return;
+    // Measuring at one line makes the chat taller for a moment, which can move it.
+    const chat = document.getElementById('chat-box');
+    const at = chat.scrollTop;
     el.style.height = 'auto';
     // scrollHeight leaves out the border; box-sizing is border-box.
     const border = el.offsetHeight - el.clientHeight;
@@ -4082,6 +4090,7 @@ function fitUserInput() {
     const want = el.scrollHeight + border;
     el.style.height = `${Math.min(want, max)}px`;
     el.style.overflowY = want > max ? 'auto' : 'hidden';
+    chat.scrollTop = at;
 }
 
 /** Capitalize the first letter, for a name that starts a sentence. */

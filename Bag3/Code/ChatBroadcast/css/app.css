@@ -1904,10 +1904,13 @@ body:not(.ui-advanced) .connect-tiles { grid-template-columns: minmax(0, 1fr); }
     }
     /* Chat has priority; the preview is capped and the simulator drawn
        smaller to fit the cap instead of scrolling inside it. */
-    .preview-col { flex: 0 1 auto; max-height: 40vh; min-width: 0; }
+    .preview-col { flex: 0 1 auto; max-height: 40vh; min-width: 0; min-height: 69px; /* the switch */ }
+    /* The Icons tab needs its height even beside a long chat. */
+    .preview-col:has(> .icons-view:not(.hidden)) { flex-basis: 40vh; }
+    .preview-col:has(> .icons-view:not(.hidden)) ~ .chat-col { flex-basis: 0; }
+    .icons-list-col { overflow: auto; }
     .preview-col > .preview-segment { margin: 10px 16px 8px; }
-    .preview-empty { padding: 0 16px 12px; }
-    .preview-empty-icon { width: 90px; height: 120px; }
+    .preview-empty { display: none; } /* no room to spare for a placeholder */
     #preview-panel { padding: 0 6px 6px; }
     #preview-panel sim-room { zoom: 0.55; }
     .ws-resizer { display: none; }
