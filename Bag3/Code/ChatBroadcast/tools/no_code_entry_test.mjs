@@ -48,6 +48,7 @@ const QUIET = { messages: 0, busy: false, history: 0, interview: null };
 const askedThenClosed = async (app, left = QUIET) => {
     await app.waitFor("modal-overlay");
     assert.equal(await app.page.evaluate(() => document.activeElement.id), "modal-passphrase", "focus is in the pop-up");
+    assert.equal(await text(app.page, "#modal-error"), "Enter the magic code first.");
     await skip(app);
     assert.deepEqual(await chat(app.page), left);
     assert.equal(app.requests.length, 0, "no request was made");
@@ -145,6 +146,52 @@ await t("Fix it and the simulator's Send problem to chat ask for the code", { mo
     });
     await askedThenClosed(app, shown);
 });
+
+await t("Simple mode: a failed game check shows the problem, and Fix it asks for the code", {}, async (app, page) => {
+    await skip(app);
+    await app.openSaved(3);
+    const before = await chat(page);
+    const check = () => page.evaluate(() => {
+        window.__app.gameCheckProblems = () => ["a made-up problem"];
+        return window.__app.checkNewGame();
+    });
+    for (const n of [1, 2]) {
+        await check();
+        assert.ok(!await page.isVisible("#modal-overlay"), "the check itself asks for nothing");
+        assert.equal((await chat(page)).messages, before.messages + n);
+        assert.match(await page.locator("#chat-box .msg").last().innerText(), /This game has a problem to fix before it can be sent\./);
+        assert.equal(await page.locator("[data-game-check-fix]").count(), 1);
+    }
+    await page.click("[data-game-check-fix]");
+    await askedThenClosed(app, { ...before, messages: before.messages + 2 });
+    await page.click("[data-game-check-fix]");
+    await app.unlock();
+    app.replies.push("All fixed.");
+    await page.click("[data-game-check-fix]");
+    await app.waitRequests(1);
+    assert.match(JSON.stringify(app.requests[0].body.messages), /a made-up problem/);
+});
+
+for (const [width, height] of [[1440, 600], [390, 667]]) {
+    for (const serial of ["hub", "none"]) {
+        await t(`nothing covers the pop-up's buttons at ${width}x${height}, ${serial === "none" ? "no USB" : "USB"}`,
+            { viewport: { width, height }, serial }, async (app, page) => {
+                await skip(app);
+                await app.newGame();
+                await page.fill("#user-input", "frogs");
+                await page.click("#btn-send");
+                await app.waitFor("modal-overlay");
+                await page.waitForTimeout(100);
+                assert.deepEqual(await page.evaluate(() => ["modal-passphrase", "btn-modal-unlock", "btn-modal-skip"].filter((id) => {
+                    const el = document.getElementById(id);
+                    el.scrollIntoView({ block: "nearest" });
+                    const b = el.getBoundingClientRect();
+                    return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2) !== el;
+                })), [], "covered");
+                await askedThenClosed(app);
+            });
+    }
+}
 
 await t("Remix loads the example and only its chat part asks", {}, async (app, page) => {
     await skip(app);

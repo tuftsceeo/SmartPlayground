@@ -2876,7 +2876,8 @@ class App {
      * shows the problems with a "Fix it" chip that asks the chat to fix
      * them. In Simple mode the request goes automatically, once per game
      * the teacher asked for (reset in onSend); if that version still fails
-     * the problems are shown and nothing more is sent.
+     * the problems are shown and nothing more is sent. Without the magic
+     * code nothing can be sent, so they are shown at once.
      * @returns {Promise<void>}
      */
     async checkNewGame() {
@@ -2887,7 +2888,7 @@ class App {
             + 'Please fix them in the current code.';
         const details = problems.join('\n');
         const simple = getUiMode() === 'simple';
-        if (simple && !this._autoFixSent) {
+        if (simple && !this._autoFixSent && this.hasCode()) {
             this._autoFixSent = true;
             await this.sendProblemToChat(ask, details,
                 'I found something in the game that would stop it from working. Fixing it now.');
@@ -2896,7 +2897,8 @@ class App {
         // Simple mode keeps code terms out of sight: the problem sentences
         // (worded for the chat) go in a collapsed block.
         if (simple) {
-            addMsg('This game still has a problem I could not fix on my own.', 'system')
+            addMsg(this._autoFixSent ? 'This game still has a problem I could not fix on my own.'
+                : 'This game has a problem to fix before it can be sent.', 'system')
                 .appendChild(buildCodeBlock('error', details, { collapsed: true, editor: false }));
         } else {
             const note = addMsg('This game has problems to fix before it can be sent:', 'system');
@@ -3742,14 +3744,19 @@ class App {
         await this.callClaude(msg);
     }
 
+    hasCode() {
+        return !!document.getElementById('modal-passphrase')?.value?.trim();
+    }
+
     /**
      * Chat needs the magic code. True when there is none yet, after opening
      * the pop-up that asks for it; the caller stops there, with nothing begun.
+     * The reason goes inside the pop-up: a toast would cover its buttons.
      */
     needsCode() {
-        if (document.getElementById('modal-passphrase')?.value?.trim()) return false;
+        if (this.hasCode()) return false;
         dbgWarn('chat', 'blocked: no magic code — asking for it');
-        toast('Enter the magic code first.', true);
+        document.getElementById('modal-error').textContent = 'Enter the magic code first.';
         showOverlay('modal-overlay');
         return true;
     }

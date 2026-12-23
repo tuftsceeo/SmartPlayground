@@ -1621,6 +1621,11 @@ body:not(.ui-advanced) :is(#btn-station-catalog, #station-catalog-status) { disp
 body.no-serial #modal-overlay .overlay-card { max-width: 500px; }
 body:not(.no-serial) .overlay-pic-no-serial,
 body.no-serial #modal-overlay .overlay-pic.hop { display: none; }
+/* Short windows: a small picture, so Unlock and the link under it stay in view. */
+@media (max-height: 640px) {
+    #modal-overlay .overlay-pic { height: 56px; }
+    body.no-serial #modal-overlay .overlay-pic { display: none; }
+}
 .no-serial-banner {
     display: none;
     flex: none;
