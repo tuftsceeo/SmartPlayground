@@ -1,6 +1,7 @@
 # Unattended Splat bench run (Bag3 experiment: super splat companion)
 
-**Status (2026-12-23):** `auto_run.py` passes its off-device tests. **It has not run on hardware.**
+**Status (2026-12-23):** `auto_run.py` has completed one full hardware run, 7 of 7 parts good: `runs/2026-12-23_160932_auto/`.
+The attempt before it (`160712`), on the first connection after a power cycle, failed both checks.
 
 **Question it answers:** how close together can two colour or note commands be before a Splat skips one?
 It also counts presses our current driver loses.

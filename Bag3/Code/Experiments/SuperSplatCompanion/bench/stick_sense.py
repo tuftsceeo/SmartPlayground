@@ -82,6 +82,8 @@ class Stick:
                 self.grove_was = bool(M5.Power.getExtOutput())
             except Exception:
                 self.grove_was = False
+        if not on:
+            self.grove_was = False      # switched off on purpose: `quit` leaves it off
         M5.Power.setExtOutput(on)
         time.sleep_ms(200)
         print("G %d" % (1 if M5.Power.getExtOutput() else 0))
