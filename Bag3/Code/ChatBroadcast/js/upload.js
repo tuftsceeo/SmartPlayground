@@ -102,7 +102,8 @@ export function validateGameSignature(code, role) {
  * wand the size the wand can load, no lobby or Splat declarations or
  * use of `net` / `splats`
  * (splatGameCheck.js), and its Splat action names (splatActionCheck.js);
- * for the Splat companion, its SPLATS_LOCAL = 1; for every role,
+ * for the Splat companion, companionGameProblems (SPLATS_LOCAL = 1, action
+ * names, no off(), soundOff, allTasksOff or .link); for every role,
  * oneFileProblems (deciding without "src", MAC modulo handout).
  * @param {string} code
  * @param {string} role  a key of ROLE_SIGNATURES

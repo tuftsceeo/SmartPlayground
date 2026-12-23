@@ -1,6 +1,6 @@
 /**
  * Splat action names: the list the system prompt carries, and the static
- * check a Splat game gets before it is sent.
+ * check a game's wand and Splat files get before it is sent.
  *
  * The names come from splatActions.js, generated from the wand's
  * MockWand/lib/splat_api.py -- see tools/sync_splat_actions.py.

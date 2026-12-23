@@ -33,8 +33,9 @@ Write all eight in this order: the Splat arrives in the eighth place.
 | `batt` | battery gauge | **May be `None`** |
 | `splats` | this companion's one Splat | Never `None` (see below) |
 
-The companion starts the game only when its Splat is connected, so `splats` is never `None` and
-`splats.count` is 1. Never create Bluetooth (`ubluetooth`), another `ESPNowManager` or `Leds`.
+`splats` is never `None` and `splats.count` is 1, but the Splat may not be connected yet, and it can
+drop out and come back. `pad.connected` says whether it is there; show its lights again when that
+becomes `True`. Never create Bluetooth (`ubluetooth`), another `ESPNowManager` or `Leds`.
 Never declare `SPLATS_LOCAL = 2`, `SPLAT_HOST`, `SPLATS_MIN` or `PLAYERS_MIN`: the companion
 refuses those games.
 
@@ -44,17 +45,21 @@ It holds this companion's one Splat:
 
 | Member | Meaning |
 |---|---|
-| `splats.unit(0)` | the Splat: `color(name)`, `color(name, part)`, `note(name)`, `sound(name)`, `play([name, ...])`, `waiting(color)`, `off()` |
+| `splats.unit(0)` | the Splat: `color(name)`, `color(name, part)`, `note(name)`, `note(name, hold=True)`, `note_off()`, `sound(name)`, `play([name, ...])`, `waiting(color)`; `connected` (not a call) |
 | `splats.poll()` | call every loop: `("press", 0)`, `("release", 0)` or `None` |
 
 Never leave the Splat dark while a game runs. When it is waiting for a press, call
 `pad.waiting(color)` (a color name such as `"turnblue"`): one light spins around the inner ring
-until the next `color`, `sound`, `note`, `play` or `off`. Call it again when a press's effect
+until the next `color`, `sound`, `note` or `play`. Call it again when a press's effect
 ends (for example after the color flash). It changes only the inner ring.
 
-Sounds: `note(name)` plays a short note (about 0.4 s) every time it is called and stops by
-itself. Never hold, time or stop a note (no sleeps or timers around it, no `off()` for it). Call
-it once per press, not every loop. `sound(name)` plays an animal sound.
+Sounds: `note(name)` plays a short note (about 0.4 s) and stops by itself. To play a note for as
+long as the Splat is pressed, call `note(name, hold=True)` on the `"press"` and `note_off()` on the
+`"release"`. The companion stops a held note after 3 seconds if the release is missed. Call `note`
+once per press, not every loop, and put no sleep before or after it. `note_off()` stops only the
+note: the lights stay, and so does `waiting()`. `color("turnoff")` turns the lights off.
+`sound(name)` plays an animal sound. In a `play([...])` use one note or one sound, not both. To be
+quiet, play nothing: there is no silence command. Never use `pad.link`.
 
 Use only names from the SPLAT ACTION NAMES list. A Splat's lights split as **inner/outer** or
 **left/right** for `color(name, part)`; use one split at a time. The companion turns the Splat off
@@ -86,7 +91,7 @@ FLASH_MS = 500
 
 def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
     pad = splats.unit(0)
-    pad.waiting("turngreen")       # never dark: spin while waiting for a press
+    was_connected = False
     flash_end = None
     while True:
         msg_type, data, _mac = enow.poll()
@@ -96,6 +101,9 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
         # if msg_type == "raw" and isinstance(data, dict) and data.get("type") == "your_game": ...
 
         ev = splats.poll()
+        if pad.connected and not was_connected:   # at the start, and if the Splat comes back
+            pad.waiting("turngreen")   # never dark: spin while waiting for a press
+        was_connected = pad.connected
         if ev and ev[0] == "press":
             pad.color("turnblue")
             pad.sound("dog")
@@ -121,4 +129,5 @@ Splat names it, for example by a color the wand chose. Keep each file short: und
 - `enow.poll()` every loop; return on `"stop"` / `"start_game"`.
 - `splats.poll()` every loop; only SPLAT ACTION NAMES.
 - The Splat is never dark during the game: `pad.waiting(color)` while it waits for a press.
+- A note held with `hold=True` has a `note_off()` on the release.
 - No NFC, sound, motion, shapes or Bluetooth code, and no `leds` calls: show everything on the Splat.

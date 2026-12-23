@@ -78,7 +78,8 @@ export function knowledgeText(files, splatActions) {
         '"left" or "right" (that half); the other lights keep their color\n' +
         `- notes (.note): ${splatActions.notes.join(', ')}\n` +
         `- sounds (.sound): ${splatActions.sounds.join(', ')}\n\n` +
-        '.play([...]) takes any mix of these. Use these names only.';
+        '.play([...]) takes a list of these: a color, and one note or one sound, not both ' +
+        '(a sound cuts the note off). Use these names only.';
     return [roleSummary(), ...paths.map(p => files[p]), splat].join('\n\n---\n\n');
 }
 

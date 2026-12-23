@@ -44,12 +44,18 @@ const BOX_RESERVED = ["payload", "index", "active", "stats"];
 /** Icon Display built-in games (IconDisplay/lib/display_tags.py GAME_TAGS). */
 const DISPLAY_RESERVED = ["scoreboard", "goalrace"];
 
+/** The Splat Companion's built-in games (SplatCompanions/main.py
+ * BUILTIN_GAMES). It runs these from its own flash even when a sent game has
+ * the same name. */
+export const COMPANION_BUILTINS = ["jumpin", "splat_piano"];
+
 export const RESERVED_SLUGS = new Set([
   ...EXAMPLES.map((e) => e.id),
   ...PYTHON_RESERVED,
   ...WAND_RESERVED,
   ...BOX_RESERVED,
   ...DISPLAY_RESERVED,
+  ...COMPANION_BUILTINS,
 ]);
 
 /**
@@ -100,6 +106,13 @@ export function validateGameName(prettyName, opts = {}) {
   if (!slug) return { ok: false, reason: "That name has no letters or numbers left." };
   if (!isValidSlug(slug)) {
     return { ok: false, reason: `"${pretty}" can't be used as a game name.`, slug };
+  }
+  if (COMPANION_BUILTINS.includes(slug)) {
+    return {
+      ok: false,
+      reason: `"${pretty}" is a game built into the Splats: they would play that one instead of yours — pick another name.`,
+      slug,
+    };
   }
   if (RESERVED_SLUGS.has(slug)) {
     return { ok: false, reason: `"${pretty}" is reserved — pick another name.`, slug };

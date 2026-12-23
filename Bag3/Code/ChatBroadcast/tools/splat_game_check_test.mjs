@@ -16,6 +16,7 @@ import { dirname, resolve } from "node:path";
 import { validateGameCode } from "../js/upload.js";
 import { signatureFor } from "../js/roles.js";
 import { splatGameProblems, companionGameProblems, LOBBY_KEYS } from "../js/splat/splatGameCheck.js";
+import { COMPANION_BUILTINS, validateGameName } from "../js/gameName.js";
 import { unknownSplatActionsIn } from "../js/splat/splatActionCheck.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -74,6 +75,65 @@ t("companion send check: missing splats parameter, bad declaration, bad action n
   assert.equal(validateGameCode("SPLATS_LOCAL = 1\n" + SIG7, "splat")[0], false);
   assert.equal(validateGameCode(SIG_SPLATS, "splat")[0], false);
   assert.deepEqual(validateGameCode(COMP, "splat"), [true, null]);
+});
+t("companion: an unknown color, note or sound is refused, in every kind of call", () => {
+  for (const [call, name] of [["pad.note('note_zz')", "note_zz"], ["pad.color('turnpurpel')", "turnpurpel"],
+    ["pad.sound('mooo')", "mooo"], ["pad.play(['cat', 'note_x'])", "note_x"], ["pad.waiting('blue')", "blue"],
+    ["splats.unit(0).note('note_q', hold=True)", "note_q"]]) {
+    const [ok, err] = validateGameCode(`${COMP}    ${call}\n`, "splat");
+    assert.equal(ok, false, call);
+    assert.match(err, new RegExp(`does not have: ${name}\\.`));
+  }
+  assert.deepEqual(validateGameCode(COMP + "    # pad.note('note_zz')\n    pad.note('note_c', hold=True)\n    pad.note_off()\n", "splat"), [true, null]);
+});
+t("companion: off() on the Splat is refused, however it is reached", () => {
+  for (const code of [
+    COMP + "    pad.off()\n",
+    COMP + "    splats.unit(0).off()\n",
+    COMP + "    splats.off()\n",
+    COMP + "    p = pad\n    p.off()\n",
+    COMP + "    pads = [splats.unit(i) for i in range(splats.count)]\n    pads[0].off()\n    for q in pads:\n        q.off()\n",
+    "def _stop(p):\n    p.off()\n\n" + COMP + "    _stop(pad)\n",
+    "def _stop(n, p=None):\n    p.off()\n\n" + COMP + "    _stop(1, p=splats.unit(0))\n",
+    "class G:\n    def __init__(self, splats):\n        self.pad = splats.unit(0)\n    def end(self):\n        self.pad.off()\n\n" + COMP,
+  ]) {
+    one(companionGameProblems(code), /calls `off\(\)` on the Splat.*note_off\(\).*color\("turnoff"\)/);
+    assert.equal(validateGameCode(code, "splat")[0], false);
+  }
+});
+t("companion: off() on something else is not the Splat's", () => {
+  assert.deepEqual(companionGameProblems(COMP + "    buz.off()\n    lamp = Pin(4)\n    lamp.off()\n    self.relay.off()\n"
+    + "    # pad.off()\n    print('pad.off()')\n    pad.note_off()\n"), []);
+  assert.deepEqual(companionGameProblems("def dark(x):\n    x.off()\n\n" + COMP + "    dark(lamp)\n"), []);
+  assert.deepEqual(validateGameCode(SIG7 + "    leds.off()\n    buz.off()\n", "wand"), [true, null]);
+});
+t("companion: soundOff, allTasksOff and .link are refused", () => {
+  one(companionGameProblems(COMP + "    pad.soundOff()\n"), /`soundOff`, which would silence/);
+  one(companionGameProblems(COMP + "    pad.allTasksOff()\n"), /`allTasksOff`, which would silence/);
+  one(companionGameProblems(COMP + "    pad.link.noteOff(1, 255, 4, 16)\n"), /uses `\.link`/);
+  one(companionGameProblems(COMP + "    raw = pad.link\n"), /uses `\.link`/);
+  assert.equal(companionGameProblems(COMP + "    pad.link.soundOff()\n    pad.link.allTasksOff()\n").length, 2);
+  assert.deepEqual(companionGameProblems(COMP + "    linked = pad.connected\n    # pad.link.soundOff()\n"), []);
+});
+t("the companion's built-in games pass the Splat file checks", () => {
+  for (const f of ["splat_piano.py", "jumpin.py"]) {
+    assert.deepEqual(companionGameProblems(readFileSync(resolve(ROOT, "../SplatCompanions", f), "utf8")), [], f);
+  }
+});
+t("splat.md states the driver's maximum for a held note", () => {
+  const ms = readFileSync(resolve(ROOT, "../SplatCompanions/lib/splat_api.py"), "utf8").match(/^HOLD_MAX_MS = (\d+)/m)[1];
+  const md = readFileSync(resolve(ROOT, "knowledge/devices/splat.md"), "utf8");
+  assert.equal(+md.match(/stops a held note after (\d+) seconds/)[1] * 1000, +ms);
+});
+t("a game named like a companion built-in is refused, saying why", () => {
+  const src = readFileSync(resolve(ROOT, "../SplatCompanions/main.py"), "utf8");
+  assert.deepEqual(src.match(/^BUILTIN_GAMES = \(([^)]*)\)/m)[1].match(/"(\w+)"/g).map(s => s.slice(1, -1)), COMPANION_BUILTINS);
+  for (const n of ["Splat Piano", "splat piano!", "jumpin"]) {
+    const r = validateGameName(n);
+    assert.equal(r.ok, false);
+    assert.match(r.reason, /built into the Splats: they would play that one instead of yours/);
+  }
+  assert.equal(validateGameName("My Splat Piano").ok, true);
 });
 t("knowledge/devices/splat.md template passes the splat send check", () => {
   const md = readFileSync(resolve(ROOT, "knowledge/devices/splat.md"), "utf8").replace(/\r\n/g, "\n");
