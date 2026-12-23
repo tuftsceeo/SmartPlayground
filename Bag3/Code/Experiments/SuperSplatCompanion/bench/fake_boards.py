@@ -172,6 +172,7 @@ class FakeSplat:
         self.notes = []             # [note bytes, on, off]
         self.last = 0
         self.up = False
+        self.down, self.answers = False, True
         self.timers = []
         me = self
 
@@ -258,11 +259,18 @@ class FakeSplat:
                         "micropython": types.SimpleNamespace(),
                         "machine": types.SimpleNamespace(Timer=Timer)}
 
+    def press(self, down):
+        """The button itself: the Splat reports a change once, with 03."""
+        if down != self.down:
+            self.down = down
+            self.irq(18, (0, 15, b"\x03\x00\x0f" if down else b"\x03\x00\x00"))
+
     def take(self, d):
         now = time.perf_counter()
         self.sent.append((now, d))
         if d[:2] == b"\x05\x00":
-            self.irq(18, (0, 15, b"\x03\x01\x00"))
+            if self.answers:            # a real Splat answers with 05, see runs/2026-12-23_160932_auto
+                self.irq(18, (0, 15, b"\x05\x00\x0f" if self.down else b"\x05\x00\x00"))
             return
         # Note-offs and lights-off always work, so a deaf Splat still starts each pair clean.
         if d[:2] == b"\x03\x00":

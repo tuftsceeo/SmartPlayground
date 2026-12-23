@@ -143,7 +143,7 @@ class Bench(unittest.TestCase):
                 c6.write(bad)
         print("\n".join(c6.look()))
         text = sb.watch(c6, "readSwitches", sb.READ_SWITCHES, 0.1)
-        self.assertIn("030100", text)
+        self.assertIn("050000", text)
         self.never_muted(splat)
 
     def test_extras_need_the_flag(self):

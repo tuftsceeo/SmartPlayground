@@ -8,6 +8,10 @@ Tested off-device with made-up data only. **Nothing here has run on hardware.**
 
 **To run everything with nobody in the room, use [AUTO_RUN.md](AUTO_RUN.md).** The steps below run the parts by hand.
 
+**To check what the Splat says about its real button,** a person runs `python3 button_test.py --c6 PORT`
+(about 1.5 minutes, C6 and Splat only) and follows the Splat's lights: blue, tap 5 times; green, press and hold
+until dark. Not run on hardware yet.
+
 ## Set up the laptop (once)
 
 ```bash
