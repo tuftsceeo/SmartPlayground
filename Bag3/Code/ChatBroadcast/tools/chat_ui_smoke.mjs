@@ -9,7 +9,8 @@
  * request carries that code in the uncached session block; a snippet reply
  * leaves the editor unchanged; Advanced mode adds the addendum block;
  * the New game screen offers the interview and three ideas; interview mode from
- * title question to brief to game request.
+ * title question to brief to game request; an answer still on its way is
+ * dropped when the teacher starts from scratch or opens a saved game.
  *
  * Needs Playwright (global install is fine) and Chromium. From
  * ChatBroadcast/:   NODE_PATH=$(npm root -g) node tools/chat_ui_smoke.mjs [--screenshot DIR]
@@ -17,7 +18,7 @@
  */
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
-import { startServer, openApp, SERVE_ROOT } from "./app_harness.mjs";
+import { startServer, openApp, freezeReply, SAVED_GAMES, SERVE_ROOT } from "./app_harness.mjs";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -214,6 +215,94 @@ await test("interview: Make my game now gets a JSON brief on the first try", asy
     assert.ok(!chat.includes("did not write"));
     const chips = await choices();
     assert.deepEqual(chips, ["Make this game", "Start the interview over"]);
+});
+
+/** Hold the next model answer; the returned function sends it. */
+async function holdAnswer(ask) {
+    let release;
+    const held = new Promise((r) => { release = r; });
+    const answer = app._answer;
+    app._answer = async (route) => {
+        app._answer = answer;
+        await held;
+        await app._answer(route).catch(() => {});        // the page may have dropped the request
+    };
+    await page.fill("#user-input", ask);
+    await page.click("#btn-send");
+    await page.waitForFunction(() => window.__app.isGenerating);
+    return async () => { release(); await page.waitForTimeout(600); };
+}
+const discard = async () => {
+    await page.click("#btn-unsaved-discard");
+    await app.waitFor("unsaved-overlay", false);
+};
+/** Home from a game with unsaved work, throwing the work away. */
+async function leaveGame() {
+    await page.evaluate(() => { window.__app.goHome(); });
+    await discard();
+    await app.waitFor("btn-scratch");
+}
+const gameState = () => page.evaluate(() => {
+    const a = window.__app;
+    return { name: a.gameName, dirty: a.dirty, busy: a.isGenerating, history: a.chatHistory.length };
+});
+
+await test("Start from scratch drops an answer still on its way, and the next one arrives", async () => {
+    await freshWorkspace();
+    app.replies.push(freezeReply());
+    const release = await holdAnswer("Make freeze dance");
+    await leaveGame();
+    await page.click("#btn-scratch");
+    await discard();
+    await page.waitForSelector('[data-ng="interview"]');
+    await release();
+    assert.deepEqual(await gameState(), { name: "Your game", dirty: false, busy: false, history: 0 });
+    assert.equal(await page.$("#chat-box .msg"), null, "no message from the old game");
+
+    app.replies.push("Hello again.");
+    await send("Hi");
+    assert.ok((await page.textContent("#chat-box")).includes("Hello again."));
+    assert.equal((await gameState()).busy, false);
+});
+
+await test("a dropped answer does not end the wait for the new game's answer", async () => {
+    await freshWorkspace();
+    const releaseOld = await holdAnswer("Old game");
+    await leaveGame();
+    await page.click("#btn-scratch");
+    await discard();
+    const releaseNew = await holdAnswer("New game");
+    app.replies.push("Old answer.", "New answer.");
+    await releaseOld();
+    assert.equal((await gameState()).busy, true);
+    await releaseNew();
+    const chat = await page.textContent("#chat-box");
+    assert.ok(chat.includes("New answer.") && !chat.includes("Old answer."), chat);
+});
+
+await test("Start from scratch drops an interview question still on its way", async () => {
+    await freshWorkspace();
+    await page.click('[data-ng="interview"]');
+    app.replies.push("What do the children do?");
+    const release = await holdAnswer("Frog Hop");
+    await app.goHome();
+    await page.click("#btn-scratch");
+    await page.waitForSelector('[data-ng="interview"]');
+    await release();
+    assert.equal((await gameState()).busy, false);
+    assert.equal(await page.$("#chat-box .msg"), null);
+});
+
+await test("a saved game keeps its own name and chat when an old answer comes in", async () => {
+    await page.evaluate((g) => localStorage.setItem("wandcoder.savedGames", JSON.stringify(g)), SAVED_GAMES());
+    await freshWorkspace();
+    app.replies.push(freezeReply());
+    const release = await holdAnswer("Make freeze dance");
+    await leaveGame();
+    await page.click("#btn-saved");
+    await page.locator("#gallery-grid [data-open]").nth(1).click();
+    await release();
+    assert.deepEqual(await gameState(), { name: "Rainbow race", dirty: false, busy: false, history: 0 });
 });
 
 await test("no page errors during the run", () => {
