@@ -7,7 +7,8 @@ games from the Broadcast Box/Dial, runs them with the Wand's game contract, and 
 game the Splat as its `splats` argument. It joins a classroom when a claimed wand taps the
 Splat's sticker (`splat_join`), and a teacher's controller can start, find and configure it.
 
-**Status: proved off-device only (`tests/test_companion.py`). Never run on hardware.**
+**Status: beta. 8 companions were updated on 2026-12-04 (`DEVICE_VERSIONS.md`). Changes since then
+are tested off-device only (`tests/test_companion.py`).**
 
 ## What it is (and isn't)
 
@@ -16,7 +17,7 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
   divergence is expected, and a change to one is not applied to the other.
 - **Not** `Stations/SplatCompanion/` (the historical 4-Splat station with an ESP-NOW modem
   board) and **not** the Bag2 Splat Companion.
-- Beta: not yet run on hardware or in a classroom.
+- Beta: a prototype, not fielded in classrooms.
 
 ## Files
 
@@ -25,16 +26,17 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
 | `main.py` | Boot (radio prewarm, ESP-NOW, MAX17048, Splat), idle loop, game launch, ESP-NOW code pull, status pixels, JSON `identity`/`heartbeat`/`game_*`/`pull`/`error` lines |
 | `mini_splat.py` | `MiniSplat` (one `SplatHub`/`SplatGroup`, optional pinned MAC; shows the ID code on the Splat in `SEGMENTS`) and `GameSplats` (the `splats` game argument; same shape as the Wand's) |
 | `stubs.py` | `NullNfc`, `NullBuzzer`, `NullAccel` handed to games in place of missing hardware, and `NullLeds` in place of the 3 status lights |
-| `jumpin.py` | Test game, `SPLATS_LOCAL = 1`. One Splat: random color + cat sound on press |
+| `jumpin.py` | Test game, `SPLATS_LOCAL = 1`. One Splat: random color + cat sound on press; a light spins while it waits |
+| `splat_piano.py` | Built-in Splat Piano: each Splat plays its own note while pressed (`note(hold=True)`, `note_off()` on release) |
 | `hubtype.txt` / `lib/hubtype.py` | `splat_mini`: 3 LEDs on GPIO20, I2C 22/23 at 400 kHz. `splat_capsule`: M5Stack Capsule, 1 LED (see "Capsule companion"). Own file, not a copy |
 | `capsule_boot.py` | Capsule only, deployed as `/boot.py`: drives the power hold (G46) high |
 | `lib/device_cfg.py` | `/device.json` (`cls`, `nk`, `sh`, `co`): load, temp-file + rename save, `set_config` checks. This tree's own copy (plan §2) |
 | `tests/` | Off-device test: `compboot.py` (harness over `tools/devtests/wandsim.py`) and `test_companion.py`. Not deployed |
-| `tests/games/` | `splatping_splat.py` + `splatping.py`: hardware-run test game (step 8), copied to a controller's `/games` and pulled by the companion. `splatsoak_splat.py` + `splatsoak.py`: phase 6 load test (colour every 1 s, sound every 20 s, flash and note per press, a stats line a minute; the wand file sends a numbered message every 2 s). `splatmap_splat.py` + `splatmap.py`: bench test of the Splat's LED layout (each index, then the 3 `SEGMENTS`). `splat_piano.py`: bench note test (held note per press, no soundOff/allTasksOff), stored on a companion as `/games/splat_piano.py` and started with the Box's `fleet.start splat_piano`. Not deployed |
+| `tests/games/` | `splatping_splat.py` + `splatping.py`: hardware-run test game (step 8), copied to a controller's `/games` and pulled by the companion. `splatsoak_splat.py` + `splatsoak.py`: phase 6 load test (colour every 1 s, sound every 20 s, flash and note per press, a stats line a minute; the wand file sends a numbered message every 2 s). `splatmap_splat.py` + `splatmap.py`: bench test of the Splat's LED layout (each index, then the 3 `SEGMENTS`). `splat_piano.py`: bench note test (held note per press), stored on a companion as `/games/splat_piano.py` and started with the Box's `fleet.start splat_piano`. Not deployed |
 | `lib/*.py` | Byte copies from `Wand Module/lib/` (except as noted) |
 
 `lib/` copies: `espnow_manager`, `espnow_code`, `game_store`, `game_slots`, `splat_hub`,
-`splat_link`, `splat_api` (see below), `ble_splat`, `max17048`, `memprobe`, `stdin_drain`, `leds`,
+`splat_link`, `splat_api` and `ble_splat` (see below), `max17048`, `memprobe`, `stdin_drain`, `leds`,
 `brightness`, `signals`, `battery`, `nfc_reader`, `pn532`.
 
 - **`lib/espnow_manager.py` is not a byte copy.** It is the Wand's copy on staging
@@ -44,18 +46,30 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
   Everything else, including the `cls` rule, `CLASS_ONLY` labelling, `set_config` routing,
   status-reply timing and the `STATUS_MAX` size rule, is the Wand's code. `main.py` sets
   `class_only` from the game's `CLASS_ONLY` as the Wand's does.
-- **`lib/splat_api.py` is not a byte copy** (2026-12-03). It differs from the Wand's only in
-  notes: `note(name)` plays a short note on every call (stops the previous one, `noteOn`, then
-  `poll()` sends `noteOff` + `soundOff` after `NOTE_MS` = 400 ms), `sound()` stops a playing
-  note first, and `off()` sends `noteOff` (if a note plays), `soundOff`, `allTasksOff` (only
-  while `OFF_SENDS_ALLTASKS` is True; Bag2's working stop never sent it) and `allLEDsOff`. A held note droned on hardware and `noteOff`
-  alone did not reliably stop it. The action names are unchanged: the Wand's copy is still the
-  source for `ChatBroadcast/tools/sync_splat_actions.py`; change names there and copy them here.
-  It also adds `waiting(color="turnblue")` (and `SplatGroup.waiting`): one lit LED steps around
-  the inner ring every `SPIN_MS` (400 ms), two `setLEDs` writes a step, from `poll()`; any
-  `color`/`sound`/`note`/`play`/`off` stops it. Games call it so a Splat is never dark while
-  it waits for a press (user 2026-12-03).
-  The Simulator's companion vendors this copy (`Simulator/tools/sync_sources.py`).
+- **`lib/splat_api.py` is not a byte copy.** The Wand's copy is only the source of the action
+  names for `ChatBroadcast/tools/sync_splat_actions.py` (change names there and copy them here);
+  its note values are old. This copy differs in:
+  - **`note(name)`** plays a short note on every call: it stops the previous one, sends `noteOn`,
+    and `poll()` sends `noteOff` after `NOTE_MS` (400 ms).
+  - **`note(name, hold=True)`** sounds until `note_off()` or the next note, at most `HOLD_MAX_MS`
+    (3 s).
+  - **`note_off()`** sends `noteOff` only. It returns False if the stop could not be sent; the note
+    is then kept and `poll()` tries again every `STOP_RETRY_MS` (100 ms), after a reconnect too.
+    Until it is accepted no new note starts; an animal sound still plays. It does not stop
+    `waiting()`.
+  - **`sound()`** stops a playing note first.
+  - **No `off()`** (removed 2026-12-23): `note_off()` stops a note, `color("turnoff")` turns the
+    lights off and ends `waiting()`.
+  - **A link lost while the Splat is pressed** gives the game a `"release"` at once.
+  - **`waiting(color="turnblue")`**: one lit LED steps around the inner ring every `SPIN_MS`
+    (400 ms), two `setLEDs` writes a step, from `poll()`; any `color`/`sound`/`note`/`play` stops
+    it. Games call it so a Splat is never dark while it waits for a press (user 2026-12-03).
+  On 2026-12-02 one note with the old bytes did not stop on `noteOff`. With the current bytes
+  `noteOff` has worked (test H1).
+- **`lib/ble_splat.py` is not a byte copy** of `Bag3/Code/lib/ble_splat.py`: it has no `soundOff`
+  or `allTasksOff`, and `_write_command` refuses their codes (02 00, 04 00), which mute a Splat
+  (`known_issues/2026-12-03-splat-soundoff-alltasksoff-mute.md`).
+- The Simulator's companion vendors `lib/splat_api.py` (`Simulator/tools/sync_sources.py`).
 - `nfc_reader.py` / `pn532.py` are carried only because `game_store.py` imports from
   `nfc_reader`. `memprobe.py` and `signals.py` are copied but nothing in `main.py` calls them.
 
@@ -117,7 +131,7 @@ Splat's sticker (`splat_join`), and a teacher's controller can start, find and c
   launches. There is no NFC, so no `getcode` card. The pull path is the Wand's.
 - **Games:** wand contract `play(nfc, leds, buz, accel, i2c, enow, batt, net)`, tolerating
   6/7-arg games. `nfc`, `leds`, `buz`, `accel` are stubs. `SPLATS_LOCAL = 1` games get the Splat in
-  the 8th argument and are refused (amber flashes) if it is not connected.
+  the 8th argument. They start even with no Splat connected; one can join later.
 - **Not supported:** lobby/host games (`SPLAT_HOST`, `SPLATS_MIN`, `PLAYERS_MIN`) and
   `SPLATS_LOCAL = 2`. They are refused with an `error` line, not run.
 

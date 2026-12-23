@@ -106,10 +106,11 @@ icons exist — a game naming one outside it is refused at send time, so an icon
 the device is unusable in a generated game. Nothing runs the check automatically.
 
 Splat action names follow the same pattern: `Wand Module/lib/splat_api.py` (`COLOR_RGB`,
-`NOTE_VALUES`, `ANIMAL_SOUNDS`) is the source of truth, and
+`NOTE_VALUES`, `ANIMAL_SOUNDS`) is the source of truth for the names, and
 `ChatBroadcast/js/splat/splatActions.js` is generated from it by
-`ChatBroadcast/tools/sync_splat_actions.py` (`--check` for drift). A Splat game naming an action
-outside that list is refused at send time.
+`ChatBroadcast/tools/sync_splat_actions.py` (`--check` for drift). Its note values are old: the live
+ones are in `SplatCompanions/lib/splat_api.py`, the only copy that runs Splats. A game naming an
+action outside that list, in its wand or its Splat file, is refused at send time.
 
 ## Funding acknowledgment
 

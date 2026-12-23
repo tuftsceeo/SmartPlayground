@@ -9,8 +9,9 @@ white and meows, and the count starts again.
 - **Cards:** `red`, `green`, `blue`.
 - **Markers:** `[GAME_ICON: SHAPE_BULLSEYE, MAGENTA]` · `[NFC_CARDS: "red", "green", "blue"]` · `[GAME_SETTINGS: {"splats": 2, "wands": 1}]`
 - **Splat actions used:** `turnred turngreen turnblue turnwhite cat`. Only the Splat's lights; no
-  companion `leds`. No notes: on hardware a held note droned and `pad.off()` did not reliably stop
-  it, so the game uses only the short "cat" sound, as the companion firmware does.
+  companion `leds`. No notes: the game was written on 2026-12-02, when one note sent with the old
+  note bytes did not stop on noteOff. With the current bytes noteOff has worked (test H1, one Splat,
+  2026-12-03), so notes are an option now.
 - The wand repeats the color once a second, so a late companion catches up.
 
 ## Teacher steps
