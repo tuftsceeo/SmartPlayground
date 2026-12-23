@@ -536,13 +536,14 @@ textarea:focus-visible,
 .scene-hub-lines span:nth-child(3) { width: 48px; background: var(--orange-soft); }
 
 /* ── Games: Example games, My games and game detail ── */
-#view-gallery, #view-detail { overflow-y: auto; }
+/* Scrolls under the header, full width so its scrollbar is at the window's
+   edge; the content is at most 1160px wide. */
 .games-main {
-    flex: 1 0 auto;
-    width: 100%;
-    max-width: 1240px;
-    margin: 0 auto;
-    padding: 36px 40px;
+    --games-pad: 40px;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 36px max(var(--games-pad), calc(50% - 580px));
     display: flex;
     flex-direction: column;
     gap: 22px;
@@ -702,7 +703,7 @@ body:not(.ui-advanced) :is(#btn-station-catalog, #station-catalog-status) { disp
 .game-card:is(:hover, :focus-within) { z-index: 1; }
 
 /* Game detail */
-#view-detail .games-main { padding: 28px 40px 36px; gap: 20px; }
+#view-detail .games-main { padding-top: 28px; gap: 20px; }
 .detail-body { flex: 1 0 auto; display: flex; flex-wrap: wrap; gap: 40px; }
 .detail-preview {
     position: relative;
@@ -726,15 +727,18 @@ body:not(.ui-advanced) :is(#btn-station-catalog, #station-catalog-status) { disp
     --wand-radius: 0;
 }
 .detail-preview sim-room:not([advanced]) { margin-block: -10px; }
-/* A simulator pop-up (z-index 9) dims the whole panel. */
-.detail-preview.has-popup sim-room { --ov-scrim: transparent; }
-.detail-preview.has-popup::after {
-    content: '';
-    position: absolute;
-    inset: -1.5px;
-    z-index: 8;
-    border-radius: inherit;
-    background: rgba(29, 27, 32, 0.42);
+/* A simulator pop-up (z-index 9) dims the whole panel. At 768px and below the
+   simulator centers it on the window and dims the window itself. */
+@media (min-width: 769px) {
+    .detail-preview.has-popup sim-room { --ov-scrim: transparent; }
+    .detail-preview.has-popup::after {
+        content: '';
+        position: absolute;
+        inset: -1.5px;
+        z-index: 8;
+        border-radius: inherit;
+        background: rgba(29, 27, 32, 0.42);
+    }
 }
 .detail-preview-empty { margin: 0; padding: 24px; text-align: center; font: var(--text-body); color: var(--ink-soft); }
 .detail-side { flex: 1 1 360px; min-width: 0; max-width: 440px; display: flex; flex-direction: column; gap: 18px; justify-content: center; }
@@ -1989,7 +1993,7 @@ body:not(.ui-advanced) .connect-tiles { grid-template-columns: minmax(0, 1fr); }
     .header-actions { width: 100%; justify-content: flex-end; gap: 8px; }
     .splash-inner { padding: 32px 24px 40px; gap: 32px; }
     .splash-main, .splash-scene { flex-basis: 100%; }
-    .games-main, #view-detail .games-main { padding: 24px 16px 32px; }
+    .games-main, #view-detail .games-main { --games-pad: 16px; padding-block: 24px 32px; }
     .gallery-toolbar h1, .detail-toolbar h1 { font-size: 32px; line-height: 40px; }
     .gallery-search { width: 100%; }
 }

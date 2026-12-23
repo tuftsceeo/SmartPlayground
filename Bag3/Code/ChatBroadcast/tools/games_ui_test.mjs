@@ -197,14 +197,21 @@ try {
             r.forEach((a, n) => r.slice(n + 1).forEach((b) => assert.ok(a.right <= b.left || b.right <= a.left
                 || a.bottom <= b.top || b.bottom <= a.top, `cards overlap at ${width}`)));
         };
+        const headerStays = async (view) => {
+            await page.mouse.move(width / 2, 800);
+            await page.mouse.wheel(0, 3000);
+            await page.waitForTimeout(100);
+            assert.equal((await page.locator(`${view} .app-header`).boundingBox()).y, 0, `${view} header at ${width}`);
+        };
         await page.click("#btn-saved");
         await fits("My games");
         await shot(page, `mine-${width}`);
         await page.locator('#view-gallery [data-nav="examples"]').click();
         await fits("Example games");
         await shot(page, `examples-${width}`);
+        await headerStays("#view-gallery");
         const last = page.locator("#gallery-grid [data-open]").last();
-        await last.scrollIntoViewIfNeeded();
+        assert.ok((await last.boundingBox()).y < 900, `the last card scrolls into view at ${width}`);
         await page.locator('[data-id="melody"] [data-open]').click();
         await page.waitForSelector("#detail-sim");
         await app.simRunning();
@@ -212,6 +219,25 @@ try {
         const panel = (await page.locator("#detail-preview").boundingBox()).width;
         assert.ok(panel >= Math.min(width - 40, 560), `the preview is ${panel} wide at ${width}`);
         await shot(page, `detail-${width}`);
+        // A pop-up stays on the area it dims: the panel, or the window on a phone.
+        for (const kind of ["cant-simulate", "game-over"]) {
+            const { card, dim } = await page.evaluate((k) => {
+                const sim = document.getElementById("detail-sim");
+                sim.showOverlay(k);
+                const root = sim.wand.shadowRoot || sim.wand._root;
+                const box = (e) => e.getBoundingClientRect().toJSON();
+                const scrim = root.querySelector(".ov-scrim");
+                const own = getComputedStyle(scrim).backgroundColor !== "rgba(0, 0, 0, 0)";
+                root.querySelector(".ov-card").style.animation = "none";
+                return { card: box(root.querySelector(".ov-card")), dim: box(own ? scrim : document.getElementById("detail-preview")) };
+            }, kind);
+            assert.ok(card.top >= dim.top && card.bottom <= dim.bottom && card.left >= dim.left && card.right <= dim.right,
+                `${kind} at ${width}: ${JSON.stringify({ card, dim })}`);
+            if (width === 390) assert.deepEqual([dim.top, dim.bottom, dim.width], [0, 900, 390]);
+            await shot(page, `detail-${kind}-${width}`);
+            await page.evaluate(() => document.getElementById("detail-sim").hideOverlay());
+        }
+        await headerStays("#view-detail");
         await page.locator("#btn-use-as-is").scrollIntoViewIfNeeded();
         await shot(page, `detail-end-${width}`);
         await done(app);
