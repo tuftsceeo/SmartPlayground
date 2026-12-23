@@ -7,7 +7,7 @@
  * The room sets a game up with `wands - 1` other wands from its
  * settings (none by default), and the overlay's "+ Add a wand" adds one, up to MAX_WANDS
  * in all, or the game's `wands` when that is more. Each card is named
- * Wand 1, Wand 2, ... on a purple bar.
+ * Wand 1, Wand 2, ... and its wand has its own frame color.
  *
  * Each other wand is a real <wand-sim> running the room's game, on the
  * room's bus and clock with its own MAC. Each one boots its own Pyodide, so the
@@ -15,7 +15,7 @@
  * then all start; "+ Add a wand" starts one at once.
  *
  * "View Multiple Device Simulation" opens a near-full-screen <dialog> with every wand side
- * by side (drag a card by its name bar to reorder them): the room's own wand is moved into it while it is open (a
+ * by side (drag a card by its name row to reorder them): the room's own wand is moved into it while it is open (a
  * <wand-sim> survives the move) and back when it closes. Live other wands
  * live in the dialog and are stopped while it is closed; opening and
  * closing it restart the game on every wand that is left running. The room's icon
@@ -28,72 +28,80 @@
  *     .stop()            stop every live other wand
  *     .clear()           drop every other wand
  *     .redraw()          recount (the room's displays changed)
+ *     .placeButton()     put the button that opens the dialog where the mode has it
  */
 
 import { icon } from "../icons.js";
-import { addMinimize, setMinimized } from "./minimize.js";
+import { deviceHead, setMinimized } from "./minimize.js";
 import { attachWand } from "../pyboot.js";
 
 export const MAX_WANDS = 4;
+
+/** Frame colors of Wand 1, Wand 2, ... in the dialog. */
+const FRAMES = ["#4fd4ba", "#5aaee8", "#5f5753", "#ff9cc6"];
 
 /** The other wands' MACs follow the room's wand (…:0a:01), so it leads a tie. */
 function otherMac(i) {
   return `02:00:00:00:0a:${(i + 2).toString(16).padStart(2, "0")}`;
 }
 
-
 export const WANDS_STYLE = `
-.wbtn { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1.5px solid #e8e6f0;
-  background: #fff; color: #5b5468; font: 800 12px 'Nunito', system-ui, sans-serif; cursor: pointer; }
-.wbtn:hover { border-color: #6c4cd1; color: #6c4cd1; }
-.wbtn.go { border-color: #14806b; background: #14806b; color: #fff; }
-.wbtn.go:hover { border-color: #0f6655; background: #0f6655; color: #fff; }
-.wbtn.primary { border-color: #6c4cd1; background: #f2eefc; color: #6c4cd1; }
-.wbtn.sq { width: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
-.wbtn.small { min-height: 36px; }
-.wbtn.small.sq { width: 36px; }
-.wbtn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(108,76,209,.2); }
+.wbtn { height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid #c9dbea; box-sizing: border-box;
+  background: #fff; color: #2b2523; font: 800 14px/16px 'Nunito', system-ui, sans-serif; white-space: nowrap;
+  cursor: pointer; display: flex; align-items: center; gap: 8px;
+  transition: transform .3s cubic-bezier(.3,1.7,.5,1); }
+.wbtn svg { flex: none; color: #1b7d6a; }
+.wbtn:hover { transform: translateY(-2px); }
+.wbtn:focus-visible { outline: 3px solid #004591; outline-offset: 3px; }
+.wbtn.sq { width: 44px; padding: 0; justify-content: center; }
+.wbtn.sq svg { color: inherit; }
 .wbtn[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .wbtn { transition: none; }
+  .wbtn:hover { transform: none; }
+}
 
-dialog.all-wands { width: calc(100vw - 64px); height: calc(100vh - 64px); max-width: none; max-height: none;
-  margin: auto; padding: 20px 24px 24px; box-sizing: border-box; border: 0; border-radius: 20px;
-  background: #fff; color: #231f2e; font-family: 'Nunito', system-ui, sans-serif;
-  box-shadow: 0 24px 60px rgba(0,0,0,.22); }
-dialog.all-wands[open] { display: flex; flex-direction: column; gap: 16px; }
-dialog.all-wands::backdrop { background: rgba(35,31,46,.35); }
-.aw-head { display: flex; align-items: center; gap: 10px; }
-.aw-head h2 { margin: 0; font: 800 18px 'Nunito', system-ui, sans-serif; }
-.aw-head .wbtn:first-of-type { margin-left: auto; }
-.aw-grid { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 24px; align-content: start; }
-/* Simple mode: a wand card is as wide as the drawn wand needs. */
-:host(:not([advanced])) .aw-grid { grid-template-columns: repeat(auto-fill, 300px); justify-content: start; }
-.wand-card { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.wand-card .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 36px; }
-.wand-card .chip { font: 800 11px 'Nunito', system-ui, sans-serif; padding: 3px 9px; border-radius: 20px; }
-/* A card's device name: a full-width bar in the device's color (wand
-   purple, icon display ink, Splat blue), so each column reads as one
-   device; the card's buttons wrap under it. */
-.wand-card .chip.device-name { flex: 1 1 100%; box-sizing: border-box;
-  cursor: grab; touch-action: none; user-select: none; }
+dialog.all-wands { position: fixed; inset: 30px; width: auto; height: auto; max-width: none; max-height: none;
+  margin: 0; padding: 28px 32px; box-sizing: border-box; border: 2px solid #3a3330; border-radius: 34px;
+  background: #f3f8fc; color: #2b2523; font-family: 'Nunito', system-ui, sans-serif; box-shadow: 0 8px 0 #3a3330; }
+dialog.all-wands[open] { display: flex; flex-direction: column; gap: 22px; }
+dialog.all-wands::backdrop { background: rgba(29,27,32,.42); }
+.aw-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.aw-head h2 { margin: 0 auto 0 0; font: 600 28px/34px 'Fredoka', 'Nunito', system-ui, sans-serif; }
+/* The padding leaves room for the shadows of the devices inside the scroller. */
+.aw-grid { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: -4px -30px -26px; padding: 4px 30px 26px;
+  display: flex; flex-wrap: wrap; align-content: flex-start; align-items: flex-start; gap: 18px; }
+.aw-grid .dev-head { cursor: grab; touch-action: none; user-select: none; }
 /* Lets the card under the pointer be found while this one is dragged. */
 .aw-grid > .dragging { opacity: .5; pointer-events: none; }
-.wand-card .chip.wand-name { background: #f2eefc; color: #6c4cd1; }
-.wand-card .chip.playing { background: #e9fbf6; color: #14806b; }
-.wand-card .chips .wbtn { margin-left: auto; }
-.wand-card .chips .min-btn ~ .wbtn { margin-left: 0; }
-.wand-card .min-name { display: none; font: 800 13px 'Nunito', system-ui, sans-serif; color: #231f2e; }
-.wand-card.min .min-name { display: inline; }
-.wand-card.min .chip, .wand-card.min .chips .wbtn:not(.min-btn),
-.wand-card.min .display-status { display: none; }
-.wand-card.min .chips { min-height: 0; }
-.wand-card wand-sim { display: block; width: 100%; --wand-bg: transparent; --wand-shadow: none; }
+.wand-card { display: flex; flex-direction: column; align-items: center; gap: 10px; box-sizing: border-box;
+  max-width: 100%; padding: 14px; border-radius: 24px; background: #fff; border: 1.5px solid #c9dbea; }
+.wand-card .dev-head { gap: 6px; }
+.wand-card .dev-name { height: 30px; padding: 0 12px; border: 0; background: #eaf2f9; font-size: 13px; line-height: 30px; }
+.wand-card .dev-btn { width: 32px; height: 32px; }
+.wand-card .dev-btn.rm { color: #2b2523; }
+.wand-card .playing { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.wand-card wand-sim { --wand-bg: transparent; --wand-shadow: none; }
+.wand-card wand-sim[minimized] { display: none; }
+/* Pop-ups on several wands lie over each other; only the first dims. */
+.wand-card:has(wand-sim[overlay]) ~ .wand-card { --ov-scrim: transparent; }
+:host([advanced]) .wand-card { width: 372px; align-items: stretch; }
 `;
 
 export function createWandsPanel({ mount, room }) {
-  const bar = mount;
-  bar.insertAdjacentHTML("beforeend",
-    `<button type="button" class="wbtn go" data-el="open">View Multiple Device Simulation</button>`);
+  const openBtn = document.createElement("button");
+  openBtn.type = "button";
+  openBtn.className = "wbtn";
+  openBtn.dataset.el = "open";
+  openBtn.slot = "foot";
+  openBtn.innerHTML = `${icon("wandDevice")}View Multiple Device Simulation`;
+  openBtn.addEventListener("click", () => open());
+  /** Simple mode has it under the wand, in <wand-sim>'s "foot" slot; it is
+   * out of the way while that wand is in the dialog. */
+  function placeButton() {
+    if (room.hasAttribute("advanced")) mount.prepend(openBtn);
+    else room.wand.appendChild(openBtn);
+  }
 
   const dialog = document.createElement("dialog");
   dialog.className = "all-wands";
@@ -113,8 +121,7 @@ export function createWandsPanel({ mount, room }) {
   /** The room's own wand card; its <wand-sim> moves in while the dialog is open. */
   const mine = document.createElement("div");
   mine.className = "wand-card";
-  mine.innerHTML = `<div class="chips"><span class="chip device-name wand-name">Wand 1</span></div>`;
-  addMinimize(mine, mine.firstElementChild, "Wand 1");
+  mine.appendChild(deviceHead(mine, "Wand 1"));
   grid.appendChild(mine);
 
   /** [{ mac, card, el, link }] in order; el null = a slot not yet started. */
@@ -122,18 +129,18 @@ export function createWandsPanel({ mount, room }) {
 
   $(dialog, "add").addEventListener("click", () => add());
   $(dialog, "add-display").addEventListener("click", () => room.panel("displays")?.add());
-  $(bar, "open").addEventListener("click", () => open());
   $(dialog, "close").addEventListener("click", () => dialog.close());
 
-  // Drag a card by its name bar to move it elsewhere in the grid. The card
+  // Drag a card by its name row to move it elsewhere in the grid. The card
   // goes before or after the card under the pointer, by which half of it
-  // the pointer is over. Only the dragged card moves.
+  // the pointer is over. Only the dragged card moves; the grid holds the
+  // pointer, as a card loses it when it is moved.
   grid.addEventListener("pointerdown", (e) => {
-    const bar = e.target.closest(".device-name");
+    const bar = !e.target.closest("button") && e.target.closest(".dev-head");
     const card = bar && [...grid.children].find((c) => c.contains(bar));
     if (!card || e.button !== 0) return;
     e.preventDefault();
-    bar.setPointerCapture(e.pointerId);
+    grid.setPointerCapture(e.pointerId);
     card.classList.add("dragging");
     const root = grid.getRootNode();
     const move = (ev) => {
@@ -146,34 +153,22 @@ export function createWandsPanel({ mount, room }) {
     };
     const end = () => {
       card.classList.remove("dragging");
-      bar.removeEventListener("pointermove", move);
-      bar.removeEventListener("pointerup", end);
-      bar.removeEventListener("pointercancel", end);
+      grid.removeEventListener("pointermove", move);
+      grid.removeEventListener("pointerup", end);
+      grid.removeEventListener("pointercancel", end);
     };
-    bar.addEventListener("pointermove", move);
-    bar.addEventListener("pointerup", end);
-    bar.addEventListener("pointercancel", end);
+    grid.addEventListener("pointermove", move);
+    grid.addEventListener("pointerup", end);
+    grid.addEventListener("pointercancel", end);
   });
   // Opening and closing the dialog each restart the game on every wand.
   dialog.addEventListener("close", () => {
-    padSize.disconnect();
     room.placeWand(null);
     room.panel("displays")?.placeIn(null);
     room.panel("splats")?.placeIn?.(null);
     for (const o of others) o.el?.stop();
     room.wand?.restart();
   });
-
-  // Icon displays and Splats in the dialog match the wand's square pad.
-  function sizeDisplays() {
-    const pad = room.wand?.shadowRoot?.querySelector(".pad");
-    if (!pad) return;
-    const box = pad.getBoundingClientRect();
-    grid.style.setProperty("--wand-pad", `${box.width}px`);
-    // Displays and Splats line up with the top of the wand's pad.
-    grid.style.setProperty("--wand-pad-top", `${box.top - room.wand.getBoundingClientRect().top}px`);
-  }
-  const padSize = new ResizeObserver(sizeDisplays);
 
   function open() {
     room.placeWand(mine);
@@ -184,8 +179,6 @@ export function createWandsPanel({ mount, room }) {
     // The wands the game is set for start with the dialog.
     for (const o of others) if (!o.el) goLive(o);
     dialog.showModal();
-    sizeDisplays();
-    if (room.wand) padSize.observe(room.wand);
     room.restart();
   }
 
@@ -236,23 +229,18 @@ export function createWandsPanel({ mount, room }) {
 
   /** Draw a started wand's card (o.el set); slots are drawn by goLive. */
   function drawCard(o) {
-    o.card.textContent = "";
-    const chips = document.createElement("div");
-    chips.className = "chips";
-    // Every wand card is named, as Wand 1 is; "Playing" once it runs.
     const name = `Wand ${others.indexOf(o) + 2}`;
-    chips.innerHTML = `<span class="chip device-name wand-name">${name}</span>`
-      + (o.el ? `<span class="chip playing">Playing</span>` : "");
+    const head = deviceHead(o.card, name);
+    head.insertAdjacentHTML("beforeend", `<span class="playing">Playing</span>`);
     const rm = document.createElement("button");
     rm.type = "button";
-    rm.className = "wbtn small sq";
-    rm.setAttribute("aria-label", "Take this wand away");
-    rm.innerHTML = icon("close", 15);
+    rm.className = "dev-btn rm";
+    rm.setAttribute("aria-label", `Remove ${name}`);
+    rm.innerHTML = icon("close");
     rm.addEventListener("click", () => remove(o));
-    chips.appendChild(rm);
-    o.card.appendChild(chips);
-    addMinimize(o.card, chips, name);
-    if (o.el) o.card.appendChild(o.el);
+    head.appendChild(rm);
+    o.el.style.setProperty("--wand-frame", FRAMES[(others.indexOf(o) + 1) % FRAMES.length]);
+    o.card.replaceChildren(head, o.el);
     setMinimized(o.card, o.card.classList.contains("min"));
   }
 
@@ -265,6 +253,11 @@ export function createWandsPanel({ mount, room }) {
     if (o.el) return;
     const w = document.createElement("wand-sim");
     w.autostart = true;
+    w.setAttribute("small", "");
+    // A pop-up covers the dialog, so the room's wand answers for all of them.
+    w.addEventListener("sim-overlay-action", (e) => {
+      room.wand.dispatchEvent(new CustomEvent(e.type, { detail: e.detail }));
+    });
     if (room.profile) w.profile = room.profile;
     o.el = w;
     w.addEventListener("sim-ready", () => {
@@ -292,8 +285,18 @@ export function createWandsPanel({ mount, room }) {
     draw();
   }
 
+  // Every wand can end or fail at once; one answer closes all their pop-ups.
+  room.wand.addEventListener("sim-overlay-action", (e) => {
+    for (const w of [room.wand, ...others.map((o) => o.el)]) {
+      if (w?.overlay === e.detail.kind) w.hideOverlay();
+    }
+  });
+
   draw();
   return {
+    placeButton,
+    /** The game has no use for the dialog: take its button away. */
+    hideButton() { openBtn.remove(); },
     setFor(n) {
       clear();
       for (let i = 1; i < n; i++) add(false);

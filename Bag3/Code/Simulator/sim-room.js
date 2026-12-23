@@ -53,6 +53,7 @@ import { createDisplaysPanel, DISPLAY_STYLE, ROOM_MAC } from "./js/panels/displa
 import { SPLAT_STYLE } from "./js/panels/splats.js";
 import { createCompanionPanel, COMPANION_STYLE } from "./js/panels/companion.js";
 import { createWandsPanel, WANDS_STYLE } from "./js/panels/wands.js";
+import { DEVICE_STYLE } from "./js/panels/minimize.js";
 import { attachWand } from "./js/pyboot.js";
 
 export const WAND_MAC = "02:00:00:00:0a:01";
@@ -74,7 +75,7 @@ class SimRoom extends HTMLElement {
   /**
    * Register an output panel.
    *   id       unique name
-   *   slot     "panels" (beside the wand), "strip" (below it) or "top" (above it, right-aligned; centered in simple mode)
+   *   slot     "panels" (beside the wand), "strip" (below it) or "top" (above it, right-aligned)
  *   bare     no box border or background
    *   title    heading shown above the panel; null = none, and no padding
    *            (the panel draws its own header)
@@ -197,7 +198,7 @@ class SimRoom extends HTMLElement {
         .room { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
         .wand { flex: 0 1 500px; min-width: 0; }
         .wand wand-sim { width: 100%; }
-        /* Simple mode: the icon display sits beside the wand inside wand-sim, so give it the row. */
+        /* Simple mode is one column, all of it inside wand-sim. */
         :host(:not([advanced])) .wand { flex: 1 1 100%; }
         .panels { display: flex; flex-direction: column; gap: 16px; flex: 1 1 240px; min-width: 0; }
         .strip { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
@@ -207,10 +208,13 @@ class SimRoom extends HTMLElement {
         .box[hidden], .box:empty { display: none; }
         .top { display: flex; justify-content: flex-end; }
         .top:not(:has(.box:not([hidden]))) { display: none; }
-        :host(:not([advanced])) .top { justify-content: center; }
+        :host(:not([advanced])) .top { display: block; }
+        :host(:not([advanced])) .strip { display: none; }
         .box.bare { background: none; border: 0; border-radius: 0; padding: 0; margin-bottom: 12px; }
+        :host(:not([advanced])) .box.bare { margin: 0; }
         .box-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 12px; }
         .box-head h3 { font: 800 15px 'Nunito', system-ui, sans-serif; margin: 0; }
+        ${DEVICE_STYLE}
         ${DISPLAY_STYLE}
         ${SPLAT_STYLE}
         ${COMPANION_STYLE}
@@ -236,16 +240,6 @@ class SimRoom extends HTMLElement {
       });
     }
     wand.addEventListener("sim-ready", () => this._attachWand());
-    // The wand's square pad width (--wand-pad) sizes the icon display beside
-    // it, as in the all-wands dialog.
-    wand.addEventListener("sim-ready", () => {
-      const pad = wand.shadowRoot?.querySelector(".pad");
-      if (!pad) return;
-      new ResizeObserver(() => {
-        const w = pad.getBoundingClientRect().width;
-        if (w > 0) this.style.setProperty("--wand-pad", `${Math.round(w)}px`);
-      }).observe(pad);
-    }, { once: true });
     wand.addEventListener("sim-loaded", () => {
       this._refresh().catch((err) => console.error("sim-room refresh", err));
     });
@@ -257,6 +251,10 @@ class SimRoom extends HTMLElement {
     if (value === null) this.wand.removeAttribute(name);
     else this.wand.setAttribute(name, value);
     if (name === "game") this.panel("wands")?.pushSource();
+    if (name === "advanced") {
+      if (this._panels.get("wands")?.box.hidden === false) this.panel("wands").placeButton();
+      this.panel("displays")?.refresh();
+    }
   }
 
   restart() {
@@ -271,6 +269,7 @@ class SimRoom extends HTMLElement {
     const home = this._root.querySelector('[data-slot="wand"]');
     const to = card || home;
     if (this.wand.parentNode !== to) to.appendChild(this.wand);
+    this.wand.toggleAttribute("small", !!card);
   }
 
   /** Put the wand on the bus and the room clock (runs before its game loads). */
@@ -389,6 +388,7 @@ SimRoom.registerPanel("wands", {
     || !!caps.has_display_file || room.gameWands > 1 || !!room.splatSource,
   create: (room, box) => createWandsPanel({ mount: box, room }),
   update(panel, caps, room) {
+    panel.placeButton();
     // Settings for a different number of wands start over with that many
     // wand slots. New code for the same number keeps the wands as they
     // are; live ones have already been handed the new code.
@@ -398,14 +398,14 @@ SimRoom.registerPanel("wands", {
     }
   },
   hide(panel) {
+    panel.hideButton();
     panel.forWands = null;
     panel.clear();
   },
 });
 
-// Icon displays stand in the wand's controls pane, under the gesture
-// buttons, each its own device on the bus; the all-wands overlay adds
-// them. The panel is always
+// Icon displays stand beside the wand, each its own device on the bus.
+// The panel is always
 // there: displays come and go apart from the game, and sync() wakes them for a game with a display file.
 // Registered last so a display booting does not hold up the other panels'
 // updates.

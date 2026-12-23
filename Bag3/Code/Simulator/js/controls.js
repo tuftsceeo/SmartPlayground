@@ -1,15 +1,18 @@
 /**
- * Simulator control panel, laid out per the "Wand Simulator v4" design
- * artboard (BroadcastBox/docs_and_design/simlution v4/Wand Simulator v4.dc.html).
+ * Simulator control panel.
  *
- * Two panes. The left one is the wand's home: a pad you move over to tilt
- * the wand and click to press its button, a live axis readout above
- * (advanced only), a status line plus "Turn over" below (advanced) or
- * Flip, Jump and Shake (simple), and the NFC tag chips. The right one
- * holds the toolbar (sound / start over), the one-shot gestures, the icon
- * displays (sim-room's "ctrl" slot) and the advanced block. Advanced mode is the host's `advanced`
- * attribute. The panel draws no console, log or radio readout; wand-sim
- * reports those as events for the host to show.
+ * Simple mode is one centered column, as the design boards draw it: the
+ * devices side by side (the wand on its pad, then whatever sim-room puts in
+ * the "ctrl" slot), the pad's hint, Flip, Jump and Shake, the NFC tags, and
+ * a row with the sound button and sim-room's "foot" slot.
+ *
+ * Advanced mode has two panes: the wand's pad with a live axis readout, a
+ * status line and "Turn over" at the left; the toolbar (sound / start over),
+ * the one-shot gestures, the "ctrl" slot and the advanced block at the
+ * right. It is the host's `advanced` attribute. setAdvanced() moves the few
+ * parts both modes share. The pad tilts the wand as you move over it and
+ * presses its button when clicked. The panel draws no console, log or radio
+ * readout; wand-sim reports those as events for the host to show.
  *
  * Controls stay filtered by the loaded game's capabilities
  * (py/runtime.py:get_capabilities()) so only inputs the game actually reads
@@ -19,6 +22,7 @@
  */
 
 import { icon } from "./icons.js";
+import { labelMinButton } from "./panels/minimize.js";
 
 const POSE_LABELS = {
   tip_up: "Upright",
@@ -58,30 +62,23 @@ const RADIO_BY_GAME = {
   ],
 };
 
-/** Tag names drawn as a colored dot. */
+/** Tag names drawn with a color swatch. */
 const TAG_COLORS = {
-  red: { fill: "#ff3b3b", edge: "#c42020" },
-  orange: { fill: "#ff8a1f", edge: "#c26200" },
-  yellow: { fill: "#ffd23f", edge: "#c29a00" },
-  green: { fill: "#22c35a", edge: "#168a3f" },
-  blue: { fill: "#3b5bff", edge: "#2338b8" },
-  purple: { fill: "#c03bff", edge: "#8a1fc0" },
-  pink: { fill: "#ff7ab8", edge: "#c2427f" },
-  white: { fill: "#ffffff", edge: "#8b859a" },
+  red: "#ff3b3b", orange: "#ff8a3d", yellow: "#ffd23f", green: "#22c35a",
+  blue: "#3b5bff", purple: "#c03bff", pink: "#ff9cc6", white: "#ffffff",
 };
-const CONTROL_TAGS = /^(restart|reset|start|stop|exit|next|undo|again|new)$/;
 const ROLE_TAGS = /^(code(maker|breaker)|player\w*|team\w*|x|o)$/;
 
 /**
- * Sort tags into Roles, Colors and Controls (in that order); anything else
- * goes under Tags.
+ * Sort tags into Roles, Tags (Controls and anything else) and Colors, in
+ * that order.
  * @param {string[]} tags
  * @returns {{name: string, tags: string[]}[]}
  */
 export function groupTags(tags) {
-  const buckets = { Roles: [], Colors: [], Controls: [], Tags: [] };
+  const buckets = { Roles: [], Tags: [], Colors: [] };
   for (const t of tags) {
-    const key = ROLE_TAGS.test(t) ? "Roles" : t in TAG_COLORS ? "Colors" : CONTROL_TAGS.test(t) ? "Controls" : "Tags";
+    const key = ROLE_TAGS.test(t) ? "Roles" : t in TAG_COLORS ? "Colors" : "Tags";
     buckets[key].push(t);
   }
   return Object.entries(buckets).filter(([, v]) => v.length).map(([name, list]) => ({ name, tags: list }));
@@ -139,10 +136,10 @@ export const CONTROLS_STYLE = `
   display: flex; flex-direction: column; gap: 6px;
   padding: 14px 0 14px 14px; box-sizing: border-box;
 }
-.pad-hint {
-  position: absolute; left: 12px; top: 10px; z-index: 1; pointer-events: none;
-  font: 400 14px 'Patrick Hand', 'Nunito', system-ui, sans-serif; color: #8b859a; line-height: 1.2;
-}
+.pad-hint { font: 400 16px/20px 'Patrick Hand', 'Nunito', system-ui, sans-serif; color: #5f5753; }
+/* Once the pad has been used the hint goes, but keeps its place, so the wand
+   does not move under the pointer. */
+.pad-hint.used { visibility: hidden; }
 .axis-row { display: flex; flex-wrap: wrap; gap: 6px 12px; }
 .axis { display: flex; align-items: center; gap: 5px; }
 .axis-name { font: 700 10px ui-monospace, monospace; color: #8b859a; }
@@ -150,41 +147,24 @@ export const CONTROLS_STYLE = `
 .axis-fill { position: absolute; top: 0; bottom: 0; background: #22c3a6; border-radius: 3px; transition: all .12s; }
 .axis-val { font: 700 10px ui-monospace, monospace; color: #5b5468; width: 30px; text-align: right; }
 
-/* Square, with the status line right under it. */
-.pad {
-  position: relative; flex: none; aspect-ratio: 1; border-radius: 20px;
-  container-type: inline-size;
-  background: repeating-linear-gradient(45deg, #fbfaff 0 7px, #f4f2fa 7px 14px);
-  border: 1.5px solid #e8e6f0; touch-action: none; cursor: pointer;
-}
+.devices { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 40px; }
+.wand-col { display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 0; }
+.pad { position: relative; touch-action: none; cursor: pointer; }
 .pad.is-pressed { cursor: grabbing; }
 .pad-guide { position: absolute; inset: 0; pointer-events: none; }
 .pad-ring {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
-  width: 118px; height: 118px; border-radius: 50%; border: 1.5px dashed #e8e6f0;
+  width: 118px; height: 118px; border-radius: 50%; border: 1.5px dashed #c9dbea;
 }
-/* The wand turns about its center through every pose, so it stays inside
-   the pad at one fixed size only if its diagonal does: 439x730 has a
-   diagonal 1.94x its width, so 46% of the pad's width leaves a margin for
-   the case's edge and the face-up/down perspective. With Splats along the
-   bottom, the same rule applies to the space above them. */
-.pad .wand-case-main { width: 46cqi; }
-.pad.has-extras .wand-case-main { width: calc((100cqi - 72px) * .46); }
-.pad-wand {
-  position: absolute; inset: 0;
-  display: flex; align-items: center; justify-content: center;
-  pointer-events: none;
-}
+.pad-wand { pointer-events: none; }
 /* Re-enabled on the wand itself so its drawn button stays clickable
    through the pad's pointer handling. */
 .pad-wand .wand-body { pointer-events: auto; }
-/* Things the host puts beside the drawn wand (<sim-room>'s Splats): a
-   row along the pad's bottom edge, the wand lifted to clear it. */
+/* Things the host puts beside the drawn wand: a row along the pad's bottom edge. */
 .pad-extras {
   position: absolute; left: 0; right: 0; bottom: 8px;
   display: flex; justify-content: center; pointer-events: none;
 }
-.pad.has-extras .pad-wand { padding-bottom: 72px; }
 
 .pad-foot { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
 .status { flex: 1 1 auto; display: flex; gap: 6px; align-items: center; font: 700 11px 'Nunito', system-ui, sans-serif; color: #5b5468; min-width: 0; }
@@ -204,31 +184,33 @@ export const CONTROLS_STYLE = `
 }
 .ctrl-toolbar { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
 .icon-btn {
-  border: 1.5px solid #e8e6f0; background: #fff; border-radius: 14px;
-  padding: 8px 10px; cursor: pointer; color: #5b5468;
+  width: 44px; height: 44px; padding: 0; border-radius: 999px;
+  border: 1.5px solid #c9dbea; background: #fff; color: #17527f; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center;
-  transition: all .15s;
 }
-.icon-btn:hover { color: #6c4cd1; border-color: #6c4cd1; }
-.icon-btn.is-active { background: #fff0f6; color: #d13a7c; border-color: transparent; }
 .icon-btn:disabled { opacity: .7; cursor: not-allowed; }
-.icon-btn:disabled:hover { color: #5b5468; border-color: #e8e6f0; }
 
-
-/* Stacked icon-over-label button — Jump, Spin, Shake, Turn over. */
+/* Stacked icon-over-label button — Flip, Jump, Shake, Spin, Turn over. */
 .btn-stack {
-  display: flex; flex-direction: column; align-items: center; gap: 5px;
-  padding: 8px 0; border-radius: 14px; border: 1.5px solid #e8e6f0;
-  background: #fff; color: #5b5468;
-  font: 800 10.5px 'Nunito', system-ui, sans-serif; cursor: pointer;
-  transition: all .15s;
+  width: 84px; height: 68px; padding: 0; border-radius: 20px;
+  border: 1.5px solid #c9dbea; background: #fff; color: #2b2523;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  font: 800 13px/16px 'Nunito', system-ui, sans-serif; cursor: pointer;
 }
-.btn-stack:hover { border-color: #ef4d92; color: #d13a7c; background: #fff0f6; }
-.btn-stack.is-active { border-color: #6c4cd1; background: #f2eefc; color: #6c4cd1; }
+.btn-stack svg { color: #17527f; }
+.btn-stack.is-active { background: #e8f4fd; border-color: #17527f; }
+.icon-btn, .btn-stack, .tag-tile { transition: transform .3s cubic-bezier(.3,1.7,.5,1), background .2s; }
+.icon-btn:hover:not(:disabled), .btn-stack:hover, .tag-tile:hover { transform: translateY(-2px); }
+.tag-tile:active { transform: scale(.94); }
+.icon-btn:focus-visible, .btn-stack:focus-visible, .tag-tile:focus-visible { outline: 3px solid #004591; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .icon-btn, .btn-stack, .tag-tile { transition: none; }
+  .icon-btn:hover:not(:disabled), .btn-stack:hover, .tag-tile:hover, .tag-tile:active { transform: none; }
+}
 /* Fixed width: the status text beside it changes on every orientation
    change, and a flexible button turned that into the whole row
-   resizing. 74px fits "Turn over" on one line at 10.5px/800. */
-.pad-foot .btn-stack { flex: 0 0 74px; width: 74px; padding: 4px 0; }
+   resizing. 84px fits "Turn over" on one line. */
+.pad-foot .btn-stack { flex: 0 0 84px; }
 
 .move-grid { display: flex; gap: 7px; margin-top: 12px; }
 .move-grid > .btn-stack { flex: 1 1 0; min-width: 0; }
@@ -252,7 +234,7 @@ export const CONTROLS_STYLE = `
 .btn-pink { background: linear-gradient(135deg, #ef4d92, #d13a7c); }
 .btn-purple { background: linear-gradient(135deg, #6c4cd1, #4f36a3); }
 
-.zero-state { font: 400 14px 'Patrick Hand', 'Nunito', system-ui, sans-serif; color: #c2b8d6; padding: 8px 0; }
+.zero-state { font: 400 16px/20px 'Patrick Hand', 'Nunito', system-ui, sans-serif; color: #5f5753; text-align: center; }
 
 /* ── Advanced ────────────────────────────────────────────────────────── */
 .adv-block { display: flex; flex-direction: column; gap: 6px; margin-top: auto; }
@@ -296,59 +278,75 @@ input[type=range] { accent-color: #ef4d92; }
   .sim-pane-ctrl { flex: 1 1 100%; padding: 9px 14px 14px; }
 }
 
-/* NFC tags: one chip per tag the game reads, under the wand, grouped
-   Roles, Colors, Controls, then the rest. Tapping one touches it to the wand. */
-.tag-tray { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.tray-label { font: 800 11px 'Nunito', system-ui, sans-serif; color: #6b6578; text-transform: uppercase; letter-spacing: .06em; margin-right: 4px; }
-.tray-sep { width: 1px; height: 18px; background: #e8e6f0; }
-.tag-tile { display: inline-flex; align-items: center; gap: 5px; border: 1.5px solid #e8e6f0; background: #fff; color: #231f2e;
-  border-radius: 8px; padding: 3px 7px; font: 700 12px 'Nunito', system-ui, sans-serif; cursor: pointer; }
-.tag-tile:hover { border-color: #ef4d92; }
-.tag-tile svg { color: #d13a7c; flex: none; }
-.tag-tile .swatch { width: 12px; height: 12px; border-radius: 50%; border: 2px solid; flex: none; box-sizing: border-box; }
-
-/* The wand is drawn without the pad's box. A "Wand" label sits just above
-   the drawn wand (76.5cqi tall: 46cqi wide at 439x730) while an icon
-   display is shown beside it (host attribute "paired"). */
-.pad { background: none; border: 0; }
-/* Device label colors, shared with the icon display's and the all-wands
-   dialog's: wand purple, icon display ink, Splat blue. */
-.wand-label {
-  display: none; position: absolute; left: 0; right: 0; top: calc(50% - 38.25cqi - 28px);
-  align-items: center; justify-content: center; gap: 6px;
-  pointer-events: none; font: 800 17px 'Nunito', system-ui, sans-serif; color: #6c4cd1;
+/* NFC tags: one chip per tag the game reads, grouped Roles, Controls and
+   other tags, then Colors. Tapping one touches it to the wand. */
+.tag-tray {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 14px; border-radius: 20px; background: #fff; border: 1.5px solid #c9dbea;
 }
-:host([paired]) .wand-label { display: flex; }
-/* The label takes the hint's place. */
-:host([paired]) .pad-hint { display: none !important; }
-.pad.has-extras .wand-label { display: none !important; }
+.tray-label {
+  height: 26px; padding: 0 12px; border-radius: 999px; background: #e8f4fd; color: #17527f;
+  display: flex; align-items: center;
+  font: 800 12px/14px 'Nunito', system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase;
+}
+.tray-sep { width: 1.5px; height: 28px; background: #c9dbea; }
+.tag-tile {
+  height: 40px; padding: 0 14px; border-radius: 12px; background: #fff; color: #2b2523;
+  border: 1.5px solid #c9dbea; box-shadow: 0 3px 0 #c9dbea;
+  display: flex; align-items: center; gap: 8px;
+  font: 800 14px/16px 'Nunito', system-ui, sans-serif; cursor: pointer;
+}
+.tag-tile svg { color: #17527f; flex: none; }
+.tag-tile .swatch { width: 18px; height: 18px; border-radius: 4px; border: 2px solid #3a3330; flex: none; }
 
-/* Simple mode: Flip, Jump and Shake sit under the wand, each shown only
-   when the game reads it. The right pane holds only the icon display, and
-   is not drawn without one. Sizes match the all-wands dialog: the wand
-   pane is 300px (narrower only when the panel is), and the display is as
-   wide as the wand's square pad (--wand-pad, from sim-room). The panes keep
-   those sizes and wrap: side by side when both fit, with any spare width
-   shared evenly around and between them; otherwise the display goes under
-   the wand (the host scrolls to it). */
-.wand-actions { display: none; gap: 8px; margin-top: 10px; justify-content: center; }
-.wand-actions > .btn-stack { flex: 0 1 96px; min-width: 0; }
-.simple .wand-actions { display: flex; }
-:host(:not([paired])) .simple .sim-pane-ctrl { display: none; }
-.simple .move-grid,
-.simple .shake-strength,
-.simple .pad-foot { display: none !important; }
-:host(:not([advanced])) .ctrl-toolbar { display: none !important; }
-.simple.wand-controls { justify-content: space-evenly; align-items: center; flex-wrap: wrap; gap: 16px; }
-.simple .sim-pane-wand { flex: 0 1 300px; min-width: 0; padding: 14px; }
-.simple .sim-pane-ctrl { flex: 0 0 auto; width: calc(var(--wand-pad, 272px) + 16px); max-width: 100%;
-  padding: 14px 0; }
+/* Name pill and Minimize, above a device drawn beside others. sim-room's
+   DEVICE_STYLE (js/panels/minimize.js) draws the other devices' the same. The
+   wand's shows while an icon display stands beside it (host attribute
+   "paired"). */
+.wand-label { display: none; }
+:host([paired]:not([small])) .wand-label { display: flex; }
+:host([paired]:not([small])) .wand-min .pad { display: none; }
 
+/* ── Simple mode ─────────────────────────────────────────────────────── */
+.wand-actions, .sim-foot { display: none; flex-wrap: wrap; justify-content: center; }
+.simple .wand-actions { display: flex; gap: 12px; }
+.simple .sim-foot { display: flex; gap: 10px; }
+.simple .wand-actions:not(:has(> :not([hidden]))) { display: none; }
+.simple .sim-pane-wand { flex: 1 1 100%; align-items: center; gap: 18px; padding: 0; }
+.simple .sim-pane-ctrl, .simple .pad-foot { display: none; }
+/* Drawn smaller beside other devices: an icon display, then Splats ("splats"),
+   then in the all-wands dialog ("small"). */
+:host(:not([advanced])) { --art: var(--wand-art-width, 236px); }
+:host([paired]:not([advanced])) { --art: var(--wand-art-width, 212.4px); }
+:host([splats]:not([advanced])) { --art: var(--wand-art-width, 177px); }
+:host([paired]) .simple .devices { gap: 56px; }
+:host([splats]) .simple .devices { gap: 36px; }
+:host([paired]) .simple .pad-hint, :host([splats]) .simple .pad-hint, :host([overlay]) .simple .pad-hint { display: none; }
 
-/* Minimized: the wand illustration only. */
-:host([minimized]) .sim-pane-ctrl,
-:host([minimized]) .pad-hint,
-:host([minimized]) .pad-foot { display: none !important; }
+/* In a card of the all-wands dialog: the boards draw only the wand there, so
+   its controls take the wand's width under it. */
+:host([small]:not([advanced])) { --art: 129.8px; }
+:host([small]) .simple .sim-pane-wand { gap: 10px; }
+:host([small]) .simple .pad-hint, :host([small]) .simple .sim-foot { display: none; }
+:host([small]) .simple :is(.wand-actions, .tag-tray, .zero-state) { width: 0; min-width: 100%; box-sizing: border-box; }
+:host([small]) .simple .wand-actions { gap: 6px; flex-wrap: nowrap; }
+:host([small]) .simple .btn-stack { flex: 1 1 0; width: auto; min-width: 0; height: 40px; border-radius: 12px; gap: 0; font-size: 11px; line-height: 13px; }
+:host([small]) .simple .btn-stack svg { width: 16px; height: 16px; }
+:host([small]) .simple .tag-tray { padding: 8px; gap: 6px; border-radius: 16px; }
+:host([small]) .simple .tray-label { flex: 1 1 100%; justify-content: center; }
+:host([small]) .simple .tray-sep { flex: 1 1 100%; width: auto; height: 1.5px; }
+:host([small]) .simple .tag-tile { height: 32px; padding: 0 8px; gap: 5px; font-size: 12px; border-radius: 10px; }
+
+/* ── Advanced mode ───────────────────────────────────────────────────────
+   A square pad. The wand turns about its center through every pose, so it
+   stays inside at one fixed size only if its diagonal does: 46% of the pad's
+   width leaves a margin for the face-up/down perspective. */
+:host([advanced]) .wand-col, :host([advanced]) .devices { align-self: stretch; }
+:host([advanced]) .wand-col { flex: 1 1 auto; align-items: stretch; }
+:host([advanced]) .wand-label { justify-content: center; }
+:host([advanced]) .pad { aspect-ratio: 1; container-type: inline-size; }
+:host([advanced]) .pad-wand { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+:host([advanced]) .wand-case { --art: 46cqi; }
 `;
 
 export function createControls(container, handlers = {}) {
@@ -357,39 +355,47 @@ export function createControls(container, handlers = {}) {
   root.innerHTML = `
     <div class="sim-pane-wand">
       <div class="axis-row" data-el="axes" data-adv hidden></div>
-      <div class="pad" data-el="pad" title="Move to tilt · click to press the button">
-        <div class="pad-hint" data-el="pad-hint">move to tilt · click to press</div>
-        <div class="wand-label">${icon("wand", 18)}Wand</div>
-        <div class="pad-guide" data-adv hidden><span class="pad-ring"></span></div>
-        <div class="pad-wand" data-el="wand"></div>
-        <div class="pad-extras"><slot name="pad" data-el="pad-slot"></slot></div>
+      <div class="devices" data-el="devices">
+        <div class="wand-col">
+          <div class="wand-label dev-head">
+            <span class="dev-name">Wand</span>
+            <button type="button" class="dev-btn" data-act="minimize">${icon("minimize")}</button>
+          </div>
+          <div class="pad" data-el="pad" title="Move to tilt · click to press the button">
+            <div class="pad-guide" data-adv hidden><span class="pad-ring"></span></div>
+            <div class="pad-wand" data-el="wand"></div>
+            <div class="pad-extras"><slot name="pad"></slot></div>
+          </div>
+        </div>
       </div>
+      <div class="pad-hint" data-el="pad-hint"></div>
       <div class="wand-actions" data-el="wand-actions">
-        <button type="button" class="btn-stack" data-act="turn-over" title="Turn the wand upside down">${icon("shakePhone", 18)}Flip</button>
-        <button type="button" class="btn-stack" data-move="jump" title="Toss the wand up">${icon("arrow-up", 18)}Jump</button>
-        <button type="button" class="btn-stack" data-move="shake" title="Shake it back and forth">${icon("vibrate", 18)}Shake</button>
+        <button type="button" class="btn-stack" data-act="turn-over" title="Turn the wand upside down">${icon("flip", 20)}Flip</button>
+        <button type="button" class="btn-stack" data-move="jump" title="Toss the wand up">${icon("arrow-up", 20)}Jump</button>
+        <button type="button" class="btn-stack" data-move="shake" title="Shake it back and forth">${icon("shake", 20)}Shake</button>
       </div>
       <div class="tag-tray" data-el="tag-tray" hidden></div>
+      <div class="sim-foot" data-el="foot"><slot name="foot"></slot></div>
       <div class="pad-foot">
         <div class="status" data-el="status">
           <span class="status-dot"></span><span class="status-text" data-el="status-text"></span>
         </div>
         <button type="button" class="btn-stack" data-act="face-flip"
-                title="Turn the wand upside down">${icon("shakePhone", 18)}Turn over</button>
+                title="Turn the wand upside down">${icon("flip", 20)}Turn over</button>
       </div>
     </div>
 
     <div class="sim-pane-ctrl">
-      <div class="ctrl-toolbar">
+      <div class="ctrl-toolbar" data-el="toolbar">
         <button type="button" class="icon-btn" data-act="mute" aria-pressed="false"></button>
         <button type="button" class="icon-btn" data-act="restart"
                 title="Start over">${icon("mop-sparkles", 18)}</button>
       </div>
 
       <div class="move-grid" data-el="move-grid" hidden>
-        <button type="button" class="btn-stack" data-move="jump" title="Toss the wand up">${icon("arrow-up", 18)}Jump</button>
-        <button type="button" class="btn-stack" data-move="flip" title="Spin it over once">${icon("shuffle", 18)}Spin</button>
-        <button type="button" class="btn-stack" data-move="shake" title="Shake it back and forth">${icon("vibrate", 18)}Shake</button>
+        <button type="button" class="btn-stack" data-move="jump" title="Toss the wand up">${icon("arrow-up", 20)}Jump</button>
+        <button type="button" class="btn-stack" data-move="flip" title="Spin it over once">${icon("shuffle", 20)}Spin</button>
+        <button type="button" class="btn-stack" data-move="shake" title="Shake it back and forth">${icon("shake", 20)}Shake</button>
       </div>
 
       <label class="shake-strength" data-el="shake-row" hidden>
@@ -398,7 +404,7 @@ export function createControls(container, handlers = {}) {
         <span class="shake-val" data-el="shake-val">Strong</span>
       </label>
 
-      <slot name="ctrl"></slot>
+      <slot name="ctrl" data-el="ctrl-slot"></slot>
 
       <div class="zero-state" data-el="zero-state" hidden>
         this game has no player controls — just watch it play
@@ -456,6 +462,10 @@ export function createControls(container, handlers = {}) {
     shakeVal: q('[data-el="shake-val"]'),
     tagTray: q('[data-el="tag-tray"]'),
     zeroState: q('[data-el="zero-state"]'),
+    ctrlSlot: q('[data-el="ctrl-slot"]'),
+    devices: q('[data-el="devices"]'),
+    toolbar: q('[data-el="toolbar"]'),
+    foot: q('[data-el="foot"]'),
     uses: q('[data-el="uses"]'),
     enowRecv: q('[data-el="enow-recv"]'),
     advBuzzer: q('[data-el="adv-buzzer"]'),
@@ -492,8 +502,8 @@ export function createControls(container, handlers = {}) {
   /** Shown until the pointer first enters the pad, then not again until a
    * game loads. */
   function renderPadHint() {
-    el.padHint.hidden = touched;
-    el.padHint.textContent = locked ? "click to press" : "move to tilt · click to press";
+    el.padHint.classList.toggle("used", touched);
+    el.padHint.textContent = locked ? "Click to press the button" : "Move to tilt · click to press the button";
   }
 
   /** kind: loading | ready | loaded | running | stopped | error. `text`
@@ -535,11 +545,6 @@ export function createControls(container, handlers = {}) {
     clearTimeout(timers.settle);
     timers.settle = setTimeout(snapToPose, SETTLE_MS);
   }
-
-  el.padSlot = root.querySelector('[data-el="pad-slot"]');
-  el.padSlot.addEventListener("slotchange", () => {
-    el.pad.classList.toggle("has-extras", el.padSlot.assignedElements().length > 0);
-  });
 
   el.pad.addEventListener("pointerenter", () => {
     touched = true;
@@ -598,7 +603,7 @@ export function createControls(container, handlers = {}) {
     const label = muted ? "Turn the simulator's sound on" : "Turn the simulator's sound off";
     muteBtn.setAttribute("aria-label", label);
     muteBtn.title = label;
-    muteBtn.innerHTML = icon(muted ? "volume-x" : "volume-2", 18);
+    muteBtn.innerHTML = icon(muted ? "musicOff" : "music");
   }
   muteBtn.addEventListener("click", () => {
     muted = !muted;
@@ -616,7 +621,22 @@ export function createControls(container, handlers = {}) {
     advanced = !!v;
     root.classList.toggle("simple", !advanced);
     for (const node of root.querySelectorAll("[data-adv]")) node.hidden = !advanced;
+    // The parts both modes show, in each one's place.
+    (advanced ? el.toolbar : el.foot).prepend(muteBtn);
+    if (advanced) el.shakeRow.after(el.ctrlSlot, el.zeroState);
+    else {
+      el.devices.append(el.ctrlSlot);
+      el.tagTray.before(el.zeroState);
+    }
   }
+
+  const minBtn = q('[data-act="minimize"]');
+  function setWandMin(on) {
+    root.classList.toggle("wand-min", on);
+    labelMinButton(minBtn, on);
+  }
+  minBtn.addEventListener("click", () => setWandMin(!root.classList.contains("wand-min")));
+  setWandMin(false);
 
   // Restart always means the same thing (this game, from the top) whether
   // it's mid-run, finished or errored, so it needs no play/pause state.
@@ -674,8 +694,8 @@ export function createControls(container, handlers = {}) {
         b.title = "Touch this tag to the wand";
         const color = TAG_COLORS[cmd];
         b.innerHTML = color
-          ? `<span class="swatch" style="background:${color.fill};border-color:${color.edge}"></span>`
-          : icon("nfcCard", 14);
+          ? `<span class="swatch" style="background:${color}"></span>`
+          : icon("tag", 16);
         b.append(cmd);
         b.addEventListener("click", () => handlers.onNfc?.(cmd));
         tray.appendChild(b);
