@@ -16,8 +16,8 @@ Boards: private canvas. This repo is public, so board files and side-by-side pai
 | 7 | Send to hub | A | done, merged | not tested on hardware |
 | 8 | Send to devices | A | done, merged | not tested on hardware |
 | 9 | Teacher hub and Devices page | A | done, merged | not tested on hardware |
-| 10 | Icons tab | C | Icon Maker part merged; page around it in progress | n/a |
-| 11 | Code drawer, Advanced, Developer | after lanes | waiting | logs not tested on hardware |
+| 10 | Icons tab | C | done, merged | n/a |
+| 11 | Code drawer, Advanced, Developer | after lanes | in progress | logs not tested on hardware |
 | 12 | Full check, no publishing | last | waiting | not tested on hardware |
 
 ## Decisions
@@ -145,6 +145,20 @@ Step 9 choices:
 - On phones the menu tiles wrap and the tag choices use one column.
 - The X in every pop-up's close button moved 1.5px to sit in the middle.
 
+Step 10 page choices:
+
+- The card fits the window. The board's content runs about 25px past its own window, so the bottom edge of the crayon box is cut off at 1440x900.
+- The icon list follows the order in the game, with missing icons last.
+- A game with no icons opens an empty grid. A drawing saved there is called `my_icon`, then `my_icon_2`.
+- Save with nothing drawn says "Nothing to save yet. Draw or open an icon first.", also for a missing icon.
+- "Saved" shows only when the icon was really kept.
+- Narrow windows put the list above the editor and the card scrolls. On very short windows the chat box is reached by scrolling.
+
+Seen in step 10, not fixed (existing behavior):
+
+- Draw on one icon, open another, press Undo: the second icon changes, because the Icon Maker keeps the first icon's undo history.
+- `tools/devtests/icon_panel.mjs` was already broken: it imports a file that does not exist.
+
 ## Baseline (September_2026, e4c994b)
 
 All ChatBroadcast `tools/*.mjs` tests pass except `chat_ui_smoke.mjs`, which is marked out of date in its own header (step 1 fixes it).
@@ -164,9 +178,10 @@ None of these hold up work. Each is built the recommended way for now.
 9. Which Flasher version should an old Bag3 wand be told to pick? The board says "Stable — May 2026"; the app says "Bag3 — September 2026". Recommendation: Bag3, because the May 2026 branch has early Bag3 wand files but not the ready-made build Flasher installs.
 10. Should "Find Me" stay on a wand that needs an update? Recommendation: yes, it helps find the wand to plug in.
 11. Should Usage and Reset stats show for everyone? The board draws them, so they do now, but Usage is raw text such as `pulls: {"freeze_dance":12}`. Recommendation: Advanced only until that text is readable. Refresh stays for everyone.
+12. Is `my_icon` a good name for an icon drawn in a game that has none? The tab has no name field. Recommendation: keep it.
+13. Should picking another icon warn when the open one has unsaved strokes? Today they are dropped without asking. Recommendation: yes, in a later change, together with the Undo fix above.
 
 ## Next
 
-- Lane A: done. Now step 10's page edits, then step 11.
-- Lane B: done.
+- Lanes A, B and C: done. Now step 11, then the full check in step 12 without publishing.
 - Step 12: when Flasher reads `version` and `device` from the link, put the board's wording back in the firmware update pop-up.
