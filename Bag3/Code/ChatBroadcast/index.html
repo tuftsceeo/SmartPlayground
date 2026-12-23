@@ -161,13 +161,16 @@
                             <span data-icon="folder-open" data-icon-size="14"></span>
                             <span>Open Saved</span>
                         </button>
-                        <button type="button" class="mode-pill muted" data-mode-pill title="Games, health &amp; battery on the Box" disabled>
+                        <button type="button" class="mode-pill muted" data-mode-pill title="Connect to the teacher hub first" disabled>
                             <span class="mode-pill-icon" data-icon="box"></span>
-                            <span class="mode-pill-label">Box</span>
+                            <span class="mode-pill-label">Device</span>
                         </button>
                         <span class="conn-chip hidden" data-conn-chip></span>
-                        <button class="btn-secondary btn-restart-box hidden" data-restart-box type="button">Restart the Box</button>
-                        <button class="btn-connect-header" data-connect-header type="button" title="Connect to the Box">
+                        <button class="btn-secondary btn-restart-box hidden" data-restart-box type="button">
+                            <span data-icon="refresh"></span>
+                            <span class="restart-label">Restart the teacher hub</span>
+                        </button>
+                        <button class="btn-connect-header" data-connect-header type="button" title="Connect to the teacher hub">
                             <span class="connect-icon" data-icon="cable"></span>
                             <span class="connect-label">Connect</span>
                         </button>
@@ -192,23 +195,25 @@
                 <!-- Title bar: the actions that act on THIS game. They used to
                      be buried in a footer, where nothing else lived. -->
                 <div class="ws-titlebar">
-                    <button type="button" class="ws-name" id="btn-game-name" title="Rename this game">
-                        <span id="ws-name-label">Untitled game</span>
-                        <span data-icon="pencil" data-icon-size="13"></span>
-                    </button>
-                    <input type="text" class="ws-name-input hidden" id="ws-name-input" maxlength="48"
-                           aria-label="Game name" />
-                    <button class="icon-btn" id="btn-new-game" type="button" title="New game (clears the chat and code)" aria-label="New game (clears the chat and code)">
-                        <span data-icon="plus"></span>
-                    </button>
-                    <button class="icon-btn" id="btn-save-game" type="button" title="Save (updates this game, no duplicate)" aria-label="Save (updates this game, no duplicate)">
-                        <span data-icon="save" data-icon-size="15"></span>
-                    </button>
-                    <button class="icon-btn" id="btn-open-game" type="button" title="Open a saved game" aria-label="Open a saved game">
-                        <span data-icon="folder-open" data-icon-size="15"></span>
-                    </button>
+                    <div class="ws-titlebar-game">
+                        <button type="button" class="ws-name" id="btn-game-name" title="Rename this game">
+                            <span id="ws-name-label">Untitled game</span>
+                            <span data-icon="pencil" data-icon-size="16"></span>
+                        </button>
+                        <input type="text" class="ws-name-input hidden" id="ws-name-input" maxlength="48"
+                               aria-label="Game name" />
+                        <button class="icon-btn" id="btn-new-game" type="button" title="New game (clears the chat and code)" aria-label="New game (clears the chat and code)">
+                            <span data-icon="plus"></span>
+                        </button>
+                        <button class="icon-btn" id="btn-save-game" type="button" title="Save (updates this game, no duplicate)" aria-label="Save (updates this game, no duplicate)">
+                            <span data-icon="save"></span>
+                        </button>
+                        <button class="icon-btn" id="btn-open-game" type="button" title="Open a saved game" aria-label="Open a saved game">
+                            <span data-icon="folder-open"></span>
+                        </button>
+                    </div>
                     <div class="ws-titlebar-actions">
-                        <button class="btn-send-box" id="btn-send-box" type="button" disabled>Send to Box →</button>
+                        <button class="btn-send-box" id="btn-send-box" type="button" disabled>Send to teacher hub →</button>
                     </div>
                 </div>
 
@@ -218,8 +223,7 @@
                 <div class="ws-body">
                     <div class="preview-col">
                         <!-- The code drawer opens from "View code" on a chat code block. -->
-                        <div class="preview-toolbar hidden">
-                          <div class="preview-segment" role="tablist" aria-label="Preview">
+                        <div class="preview-segment" role="tablist" aria-label="Preview">
                             <button class="preview-tab active" id="btn-sim-view" type="button" role="tab"
                                     aria-selected="true" title="Play the game in the simulator">
                                 Simulation
@@ -228,7 +232,6 @@
                                     aria-selected="false" title="See and edit this game's display icons">
                                 Icons
                             </button>
-                          </div>
                         </div>
                         <div class="preview-stage">
                             <div id="preview-empty" class="preview-empty">
@@ -293,9 +296,9 @@
                     <div class="chat-col">
                         <div id="chat-box"></div>
                         <div class="chat-input-row">
-                            <textarea id="user-input" rows="1" placeholder="type a request…"></textarea>
-                            <button class="btn-send-round" id="btn-send" title="Send" type="button">
-                                <span data-icon="send" data-icon-size="16"></span>
+                            <textarea id="user-input" rows="1" placeholder="type a request…" aria-label="Message"></textarea>
+                            <button class="btn-send-round" id="btn-send" title="Send" aria-label="Send" type="button">
+                                <span data-icon="send" data-icon-size="22" data-icon-stroke="2.2"></span>
                             </button>
                         </div>
                     </div>

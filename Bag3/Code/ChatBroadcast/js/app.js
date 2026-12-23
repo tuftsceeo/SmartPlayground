@@ -2,7 +2,7 @@ import { loadEncryptedKey, initAuthModal, getApiKey, hasEncryptedKey } from './a
 import {
     addMsg, addThinkingMsg, removeTyping, extractCodeBlocks, collapseEarlier,
     parseNfcCards, parseGameName, parseChoices, parseGameSettings, parseGameIcon, parseNextDevice, stripAllMarkers,
-    hideOpenCode,
+    hideOpenCode, keepChatAtBottom,
     parseGameBrief, stripGameBrief,
     trimForHistory, loadKnowledgeBase, getKnowledgeFiles, getKnowledgeFileCount,
 } from './chat.js';
@@ -57,9 +57,6 @@ import { gameIconThumb, gameTint } from './ledicons/thumb5.js';
 import { GAME_ICONS } from './ledicons/shapes5.js';
 
 const SILENCE_LIMIT_MS = 15000;
-// White space kept between the title bar's game buttons and the
-// Simulation/Icons tabs; with less, the tabs move under the title bar.
-const TABS_CLEAR_PX = 40;
 const SIM_IDLE_PAUSE_MS = 60000;
 const SIM_KNOWLEDGE = 'knowledge/simulator.md';
 const SIM_LOG_FOR_CHAT = 40;
@@ -278,6 +275,7 @@ class App {
         this.bindEvents();
         dbg('app', 'event listeners bound');
         initPaneSplit();
+        keepChatAtBottom();
         initCodeDrawerSplit();
         this.watchDetailView();
         this.setupGallery();
@@ -459,16 +457,6 @@ class App {
             tab?.classList.toggle('active', on);
             tab?.setAttribute('aria-selected', String(on));
         }
-    }
-
-    /** The Simulation/Icons toggle shows only while the simulator is
-     * running icon-display code beside the wand. */
-    syncPreviewToolbar() {
-        const show = !!this._simLastDisplay;
-        document.querySelector('.preview-toolbar')?.classList.toggle('hidden', !show);
-        if (!show) this.closeIconsView();
-        // Shown: now it has a width, so check where it fits.
-        else this.fitPreviewTabs();
     }
 
     iconsViewOpen() {
@@ -771,63 +759,24 @@ class App {
         dbg('app', `editor showing role: ${role}`);
     }
 
-    /** Keep the Simulation/Icons tabs placed as the simulator column's
-     *  width and the game name change (fitPreviewTabs). */
-    placePreviewTabs() {
-        const col = document.querySelector('.preview-col');
-        const name = document.getElementById('btn-game-name');
-        if (!col || this._tabsObserver) {
-            this.fitPreviewTabs();
-            return;
-        }
-        this._tabsObserver = new ResizeObserver(() => this.fitPreviewTabs());
-        this._tabsObserver.observe(col);
-        if (name) this._tabsObserver.observe(name);
-        this.fitPreviewTabs();
-    }
-
     /**
-     * The Simulation/Icons tabs go in the title bar, at the right end of the
-     * simulator side, when they fit there with TABS_CLEAR_PX of white space
-     * after the game's buttons; otherwise they get their own row at the top
-     * of the simulator column.
-     */
-    fitPreviewTabs() {
-        const tabs = document.querySelector('.preview-toolbar');
-        const bar = document.querySelector('.ws-titlebar');
-        const col = document.querySelector('.preview-col');
-        const actions = bar?.querySelector('.ws-titlebar-actions');
-        if (!tabs || !bar || !col || !actions) return;
-        // Hidden (another view, or the empty New game screen): nothing to measure.
-        if (!bar.getClientRects().length || !col.getClientRects().length) return;
-        // Width and right margin are read while the tabs are in the title bar
-        // (the margin is a title-bar rule) and kept for when they are not.
-        if (tabs.parentElement === bar && tabs.offsetWidth) {
-            this._tabsWidth = tabs.offsetWidth;
-            this._tabsGap = parseFloat(getComputedStyle(tabs).marginRight) || 0;
-        }
-        const tabsWidth = this._tabsWidth || 160;
-        const tabsGap = this._tabsGap ?? 28;
-        const barLeft = bar.getBoundingClientRect().left;
-        const leftEnd = Math.max(0, ...[...bar.children]
-            .filter((el) => el !== tabs && el !== actions && el.getClientRects().length)
-            .map((el) => el.getBoundingClientRect().right - barLeft));
-        const room = actions.getBoundingClientRect().left - barLeft;
-        const fits = leftEnd + TABS_CLEAR_PX + tabsWidth + tabsGap <= room;
-        if (fits && tabs.parentElement !== bar) bar.insertBefore(tabs, actions);
-        else if (!fits && tabs.parentElement !== col) col.insertBefore(tabs, col.firstChild);
-    }
-
-    /**
-     * No game yet: the chat is shown alone and centered, and the input says
-     * "Or say your own idea…". Once the editor holds code the simulator
-     * column appears and the input asks what to change.
+     * The New game screen is the chat alone, centered. The title bar and the
+     * simulator column (empty until there is a game) appear once the teacher
+     * starts talking or a game opens. Until the editor holds code the input
+     * says "Or say your own idea…"; after that it asks what to change.
      */
     syncFreshChat() {
-        const fresh = document.body.dataset.wsHasCode !== '1';
+        const hasCode = document.body.dataset.wsHasCode === '1';
+        const fresh = !hasCode && !!document.querySelector('#chat-box .new-game');
         document.body.classList.toggle('chat-fresh', fresh);
         const input = document.getElementById('user-input');
-        if (input) input.placeholder = fresh ? 'Or say your own idea…' : 'Tell me what to change…';
+        if (input) input.placeholder = hasCode ? 'Tell me what to change…' : 'Or say your own idea…';
+    }
+
+    /** The conversation has started: drop the New game screen. */
+    leaveNewGameScreen() {
+        document.querySelector('.starter-chips')?.remove();
+        this.syncFreshChat();
     }
 
     applyUiMode(mode) {
@@ -835,7 +784,6 @@ class App {
         const gear = document.getElementById('btn-mode-gear');
 
         document.body.classList.toggle('ui-advanced', advanced);
-        this.placePreviewTabs();
         this.syncFreshChat();
         this.paintLink();
         this.applyLogFooter();
@@ -1074,7 +1022,7 @@ class App {
         });
         this.device.on('wrong_device', (obj) => {
             dbgWarn('device', 'event: wrong_device', obj);
-            const label = this.device.kind === 'wand' ? 'a wand' : 'a Broadcast Box or Dial';
+            const label = this.device.kind === 'wand' ? 'a wand' : 'a teacher hub';
             toast(`That device isn't ${label} — check what's plugged in.`, true);
             this.setLinkState('wrong');
         });
@@ -1670,7 +1618,7 @@ class App {
         this._simLastSource = null;
         this._simLastDisplay = null;
         this._simLastSettings = null;
-        this.syncPreviewToolbar();
+        this.closeIconsView();
         this.updatePreview();
     }
 
@@ -2151,7 +2099,7 @@ class App {
             chip.className = 'starter-chip';
             const icon = choiceIcon(text);
             chip.innerHTML = icon
-                ? `${iconSvg(icon, { size: 18, strokeWidth: 2 })} <span>${escapeHtml(text)}</span>`
+                ? `${iconSvg(icon, { size: 16 })} <span>${escapeHtml(text)}</span>`
                 : `<span>${escapeHtml(text)}</span>`;
             chip.addEventListener('click', () => {
                 if (this.isGenerating) return;
@@ -2173,7 +2121,7 @@ class App {
     startGuidedMode() {
         if (this.isGenerating) return;
         const box = document.getElementById('chat-box');
-        box.querySelector('.starter-chips')?.remove();
+        this.leaveNewGameScreen();
         box.querySelectorAll('.guided-card, .choice-chips').forEach(el => el.remove());
         const answers = [];
         const card = document.createElement('div');
@@ -2189,7 +2137,7 @@ class App {
             const step = GUIDED_STEPS[i];
             card.innerHTML = '';
             const q = document.createElement('div');
-            q.className = 'msg system';
+            q.className = 'guided-question';
             q.textContent = `${step.question} (${i + 1} of ${GUIDED_STEPS.length})`;
             card.appendChild(q);
             const row = document.createElement('div');
@@ -2218,7 +2166,7 @@ class App {
     startInterview() {
         if (this.isGenerating) return;
         const box = document.getElementById('chat-box');
-        box.querySelector('.starter-chips')?.remove();
+        this.leaveNewGameScreen();
         box.querySelectorAll('.guided-card, .choice-chips').forEach(el => el.remove());
         this.interview = { turns: [], asked: 1 };
         dbg('chat', 'interview started');
@@ -2339,6 +2287,8 @@ class App {
             this.answerInterview('That is all I want to say. Please write the summary now.', true);
         });
         wrap.appendChild(done);
+        const box = document.getElementById('chat-box');
+        box.scrollTop = box.scrollHeight;
     }
 
     /** After the brief: build the game from it, or interview again. */
@@ -2367,23 +2317,21 @@ class App {
     /** The New game screen (design board "New game"). */
     renderNewGameScreen() {
         const box = document.getElementById('chat-box');
-        const tints = [['#fff0f6', '#d13a7c'], ['#e9fbf6', '#1c9a82'], ['#fff8dc', '#a87a00']];
         const wrap = document.createElement('div');
         wrap.className = 'starter-chips new-game';
         wrap.innerHTML =
             `<div class="ng-head"><h1>What game shall we make?</h1><p>Pick a way to start.</p></div>`
             + `<div class="ng-options">`
             + `<button type="button" class="starter-chip starter-chip-guided ng-card ng-interview" data-ng="interview">`
-            + `${iconSvg('message-circle', { size: 28, strokeWidth: 2 })}<b>Interview me</b><span>Answer a few questions</span></button>`
+            + `${iconSvg('message-circle', { size: 34, strokeWidth: 2.2 })}<b>Interview me</b><span>Answer a few questions</span></button>`
             + `</div><div class="ng-label">Or try an idea</div><div class="ng-ideas"></div>`;
         const list = wrap.querySelector('.ng-ideas');
         // One question and two game ideas (starterIdeas.js drawStarterIdeas).
-        drawStarterIdeas().forEach((sp, i) => {
-            const [bg, fg] = tints[i % tints.length];
+        drawStarterIdeas().forEach((sp) => {
             const b = document.createElement('button');
             b.type = 'button';
             b.className = 'starter-chip ng-idea';
-            b.innerHTML = `<span class="ng-tile" style="background:${bg};color:${fg}">${iconSvg(sp.icon, { size: 26, strokeWidth: 2 })}</span><span>${escapeHtml(sp.text)}</span>`;
+            b.innerHTML = `<span class="ng-tile">${iconSvg(sp.icon, { size: 24 })}</span><span>${escapeHtml(sp.text)}</span>`;
             b.addEventListener('click', () => {
                 const inp = document.getElementById('user-input');
                 inp.value = sp.text;
@@ -2394,6 +2342,7 @@ class App {
         });
         wrap.querySelector('[data-ng="interview"]').addEventListener('click', () => this.startInterview());
         box.appendChild(wrap);
+        this.syncFreshChat();
     }
 
     renderStarterChips() {
@@ -2751,6 +2700,8 @@ class App {
         if (code === this._simLastSource && display === this._simLastDisplay
             && splat === this._simLastSplat
             && settingsKey === this._simLastSettings && !forcePlay) return;
+        // Another game, or one that lost its display file: back to the simulator.
+        if (!display && (this._simLastDisplay || forcePlay)) this.closeIconsView();
         this._simLastSource = code;
         this._simLastDisplay = display;
         this._simLastSplat = splat;
@@ -2761,7 +2712,6 @@ class App {
         this._sim.displaySource = display;
         // Each Splat's companion file, like the display's (<sim-room>.splatSource).
         this._sim.splatSource = splat;
-        this.syncPreviewToolbar();
         // Workspace code is pushed as source — it may have been edited — so
         // _TEACHER_TABLE can't match it and capabilities fall back to "show
         // everything". The example's own profile is what narrows that back
@@ -2886,7 +2836,7 @@ class App {
             }
             if (this.chatHistory !== history) return;   // another game was opened meanwhile
         }
-        document.querySelector('.starter-chips')?.remove();
+        this.leaveNewGameScreen();
         document.querySelectorAll('.choice-chips').forEach(el => el.remove());
         addMsg(shown, 'user').appendChild(buildCodeBlock('error', details, { collapsed: true, editor: false }));
         this.dirty = true;
@@ -3762,8 +3712,7 @@ class App {
         dbg('chat', `onSend(): "${msg}"`);
         inp.value = '';
         fitUserInput();
-        // Remove starter chips once conversation starts
-        document.querySelector('.starter-chips')?.remove();
+        this.leaveNewGameScreen();
         document.querySelectorAll('.choice-chips').forEach(el => el.remove());
         addMsg(msg, 'user');
         // A new request from the teacher earns one automatic fix again.
@@ -3916,6 +3865,8 @@ class App {
             const reply = stripAllMarkers(rawReply);
             if (!botDiv) botDiv = addMsg('', 'bot');
             renderMarkdown(botDiv, hideOpenCode(reply));
+            const chatBox = document.getElementById('chat-box');
+            chatBox.scrollTop = chatBox.scrollHeight;
 
             if (result.stopReason === 'max_tokens') {
                 // A truncated reply usually ends mid-code-block; extracting it
@@ -4095,6 +4046,7 @@ function choiceIcon(text) {
     const t = text.toLowerCase();
     const rules = [
         [/sound|music|note|beep|song|loud|quiet/, 'music'],
+        [/longer|more\b/, 'plus'],
         [/rainbow/, 'rainbow'],
         [/color|color|light|glow|bright|dim|red|blue|green|yellow|purple/, 'palette'],
         [/freeze|still|stop/, 'snowflake'],
@@ -4128,6 +4080,9 @@ function fitUserInput() {
     const el = document.getElementById('user-input');
     // Hidden (another view is showing): nothing to measure; openWorkspace refits.
     if (!el || !el.getClientRects().length) return;
+    // Measuring at one line makes the chat taller for a moment, which can move it.
+    const chat = document.getElementById('chat-box');
+    const at = chat.scrollTop;
     el.style.height = 'auto';
     // scrollHeight leaves out the border; box-sizing is border-box.
     const border = el.offsetHeight - el.clientHeight;
@@ -4135,6 +4090,7 @@ function fitUserInput() {
     const want = el.scrollHeight + border;
     el.style.height = `${Math.min(want, max)}px`;
     el.style.overflowY = want > max ? 'auto' : 'hidden';
+    chat.scrollTop = at;
 }
 
 /** Capitalize the first letter, for a name that starts a sentence. */

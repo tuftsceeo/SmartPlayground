@@ -24,10 +24,10 @@ Only suggest actions the teacher can take in this app or with the devices themse
   which has one tab per device (Wand, Display).
 - **Preview** a wand or display game in the on-screen simulator.
 - **Save** games in the app and reopen them later.
-- **Connect over USB** with the **Connect** button: pick "Broadcast Box / Dial" or "Wand", then
+- **Connect over USB** with the **Connect** button: pick "Teacher hub" or "Wand", then
   choose the device in the browser's list. This needs Chrome or Edge on a computer.
-- **Send to Box**: the game is stored on the Broadcast Box or Dial. The app then says "Hold a card
-  on the device to write it" — the Box writes the game's NFC cards itself. Wands get the game by
+- **Send to teacher hub**: the game is stored on the teacher hub. The app then says "Hold a card
+  on the device to write it" — the teacher hub writes the game's NFC cards itself. Wands get the game by
   tapping the card.
 - **Send straight to a wand** when a wand is connected by USB.
 

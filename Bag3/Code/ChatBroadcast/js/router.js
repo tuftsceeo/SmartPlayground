@@ -85,6 +85,9 @@ export function setConnectionBadge(link) {
     // say the generic "Device" at that point. Box vs. Dial share one link
     // class and are told apart only by deviceInfo, once it arrives.
     const short = link?.kind === "wand" ? "Wand" : deviceShortName(link?.deviceInfo);
+    // Sentences and the send button name the teacher hub unless something
+    // else is connected.
+    const target = short === "Device" || state === "idle" ? "teacher hub" : short;
 
     // Mode pill -- opens the library overlay (games/health/tag status), it
     // does NOT change the device's mode (that's the device's own controls
@@ -105,17 +108,17 @@ export function setConnectionBadge(link) {
             pill.classList.add("muted");
             pill.disabled = true;
             if (label) label.textContent = short;
-            pill.title = isWandLink ? "No game library on a wand" : `Connect to the ${short} first`;
+            pill.title = isWandLink ? "No game library on a wand" : `Connect to the ${target} first`;
         } else {
             pill.disabled = false;
             if (label) label.textContent = `${short[0].toUpperCase()}${short.slice(1)} ready`;
-            pill.title = `Games, health & battery on the ${short}`;
+            pill.title = `Games, health & battery on the ${target}`;
         }
     });
 
     // Connect button
     let btnLabel = "Connect";
-    let btnTitle = `Connect to the ${short}`;
+    let btnTitle = `Connect to the ${target}`;
     let btnDisabled = false;
     let connectedClass = false;
     let connectIcon = "cable";
@@ -130,15 +133,12 @@ export function setConnectionBadge(link) {
             btnTitle = "Cancel connecting";
             break;
         case "live":
-            // Label names the CLICK ACTION (like Connect/Cancel above), not
-            // a status readout -- "Connected" as a label read as a status
-            // chip that couldn't be clicked, when this button disconnects
-            // on click just like the "wrong"/"stuck"/"no-answer" cases
-            // below already correctly say "Disconnect".
-            btnLabel = "Disconnect";
+            // The design's green "Connected" pill: a dot in place of the
+            // icon. It still disconnects on click, which the title says.
+            btnLabel = "Connected";
             btnTitle = "Connected — click to disconnect";
             connectedClass = true;
-            connectIcon = "unplug";
+            connectIcon = null;
             break;
         case "sending":
             btnLabel = "Disconnect";
@@ -180,9 +180,10 @@ export function setConnectionBadge(link) {
         const iconHost = btn.querySelector(".connect-icon");
         if (labelEl) labelEl.textContent = btnLabel;
         else btn.textContent = btnLabel;
-        if (iconHost) iconHost.innerHTML = iconSvg(connectIcon, { size: 15 });
+        if (iconHost) iconHost.innerHTML = connectIcon ? iconSvg(connectIcon, { size: 15 }) : '<span class="conn-dot"></span>';
         btn.disabled = btnDisabled;
         btn.title = btnTitle;
+        btn.setAttribute("aria-label", isLive ? btnTitle : btnLabel);
         btn.classList.toggle("is-connected", connectedClass);
     });
 
@@ -207,7 +208,7 @@ export function setConnectionBadge(link) {
             chipClass = "sending";
             break;
         case "lost":
-            chipText = `lost the ${short}`;
+            chipText = `lost the ${target}`;
             break;
         case "wrong":
             chipText = "not a Broadcast device";
@@ -240,7 +241,7 @@ export function setConnectionBadge(link) {
     all(".btn-restart-box").forEach((btn) => {
         btn.classList.toggle("hidden", !showRestart);
         btn.disabled = !showRestart;
-        btn.textContent = `Restart the ${short}`;
+        btn.querySelector(".restart-label").textContent = `Restart the ${target}`;
     });
 
     // Send CTA needs BOTH halves: a device to send to, and something to send.
@@ -252,24 +253,19 @@ export function setConnectionBadge(link) {
         const isLinkReady = state === "live";
         const hasCode = document.body.dataset.wsHasCode === "1";
         sendBtn.disabled = !(isLinkReady && hasCode);
-        sendBtn.textContent = `Send to ${short} →`;
+        sendBtn.textContent = `Send to ${target} →`;
         if (!hasCode) {
             sendBtn.title = "Describe your game in chat first — there is no code to send yet";
         } else if (!isLinkReady) {
-            sendBtn.title = `Connect to the ${short} first`;
+            sendBtn.title = `Connect to the ${target} first`;
         } else {
-            sendBtn.title = `Send to the ${short}`;
+            sendBtn.title = `Send to the ${target}`;
         }
     }
 
     // The connect overlay's h2 stays static ("Connect over USB") -- it now
     // offers a device-kind choice (Broadcast Box/Dial vs. Wand) rather than
     // naming one device, so there is no single `product` to render into it.
-    all("[data-restart-box], #btn-restart-box").forEach((btn) => {
-        if (!btn.classList.contains("hidden")) {
-            btn.textContent = `Restart the ${short}`;
-        }
-    });
 }
 
 export function toast(msg, isError = false) {

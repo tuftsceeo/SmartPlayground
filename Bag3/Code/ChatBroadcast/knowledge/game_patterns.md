@@ -4,8 +4,8 @@ Read this whenever a game involves more than one wand, or a wand plus the icon d
 
 ## Facts that shape every multi-player game
 
-- **Today, every wand gets the same game file.** The Box currently serves one file per device
-  type for each game, so different children cannot be sent different code. Anything that differs
+- **Today, every wand gets the same game file.** The teacher hub currently serves one file per
+  device type for each game, so different children cannot be sent different code. Anything that differs
   between wands (caller or player, green team or blue team) is chosen **while the game runs**.
   This is how distribution works now, not a design rule; it may change.
 - **Choose roles with cards.** A child taps a role card (`"caller"`, `"player"`) or a team card
