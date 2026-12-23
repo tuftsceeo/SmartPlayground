@@ -1,4 +1,4 @@
-import { loadEncryptedKey, initAuthModal, getApiKey, hasEncryptedKey } from './auth.js';
+import { loadEncryptedKey, initAuthModal, initSkipCode, getApiKey, hasEncryptedKey } from './auth.js';
 import {
     addMsg, addThinkingMsg, removeTyping, extractCodeBlocks, collapseEarlier,
     parseNfcCards, parseGameName, parseChoices, parseGameSettings, parseGameIcon, parseNextDevice, stripAllMarkers,
@@ -51,7 +51,7 @@ import {
     getIcon, saveIcon, revertIcon, isCustom,
     setGameIcons, getGameIcons, onIconsChange,
 } from './ledicons/iconLibrary.js';
-import { gameIconEntries, startingIcon, drawIcon } from './ledicons/iconView.js';
+import { gameIconEntries, startingIcon, drawIcon, drawIconCells } from './ledicons/iconView.js';
 import { groupIcons } from './ledicons/iconCategories.js';
 import { gameIconThumb, gameTint } from './ledicons/thumb5.js';
 import { GAME_ICONS } from './ledicons/shapes5.js';
@@ -282,18 +282,16 @@ class App {
         this.setupDeviceListeners();
         this.setupSerialLog();
         this.applyUiMode(loadUiMode());
+        initSkipCode();
         showView('splash');
         dbg('app', 'initial view: splash (modal-overlay is persistent — showView must not touch it)');
 
         dbg('app', 'loading encrypted key…');
         await loadEncryptedKey();
         this.showSerialWarning();
-        document.addEventListener('app:unlocked', (e) => {
-            dbg('app', 'received app:unlocked event');
-            if (e.detail?.restored) this.restoreLinkAfterReload();
-        });
-        initAuthModal(); // may dispatch app:unlocked at once on a reload, so listen first
-        dbg('app', 'auth modal initialized — waiting for app:unlocked');
+        initAuthModal();
+        dbg('app', 'auth modal initialized');
+        this.restoreLinkAfterReload(); // with or without a code; once per page load
 
         document.addEventListener('uimode:change', (e) => {
             this.applyUiMode(e.detail.mode);
@@ -595,18 +593,17 @@ class App {
                 const head = document.createElement('h3');
                 head.className = 'samples-cat';
                 head.textContent = group.title;
-                grid.appendChild(head);
+                const row = document.createElement('div');
+                row.className = 'samples-row';
+                grid.append(head, row);
                 for (const name of group.names) {
                     const btn = document.createElement('button');
                     btn.type = 'button';
                     btn.className = 'samples-item';
                     btn.title = name;
+                    btn.setAttribute('aria-label', name.replace(/_/g, ' '));
                     const canvas = document.createElement('canvas');
-                    canvas.width = 64;
-                    canvas.height = 64;
-                    const label = document.createElement('span');
-                    label.textContent = name.replace(/_/g, ' ');
-                    btn.append(canvas, label);
+                    btn.append(canvas);
                     btn.addEventListener('click', async () => {
                         try {
                             await api()?.source.loadSample(name);
@@ -615,7 +612,7 @@ class App {
                     });
                     // Only names with a saved icon: a stale Maker build can still
                     // list photo-only samples, which would draw blank.
-                    if (drawIcon(canvas, name, 0.3).ok) grid.appendChild(btn);
+                    if (drawIconCells(canvas, name)) row.appendChild(btn);
                 }
             }
             grid.dataset.filled = '1';
@@ -1012,7 +1009,7 @@ class App {
                     fix.dataset.wandLoadFix = '';
                     fix.textContent = 'Fix it in chat';
                     fix.addEventListener('click', () => {
-                        if (this.isGenerating) return;
+                        if (this.isGenerating || this.needsCode()) return;
                         wrap.remove();
                         this.sendProblemToChat(ask, `${obj.err || 'unknown error'}`);
                     });
@@ -2114,7 +2111,7 @@ class App {
                 ? `${iconSvg(icon, { size: 16 })} <span>${escapeHtml(text)}</span>`
                 : `<span>${escapeHtml(text)}</span>`;
             chip.addEventListener('click', () => {
-                if (this.isGenerating) return;
+                if (this.isGenerating || this.needsCode()) return;
                 wrap.remove();
                 document.getElementById('user-input').value = text;
                 this.onSend();
@@ -2131,7 +2128,7 @@ class App {
      * request (starterIdeas.js guidedPrompt).
      */
     startGuidedMode() {
-        if (this.isGenerating) return;
+        if (this.isGenerating || this.needsCode()) return;
         const box = document.getElementById('chat-box');
         this.leaveNewGameScreen();
         box.querySelectorAll('.guided-card, .choice-chips').forEach(el => el.remove());
@@ -2176,7 +2173,7 @@ class App {
      * The interview transcript is kept apart from chatHistory.
      */
     startInterview() {
-        if (this.isGenerating) return;
+        if (this.isGenerating || this.needsCode()) return;
         const box = document.getElementById('chat-box');
         this.leaveNewGameScreen();
         box.querySelectorAll('.guided-card, .choice-chips').forEach(el => el.remove());
@@ -2293,7 +2290,7 @@ class App {
         done.className = 'starter-chip starter-chip-guided';
         done.textContent = 'Make my game now';
         done.addEventListener('click', () => {
-            if (this.isGenerating || !this.interview) return;
+            if (this.isGenerating || !this.interview || this.needsCode()) return;
             wrap.remove();
             addMsg('Make my game now', 'user');
             this.answerInterview('That is all I want to say. Please write the summary now.', true);
@@ -2312,7 +2309,7 @@ class App {
         make.className = 'starter-chip starter-chip-guided';
         make.textContent = 'Make this game';
         make.addEventListener('click', () => {
-            if (this.isGenerating) return;
+            if (this.isGenerating || this.needsCode()) return;
             wrap.remove();
             document.getElementById('user-input').value = `Make this game for my class.\n\n${brief}`;
             this.onSend();
@@ -2321,7 +2318,11 @@ class App {
         again.type = 'button';
         again.className = 'starter-chip';
         again.textContent = 'Start the interview over';
-        again.addEventListener('click', () => { wrap.remove(); this.startInterview(); });
+        again.addEventListener('click', () => {
+            if (this.needsCode()) return;
+            wrap.remove();
+            this.startInterview();
+        });
         wrap.append(make, again);
         wrap.scrollIntoView({ block: 'end' });
     }
@@ -2349,6 +2350,7 @@ class App {
                 inp.value = sp.text;
                 inp.focus();
                 fitUserInput();
+                this.needsCode();
             });
             list.appendChild(b);
         });
@@ -2836,7 +2838,7 @@ class App {
      * it collapsed, and both go to the chat. `shown` replaces the ask on
      * screen only (Simple mode's wording without code terms). */
     async sendProblemToChat(ask, details, shown = ask) {
-        if (this.isGenerating) return;
+        if (this.isGenerating || this.needsCode()) return;
         const msg = `${ask}\n\n<error>\n${details}\n</error>`;
         const history = this.chatHistory;
         if (!this.simNotes) {
@@ -2914,7 +2916,7 @@ class App {
         fix.dataset.gameCheckFix = '';
         fix.textContent = 'Fix it';
         fix.addEventListener('click', () => {
-            if (this.isGenerating) return;
+            if (this.isGenerating || this.needsCode()) return;
             wrap.remove();
             this.sendProblemToChat(ask, details);
         });
@@ -2962,7 +2964,7 @@ class App {
     }
 
     /**
-     * After a reload restored the unlock: reopen the last Box/Dial port once,
+     * After a reload, with or without the magic code: reopen the last Box/Dial port once,
      * without a prompt, from the ports Chrome already granted. Same path as a
      * manual connect from 'waiting' on (identify nudges, identity handling).
      * On nothing to reopen or any failure, stay idle with the normal Connect
@@ -3721,6 +3723,8 @@ class App {
             dbg('chat', `onSend() ignored (empty=${!msg}, isGenerating=${this.isGenerating})`);
             return;
         }
+        // Before anything changes, so the message stays in the input.
+        if (this.needsCode()) return;
         dbg('chat', `onSend(): "${msg}"`);
         inp.value = '';
         fitUserInput();
@@ -3739,6 +3743,18 @@ class App {
     }
 
     /**
+     * Chat needs the magic code. True when there is none yet, after opening
+     * the pop-up that asks for it; the caller stops there, with nothing begun.
+     */
+    needsCode() {
+        if (document.getElementById('modal-passphrase')?.value?.trim()) return false;
+        dbgWarn('chat', 'blocked: no magic code — asking for it');
+        toast('Enter the magic code first.', true);
+        showOverlay('modal-overlay');
+        return true;
+    }
+
+    /**
      * The API key from the passphrase, or null after telling the teacher
      * why (no passphrase, no key, wrong passphrase, knowledge not loaded).
      */
@@ -3747,12 +3763,7 @@ class App {
         const passphrase = modalPass?.value?.trim() || '';
         dbg('chat', `callClaude() — passphrase field length ${passphrase.length}, hasEncryptedKey=${hasEncryptedKey()}`);
 
-        if (!passphrase) {
-            dbgWarn('chat', 'blocked: passphrase input is empty — re-showing modal');
-            toast('Enter the magic code first.', true);
-            showOverlay('modal-overlay');
-            return;
-        }
+        if (this.needsCode()) return;
         if (!hasEncryptedKey()) {
             dbgWarn('chat', 'blocked: encrypted key never loaded (see [auth] logs above for fetch failure)');
             toast('No API key configured.', true);

@@ -2,7 +2,7 @@
 /**
  * Requirement check: a reload in the same tab keeps the magic-code unlock
  * (sessionStorage); a new tab (new browser context) still asks for it.
- * The WebSerial reconnect after a reload cannot be tested headless.
+ * The hub reconnect after a reload is in no_code_entry_test.mjs (pretend hub).
  *
  * Run:  NODE_PATH=$(npm root -g) node Bag3/Code/ChatBroadcast/tools/reload_unlock_test.mjs
  *
@@ -79,5 +79,4 @@ try {
   await browser.close();
   server.kill();
 }
-console.log("note: serial reconnect after reload is not testable headless (no WebSerial device).");
 process.exit(failed ? 1 : 0);

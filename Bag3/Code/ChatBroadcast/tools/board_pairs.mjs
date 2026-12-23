@@ -333,12 +333,14 @@ const DRIVERS = {
         return app;
     },
     PopToasts: async () => {
-        // The board stacks three messages; the app shows these two together.
+        // The board stacks three messages. No click shows the "Sent!" one, so it
+        // is unhidden here to measure how it is drawn.
         const app = await workspace();
         await app.openConnect();
         await app.page.click("#btn-connect-box");
         await app.waitFor("connect-toast");
         await app.page.evaluate(() => document.getElementById("btn-save-game").click());
+        await app.page.evaluate(() => document.getElementById("sent-banner").classList.remove("hidden"));
         await app.waitFor("toast");
         return app;
     },

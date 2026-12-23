@@ -119,6 +119,8 @@ async function openPreview(browser, origin, pyDir, role, src, errors) {
   });
   await page.goto(`${origin}/ChatBroadcast/index.html`);
   await page.waitForFunction(() => window.__app, null, { timeout: 30000 });
+  // Any code will do: the chat only asks for one when the field is empty.
+  await page.evaluate(() => { document.getElementById("modal-passphrase").value = "testcode"; });
   await page.evaluate(async ([r, s]) => {
     const ed = await import("./js/editor.js");
     ed.setCode("", "wand");

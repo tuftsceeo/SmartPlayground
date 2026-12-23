@@ -249,6 +249,8 @@ export const NEARBY_WANDS = [
  * Replaces navigator.serial. serial: "none" (browser without USB), "idle"
  * (the port picker never returns) or "hub" (a teacher hub answers).
  * __hub.stall names a command that gets no answer; __hub.log has every one.
+ * __hub.opens counts port openings since the page loaded. A picked hub stays
+ * granted after a reload, as in Chrome.
  */
 function installFakes({ serial, games, wands, hostId, storage }) {
     for (const [k, v] of Object.entries(storage)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v);
@@ -269,7 +271,7 @@ function installFakes({ serial, games, wands, hostId, storage }) {
         return;
     }
     let out = null, buf = "", timer = null;
-    const hub = { stall: null, log: [], games: structuredClone(games), wands, active: games[0]?.slug,
+    const hub = { stall: null, log: [], opens: 0, games: structuredClone(games), wands, active: games[0]?.slug,
         writes: { GO: 1, FREEZE: 1 } };
     window.__hub = hub;
     hub.emit = (o) => out?.enqueue(new TextEncoder().encode(JSON.stringify(o) + "\n"));
@@ -305,6 +307,7 @@ function installFakes({ serial, games, wands, hostId, storage }) {
         setSignals: async () => {},
         addEventListener() {}, removeEventListener() {},
         async open() {
+            hub.opens++;
             this.readable = new ReadableStream({ start(c) { out = c; } });
             this.writable = new WritableStream({ write(chunk) {
                 buf += new TextDecoder().decode(chunk);
@@ -320,8 +323,12 @@ function installFakes({ serial, games, wands, hostId, storage }) {
         async close() { clearInterval(timer); out = null; this.readable = this.writable = null; },
     };
     Object.defineProperty(navigator, "serial", { configurable: true, value: {
-        getPorts: async () => [],
-        requestPort: () => serial === "hub" ? Promise.resolve(port) : new Promise(() => {}),
+        getPorts: async () => sessionStorage.getItem("test.portGranted") ? [port] : [],
+        requestPort: () => {
+            if (serial !== "hub") return new Promise(() => {});
+            sessionStorage.setItem("test.portGranted", "1");
+            return Promise.resolve(port);
+        },
         addEventListener() {}, removeEventListener() {},
     } });
 }

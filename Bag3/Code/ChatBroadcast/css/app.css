@@ -1318,25 +1318,31 @@ body:not(.ui-advanced) :is(#btn-station-catalog, #station-catalog-status) { disp
 .more-item-label { display: flex; align-items: center; gap: 8px; }
 .more-item-label [data-icon] { display: flex; color: var(--ink-soft); }
 .samples-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
-    gap: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 470px;
     overflow-y: auto;
     min-height: 0;
 }
+.samples-grid > * { flex: none; }
+.samples-row { display: flex; flex-wrap: wrap; gap: 10px; }
 .samples-item {
-    display: flex; flex-direction: column; align-items: center; gap: 4px;
-    padding: 6px; border: 1px solid var(--border); border-radius: 8px;
-    background: #fff; cursor: pointer; font: 12px 'Nunito', ui-rounded, system-ui, sans-serif;
+    padding: 0; border: 0; border-radius: 14px;
+    background: none; cursor: pointer; transition: transform 0.2s;
 }
+.samples-item:hover { transform: translateY(-2px); }
+/* Inside the tile's edge: the list scrolls and would clip a ring around it. */
+.samples-item:focus-visible { outline-color: var(--sky); outline-offset: -3px; }
+.samples-item canvas { display: block; width: 91px; height: 91px; border-radius: 12px; background: var(--screen); }
 .samples-cat {
-    grid-column: 1 / -1; margin: 10px 0 0; font-size: 13px; font-weight: 700; color: var(--ink-soft);
+    margin: 6px 0 0; font: var(--text-label); letter-spacing: 0.06em; text-transform: uppercase; color: var(--sky-ink);
 }
-.samples-cat:first-child { margin-top: 0; }
-.samples-intro { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.samples-item:hover { border-color: var(--ink-soft); }
-.samples-item canvas { width: 64px; height: 64px; border-radius: 4px; }
-.samples-item span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.samples-intro .btn-quiet {
+    gap: 6px; height: 40px; padding: 0 14px; margin-left: 4px; vertical-align: middle;
+    background: var(--sky-wash); border-color: var(--sky); color: var(--sky-ink); font: 800 15px/18px var(--font-body);
+}
+.samples-intro .btn-quiet svg { width: 16px; height: 16px; }
 .more-submenu {
     border-top: 1px solid var(--border);
     margin-top: 6px;
@@ -1441,6 +1447,7 @@ body:not(.ui-advanced) :is(#btn-station-catalog, #station-catalog-status) { disp
     position: fixed;
     inset: 0;
     background: rgba(29, 27, 32, 0.42);
+    backdrop-filter: saturate(0.7);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1448,7 +1455,9 @@ body:not(.ui-advanced) :is(#btn-station-catalog, #station-catalog-status) { disp
     padding: 40px;
 }
 /* A pop-up over another (a question, say): the page dims once, not twice. */
-.overlay-view:not(.hidden):has(~ .overlay-view:not(.hidden)) { background: none; }
+.overlay-view:not(.hidden):has(~ .overlay-view:not(.hidden)) { background: none; backdrop-filter: none; }
+/* A yes/no question stands alone: the panel that asked it hides meanwhile. */
+.overlay-view:not(.hidden):has(~ #confirm-overlay:not(.hidden)) > .overlay-card { visibility: hidden; }
 .overlay-card {
     position: relative;
     width: 100%;
@@ -1467,6 +1476,14 @@ body:not(.ui-advanced) :is(#btn-station-catalog, #station-catalog-status) { disp
     animation: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
 .overlay-card > * { flex: none; }
+.overlay-card:focus { outline: none; }
+.overlay-pic { align-self: center; max-width: 100%; object-fit: contain; }
+.overlay-pic.hop { animation: preview-hop 2.4s ease-in-out infinite; }
+.overlay-stack { display: flex; flex-direction: column; gap: 10px; }
+.overlay-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.overlay-row > .btn-primary,
+.overlay-row > .btn-secondary:not(.btn-compact) { width: auto; }
+#btn-unsaved-discard { color: var(--orange-deep); }
 /* The icon list scrolls by itself; the title and close button stay in view. */
 .overlay-card > .samples-grid { flex: 0 1 auto; }
 .overlay-card.left { text-align: left; }
@@ -1587,18 +1604,23 @@ body:not(.ui-advanced) :is(#btn-station-catalog, #station-catalog-status) { disp
 }
 .no-serial-note {
     display: flex;
-    gap: 12px;
+    gap: 14px;
     align-items: flex-start;
     text-align: left;
     background: var(--orange-wash);
-    color: var(--ink-soft);
-    border-radius: 16px;
-    padding: 14px 16px;
-    margin-bottom: 16px;
-    font: 14px 'Nunito', ui-rounded, system-ui, sans-serif;
+    border: 2px solid var(--orange);
+    color: var(--ink);
+    border-radius: 20px;
+    padding: 16px 18px;
+    font: 400 14px/20px var(--font-body);
 }
 .no-serial-note [data-icon] { color: var(--orange-deep); flex: none; display: inline-flex; }
-.no-serial-note strong { display: block; font: 900 15px 'Nunito', ui-rounded, system-ui, sans-serif; color: var(--orange-deep); margin-bottom: 2px; }
+.no-serial-note svg { width: 19.4px; }
+.no-serial-note strong { display: block; font: 800 15px/20px var(--font-body); color: var(--orange-deep); margin-bottom: 2px; }
+/* The magic code pop-up in a browser that cannot send: its own picture, wider. */
+body.no-serial #modal-overlay .overlay-card { max-width: 500px; }
+body:not(.no-serial) .overlay-pic-no-serial,
+body.no-serial #modal-overlay .overlay-pic.hop { display: none; }
 .no-serial-banner {
     display: none;
     flex: none;
@@ -1615,12 +1637,25 @@ body:not(.ui-advanced) :is(#btn-station-catalog, #station-catalog-status) { disp
 body.no-serial .no-serial-banner { display: flex; }
 #modal-passphrase {
     width: 100%;
-    padding: 10px 12px;
+    height: 56px;
+    padding: 0 22px;
     border: 1.5px solid var(--border);
-    border-radius: 10px;
-    font: 14px 'Nunito', ui-rounded, system-ui, sans-serif;
-    margin: 12px 0;
+    border-radius: 999px;
+    color: var(--ink);
+    font: var(--text-body);
 }
+#modal-passphrase::placeholder { color: var(--ink-soft); opacity: 1; }
+#modal-passphrase:has(+ .modal-error-row > .modal-error:not(:empty)) { border: 2px solid var(--orange); }
+.modal-error-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--orange-deep);
+}
+.modal-error-row:has(> .modal-error:empty) { display: none; }
+.modal-error-row [data-icon] { display: flex; flex: none; }
+.modal-error-row .modal-error { font: 800 15px/20px var(--font-body); }
 
 .tag-bars { display: flex; gap: 6px; margin-bottom: 18px; }
 .tag-bar { flex: 1; height: 8px; border-radius: 5px; background: var(--page-app); }
@@ -1812,53 +1847,40 @@ body.ui-advanced .connect-tile.advanced-only { display: flex !important; }
 body:not(.ui-advanced) .connect-tiles { grid-template-columns: minmax(0, 1fr); }
 .muted { color: var(--ink-soft); font-size: 13px; }
 
-#toast {
+/* ── Short messages, bottom middle ── */
+.toasts {
     position: fixed;
-    bottom: 24px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: var(--ink);
-    color: #fff;
-    padding: 12px 20px;
-    border-radius: 12px;
-    font: 700 13px 'Nunito', ui-rounded, system-ui, sans-serif;
+    left: 0;
+    right: 0;
+    bottom: 40px;
     z-index: 300;
-    max-width: 90vw;
+    padding: 0 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    pointer-events: none;
 }
-#toast.error { background: var(--orange-deep); }
-
-.connect-toast {
-    position: fixed;
-    top: 60px;
-    right: 20px;
-    background: var(--ink);
-    color: #fff;
-    font: 700 12px 'Nunito', ui-rounded, system-ui, sans-serif;
-    padding: 9px 16px;
-    border-radius: 12px;
+.toast {
     display: flex;
     align-items: center;
-    gap: 8px;
-    z-index: 310;
-    animation: pop 0.15s ease;
-}
-.connect-toast-spin svg { animation: spin 1s linear infinite; }
-
-#sent-banner {
-    position: fixed;
-    top: 24px;
-    left: 50%;
-    transform: translateX(-50%);
+    gap: 10px;
+    max-width: min(100%, 640px);
+    padding: 14px 22px;
     background: var(--mint);
+    border: 2px solid var(--outline);
+    border-radius: 26px; /* a full pill on one line, still round on several */
+    box-shadow: var(--shadow-hard);
+    font: 800 16px/20px var(--font-body);
     color: var(--ink);
-    padding: 12px 20px;
-    border-radius: 14px;
-    font: 800 14px 'Nunito', ui-rounded, system-ui, sans-serif;
-    z-index: 250;
-    display: flex;
-    align-items: center;
-    gap: 8px;
+    overflow-wrap: anywhere;
+    pointer-events: auto;
+    animation: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
+.toast.saved { background: var(--white); }
+.toast.busy { background: var(--sky-wash); }
+.toast.error { background: var(--orange-wash); }
+.toast svg, .toast [data-icon] { display: block; flex: none; }
 
 #serial-log-panel {
     position: fixed;
