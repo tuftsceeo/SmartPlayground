@@ -151,12 +151,12 @@ class Board:
         self.synced_at = time.perf_counter()
         return self.clock.rtt
 
-    def close(self):
+    def close(self, last="quit", answer="Q"):
         if self.ser and not self.dead:
             try:
-                self.ask("quit", "Q", 5, need=False)
+                self.ask(last, answer, 5, need=False)
             except Exception as e:
-                print("  [%s] could not send quit: %s" % (self.name, e))
+                print("  [%s] could not send %s: %s" % (self.name, last, e))
         ser, self.ser = self.ser, None
         if ser:
             time.sleep(0.1)

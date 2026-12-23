@@ -24,7 +24,9 @@ The in-spec alternative: move the cable's red wire to the C6's `3V3` pin, join C
 6. **Cover** the Splat and sensor so no room light gets in.
 7. **Switch off** every other Splat and every Splat companion nearby.
 8. **Plug** both boards into the same laptop. Unplug other USB boards. Quit Thonny and browser tabs using USB.
-9. **Stay** for the preflight (about 2 minutes). Then leave the room, quiet and with the door shut.
+9. **Wait** until the agent says it is ready, then switch the Splat off and on. It sleeps after about 2 minutes
+   without Bluetooth traffic, and only a power cycle wakes it.
+10. **Stay** until the check passes (about 2 minutes). Then leave the room, quiet and with the door shut.
 
 It plays two notes over and over for about 10 minutes. Animal sounds are sent at volume 0.
 
@@ -60,6 +62,11 @@ On a Mac put `caffeinate -i` before the last `auto_run.py` command, so the lapto
 | Presses through the current driver (made-up taps) | 3.5 min |
 | Colours again at a 15 ms radio interval, 3 short gaps | 3 min |
 
+- **The Splat is kept awake:** the C6 sends a heartbeat after 3 s of quiet, and stays connected for up to 3 hours
+  after the program ends or crashes. So a rerun can start with nobody there. Start it directly: do not reset or
+  unplug the C6, or run other commands on its port first.
+- **The full run starts with the preflight check.** It prints `READY` when the room can be left. If a check
+  fails it stops, unless `--keep-going` is given.
 - **It asks nothing.** The sensor picks the Splat it lies on. Sensor gain and note volume are found by trial.
 - **Failures:** each part gets two tries, reconnecting if needed. A failed part does not stop the others. No new
   try starts after 1.4 times `--minutes`.
@@ -76,4 +83,4 @@ On a Mac put `caffeinate -i` before the last `auto_run.py` command, so the lapto
 | Sensor does not see the Splat | Sensor position; is another Splat on? |
 | A colour reads too close to dark | Sensor position, cover |
 | Not loud enough over the room | Move the Stick closer; quieter room |
-| No Splat found | Splat on and charged; every companion off |
+| No Splat found | Asleep: switch the Splat off and on. Charged; every companion off |

@@ -154,8 +154,12 @@ class C6:
     def sync(self):
         self.board.sync()
 
-    def close(self):
-        self.board.close()
+    def close(self, hold=False):
+        """hold: the C6 stays connected and keeps the Splat awake by itself."""
+        if hold:
+            self.board.close("hold", "J holding")
+        else:
+            self.board.close()
 
 
 def mpremote_reset(port):

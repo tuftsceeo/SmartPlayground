@@ -2,6 +2,7 @@
 import builtins
 import os
 import tempfile
+import time
 import types
 import unittest
 from unittest import mock
@@ -90,8 +91,7 @@ class Auto(unittest.TestCase):
 
     def test_preflight_then_look_and_presses(self):
         rig = self.rig(0)
-        a = types.SimpleNamespace(preflight=True)
-        todo = ar.parts(a) + [("look", ar.look_part), ("presses", lambda r: ar.presses_part(r, 2))]
+        todo = ar.CHECKS + [("look", ar.look_part), ("presses", lambda r: ar.presses_part(r, 2))]
         got = ar.run_all(rig, todo, 120)
         self.assertEqual([r[1] for r in got], ["ok"] * 4, got)
         self.assertEqual(rig.opened, 1)
@@ -102,7 +102,7 @@ class Auto(unittest.TestCase):
 
     def test_sensor_not_on_splat(self):
         rig = self.rig(0, seen=False)
-        got = ar.run_all(rig, ar.parts(types.SimpleNamespace(preflight=True)), 60)
+        got = ar.run_all(rig, ar.CHECKS, 60)
         self.assertEqual([r[1] for r in got], ["FAILED", "ok"], got)
         self.assertIn("does not see", got[0][3])
 
@@ -118,8 +118,36 @@ class Auto(unittest.TestCase):
         rig.splat.up = False
         rig.splat.irq(8, (0, 0, bytes(6)))
         rig.ready()
-        self.assertEqual(rig.opened, 2)
+        self.assertEqual(rig.opened, 1)     # the boards were fine: no restart
         rig.usable()
+        rig.c6.board.dead = "unplugged"
+        rig.ready()
+        self.assertEqual(rig.opened, 2)
+
+    def test_splat_kept_awake(self):
+        rig = self.rig(0)
+        rig.ready()
+        dev = rig.c6.board.ser.env
+        dev["IDLE_MS"], dev["HOST_QUIET_MS"] = 100, 600
+
+        def beats(seconds):
+            n = len(rig.splat.sent)
+            time.sleep(seconds)
+            return [d for _, d in rig.splat.sent[n:]]
+        self.assertGreater(len(beats(0.5)), 2)      # idle, laptop connected
+        beats(0.5)
+        self.assertGreater(len(beats(0.5)), 2)      # laptop silent for too long
+        self.assertTrue(rig.splat.up)
+        c6 = rig.c6
+        c6.write(sb.READ_SWITCHES)                  # the laptop is back
+        rig.close()                                 # the program ends
+        got = beats(0.6)
+        self.assertGreater(len(got), 2)
+        self.assertLessEqual(set(got), {b"\x05\x00", b"\x01\x00", b"\x03\x00"})
+        rig.splat.up = False                        # the link drops with nobody there
+        rig.splat.irq(8, (0, 0, bytes(6)))
+        time.sleep(0.6)
+        self.assertTrue(rig.splat.up)
 
     def test_two_splats_without_sensor(self):
         rig = self.rig(0)

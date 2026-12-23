@@ -20,7 +20,11 @@ Line commands in, and the line that ends each one:
                              P <id> <t1> <took1> <err1> <t2> <took2> <err2>
   fake <mode> <tap_ms> <gap_ms> <n> <volume>    X {json}
   unlock                     U unlocked  allows the untested commands
+  hold                       J holding   keep the Splat awake without the laptop
   quit                       Q
+A connected Splat gets a heartbeat whenever nothing was sent for 3 s: the user
+reports that a Splat with about 2 minutes of BLE silence sleeps until it is
+power-cycled. So a missing laptop does not end the connection either.
 Any time: N <ticks_us> <handle> <hex>      notification from the Splat
           D <ticks_us> <handle> <status>   answer to a write with response
           L <text>                         link events
@@ -54,7 +58,9 @@ NOTE_ON = b"\x00\x40"
 NOTE_OFF = b"\x01\x40"
 NOTE_MAX_MS = 1500          # a note still on after this is stopped here
 CLEAN_GAP_MS = 100          # spacing of the tidy-up writes after a pair
-HOST_QUIET_MS = 120000      # laptop gone: lights off, disconnect, stop
+HOST_QUIET_MS = 120000      # laptop gone: lights off, hold the Splat without it
+HOLD_MAX_MS = 3 * 3600000   # then disconnect and stop
+IDLE_MS = 3000              # heartbeat after this long without a write
 LOG_MAX = 200
 
 
@@ -76,6 +82,10 @@ class Tester:
         self.tx = self.rx = None
         self.notes = {}         # noteOn data -> ticks_ms it started
         self.unlocked = False
+        self.wrote = time.ticks_ms()
+        self.beats = 0
+        self.away = False       # holding the Splat, nobody listening
+        self.again = None       # arguments of the last good connect
         self.done = False
         self.heard = time.ticks_ms()
 
@@ -137,6 +147,8 @@ class Tester:
         if not self.log:
             return
         log, self.log = self.log, []
+        if self.away:
+            return
         for e in log:
             if e[0] == "N":
                 print("N %d %d %s" % (e[1], e[2], e[3].hex()))
@@ -207,6 +219,8 @@ class Tester:
         # As the driver does: the subscribe setting sits right after the value.
         self.ble.gattc_write(self.conn, self.rx + 1, b"\x01\x00")
         self.pause(200)
+        self.again = (i, interval)
+        self.wrote = time.ticks_ms()
         print("J ok")
 
     def disconnect(self):
@@ -264,6 +278,7 @@ class Tester:
         except (OSError, TypeError) as e:       # TypeError: the link just dropped
             err = e.args[0] if isinstance(e, OSError) and e.args else -1
         took = time.ticks_diff(time.ticks_us(), t)
+        self.wrote = time.ticks_ms()
         if data[:2] == NOTE_ON:
             self.notes[data[2:]] = time.ticks_ms()
         elif data[:2] == NOTE_OFF and not err:
@@ -414,6 +429,22 @@ class Tester:
             "seen": seen, "releases": rel, "longest_loop_ms": longest, "writes": count[0],
             "writes_refused": count[1], "raw_queue_dropped": link.events_dropped, "link_up": up}))
 
+    # ─── Keeping the Splat awake ──────────────
+
+    def hold(self):
+        if self.conn is not None:
+            self.write(b"\x03\x00", 0)
+        self.away = True
+
+    def beat(self):
+        """What the shipped driver sends while idle, less often."""
+        if self.conn is None:
+            if self.away and self.again:
+                self.connect(*self.again)       # tries for up to 11 s
+        elif time.ticks_diff(time.ticks_ms(), self.wrote) > IDLE_MS:
+            self.beats += 1
+            self.write(b"\x05\x00" if self.beats % 4 else b"\x01\x00", 0)
+
     # ─── Main loop ────────────────────────────
 
     def hello(self):
@@ -426,6 +457,7 @@ class Tester:
         if not a:
             return
         c = a[0]
+        self.away = False
         try:
             if c == "hello":
                 self.hello()
@@ -437,7 +469,11 @@ class Tester:
                 self.connect(int(a[1]), [int(x) for x in a[2:4]])
             elif c == "disc":
                 self.disconnect()
+                self.again = None
                 print("J off")
+            elif c == "hold":
+                print("J holding")
+                self.hold()
             elif c == "unlock":
                 self.unlocked = True
                 print("U unlocked")
@@ -474,9 +510,12 @@ class Tester:
                 self.flush()
                 if self.notes:
                     self.notes_off(NOTE_MAX_MS)
-                if time.ticks_diff(time.ticks_ms(), self.heard) > HOST_QUIET_MS:
-                    print("E nothing from the laptop for 2 minutes, stopping")
+                self.beat()
+                quiet = time.ticks_diff(time.ticks_ms(), self.heard)
+                if quiet > HOLD_MAX_MS:
                     break
+                if quiet > HOST_QUIET_MS and not self.away:
+                    self.hold()
                 time.sleep_ms(1)
         finally:
             self.notes_off()

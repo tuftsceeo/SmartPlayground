@@ -1,7 +1,11 @@
 """Bag3 experiment: super splat companion bench. The whole Splat test with nobody in the room.
 
   python3 auto_run.py --c6 PORT --stick PORT --preflight     about 2 minutes: is everything set up?
-  python3 auto_run.py --c6 PORT --stick PORT                 the full run, about 30 minutes
+  python3 auto_run.py --c6 PORT --stick PORT                 the same check, then the full run, about 32 minutes
+
+A Splat left without Bluetooth traffic for about 2 minutes sleeps until a person power-cycles it (user
+report). So the C6 sends a heartbeat when idle, and stays connected after this program ends, for up to
+3 hours. Keep both boards plugged in, and start any rerun directly: do not reset the C6 first.
 
 Asks nothing. The colour sensor picks the Splat it is lying on. Exit code: 0 all parts good,
 1 some parts failed or VOID, 2 nothing usable. Results: bench/runs/<time>_auto/summary.md.
@@ -58,7 +62,13 @@ class Rig:
         self.facts["c6"] = self.c6.start()
 
     def close(self):
-        sb.close_all(*[x for x in (self.c6, self.sense) if x])
+        """The C6 keeps the Splat awake; everything else is let go."""
+        if self.c6:
+            try:
+                self.c6.close(hold=True)
+            except Exception as e:
+                print("  close failed: %s" % e)
+        sb.close_all(*[x for x in (self.sense,) if x])
         self.c6 = self.sense = None
 
     def gain(self, g):
@@ -67,10 +77,14 @@ class Rig:
     def connect(self, interval=None):
         """Connect to the Splat under the sensor. Without a sensor: only if there is just one."""
         self.interval, self.over_splat = interval, False
-        found = self.c6.scan()
+        for _ in range(3):
+            found = self.c6.scan()
+            if found:
+                break
         print("Splats found: %d" % len(found))
         if not found:
-            raise BenchError("No Splat found. Is it on, and is every Splat companion off?")
+            raise BenchError("No Splat found. It may be asleep: only switching it off and on wakes it. "
+                             "Is every Splat companion off?")
         if not self.sensor and len(found) > 1:
             raise BenchError("%d Splats are on and there is no colour sensor to pick one. "
                              "Leave only the test Splat on." % len(found))
@@ -108,10 +122,13 @@ class Rig:
                 return False
         return True
 
-    def usable(self):
-        """Raise if a board or the Splat link has gone."""
+    def boards(self):
         if not self.c6 or not self.sense or self.c6.board.dead or self.sense.board.dead:
             raise BenchError("a board is not connected")
+
+    def usable(self):
+        """Raise if a board or the Splat link has gone."""
+        self.boards()
         _, err = self.c6.write(sb.READ_SWITCHES)
         if err:
             raise BenchError("the Splat link is down (%d)" % err)
@@ -125,6 +142,13 @@ class Rig:
             self.c6.drop()
         except BenchError as e:
             print("Reconnecting: %s" % e)
+            try:                    # quickest first: the Splat may be about to sleep
+                self.boards()
+                self.c6.sync()
+                self.connect(interval)
+                return
+            except BenchError as e2:
+                print("Restarting both boards: %s" % e2)
             self.close()
             self.open()
         self.connect(interval)
@@ -234,20 +258,21 @@ def preflight_part(rig, kind):
     return "ok", "Calibration passed with %s.\n" % calibrated(rig, kind, random.Random(1)).setting
 
 
-def parts(a):
-    if a.preflight:
-        return [("check_colours", lambda rig: preflight_part(rig, "colours")),
-                ("check_notes", lambda rig: preflight_part(rig, "notes"))]
+CHECKS = [("check_colours", lambda rig: preflight_part(rig, "colours")),
+          ("check_notes", lambda rig: preflight_part(rig, "notes"))]
 
+
+def parts(a):
     def pair(name):
         return name, lambda rig: pair_part(rig, name, SHARE[name] * a.minutes * 60, a.controls, a.seed)
     return [("look", look_part), pair("colours"), pair("notes"),
             ("presses", lambda rig: presses_part(rig, a.taps)), pair("colours_15ms")]
 
 
-def run_all(rig, todo, limit_s, now=time.perf_counter):
+def run_all(rig, todo, limit_s, before=(), now=time.perf_counter):
     """Run every part, retrying each once. One bad part does not stop the others."""
-    t0, results = now(), []
+    t0, results = now(), list(before)
+    planned = len(before) + len(todo)
     for name, part in todo:
         state, text, tries = "not run", "Out of time.\n", 0
         while tries < TRIES and now() - t0 < limit_s:
@@ -261,7 +286,7 @@ def run_all(rig, todo, limit_s, now=time.perf_counter):
             if state == "ok":
                 break
         results.append((name, state, tries, text))
-        write_summary(rig, results, (now() - t0) / 60, len(todo))
+        write_summary(rig, results, (now() - t0) / 60, planned)
     return results
 
 
@@ -284,6 +309,7 @@ def main():
     p.add_argument("--c6", metavar="PORT", required=True)
     p.add_argument("--stick", metavar="PORT", required=True)
     p.add_argument("--preflight", action="store_true", help="connect and calibrate only")
+    p.add_argument("--keep-going", action="store_true", help="run the rest even if a check fails")
     p.add_argument("--minutes", type=float, default=30)
     p.add_argument("--grove-5v", action="store_true",
                    help="the sensor is plugged straight into the Stick: switch on its Grove 5 V (AUTO_RUN.md)")
@@ -295,7 +321,13 @@ def main():
     out = benchlib.new_run_dir("preflight" if a.preflight else "auto")
     rig = Rig(a.c6, a.stick, out, a.grove_5v)
     try:
-        results = run_all(rig, parts(a), a.minutes * 60 * OVERRUN)
+        results = run_all(rig, CHECKS, a.minutes * 60)
+        if not a.preflight:
+            if all(r[1] == "ok" for r in results) or a.keep_going:
+                print("\nREADY: the room can be left now.", flush=True)
+                results = run_all(rig, parts(a), a.minutes * 60 * OVERRUN, results)
+            else:
+                print("\nNOT READY: fix the setup, or add --keep-going to run what can run.")
     finally:
         rig.close()
         print("\nSaved in %s" % out)
