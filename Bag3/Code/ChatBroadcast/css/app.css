@@ -319,11 +319,16 @@ textarea:focus-visible,
 .app-tab, .preview-tab, .more-item, .overlay-close-x {
     transition: transform 0.3s cubic-bezier(0.3, 1.7, 0.5, 1), box-shadow 0.2s, background 0.2s;
 }
+@media (prefers-reduced-motion: no-preference) {
 :is(.btn-primary, .btn-teal, .btn-send-box, .btn-secondary, .btn-text, .btn-quiet,
 .open-saved-pill, .mode-pill, .btn-connect-header, .btn-new-game, .icon-btn,
 .app-tab, .preview-tab, .more-item, .overlay-close-x):hover:not(:disabled) { transform: translateY(-2px); }
+}
 :is(.btn-primary, .btn-teal, .btn-send-box):hover:not(:disabled) { box-shadow: 0 7px 0 var(--outline); }
-:is(.btn-primary, .btn-teal, .btn-send-box):active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 var(--outline); }
+:is(.btn-primary, .btn-teal, .btn-send-box):active:not(:disabled) { box-shadow: 0 0 0 var(--outline); }
+@media (prefers-reduced-motion: no-preference) {
+:is(.btn-primary, .btn-teal, .btn-send-box):active:not(:disabled) { transform: translateY(4px); }
+}
 
 .conn-chip {
     font: 800 14px/16px var(--font-body);
@@ -404,14 +409,15 @@ textarea:focus-visible,
     padding: 7px 16px;
     border-radius: 20px;
     cursor: pointer;
-    background: var(--page-app);
+    background: var(--white);
     color: var(--ink);
-    border: none;
+    border: 1.5px solid var(--border);
     display: inline-flex;
     align-items: center;
     gap: 6px;
 }
-.chip.active { background: var(--ink); color: #fff; }
+.chip:hover { background: var(--sky-wash); }
+.chip.active { background: var(--ink); border-color: var(--ink); color: #fff; }
 .chip svg { flex: none; }
 .gallery-grid {
     flex: 1;
@@ -667,7 +673,8 @@ body:not(.ui-advanced) #btn-station-catalog { display: none; }
 }
 .msg.system {
     align-self: flex-start;
-    background: var(--page-app);
+    background: var(--white);
+    border: 1px solid var(--border);
     color: var(--ink-soft);
     white-space: pre-wrap;
     border-radius: 20px 20px 20px 3px;
@@ -1078,7 +1085,6 @@ body:not(.ui-advanced) #btn-station-catalog { display: none; }
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
     gap: 8px;
-    flex: 0 1 auto;
     overflow-y: auto;
     min-height: 0;
 }
@@ -1225,6 +1231,8 @@ body:not(.ui-advanced) #btn-station-catalog { display: none; }
     animation: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
 .overlay-card > * { flex: none; }
+/* The icon list scrolls by itself; the title and close button stay in view. */
+.overlay-card > .samples-grid { flex: 0 1 auto; }
 .overlay-card.left { text-align: left; }
 .overlay-card h2 { font: 600 30px/36px var(--font-display); margin: 0; color: var(--ink); }
 .overlay-card p { font: var(--text-body); color: var(--ink-soft); margin: 0; }
@@ -1404,7 +1412,7 @@ body.no-serial .no-serial-banner { display: flex; }
 .dist-rename:hover { color: var(--sky-ink); }
 .dist-nick-input { font: 800 13px 'Nunito', ui-rounded, system-ui, sans-serif; width: 100%; max-width: 160px; padding: 2px 4px; border: 1px solid var(--sky); border-radius: 4px; }
 .dist-check { appearance: none; width: 18px; height: 18px; margin: 0; border: 2px solid var(--border); border-radius: 6px; background: #fff; cursor: pointer; display: grid; place-content: center; }
-.dist-check:checked { background: var(--sky); border-color: var(--sky); }
+.dist-check:checked { background: var(--mint-deep); border-color: var(--mint-deep); }
 .dist-check:checked::after { content: ''; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-1px, -1px); }
 .dist-check:disabled { opacity: 0.5; cursor: default; }
 .dist-code { display: inline-flex; gap: 3px; margin-left: 6px; vertical-align: middle; }
@@ -1865,6 +1873,7 @@ body .connect-tiles.ctl-menu-tiles { grid-template-columns: repeat(3, minmax(0, 
 .send-name-field { margin-bottom: 0; }
 #send-confirm-form { padding-top: 12px; }
 #send-confirm-form .btn-primary { margin-bottom: 14px; }
+#btn-send-cancel { display: flex; margin: 0 auto; }
 
 /* ---- Sending: the form is swapped for this while the file is written ---- */
 #send-sending { display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; }
@@ -2038,14 +2047,16 @@ body:not(.ui-advanced) .btn-send-round svg { width: 24px; height: 24px; }
 /* Earlier turns folded into one row (simple mode, chat.js collapseEarlier) */
 .earlier { align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .earlier-toggle {
-    border: 0;
+    border: 1.5px dashed var(--border);
     border-radius: 12px;
-    background: var(--page-app);
-    color: var(--ink-soft);
+    background: var(--white);
+    color: var(--sky-ink);
     padding: 6px 14px;
     cursor: pointer;
 }
-.earlier-toggle:hover { background: var(--page-app); }
+.earlier-toggle:hover { background: var(--sky-wash); }
+/* chat.js adds the row before it knows there is anything to fold. */
+.earlier-toggle:empty { display: none; }
 .earlier-body { display: none; flex-direction: column; gap: 16px; align-self: stretch; }
 .earlier.open .earlier-body { display: flex; }
 
@@ -2218,5 +2229,4 @@ body:not(.chat-fresh) .preview-col { animation: sim-in 0.35s ease-out; }
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
-    button:hover, button:active { transform: none !important; }
 }
