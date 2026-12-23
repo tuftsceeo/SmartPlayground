@@ -1,62 +1,83 @@
-/** simpleLayout.js -- teacher-facing prototype card; no hardware drawer. */
+/** simpleLayout.js -- teacher-facing card, also ChatBroadcast's Icons tab
+ *  (?embed=1); no hardware drawer. */
+import { W, H } from "../pipeline/constants.js";
 
 export function simpleLayoutHtml() {
   return `
     <div class="app-card">
-      <div class="flex items-stretch border-b-2 border-[var(--border)]">
+      <div class="maker-bar flex items-stretch border-b-2 border-[var(--border)]">
         <div id="topBarMount" class="flex-1 min-w-0"></div>
         <div id="deviceMount" class="relative flex items-center pr-6 flex-none"></div>
       </div>
 
-      <div class="flex gap-5 px-6 py-5 flex-1 min-h-0 overflow-hidden">
-        <div class="w-24 flex flex-col gap-2.5 flex-none">
-          <div class="flex flex-col gap-1.5 items-center">
-            <span data-source-label class="text-[10.5px] font-bold text-[var(--muted2)] text-center">source photo</span>
-            <div data-canvas-slot="source" class="canvas-slot-source-simple"></div>
-            <div id="importMount" class="w-full"></div>
+      <div class="maker-body">
+        <div class="maker-row">
+          <div class="maker-side">
+            <div class="maker-source">
+              <span data-source-label class="source-label">source photo</span>
+              <div data-canvas-slot="source"></div>
+              <div id="importMount" class="w-full"></div>
+            </div>
+            <div id="toolRowMount"></div>
           </div>
-          <div id="toolRowMount"></div>
-        </div>
 
-        <div class="flex-1 flex items-center justify-center min-w-0 min-h-0">
-          <div data-canvas-slot="grid" class="canvas-slot-grid-simple hero-grid-wrap"></div>
-        </div>
-
-        <div class="w-[200px] flex flex-col gap-3.5 flex-none overflow-y-auto">
-          <div id="paletteMount"></div>
-          <div class="panel flex flex-col gap-2 items-center">
-            <span class="panel-label self-start">LED preview</span>
-            <div data-canvas-slot="preview" class="canvas-slot-preview-simple"></div>
-            <div id="brightnessMount" class="w-full"></div>
+          <div class="maker-main">
+            <div data-canvas-slot="grid" class="cell-grid" role="img" aria-label="Drawing grid, ${W} by ${H}"></div>
+            <div id="paletteMount"></div>
           </div>
-          <div id="gridControlsMount" class="hidden" aria-hidden="true"></div>
-          <div id="problemsMount" class="hidden" aria-hidden="true"></div>
-        </div>
-      </div>
 
-      <div id="adjustDrawer">
-        <button type="button" id="adjustDrawerToggle" class="drawer-header drawer-header-adjust">
-          <span class="flex items-center gap-2">
-            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
-            Pixelation &amp; segment colours
-          </span>
-          <span class="adjust-chevron-wrap"><i data-lucide="chevron-down" class="w-4 h-4"></i></span>
-        </button>
-        <div id="adjustDrawerBody" class="hidden border-t-2 border-[var(--border)] bg-[var(--adjust-bg)] px-6 py-5">
-          <div class="flex gap-6">
-            <div class="w-[230px] flex flex-col gap-1.5 flex-none">
+          <div class="maker-extra">
+            <div class="panel flex flex-col gap-2 items-center">
+              <span class="panel-label self-start">LED preview</span>
+              <div data-canvas-slot="preview"></div>
+              <div id="brightnessMount" class="w-full"></div>
+            </div>
+            <div id="gridControlsMount" class="hidden" aria-hidden="true"></div>
+            <div id="problemsMount" class="hidden" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div id="adjustDrawer" class="adjust-card">
+          <button type="button" id="adjustDrawerToggle" class="adjust-head">
+            <i data-lucide="wrench" class="w-[18px] h-[18px]"></i>
+            <span class="flex-1">Pixelation &amp; segment colours</span>
+            <span class="adjust-chevron-wrap"><i data-lucide="chevron-down" class="w-4 h-4"></i></span>
+          </button>
+          <div id="adjustDrawerBody" class="adjust-body hidden">
+            <div class="adjust-result">
               <span class="panel-label">Segmentation result</span>
-              <div data-canvas-slot="segmented" class="canvas-segmented-drawer"></div>
-              <span class="text-[11px] font-semibold text-[var(--muted2)]">the auto colour-fill, before your edits</span>
+              <div data-canvas-slot="segmented" class="cell-grid cell-grid-small"></div>
+              <span class="hand-note">the auto colour-fill, before your edits</span>
             </div>
-            <div class="flex-1 flex flex-col gap-3.5 min-w-0">
-              <div id="segmentListMount"></div>
-            </div>
+            <div id="segmentListMount" class="flex-1 min-w-0"></div>
           </div>
         </div>
       </div>
 
       <div id="hwDrawerMount" class="hidden" aria-hidden="true"></div>
+
+      <!-- An unlit pixel is painted black; this makes it see-through so the
+           grid's own "off" color shows. Lit pixels are untouched. -->
+      <svg width="0" height="0" class="absolute" aria-hidden="true"><filter id="unlitCells" color-interpolation-filters="sRGB">
+        <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  20 20 20 0 0" />
+      </filter></svg>
     </div>
   `;
 }
+
+/* Outline the cell under the mouse. Drawing itself is wired in main.js. */
+let ring = null;
+document.addEventListener("pointermove", (e) => {
+  const canvas = e.pointerType === "mouse" && e.target.id === "gridCanvas" ? e.target : null;
+  const slot = canvas?.closest(".cell-grid");
+  if (!slot) {
+    ring?.remove();
+    return;
+  }
+  ring ??= Object.assign(document.createElement("span"), { className: "cell-ring" });
+  if (ring.parentElement !== slot) slot.appendChild(ring);
+  const r = canvas.getBoundingClientRect();
+  const col = Math.max(0, Math.min(W - 1, Math.floor(((e.clientX - r.left) / r.width) * W)));
+  const row = Math.max(0, Math.min(H - 1, Math.floor(((e.clientY - r.top) / r.height) * H)));
+  ring.style.cssText = `left:${canvas.offsetLeft + (col * canvas.offsetWidth) / W}px;top:${canvas.offsetTop + (row * canvas.offsetHeight) / H}px;width:${canvas.offsetWidth / W}px;height:${canvas.offsetHeight / H}px`;
+});

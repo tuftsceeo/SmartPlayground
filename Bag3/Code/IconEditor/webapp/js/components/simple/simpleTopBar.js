@@ -1,7 +1,8 @@
 /**
- * simpleTopBar.js -- teacher header matching the lavender prototype.
+ * simpleTopBar.js -- teacher header.
  */
 import { listProfiles } from "../../pipeline/profiles.js";
+import { W } from "../../pipeline/constants.js";
 
 export function createSimpleTopBar(
   state,
@@ -24,6 +25,7 @@ export function createSimpleTopBar(
   const el = document.createElement("div");
   el.className = "flex items-center justify-between gap-3 px-6 py-4";
   const adjustOn = !!state.showAdjust;
+  document.documentElement.style.setProperty("--cells", W); // the grid's cell mask follows the profile
 
   el.innerHTML = `
     <div class="flex items-center gap-4 min-w-0">
@@ -56,18 +58,18 @@ export function createSimpleTopBar(
       </select>
       <button type="button" id="btnAdjust" title="Pixelation &amp; segment colours"
               class="icon-btn-square"
-              style="background:${adjustOn ? "#fdeaa8" : "#fff9e8"};border-color:var(--gold);color:var(--hw-ink)">
+              style="background:${adjustOn ? "var(--sky-wash)" : "#fff"};border-color:${adjustOn ? "var(--sky)" : "var(--border)"};color:var(--sky-ink)">
         <i data-lucide="sliders-horizontal" class="w-[18px] h-[18px]"></i>
       </button>
       <button type="button" id="modeGear" title="${cropOpen ? "Finish cropping first" : "Switch to advanced mode"}"
               class="icon-btn-square disabled:opacity-40"
-              style="background:var(--pink-soft);color:var(--muted)"
+              style="background:#fff;border-color:var(--border);color:var(--muted)"
               ${cropOpen ? "disabled" : ""}>
         <i data-lucide="settings" class="w-[18px] h-[18px]"></i>
       </button>
       <button type="button" id="btnDownload" title="Download"
               class="icon-btn-square disabled:opacity-40"
-              style="background:var(--red-soft);border-color:var(--red);color:#8a3a30"
+              style="background:#fff;border-color:var(--border);color:var(--sky-ink)"
               ${state.mode ? "" : "disabled"}>
         <i data-lucide="download" class="w-[17px] h-[17px]"></i>
       </button>

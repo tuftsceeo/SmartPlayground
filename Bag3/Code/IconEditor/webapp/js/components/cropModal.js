@@ -20,7 +20,24 @@ import { W, H, WORK } from "../pipeline/constants.js";
 import { computeRects } from "../pipeline/decode.js";
 import { state } from "../state/store.js";
 
-const PREVIEW_PX = 160; // on-screen size of the 16x16 panel
+/** Inside ChatBroadcast's Icons tab the frame is narrower than this dialog, so
+ *  while it is open the frame covers the whole window and the editor behind it
+ *  stays where it was. Returns the undo; does nothing on the Maker's own page. */
+function coverHostWindow() {
+  let frame = null;
+  try {
+    frame = document.body.classList.contains("embed") ? window.frameElement : null;
+  } catch {
+    // a host on another origin: keep the dialog inside the frame
+  }
+  if (!frame) return () => {};
+  const root = document.getElementById("root");
+  const r = frame.getBoundingClientRect();
+  const before = [frame.style.cssText, root.style.cssText];
+  root.style.cssText = `position:absolute;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+  frame.style.cssText += ";position:fixed;inset:0;width:100vw;height:100vh;z-index:1000";
+  return () => ([frame.style.cssText, root.style.cssText] = before);
+}
 
 export class CropModal {
   constructor() {
@@ -44,28 +61,28 @@ export class CropModal {
     this.source = source;
     this.onApply = onApply;
     this.transform = { ...transform };
+    this.uncover = coverHostWindow();
     const simple = state.uiMode === "simple";
 
     const el = document.createElement("div");
     el.className = "modal-overlay";
     el.innerHTML = `
-      <div class="modal-card max-h-full overflow-hidden">
-        <div class="px-[22px] py-3.5 border-b-2 border-[var(--border)] flex items-center gap-2.5">
-          <i data-lucide="scissors" class="w-4 h-4 text-[var(--muted)]"></i>
-          <span class="font-bold text-[15px]">Crop &amp; scale</span>
-          <span class="font-semibold text-[11.5px] text-[var(--muted2)]">frame the photo before it enters the icon</span>
-          <button type="button" id="cmClose" class="ml-auto icon-btn text-[var(--muted2)]"><i data-lucide="x" class="w-5 h-5"></i></button>
+      <div class="modal-card" role="dialog" aria-label="Crop &amp; scale">
+        <div class="crop-head">
+          <span class="crop-chip"><i data-lucide="crop" class="w-5 h-5"></i></span>
+          <h2>Crop &amp; scale</h2>
+          <span class="crop-sub">frame the photo before it enters the icon</span>
         </div>
 
-        <div class="flex-1 overflow-auto p-5 grid grid-cols-[1fr_190px] gap-4">
-          <div>
-            <div class="bg-[var(--canvas-bg)] rounded-xl overflow-hidden" style="max-height:52vh">
+        <div class="crop-body">
+          <div class="crop-main">
+            <div class="crop-photo">
               <img id="cmImage" src="${source.objectUrl}" alt="" style="max-width:100%; display:block" />
             </div>
-            <div class="flex flex-wrap items-center gap-2 mt-3">
-              <button type="button" data-preset="contain" class="btn-pill">Whole image</button>
-              <button type="button" data-preset="cover" class="btn-pill">Fill square</button>
-              <button type="button" data-preset="reset" class="btn-pill">Reset crop</button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" data-preset="contain" class="btn-pill act">Whole image</button>
+              <button type="button" data-preset="cover" class="btn-pill act">Fill square</button>
+              <button type="button" data-preset="reset" class="btn-pill act">Reset crop</button>
               ${
                 simple
                   ? ""
@@ -82,34 +99,34 @@ export class CropModal {
               </label>`
               }
             </div>
-            ${simple ? "" : `<div class="font-semibold text-[11px] text-[var(--muted2)] mt-2.5 leading-snug" id="cmHint"></div>`}
+            ${simple ? "" : `<div class="font-semibold text-[11px] text-[var(--muted2)] leading-snug" id="cmHint"></div>`}
           </div>
 
-          <div class="flex flex-col gap-2.5">
+          <div class="crop-side">
             <div>
               <span class="panel-label">framing preview</span>
-              <canvas id="cmPreview" class="pixelated rounded-[10px] border-2 border-[var(--ink)] mt-1.5"
-                      width="${W}" height="${H}"
-                      style="width:130px;height:130px;background:var(--canvas-bg);display:block"></canvas>
-              <div class="font-semibold text-[10.5px] text-[var(--muted2)] mt-1.5 leading-snug">
+              <canvas id="cmPreview" class="pixelated"
+                      width="${W}" height="${H}"></canvas>
+              <div class="hand-note">
                 shows silhouette &amp; framing only — final colours come from segmentation after you apply
               </div>
             </div>
             <div>
               <span class="panel-label">at actual size</span>
-              <canvas id="cmTiny" class="pixelated rounded-lg border-2 border-[var(--border)] mt-1.5"
+              <canvas id="cmTiny" class="pixelated"
                       width="${W}" height="${H}"
-                      style="width:${W * 2}px;height:${H * 2}px;background:var(--canvas-bg);display:block"></canvas>
+                      style="width:${W * 2 + 4}px;height:${H * 2 + 4}px"></canvas>
             </div>
             ${simple ? "" : `<div id="cmStats" class="font-semibold text-[11px] text-[var(--muted)] leading-snug border-t border-dashed border-[var(--border-soft)] pt-2"></div>`}
           </div>
         </div>
 
-        <div class="px-[22px] py-3.5 border-t-2 border-[var(--border)] flex items-center gap-2.5">
-          <button type="button" id="cmCancel" class="btn-secondary ml-auto">Cancel</button>
+        <div class="crop-foot">
+          <button type="button" id="cmCancel" class="btn-secondary act">Cancel</button>
           <button type="button" id="cmApply" class="btn-primary">Apply</button>
         </div>
       </div>
+      <button type="button" id="cmClose" aria-label="Close" title="Close" class="crop-close act"><i data-lucide="x" class="w-5 h-5"></i></button>
     `;
     document.body.appendChild(el);
     this.el = el;
@@ -131,8 +148,8 @@ export class CropModal {
       autoCropArea: 1,
       background: false,
       responsive: true,
-      guides: true,
-      center: true,
+      guides: false,
+      center: false,
       dragMode: "move", // drag pans the image; handles resize the box
       toggleDragModeOnDblclick: false,
       ready: () => {
@@ -164,7 +181,12 @@ export class CropModal {
     });
     this._keyHandler = (e) => {
       if (e.key === "Escape") this.close();
-      if (e.key === "Enter") this._apply();
+      // Not from a dialog button, which does its own thing; and don't let Enter
+      // press the "crop & scale" button behind the dialog, which reopens it.
+      if (e.key === "Enter" && !e.target.closest?.(".modal-overlay button")) {
+        e.preventDefault();
+        this._apply();
+      }
     };
     window.addEventListener("keydown", this._keyHandler);
   }
@@ -174,7 +196,7 @@ export class CropModal {
     if (!c) return;
     if (preset === "reset") {
       c.reset();
-      c.setAspectRatio(this.el.querySelector("#cmSquare").checked ? 1 : NaN);
+      c.setAspectRatio(this.el.querySelector("#cmSquare")?.checked === false ? NaN : 1);
     } else if (preset === "cover") {
       // Largest centered square of the source.
       const side = Math.min(this.source.width, this.source.height);
@@ -247,10 +269,10 @@ export class CropModal {
     if (this.hintEl) {
       if (src.w < W * 4) {
         this.hintEl.textContent = `Heads up: this crop is only ${Math.round(src.w)}px wide, under ${W * 4}px, so it will be upscaled a lot -- expect soft edges and a noisy segmentation.`;
-        this.hintEl.className = "font-semibold text-[11px] text-[#b45309] mt-2.5 leading-snug";
+        this.hintEl.className = "font-semibold text-[11px] text-[#b45309] leading-snug";
       } else {
         this.hintEl.textContent = "Drag to pan, scroll or pinch to zoom, drag the handles to resize the crop box.";
-        this.hintEl.className = "font-semibold text-[11px] text-[var(--muted2)] mt-2.5 leading-snug";
+        this.hintEl.className = "font-semibold text-[11px] text-[var(--muted2)] leading-snug";
       }
     }
   }
@@ -271,5 +293,7 @@ export class CropModal {
     this.cropper = null;
     this.el?.remove();
     this.el = null;
+    this.uncover?.();
+    this.uncover = null;
   }
 }

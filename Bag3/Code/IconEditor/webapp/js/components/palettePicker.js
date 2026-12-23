@@ -1,10 +1,9 @@
 /**
- * palettePicker.js -- panel-gamut popover with crayon chrome + RGB fine-tune.
+ * palettePicker.js -- panel-gamut popover of colour swatches + RGB fine-tune.
  */
 import { buildPalette, snapToPalette, ledDeltaE, swatchStyle, isOff, JND } from "../pipeline/ledGamut.js";
 import { authoredToDisplayHex, displayHexToAuthored } from "../pipeline/ledDisplay.js";
 import { state } from "../state/store.js";
-import { crayonSwatchHtml } from "../utils/toolArt.js";
 
 function hexToRgb(hex) {
   const n = parseInt(hex.slice(1), 16);
@@ -44,24 +43,24 @@ export class PalettePicker {
     el.className = "fixed inset-0 z-50";
     el.innerHTML = `
       <div data-scrim class="absolute inset-0"></div>
-      <div data-panel class="absolute popover flex flex-col gap-2.5" style="max-width:min(92vw,420px);width:360px">
+      <div data-panel role="dialog" aria-label="pick a colour" class="absolute popover picker">
         <div class="flex items-center justify-between">
-          <span class="font-bold text-[12px] text-[#823f82]">pick a colour</span>
-          <button type="button" data-close class="icon-btn text-[var(--muted2)]"><i data-lucide="x" class="w-4 h-4"></i></button>
+          <span class="picker-title">pick a colour</span>
+          <button type="button" data-close aria-label="Close" title="Close" class="round-btn act"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
         ${simple ? "" : `<div class="text-[11px] font-semibold text-[var(--muted2)]">${palette.count} distinguishable at ${Math.round(intensity * 100)}%</div>`}
-        <div data-grid class="flex gap-1 overflow-x-auto pb-1"></div>
-        <div class="flex items-center gap-2 border-t border-dashed border-[var(--border-soft)] pt-2 text-xs">
-          <span class="font-semibold text-[var(--muted)]">custom</span>
-          <input type="color" data-raw class="w-8 h-6 rounded border border-[var(--border)]" />
-          <span data-snapnote class="text-[var(--muted2)] flex-1 text-[11px]"></span>
-          <button type="button" data-usesnap class="btn-secondary py-1 px-2 text-[11px]">Use</button>
+        <div data-grid class="picker-grid"></div>
+        <div class="picker-custom">
+          <span>custom</span>
+          <input type="color" data-raw aria-label="Custom colour" />
+          <span data-snapnote class="picker-note"></span>
+          <button type="button" data-usesnap class="btn-secondary act">Use</button>
         </div>
         ${
           simple
             ? ""
             : `<div class="border-t border-dashed border-[var(--border-soft)] pt-2 flex flex-col gap-1.5">
-          <span class="font-bold text-[11px] text-[#823f82]">fine-tune RGB</span>
+          <span class="font-bold text-[11px] text-[var(--sky-ink)]">fine-tune RGB</span>
           <div class="flex items-center gap-2">
             <div data-rgbprev class="w-7 h-7 rounded-md border-2 border-[var(--ink)] flex-none" style="background:${startHex}"></div>
             <input type="text" data-rgbhex value="${startHex}" class="input-themed w-[78px] font-mono text-[11.5px] py-1" />
@@ -79,31 +78,30 @@ export class PalettePicker {
     window.lucide?.createIcons?.();
 
     const grid = el.querySelector("[data-grid]");
-    for (const col of palette.columns) {
-      const colEl = document.createElement("div");
-      colEl.className = "flex flex-col gap-1";
-      colEl.title = `${col.name}${col.variant === "pastel" ? " (pastel)" : ""}`;
-      for (const entry of col.entries) {
+    // Every hue at its brightest first, then the dimmer steps.
+    const rows = Math.max(...palette.columns.map((c) => c.entries.length));
+    for (let level = 0; level < rows; level++) {
+      for (const col of palette.columns) {
+        const entry = col.entries[level];
+        if (!entry) continue;
         const b = document.createElement("button");
         const isCurrent = entry.off
           ? isOff(currentDuty)
           : currentDuty && !isOff(currentDuty) && ledDeltaE(entry.duty, currentDuty, intensity) < JND / 2;
         b.type = "button";
-        b.className = `swatch-crayon w-5 h-11 ${simple && !entry.off ? "swatch-crayon-art" : ""} ${isCurrent ? "is-selected" : ""}`;
-        if (simple && !entry.off) {
-          b.innerHTML = crayonSwatchHtml(swatchStyle(entry.duty));
-        } else {
-          b.style.background = swatchStyle(entry.duty);
-        }
-        b.title = entry.off ? "off" : `${col.name} · ${entry.duty.join(",")}`;
+        b.className = `picker-swatch act ${isCurrent ? "is-selected" : ""}`;
+        b.style.background = swatchStyle(entry.duty);
+        b.title = entry.off ? "off" : `${col.name}${col.variant === "pastel" ? " (pastel)" : ""} · ${entry.duty.join(",")}`;
+        b.setAttribute("aria-label", b.title);
+        b.setAttribute("aria-pressed", String(!!isCurrent));
         b.addEventListener("click", () => {
           this.onPick?.(entry.duty.slice());
           this.close();
         });
-        colEl.appendChild(b);
+        grid.appendChild(b);
       }
-      grid.appendChild(colEl);
     }
+    grid.querySelector(".is-selected")?.scrollIntoView({ block: "nearest" });
 
     const raw = el.querySelector("[data-raw]");
     const note = el.querySelector("[data-snapnote]");
@@ -188,10 +186,10 @@ export class PalettePicker {
     const r = anchor.getBoundingClientRect();
     panel.style.visibility = "hidden";
     requestAnimationFrame(() => {
-      const pr = panel.getBoundingClientRect();
+      const pr = { width: panel.offsetWidth, height: panel.offsetHeight }; // unscaled: it is still popping in
       const left = Math.max(8, Math.min(window.innerWidth - pr.width - 8, r.left));
       const below = r.bottom + 6;
-      const top = below + pr.height > window.innerHeight - 8 ? Math.max(8, r.top - pr.height - 6) : below;
+      const top = Math.max(8, Math.min(window.innerHeight - pr.height - 35, below));
       panel.style.left = `${left}px`;
       panel.style.top = `${top}px`;
       panel.style.visibility = "visible";

@@ -1,37 +1,52 @@
-/* app.css -- lavender theme matching Icon Station Prototype + canvas sizing.
+/* app.css -- ChatBroadcast 2.0 look + canvas sizing.
    Tailwind CDN still used for layout utilities; theme tokens and chrome live here. */
 
+/* Values copied from ChatBroadcast/css/tokens.css, so the Maker also works on
+   its own page. */
 :root {
-  --bg: #f7ecf6;
-  --card: #fff4fb;
-  --ink: #3a1f3a;
-  --muted: #9c5f9c;
-  --muted2: #c48bc4;
-  --border: #f4d9ee;
-  --border-soft: #edc9e7;
-  --teal: #3e8b7f;
-  --teal-dark: #2f6b5c;
-  --teal-soft: #c9ede8;
+  --page-app: #eaf2f9;
+  --page-home: #f3f8fc;
+  --sky: #5aaee8;
+  --sky-wash: #e8f4fd;
+  --sky-ink: #17527f;
+  --sky-deep: #004591;
+  --link: #1f6ea8;
+  --mint: #4fd4ba;
+  --mint-deep: #1b7d6a;
+  --mint-wash: #e6f8f4;
+  --outline: #3a3330;
+  --screen: #1d1b20;
+  --pixel-off: #2a272f;
+  --display: "Fredoka", "Nunito", sans-serif;
+  --hand: "Patrick Hand", cursive;
+  --spring: cubic-bezier(0.3, 1.7, 0.5, 1);
+
+  --card: #fff;
+  --ink: #2b2523;
+  --muted: #5f5753;
+  --muted2: #5f5753;
+  --border: #c9dbea;
+  --border-soft: #c9dbea;
+  --teal: var(--mint-deep);
+  --teal-dark: var(--mint-deep);
+  --teal-soft: var(--mint-wash);
   --gold: #a9871f;
   --gold-soft: #fdf0c8;
-  --gold-bg: #fff9e8;
   --red: #b95d52;
   --red-soft: #fbdad6;
-  --pink: #ff0095;
-  --pink-soft: #f7dff3;
-  --popover-bg: #fdf0fb;
-  --adjust-bg: #fef6fc;
+  --pink-soft: var(--page-app);
+  --adjust-bg: var(--sky-wash);
   --hw-bg: #fffbf0;
   --hw-border: #a9871f;
   --hw-ink: #8a6d15;
-  --canvas-bg: #0d0d0d;
+  --cells: 16;
 }
 
 html,
 body {
   height: 100%;
   margin: 0;
-  background: var(--bg);
+  background: var(--page-app);
   color: var(--ink);
   font-family: "Nunito", system-ui, sans-serif;
 }
@@ -48,12 +63,37 @@ body {
 
 /* ---- reusable chrome ---- */
 
+:is(button, input, select, [tabindex]):focus-visible {
+  outline: 3px solid var(--sky-deep);
+  outline-offset: 3px;
+}
+.act {
+  transition: transform 0.3s var(--spring);
+}
+.act:hover {
+  transform: translateY(-2px);
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
 .app-card {
   width: min(1200px, 100%);
   margin: 20px auto;
-  background: var(--card);
-  border-radius: 20px;
-  box-shadow: 0 18px 44px rgba(150, 20, 110, 0.16);
+  background: var(--page-home);
+  border-radius: 34px;
+  border: 1.5px solid var(--border);
   color: var(--ink);
   overflow: hidden;
   display: flex;
@@ -63,17 +103,39 @@ body {
 
 .panel {
   background: #fff;
-  border: 2px solid var(--border);
-  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
   padding: 12px;
 }
 
 .panel-label {
-  font-weight: 700;
-  font-size: 12px;
-  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--sky-wash);
+  font: 800 12px/14px "Nunito", sans-serif;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  color: var(--sky-ink);
+}
+.hand-note {
+  font: 400 15px/18px var(--hand);
+  color: var(--muted);
+}
+.round-btn {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1.5px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sky-ink);
+  cursor: pointer;
 }
 
 .icon-btn {
@@ -144,34 +206,45 @@ body {
   border-color: var(--gold);
   color: var(--hw-ink);
 }
-/* Simple-mode tool art behaves like a bookmark tab poking out of the app
-   card's left edge, not a bordered button: no clipping box of its own --
-   it's free to bleed left past the sidebar and gets cropped only by the
-   app-card's own overflow:hidden, far to the left. It's absolutely
-   positioned (anchored right, flush with the button) so its natural width
-   never affects the sidebar's layout width, and so its right/tip edge is
-   never clipped -- selecting a tool just slides it further right, closer
-   to the canvas, without ever cropping the tip. */
-.tool-btn-art {
+/* Simple-mode tool art behaves like a bookmark tab poking out of the card's
+   left edge, not a bordered button: the shaft bleeds left past the sidebar and
+   is cropped only by the card's own overflow:hidden. It's absolutely
+   positioned (anchored right, flush with the button), so its natural width
+   never affects the layout and its tip is never clipped; selecting a tool
+   slides it further right, closer to the canvas. */
+.maker-side #toolRowMount {
   position: relative;
-  overflow: visible;
-  border: none;
-  background: transparent;
-  box-shadow: none;
+  z-index: 2; /* the picked tool's tip lies over the grid */
+  align-self: flex-start;
 }
-.tool-btn-art.is-active-pencil,
-.tool-btn-art.is-active-eraser,
-.tool-btn-art.is-active-revert {
-  background: transparent;
-  border: none;
-  color: inherit;
+.tool-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  margin-left: -18px;
 }
-.tool-btn-art.is-active-pencil .tool-art-clip,
-.tool-btn-art.is-active-eraser .tool-art-clip,
-.tool-btn-art.is-active-revert .tool-art-clip {
-  /* ~25% of the ~120px unselected visible span (24px row padding + 96px
-     sidebar column) between the app-card's clip edge and the button. */
-  transform: translateX(30px);
+.tool-row .tool-btn-art {
+  position: relative;
+  width: 162px;
+  height: 52px;
+  border: none;
+  background: none;
+  transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.tool-row .tool-btn-art[aria-pressed="true"] {
+  transform: translateX(26px);
+}
+.tool-row .tool-btn-art:active {
+  scale: 0.94;
+}
+.brush-btn {
+  margin: 4px 0 0 30px;
+  width: 108px;
+  height: 48px;
+  border-radius: 16px;
+  border: 4px solid var(--outline);
+  cursor: pointer;
 }
 
 .tool-art-clip {
@@ -208,22 +281,6 @@ body {
   box-shadow: 0 0 0 3px var(--card), 0 0 0 6px var(--teal);
 }
 
-/* Colour-picker popover: no outline/ring for the selected swatch -- it
-   grows and comes to the front instead. */
-[data-grid] .swatch-crayon {
-  position: relative;
-  transition: transform 0.12s ease;
-}
-[data-grid] .swatch-crayon.is-selected {
-  border-width: 2px;
-  box-shadow: none;
-  transform: scale(1.5);
-  z-index: 2;
-}
-[data-grid] .swatch-crayon-art.is-selected {
-  border: none;
-  transform: scale(1.5);
-}
 .swatch-crayon-add {
   width: 24px;
   height: 54px;
@@ -238,69 +295,116 @@ body {
   padding: 0;
 }
 
-/* Simple-mode crayon art: upright Crayon.svg vectors, side by side; wrapped
-   rows overlap upward slightly like crayons in a box. */
-.swatch-crayon-box {
-  gap: 4px;
-  padding-top: 10px;
-  justify-content: flex-start;
-}
-.swatch-crayon-box .swatch-crayon-art {
-  margin-left: 0;
-  margin-top: -10px;
-  width: auto;
-  height: 54px;
-  border: none;
-  border-radius: 0;
-  background: transparent;
+/* Simple-mode palette: crayons standing in a tray. More than a dozen or so
+   wrap into another row above. */
+.crayon-tray {
   position: relative;
+  width: 442px;
+  max-width: 100%;
+  min-height: 132px;
+  padding: 14px 0 34px;
 }
-.swatch-crayon-box .swatch-crayon-art:hover,
-.swatch-crayon-box .swatch-crayon-art.is-selected {
-  z-index: 1;
-  transform: translateY(-4px);
+.crayon-tray-back {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 30px;
+  height: 28px;
+  border: 2px solid var(--outline);
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  background: #2f9c86;
 }
-.swatch-crayon-box .swatch-crayon-art.is-selected {
-  box-shadow: none;
+.crayon-row {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+  align-items: flex-end;
 }
-.swatch-crayon-box .swatch-crayon-add {
-  margin-left: auto;
-  margin-top: -10px;
-}
-.swatch-crayon-art {
+.crayon {
+  width: 26px;
+  height: 84px;
   padding: 0;
-  overflow: hidden;
-  border: none;
-  background: transparent;
-  width: auto;
-  height: 54px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.crayon svg {
+  margin: 0 auto;
+}
+.crayon[aria-pressed="true"] {
+  transform: translateY(-16px);
+}
+.crayon-add {
+  width: 26px;
+  height: 84px;
+  padding: 10px 0 0;
+  border: 2px dashed var(--sky);
+  border-radius: 13px 13px 4px 4px;
+  background: #fff;
+  color: var(--sky-ink);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  cursor: pointer;
+}
+.crayon-tray-front {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 58px;
+  border: 2px solid var(--outline);
+  border-radius: 6px 6px 18px 18px;
+  background: var(--mint);
+  box-shadow: 0 4px 0 var(--outline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.crayon-tray-front span {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 18px;
+  border: 2px solid var(--outline);
+  border-radius: 999px;
+  background: #ffc800;
+  font: 600 18px/20px var(--display);
 }
 
 .toggle-switch {
-  width: 32px;
-  height: 18px;
-  border-radius: 99px;
+  width: 48px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid var(--border);
+  border-radius: 999px;
   position: relative;
   cursor: pointer;
   flex: none;
-  background: #e8c2e2;
+  background: var(--border);
 }
 .toggle-switch.is-on {
-  background: var(--teal);
+  background: var(--mint);
+  border-color: var(--outline);
 }
 .toggle-switch::after {
   content: "";
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 14px;
-  height: 14px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   background: #fff;
+  box-shadow: 0 1px 0 var(--outline);
   transition: left 0.15s;
 }
 .toggle-switch.is-on::after {
-  left: 16px;
+  left: 22px;
 }
 
 .pill-badge {
@@ -312,84 +416,296 @@ body {
   padding: 4px 9px;
 }
 
-.btn-primary {
-  font-weight: 700;
-  font-size: 13px;
-  padding: 9px 12px;
-  border-radius: 11px;
-  background: var(--teal);
-  color: #fff;
+.btn-primary,
+.btn-secondary,
+.btn-pill {
+  font: 800 14px/20px "Nunito", sans-serif;
+  border-radius: 999px;
+  color: var(--ink);
   text-align: center;
+  white-space: nowrap;
   cursor: pointer;
-  border: none;
-  font-family: inherit;
+}
+.btn-primary {
+  padding: 8px 20px;
+  background: var(--mint);
+  border: 2px solid var(--outline);
+  box-shadow: 0 4px 0 var(--outline);
+  transition: transform 0.3s var(--spring), box-shadow 0.3s var(--spring);
 }
 .btn-primary:hover {
-  background: var(--teal-dark);
+  transform: translateY(-3px);
+  box-shadow: 0 7px 0 var(--outline);
+}
+.btn-primary:active {
+  transform: translateY(4px);
+  box-shadow: none;
 }
 .btn-primary:disabled {
   opacity: 0.5;
   cursor: default;
+  transform: none;
 }
-
 .btn-secondary {
-  font-weight: 700;
-  font-size: 12px;
-  padding: 7px 12px;
-  border-radius: 10px;
-  background: var(--pink-soft);
-  color: #823f82;
-  text-align: center;
-  cursor: pointer;
-  border: none;
-  font-family: inherit;
-}
-
-.btn-pill {
-  font-weight: 700;
-  font-size: 12px;
-  padding: 7px 12px;
-  border-radius: 9px;
+  padding: 8px 22px;
   background: #fff;
   border: 2px solid var(--border);
-  color: #823f82;
-  cursor: pointer;
-  font-family: inherit;
+}
+.btn-pill {
+  padding: 0 16px;
+  min-height: 30px;
+  background: #fff;
+  border: 1.5px solid var(--border);
 }
 
 .popover {
-  background: var(--popover-bg);
-  border: 2.5px solid var(--ink);
-  border-radius: 14px;
-  box-shadow: 4px 6px 0 rgba(0, 0, 0, 0.14);
-  padding: 14px;
+  background: var(--card);
+  border: 2px solid var(--outline);
+  border-radius: 24px;
+  box-shadow: 0 6px 0 var(--outline);
+  padding: 16px;
   z-index: 20;
   color: var(--ink);
   font-family: "Nunito", system-ui, sans-serif;
 }
 
+/* Colour picker */
+.picker {
+  width: 456px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.picker-title {
+  font: 600 18px/22px var(--display);
+}
+/* Two rows show, the rest scroll. The padding leaves room for the ring. */
+.picker-grid {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 106px;
+  margin: -6px;
+  padding: 6px;
+  overflow-y: auto;
+}
+.picker-swatch {
+  width: 34px;
+  height: 44px;
+  border: 2px solid var(--outline);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.picker-swatch.is-selected {
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--sky);
+}
+.picker-custom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1.5px dashed var(--border);
+  font: 800 14px/18px "Nunito", sans-serif;
+  color: var(--muted);
+}
+.picker-custom input[type="color"] {
+  flex: none;
+  width: 48px;
+  height: 36px;
+  padding: 2px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+}
+.picker-custom .btn-secondary {
+  height: 40px;
+}
+.picker-note {
+  flex: 1;
+  font: 700 13px/18px "Nunito", sans-serif;
+}
+
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(43, 35, 32, 0.55);
+  background: rgba(29, 27, 32, 0.42);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 50;
-  padding: 20px;
+  padding: 40px;
 }
 
 .modal-card {
   background: var(--card);
-  border: 2.5px solid var(--ink);
-  border-radius: 20px;
-  box-shadow: 6px 10px 0 rgba(0, 0, 0, 0.2);
-  width: 720px;
+  border: 2px solid var(--outline);
+  border-radius: 34px;
+  box-shadow: 0 8px 0 var(--outline);
+  width: 860px;
   max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   color: var(--ink);
   font-family: "Nunito", system-ui, sans-serif;
+  animation: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+/* Crop & scale */
+.crop-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 24px;
+  border-bottom: 1.5px solid var(--border);
+}
+.crop-chip {
+  display: flex;
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--sky);
+  color: #fff;
+}
+.crop-head h2 {
+  margin: 0;
+  font: 600 24px/28px var(--display);
+  white-space: nowrap;
+}
+.crop-sub {
+  flex: 1;
+  font: 400 17px/20px var(--hand);
+  color: var(--muted);
+}
+.crop-close {
+  position: absolute;
+  right: 18px;
+  top: 18px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--page-app);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.crop-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 20px 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px;
+  gap: 20px;
+}
+.crop-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.crop-photo {
+  height: 380px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--screen);
+}
+.crop-photo img {
+  display: block;
+  max-width: 100%;
+}
+.crop-main .btn-pill {
+  height: 44px;
+  line-height: 16px;
+}
+.crop-side,
+.crop-side > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.crop-side {
+  gap: 14px;
+}
+.crop-side canvas {
+  background: var(--screen);
+  border-radius: 12px;
+}
+#cmPreview {
+  width: 134px;
+  height: 134px;
+  border: 2px solid var(--outline);
+}
+#cmTiny {
+  border: 2px solid var(--border);
+}
+.crop-foot {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 24px;
+  border-top: 1.5px solid var(--border);
+}
+.crop-foot button {
+  height: 52px;
+  font-size: 16px;
+}
+.crop-foot .btn-primary {
+  padding: 0 24px;
+}
+
+/* Cropper.js handles: a white frame with a dark outline, square corners. */
+.crop-photo .cropper-modal {
+  background: rgb(29, 27, 32);
+  opacity: 0.45;
+}
+.crop-photo .cropper-view-box {
+  outline: none;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 8px var(--outline);
+}
+.crop-photo .cropper-face,
+.crop-photo .cropper-line {
+  background: none;
+}
+.crop-photo .cropper-point {
+  width: 18px;
+  height: 18px;
+  opacity: 1;
+  background: #fff;
+  border: 2px solid var(--outline);
+  border-radius: 4px;
+}
+/* Easier to grab, also when half the handle is past the picture's edge. */
+.crop-photo .cropper-point::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+}
+/* Edges still resize the box; only the corners are drawn. */
+.crop-photo :is(.point-n, .point-e, .point-s, .point-w) {
+  opacity: 0;
+}
+.crop-photo .point-nw { left: -9px; top: -9px; }
+.crop-photo .point-ne { right: -9px; top: -9px; }
+.crop-photo .point-sw { left: -9px; bottom: -9px; }
+.crop-photo .point-se { right: -9px; bottom: -9px; }
+
+@media (max-width: 700px) {
+  .modal-overlay { padding: 8px; }
+  .crop-close { right: 14px; top: 14px; }
+  .crop-head { padding-right: 68px; }
+  .crop-body { grid-template-columns: minmax(0, 1fr); }
+  .crop-photo { height: min(380px, 50vh); }
 }
 
 .drawer-header {
@@ -408,7 +724,7 @@ body {
 .drawer-header-adjust {
   background: var(--adjust-bg);
   border-top: 2px solid var(--border);
-  color: #823f82;
+  color: var(--sky-ink);
 }
 .drawer-header-hw {
   background: var(--gold-soft);
@@ -433,7 +749,7 @@ body {
   border-radius: 9px;
   padding: 7px 10px;
   background: #fff;
-  color: #823f82;
+  color: var(--sky-ink);
   font-family: inherit;
 }
 
@@ -495,24 +811,16 @@ input[type="color"] {
   cursor: crosshair;
   width: 100%;
   aspect-ratio: 1 / 1;
-  border-radius: 14px;
   display: block;
-  background: var(--canvas-bg);
-  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.08);
 }
 
 .canvas-source {
-  width: 88px;
-  height: 88px;
+  width: 74px;
+  height: 74px;
+  border: 1.5px solid var(--border);
   border-radius: 12px;
-  overflow: hidden;
   display: block;
-  background: var(--canvas-bg);
-}
-
-.canvas-slot-source-simple .canvas-source {
-  width: 88px;
-  height: 88px;
+  background: var(--screen);
 }
 
 .canvas-preview {
@@ -524,35 +832,76 @@ input[type="color"] {
   background: #0c0c0c;
 }
 
-.canvas-slot-preview-simple .canvas-preview {
-  width: 96px;
-  height: 96px;
-}
-
 .canvas-slot-grid-advanced {
   width: 380px;
   max-width: 100%;
 }
 
-.canvas-slot-grid-simple {
-  width: 380px;
-  max-width: min(70vh, 480px);
-}
-
 .hero-grid-wrap {
-  border-radius: 14px;
+  border-radius: 20px;
   overflow: hidden;
-  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.08);
-  background: var(--canvas-bg);
+  box-shadow: 0 12px 14px rgba(43, 37, 35, 0.12);
+  background: var(--screen);
 }
 
-/* segmented preview in adjust drawer */
+/* The simple grid: the canvas paints square cells edge to edge, and the mask
+   over it draws the gaps and rounded corners. Behind it sits the "off" color. */
+.cell-grid {
+  position: relative;
+  flex: none;
+  width: 410px;
+  max-width: 100%;
+  padding: 13px;
+  border-radius: 20px;
+  background: linear-gradient(var(--pixel-off), var(--pixel-off)) content-box, var(--screen);
+  box-shadow: 0 12px 14px rgba(43, 37, 35, 0.12);
+}
+.cell-grid canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+}
+.cell-grid #gridCanvas {
+  filter: url(#unlitCells);
+}
+.cell-grid::after {
+  content: "";
+  position: absolute;
+  inset: 13px;
+  pointer-events: none;
+  /* one cell: a --screen square with a rounded hole */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%231d1b20' fill-rule='evenodd' d='M0 0h24v24H0zM5 1a4 4 0 0 0-4 4v14a4 4 0 0 0 4 4h14a4 4 0 0 0 4-4V5a4 4 0 0 0-4-4z'/%3E%3C/svg%3E")
+    0 0 / calc(100% / var(--cells)) calc(100% / var(--cells));
+}
+.cell-ring {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+.cell-ring::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: 4px;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--outline);
+}
+.cell-grid-small {
+  width: 107px;
+  padding: 5.5px;
+  border-radius: 10px;
+  box-shadow: none;
+}
+.cell-grid-small::after {
+  inset: 5.5px;
+}
+
+/* segmented preview in the advanced adjust drawer */
 .canvas-segmented-drawer {
   width: 220px;
   height: 220px;
   border-radius: 12px;
   overflow: hidden;
-  background: var(--canvas-bg);
+  background: var(--screen);
 }
 .canvas-segmented-drawer canvas {
   width: 100%;
@@ -584,7 +933,7 @@ input[type="color"] {
   font-size: 13px;
   padding: 10px 18px;
   border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(58, 31, 58, 0.28);
+  box-shadow: 0 12px 14px rgba(43, 37, 35, 0.12);
   z-index: 100;
   font-family: "Nunito", system-ui, sans-serif;
   transition: opacity 0.3s;
@@ -619,7 +968,7 @@ input[type="color"] {
 }
 .library-bar button:disabled { opacity: 0.5; cursor: default; }
 .library-bar-label {
-    font-weight: 700;
+    font-weight: 800;
     color: var(--muted, #6b6680);
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -628,57 +977,196 @@ input[type="color"] {
 .library-bar #libMsg { color: var(--muted, #6b6680); }
 .library-bar #libMsg.err { color: #b3261e; font-weight: 700; }
 
-/* Embedded in ChatBroadcast's icon drawer: the host's drawer header owns the
-   chrome, so the Maker shows only the editing surface. Saving happens when
-   the drawer closes -- see app.js closeIconDrawer(). */
-body.embed #topBarMount,
-body.embed #deviceMount,
+/* ---- simple layout ---- */
+.maker-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  overflow: hidden auto;
+}
+.maker-row {
+  flex: none;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: center;
+}
+.maker-side {
+  flex: none;
+  width: 144px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.maker-source {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.source-label {
+  font: 800 12px/14px "Nunito", sans-serif;
+  color: var(--muted);
+}
+.crop-link {
+  font: 800 13px/16px "Nunito", sans-serif;
+  color: var(--link);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.maker-main {
+  flex: none;
+  width: 442px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+.maker-main #paletteMount {
+  width: 100%;
+}
+.maker-extra {
+  flex: none;
+  width: 200px;
+}
+
+.adjust-card {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.adjust-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  font: 600 17px/20px var(--display);
+  text-align: left;
+  cursor: pointer;
+}
+.adjust-head > svg {
+  color: var(--sky-ink);
+}
+.adjust-head:focus-visible {
+  outline-offset: -4px;
+  border-radius: 20px;
+}
+.adjust-body {
+  display: flex;
+  gap: 20px;
+  padding: 14px 16px;
+  border-top: 1.5px solid var(--border);
+  background: var(--sky-wash);
+}
+.adjust-body.hidden {
+  display: none;
+}
+.adjust-result {
+  flex: none;
+  width: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.seg-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  background: #fff;
+}
+.seg-dot {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--outline);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.seg-dot.is-hidden {
+  opacity: 0.35;
+}
+.seg-name {
+  flex: 1;
+  font: 800 14px/18px "Nunito", sans-serif;
+}
+.seg-name.is-hidden {
+  color: var(--muted);
+}
+
+/* Adjust open: the drawing shrinks so the segments fit under it. */
+.maker-body:has(.adjust-body:not(.hidden)) {
+  gap: 12px;
+  padding-top: 14px;
+}
+.maker-body:has(.adjust-body:not(.hidden)) .maker-main {
+  width: 221px;
+  gap: 10px;
+}
+.maker-body:has(.adjust-body:not(.hidden)) .crayon-tray {
+  zoom: 0.5;
+}
+.maker-body:has(.adjust-body:not(.hidden)) .cell-grid:not(.cell-grid-small) {
+  width: 218px;
+}
+
+/* Embedded in ChatBroadcast's Icons tab (?embed=1): the host page owns the
+   toolbar, the messages and the icon list, so the Maker shows only the
+   editing surface. */
+body.embed,
+html:has(body.embed) {
+  background: none;
+}
+body.embed .maker-bar,
 body.embed .library-bar,
-body.embed #adjustDrawerToggle,
-/* the empty row the two mounts left behind, and its divider */
-body.embed .app-card > .flex.items-stretch,
-/* the sample picker only -- crop & scale and import stay */
+body.embed .maker-extra, /* the host shows this icon on the display simulator */
+/* the sample picker and photo import: the host's Open does both */
 body.embed #importMount #fixtureSelect,
-/* no photo import inside ChatBroadcast: "drop a photo" + "import" go */
 body.embed #importMount span,
 body.embed #importMount #dropZone,
-/* LED preview + brightness: the host already shows this icon on the display
-   simulator behind the drawer, at the same brightness */
-body.embed .panel:has([data-canvas-slot="preview"]) { display: none !important; }
+body.embed.no-source .maker-source,
+body.embed .maker-body:has(.adjust-body:not(.hidden)) .maker-source,
+/* the host's More menu opens the segments */
+body.embed .adjust-card:has(.adjust-body.hidden),
+body.embed .adjust-chevron-wrap,
+/* the host says "Saved" itself */
+body.embed .toast-success { display: none !important; }
 
-/* Narrow drawer: the palette sits under the drawing grid instead of beside
-   it, so the grid keeps the row's width rather than shrinking to a speck. */
-body.embed .app-card > .flex.gap-5 {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-rows: auto auto;
-  align-content: start;
-  overflow-y: auto;
-}
-/* The grid's own cap is min(70vh, 480px); vh is the short drawer iframe's
-   height, so it collapsed. Size it from the column's width instead. */
-body.embed .canvas-slot-grid-simple {
-  width: 100%;
-  max-width: 480px;
-  flex: none;
-}
-body.embed .app-card > .flex.gap-5 > :nth-child(1) { grid-column: 1; grid-row: 1 / span 2; }
-body.embed .app-card > .flex.gap-5 > :nth-child(2) { grid-column: 2; grid-row: 1; }
-body.embed .app-card > .flex.gap-5 > :nth-child(3) { grid-column: 2; grid-row: 2; width: auto; overflow: visible; }
-/* Very narrow drawer: slimmer tool tabs and padding so the grid gets the room. */
-@media (max-width: 480px) {
-  body.embed .app-card > .flex.gap-5 { padding: 10px; gap: 10px; }
-  body.embed .app-card > .flex.gap-5 > :nth-child(1) { width: 56px; }
-}
-
-/* No outer card either: the drawer IS the card. */
+/* No outer card either: the tab IS the card. */
 body.embed .app-card {
   margin: 0;
   width: 100%;
   max-height: none;
   height: 100%;
+  border: 0;
   border-radius: 0;
-  box-shadow: none;
+}
+
+/* Narrow: the grid and the crayons share what the tools leave. */
+@media (max-width: 599px) {
+  .maker-side { width: 96px; }
+  .maker-main,
+  .maker-body:has(.adjust-body:not(.hidden)) .maker-main { flex: 1; width: auto; min-width: 0; }
+  .tool-row .tool-btn-art { width: 114px; height: 40px; }
+  .tool-row .tool-btn-art[aria-pressed="true"] { transform: translateX(12px); }
+  .brush-btn { width: 72px; margin-left: 22px; }
+  .crayon-tray { zoom: 0.5; }
+  .maker-row { flex-wrap: wrap; }
+  .maker-extra { flex: 1 0 100%; }
+}
+@media (max-width: 480px) {
+  .adjust-body { flex-direction: column; }
 }
 
 /* No photo behind the open icon (it came from a stored map): hide the source
