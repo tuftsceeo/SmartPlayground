@@ -124,6 +124,31 @@ export function saveVersion(code, label = "AI generated", role) {
     updateVersionUI();
 }
 
+const plain = (code) => code.replace(/\r\n?/g, '\n').trim();
+
+/** Roles whose text was changed by hand since their version was loaded. */
+export function editedRoles() {
+    return ROLES.filter((r) => {
+        const v = slot(r).versions[slot(r).index];
+        return !!v && plain(v.code) !== plain(getCode(r));
+    });
+}
+
+/** Make each hand edit a version, next to the one it changed, so replacing the text cannot lose it. */
+export function keepEdits() {
+    for (const r of editedRoles()) {
+        const st = slot(r);
+        const was = st.versions[st.index];
+        st.versions.splice(++st.index, 0, { code: getCode(r), label: 'Your edit', from: was.from ?? was.code });
+    }
+    updateVersionUI();
+}
+
+/** The code the role's current version is a hand edit of, or ''. */
+export function editedFrom(role) {
+    return slot(role).versions[slot(role).index]?.from || '';
+}
+
 export function getVersionCount(role) { return slot(role).versions.length; }
 export function getVersionIndex(role) { return slot(role).index; }
 
@@ -146,6 +171,7 @@ export function updateVersionUI() {
 }
 
 export function onPrevVersion(addMsg) {
+    keepEdits();
     const st = slot();
     if (st.index > 0) {
         st.index--;
@@ -157,6 +183,7 @@ export function onPrevVersion(addMsg) {
 }
 
 export function onNextVersion(addMsg) {
+    keepEdits();
     const st = slot();
     if (st.index < st.versions.length - 1) {
         st.index++;

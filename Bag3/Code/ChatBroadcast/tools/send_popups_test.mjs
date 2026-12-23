@@ -339,6 +339,26 @@ await t("tag checklist: states, Write, Cancel, a written tag, Done and X", {}, a
 
 // -- Window sizes -----------------------------------------------------------
 
+await t("X while sending: no second send until it ends, then a message says it was sent", {}, async (app, page) => {
+    await ready(app);
+    await form(app);
+    await app.hub.set({ stall: "file.end" });
+    await page.click("#btn-send-confirm");
+    await app.waitFor("send-sending");
+    await page.waitForFunction(() => window.__hub.log.some((c) => c.cmd === "file.end"));
+    await page.click("#btn-send-close-x");
+    await app.hub.emit({ type: "heartbeat" });
+    assert.equal(await page.isDisabled("#btn-send-box"), true);
+    assert.equal(await page.evaluate(() => window.__app.link.state), "sending");
+    await page.evaluate(() => {
+        window.__hub.stall = null;
+        window.__hub.emit({ type: "ok", id: window.__hub.log.at(-1).id });
+    });
+    await toastSays(page, "Sent!");
+    await linkIs(page, "live");
+    assert.equal(await page.isDisabled("#btn-send-box"), false);
+});
+
 const SIZES = [[390, 844], [820, 1180], [1440, 600], [1440, 900], [1920, 1080], [820, 600], [390, 664]];
 for (const [width, height] of SIZES) {
     const small = width < 1200 && height < 700;

@@ -12,11 +12,12 @@ import {
     INTERVIEW_MAX_QUESTIONS, INTERVIEW_FIRST_QUESTION, briefFormat, briefFromJson,
 } from './prompt/buildRequest.js';
 import { readMessageStream } from './prompt/stream.js';
-import { renderMarkdown, buildCodeBlock } from './markdown.js';
+import { renderMarkdown, buildCodeBlock, buildSeeCodeLink } from './markdown.js';
 import { drawStarterIdeas, GUIDED_STEPS, guidedPrompt } from './starterIdeas.js';
 import {
     initEditor, getCode, setCode, saveVersion, updateVersionUI,
     onPrevVersion, onNextVersion, getVersionCount, onDownload, resetEditor,
+    editedRoles, keepEdits, editedFrom,
     setActiveRole, getActiveRole, rolesWithCode, clearAllRoles,
 } from './editor.js';
 import { uploadPayload, validateGameCode, validateGameSignature, codeBytes, MAX_WAND_GAME_BYTES } from './upload.js';
@@ -267,6 +268,7 @@ class App {
     /** Product UI name ("Teacher hub" or "Wand"). */
     deviceProduct() {
         if (this.device.kind === 'wand') return 'Wand';
+        if (!this.link.deviceInfo) return 'Teacher hub';
         return deviceProductName(this.link.deviceInfo);
     }
 
@@ -335,8 +337,11 @@ class App {
         };
 
         setWorkspaceHandler(async (code) => {
-            // A block that is already some device's code just shows it.
-            const role = rolesWithCode().find((r) => getCode(r).trim() === code.trim());
+            // A block that is already some device's code just shows it, with
+            // any hand edit made to it since.
+            keepEdits();
+            const role = rolesWithCode().find((r) => getCode(r).trim() === code.trim())
+                || rolesWithCode().find((r) => editedFrom(r).trim() === code.trim());
             if (role) {
                 if (role !== getActiveRole()) this.selectRole(role);
                 showOverlay('code-drawer');
@@ -1001,6 +1006,8 @@ class App {
         this.paintLink();
         this._startWatchdog();
 
+        // A message that arrives in the middle of a send does not end the send.
+        const sent = () => this.link.state === 'sending' && !this._uploading;
         const onTyped = (obj, label) => {
             dbg('device', `event: ${label}`, obj);
             this._noteMessage(obj);
@@ -1011,7 +1018,7 @@ class App {
             // us straight back to live with no user action.
             if (this.link.state === 'waiting' || this.link.state === 'rebooting'
                 || this.link.state === 'opening' || this.link.state === 'no-answer'
-                || this.link.state === 'sending') {
+                || sent()) {
                 this.setLinkState('live');
             } else if (this.link.state === 'stuck' && obj?.type && obj.type !== 'repl') {
                 this.setLinkState('live');
@@ -1035,7 +1042,7 @@ class App {
                 games: obj.games,
             };
             if (this.link.state === 'waiting' || this.link.state === 'rebooting'
-                || this.link.state === 'no-answer' || this.link.state === 'sending') {
+                || this.link.state === 'no-answer' || sent()) {
                 this.setLinkState('live');
             } else {
                 this.paintLink();
@@ -1062,7 +1069,7 @@ class App {
         });
         this.device.on('fatal', (obj) => {
             dbgError('device', 'event: fatal', obj);
-            toast(obj?.msg || `The ${this.deviceShort()} reported a serious error — check the cable.`, true);
+            toast(obj?.msg || `The ${this.hubShort()} reported a serious error — check the cable.`, true);
         });
         // Wand-only (MockWand/main.py's _launch_game()): a running game blocks
         // the wand's idle loop -- raise the silence limit while it runs.
@@ -1149,11 +1156,12 @@ class App {
         });
         this.device.on('close', async (info) => {
             dbgWarn('device', 'adapter close', info);
+            const name = this.deviceProduct();   // forgotten once the link is lost
             try {
                 await this.device.disconnect();
             } catch (_) { /* already gone */ }
             this.setLinkState('lost');
-            toast(`${this.deviceProduct()} disconnected — check the cable.`, true);
+            toast(`${name} disconnected — check the cable.`, true);
         });
 
         // Guarded: setupDeviceListeners() now re-runs whenever onConnect()
@@ -1209,7 +1217,7 @@ class App {
                 this._clearRebootTimer();
                 this._reconnectAttempts = 0;
                 this.setLinkState('waiting');
-                toast(`Reconnected — waking up the ${this.deviceShort()}…`);
+                toast(`Reconnected — waking up the ${this.hubShort()}…`);
             } else {
                 dbg('device', 'tryAutoReconnect(): no matching granted port to reopen yet');
             }
@@ -1298,7 +1306,7 @@ class App {
         if (state === prev || !(down || state === 'live')) return;
         if (!document.getElementById('box-library-overlay').classList.contains('hidden')) this.refreshBoxLibrary();
         this._distribute?.linkChanged(!down);
-        if (down) this._tagMaker?.tm?.linkLost();
+        this._tagMaker?.linkChanged(!down);
     }
 
     paintLink() {
@@ -1341,7 +1349,7 @@ class App {
                 // (SOCK_REPLY_TIMEOUT_S), which looks identical from here.
                 // The state is not terminal — any inbound message promotes
                 // straight back to live — so the copy suggests, not accuses.
-                toast(`The ${this.deviceShort()} isn't answering. If it stays quiet, try Restart the ${this.deviceShort()}.`, true);
+                toast(`The ${this.hubShort()} isn't answering. If it stays quiet, try Restart the ${this.hubShort()}.`, true);
             }
             return;
         }
@@ -1358,7 +1366,7 @@ class App {
             if (age > this._silenceLimitMs) {
                 dbgWarn('device', `watchdog silence ${age}ms > ${this._silenceLimitMs}`);
                 this.setLinkState('lost');
-                toast(`Lost the ${this.deviceShort()} — check the cable.`, true);
+                toast(`Lost the ${this.hubShort()} — check the cable.`, true);
                 this.device.disconnect().catch(() => {});
             }
         }
@@ -1394,7 +1402,7 @@ class App {
             if (this.link.state === 'rebooting') {
                 dbgWarn('device', 'reboot timer expired → lost');
                 this.setLinkState('lost');
-                toast(`The ${this.deviceShort()} did not come back — check the cable.`, true);
+                toast(`The ${this.hubShort()} did not come back — check the cable.`, true);
             }
         }, REBOOT_LIMIT_MS);
     }
@@ -1409,9 +1417,10 @@ class App {
     onSerialDrop() {
         // Legacy path — real unplug goes through adapter onClose → 'close'.
         dbgWarn('device', 'onSerialDrop (navigator.serial) — delegating to lost');
+        const name = this.deviceProduct();
         this.device.disconnect().catch(() => {});
         this.setLinkState('lost');
-        toast(`${this.deviceProduct()} disconnected — check the cable.`, true);
+        toast(`${name} disconnected — check the cable.`, true);
     }
 
     bindEvents() {
@@ -1599,6 +1608,7 @@ class App {
     }
 
     goSaved() {
+        if (this.galleryMode !== 'saved') document.getElementById('gallery-search').value = '';
         this.galleryMode = 'saved';
         document.body.dataset.galleryMode = 'saved';
         showView('gallery');
@@ -1607,6 +1617,7 @@ class App {
     }
 
     goExamples() {
+        if (this.galleryMode !== 'examples') document.getElementById('gallery-search').value = '';
         this.galleryMode = 'examples';
         document.body.dataset.galleryMode = 'examples';
         showView('gallery');
@@ -1654,6 +1665,7 @@ class App {
         // time regardless of whether there was anything actually unsaved
         // (e.g. right after clicking Save, which does clear this.dirty).
         const icon = this.iconUnsaved();
+        if (editedRoles().length) this.dirty = true;
         const game = this.dirty && !iconOnly;
         if (!icon && !game) return Promise.resolve('continue');
         return new Promise((resolve) => {
@@ -1677,12 +1689,17 @@ class App {
                     return;
                 }
                 if (!iconOnly) this.onSaveGame(); // the icon is kept with the game
-                resolve(icon && !iconOnly && this.dirty ? 'cancel' : 'continue');
+                resolve(!iconOnly && this.dirty ? 'cancel' : 'continue'); // still unsaved: stay
             };
             const onDiscard = () => {
                 cleanup();
                 hideOverlay('unsaved-overlay');
                 if (icon) this.iconApi().doc.discardChanges();
+                if (game) {
+                    this.cancelReply(); // a late answer would make it unsaved again
+                    keepEdits();
+                    this.dirty = false;
+                }
                 resolve('continue');
             };
             const onCancel = () => { cleanup(); hideOverlay('unsaved-overlay'); resolve('cancel'); };
@@ -1767,6 +1784,7 @@ class App {
             toast('Nothing to save yet — generate or load some code first.', true);
             return;
         }
+        keepEdits();
         const roleCode = {};
         for (const info of ROLE_TABLE) {
             if (info.key === DEFAULT_ROLE) continue;
@@ -1976,6 +1994,7 @@ class App {
             return;
         }
         this.cancelReply();
+        this.interview = null;
         this.gameName = g.name;
         this.savedId = g.id;
         this.savedName = g.name;
@@ -1995,7 +2014,7 @@ class App {
         showView('workspace');
         const box = document.getElementById('chat-box');
         box.innerHTML = '';
-        addMsg(`Loaded saved game “${g.name}”.`, 'system');
+        const note = addMsg(`Loaded saved game “${g.name}”.`, 'system');
         clearAllRoles();
         // Replay the conversation, not just a one-line note -- the data was
         // already being saved and restored into this.chatHistory (for the
@@ -2044,9 +2063,16 @@ class App {
         }
         this.retainRetiredRoleCode(g.name, roleCode);
         collapseEarlier(g.name);
+        if (!box.querySelector('.see-code, .code-block-wrap')) this.linkCode(note);
         this.syncRoleRail();
         this.dirty = false;
         this.updatePreview({ forcePlay: true });
+    }
+
+    /** A game with no code in its chat gets its "See the code" link in the note that it was loaded. */
+    linkCode(note) {
+        const primary = primaryRoleCode();
+        if (primary) note.append(' ', buildSeeCodeLink(primary.code));
     }
 
     /**
@@ -2647,26 +2673,26 @@ class App {
 
         const ex = this.currentExample;
         dbg('app', `useExampleAsIs("${ex.name}")`);
+        const code = await this.fetchExampleCode(ex);
+        if (!code) return;
+        const splat = await this.fetchExampleSplatCode(ex);
+
+        // Nothing of the last game may stay: its display file would be sent too.
+        this.resetGameContext();
+        this.clearWorkspace();
+
+        this.currentExample = ex;
         this.gameName = remixName(ex.name);
-        this.savedId = null;
-        this.savedName = null;
         this.gameDesc = ex.description;
         this.declaredTags = [...ex.tags];
-        this.simSettings = null;
-        this.gameIcon = null;
-        // A new game starts from the shipped pictures, not the last one's edits.
-        this.loadGameIcons({});
-
-        const code = await this.fetchExampleCode(ex);
-        if (!code) {
-            this.updatePreview();
-            return;
-        }
 
         setCode(code);
-        const splat = await this.fetchExampleSplatCode(ex);
-        if (splat) setCode(splat, 'splat');
         saveVersion(code, `${ex.name} as-is`);
+        if (splat) {
+            setCode(splat, 'splat');
+            saveVersion(splat, `${ex.name} as-is`, 'splat');
+        }
+        this.linkCode(addMsg(`Loaded example “${ex.name}”.`, 'system'));
         this.dirty = true;
         showView('workspace');
         this.syncGameName();
@@ -3122,7 +3148,7 @@ class App {
         try {
             if (await this.device.reconnect()) {
                 this.setLinkState('waiting');
-                toast(`Reconnected — waking up the ${this.deviceShort()}…`);
+                toast(`Reconnected — waking up the ${this.hubShort()}…`);
             }
         } catch (e) {
             dbgWarn('device', `restoreLinkAfterReload() failed: ${e.message}`);
@@ -3162,20 +3188,20 @@ class App {
 
     async onRestartBox() {
         dbg('app', 'onRestartBox() — restartFirmware');
-        toast(`Nudging the ${this.deviceShort()}…`);
+        toast(`Nudging the ${this.hubShort()}…`);
         this.setLinkState('rebooting');
         this._armRebootTimer();
         try {
             const state = await this.device.restartFirmware();
             if (state === 'running') {
                 this.setLinkState('live');
-                toast(`${cap(this.deviceShort())} is back.`);
+                toast(`${cap(this.hubShort())} is back.`);
             } else {
-                toast(`Still waiting for the ${this.deviceShort()}…`, true);
+                toast(`Still waiting for the ${this.hubShort()}…`, true);
             }
         } catch (e) {
             dbgError('app', `restartFirmware failed: ${e.message}`, e);
-            toast(`Could not restart the ${this.deviceShort()} — try unplugging.`, true);
+            toast(`Could not restart the ${this.hubShort()} — try unplugging.`, true);
             this.setLinkState('stuck');
         }
     }
@@ -3545,6 +3571,7 @@ class App {
         this.setSendBusy(true);
 
         this.setLinkState('sending');
+        this._uploading = true;
         const result = await uploadPayload(this.device, code, window.onUploadProgress, {
             linkState: 'sending',
             deviceProduct: this.deviceProduct(),
@@ -3553,6 +3580,7 @@ class App {
             meta,
             files: Object.fromEntries(ROLE_TABLE.map(r => [r.key, getCode(r.key)])),
         });
+        this._uploading = false;
         dbg('app', 'uploadPayload() result', result);
 
         this.setSendBusy(false);
@@ -3582,6 +3610,7 @@ class App {
         this._lastSentKinds = ROLE_TABLE.filter((r) => getCode(r.key).trim()).map((r) => r.hubtype);
         this.showSendSuccess();
         if (isWand) toast('Sent! The wand is starting the game now.');
+        else if (document.getElementById('send-confirm-overlay').classList.contains('hidden')) toast('Sent!');
 
     }
 
@@ -4148,6 +4177,7 @@ class App {
                 const partial = ROLE_TABLE.some(r => !games.some(g => g.role === r.key)
                     && getCode(r.key).trim());
                 const seen = [];
+                keepEdits();
                 for (const { role, code } of games) {
                     dbg('chat', `[${role}] game file extracted (${code.length} chars)`);
                     if (role === 'wand' && codeBytes(code) > MAX_WAND_GAME_BYTES) {

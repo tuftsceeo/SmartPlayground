@@ -271,6 +271,27 @@ const MANY = [...NEARBY_WANDS, REMOTE, SPLAT, { ...SPLAT, mac: "A0:B7:65:AA:00:0
     { ...NEARBY_WANDS[0], g: [["a_one", 1, "p"], ["b_two", 1, "p"], ["c_three", 1, "p"]] }]
     .filter((w, i, all) => all.findLastIndex((x) => x.mac === w.mac) === i);
 // Names as long as they can be, and enough games for the "holds N games" note.
+await t("cable pulled while sending: the rows fail and the pop-up closes", {}, async (app, page) => {
+    await devices(app);
+    await page.click("#btn-dist-send");
+    await got(app, "fleet.distribute");
+    await page.evaluate(() => window.__hub.unplug());
+    await says(page, `${row(MINE)}`, "Not connected. Check the cable.");
+    await says(page, "#btn-dist-send", "Done");
+    await page.click("#btn-dist-close-x");
+    await page.locator("#distribute-overlay").waitFor({ state: "hidden" });
+});
+
+await t("cable out: Find Me and Send say so", {}, async (app, page) => {
+    await devices(app);
+    await page.evaluate(() => window.__hub.unplug());
+    await says(page, "#toast", "Teacher hub disconnected");
+    await page.click(`${row(PIP)} .dist-find`);
+    await says(page, "#toast", "Not connected. Check the cable.");
+    await page.click("#btn-dist-send");
+    await says(page, `${row(MINE)}`, "Not connected. Check the cable.");
+});
+
 const LONG = ["rainbow_marathon", "wwwwwwwwwwwwwwww"];
 const GAMES = Array.from({ length: 14 }, (_, i) => ({ slug: LONG[i] || `game_${i}`, name: LONG[i] || `game_${i}` }));
 const SIZES = [[390, 844], [820, 1180], [1024, 768], [1440, 600], [1440, 900], [1920, 1080], [820, 600], [390, 664]];

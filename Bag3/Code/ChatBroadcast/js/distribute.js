@@ -616,8 +616,13 @@ export class DistributeOverlay {
     await this.scan();
   }
 
-  /** Devices page: the hub went away (up = false) or came back while it is open. */
+  /** The hub went away (up = false) or came back. A send in progress fails; an open Devices page looks again. */
   linkChanged(up) {
+    if (!up && this.state.running) {
+      this.state.abort("Not connected. Check the cable.");
+      this._setStatus("Not connected.");
+      this.render();
+    }
     if (!this.view || this.el("distribute-overlay").classList.contains("hidden")) return;
     if (!up) {
       this._lost = true;
@@ -672,6 +677,10 @@ export class DistributeOverlay {
           this._setStatus(rows.length ? `${part}Pick the ${deviceNoun(rows)} to update.`
             : "No devices answered. Check they are on, then press Refresh.");
         }
+        this.render();
+      }),
+      d.on("identity", (o) => {   // after a reconnect it can come later than the reports
+        this.state.hostId = o.host_id ? String(o.host_id).toLowerCase() : null;
         this.render();
       }),
       d.on("dist_progress", (o) => { this.state.applyProgress(o); this.render(); }),

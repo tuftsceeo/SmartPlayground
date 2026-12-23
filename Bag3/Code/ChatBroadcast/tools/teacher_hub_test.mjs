@@ -12,7 +12,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
-import { startServer, openApp, fits, SERVE_ROOT, SAVED_GAMES, HUB_GAMES, FREEZE_TAGS, NEARBY_WANDS } from "./app_harness.mjs";
+import { startServer, openApp, fits, SERVE_ROOT, SAVED_GAMES, HUB_GAMES, FREEZE_TAGS, HOST_ID, NEARBY_WANDS } from "./app_harness.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const arg = (name) => { const at = process.argv.indexOf(name); return at > 0 ? process.argv[at + 1] : null; };
@@ -466,6 +466,27 @@ await t("make tags: loading, no games, cannot load, and the cable out", {}, asyn
 });
 
 // -- Sizes ------------------------------------------------------------------
+
+await t("devices: the hub says who it is after the wands did", {}, async (app, page) => {
+    await devices(app);
+    // The listing goes by the id the hub gave last.
+    await app.hub.emit({ type: "identity", host_id: "00:00:00:00:00:01" });
+    const noMine = (page, none) => page.waitForFunction((n) =>
+        ![...document.querySelectorAll("#dist-cards .dist-group")].some((g) => g.textContent.startsWith("Mine")) === n, none);
+    await noMine(page, true);
+    await app.hub.emit({ type: "identity", host_id: HOST_ID });
+    await noMine(page, false);
+});
+
+await t("tags: opened with the cable out, the list loads when the hub is back", {}, async (app, page) => {
+    await menu(app);
+    await unplug(page);
+    await says(page, "#toast", "Teacher hub disconnected");
+    await page.evaluate(() => window.__app.openTagMaker());
+    await says(page, "#tagmaker-overlay", "Can't load games.");
+    await plugIn(app);
+    await page.waitForSelector(".tm-game");
+});
 
 const MANY = [...HUB_GAMES, ...Array.from({ length: 9 }, (_, i) => ({ slug: `game_${i}`, pulls: i, tags: [],
     name: i ? `Game number ${i}` : "Supercalifragilistic_expialidocious" }))]
