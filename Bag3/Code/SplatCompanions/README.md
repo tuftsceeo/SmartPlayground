@@ -58,14 +58,11 @@ are tested off-device only (`tests/test_companion.py`).**
     Until it is accepted no new note starts; an animal sound still plays. It does not stop
     `waiting()`.
   - **`sound()`** stops a playing note first.
-  - **No `off()`** (removed 2026-12-23): `note_off()` stops a note, `color("turnoff")` turns the
-    lights off and ends `waiting()`.
+  - **`color("turnoff")`** turns the lights off and ends `waiting()`.
   - **A link lost while the Splat is pressed** gives the game a `"release"` at once.
   - **`waiting(color="turnblue")`**: one lit LED steps around the inner ring every `SPIN_MS`
     (400 ms), two `setLEDs` writes a step, from `poll()`; any `color`/`sound`/`note`/`play` stops
     it. Games call it so a Splat is never dark while it waits for a press (user 2026-12-03).
-  On 2026-12-02 one note with the old bytes did not stop on `noteOff`. With the current bytes
-  `noteOff` has worked (test H1).
 - **`lib/ble_splat.py` is not a byte copy** of `Bag3/Code/lib/ble_splat.py`: it has no `soundOff`
   or `allTasksOff`, and `_write_command` refuses their codes (02 00, 04 00), which mute a Splat
   (`known_issues/2026-12-03-splat-soundoff-alltasksoff-mute.md`).
@@ -121,8 +118,8 @@ are tested off-device only (`tests/test_companion.py`).**
 - **Status report:** `kind = "splat_companion"`, plus `cls`, `nk`, `sh`, `co`, `r` (running
   slug), `v` (`MINI_VERSION`) beside `battery`, `rssi`, `role`, `g`.
 - **Find Me (`find_device`):** flashes the ID code brightly (full colour under the 0.1 scalar)
-  on the 3 lights for 5 s, shows it on the Splat and plays the cat sound. Repeat copies are ignored while it shows. In a game, the game ends, Find Me runs, and
-  the game is relaunched from its start.
+  on the 3 lights for 5 s, shows it on the Splat and plays the cat sound. Repeat copies are ignored while it shows. In a game, the
+  Splat plays the cat sound and the game goes on.
 - **`splat_join`:** only the companion holding Splat `s` acts. It takes the wand's `cls`
   (if present); if `name` is installed it starts it (a game already running under that name
   is left alone); if not installed it flashes red and emits an `error` line. A copy with the
