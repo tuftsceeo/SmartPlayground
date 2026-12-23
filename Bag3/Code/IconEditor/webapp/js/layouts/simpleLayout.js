@@ -3,6 +3,9 @@
 import { W, H } from "../pipeline/constants.js";
 
 export function simpleLayoutHtml() {
+  // ChatBroadcast opens and closes the segments from its More menu, which ticks
+  // itself only on its own click, so there the panel's header is just a title.
+  const embedded = document.body.classList.contains("embed");
   return `
     <div class="app-card">
       <div class="maker-bar flex items-stretch border-b-2 border-[var(--border)]">
@@ -38,7 +41,7 @@ export function simpleLayoutHtml() {
         </div>
 
         <div id="adjustDrawer" class="adjust-card">
-          <button type="button" id="adjustDrawerToggle" class="adjust-head">
+          <button type="button" id="adjustDrawerToggle" class="adjust-head" ${embedded ? "disabled" : ""}>
             <i data-lucide="wrench" class="w-[18px] h-[18px]"></i>
             <span class="flex-1">Pixelation &amp; segment colours</span>
             <span class="adjust-chevron-wrap"><i data-lucide="chevron-down" class="w-4 h-4"></i></span>
@@ -46,7 +49,7 @@ export function simpleLayoutHtml() {
           <div id="adjustDrawerBody" class="adjust-body hidden">
             <div class="adjust-result">
               <span class="panel-label">Segmentation result</span>
-              <div data-canvas-slot="segmented" class="cell-grid cell-grid-small"></div>
+              <div data-canvas-slot="segmented" class="cell-grid cell-grid-small" role="img" aria-label="Segmentation result"></div>
               <span class="hand-note">the auto colour-fill, before your edits</span>
             </div>
             <div id="segmentListMount" class="flex-1 min-w-0"></div>

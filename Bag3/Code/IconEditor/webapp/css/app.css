@@ -847,11 +847,12 @@ input[type="color"] {
 /* The simple grid: the canvas paints square cells edge to edge, and the mask
    over it draws the gaps and rounded corners. Behind it sits the "off" color. */
 .cell-grid {
+  --frame: 13px;
   position: relative;
   flex: none;
   width: 410px;
   max-width: 100%;
-  padding: 13px;
+  padding: var(--frame);
   border-radius: 20px;
   background: linear-gradient(var(--pixel-off), var(--pixel-off)) content-box, var(--screen);
   box-shadow: 0 12px 14px rgba(43, 37, 35, 0.12);
@@ -867,7 +868,7 @@ input[type="color"] {
 .cell-grid::after {
   content: "";
   position: absolute;
-  inset: 13px;
+  inset: var(--frame);
   pointer-events: none;
   /* one cell: a --screen square with a rounded hole */
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%231d1b20' fill-rule='evenodd' d='M0 0h24v24H0zM5 1a4 4 0 0 0-4 4v14a4 4 0 0 0 4 4h14a4 4 0 0 0 4-4V5a4 4 0 0 0-4-4z'/%3E%3C/svg%3E")
@@ -886,13 +887,10 @@ input[type="color"] {
   box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--outline);
 }
 .cell-grid-small {
+  --frame: 5.5px;
   width: 107px;
-  padding: 5.5px;
   border-radius: 10px;
   box-shadow: none;
-}
-.cell-grid-small::after {
-  inset: 5.5px;
 }
 
 /* segmented preview in the advanced adjust drawer */
@@ -1052,6 +1050,10 @@ input[type="color"] {
   text-align: left;
   cursor: pointer;
 }
+.adjust-head:disabled {
+  color: inherit;
+  cursor: default;
+}
 .adjust-head > svg {
   color: var(--sky-ink);
 }
@@ -1137,7 +1139,7 @@ body.embed #importMount span,
 body.embed #importMount #dropZone,
 body.embed.no-source .maker-source,
 body.embed .maker-body:has(.adjust-body:not(.hidden)) .maker-source,
-/* the host's More menu opens the segments */
+/* the host's More menu opens and closes the segments */
 body.embed .adjust-card:has(.adjust-body.hidden),
 body.embed .adjust-chevron-wrap,
 /* the host says "Saved" itself */
@@ -1153,7 +1155,15 @@ body.embed .app-card {
   border-radius: 0;
 }
 
-/* Narrow: the grid and the crayons share what the tools leave. */
+/* Narrow, on the Maker's own page: the LED preview moves under the drawing. */
+@media (max-width: 859px) {
+  body:not(.embed) .maker-row { flex-wrap: wrap; }
+  .maker-extra { flex: 1 0 100%; }
+}
+@media (min-width: 600px) and (max-width: 859px) {
+  body:not(.embed) .maker-main { max-width: calc(100% - 156px); }
+}
+/* Narrower: the grid and the crayons share what the tools leave. */
 @media (max-width: 599px) {
   .maker-side { width: 96px; }
   .maker-main,
@@ -1162,11 +1172,23 @@ body.embed .app-card {
   .tool-row .tool-btn-art[aria-pressed="true"] { transform: translateX(12px); }
   .brush-btn { width: 72px; margin-left: 22px; }
   .crayon-tray { zoom: 0.5; }
-  .maker-row { flex-wrap: wrap; }
-  .maker-extra { flex: 1 0 100%; }
 }
 @media (max-width: 480px) {
   .adjust-body { flex-direction: column; }
+  /* In ChatBroadcast the frame can be 280px or less: slim tools and frame, so
+     the cells stay big enough to hit. */
+  body.embed .maker-body { padding: 10px 8px; }
+  body.embed .maker-row { gap: 8px; }
+  body.embed .maker-side { width: 54px; }
+  body.embed .maker-source { text-align: center; }
+  body.embed .crop-link { white-space: normal; }
+  body.embed .canvas-source { width: 54px; height: 54px; }
+  body.embed .tool-row { margin-left: -8px; }
+  body.embed .tool-row .tool-btn-art { width: 62px; }
+  body.embed .tool-row .tool-btn-art[aria-pressed="true"] { transform: translateX(8px); }
+  body.embed .brush-btn { width: 50px; height: 40px; margin-left: 10px; }
+  body.embed .cell-grid:not(.cell-grid-small) { --frame: 4px; border-radius: 10px; }
+  body.embed .crayon-tray { zoom: 0.8; }
 }
 
 /* No photo behind the open icon (it came from a stored map): hide the source

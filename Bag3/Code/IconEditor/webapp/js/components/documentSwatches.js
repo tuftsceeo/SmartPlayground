@@ -66,14 +66,30 @@ function collectDocumentColors(decisions, overlay, intensity, customColors) {
 }
 
 /* The box always holds at least a dozen crayons: the icon's own colours
-   first, then these (orange, yellow, red, pink, purple, sky blue, blue, mint,
-   green, brown, white) as far as they fit, leaving out the ones most like the
+   first, then these as far as they fit, leaving out the ones most like the
    icon's own, then "off". Duties whose on-screen colour is the design's. */
 const BOX_SIZE = 12;
-const BOX_CRAYONS = [
-  [180, 105, 0], [210, 225, 0], [201, 55, 20], [190, 135, 120], [93, 56, 176], [70, 144, 166],
-  [24, 53, 80], [86, 224, 105], [55, 155, 15], [45, 40, 5], [185, 255, 150],
-];
+const CRAYON_NAMES = {
+  orange: [180, 105, 0], yellow: [210, 225, 0], red: [201, 55, 20], pink: [190, 135, 120],
+  purple: [93, 56, 176], "sky blue": [70, 144, 166], blue: [24, 53, 80], mint: [86, 224, 105],
+  green: [55, 155, 15], brown: [45, 40, 5], white: [185, 255, 150],
+};
+const BOX_CRAYONS = Object.values(CRAYON_NAMES);
+
+/** "Use orange" and so on, by the closest named crayon; a second orange is
+ *  "Use orange 2". */
+function crayonLabels(colors, intensity) {
+  const used = {};
+  return colors.map((c) => {
+    const name = c.off
+      ? "black"
+      : Object.keys(CRAYON_NAMES)
+          .map((n) => [ledDeltaE(CRAYON_NAMES[n], c.duty, intensity), n])
+          .sort((a, b) => a[0] - b[0])[0][1];
+    used[name] = (used[name] || 0) + 1;
+    return `Use ${name}${used[name] > 1 ? ` ${used[name]}` : ""}`;
+  });
+}
 
 function fillCrayonBox(colors, intensity) {
   const own = colors.filter((c) => !c.off);
@@ -94,6 +110,7 @@ function createCrayonTray(state, { onPick, onAddColor }) {
   el.setAttribute("aria-label", "Palette: box of crayons");
   const own = state.mode ? collectDocumentColors(state.decisions, doc.overlay, state.intensity, state.customPaletteColors) : [];
   const colors = fillCrayonBox(own, state.intensity);
+  const labels = crayonLabels(colors, state.intensity);
   const picked = colors.findIndex((c) => state.brushColor && c.duty.every((v, k) => v === state.brushColor[k]));
 
   el.innerHTML = `
@@ -101,9 +118,8 @@ function createCrayonTray(state, { onPick, onAddColor }) {
     <div class="crayon-row">
       ${colors
         .map((c, i) => {
-          const label = c.off ? "off" : "Use this colour";
           return `
-          <button type="button" data-swatch="${i}" title="${label}" aria-label="${label}" aria-pressed="${i === picked}"
+          <button type="button" data-swatch="${i}" title="${labels[i]}" aria-label="${labels[i]}" aria-pressed="${i === picked}"
                   class="crayon act">${crayonSwatchHtml(c.off ? "var(--ink)" : swatchStyle(c.duty))}</button>`;
         })
         .join("")}

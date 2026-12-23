@@ -153,6 +153,9 @@ export class CropModal {
       dragMode: "move", // drag pans the image; handles resize the box
       toggleDragModeOnDblclick: false,
       ready: () => {
+        const box = el.querySelector(".cropper-crop-box");
+        box.setAttribute("role", "group");
+        box.setAttribute("aria-label", "Crop box");
         if (this.transform.crop) this.cropper.setData(this.transform.crop);
         else this._applyPreset(this.transform.mode === "cover" ? "cover" : "contain");
         this._schedulePreview();
