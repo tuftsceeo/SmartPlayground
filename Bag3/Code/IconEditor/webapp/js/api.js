@@ -25,14 +25,14 @@
  */
 
 import { state, setState, onStateChange } from "./state/store.js";
-import { doc } from "./state/doc.js";
+import { doc, hasUnsavedPixels } from "./state/doc.js";
 import { listProfiles } from "./pipeline/profiles.js";
 import { isValidIconName } from "../../../ChatBroadcast/js/ledicons/iconLibrary.js";
 import { DEFAULT_ICONS } from "../../../ChatBroadcast/js/ledicons/defaultIcons.js";
 import { flatToPixels, library, setLibraryBackend } from "./libraryBridge.js";
 
 /** The API version. Bump the major when a verb changes shape or disappears. */
-export const API_VERSION = "1.0.0";
+export const API_VERSION = "1.1.0";
 
 /**
  * Everything a UI needs to render a toolbar, in one serialisable object.
@@ -48,6 +48,7 @@ function snapshot() {
         segments: state.maxSegments,
         segmentsUsed: state.fills.length,
         canUndo: doc.undoStack.length > 0,
+        unsaved: hasUnsavedPixels(),            // the pixels differ from what was opened or saved
         brightness: state.intensity,            // 0..1
         profileId: state.profileId,
         tool: state.activeTool,                 // 'pencil' | 'eraser' | 'revert'
@@ -110,16 +111,21 @@ export function createIconMakerApi(app, { embedded = false } = {}) {
             /**
              * Rename the open icon. The name is how a generated game refers to
              * the picture, so an unusable one is rejected rather than mangled.
+             * `another`: this starts another icon from the open picture, so
+             * the strokes so far are not its to undo.
              */
-            rename(name) {
+            rename(name, { another = false } = {}) {
                 const clean = (name || "").trim();
                 if (!isValidIconName(clean)) {
                     throw new Error(`"${clean}" is not a usable icon name — letters, digits and _ or - only, up to 24 characters`);
                 }
+                if (another) doc.undoStack = [];
                 setState({ iconName: clean });
                 return clean;
             },
             undo() { app.undo(); },
+            /** Drop every change since the icon was opened or saved. No confirm: the UI owns that. */
+            discardChanges() { app.discardChanges(); },
             setTool(tool) {
                 if (!["pencil", "eraser", "revert"].includes(tool)) throw new Error(`unknown tool "${tool}"`);
                 setState({ activeTool: tool });
