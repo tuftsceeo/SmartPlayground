@@ -210,6 +210,7 @@ class App {
         // Interview mode state, or null: {turns, asked} (startInterview).
         this.interview = null;
         this.isGenerating = false;
+        this.reply = null;          // AbortController of the answer being waited for
         this.currentExample = null;
         this.gameName = 'Your game';
         this.gameDesc = '';
@@ -1884,6 +1885,7 @@ class App {
             toast('Could not find that saved game.', true);
             return;
         }
+        this.cancelReply();
         this.gameName = g.name;
         this.savedId = g.id;
         this.savedName = g.name;
@@ -2240,6 +2242,7 @@ class App {
         const last = finish || iv.asked >= INTERVIEW_MAX_QUESTIONS;
         addThinkingMsg();
         this.isGenerating = true;
+        const waiting = this.reply = new AbortController();
         try {
             const body = JSON.stringify(buildRequestBody({
                 system: buildInterviewSystemBlocks({
@@ -2258,8 +2261,10 @@ class App {
                 method: 'POST',
                 headers: requestHeaders(apiKey),
                 body,
+                signal: waiting.signal,
             });
             const data = await resp.json().catch(() => ({}));
+            if (waiting.signal.aborted) return;
             removeTyping();
             if (!resp.ok) {
                 const errMsg = data?.error?.message ?? `Could not reach the AI (${resp.status}). Check your network.`;
@@ -2307,13 +2312,15 @@ class App {
             // words (interview.md); choices start at question 3.
             this.renderInterviewChips(iv.asked > 2 ? parseChoices(raw) || [] : []);
         } catch (e) {
+            if (waiting.signal.aborted) return;
             removeTyping();
             dbgError('chat', `interview error: ${e.message}`, e);
             addMsg(`Something went wrong (${e.message}). Try again.`, 'system');
             iv.turns.pop();
             if (last) this.renderInterviewChips([]);
         } finally {
-            this.isGenerating = false;
+            // A cancelled answer must not end the wait of the next game's.
+            if (this.reply === waiting) this.isGenerating = false;
         }
     }
 
@@ -2395,6 +2402,13 @@ class App {
         this.renderNewGameScreen();
     }
 
+    /** Drop the answer still on its way: it belongs to the game being left. */
+    cancelReply() {
+        this.reply?.abort();
+        this.reply = null;
+        this.isGenerating = false;
+    }
+
     /**
      * Forget the last game. Without this, opening an example and then starting
      * from scratch carried that example's declared tags (and name) into a game
@@ -2402,6 +2416,7 @@ class App {
      */
     resetGameContext() {
         dbg('app', 'resetGameContext() — clearing name/tags/example');
+        this.cancelReply();
         this.savedId = null;
         this.savedName = null;
         // Every role's code and history goes with the game it belonged to:
@@ -2861,6 +2876,7 @@ class App {
     async sendProblemToChat(ask, details, shown = ask) {
         if (this.isGenerating) return;
         const msg = `${ask}\n\n<error>\n${details}\n</error>`;
+        const history = this.chatHistory;
         if (!this.simNotes) {
             try {
                 const resp = await fetch(SIM_KNOWLEDGE);
@@ -2868,6 +2884,7 @@ class App {
             } catch (e) {
                 dbgWarn('chat', `could not read ${SIM_KNOWLEDGE}: ${e.message}`);
             }
+            if (this.chatHistory !== history) return;   // another game was opened meanwhile
         }
         document.querySelector('.starter-chips')?.remove();
         document.querySelectorAll('.choice-chips').forEach(el => el.remove());
@@ -3827,6 +3844,7 @@ class App {
         this.chatHistory.push(hidden ? { role: 'user', content: userMsg, hidden: true } : { role: 'user', content: userMsg });
         addThinkingMsg();
         this.isGenerating = true;
+        const waiting = this.reply = new AbortController();
 
         try {
             const body = JSON.stringify(buildRequestBody({
@@ -3840,12 +3858,14 @@ class App {
                 method: 'POST',
                 headers: requestHeaders(apiKey),
                 body,
+                signal: waiting.signal,
             });
             dbg('chat', `response status: ${resp.status}`);
 
             if (!resp.ok) {
-                removeTyping();
                 const errData = await resp.json().catch(() => ({}));
+                if (waiting.signal.aborted) return;
+                removeTyping();
                 const errMsg = errData?.error?.message ?? `Could not reach the AI (${resp.status}). Check your network.`;
                 dbgError('chat', `API error (${resp.status}): ${errMsg}`, errData);
                 addMsg(errMsg, 'system');
@@ -3863,7 +3883,7 @@ class App {
             let renderTimer = null;
             const draw = () => {
                 renderTimer = null;
-                if (pending === null) return;
+                if (pending === null || waiting.signal.aborted) return;
                 if (!botDiv) { removeTyping(); botDiv = addMsg('', 'bot'); }
                 renderMarkdown(botDiv, stripAllMarkers(pending));
                 const box = document.getElementById('chat-box');
@@ -4017,13 +4037,15 @@ class App {
             // Chips would offer the step the app is about to take itself.
             if (choices?.length && !nextRole) this.renderChoiceChips(choices);
         } catch (e) {
+            if (waiting.signal.aborted) return;
             removeTyping();
             dbgError('chat', `network/fetch error: ${e.message}`, e);
             const msg = 'Network error — check your connection and try again.';
             addMsg(msg, 'system');
             toast(msg, true);
         } finally {
-            this.isGenerating = false;
+            // A cancelled answer must not end the wait of the next game's.
+            if (this.reply === waiting) this.isGenerating = false;
             dbg('chat', 'callClaude() finished');
         }
 

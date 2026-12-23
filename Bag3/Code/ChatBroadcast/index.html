@@ -19,27 +19,54 @@
                         <span class="brand-title">Playground Coder</span>
                     </div>
                 </header>
-                <div class="splash-inner">
-                    <div class="splash-title">Playground Coder</div>
-                    <div class="splash-tagline">make magic for your playground</div>
-                    <div class="splash-actions">
-                        <div class="splash-card" id="btn-scratch">
-                            <div class="splash-card-icon" data-icon="message-circle"></div>
-                            <h3>Start from scratch</h3>
-                            <p>chat your idea into code</p>
+                <main class="splash-inner">
+                    <section class="splash-main">
+                        <p class="splash-tagline">make magic for your playground</p>
+                        <h1 class="splash-title">What shall we make today?</h1>
+                        <p class="splash-lead">Chat a new idea into code, try a ready-made game, or open a game you saved.</p>
+                        <div class="splash-actions">
+                            <div class="splash-card primary" id="btn-scratch">
+                                <span class="splash-card-icon" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.4 7.5L3 21l1.5-5.6A8.5 8.5 0 1 1 21 12z"/></svg></span>
+                                <span class="splash-card-text">
+                                    <span class="splash-card-title">Start from scratch</span>
+                                    <span class="splash-card-note">Chat your idea into code</span>
+                                </span>
+                                <span class="splash-card-arrow" data-icon="arrow-right" data-icon-size="22" aria-hidden="true"></span>
+                            </div>
+                            <div class="splash-card splash-card-sky" id="btn-gallery">
+                                <span class="splash-card-icon" data-icon="grid-2x2" data-icon-size="22" aria-hidden="true"></span>
+                                <span class="splash-card-title">See the games</span>
+                                <span class="splash-card-note">Remix a ready-made game</span>
+                                <span class="splash-card-base"></span>
+                            </div>
+                            <div class="splash-card splash-card-orange" id="btn-saved">
+                                <span class="splash-card-icon" data-icon="folder" data-icon-size="22" aria-hidden="true"></span>
+                                <span class="splash-card-title">My saved games</span>
+                                <span class="splash-card-note">Pick up where you left off</span>
+                                <span class="splash-card-base"></span>
+                            </div>
                         </div>
-                        <div class="splash-card primary" id="btn-gallery">
-                            <div class="splash-card-icon" data-icon="library"></div>
-                            <h3>Browse examples</h3>
-                            <p>remix a ready-made game</p>
+                    </section>
+                    <!-- Decoration: icon display, wand and teacher hub. Each path
+                         draws the lit pixels, one unit per pixel. -->
+                    <div class="splash-scene" aria-hidden="true">
+                        <div class="scene-display">
+                            <div class="scene-ears"><span></span><span></span></div>
+                            <div class="scene-display-body">
+                                <div class="scene-screen"><svg viewBox="0 0 16 16"><path d="M4 4h2v3H4zM10 4h2v3h-2zM3 10h1v1H3zM12 10h1v1h-1zM4 11h1v1H4zM11 11h1v1h-1zM5 12h6v1H5z"/></svg></div>
+                                <div class="scene-display-foot"><span class="scene-speaker"></span><span class="scene-led"></span></div>
+                            </div>
                         </div>
-                        <div class="splash-card" id="btn-saved">
-                            <div class="splash-card-icon" data-icon="folder-open"></div>
-                            <h3>My saved games</h3>
-                            <p>pick up where you left off</p>
+                        <div class="scene-wand">
+                            <div class="scene-screen"><svg viewBox="0 0 8 8"><path d="M1 1h2v2H1zM5 2h2v1H5zM0 4h1v1H0zM7 4h1v1H7zM1 5h1v1H1zM6 5h1v1H6zM2 6h4v1H2z"/></svg></div>
+                            <span class="scene-wand-button"></span>
+                        </div>
+                        <div class="scene-hub">
+                            <div class="scene-screen"><svg viewBox="0 0 8 8"><path d="M1 1h1v1H1zM6 1h1v1H6zM0 2h1v1H0zM2 2h1v1H2zM5 2h1v1H5zM7 2h1v1H7zM1 4h1v1H1zM6 4h1v1H6zM2 5h4v1H2z"/></svg></div>
+                            <div class="scene-hub-lines"><span></span><span></span><span></span></div>
                         </div>
                     </div>
-                </div>
+                </main>
             </div>
 
             <!-- Screen 2: Gallery (examples + saved) -->
