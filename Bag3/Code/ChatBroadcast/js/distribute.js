@@ -582,7 +582,14 @@ export class DistributeOverlay {
   async open(slug, prettyName, kinds = null) {
     this.slug = slug;
     this.view = !slug;
+    this._lost = false;
     this.el("distribute-overlay").querySelector(".overlay-card")?.classList.toggle("dist-view", this.view);
+    this.el("dist-health").classList.toggle("hidden", !this.view);
+    this.el("dist-foot").classList.toggle("hidden", !this.view);
+    const rescan = this.el("btn-dist-rescan");
+    if (this.view) this.el("dist-foot").append(rescan);
+    else this.el("btn-dist-close-x").before(rescan);
+    rescan.className = this.view ? "btn-secondary btn-compact" : "overlay-close-x dist-icon-btn";
     this.pretty = prettyName || "";
     this.state = new DistributeState(kinds, this._hostId());
     this.picking = false;
@@ -606,6 +613,19 @@ export class DistributeOverlay {
       return;
     }
     await this.scan();
+  }
+
+  /** Devices page: the hub went away (up = false) or came back while it is open. */
+  linkChanged(up) {
+    if (!this.view || this.el("distribute-overlay").classList.contains("hidden")) return;
+    if (!up) {
+      this._lost = true;
+      this.state.endScan();
+      this._setStatus("Not connected.");
+      this.render();
+    } else if (this._lost) {
+      this.scan();
+    }
   }
 
   close() {
@@ -665,6 +685,7 @@ export class DistributeOverlay {
 
   async scan() {
     if (this.state.running) return;
+    this._lost = false;
     // Listeners go on the link in use now: a reconnect can replace it.
     if (this._listening !== this.device) {
       this._listen();

@@ -60,6 +60,29 @@ await t("pick a game: every tag ticked; unticking skips it", async () => {
   assert.deepEqual(d.sent.at(-1), { cmd: "tags.write", label: "Pickup", text: "getcode:freeze" });
 });
 
+await t("the game just sent opens at once; one the hub does not hold shows the list", async () => {
+  const tm = new TagMaker(fakeController());
+  await tm.load("utilities");
+  assert.deepEqual([tm.stage, tm.game.slug], ["pick", "utilities"]);
+  tm.back();
+  assert.deepEqual([tm.stage, tm.games.length], ["games", 2]);
+  await tm.load("gone");
+  assert.equal(tm.stage, "games");
+});
+
+await t("the hub goes away: a waiting tag fails, a written one stays written", async () => {
+  const d = fakeController();
+  const tm = new TagMaker(d);
+  await tm.load("utilities");
+  await tm.begin();
+  tm.linkLost();
+  assert.equal(tm.step, "failed");
+  await tm.again();
+  d.emit({ type: "tag_write", label: "Claim", state: "written" });
+  tm.linkLost();
+  assert.equal(tm.step, "written");
+});
+
 await t("writer: waiting → written → Next / Again / Done; last tag has no Next", async () => {
   const d = fakeController();
   const tm = new TagMaker(d);
@@ -112,7 +135,7 @@ await t("tags.write refused by the controller shows failed", async () => {
   assert.match(tm.why, /busy/);
 });
 
-await t("emulate: 'Tap wand on Dial' with Next; last Next is Done", async () => {
+await t("emulate: 'Tap wand on teacher hub' with Next; last Next is Done", async () => {
   const d = fakeController({ mode: "emulate" });
   const tm = new TagMaker(d);
   await tm.load();
@@ -121,7 +144,7 @@ await t("emulate: 'Tap wand on Dial' with Next; last Next is Done", async () => 
   tm.toggleTag("Red", false);
   await tm.begin();
   d.emit({ type: "tag_write", label: "Pickup", state: "showing" });
-  assert.equal(stepText(tm).line, "Tap wand on Dial");
+  assert.equal(stepText(tm).line, "Tap wand on teacher hub");
   assert.deepEqual(stepButtons(tm).map((b) => b.act), ["next", "done"]);
   await tm.next();
   assert.deepEqual(d.sent.at(-1), { cmd: "tags.write", label: "Play", text: "freeze" });
