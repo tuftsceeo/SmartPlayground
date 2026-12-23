@@ -229,7 +229,6 @@ class App {
         this._simLastDisplay = null;
         this._simLastSettings = null;
         this._simPendingSource = null;
-        this._simForcePlayPending = false;
         // One store for connection UI — badge and button share this.
         this.link = {
             state: 'idle',
@@ -2644,10 +2643,10 @@ class App {
                 });
                 if (this._simPendingSource !== null) {
                     const pending = this._simPendingSource;
-                    const forcePlay = this._simForcePlayPending;
                     this._simPendingSource = null;
-                    this._simForcePlayPending = false;
-                    this.pushSimSource(pending, { forcePlay });
+                    // Nothing has been sent yet, so this always loads. No
+                    // forcePlay: it would close an Icons view opened since.
+                    this.pushSimSource(pending);
                 }
             })
             .catch((err) => {
@@ -2701,21 +2700,21 @@ class App {
      * it for that resolve.
      */
     pushSimSource(code, { forcePlay = false } = {}) {
-        if (!this._sim) {
-            this._simPendingSource = code;
-            this._simForcePlayPending = forcePlay;
-            return;
-        }
         // The display half runs beside the wand when the game has one.
         const display = getCode('icon') || null;
+        // Another game, or one that lost its display file: back to the
+        // simulator, now rather than when a module still loading arrives.
+        if (!display && (this._simLastDisplay || forcePlay)) this.closeIconsView();
+        if (!this._sim) {
+            this._simPendingSource = code;
+            return;
+        }
         const splat = getCode('splat') || null;
         const settings = this.simSettings || null;
         const settingsKey = JSON.stringify(settings);
         if (code === this._simLastSource && display === this._simLastDisplay
             && splat === this._simLastSplat
             && settingsKey === this._simLastSettings && !forcePlay) return;
-        // Another game, or one that lost its display file: back to the simulator.
-        if (!display && (this._simLastDisplay || forcePlay)) this.closeIconsView();
         this._simLastSource = code;
         this._simLastDisplay = display;
         this._simLastSplat = splat;

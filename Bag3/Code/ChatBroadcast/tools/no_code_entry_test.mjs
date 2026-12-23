@@ -234,6 +234,74 @@ await t("My games, code, Icons tab, hub, devices, tags and sending need no code"
         assert.equal(app.requests.length, 0);
     });
 
+/** Hold every request for `glob` until the returned function is called. */
+const hold = async (page, glob) => {
+    let release;
+    const released = new Promise((r) => { release = r; });
+    await page.route(glob, async (route) => { await released; await route.fallback(); });
+    return release;
+};
+
+await t("a simulator that loads late leaves the Icons tab open", { mode: "advanced" }, async (app, page) => {
+    const release = await hold(page, "**/Simulator/sim-room.js");
+    await skip(app);
+    await app.openSaved();
+    await page.click("#btn-icons-view");
+    await app.waitFor("icons-list");
+    await app.openSaved(3);
+    assert.ok(!await page.isVisible("#icons-list"), "another game opens on the simulator");
+    await page.click("#btn-icons-view");
+    await app.waitFor("icons-list");
+    assert.equal(await page.evaluate(() => window.__app._sim), null, "the simulator is still held");
+    release();
+    await page.waitForFunction(() => window.__app._simLastSource);
+    assert.ok(await page.isVisible("#icons-list"), "the Icons tab is still open");
+    assert.ok(await page.evaluate(() => window.__app._sim.source.includes("def play(")), "the game reached the simulator");
+});
+
+await t("the simulator's pop-up takes the keyboard only when nothing else has it", {}, async (app, page) => {
+    // Held, then answered empty by the harness: the simulator fails to start.
+    const release = await hold(page, "**/pyodide.js");
+    /** Id of what has the focus; the button's action inside the simulator. */
+    const focused = () => page.evaluate(() => {
+        let el = document.activeElement;
+        while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+        return el.dataset.action || el.id || el.tagName;
+    });
+    const popUp = () => page.evaluate(() => window.__app._sim.showOverlay("cant-simulate"));
+    await skip(app);
+    await app.openSaved(3);
+    await page.waitForFunction(() => window.__app._sim);
+    await page.fill("#user-input", "frogs");
+    await page.click("#btn-send");
+    await app.waitFor("modal-overlay");
+    await page.keyboard.type("test");
+    release();
+    await page.waitForFunction(() => window.__app._sim.wand.overlay === "cant-simulate");
+    assert.equal(await focused(), "modal-passphrase", "the magic code pop-up keeps it");
+    await page.keyboard.type("pass");
+    assert.equal(await page.inputValue("#modal-passphrase"), PASS);
+    await skip(app);
+
+    await page.focus("#user-input");
+    await popUp();
+    assert.equal(await focused(), "user-input", "the chat box keeps it");
+    for (let i = 0; i < 60 && await focused() !== "debug-in-chat"; i++) await page.keyboard.press("Tab");
+    assert.equal(await focused(), "debug-in-chat", "Tab reaches the simulator's pop-up");
+    await popUp();
+    assert.equal(await focused(), "debug-in-chat", "taken from inside the simulator");
+
+    await app.openConnect();
+    await page.evaluate(() => document.activeElement.blur());
+    await popUp();
+    assert.equal(await focused(), "BODY", "not taken under a pop-up of the app");
+    await page.click("#btn-connect-cancel");
+    await app.waitFor("connect-overlay", false);
+    await page.evaluate(() => document.activeElement.blur());
+    await popUp();
+    assert.equal(await focused(), "debug-in-chat", "taken when nothing has it");
+});
+
 for (const withCode of [false, true]) {
     await t(`a reload reopens the hub once, ${withCode ? "with the saved" : "without a"} code`, { serial: "hub" }, async (app, page) => {
         if (withCode) await app.unlock(); else await skip(app);
