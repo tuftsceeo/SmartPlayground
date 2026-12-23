@@ -120,10 +120,11 @@ t("the companion's built-in games pass the Splat file checks", () => {
     assert.deepEqual(companionGameProblems(readFileSync(resolve(ROOT, "../SplatCompanions", f), "utf8")), [], f);
   }
 });
-t("splat.md states the driver's maximum for a held note", () => {
-  const ms = readFileSync(resolve(ROOT, "../SplatCompanions/lib/splat_api.py"), "utf8").match(/^HOLD_MAX_MS = (\d+)/m)[1];
+t("splat.md: a held note has no time limit, as in the driver", () => {
+  assert.doesNotMatch(readFileSync(resolve(ROOT, "../SplatCompanions/lib/splat_api.py"), "utf8"), /HOLD_MAX_MS/);
   const md = readFileSync(resolve(ROOT, "knowledge/devices/splat.md"), "utf8");
-  assert.equal(+md.match(/stops a held note after (\d+) seconds/)[1] * 1000, +ms);
+  assert.match(md, /There is no time limit/);
+  assert.doesNotMatch(md, /held note after \d+ seconds/);
 });
 t("a game named like a companion built-in is refused, saying why", () => {
   const src = readFileSync(resolve(ROOT, "../SplatCompanions/main.py"), "utf8");

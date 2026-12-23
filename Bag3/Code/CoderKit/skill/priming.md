@@ -1305,8 +1305,10 @@ ends (for example after the color flash). It changes only the inner ring.
 
 Sounds: `note(name)` plays a short note (about 0.4 s) and stops by itself. To play a note for as
 long as the Splat is pressed, call `note(name, hold=True)` on the `"press"` and `note_off()` on the
-`"release"`. The companion stops a held note after 3 seconds if the release is missed. Call `note`
-once per press, not every loop, and put no sleep before or after it. `note_off()` stops only the
+`"release"`. There is no time limit, and no timer is needed: the companion also stops the note
+when the button is up. `hold=True` works only while that Splat is pressed; at any other time, such
+as on a wand's message, it plays a short note. Call `note` once per press, not every loop, and put
+no sleep before or after it. `note_off()` stops only the
 note: the lights stay, and so does `waiting()`. `color("turnoff")` turns the lights off.
 `sound(name)` plays an animal sound. In a `play([...])` use one note or one sound, not both. To be
 quiet, play nothing: there is no silence command. Never use `pad.link`.
