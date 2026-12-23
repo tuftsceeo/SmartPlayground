@@ -167,13 +167,37 @@ async function iconsTab(icons, openName = "my_sun") {
     await app.openSaved();
     await app.waitFor("btn-icons-view");
     await app.page.click("#btn-icons-view");
-    await app.page.waitForFunction(() => document.getElementById("icon-maker-frame").contentWindow?.iconMaker,
+    await app.page.waitForFunction(() => document.getElementById("icon-maker-frame").contentWindow?.iconMaker?.getState().hasIcon,
         null, { timeout: 30000 });
     if (openName) await app.page.click(`#icons-list [data-name="${openName}"]`);
     await app.page.waitForTimeout(500);
     return app;
 }
 const BOARD_ICONS = ["music", "snowflake", "my_sun", "dance_floor"];
+
+/** The Editor board's sun, uploaded as a photo through the host's file input. */
+const BOARD_SUN = ".......oo.........ooo..oo..ooo....ooo......ooo....ooo......ooo.......yyyyyy.........yyyyyyyy........yyyyyyyy....oo..yyyyyyyy..oooo..yyyyyyyy..oo....yyyyyyyy........yyyyyyyy.........yyyyyy.......ooo......ooo....ooo......ooo....ooo..oo..ooo.........oo.......";
+async function withPhoto(icons = BOARD_ICONS) {
+    const app = await iconsTab(icons);
+    const url = await app.page.evaluate((sun) => {
+        const c = Object.assign(document.createElement("canvas"), { width: 512, height: 512 });
+        const g = c.getContext("2d");
+        [...sun].forEach((k, i) => {
+            if (k === ".") return;
+            g.fillStyle = k === "o" ? "#ff8400" : "#ffc800";
+            g.fillRect((i % 16) * 32, Math.floor(i / 16) * 32, 32, 32);
+        });
+        return c.toDataURL("image/png");
+    }, BOARD_SUN);
+    await app.page.setInputFiles("#icon-file-input",
+        { name: "my_sun.png", mimeType: "image/png", buffer: Buffer.from(url.split(",")[1], "base64") });
+    app.maker = app.page.frames().find((f) => f.url().includes("embed=1"));
+    await app.maker.waitForSelector("#cropBtn");
+    await app.page.waitForTimeout(500);
+    await app.maker.click('[data-tool="pencil"]');
+    await app.maker.locator("[data-swatch]").nth(0).click();
+    return app;
+}
 
 /** The tags the practice window boards draw. */
 const SIM_TAGS = ["GO", "FREEZE", "DANCE", "RESET", "orange", "pink"];
@@ -288,15 +312,22 @@ const DRIVERS = {
     },
 
     // Icons tab
-    IconsEmpty: () => iconsTab([], null),
-    IconsEditor: () => iconsTab(BOARD_ICONS),
+    IconsEmpty: async () => {
+        const app = await iconsTab([], null);
+        const maker = app.page.frames().find((f) => f.url().includes("embed=1"));
+        await maker.click('[data-tool="pencil"]');
+        await maker.click('[data-swatch][title="Use black"]');
+        return app;
+    },
+    IconsEditor: () => withPhoto(),
     IconsMenu: async () => {
-        const app = await iconsTab(BOARD_ICONS);
+        const app = await withPhoto();
         await app.page.click("#btn-icon-more");
+        await app.waitFor("icon-more-panel");
         return app;
     },
     IconsSaved: async () => {
-        const app = await iconsTab(BOARD_ICONS.slice(0, 3));
+        const app = await withPhoto(BOARD_ICONS.slice(0, 3));
         await app.page.click("#btn-icon-save");
         await app.waitFor("toast");
         return app;
@@ -304,10 +335,22 @@ const DRIVERS = {
     IconsAdjust: async () => {
         const app = await DRIVERS.IconsMenu();
         await app.page.click("#btn-icon-adjust");
+        await app.page.mouse.click(5, 5);             // closes the menu
         return app;
     },
-    IconsBrushColour: null,
-    IconsCrop: null,
+    IconsBrushColour: async () => {
+        const app = await withPhoto();
+        await app.maker.click("#brushColor");
+        await app.page.waitForTimeout(600);
+        return app;
+    },
+    IconsCrop: async () => {
+        const app = await withPhoto();
+        await app.maker.click("#cropBtn");
+        await app.maker.waitForSelector(".cropper-view-box");
+        await app.page.waitForTimeout(600);
+        return app;
+    },
     PopOpenIcon: async () => {
         const app = await iconsTab(BOARD_ICONS);
         await app.page.click("#btn-icon-import");

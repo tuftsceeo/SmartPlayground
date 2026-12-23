@@ -214,7 +214,7 @@ await t("My games, code, Icons tab, hub, devices, tags and sending need no code"
         await app.openSaved();
         assert.ok(await page.isVisible("#preview-panel"));
         await page.click("#btn-icons-view");
-        await app.waitFor("icons-list");
+        await app.waitFor("icons-view");
         await app.connectHub();
         await app.openHubMenu();
         await page.click("#btn-ctl-games");
@@ -247,15 +247,15 @@ await t("a simulator that loads late leaves the Icons tab open", { mode: "advanc
     await skip(app);
     await app.openSaved();
     await page.click("#btn-icons-view");
-    await app.waitFor("icons-list");
+    await app.waitFor("icons-view");
     await app.openSaved(3);
-    assert.ok(!await page.isVisible("#icons-list"), "another game opens on the simulator");
+    assert.ok(!await page.isVisible("#icons-view"), "another game opens on the simulator");
     await page.click("#btn-icons-view");
-    await app.waitFor("icons-list");
+    await app.waitFor("icons-view");
     assert.equal(await page.evaluate(() => window.__app._sim), null, "the simulator is still held");
     release();
     await page.waitForFunction(() => window.__app._simLastSource);
-    assert.ok(await page.isVisible("#icons-list"), "the Icons tab is still open");
+    assert.ok(await page.isVisible("#icons-view"), "the Icons tab is still open");
     assert.ok(await page.evaluate(() => window.__app._sim.source.includes("def play(")), "the game reached the simulator");
 });
 
