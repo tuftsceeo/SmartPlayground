@@ -12,8 +12,8 @@ Boards: private canvas. This repo is public, so board files and side-by-side pai
 | 3 | Workspace and chat | A | done, merged | not tested on hardware |
 | 4 | Simulator | B | done, merged | n/a |
 | 5 | Games | A | done, merged | n/a |
-| 6 | Pop-ups without a device, no-code entry | A | in progress | n/a |
-| 7 | Send to hub | A | waiting | not tested on hardware |
+| 6 | Pop-ups without a device, no-code entry | A | done, merged | n/a |
+| 7 | Send to hub | A | in progress | not tested on hardware |
 | 8 | Send to devices | A | waiting | not tested on hardware |
 | 9 | Teacher hub and Devices page | A | waiting | not tested on hardware |
 | 10 | Icons tab | C | Icon Maker part merged; page around it waits for lane A | n/a |
@@ -102,6 +102,18 @@ Step 5 choices:
 - Splat Piano's device line reads "Wand · Splat", as drawn.
 - Wording left as it was: "Connect to the Device first" tooltip, "No saved games yet" when a search finds nothing, "needs 8 NFC tags — 8 nfc tags".
 
+Step 6 choices:
+
+- Without a code, the pop-up opens again for chat, Interview me, starter ideas, Fix it and the chat part of a remix. Typed text stays; nothing is sent by itself after unlocking.
+- A game check that fails without a code shows the problem and "Fix it", and opens no pop-up.
+- "Enter the magic code first." shows inside the magic code pop-up, not as a toast that would cover the link.
+- Pop-ups now take the keyboard focus when they open and give it back when they close.
+- All three "Are you sure?" questions use the drawn picture and side-by-side buttons, and hide the list behind them.
+- "Unsaved changes" names the game, as today.
+- Toast colors as drawn: mint for done, white for saved, light blue for busy, light orange for errors.
+- "Sent! Hold a card on the device to write it." is styled but never shown, as today (see questions).
+- Bugs fixed: the Icons tab closed itself when the simulator loaded late; a simulator pop-up could take the cursor from the magic code box.
+
 ## Baseline (September_2026, e4c994b)
 
 All ChatBroadcast `tools/*.mjs` tests pass except `chat_ui_smoke.mjs`, which is marked out of date in its own header (step 1 fixes it).
@@ -114,8 +126,11 @@ None of these hold up work. Each is built the recommended way for now.
 2. Should tags appear in the order the game uses them, not alphabetically? Recommendation: yes, a small later change (`Simulator/py/runtime.py`).
 3. Should "Restart the teacher hub" always show while connected? Recommendation: no, only when stuck.
 4. Should "Send to teacher hub" look ready when nothing is connected? Recommendation: no, dashed and disabled.
+5. Should "Send games to NFC Station" show for everyone, as drawn? Recommendation: no, Advanced only, because teachers do not have the NFC Station yet.
+6. May three bits of wording change? Recommendation: yes. My games with no search results: "No games match your search." "Use as-is" tooltip: "Connect to the teacher hub first". Melody's tag note: drop the repeat.
+7. Should "Sent! Hold a card on the device to write it." appear after a send? Recommendation: no, the send pop-up already says "Sent!".
 
 ## Next
 
-- Lane A: step 6, then 7, 8, 9.
+- Lane A: step 7, then 8, 9.
 - Lane B: done. Lane C: step 10 (its small `index.html` and `app.js` edits wait until lane A is finished).
