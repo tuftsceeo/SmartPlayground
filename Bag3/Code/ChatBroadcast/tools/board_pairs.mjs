@@ -49,7 +49,7 @@ const arg = (name) => {
 
 /** Decided wording: board text -> what the app may say instead. */
 const SAME_TEXT = {
-    "Send to Box →": ["Send to teacher hub →", "Send to Device →"],
+    "Send to Box →": ["Send to teacher hub →"],
     "Restart the Box": ["Restart the teacher hub"],
     "Choose your Box or Dial…": ["Choose your teacher hub…"],
     "Matches your Box": ["Matches your teacher hub"],

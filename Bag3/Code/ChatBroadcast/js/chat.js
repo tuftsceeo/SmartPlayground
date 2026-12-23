@@ -45,22 +45,27 @@ export function addMsg(text, cls = "bot") {
         div.textContent = text;
     }
     if (cls === "bot") {
-        // Coder replies sit beside a round avatar. Callers hold the inner
-        // .msg, so removing it also removes its row.
-        const row = document.createElement("div");
-        row.className = "msg-row bot";
-        const avatar = document.createElement("span");
-        avatar.className = "msg-avatar";
-        avatar.setAttribute("aria-hidden", "true");
-        avatar.innerHTML = iconSvg("sparkles", { size: 16, strokeWidth: 2 });
-        row.append(avatar, div);
-        div.remove = () => row.remove();
-        box.appendChild(row);
+        box.appendChild(besideFace(div));
     } else {
         box.appendChild(div);
     }
     box.scrollTop = box.scrollHeight;
     return div;
+}
+
+/**
+ * A row with the coder's pixel face beside the bubble. Callers hold the
+ * inner .msg, so removing it also removes its row.
+ */
+function besideFace(div) {
+    const row = document.createElement("div");
+    row.className = "msg-row bot";
+    const face = document.createElement("span");
+    face.className = "px-face px-face-chat";
+    face.setAttribute("aria-hidden", "true");
+    row.append(face, div);
+    div.remove = () => row.remove();
+    return row;
 }
 
 /**
@@ -104,25 +109,27 @@ export function collapseEarlier(gameName) {
     // One change per reply that carried code, after the first.
     const withCode = [...body.children].filter((k) => k.querySelector?.(CODE)).length;
     const changes = Math.max(0, withCode - 1);
-    group.querySelector(".earlier-toggle").textContent =
+    const label = document.createElement("span");
+    label.textContent =
         `Earlier: ${gameName || "Your game"} made${changes ? ` · ${changes} change${changes === 1 ? "" : "s"}` : ""}`;
+    const toggle = group.querySelector(".earlier-toggle");
+    toggle.innerHTML = iconSvg("chevronRight", { size: 16 });
+    toggle.appendChild(label);
 }
 
 export function addThinkingMsg() {
     const box = document.getElementById("chat-box");
     const div = document.createElement("div");
-    div.classList.add("msg", "system");
+    div.classList.add("msg", "system", "thinking");
     div.innerHTML = '<span class="thinking-dots"><span></span><span></span><span></span></span>Thinking…';
-    box.appendChild(div);
+    box.appendChild(besideFace(div));
     box.scrollTop = box.scrollHeight;
     return div;
 }
 
 export function removeTyping() {
     const box = document.getElementById("chat-box");
-    box.querySelectorAll(".msg.system").forEach(m => {
-        if (m.textContent.startsWith("Thinking")) box.removeChild(m);
-    });
+    box.querySelectorAll(".msg.thinking").forEach(m => m.remove());
 }
 
 /** Device roles a reply may carry code for, in tab order (roles.js). */
