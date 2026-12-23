@@ -17,8 +17,8 @@ Boards: private canvas. This repo is public, so board files and side-by-side pai
 | 8 | Send to devices | A | done, merged | not tested on hardware |
 | 9 | Teacher hub and Devices page | A | done, merged | not tested on hardware |
 | 10 | Icons tab | C | done, merged | n/a |
-| 11 | Code drawer, Advanced, Developer | after lanes | in progress | logs not tested on hardware |
-| 12 | Full check, no publishing | last | waiting | not tested on hardware |
+| 11 | Code drawer, Advanced, Developer | after lanes | done, merged | logs not tested on hardware |
+| 12 | Full check, no publishing | last | in progress | not tested on hardware |
 
 ## Decisions
 
@@ -165,6 +165,16 @@ Seen in step 10, not fixed (existing behavior):
 
 - `tools/devtests/icon_panel.mjs` was already broken: it imports a file that does not exist.
 
+Step 11 choices:
+
+- No boards. The code drawer, logs and Advanced controls use the look of the other boards.
+- In Advanced the wand is centered, and simulator pop-ups cover the whole preview, as in simple mode. A click on a tab under one closes it and opens the tab.
+- The drawer stops above the logs. While the drawer is open the logs take at most 40% of the window, otherwise 65%.
+- Escape does not close the drawer, as before. The header's More menu gives focus back to its button on Escape.
+- On phones only the drawn devices shrink; pop-ups and the all-devices view keep their full size.
+- Developer mode stays Advanced only, as today, though the menu board draws it for everyone.
+- Removed `css/editor.css` and 11 icons that nothing uses.
+
 ## Baseline (September_2026, e4c994b)
 
 All ChatBroadcast `tools/*.mjs` tests pass except `chat_ui_smoke.mjs`, which is marked out of date in its own header (step 1 fixes it).
@@ -187,8 +197,9 @@ None of these hold up work. Each is built the recommended way for now.
 12. Answered by Jenn: yes, keep `my_icon`, and number from the second one (`my_icon_2`). Built that way.
 13. Answered by Jenn: yes, warn before unsaved strokes are lost, using the "Unsaved changes" pop-up design. Built and merged, with the Undo fix.
 14. Should switching to Simulation keep unsaved icon strokes instead of asking? It asks now, because coming back reopens the first icon. Recommendation: keep the strokes and do not ask, since teachers flip between the tabs often.
+15. Should the Simulator's own page (`Simulator/index.html`) also lose its purple buttons and dark log? No board covers it. Recommendation: leave it, since it is a developer page.
 
 ## Next
 
-- Lanes A, B and C: done. Now step 11, then the full check in step 12 without publishing.
+- Lanes A, B and C: done. Step 11: done. Now the full check in step 12, without publishing.
 - Step 12: when Flasher reads `version` and `device` from the link, put the board's wording back in the firmware update pop-up.
