@@ -21,6 +21,7 @@ Host side:
 """
 
 import json
+import time
 
 _write_cb = None
 _hub = None
@@ -41,11 +42,11 @@ def _link(mac):
 
 
 def press(mac):
-    _link(mac)._events.append(1)
+    _link(mac)._button(True)
 
 
 def release(mac):
-    _link(mac)._events.append(0)
+    _link(mac)._button(False)
 
 
 def set_ready(mac, up):
@@ -73,6 +74,21 @@ class SplatLink:
         self.drops = 0
         self.scan_gate = None
         self._events = []
+        self._down = False           # the real button, linked or not
+        self.splat_pressed = False   # the state the driver knows
+        self.heard_at = 0
+
+    def _button(self, down):
+        self._down = down
+        if self.ready:
+            self._heard()
+
+    def _heard(self):
+        """The Splat tells its button state: a press, a release or a reply."""
+        self.heard_at = time.ticks_ms()
+        if self._down != self.splat_pressed:
+            self.splat_pressed = self._down
+            self._events.append(1 if self._down else 0)
 
     def service(self, now):
         if self.want_ready and not self.ready:
@@ -82,6 +98,7 @@ class SplatLink:
             self.ready = False
             self.drops += 1
             self._events = []
+            self.splat_pressed = False
 
     def take_events(self):
         ev, self._events = self._events, []
@@ -98,6 +115,8 @@ class SplatLink:
         return self.ready
 
     def readSwitches(self):
+        if self.ready:
+            self._heard()
         return self.ready
 
     def setLEDsON(self, rgb):

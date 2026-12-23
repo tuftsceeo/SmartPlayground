@@ -216,9 +216,9 @@
       "vendor_sha256": "ca9e2988accc1d026cc824a38d0e68df287be8b010254a297718839c890cd7e2"
     },
     "lib/splat_api.py": {
-      "sha256": "8ce395c38f3d8a05b4d0df7ef968d546f4d3b576de0ec6f1863282fc9c0ec23e",
+      "sha256": "2f42b88d51ef0f4e0cda2381584f425e63f7a7f8104d8073b62a05d3bddf123c",
       "source": "Bag3/Code/SplatCompanions/lib/splat_api.py",
-      "vendor_sha256": "8ce395c38f3d8a05b4d0df7ef968d546f4d3b576de0ec6f1863282fc9c0ec23e"
+      "vendor_sha256": "2f42b88d51ef0f4e0cda2381584f425e63f7a7f8104d8073b62a05d3bddf123c"
     }
   },
   "version": 1

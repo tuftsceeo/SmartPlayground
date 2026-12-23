@@ -214,6 +214,7 @@ _host.sim_state.set_radio_tx(_comp_tx)
 
     async destroy() {
       el.remove();
+      toy.silence();
       if (detach) detach();
       detach = null;
       if (py && ready) await py.runPythonAsync("await _host.stop()");

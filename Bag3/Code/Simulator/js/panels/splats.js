@@ -9,7 +9,7 @@
  * A sound plays a short tone, a note a tone until its noteOff; both pulse
  * the toy.
  *
- *   createSplatToy(splat, { onButton(down), label, size })   .el, .refresh()
+ *   createSplatToy(splat, { onButton(down), label, size })   .el, .refresh(), .silence()
  *   splatCard(el)   an all-wands dialog card holding one Splat
  */
 
@@ -152,12 +152,10 @@ function unlockAudio() {
 }
 
 const SOUND_TONE_MS = 120;
-/** A note's tone ends on noteOff. This only ends one whose companion has gone
- * away; it is longer than splat_api.HOLD_MAX_MS. */
-const NOTE_TONE_MAX_MS = 5000;
 
 /** The Splat's voice: call the returned function after every change. ctx() is the
- * AudioContext, or null before the first press. */
+ * AudioContext, or null before the first press. A note sounds until its
+ * noteOff; stop() ends one whose companion has gone away. */
 export function createVoice(splat, ctx) {
   let heard = splat.sounds;
   let osc = null;          // the note now sounding
@@ -171,23 +169,27 @@ export function createVoice(splat, ctx) {
     gain.gain.value = 0.08;
     o.connect(gain).connect(ac.destination);
     o.start();
-    o.stop(ac.currentTime + ms / 1000);
+    if (ms) o.stop(ac.currentTime + ms / 1000);
     return o;
   }
 
+  function stop() {
+    osc?.stop();
+    osc = null;
+  }
+
   /** Returns true when a new sound or note started. */
-  return () => {
+  const update = () => {
     const started = heard !== splat.sounds;
-    if (osc && (started || !splat.note)) {
-      osc.stop();
-      osc = null;
-    }
+    if (started || !splat.note) stop();
     if (!started) return false;
     heard = splat.sounds;
-    if (splat.note) osc = tone(noteFreq(splat.note) || 262, NOTE_TONE_MAX_MS);
+    if (splat.note) osc = tone(noteFreq(splat.note) || 262);
     else if (splat.sound) tone(330, SOUND_TONE_MS);
     return true;
   };
+  update.stop = stop;
+  return update;
 }
 
 /** What the Splat is doing, for its accessible name. */
@@ -320,7 +322,7 @@ export function createSplatToy(splat, { onButton, label = "Splat", size = 56 }) 
   }
 
   refresh();
-  return { el: btn, refresh };
+  return { el: btn, refresh, silence: voice.stop };
 }
 
 /** An all-wands dialog card holding one Splat device. */

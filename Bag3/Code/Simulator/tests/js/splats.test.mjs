@@ -104,16 +104,18 @@ test("a note's tone sounds until noteOff; a new note ends the old tone", () => {
   s.onChange = voice;
   s.applyWrite("noteOn", [10, 4]);
   assert.equal(Math.round(tones[0].frequency.value), 392);
-  assert.ok(tones[0].stops[0] > 3, "the safety stop is past the longest held note");
+  assert.deepEqual(tones[0].stops, [], "no time limit on a held note");
   s.applyWrite("leds", [255, 0, 0]);
-  assert.equal(tones[0].stops.length, 1);
+  assert.equal(tones[0].stops.length, 0);
   s.applyWrite("noteOff", [10, 4]);
-  assert.deepEqual(tones[0].stops.slice(1), [undefined]);   // stopped now
+  assert.deepEqual(tones[0].stops, [undefined]);   // stopped now
   s.applyWrite("noteOn", [1, 4]);
   s.applyWrite("noteOn", [3, 4]);
   assert.equal(tones.length, 3);
-  assert.deepEqual(tones[1].stops.slice(1), [undefined]);
-  assert.equal(tones[2].stops.length, 1);
+  assert.deepEqual(tones[1].stops, [undefined]);
+  assert.equal(tones[2].stops.length, 0);
+  voice.stop();                                    // the companion is removed
+  assert.deepEqual(tones[2].stops, [undefined]);
 });
 
 test("waiting(): one lit inner-ring LED is drawn as the spinner; more than one is not", () => {

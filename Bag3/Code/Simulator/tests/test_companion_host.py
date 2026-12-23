@@ -131,6 +131,8 @@ async def test_note_on_every_press_and_stops_itself(host):
             sys.modules["splat_hub"].press(h.splat_mac)
             assert await _until(lambda: [op for _, op, _ in h.writes].count("noteOn") == k)
             assert await _until(lambda: [op for _, op, _ in h.writes].count("noteOff") == k)
+            sys.modules["splat_hub"].release(h.splat_mac)
+            await asyncio.sleep(0.05)
         notes = [op for _, op, _ in h.writes if op in ("noteOn", "noteOff")]
         assert notes == ["noteOn", "noteOff"] * 2
     finally:
@@ -156,6 +158,27 @@ async def test_game_end_stops_a_held_note_and_clears_the_lights(host):
         assert await _until(lambda: h.running_game is None)
         ops = [(op, a) for _, op, a in h.writes[n:]]
         assert ops[:2] == [("noteOff", [1, 4]), ("leds", [0, 0, 0])]
+    finally:
+        await h.stop()
+
+
+async def test_a_held_note_follows_the_button_not_the_game(host):
+    """readSwitches answers with the button's state: the note goes on past
+    1 s, and stops at the release although the game ignores it."""
+    h = host
+    h.set_game("comp", HOLD_GAME)
+    await h.start()
+    try:
+        _send(h, {"type": "start_game", "name": "comp"})
+        assert await _until(lambda: h.running_game == "comp")
+        assert await _until(lambda: h.status and h.status[-1]["paired"])
+        ops = lambda: [op for _, op, _ in h.writes if op in ("noteOn", "noteOff")]
+        sys.modules["splat_hub"].press(h.splat_mac)
+        assert await _until(lambda: ops() == ["noteOn"])
+        await asyncio.sleep(0.3)        # 6 s at time scale 20
+        assert ops() == ["noteOn"]
+        sys.modules["splat_hub"].release(h.splat_mac)
+        assert await _until(lambda: ops() == ["noteOn", "noteOff"])
     finally:
         await h.stop()
 

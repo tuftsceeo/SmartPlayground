@@ -86,16 +86,18 @@ HOLD_LOOP = '''    pad.waiting("turnblue")
         if msg_type in ("stop", "start_game"):
             return
         ev = splats.poll()
-        if ev and ev[0] == "press" and not played:
-            played = True
-            NOTE
+        if ev and ev[0] == "press":
+            n += 1
+            if n == 2:
+                NOTE
         time.sleep_ms(20)
 '''
 
 
-def test_a_held_note_passes_up_to_the_drivers_maximum():
-    # The release is ignored: the driver stops the note at HOLD_MAX_MS.
-    game = SPLAT_HEAD + "    played = False\n" + HOLD_LOOP
+def test_a_held_note_passes_while_the_splat_is_pressed():
+    # The room's second press lasts 1.5 s. The game ignores the release: the
+    # driver stops the note.
+    game = SPLAT_HEAD + "    n = 0\n" + HOLD_LOOP
     out = rules({"splat": game.replace("NOTE", 'pad.note("note_c", hold=True)')}, splat=1)
     assert out["game errors"] == [] and out["notes off"] == []
     # The driver never stops this one, and it is not marked as held.
@@ -105,15 +107,17 @@ def test_a_held_note_passes_up_to_the_drivers_maximum():
 
 def test_hold_limits_from_the_writes():
     r = room.Room("roomt", {"splat": ""}, {"splat": 1})
+    r.devices[0].presses = [(0, 5000)]
 
     def bad(ms, *extra):
         r.events = [(0, {"ev": "splat", "op": op, "args": args, "t": t}) for op, args, t in
                     [("noteOn", [1, 4], 0), *extra, ("noteOff", [1, 4], ms)]]
         return r.rule_notes_off()
     hold = ("hold", [], 0)
-    top = room.hold_max_ms()
     assert not bad(1000) and bad(1100)
-    assert not bad(1100, hold) and not bad(top + 50, hold) and bad(top + 1000, hold)
+    assert not bad(5500, hold) and bad(6100, hold)
+    r.devices[0].presses = []
+    assert bad(1100, hold)
 
 
 def test_mute_commands_fail_notes_play():

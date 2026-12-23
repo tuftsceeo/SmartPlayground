@@ -95,14 +95,14 @@ def _bootstrap(cfg):
         import splat_hub
         splat_hub.set_write_callback(
             lambda mac, op, args: emit("splat", op=op, args=json.loads(args)))
-        # A "hold" after the noteOn of a note(name, hold=True): room.py allows
-        # that note up to HOLD_MAX_MS.
+        # A "hold" after the noteOn of a note the driver holds while the Splat
+        # is pressed: room.py allows it until the release.
         import splat_api
         real_note = splat_api.SplatAPI.note
 
         def note(self, name, hold=False):
             ok = real_note(self, name, hold)
-            if ok and hold:
+            if ok and self._held:
                 emit("splat", op="hold", args=[])
             return ok
         splat_api.SplatAPI.note = note

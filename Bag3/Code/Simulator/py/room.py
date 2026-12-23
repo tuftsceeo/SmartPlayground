@@ -33,7 +33,7 @@ limits):
                  input to that device) and later repeats of a report (a
                  message the device first sent during an input)
   notes off      every Splat noteOn has its noteOff within 1 s; a held note
-                 (note(name, hold=True)) within the driver's HOLD_MAX_MS
+                 (note(name, hold=True)) within 1 s of the Splat's release
   notes play     no soundOff or allTasksOff (both mute later notes)
   splat lit      each Splat is lit within 2 s of its game starting
   exits on stop  every device's game ends within 1 s of stop
@@ -70,15 +70,8 @@ DECIDE_AFTER_MS = 3000
 REPORT_MS = 600
 TOGETHER_MS = 750
 NOTE_OFF_MS = 1000
-HOLD_SLACK_MS = 400       # poll and process jitter on top of HOLD_MAX_MS
 LIT_MS = 2000
 EXIT_MS = 1000
-
-
-def hold_max_ms():
-    """splat_api.HOLD_MAX_MS, read from the copy the companions run."""
-    with open(os.path.join(SIM_ROOT, "vendor", "lib", "splat_api.py")) as f:
-        return int(re.search(r"^HOLD_MAX_MS = (\d+)", f.read(), re.M).group(1))
 
 
 # ── Loading a game ──────────────────────────────────────────────────
@@ -192,6 +185,7 @@ class Device:
         self.ready = threading.Event()
         self.cards = []
         self.inputs = []          # (start, end) virtual ms
+        self.presses = []         # [down, up] virtual ms, a Splat's button
         self.started_at = None    # first run on
         self.ended_at = None      # first run off after start
 
@@ -296,11 +290,13 @@ class Room:
                 k += 1
                 t += 1800
         for s in splats:
-            t = 1200 + 350 * s.copy
+            t, k = 1200 + 350 * s.copy, 0
             while t < end:
-                acts.append((t, lambda s=s, t=t: self._press(s, True, t)))
-                acts.append((t + 300, lambda s=s: self._press(s, False)))
-                t += 1700
+                ms = 1500 if k % 3 == 1 else 300      # every third press is a hold
+                acts.append((t, lambda s=s, t=t, ms=ms: self._press(s, True, t, ms)))
+                acts.append((t + ms, lambda s=s: self._press(s, False)))
+                k += 1
+                t += 1400 + ms
         return sorted(acts, key=lambda a: a[0])
 
     def _tap(self, w, card, t):
@@ -312,9 +308,10 @@ class Room:
             w.inputs.append((t, t + ms + REPORT_MS))
         w.send({"cmd": "button", "down": down})
 
-    def _press(self, s, down, t=None):
+    def _press(self, s, down, t=None, ms=0):
         if down:
-            s.inputs.append((t, t + 300 + REPORT_MS))
+            s.inputs.append((t, t + ms + REPORT_MS))
+            s.presses.append((t, t + ms))
         s.send({"cmd": "press" if down else "release"})
 
     def run(self):
@@ -430,14 +427,16 @@ class Room:
 
     def rule_notes_off(self):
         bad = []
-        hold_max = hold_max_ms() + HOLD_SLACK_MS
+        presses = {d.label: d.presses for d in self.devices}
         for label, ws in sorted(self._writes().items()):
             for i, w in enumerate(ws):
                 if w["op"] != "noteOn":
                     continue
-                held = i + 1 < len(ws) and ws[i + 1]["op"] == "hold"
+                limit = w["t"] + NOTE_OFF_MS
+                if i + 1 < len(ws) and ws[i + 1]["op"] == "hold":
+                    limit = max([limit] + [up + NOTE_OFF_MS for down, up in presses[label] if down <= w["t"]])
                 off = [x for x in ws[i + 1:] if x["op"] == "noteOff" and x["args"] == w["args"]]
-                if not off or off[0]["t"] - w["t"] > (hold_max if held else NOTE_OFF_MS):
+                if not off or off[0]["t"] > limit:
                     late = "never" if not off else "after %d ms" % (off[0]["t"] - w["t"])
                     bad.append("%s: noteOn %s at %d ms, noteOff %s" % (label, w["args"], w["t"], late))
         return bad

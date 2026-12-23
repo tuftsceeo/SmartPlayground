@@ -117,7 +117,7 @@ Pyodide loads with WebAssembly's JSPI hidden (`js/pyboot.js`
 `py/room.py` runs one game (folder, file, saved chat reply or `builtin:NAME`) as many wands,
 icon displays and Splat companions, one process each (`py/room_device.py`), on one fake radio
 and clock, and checks the rules every game keeps: one decider at a time, every Splat noteOn
-off within 1 s (a held note within the driver's `HOLD_MAX_MS`), no `soundOff` / `allTasksOff`, a Splat lit within 2 s of its game starting,
+off within 1 s (a held note within 1 s of the release), no `soundOff` / `allTasksOff`, a Splat lit within 2 s of its game starting,
 every device out of its game within 1 s of `stop`, no game errors, and ChatBroadcast's send
 checks. Every board reports the same `machine.unique_id()`, as ESP32-C6 boards do. The rules
 and their limits are in the module docstring; `tests/test_room.py` tests each rule.
