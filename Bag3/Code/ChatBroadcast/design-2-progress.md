@@ -7,16 +7,16 @@ Boards: private canvas. This repo is public, so board files and side-by-side pai
 
 | # | Step | Lane | Status | Hardware |
 | --- | --- | --- | --- | --- |
-| 1 | Base and screenshot tool | alone | in progress | n/a |
-| 2 | Home | A | waiting | n/a |
+| 1 | Base and screenshot tool | alone | done, merged | n/a |
+| 2 | Home | A | in progress | n/a |
 | 3 | Workspace and chat | A | waiting | not tested on hardware |
-| 4 | Simulator | B | waiting | n/a |
+| 4 | Simulator | B | in progress | n/a |
 | 5 | Games | A | waiting | n/a |
 | 6 | Pop-ups without a device, no-code entry | A | waiting | n/a |
 | 7 | Send to hub | A | waiting | not tested on hardware |
 | 8 | Send to devices | A | waiting | not tested on hardware |
 | 9 | Teacher hub and Devices page | A | waiting | not tested on hardware |
-| 10 | Icons tab | C | waiting | n/a |
+| 10 | Icons tab | C | in progress | n/a |
 | 11 | Code drawer, Advanced, Developer | after lanes | waiting | logs not tested on hardware |
 | 12 | Full check, no publishing | last | waiting | not tested on hardware |
 
@@ -44,6 +44,16 @@ Planning defaults, not picked by Jenn (she may change them):
 - "See the games" on the example games button.
 - Start and Stop, status line, removing a display, all-devices button and paper remote sending work as today.
 
+Step 1 choices:
+
+- `css/tokens.css` is imported by `app.css`, not linked in `index.html`, because two test pages link only `app.css`.
+- The logo's pixel face turns into a back arrow on hover, which keeps today's "way home" hint.
+- One Connect pill size everywhere (16px side padding). Only the New game board draws 18px.
+- "Open Saved" always shows in the workspace header, as on the board. It used to show only on a new game.
+- Developer mode sits level with Advanced mode in the More menu, as drawn.
+- The unused pictures (4 of 25) are kept in `assets/characters/`. Files are the originals, 5.9 MB in total, not shrunk.
+- Steps 4 and 10 stay inside their own folders. Their additions to the comparison tool are applied by the orchestrator.
+
 ## Baseline (September_2026, e4c994b)
 
 All ChatBroadcast `tools/*.mjs` tests pass except `chat_ui_smoke.mjs`, which is marked out of date in its own header (step 1 fixes it).
@@ -54,4 +64,6 @@ None yet.
 
 ## Next
 
-Step 1.
+- Lane A: step 2, then 3, 5, 6, 7, 8, 9.
+- Lane B: step 4. Lane C: step 10 (its small `index.html` and `app.js` edits wait until lane A is finished).
+- Known leftovers for later steps: Example games cards overlap at 390 wide (step 5, there before); stray line beside the send button at 390 wide (step 3, there before).
