@@ -12,7 +12,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
-import { startServer, openApp, fits, SERVE_ROOT, SAVED_GAMES, HUB_GAMES, NEARBY_WANDS } from "./app_harness.mjs";
+import { startServer, openApp, fits, SERVE_ROOT, SAVED_GAMES, HUB_GAMES, FREEZE_TAGS, NEARBY_WANDS } from "./app_harness.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const arg = (name) => { const at = process.argv.indexOf(name); return at > 0 ? process.argv[at + 1] : null; };
@@ -102,6 +102,14 @@ await t("menu: three tiles by keyboard, close X, and each opens its page", {}, a
     assert.deepEqual(await page.locator(".hub-tile").allInnerTexts(), ["Games", "Devices", "Make tags"]);
     await page.click("#btn-ctl-menu-close-x");
     await hidden(page, "#controller-menu-overlay");
+    await app.openHubMenu();
+    const off = await page.evaluate(() => {
+        const mid = (el) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
+        const x = document.getElementById("btn-ctl-menu-close-x");
+        return Math.abs(mid(x) - mid(x.querySelector("svg")));
+    });
+    assert.ok(off < 0.1, `the X is ${off}px off the middle of its button`);
+    await page.click("#btn-ctl-menu-close-x");
     for (const [n, id, x] of [[2, "box-library-overlay", "btn-box-lib-close"], [3, "distribute-overlay", "btn-dist-close-x"],
         [4, "tagmaker-overlay", "btn-tm-close-x"]]) {
         await app.openHubMenu();
@@ -145,6 +153,8 @@ await t("games: status, rows, choose one, tags, note, usage", {}, async (app, pa
     const TWO = [...HUB_GAMES, { slug: "from_away", name: "From away", pulls: 1, tags: ["HOP"] }];
     await app.hub.set({ games: TWO, writes: { GO: 2 } });
     await games(app);
+    const dialog = (name) => page.getByRole("dialog", { name, exact: true }).waitFor();
+    await dialog("Teacher hub games");
     await page.waitForFunction(() => document.querySelectorAll("#box-library-list li").length === 4);
     assert.equal((await page.innerText("#mybox-mode-chip")).trim(), "Teacher hub ready");
     assert.equal(await page.innerText("#mybox-fw-version"), "v1.4.2");
@@ -171,6 +181,13 @@ await t("games: status, rows, choose one, tags, note, usage", {}, async (app, pa
     await page.locator("#box-library-list li.active").filter({ hasText: "Rainbow race" }).waitFor();
     await page.click("#btn-box-lib-refresh");
     await got(app, "games.list", 3);
+});
+
+await t("games: a wand on the cable has its own name on this page", {}, async (app, page) => {
+    await app.openSaved(0);
+    await app.connectHub();
+    await page.evaluate(() => { window.__app.device.kind = "wand"; window.__app.openControllerMenu(); });
+    await page.getByRole("dialog", { name: "Wand games", exact: true }).waitFor();
 });
 
 await t("games: Delete? asks first, then Clear all and Reset stats ask too", {}, async (app, page) => {
@@ -306,6 +323,20 @@ await t("devices: none found, then the cable out and in again", {}, async (app, 
     await says(page, "#dist-status", "5 found.");
 });
 
+await t("devices: opened with the cable out, it loads when the hub is back", {}, async (app, page) => {
+    await menu(app);
+    await unplug(page);
+    await page.waitForFunction(() => window.__app.link.state !== "live");
+    await page.click("#btn-ctl-devices");
+    await says(page, "#dist-status", "Reconnecting…");
+    await page.evaluate(() => { const now = Date.now; Date.now = () => now() + 31000; });   // its 30 s wait is over
+    await says(page, "#dist-status", "Not connected.");
+    assert.equal((await sent(app, "fleet.scan")).length, 0);
+    await plugIn(app);
+    await says(page, "#dist-status", "5 found.");
+    assert.equal((await sent(app, "fleet.scan")).length, 1);
+});
+
 // -- Make tags --------------------------------------------------------------
 
 await t("make tags: list, pick, every step, then All done", {}, async (app, page) => {
@@ -391,6 +422,18 @@ await t("make tags: a tag shown on the hub itself says teacher hub, then All don
     await page.click('[data-act="done"]');
     await hidden(page, "#tagmaker-overlay");
 });
+
+for (const width of [360, 390, 560, 820]) {
+    await t(`make tags: tag names stay on one line at ${width} wide`, { viewport: { width, height: 844 } }, async (app, page) => {
+        await app.hub.set({ games: [{ ...HUB_GAMES[0], tags: FREEZE_TAGS }] });
+        await tags(app);
+        await page.click('[data-game="freeze_dance"]');
+        await page.waitForSelector(".tm-tag");
+        const lines = await page.locator(".tm-tag span").evaluateAll((s) => s.filter((x) => x.textContent.trim())
+            .map((x) => [x.textContent.trim(), Math.round(x.getBoundingClientRect().height / parseFloat(getComputedStyle(x).lineHeight))]));
+        assert.deepEqual(lines, FREEZE_TAGS.map((n) => [n, 1]));
+    });
+}
 
 await t("make tags: loading, no games, cannot load, and the cable out", {}, async (app, page) => {
     await app.hub.set({ stall: "tags.games" });

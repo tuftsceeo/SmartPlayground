@@ -3481,6 +3481,8 @@ class App {
     }
 
     async openBoxLibrary() {
+        document.querySelector('#box-library-overlay .overlay-card')
+            .setAttribute('aria-label', `${cap(this.hubShort())} games`);
         showOverlay('box-library-overlay');
         await this.refreshBoxLibrary();
     }

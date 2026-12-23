@@ -608,6 +608,7 @@ export class DistributeOverlay {
     this.render();
     this.showOverlay("distribute-overlay");
     if (!(await this._waitLive())) {
+      this._lost = true;   // the Devices page looks again when the hub is back
       this._setStatus(isSimple() ? "Not connected."
         : "The teacher hub did not come back. Reconnect it, then press Refresh.");
       return;

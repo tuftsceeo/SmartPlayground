@@ -1515,6 +1515,7 @@ body:not(.ui-advanced) :is(#btn-station-catalog, #station-catalog-status) { disp
     cursor: pointer;
     z-index: 1;
 }
+.overlay-close-x [data-icon] { display: flex; }
 .overlay-close-x svg { width: 20px; height: 20px; }
 .overlay-close-x:hover { background: var(--sky-wash); }
 .overlay-card-samples { max-width: 720px; }
@@ -2215,6 +2216,7 @@ body:not(.ui-advanced) .adv-only { display: none !important; }
 #tm-body > p { flex: none; }
 .tm-games, .tm-tags { min-height: 0; max-height: 400px; overflow-y: auto; display: grid; gap: 8px; }
 .tm-tags { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 10px; }
+@media (max-width: 520px) { .tm-tags { grid-template-columns: minmax(0, 1fr); } }   /* tag names stay whole */
 #tm-body :focus-visible { outline-offset: -3px; }
 .tm-game {
     display: flex;
