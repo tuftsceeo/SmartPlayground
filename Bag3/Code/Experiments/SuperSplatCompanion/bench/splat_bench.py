@@ -470,7 +470,7 @@ def with_splat(a, kind, body):
         print("Saved in %s" % out)
 
 
-def look(c6):
+def look(c6, real=True):
     lines = ["## Services and characteristics", "", "```"]
     for line in c6.look():
         print("  " + line)
@@ -481,6 +481,8 @@ def look(c6):
              ("setVolume 255", volume(255)), ("setLEDs green", leds(COLOURS["green"])),
              ("allLEDsOff", ALL_OFF), ("noteOn C", note_on("note_c")), ("noteOff C", note_off("note_c"))]
     lines += [watch(c6, *k) for k in known]
+    if not real:
+        return lines
     c6.replies = []
     print("Press and release the Splat a few times in the next 10 seconds.")
     time.sleep(10)
@@ -490,26 +492,28 @@ def look(c6):
     return lines
 
 
+def press_lines(c6, taps, vol):
+    lines = ["Made-up button changes fed to the shipped driver, unmodified, with the radio live. "
+             "The real button was ignored.", "",
+             "| Game reaction | Tap (ms) | Average rest (ms) | Taps sent | Presses the game saw | Lost | "
+             "Longest loop (ms) | Writes refused |", "|---|---|---|---|---|---|---|---|"]
+    for tap, gap in ((60, 300), (120, 1000)):
+        for mode in ("none", "colour", "piano"):
+            r = c6.fake(mode, tap, gap, taps, vol)
+            lost = 100 * (1 - r["seen"] / r["sent"]) if r["sent"] else 0
+            lines.append("| %s | %d | %d | %d | %d | %.0f %% | %d | %d |" % (
+                mode, tap, gap, r["sent"], r["seen"], lost, r["longest_loop_ms"], r["writes_refused"]))
+            print("  " + lines[-1])
+            if not r["link_up"]:
+                lines.append("\nSTOPPED: the Splat link dropped.")
+                print("STOPPED: the Splat link dropped.")
+                return lines
+    c6.write(volume(VOLUME))
+    return lines
+
+
 def presses(a):
-    def body(c6):
-        lines = ["Made-up button changes fed to the shipped driver, unmodified, with the radio live. "
-                 "The real button was ignored.", "",
-                 "| Game reaction | Tap (ms) | Average rest (ms) | Taps sent | Presses the game saw | Lost | "
-                 "Longest loop (ms) | Writes refused |", "|---|---|---|---|---|---|---|---|"]
-        for tap, gap in ((60, 300), (120, 1000)):
-            for mode in ("none", "colour", "piano"):
-                r = c6.fake(mode, tap, gap, a.taps, a.volume)
-                lost = 100 * (1 - r["seen"] / r["sent"]) if r["sent"] else 0
-                lines.append("| %s | %d | %d | %d | %d | %.0f %% | %d | %d |" % (
-                    mode, tap, gap, r["sent"], r["seen"], lost, r["longest_loop_ms"], r["writes_refused"]))
-                print("  " + lines[-1])
-                if not r["link_up"]:
-                    lines.append("\nSTOPPED: the Splat link dropped.")
-                    print("STOPPED: the Splat link dropped.")
-                    return lines
-        c6.write(volume(VOLUME))
-        return lines
-    with_splat(a, "presses", body)
+    with_splat(a, "presses", lambda c6: press_lines(c6, a.taps, a.volume))
 
 
 # Bytes from ble_splat.py's own functions. The units of duration, and what the

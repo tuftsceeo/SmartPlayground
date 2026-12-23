@@ -6,6 +6,8 @@ Tested off-device with made-up data only. **Nothing here has run on hardware.**
 **Goal:** measure how fast a stock Splat accepts colour and sound commands. See "Automated bench" in
 `../README.md`.
 
+**To run everything with nobody in the room, use [AUTO_RUN.md](AUTO_RUN.md).** The steps below run the parts by hand.
+
 ## Set up the laptop (once)
 
 ```bash
@@ -117,6 +119,7 @@ separate them, repeat a run with `--interval-ms 15` and compare.
 | `stick_sense.py` | Stick | Sensor and microphone program, loaded into memory by the laptop |
 | `splat_bench.py` | Laptop | Tool 2 |
 | `c6_tester.py`, `c6_boot.py` | C6 | Bluetooth side of Tool 2 |
+| `auto_run.py` | Laptop | The unattended run; see `AUTO_RUN.md` |
 | `scoring.py` | Laptop | Decides seen, skipped or unclear, and writes the summary |
 | `benchlib.py` | Laptop | USB links, clock matching, sensor data |
-| `fake_boards.py`, `test_*.py` | Laptop | Off-device tests: `python3 run_tests.py` (under a minute) |
+| `fake_boards.py`, `test_*.py` | Laptop | Off-device tests: `python3 run_tests.py` (about two minutes) |
