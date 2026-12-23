@@ -69,6 +69,7 @@ class SplatLink(OpenSplat):
         self.pinned = mac_address is not None
         self._raw_q = []             # (ticks_ms, pressed), appended in the IRQ
         self._irq_raw = False        # last raw state seen by the IRQ
+        self.heard_at = 0            # ticks_ms of the last button state heard, changed or not
         self._raw = False            # last raw state seen by the main loop
         self._last_change = 0
         self._events = []
@@ -91,7 +92,10 @@ class SplatLink(OpenSplat):
     # ─── IRQ side ─────────────────────────────
 
     def _handle_button(self, value):
-        """Override: runs in the BLE IRQ. Records raw changes only."""
+        """Override: runs in the BLE IRQ. Records the time of every state
+        message (button notifications and readSwitches replies), and raw
+        changes."""
+        self.heard_at = time.ticks_ms()
         pressed = bool(value & 0x0F)
         if pressed == self._irq_raw:
             return
@@ -117,6 +121,8 @@ class SplatLink(OpenSplat):
             for t, pressed in q:
                 self._raw = pressed
                 self._accept(t)
+        # The latest state wins, so a change dropped from a full queue is not lost.
+        self._raw = self._irq_raw
         self._accept(now)
 
     def _accept(self, t):

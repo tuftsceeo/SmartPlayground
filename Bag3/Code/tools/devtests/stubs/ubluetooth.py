@@ -40,6 +40,7 @@ CMD_NAMES = {
     (0x00, 0x10): "identify",
 }
 NOISE = ("keepAlive", "readSwitches")
+REPLY_MS = 40                       # readSwitches write -> state notification
 
 
 class UUID:
@@ -61,6 +62,8 @@ class Periph:
         self.available = True        # advertising and connectable
         self.conn = None
         self.subscribed = False
+        self.pressed = False         # the real button, linked or not
+        self.answers = True          # replies to readSwitches with `pressed`
         self.writes = []             # (ms, name, data)
 
     def cmds(self, noise=False):
@@ -222,6 +225,12 @@ class BLE:
         assert handle == H_WRITE, handle
         name = CMD_NAMES.get((data[0], data[1]), "?%02X%02X" % (data[0], data[1]))
         p.writes.append((time.ticks_ms(), name, data))
+        if name == "readSwitches" and p.subscribed and p.answers:
+            self._later(REPLY_MS, lambda: self._reply(p, conn))
+
+    def _reply(self, p, conn):
+        if p.conn == conn and p.answers:
+            self.handler(18, (conn, H_RECV, bytes([3, 0, 1 if p.pressed else 0])))
 
     def gap_disconnect(self, conn):
         p = self._by_conn(conn)
@@ -234,6 +243,7 @@ class BLE:
     def button(self, mac, pressed):
         p = self.periph(mac)
         assert p.conn is not None and p.subscribed, "Splat %s not connected" % mac
+        p.pressed = pressed
         self._later(1, 18, (p.conn, H_RECV, bytes([3, 0, 1 if pressed else 0])))
 
     def drop(self, mac):

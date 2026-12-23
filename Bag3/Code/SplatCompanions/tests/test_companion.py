@@ -901,15 +901,15 @@ for _ in range(100):               # a game calling note_off() in every loop
 check("refused noteOff: a game calling note_off() every loop does not flood the link",
       8 <= len(at) <= 11, "%d tries in %d ms" % (len(at), b.sim.now - t0))
 
-b = boot()                         # the timed stop at the maximum is refused
+b = boot()                         # the timed stop of a short note is refused
 u = b.m.splat.group.unit(0)
 q = len(b.splat().writes)
-drive(b, lambda: u.note("note_c", hold=True))
+drive(b, lambda: u.note("note_c"))
 refuse(b, OFFB, 1)
-b.run(splat_api.HOLD_MAX_MS + 500)
+b.run(splat_api.NOTE_MS + 500)
 w = notes_since(b, q)
-check("refused noteOff at the maximum: sent again", [n for t, n, a in w] == ["noteOn", "noteOff"]
-      and w[1][0] - w[0][0] <= splat_api.HOLD_MAX_MS + 3 * splat_api.STOP_RETRY_MS, str(w))
+check("refused noteOff on a timed stop: sent again", [n for t, n, a in w] == ["noteOn", "noteOff"]
+      and w[1][0] - w[0][0] <= splat_api.NOTE_MS + 3 * splat_api.STOP_RETRY_MS, str(w))
 
 b = boot()                         # a new note, then a sound, while a stop is pending
 u = b.m.splat.group.unit(0)
@@ -971,17 +971,67 @@ def held(b, ms, after=500):
     b.run(after)
 
 
-for ms in (300, 2000):
+for ms in (300, 2000, 8000):         # no time limit while the replies say "pressed"
     b, q = holdg()
     held(b, ms)
     w = notes_since(b, q)
     check("hold: the note lasts as long as the press (%d ms)" % ms,
           [n for t, n, a in w] == ["noteOn", "noteOff"] and abs(w[1][0] - w[0][0] - ms) <= 100, str(w))
-b, q = holdg(ignore=True)          # the release is never acted on
-held(b, 300, 5000)
+b, q = holdg(ignore=True)          # the game never acts on the release
+held(b, 1500, 2000)
 w = notes_since(b, q)
-check("hold: a missed release stops at HOLD_MAX_MS", [n for t, n, a in w] == ["noteOn", "noteOff"]
-      and 0 <= w[1][0] - w[0][0] - splat_api.HOLD_MAX_MS <= 100, str(w))
+check("hold: the driver stops the note on the release, whatever the game does",
+      [n for t, n, a in w] == ["noteOn", "noteOff"] and abs(w[1][0] - w[0][0] - 1500) <= 100, str(w))
+
+b, q = holdg(ignore=True)          # the release message never arrives
+b.comp.ble.button(SPLAT_A, True)
+b.run(1000)
+t0 = b.sim.now
+b.splat().pressed = False
+b.run(1000)
+w = notes_since(b, q)
+check("hold: a lost release message is corrected by the next switch reply",
+      [n for t, n, a in w] == ["noteOn", "noteOff"] and 0 < w[1][0] - t0 <= 400, "%s from %d" % (w, t0))
+
+b, q = holdg(ignore=True)          # a change the IRQ saw but could not queue
+b.comp.ble.button(SPLAT_A, True)
+b.run(1000)
+b.splat().pressed = False
+b.m.splat.hub.links[0]._irq_raw = False
+b.run(300)
+check("hold: a release dropped from the event queue still stops the note",
+      names_since(b, q) == ["noteOn", "noteOff"], str(notes_since(b, q)))
+
+b, q = holdg()                     # link up, but the Splat stops answering
+b.comp.ble.button(SPLAT_A, True)
+b.run(3000)
+check("hold: still sounding at 3 s", names_since(b, q) == ["noteOn"])
+b.splat().answers = False
+t0 = b.m.splat.hub.links[0].heard_at
+b.run(4000)
+w = notes_since(b, q)
+check("hold: stops HOLD_QUIET_MS after the last button message",
+      [n for t, n, a in w] == ["noteOn", "noteOff"]
+      and 0 <= w[1][0] - t0 - splat_api.HOLD_QUIET_MS <= 100, "%s from %d" % (w, t0))
+
+b, q = holdg()                     # one reply about every 1.2 s is enough
+b.comp.ble.button(SPLAT_A, True)
+for _ in range(6):
+    b.splat().answers = False
+    b.run(1000)
+    b.splat().answers = True
+    b.run(200)
+check("hold: unanswered reads for 1 s at a time do not stop it", names_since(b, q) == ["noteOn"],
+      str(notes_since(b, q)))
+
+b = boot()                         # hold=True with the button up (a wand event)
+u = b.m.splat.group.unit(0)
+q = len(b.splat().writes)
+drive(b, lambda: u.note("note_c", hold=True))
+b.run(2000)
+w = notes_since(b, q)
+check("hold: on a Splat that is not pressed it is a short note", [n for t, n, a in w] == ["noteOn", "noteOff"]
+      and abs(w[1][0] - w[0][0] - splat_api.NOTE_MS) <= 60, str(w))
 
 b, q = holdg()                     # the link drops while the Splat is pressed
 b.comp.ble.button(SPLAT_A, True)
@@ -991,6 +1041,7 @@ b.run(50)
 ev = [ln.split()[1] for ln in b.out().splitlines() if ln.startswith("holdg:")]
 check("link dropped mid-hold: the game gets a release at once", ev == ["press", "release"], str(ev))
 check("link dropped mid-hold: no noteOff yet, the note is kept", names_since(b, q) == ["noteOn"])
+b.splat().pressed = False          # let go while the link is down
 b.run(3000)
 w = notes_since(b, q)
 check("link dropped mid-hold: the noteOff goes out after the reconnect", b.m.splat.connected
@@ -998,6 +1049,17 @@ check("link dropped mid-hold: the noteOff goes out after the reconnect", b.m.spl
 held(b, 300)
 check("link dropped mid-hold: the next press plays again",
       names_since(b, q) == ["noteOn", "noteOff"] * 2, str(notes_since(b, q)))
+
+b, q = holdg()                     # still pressed after the reconnect
+b.comp.ble.button(SPLAT_A, True)
+b.run(500)
+b.comp.ble.drop(SPLAT_A)
+b.run(3000)
+check("link dropped, still pressed: the old note stops, then a new press plays",
+      names_since(b, q) == ["noteOn", "noteOff", "noteOn"], str(notes_since(b, q)))
+b.comp.ble.button(SPLAT_A, False)
+b.run(300)
+check("link dropped, still pressed: the release stops it", names_since(b, q)[-1] == "noteOff")
 
 BLACK = [0xFF, 0x3F, 0, 0, 0]      # setLEDs on all 14, off
 
@@ -1064,7 +1126,7 @@ def lit_parts(leds):
     return [p for p, m in PIANO_LIT.items() if all(any(leds[k]) for k in range(14) if m >> k & 1)]
 
 
-for ms in (150, 2000):
+for ms in (150, 2000, 6000):
     b, q = piano()
     check("piano: waits with the inner ring lit", lit_parts(led_states(b)[-1][1]) == ["inner"])
     held(b, ms)
@@ -1082,18 +1144,20 @@ b.run(500)
 check("piano: five quick presses (100 ms on, 100 ms off) give five notes",
       names_since(b, q) == ["noteOn", "noteOff"] * 5, str(notes_since(b, q)))
 b, q = piano()
-held(b, splat_api.HOLD_MAX_MS + 1500)
-w = notes_since(b, q)
-check("piano: held past the maximum, the note stops at HOLD_MAX_MS and the hint returns",
-      [n for t, n, a in w] == ["noteOn", "noteOff"]
-      and abs(w[1][0] - w[0][0] - splat_api.HOLD_MAX_MS) <= 150
-      and lit_parts(led_states(b)[-1][1]) == ["inner"], str(w))
+b.comp.ble.button(SPLAT_A, True)
+b.run(1000)
+b.splat().pressed = False          # the release message is lost
+b.run(1000)
+check("piano: a lost release message still ends the note, and the hint returns",
+      names_since(b, q) == ["noteOn", "noteOff"]
+      and lit_parts(led_states(b)[-1][1]) == ["inner"], str(notes_since(b, q)))
 held(b, 200)
-check("piano: plays again after the maximum", names_since(b, q) == ["noteOn", "noteOff"] * 2)
+check("piano: plays again after that", names_since(b, q) == ["noteOn", "noteOff"] * 2)
 b, q = piano()
 b.comp.ble.button(SPLAT_A, True)
 b.run(400)
 b.comp.ble.drop(SPLAT_A)
+b.splat().pressed = False
 b.run(3000)
 check("piano: link dropped mid-press: stopped after the reconnect, hint relit",
       names_since(b, q) == ["noteOn", "noteOff"] and b.m.splat.connected
@@ -1335,7 +1399,7 @@ q = len(b.splat().writes)
 check("mute commands: refused by the low-level write",
       [drive(b, lambda: u.link._write_command(bytearray(x)))
        for x in (b"\x02\x00", b"\x04\x00", b"\x02\x00\x01")] == [False] * 3
-      and drive(b, lambda: u.link.send_and_wait((0x04, 0x00))) == []
+      and "Splat command 02 00 refused" in b.out() and "Splat command 04 00 refused" in b.out()
       and drive(b, lambda: u.link.LEDsOff(1, 0)) is True, str(b.splat().writes[q:]))
 bad = [(t, d) for x in BOOTS for p in x.comp.ble.periphs for t, n, d in p.writes
        if bytes(d[:2]) in (b"\x02\x00", b"\x04\x00")]

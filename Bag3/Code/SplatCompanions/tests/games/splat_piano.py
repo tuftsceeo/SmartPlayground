@@ -1,14 +1,13 @@
 """
 Splat Piano - Splat Companion bench test game (one Splat). Press claims a
 note (shared over ESP-NOW with other companions) and holds it until release
-(note(name, hold=True); note_off() on release, or after HOLD_MS held). From
+(note(name, hold=True); note_off() on release). From
 companion usbmodem1101 /games/splat_piano.py, 2026-12-03.
 """
 import time
 
 SPLATS_LOCAL = 1
 LOOP_MS = 20
-HOLD_MS = 2000
 NOTES = ("note_c", "note_d", "note_e", "note_f",
          "note_g", "note_a", "note_b", "note_c_high")
 COLORS = ("turnred", "turnyellow", "turngreen", "turnblue",
@@ -27,7 +26,6 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
     mine = -1            # my note number, -1 = none yet
     taken = set()        # note numbers already claimed by any Splat
     last_id = None       # setup number of the wand's last start
-    down_at = None       # when the Splat was pressed, None = not pressed
     _wait(pad)
     while True:
         msg_type, data, _mac = enow.poll()
@@ -41,7 +39,6 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
                 mine = -1
                 taken = set()
                 _wait(pad)
-                down_at = None
             elif e == "claim":
                 taken.add(data.get("n"))
 
@@ -58,13 +55,7 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
             if mine >= 0:
                 pad.note(NOTES[mine], hold=True)   # held until release
                 pad.color(COLORS[mine])
-                down_at = time.ticks_ms()
         elif ev and ev[0] == "release":
             _wait(pad)
-            down_at = None
-
-        if down_at is not None and time.ticks_diff(time.ticks_ms(), down_at) > HOLD_MS:
-            _wait(pad)
-            down_at = None
 
         time.sleep_ms(LOOP_MS)

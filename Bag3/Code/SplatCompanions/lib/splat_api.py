@@ -70,10 +70,12 @@ except (OSError, ValueError):
 # note(): poll() stops the note this long after it starts. A note lasts at most
 # 1 s; only a held one may be longer.
 NOTE_MS = 400
-# note(name, hold=True): the note keeps sounding until note_off() or the next
-# note -- press starts it, release stops it. HOLD_MAX_MS stops it if the
-# release was missed.
-HOLD_MAX_MS = 3000
+# note(name, hold=True): the note sounds while the Splat is pressed, with no time
+# limit. poll() stops it when the button is up, and also when no button state
+# has been heard for HOLD_QUIET_MS, so only fresh "pressed" messages keep it
+# going. 2 s is about 13 readSwitches in a row unanswered: a Splat does not
+# answer every one, and the longest normal gap is not measured.
+HOLD_QUIET_MS = 2000
 # A noteOff the BLE stack refused, or one due while the link was down, is sent
 # again from poll(), at most once every STOP_RETRY_MS until it is accepted.
 STOP_RETRY_MS = 100
@@ -91,7 +93,8 @@ class SplatAPI:
         self.link = link
         self.write_failures = 0
         self._active_note = None       # (value, octave) until its noteOff is accepted
-        self._note_end = 0             # ticks_ms when poll() stops it
+        self._note_end = 0             # ticks_ms when poll() stops it (held: may stop it as quiet)
+        self._held = False             # the active note lasts while the Splat is pressed
         self._stopping = False         # the active note's noteOff is still to be sent
         self._stop_at = 0              # ticks_ms of the last noteOff attempt
         self._down = False             # the last event returned was "press"
@@ -119,8 +122,7 @@ class SplatAPI:
         """
         now = time.ticks_ms()
         self.link.service(now)
-        if (self._active_note is not None
-                and (self._stopping or time.ticks_diff(now, self._note_end) >= 0)):
+        if self._active_note is not None and (self._stopping or self._note_over(now)):
             self.note_off()
         if not self.link.ready:
             self._vol_sent = False
@@ -145,6 +147,16 @@ class SplatAPI:
             return None
         self._down = events[-1] == 1
         return "press" if self._down else "release"
+
+    def _note_over(self, now):
+        """True when the active note should stop. A held one stops with the
+        button, whatever the game does, or when the link or the Splat's button
+        messages are gone."""
+        timed_out = time.ticks_diff(now, self._note_end) >= 0
+        if not self._held:
+            return timed_out
+        return (not self.link.ready or not self.link.splat_pressed
+                or (timed_out and time.ticks_diff(now, self.link.heard_at) >= HOLD_QUIET_MS))
 
     def _check(self, ok, what):
         if not ok:
@@ -215,8 +227,9 @@ class SplatAPI:
     def note(self, name, hold=False):
         """Play a short note card name, e.g. "note_c", on every call: stops
         the previous note, sends noteOn, and poll() stops it NOTE_MS later.
-        hold=True: it sounds until note_off(), at most HOLD_MAX_MS. Only one
-        note plays at a time: if the previous note's stop is refused, no new
+        hold=True: it sounds for as long as this Splat is pressed, or until
+        note_off(); if the Splat is not pressed now, it is a short note. Only
+        one note plays at a time: if the previous note's stop is refused, no new
         note starts (False) and poll() sends the stop again."""
         self._spin = None
         if not self.link.ready:
@@ -234,8 +247,9 @@ class SplatAPI:
             "note")
         if ok:
             self._active_note = (value, octave)
+            self._held = bool(hold and self.link.splat_pressed)
             self._note_end = time.ticks_add(time.ticks_ms(),
-                                            HOLD_MAX_MS if hold else NOTE_MS)
+                                            HOLD_QUIET_MS if self._held else NOTE_MS)
         return ok
 
     def note_off(self):

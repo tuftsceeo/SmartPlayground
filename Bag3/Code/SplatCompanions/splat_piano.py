@@ -1,7 +1,6 @@
 """
 Splat Piano - Splat Companion built-in game (one Splat). Each Splat gets
-its own note and plays it for as long as it is pressed; the driver stops it
-after splat_api.HOLD_MAX_MS if the release was missed. While it waits, the
+its own note and plays it for as long as it is pressed. While it waits, the
 inner ring shows the note's colour.
 
 Notes are handed out as in ChatBroadcast/knowledge/game_patterns.md ("One
@@ -37,7 +36,7 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
     lead_src, lead_at = me, 0    # lowest src handing out notes, when heard
     mine = -1            # my note number, -1 = none yet
     said_at = None
-    down_at = None       # when the Splat was pressed, None = not pressed
+    down = False         # the Splat is pressed
     shown = -1           # note whose hint is lit (inner ring), -1 = none
     while True:
         now = time.ticks_ms()
@@ -75,21 +74,19 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
 
         if not pad.connected:
             shown = -1                       # relight the hint on reconnect
-        elif mine >= 0 and down_at is None and shown != mine:
+        elif mine >= 0 and not down and shown != mine:
             pad.color(COLORS[mine], "inner")   # inner ring: the note's colour
             pad.color("turnoff", "outer")
             shown = mine
 
         ev = splats.poll()
         if ev and ev[0] == "press" and mine >= 0:
-            down_at = time.ticks_ms()
+            down = True
             pad.note(NOTES[mine], hold=True)
             pad.color(COLORS[mine])
             shown = mine
-        elif down_at is not None and (
-                (ev and ev[0] == "release")
-                or time.ticks_diff(time.ticks_ms(), down_at) > splat_api.HOLD_MAX_MS):
-            down_at = None
+        elif ev and ev[0] == "release" and down:
+            down = False
             pad.note_off()
             pad.color("turnoff", "outer")    # back to the hint: the inner ring stays lit
 

@@ -51,8 +51,11 @@ are tested off-device only (`tests/test_companion.py`).**
   its note values are old. This copy differs in:
   - **`note(name)`** plays a short note on every call: it stops the previous one, sends `noteOn`,
     and `poll()` sends `noteOff` after `NOTE_MS` (400 ms).
-  - **`note(name, hold=True)`** sounds until `note_off()` or the next note, at most `HOLD_MAX_MS`
-    (3 s).
+  - **`note(name, hold=True)`** sounds for as long as the Splat is pressed, with no time limit, or
+    until `note_off()` or the next note. `poll()` stops it when the button is up, even if the game
+    missed the release. `readSwitches` asks for the button every 150 ms; if no button message
+    arrives for `HOLD_QUIET_MS` (2 s), or the link drops, the note stops too. Called while the
+    Splat is not pressed (for example on a wand's message), it is a short note.
   - **`note_off()`** sends `noteOff` only. It returns False if the stop could not be sent; the note
     is then kept and `poll()` tries again every `STOP_RETRY_MS` (100 ms), after a reconnect too.
     Until it is accepted no new note starts; an animal sound still plays. It does not stop
