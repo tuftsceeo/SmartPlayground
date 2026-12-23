@@ -91,20 +91,25 @@
                         </button>
                     </div>
                 </header>
-                <div class="gallery-toolbar">
-                    <h1 id="gallery-title">Example games</h1>
-                    <input type="search" id="gallery-search" placeholder="search games…" />
-                    <!-- Saved-games view only: pushes the saved-game list to
-                         the NFC Station so it can write cards for them. -->
-                    <button class="btn-quiet hidden" id="btn-station-catalog" type="button"
-                            title="Send the saved games list to the NFC Station over USB">
-                        <span data-icon="nfcCard" data-icon-size="14"></span>
-                        Send games to NFC Station
-                    </button>
-                    <span id="station-catalog-status" class="hidden" role="status"></span>
-                </div>
-                <div class="chips" id="gallery-chips"></div>
-                <div class="gallery-grid" id="gallery-grid"></div>
+                <main class="games-main">
+                    <div class="gallery-toolbar">
+                        <h1 id="gallery-title">Example games</h1>
+                        <!-- Saved-games view only: pushes the saved-game list to
+                             the NFC Station so it can write cards for them. -->
+                        <button class="btn-quiet hidden" id="btn-station-catalog" type="button"
+                                title="Send the saved games list to the NFC Station over USB">
+                            <span data-icon="nfcCard" data-icon-size="18"></span>
+                            Send games to NFC Station
+                        </button>
+                        <div class="gallery-search">
+                            <span data-icon="search" data-icon-size="18"></span>
+                            <input type="search" id="gallery-search" placeholder="search games…" aria-label="search games…" />
+                        </div>
+                        <span id="station-catalog-status" class="hidden" role="status"></span>
+                    </div>
+                    <div class="chips" id="gallery-chips"></div>
+                    <div class="gallery-grid" id="gallery-grid"></div>
+                </main>
             </div>
 
             <!-- Screen 3: Detail -->
@@ -123,25 +128,28 @@
                         </nav>
                     </div>
                 </header>
-                <div class="detail-toolbar">
-                    <button class="back-link" id="btn-detail-back" type="button" title="Back">←</button>
-                    <h1 id="detail-title"></h1>
-                </div>
-                <div class="detail-body">
-                    <div class="detail-preview" id="detail-preview">
-                        <p class="detail-preview-empty" id="detail-preview-empty">loading the practice window…</p>
+                <main class="games-main">
+                    <div class="detail-toolbar">
+                        <button class="icon-btn" id="btn-detail-back" type="button" title="Back" aria-label="Back"><span data-icon="arrow-left"></span></button>
+                        <h1 id="detail-title"></h1>
                     </div>
-                    <div class="detail-side">
-                        <p class="detail-desc" id="detail-desc"></p>
-                        <div class="tag-badge hidden" id="detail-tag-note"></div>
-                        <div style="flex: 1"></div>
-                        <button class="btn-primary btn-with-icon" id="btn-remix" type="button">
-                            <span data-icon="shuffle" data-icon-size="16"></span>
-                            Remix this in chat
-                        </button>
-                        <button class="btn-secondary" id="btn-use-as-is" type="button">Use as-is → send</button>
+                    <div class="detail-body">
+                        <div class="detail-preview" id="detail-preview">
+                            <p class="detail-preview-empty" id="detail-preview-empty">loading the practice window…</p>
+                        </div>
+                        <div class="detail-side">
+                            <div class="detail-thumb" id="detail-thumb"></div>
+                            <p class="detail-desc" id="detail-desc"></p>
+                            <p class="detail-devices" id="detail-devices"></p>
+                            <div class="tag-badge hidden" id="detail-tag-note"></div>
+                            <button class="btn-primary" id="btn-remix" type="button">
+                                <span data-icon="shuffle" data-icon-size="18"></span>
+                                Remix this in chat
+                            </button>
+                            <button class="btn-secondary" id="btn-use-as-is" type="button">Use as-is → send</button>
+                        </div>
                     </div>
-                </div>
+                </main>
             </div>
 
             <!-- Screen 4: Workspace -->
