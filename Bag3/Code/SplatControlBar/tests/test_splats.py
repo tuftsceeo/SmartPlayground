@@ -287,5 +287,49 @@ check(q.same((0,)), f"the Splat that stayed: all {len(q.log) // 2} presses arriv
 check(max(q.waits) <= 60, f"slowest {max(q.waits)} ms")
 check(q.all_up(range(4)), f"all back at the end, in {took} ms")
 sent = q.ble.writes
+
+# Faults Bug Review proved in the shared driver (REVIEW.md S2, S3, S9, S10).
+q = Play({0, 1, 2, 3})
+q.run(500)
+for bad in (b"\x05", b"\x03\x09", b"\x1e\xff\x00", b"\x02\x09\xff", b"\xff" * 5):
+    q.ble.tell(5, (0, b"\1\2\3\4\5\6", 0, -50, bad))
+q.run(8000, lambda: q.all_up(range(4)))
+check(q.all_up(range(4)), "broken adverts from another device stop nothing")
+check(q.bar.errors > 0, "and are counted")
+
+q = Play({0, 1, 2, 3})
+q.ble.deaf = 2
+q.run(15000, lambda: q.all_up(range(4)))
+q.run(1000)
+for i in range(4):
+    q.ble.press(q.splat(i), True)
+    q.run(200)
+    q.ble.press(q.splat(i), False)
+    q.run(200)
+check(q.all_up(range(4)) and len(q.log) == 8, "a refused subscribe is tried again: all four report presses")
+
+q = Play({0, 1})
+q.run(5000, lambda: q.all_up((0, 1)))
+q.ble.press(q.splat(0), True)
+q.run(100)
+q.bar.splats[0].note("note_c", hold=True)
+q.run(700)
+on = q.splat(0).sounding
+q.ble.leave(q.splat(0))
+q.bar.splats[0].note_off()       # into the dead connection
+q.run(4000)
+q.ble.come_back(q.splat(0))
+q.run(6000, lambda: q.up(0))
+q.run(300)
+check(on and not q.splat(0).sounding, "a note whose stop was lost ends when the Splat is back")
+
+q = Play({0})
+q.run(5000, lambda: q.up(0))
+for link in q.bar.links:         # as after 7 days without a press
+    link._last_change = clock.ticks_add(clock.ticks_ms(), 200_000_000)
+q.run(1000)
+q.ble.press(q.splat(0), True)
+q.run(200)
+check(q.log and q.log[-1][2], "a press counts after days without one")
 check(all(w not in (b"\x02\x00", b"\x04\x00") for w in sent), "no mute command (the fake refuses them)")
 done("test_splats")

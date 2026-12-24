@@ -70,6 +70,12 @@ The shared files are unchanged. `bar_splats.py` does these things its own way:
 | Finds a failed connect by the Splat's address. The stack reports an empty address, so the link waits for its own timer (10.5 s) | Remembers whose connect was running |
 | A connect that completes just after it was given up is not closed | Closes it |
 
+| An error in the Bluetooth callback stops it for good, for example on a malformed advert (`REVIEW.md` S2) | Catches and counts it |
+| A note's stop can go into a dead connection (S3) | Stops the last note again after a reconnect |
+| A refused subscribe leaves a Splat that lights up but reports no press (S9) | Drops that connection and connects again |
+| Ignores presses after 6 days without one (S10) | Refreshes the old time |
+
+- **Left as in the driver:** a quick press right after a lost release message can be missed (S4: 1.5% of quick taps in Bug Review's simulation), and taps that arrive together after a radio pause can merge (S5).
 - **How:** it sets three timing constants of `splat_link` when it starts, on the Bluetooth board only.
 - **Also theirs:** a card lifted during a read can give a shortened game name, such as `getcode:jum` (`lib/nfc_reader.py:346,430`, `REVIEW.md` O1).
 - **For whoever owns the companions:** rows 3 and 4 come from reading the code and MicroPython's source. Not seen on hardware.

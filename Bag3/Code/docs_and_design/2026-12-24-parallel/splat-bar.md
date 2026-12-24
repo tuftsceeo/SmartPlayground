@@ -9,12 +9,13 @@
 - Part 1: up to 4 Splats on one C6 with stock firmware (`lib/bar_splats.py`). Simulated only: Splats asleep at the start, dropping out in play, and returning to their own spots.
 - Bench script for real Splats: `bench/README.md`. Not run yet.
 - Bug Review's Splat Bar findings (`8f889c57`): B1-B8 fixed, each with a test that failed before, except B8 (shell commands). D2-D5, D7, D8 are now in `SPEC.md`. D1 waits for the user, D6 is in `CHANGES_NEEDED.md`.
+- Its Splat driver findings (`6546992e`): S2, S3, S8, S9, S10 are handled in `lib/bar_splats.py`; the shared driver is unchanged. S4 and S5 stay as they are.
 - Earlier, simulated only: lights, knob, card reader, serial link, watchdog, a draft bar game.
 
 ## Next
 
 - **Waiting for the user:** the bench run, then "continue".
-- Then part 2: 12 spots, relay, both main programs, three more bench scripts.
+- Then part 2: a bar game must drop presses made while it loads (S1). 12 spots, relay, both main programs, three more bench scripts.
 
 ## Needs from others
 

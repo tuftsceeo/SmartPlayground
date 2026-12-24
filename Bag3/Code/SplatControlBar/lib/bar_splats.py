@@ -28,6 +28,24 @@ from splat_link import SplatLink, ST_CONNECTING, ST_SETTLING
 
 SEEN_MAX = 8        # adverts waiting for service()
 NOBODY = b"\0\0\0\0\0\0"
+LONG_AGO_MS = 60_000
+DAY_MS = 86_400_000
+
+
+class BarLink(SplatLink):
+    """SplatLink that drops a connection whose button messages could not be
+    turned on. It would light up but never report a press."""
+
+    def __init__(self, loose):
+        super().__init__()
+        self._loose = loose
+        self.last_note = None        # the last note started: 4 bytes
+
+    def _subscribe_to_notifications(self):
+        try:
+            self._ble.gattc_write(self._conn_handle, self._rx_char_handle + 1, b"\x01\x00")
+        except OSError:
+            self._loose.append(self._conn_handle)
 
 
 class BarSplats:
@@ -36,7 +54,8 @@ class BarSplats:
         splat_link.DIRECT_CONNECT_MS = cfg.CONNECT_MS
         splat_link.CONNECT_TIMEOUT_MS = cfg.READY_MS
         splat_link.RETRY_BACKOFF_MS = 0      # RETRY_MS here decides
-        self.links = [SplatLink() for _ in range(limit)]
+        self._loose = []             # connections to be closed
+        self.links = [BarLink(self._loose) for _ in range(limit)]
         self.splats = [Splat(link) for link in self.links]
         for link in self.links:
             link.scan_gate = self._may_connect
@@ -50,19 +69,23 @@ class BarSplats:
         self._go = None              # the link that may connect now
         self._pending = None         # the link whose connect the radio still holds
         self._pending_at = 0
-        self._loose = []             # connections nobody wants, to be closed
         self._scan = None            # the running search's timing
         self._scan_ends = 0          # "search done" messages still to come
         self._scan_wait = 0
         self._next = 0
         self.closed = False
+        self.errors = 0              # errors caught in the interrupt
+        self._errors_told = 0
         self._ble = self.links[0]._ble
-        self._ble.irq(self._irq)     # last: every SplatLink above set its own
+        self._ble.irq(self._guard)   # last: every SplatLink above set its own
 
     # ─── For the main loop ────────────────────
 
     def service(self):
         now = time.ticks_ms()
+        if self.errors != self._errors_told:
+            self._errors_told = self.errors
+            print(f"  [ERR] bar: {self.errors} errors in the Bluetooth interrupt")
         while self._loose:
             self._quietly(self._ble.gap_disconnect, self._loose.pop(0))
         if (self._pending and not self._pending._connecting
@@ -73,6 +96,12 @@ class BarSplats:
                     and not link._connecting):
                 link._give_up(now)       # the radio's own timeout, or refused
             self.splats[spot].service()
+            if link._sounding is not None:
+                link.last_note = link._sounding
+            if not 0 <= time.ticks_diff(now, link._last_change) < DAY_MS:
+                # ticks_ms wraps: after 6 days this would look like the future.
+                link._last_change = time.ticks_add(now, -LONG_AGO_MS)
+                link._told_at = link._last_change
             self._note_change(spot, link)
         if not self.closed:
             self._search(now)
@@ -120,6 +149,10 @@ class BarSplats:
             self.changes.append((spot, "back" if self._worked[spot] else "new"))
             self._worked[spot] = True
             self._tried.pop(link.addr, None)
+            if link.last_note is not None:
+                # Its stop may have gone into the dead connection.
+                link.stop_note(*link.last_note)
+                link.last_note = None
         else:
             self.changes.append((spot, "lost"))
 
@@ -219,6 +252,13 @@ class BarSplats:
             print(f"  bar: Bluetooth refused: {e}")
 
     # ─── In the Bluetooth interrupt ───────────
+
+    def _guard(self, event, data):
+        # After any error in it, MicroPython never calls the callback again.
+        try:
+            self._irq(event, data)
+        except Exception:
+            self.errors += 1
 
     def _irq(self, event, data):
         if event == 5:               # an advert

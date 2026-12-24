@@ -5,7 +5,7 @@ Import after fakes. Rules taken from MicroPython v1.28.0
 (extmod/nimble/modbluetooth_nimble.c) and NimBLE's ble_gap.c:
 no search while a connect is pending, one connect at a time, a failed connect is
 reported with an all-zero address, 4 connections at most, a lost Splat is noticed
-after 2.56 s. The Splats' own times (adverts, answers, sleep) are GUESSES or
+after 2.56 s, an error in the callback removes the callback for good. The Splats' own times (adverts, answers, sleep) are GUESSES or
 bench values, marked so. It cannot show how a busy radio slows real links.
 """
 
@@ -41,6 +41,7 @@ class Splat:
         self.color = None
         self.skip = 0            # announcements (03) to leave out
         self.sleeps = True
+        self.sounding = False
         self.lost_at = None
 
     def tap(self):
@@ -70,6 +71,7 @@ class BLE:
         self.connects = 0        # connects asked for
         self.connect_to = []
         self.limit = 4
+        self.deaf = 0            # refuse this many subscribe requests
         self.late = False        # finish the next connect as it is cancelled
         self.handle = 1
         self.queue = []          # (due ms, number, event, data)
@@ -95,11 +97,20 @@ class BLE:
     def irq(self, handler):
         self.handler = handler
 
+    def tell(self, event, data):
+        if not self.handler:
+            return
+        try:
+            self.handler(event, data)
+        except Exception as e:
+            print(f"fake: the Bluetooth callback is gone: {e!r}")
+            self.handler = None
+
     def gap_scan(self, ms, interval=1280000, window=11250):
         if ms is None:
             if self.scan:
                 self.scan = None
-                self.handler(6, ())
+                self.tell(6, ())
             return
         if self.pending:
             raise OSError(16)
@@ -167,6 +178,9 @@ class BLE:
             raise OSError(128)
         d = bytes(data)
         if handle == RECV + 1:
+            if self.deaf:
+                self.deaf -= 1
+                raise OSError(12)
             s.listening = True
             return
         assert not (d[0] in (2, 4) and d[1] == 0), "a mute command was sent"
@@ -175,6 +189,8 @@ class BLE:
                 self.later(ANSWER_MS, 18, (conn, RECV, bytes([5, 0, 15 if s.down else 0])))
         elif d[:2] == b"\x01\x50":
             s.color = tuple(d[-3:])
+        elif d[1] == 0x40 and s.here:
+            s.sounding = d[0] == 0
         self.writes.append(d[:2])
         del self.writes[:-50]
 
@@ -215,7 +231,7 @@ class BLE:
                     self.advert(s)
         if self.scan and now >= self.scan[2]:
             self.scan = None
-            self.handler(6, ())
+            self.tell(6, ())
         if self.pending and now >= self.pending[1]:
             self.pending = None
             self.later(1, 8, (65535, 255, bytes(6)))
@@ -227,7 +243,7 @@ class BLE:
                 # Nothing more comes from a connection that is gone.
                 if event == 18 and not (self.of(data[0]) and self.of(data[0]).here):
                     continue
-                self.handler(event, data)
+                self.tell(event, data)
 
     def advert(self, s):
         if self.pending:
@@ -235,7 +251,7 @@ class BLE:
                 self.pending = None
                 self.join(s)
         elif self.scan and self.rnd.below(self.scan[0]) < self.scan[1]:
-            self.handler(5, (0, memoryview(s.addr), 0, -50, memoryview(b"\x02\x01\x06\x06\x09Splat")))
+            self.tell(5, (0, memoryview(s.addr), 0, -50, memoryview(b"\x02\x01\x06\x06\x09Splat")))
 
 
 class Module:

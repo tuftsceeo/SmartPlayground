@@ -105,6 +105,7 @@ Both run at 100 kHz, untested together. The bar starts a card search, then asks 
 - **Searching goes on during play** while a Splat is missing, or while pairing is open and a spot is free. With any Splat connected it listens 30% of the time, otherwise all the time (`SEARCH_LIGHT`, `SEARCH_FULL`).
 - **Own spot:** a spot keeps its Splat's address until you disconnect it. Missing Splats go before new ones.
 - **One connect at a time,** 2 s at most, then the others' turn. The stack can't search during a connect [6].
+- **Not measured:** all Splats share 24 send buffers. One that leaves range during a light show could fill them for about 2.6 s, so others miss colors (`REVIEW.md` Part 1).
 - **Unknown until the bench run:** whether searching slows the connected Splats, and how fast real ones return.
 
 **What tests with real Splats showed.** Branch `claude/super-splat-bench-results`, 2026-12-24, driver `9b3310b1`, 4 connected, 2 pressed.
