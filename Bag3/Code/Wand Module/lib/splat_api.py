@@ -8,7 +8,7 @@ peripherals.
 
 SplatGroup drives every Splat this station is configured for (hubtype.py
 max_splats / splat_macs; 4 by default) through one SplatAPI per Splat:
-color/sound/note/play/off act on all of them, poll() reports a press or
+color/sound/note/play act on all of them, poll() reports a press or
 release from any of them with last_index saying which, and unit(i) is one
 Splat's own SplatAPI. With one Splat it behaves exactly as that Splat's
 SplatAPI.
@@ -192,16 +192,6 @@ class SplatAPI:
                 ok = False
         return ok
 
-    def off(self):
-        """Stop everything: the held note (if any), then allLEDsOff.
-        Never soundOff or allTasksOff: both are PERSISTENT mutes -- the Splat
-        plays no notes after either until a playSound (setVolume does not undo
-        it). See known_issues/2026-12-03-splat-soundoff-alltasksoff-mute.md."""
-        self._note_off()
-        if not self.link.ready:
-            return False
-        return self._check(self.link.allLEDsOff(), "off(allLEDsOff)")
-
 
 EVENT_QUEUE_MAX = 16    # SplatGroup press/release events held between polls
 
@@ -287,11 +277,3 @@ class SplatGroup:
 
     def play(self, names):
         return self._each(lambda u: u.play(names))
-
-    def off(self):
-        """Stop everything on every Splat, connected or not (each unit's
-        off() clears its held-note state either way)."""
-        ok = True
-        for u in self.units:
-            ok = u.off() and ok
-        return ok
