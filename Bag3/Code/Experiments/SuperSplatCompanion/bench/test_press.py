@@ -161,11 +161,11 @@ class Beeps(unittest.TestCase):
         out = []
         with open(os.path.join(press_test.sb.HERE, "stick_beat.py")) as f, \
                 tempfile.NamedTemporaryFile("w", suffix=".py") as g:
-            g.write("BEAT_MS, PRESSES, VOLUME, CLICK = 60, 4, 9, 1\n" + f.read())
+            g.write("BEAT_MS, PRESSES, VOLUME, CLICK = 400, 4, 9, 1\n" + f.read())
             g.flush()
             Loopback(g.name, stick.modules, types.SimpleNamespace(feed=lambda t, x: out.append(x))).thread.join(10)
-        self.assertEqual([f for _, f in heard], [1500] * 4 + [1400, 2500, 700, 2500] * 2 + [400] * 3)
-        self.assertAlmostEqual(heard[-5][0] - heard[4][0], 0.18, delta=0.03)
+        self.assertEqual([f for _, f in heard], [1500] * 4 + [1400, 2500, 600, 600, 2500] * 2 + [400] * 3)
+        self.assertAlmostEqual(heard[-6][0] - heard[4][0], 1.2, delta=0.03)
         self.assertEqual(out, ["BEAT 0", "BEAT 1", "BEAT 2", "BEAT 3", "BEAT DONE"])
 
 

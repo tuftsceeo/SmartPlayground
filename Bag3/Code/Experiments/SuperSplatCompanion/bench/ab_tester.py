@@ -382,8 +382,8 @@ class Tester:
 
     # ─── A person presses ─────────────────────
 
-    def react(self, mode, what, u, note):
-        """The same commands as Splat Piano in case(): keep them the same."""
+    def react(self, mode, what, u, note, colour):
+        """The same commands as Splat Piano in case(), but each side keeps its own colour."""
         if what == "press":
             if mode == "pauses":
                 u.off()
@@ -392,7 +392,7 @@ class Tester:
                 time.sleep_ms(30)
             else:
                 u.note(note, hold=True)
-            u.color("turnred")
+            u.color(colour)
         elif mode == "piano":
             u.note_off()
             u.color("turnoff", "outer")
@@ -418,6 +418,7 @@ class Tester:
             (getattr(link, "set_volume", None) or link.setVolume)(volume)
         self.spin(500)
         notes = ["note_c_high" if i == order[0] else "note_c" for i in range(n)]
+        colours = ["turnyellow" if i == order[1] else "turnblue" for i in range(n)]
         game_t, game_u, seen, missed = array("i", [0] * 1000), array("B", [0] * 1000), 0, 0
         log = PressLog(self.conn_of)
         gc.collect()
@@ -437,7 +438,7 @@ class Tester:
                             seen += 1
                         else:
                             missed += 1
-                    self.react(mode, ev[1], unit[ev[0]], notes[ev[0]])
+                    self.react(mode, ev[1], unit[ev[0]], notes[ev[0]], colours[ev[0]])
                 time.sleep_ms(20)                   # Splat Piano's loop time
                 now = time.ticks_ms()
                 longest = max(longest, time.ticks_diff(now, t))

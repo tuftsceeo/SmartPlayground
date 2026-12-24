@@ -1,0 +1,85 @@
+6.418101 I {"period": 1073741824, "tool": "ab_tester", "machine": "Seeed XIAO ESP32C6 with ESP32C6", "micropython": "1.28.0"}
+6.420358 I {"period": 1073741824, "tool": "ab_tester", "machine": "Seeed XIAO ESP32C6 with ESP32C6", "micropython": "1.28.0"}
+6.422054 K 0 2726288
+6.424592 K 1 2728955
+6.427012 K 2 2731404
+6.429511 K 3 2733882
+6.432033 K 4 2736344
+6.434432 K 5 2738815
+6.436888 K 6 2741266
+6.439324 K 7 2743746
+6.441835 K 8 2746207
+6.444272 K 9 2748684
+6.446926 K 10 2751328
+6.449578 K 11 2753990
+7.506999 SplatHub: unit 0 -> <splat-1>
+7.507206 SplatHub: unit 1 -> <splat-2>
+7.507517 SplatHub: unit 2 -> <splat-3>
+7.507790 SplatHub: unit 3 -> <splat-4>
+8.328397 SplatLink: ready, Splat <splat-2> (connects=1)
+9.330922 SplatLink: ready, Splat <splat-3> (connects=1)
+11.270885 SplatLink: ready, Splat <splat-4> (connects=1)
+12.918422 SplatLink: ready, Splat <splat-1> (connects=1)
+19.130175 J {"up": 4, "free": 193072}
+19.441114 O sides
+35.362393 K 0 31666722
+35.372676 K 1 31676962
+35.377865 K 2 31682256
+35.381761 K 3 31686290
+35.390227 K 4 31694618
+35.393831 K 5 31698439
+35.397367 K 6 31701988
+35.400958 K 7 31705551
+35.404595 K 8 31709121
+35.408186 K 9 31712758
+35.411990 K 10 31716549
+35.417715 K 11 31722120
+97.095403 X {"end": "nobody pressed", "notes": 0, "drops": 0, "colours": 0, "commands": 1568, "mode": "piano", "splats": 4, "recovered": 0, "closest_ms": 68, "longest_loop_ms": 40, "right": 1, "refused": 0, "log_lost": 0, "t0_us": 32573518, "left": 2}
+97.519911 Q
+154.444857 I {"period": 1073741824, "tool": "ab_tester", "machine": "Seeed XIAO ESP32C6 with ESP32C6", "micropython": "1.28.0"}
+154.447221 I {"period": 1073741824, "tool": "ab_tester", "machine": "Seeed XIAO ESP32C6 with ESP32C6", "micropython": "1.28.0"}
+154.448959 K 0 2744008
+154.451512 K 1 2746760
+154.453984 K 2 2749233
+154.456491 K 3 2751735
+154.458970 K 4 2754210
+154.461435 K 5 2756705
+154.463962 K 6 2759181
+154.466425 K 7 2761692
+154.468963 K 8 2764170
+154.471498 K 9 2766692
+154.474123 K 10 2769363
+154.476796 K 11 2772025
+155.730095 SplatHub: unit 0 -> <splat-1>
+155.730831 SplatHub: unit 1 -> <splat-3>
+155.730850 SplatHub: unit 2 -> <splat-2>
+155.731452 SplatHub: unit 3 -> <splat-4>
+156.595632 SplatLink: ready, Splat <splat-3> (connects=1)
+157.686562 SplatLink: ready, Splat <splat-2> (connects=1)
+158.545284 SplatLink: ready, Splat <splat-4> (connects=1)
+159.270315 SplatLink: ready, Splat <splat-1> (connects=1)
+165.577659 J {"up": 4, "free": 187184}
+165.894086 O sides
+185.907248 I {"period": 1073741824, "tool": "ab_tester", "machine": "Seeed XIAO ESP32C6 with ESP32C6", "micropython": "1.28.0"}
+205.916462 I {"period": 1073741824, "tool": "ab_tester", "machine": "Seeed XIAO ESP32C6 with ESP32C6", "micropython": "1.28.0"}
+225.925742 I {"period": 1073741824, "tool": "ab_tester", "machine": "Seeed XIAO ESP32C6 with ESP32C6", "micropython": "1.28.0"}
+245.935765 I {"period": 1073741824, "tool": "ab_tester", "machine": "Seeed XIAO ESP32C6 with ESP32C6", "micropython": "1.28.0"}
+265.943600 I {"period": 1073741824, "tool": "ab_tester", "machine": "Seeed XIAO ESP32C6 with ESP32C6", "micropython": "1.28.0"}
+281.553735 K 0 129849511
+281.557412 K 1 129853446
+281.561026 K 2 129857057
+281.565531 K 3 129860662
+281.569525 K 4 129865466
+281.573169 K 5 129869209
+281.576794 K 6 129872828
+281.580399 K 7 129876429
+281.586277 K 8 129882036
+281.593348 K 9 129889163
+281.597277 K 10 129893348
+281.601126 K 11 129897156
+300.206614 B 8594 1 3 1
+300.206614 B 8694 1 5 1
+300.206811 B 8694 1 6 1
+300.206880 G 8615 1
+300.207983 X {"end": "quiet", "notes": 1, "drops": 0, "colours": 1, "commands": 442, "mode": "piano", "splats": 4, "recovered": 0, "closest_ms": 66, "longest_loop_ms": 30, "right": 2, "refused": 0, "log_lost": 0, "t0_us": 130748826, "left": 1}
+308.671619 Q

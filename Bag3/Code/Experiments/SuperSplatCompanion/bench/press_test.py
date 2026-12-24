@@ -3,14 +3,15 @@
 press_test.py -- Bag3 experiment: super splat companion bench, real presses
 ============================================================================
 Where does a real press get lost: before the driver (Splat, radio, Bluetooth stack)
-or in it? A StickS3 beeps, and the user presses two Splats in turn: high beep = blue
-Splat (left), low beep = yellow (right). The Splats play notes. soundOff and
+or in it? A StickS3 beeps, and the user presses two Splats in turn: one long beep = blue
+Splat (left), two short beeps = yellow (right). The Splats play notes. soundOff and
 allTasksOff are never sent. Needs the XIAO C6 and the Stick.
 
   python3 press_test.py --stick PORT --try-beat      only hear 8 beeps
   python3 press_test.py --c6 PORT --stick PORT       reads one set per line from stdin and
                                                      keeps the Splats awake in between:
     <name> <old or new> <presses> <ms between presses> [noclick]
+    own <old or new>         no beeps: alternate at your own pace, blue first; ends after 20 s without a press
     hold <old or new>        no beeps: hold one Splat; ends 20 s after the press began
     quit
 Results: runs/<time>_press/summary.md and results.json, after every set.
@@ -35,7 +36,7 @@ from benchlib import BenchError
 
 MODE = {"old": "pauses", "new": "piano"}
 NAME = {"old": "old driver, old Splat Piano", "new": "new driver, new Splat Piano"}
-QUIET_S, FIRST_S, MAX_S, HOLD_S = 8, 60, 180, 20
+QUIET_S, FIRST_S, MAX_S, HOLD_S = 8, 300, 900, 20
 DEBOUNCE_MS = 80            # splat_link.DEBOUNCE_MS, in both drivers
 LATEST_MS = 2000            # a game press later than this belongs to no raw press
 
@@ -187,8 +188,10 @@ STAGES = ("all seen", "no raw message", "only one 05 answer", "only a 05 answer"
 def two_lines(s):
     x, a = s["c6"], s["found"]
     if not s["rows"]:
-        return "%d presses in the Splats' own messages, %d of them not seen by the game.\nEnded by: %s." % (
-            a["raw"], len(a["lost"]), x["end"])
+        return ("%d presses in the Splats' own messages (left %d, right %d). Lost by the driver: %d. Only in answers: %d.\n"
+                "Same side twice in a row: %d. Extra presses: %d. Dropped links: %d. Commands refused: %d. Log overflow: %d."
+                % (a["raw"], a["left"], a["right"], len(a["lost"]), a["only_05"] + a["one_answer"], len(a["repeats"]),
+                   len(a["extra"]), x["drops"], x["refused"], x["log_lost"]))
     n = {k: sum(r[3] == k for r in s["rows"]) for k in STAGES}
     return ("%d of %d beats seen by the game. No raw message: %d. Only in answers: %d. Lost by the driver: %d.\n"
             "Wrong side: %d. Extra presses: %d. Dropped links: %d. Commands refused: %d. Log overflow: %d." % (
@@ -230,6 +233,13 @@ def report(sets, commits, problems):
         else:
             holds = [(b[0] - c[0], u) for u in range(x["splats"]) for ch in [changes(s["raw"], u)]
                      for c, b in zip(ch, ch[1:]) if c[1]]
+            t0 = min((p[0] for p in a["presses"]), default=0)
+            out += ["- **First side:** %s. **Last side:** %s. **Longest wait between presses:** %.1f s"
+                    % (a["first"], a["last"], a["longest_wait_s"])]
+            out += ["- **%s twice in a row** at %.1f s, %.1f s after the one before: a missed press on the other side, "
+                    "or a double press" % (side.capitalize(), (t - t0) / 1000, gap / 1000) for t, side, gap in a["repeats"]]
+            out += ["- **Lost by the driver:** %s at %.1f s" % (side, (t - t0) / 1000) for t, side, _ in a["lost"]]
+            out += ["- **Extra press in the game:** %s at %.1f s" % (side, (t - t0) / 1000) for t, side in a["extra"]]
             out += ["- **Pressed for:** %s" % (", ".join("%.1f s" % (h / 1000) for h, _ in holds) or "no release seen")]
         if a["bounces"]:
             out += ["", "Raw changes under %d ms apart, merged by the driver on purpose: %d" % (DEBOUNCE_MS, len(a["bounces"]))]
@@ -277,13 +287,15 @@ class Beat:
 def one_set(c6, name, which, presses, beat_ms, click, beat, volume):
     """One set with the Splats already connected."""
     c6.board.sync()
-    quiet = QUIET_S if presses else HOLD_S
-    c6.board.send("real %s %d %d %d %d" % (MODE[which], quiet, FIRST_S, MAX_S, volume))
+    # With beeps a set lasts until they are over, however long a press is held.
+    last = (presses + 4) * beat_ms // 1000 + QUIET_S
+    quiet, first, longest = (last, last, last) if presses else (HOLD_S, FIRST_S, MAX_S)
+    c6.board.send("real %s %d %d %d %d" % (MODE[which], quiet, first, longest, volume))
     if presses:
         beat.start(presses, beat_ms, click)
     raw, game = [], []
     while True:
-        line = c6.board.wait(("X ", "B ", "G ", "E real"), FIRST_S + MAX_S + 30)
+        line = c6.board.wait(("X ", "B ", "G ", "E real"), first + longest + 30)
         if line.startswith("E "):
             raise BenchError("The C6 reported: " + line[2:])
         if line.startswith("X "):
@@ -327,13 +339,16 @@ def session(start, splats, lines, beat, volume, save):
                     ready(w[1])
                 elif w:
                     ready(w[1])
-                    presses, beat_ms = (0, 0) if w[0] == "hold" else (int(w[2]), int(w[3]))
+                    presses, beat_ms = (0, 0) if w[0] in ("hold", "own") else (int(w[2]), int(w[3]))
                     print("SET %s starts." % w[0], flush=True)
                     s, problem = one_set(c6, w[0], w[1], presses, beat_ms, "noclick" not in w, beat, volume)
                     sets.append(s)
                     print("SET %s ended.\n%s" % (w[0], two_lines(s)), flush=True)
-                    if problem:
+                    if s["c6"]["drops"]:
                         raise BenchError(problem)
+                    if problem:             # the links are fine: keep the Splats awake
+                        problems.append("%s: %s" % (todo, problem))
+                        print("PROBLEM: %s" % problem, flush=True)
             except (BenchError, IndexError, ValueError, KeyError) as e:
                 problems.append("%s: %s" % (todo, e))
                 print("PROBLEM: %s" % e, flush=True)

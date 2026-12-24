@@ -1,0 +1,25 @@
+7.694857 I {"period": 1073741824, "tool": "ab_tester", "machine": "Seeed XIAO ESP32C6 with ESP32C6", "micropython": "1.28.0"}
+7.697174 I {"period": 1073741824, "tool": "ab_tester", "machine": "Seeed XIAO ESP32C6 with ESP32C6", "micropython": "1.28.0"}
+7.698862 K 0 2731532
+7.701471 K 1 2734210
+7.703995 K 2 2736755
+7.706471 K 3 2739252
+7.708960 K 4 2741764
+7.711501 K 5 2744257
+7.714000 K 6 2746764
+7.716490 K 7 2749255
+7.718978 K 8 2751763
+7.721464 K 9 2754253
+7.724163 K 10 2756946
+7.726797 K 11 2759618
+9.874438 SplatHub: unit 0 -> <splat-3>
+9.874680 SplatHub: unit 1 -> <splat-2>
+9.874986 SplatHub: unit 2 -> <splat-1>
+9.875233 SplatHub: unit 3 -> <splat-4>
+10.700309 SplatLink: ready, Splat <splat-2> (connects=1)
+11.525272 SplatLink: ready, Splat <splat-1> (connects=1)
+13.690237 SplatLink: ready, Splat <splat-4> (connects=1)
+14.461685 SplatLink: ready, Splat <splat-3> (connects=1)
+20.668052 J {"up": 4, "free": 256096}
+20.979134 O sides
+21.713251 Q
