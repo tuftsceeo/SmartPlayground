@@ -4,7 +4,7 @@
 
 | Part | Branch and commit | Report |
 |---|---|---|
-| 1. Splat driver | `claude/splat-library-cleanup` `9b3310b1`, results `claude/super-splat-bench-results` `15326696` | in progress |
+| 1. Splat driver | `claude/splat-library-cleanup` `9b3310b1`, results `claude/super-splat-bench-results` `15326696` | **ready** |
 | 2. Splat Bar | `claude/splat-control-bar` `b85685ea` | **ready** |
 | 3. ChatBroadcast 2.0 | `design-2` `16d69238` | in progress |
 
@@ -17,6 +17,90 @@
 - **HIGH** breaks play, a lesson or a send in normal use. **MEDIUM** needs a plausible situation. **LOW** is rare or small.
 
 A second reviewer tried to disprove every finding. Only what survived is here.
+
+---
+
+## Part 1. Splat driver
+
+Paths are in `Bag3/Code/SplatCompanions/` unless a longer one is given. **Owner: the driver branch**, unless named. No named session owns that branch or the Splat companion; Splat Testing is testing it.
+
+**Nothing here has to stop the bench tests.** In simulated tests the new driver catches presses as well as the old one or better, and no new way to lose a press was found. S1, S6 and S7 are new on this branch; the rest were there before.
+
+### Can a press be lost before it reaches the driver?
+
+**Yes, and the driver can only repair part of it.**
+- **What the log of the real presses shows** (run `2026-12-24_164706_press`, own pace, 117 presses seen by the game): 3 changes never arrived as a message, 2 releases and 1 press. The driver recovered all three from the Splat's answers.
+- **What it cannot show:** the right side came twice in a row 6 times. Each is a left press that never arrived, or a double press. The log cannot tell them apart, and you reported that some very quick taps may have been too light.
+- **Where it hurts:** quick taps. A press after a lost release is missed when it comes within about 0.4 s (S4).
+- **MicroPython itself drops nothing:** Bluetooth events go straight to the driver, with no queue in between.
+
+**What "0 of 800 lost" does not prove**
+- The taps were injected on the board, above the radio. A press lost over the air cannot appear.
+- Wand radio (ESP-NOW) was off and `main.py` was not running. The bench README does not say so.
+- All taps lasted 60 ms, and one lost plus one extra press cancel out in the count.
+- The real-press run used only the new driver, so there is no measured comparison with the old one.
+- `press_test.py` can also hide a press the driver lost, not only invent one (`Bag3/Code/Experiments/SuperSplatCompanion/bench/ab_tester.py:87-90`). Its "0 lost" needs the check by hand, which was done for this run. Owner: Splat Testing.
+
+### Bugs
+
+**S1. MEDIUM, NEW, REPRODUCED. Taps made while a game loads are played into the new game.** `mini_splat.py:188-193`, `main.py:305-330`
+- **Seen by a child:** the game starts with points nobody scored, an instant win, or a burst of notes.
+- **Trigger:** a teacher sends a game and a child pats the Splat 3 or 4 times while it loads. 4 taps gave a score of 4 before anyone touched the running game. Up to 8 taps are kept and they never expire.
+- **Not affected:** built-in games and games already installed, apart from their very short load time.
+- **Smallest fix (tested):** in the start of `GameSplats`, read events until there are none: `while ctl.poll(): pass`.
+
+**S2. MEDIUM, older, REPRODUCED. One error inside the Bluetooth callback kills the Splat connection until a restart.** `lib/splat_hub.py:178-218`; errors start at `lib/ble_splat.py:98`, `:120`, `:148`
+- **Seen by a child:** the Splat never connects, or stops answering, until the companion is switched off and on.
+- **Cause:** MicroPython removes the callback for good after any error in it.
+- **Trigger:** any of these.
+  - A malformed Bluetooth advert from any device nearby while the companion is searching. Normal adverts are fine. How common malformed ones are is not known.
+  - Out of memory at the moment of connecting.
+  - READ ONLY: a link that drops in the middle of connecting.
+- **Smallest fix:** wrap the callback in `try/except` and count the errors.
+
+**S3. LOW today, MEDIUM for the Splat Bar, older, REPRODUCED. A note's stop can be lost when a Splat leaves range.** `lib/splat_link.py:242-245`, `:331`
+- **Seen by a child:** the Splat may keep sounding after it is back. Not known: a Splat may silence itself when its link drops, and then there is no fault (bench check below).
+- **Trigger:** a held note while the link fades. The driver stops the note after 2.0 s, but the radio notices the loss only after about 2.6 s. The stop goes into the dead link and is not sent again.
+- **Smallest fix:** always send one stop after a reconnect.
+- **Also:** `README.md:61` and `:148` say the stop is never lost. That is wrong here.
+
+**S4. LOW, older and much improved, REPRODUCED. After a lost release message, a quick next press is missed.** `lib/splat_link.py:106-109`, `lib/ble_splat.py:182-198`
+- **Seen by a child:** one fast tap does nothing.
+- **Trigger:** the release message is lost and the next press comes 100 to 250 ms later: always missed. At 300 to 400 ms: sometimes. From 500 ms: never. The old driver missed it at every gap up to 3 s.
+- **How often:** in a simulation with releases lost at the rate in the log, 35 of 2400 quick taps (1.5 %).
+- **Smallest fix:** count a second "pressed" message as a release and a press, but only if the latest answer said "up". On a real board this helps only partly, because an answer often does not come in time.
+
+**S5. LOW until measured, older, REPRODUCED. Taps that arrive together after a radio pause merge into one.** `lib/splat_link.py:104`, `:113`, `:121-134`
+- **Seen by a child:** two quick taps count as one.
+- **Trigger:** a pause of 250 ms or more in the radio. No log shows one, but no log has ESP-NOW running.
+- **Smallest fix:** none yet. Measure first (bench check below).
+
+### Smaller bugs
+
+| ID | Label | What happens and when | Where | Smallest fix |
+|---|---|---|---|---|
+| S6 | LOW, NEW, REPRODUCED | A color or sound set just before a game ends by itself mostly never reaches the Splat (color 6 of 30, sound 0 of 30). The Simulator shows it working. The chat guidance already forbids this, and no game in the tree does it. | `mini_splat.py:150-155`, `lib/splat_api.py:278-284` | Send waiting commands for about 200 ms when a game returns by itself, never on "stop" |
+| S7 | LOW, NEW, REPRODUCED | The send check blocks some correct Splat games, such as `pad.play([TURN["red"], "note_c"])`. The teacher can only ask the chat to rewrite it. **Owner: Teacher App** | `Bag3/Code/ChatBroadcast/js/splat/splatActionCheck.js:43-51` | Check only strings that are list items themselves |
+| S8 | LOW, older, REPRODUCED with forced timing | If a connection completes in the few ms in which the driver gives up (20 s), the Splat stays dead until a restart. | `lib/splat_link.py:336-344`, `:355-373` | Close or adopt a link that arrives late (not tested) |
+| S9 | LOW, older, REPRODUCED | If the Bluetooth stack refuses one subscribe request, the Splat lights up but never reports a press. Unlikely with one Splat. | `lib/ble_splat.py:204-210` | Try again, or drop the link |
+| S10 | LOW, older, REPRODUCED | After 6.2 days switched on without a press, presses are ignored until day 12.4. | `lib/splat_link.py:76`, `:138` | Do not compare against a very old press time |
+| S11 | LOW, older, READ ONLY | "Find me" during a game ends the waiting light or a held note, and nothing restarts it. | `main.py:149-158`, `lib/splat_api.py:215` | Restart the waiting light afterwards |
+| S12 | LOW, bench tool, REPRODUCED from the log | "23 of 24 colors seen" is a fault of the tool. The log shows 48 of 48. The old and new drivers still compare the same way. **Owner: Splat Testing** | `Bag3/Code/Experiments/SuperSplatCompanion/bench/benchlib.py:171` | `KEEP_S = 30` |
+
+### Tests, and where they are too kind
+
+- **Pass:** `test_queue` 25, `test_companion` 220, ChatBroadcast Splat checks 51, Simulator 125, bench tools 60, three devtests 77.
+- **Fail, and also fail without this branch:** six devtests (`test_deploy_changed`, `test_dial_code_link`, `test_joint_display`, `test_joint_wand`, `test_wand_copies`, `test_wand_espnow_code`), `Stations/` `test_splat_companion.py`, and the DemoGames room `2026-12-04-splat-piano-game-v2`.
+- **Too kind:** the fake Bluetooth (`Bag3/Code/tools/devtests/stubs/ubluetooth.py`) always delivers, notices a lost link at once, never loses or bunches a message, and survives an error in the callback. It hides S2, S3, S4, S5, S8 and S9.
+- **1 to 12 Splats:** taps 150 to 400 ms apart gave 0 lost with 1, 2, 4 and 12 simulated Splats. At 80 to 150 ms, 3 of 7292 were lost.
+- **For the Splat Bar, READ ONLY:** all Splats on one board share 24 send buffers. By arithmetic, one Splat that leaves range while it shows `waiting()` could fill them for 2.6 s, so others miss colors. Measure it (bench check below).
+
+### Not reviewed in this part
+
+- Memory use on the real board.
+- ESP-NOW and Bluetooth sharing the radio, and the chip maker's closed radio code.
+- Splat games written by the live chat model.
+- `espnow_code.py`, `game_store.py` and `game_slots.py` were only skimmed. This branch does not change them.
 
 ---
 
