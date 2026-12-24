@@ -60,16 +60,15 @@ GAME_ICON = (shapes.SHAPE_STAR, (30, 190, 50))   # SHAPE_STAR, MINT
 _EXIT_TAGS = exit_tags_excluding("your_game")
 COMMANDS = _EXIT_TAGS
 
-IDLE_ICON = "ready_green_check"
+IDLE_ICON = "ready_green_check"   # the app shows this as the game's picture
 IDLE_INTENSITY = 0.12
 ACTIVE_INTENSITY = 0.30
 NFC_EVERY = 12
 LOOP_MS = 40
 
 
-def _show(panel, name, intensity):
+def _show(panel, intensity):
     panel.set_intensity(intensity)
-    icon_store.read_icon(name, into=panel.src)
     panel.draw_bytes(panel.src)
 
 
@@ -79,7 +78,8 @@ def play(nfc, panel, enow):
         panel.set_intensity(ACTIVE_INTENSITY)
         shapes.draw_shape(panel, GAME_ICON[0], GAME_ICON[1])   # start signature, ~1 s
         time.sleep_ms(1000)
-        _show(panel, IDLE_ICON, IDLE_INTENSITY)
+        icon_store.read_icon("ready_green_check", into=panel.src)
+        _show(panel, IDLE_INTENSITY)
         while True:
             frame += 1
 
@@ -88,7 +88,8 @@ def play(nfc, panel, enow):
                 return
             if msg_type == "raw" and isinstance(data, dict):
                 if data.get("type") == "yourmsg":
-                    _show(panel, "whale", ACTIVE_INTENSITY)
+                    icon_store.read_icon("whale", into=panel.src)
+                    _show(panel, ACTIVE_INTENSITY)
 
             if nfc is not None and frame % NFC_EVERY == 0:
                 cmd, _uid = nfc.read_command(timeout=100)
@@ -101,7 +102,11 @@ def play(nfc, panel, enow):
 ```
 
 Set `GAME_ICON` to the same shape and color as the wand file's, writing the color as its RGB
-from the wand's `leds` palette (for example `ORANGE` is `(120, 40, 0)`). Replace `"your_game"` with the game's slug, and `"ready_green_check"` / `"whale"` with icon names from the list
+from the wand's `leds` palette (for example `ORANGE` is `(120, 40, 0)`). The display has fewer
+shapes than the wand: it has **no** `SHAPE_CIRCLE`, `SHAPE_TRIANGLE`, `SHAPE_HAND`,
+`SHAPE_SNOWFLAKE`, `SHAPE_HALF`, `SHAPE_DOUBLE` or `SHAPE_REST`, and naming one stops the game
+from loading. Never give a game one of these as its signature; pick another (for example
+`SHAPE_HEART`, `SHAPE_STAR`, `SHAPE_DIAMOND`, `SHAPE_MUSIC`) for the wand and the display alike. Replace `"your_game"` with the game's slug, and `"ready_green_check"` / `"whale"` with icon names from the list
 sent with the request.
 
 ## API
@@ -133,10 +138,15 @@ icon_store.read_icon("whale", into=panel.src)
 panel.draw_bytes(panel.src)
 ```
 
-Use **only** names from "ICONS CURRENTLY AVAILABLE" sent with the request; the app refuses to send a
-game that names any other. If the game needs a picture that is not in the list, say so and suggest
-the closest one. `read_icon` raises if a name is missing — let it: a display that looks on but
-shows nothing is the hardest failure to spot.
+Use **only** names from "ICONS CURRENTLY AVAILABLE" sent with the request. Always write the
+name as a quoted string directly inside the `read_icon("…")` call, as above: the app checks only
+names written that way, and a name passed in a variable or looked up from a list is not checked.
+If the game needs a picture that is not in the list, say so and suggest the closest one.
+
+A display game that hits a mistake **while running** shows nothing: the panel clears and the
+display goes back to its green ready square, as if no game had started. (Only a game that cannot
+load shows a red X.) So a misspelled icon name, or any other runtime mistake, looks to the teacher
+like a game that never started. Check every name against the list before sending.
 
 ### Live numbers and shapes — `draw16`
 
@@ -184,7 +194,7 @@ draw16.show(panel)
 ### Countable pictures — `chart16`
 
 Young children understand a quantity they can **count** better than a numeral. `chart16` draws
-counts using the same `SHAPE_*` pictures as the wand.
+counts using the display's `SHAPE_*` pictures (not every wand shape; see above).
 
 ```python
 import chart16, shapes

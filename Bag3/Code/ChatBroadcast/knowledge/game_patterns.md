@@ -123,9 +123,12 @@ decides and every file that obeys, even if the teacher asked for only one displa
 - Every message a deciding device sends carries `"src"`:
   `int.from_bytes(get_unique_id()[-3:], "big") + 1`, with `get_unique_id` imported as in the
   code below. Never use `machine.unique_id()` alone: on many boards it is the same on every device.
-- A deciding device that heard a lower `src` in the last 2 s decides nothing and sends nothing:
-  it copies that device's state onto its own lights or screen. If the lower one goes quiet for
-  2 s, it takes over and decides again.
+- **Every** device that could decide announces itself about once a second, whether or not it is
+  in charge: `{"type": "<slug>", "from": "<device>", "src": me, "e": "here"}`. Without this the
+  lowest one cannot know the others exist (Splat Piano does this).
+- A deciding device that heard a lower `src` in the last 2 s decides nothing: it keeps sending
+  only its "here" message and copies that device's state onto its own lights or screen. If the
+  lower one goes quiet for 2 s, it takes over and decides again.
 - Devices that obey act only on the lowest `src` heard in the last 2 s and ignore the others.
 - Because it repeats its state about once a second (above), a device that takes over is never
   more than a second behind.
@@ -158,8 +161,8 @@ else:
 
 ### Splats: one note per Splat
 
-When each Splat gets its own note, the Splat with the lowest `src` (the decider above, `src`
-from `get_unique_id()`) hands the notes out and the others play the note it gives them. It deals
+When each Splat gets its own note, every Splat sends its "here" message about once a second
+(above), and the Splat with the lowest `src` (`src` from `get_unique_id()`) hands the notes out and the others play the note it gives them. It deals
 from all eight notes in order: `note_c`, `note_d`, `note_e`, `note_f`, `note_g`, `note_a`,
 `note_b`, `note_c_high`, one per `src` it has heard, lowest first, and repeats the list about once
 a second. Never pick a note from a MAC or ID byte modulo N (`KEYS[mac[-1] % 7]`): the last MAC
@@ -167,6 +170,7 @@ byte is a multiple of 4 on these boards, so several Splats get the same note.
 
 ```python
 NOTES = ["note_c", "note_d", "note_e", "note_f", "note_g", "note_a", "note_b", "note_c_high"]
+# Every Splat, about once a second: enow.broadcast({"type": "<slug>", "from": "splat", "src": me, "e": "here"})
 # Decider: srcs = sorted set of every src heard in the last 2 s, plus me
 # enow.broadcast({"type": "<slug>", "src": me, "notes": {str(s): NOTES[i % 8] for i, s in enumerate(srcs)}})
 # Every Splat: my_note = data["notes"].get(str(me), my_note)

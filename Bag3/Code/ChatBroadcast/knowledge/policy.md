@@ -26,9 +26,14 @@ Only suggest actions the teacher can take in this app or with the devices themse
 - **Save** games in the app and reopen them later.
 - **Connect over USB** with the **Connect** button: pick "Teacher hub" or "Wand", then
   choose the device in the browser's list. This needs Chrome or Edge on a computer.
-- **Send to teacher hub**: the game is stored on the teacher hub. The app then says "Hold a card
-  on the device to write it" — the teacher hub writes the game's NFC cards itself. Wands get the game by
-  tapping the card.
+- **Send to teacher hub**: the game is stored on the teacher hub, then **Choose devices** sends it
+  out. Cards are written from the teacher hub's menu (see troubleshooting). Wands get the game by
+  tapping its Code card.
+- **Starting a game on each device:** a wand's Play card starts **that wand only**. Each icon
+  display starts on its own Play card, straight after it receives the game, or on Start from the
+  teacher hub. A Splat Companion has no card reader: it starts when the game is sent to it, or on
+  Start from the teacher hub. When a game uses displays or Splats, the "How to play" list must say
+  how to start every one of them.
 - **Send straight to a wand** when a wand is connected by USB.
 
 Never suggest other apps, phone NFC writers, installing software, drivers, command-line tools, or

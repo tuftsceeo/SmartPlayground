@@ -25,8 +25,13 @@ wand.
 
 ## Writing cards
 
-Cards are written by the teacher hub, never by a phone or another app. After **Send to teacher
-hub**, the app says "Hold a card on the device to write it".
+Cards are written by the teacher hub, never by a phone or another app. After a game is sent, the
+app says it "is on the teacher hub" and offers **Choose devices** or **Done for now**. The teacher
+hub does **not** start writing cards by itself: holding a card on it then does nothing. To write a
+card, start from the teacher hub's menu:
+
+- **Box:** pick the game, then the card (Code or Play tag), then WRITE, and hold the card on it.
+- **Dial:** Tags, then the game, then All, Code or Play, and hold the card on it.
 
 | Teacher hub screen | Meaning |
 |---|---|
@@ -40,14 +45,14 @@ hub**, the app says "Hold a card on the device to write it".
 
 | What you see / hear | Meaning | What to do |
 |---|---|---|
-| **Red X flashes three times, with low beeps**, right after tapping a game card | The game could not start: the file has a mistake, or it is too big for the wand | Tell the assistant what happened. It will make a simpler or corrected version; send it again |
-| **Red X once**, after tapping the card that gets a new game | Getting the game failed | Tap the card again, closer to the teacher hub |
-| **Red wifi bars** while getting a game | No teacher hub answered: it is not sharing, or out of range | On the teacher hub, choose Share, then tap again, closer |
+| **Red X flashes three times, with low beeps**, right after tapping a card | Either the game is not on this wand ("not installed"), or it is on the wand but could not start. Any short lowercase word on a card counts as a game name, so a game's own role or team card ("red", "caller") tapped while no game is running also gives this | First check the card: was it the game's Play card, and was the game sent to this wand? If a game's own cards give it, start the game first. If the right card still gives it, tell the assistant; the game needs a correction |
+| **Red X once, with low beeps**, after tapping the card that gets a new game | The game arrived but the wand's check found a mistake in it, or it is too big; the wand keeps its old copy. (Less often: the transfer was cut off.) | If it happens again after one more tap, tapping again will not help: tell the assistant, which will make a corrected or smaller version, then send it again |
+| **Red wifi bars** while getting a game | No teacher hub answered | Check, in order: (1) the teacher hub is on its menu, not on a card screen — its radio is off while it shows "Tap Tag Now", "Scanning", Read Card or Label Splat (Box) or Read, a scan or a write-all screen (Dial); go back to the menu. (2) The Code card was written by **this** teacher hub — a Code card works only with the device that wrote it; write a new one here. (3) The wand showed red bars straight away, before trying: turn the wand off and on. Then tap again, closer. There is no Share button; the teacher hub shares whenever it is on its menu |
 | **Orange wifi bars** while getting a game | The teacher hub answered but does not have that game | Check the right game was sent to it; tap again |
 | **Amber wifi bars** while getting a game | The teacher hub is busy serving other wands | Wait a moment and tap again |
-| **Green check** | New game received | Tap the game's card to play |
+| **Green check** | New game received; the game starts | If the game was sent from the teacher hub over the air, the wand may not recognise that game's Play card until it is turned off and on (not yet confirmed on hardware): if the card gives three red X, turn the wand off and on |
 | **Game suddenly stops** with no X and no special sound | The game hit a mistake while running (the wand shows nothing for this) | Tell the assistant what the children were doing when it stopped |
-| **Low beep** after tapping a card | The wand does not know that card, or that game is not on this wand | Check the card; send the game to this wand. A wand keeps only its three newest games, so a game sent a while ago may have been replaced — send it again |
+| **Low beep** alone after tapping a card | The wand does not know that card | Check the card. A wand keeps only its three newest games, so a game sent a while ago may have been replaced — send it again |
 | Middle lights **blink red** while idle | Battery is low | Charge the wand |
 | During start-up, a start-up light **flashes red twice and stays red**, and the wand goes no further | The card reader did not start | Turn the wand off and on; if it repeats, contact the team |
 
@@ -61,7 +66,8 @@ When a wand is on, a short row of lights shows each start-up step. This is norma
 | "Starting" | Turning on or restarting — normal after a game is sent |
 | "No Game Loaded Yet" | No game has been sent yet |
 | "Sharing …", "Pickups: N" | Wands can get the game now; N wands have got it |
-| "No Game to Serve" (red) | Share was chosen but there is no game on the teacher hub — send one first |
+| "No Game to Serve" (red) | There is no game on the teacher hub — send one first |
+| "Tap Tag Now", "Scanning", Read Card, Label Splat (Box); Read, scan, write-all (Dial) | Waiting for a card. The radio is **off** on these screens: wands cannot get games and Start/Stop do not reach devices until you go back to the menu |
 | "Sending 2/5" in the top line, or a ring filling with "2 of 5 updated" | Sending a game to wands. The count includes wands that did not get it; the final count stays for about three seconds |
 
 When a wand cannot get a game, the teacher hub shows no error; the "Pickups" count just does not go up. Look at the wand instead (red X or wifi bars, above).
