@@ -22,6 +22,10 @@ Line commands in, and the line that ends each one:
                              game: pauses, piano or lights; n: Splats in the game;
                              after T <ticks_us> (tap) and R <ticks_us> <colour>
                              (reaction) lines for the Splat <watch>, -1 for none
+  real <game> <quiet_s> <first_s> <max_s>    X {json}    a person presses (press_test.py).
+                             After B <ms> <unit> <3, 5 or 6> <0 or 1> (the Splat's own
+                             message, before the driver; see PressLog) and G <ms> <unit> (press seen by
+                             the game) lines. Ends quiet_s after the last press.
   quit                       Q           disconnects every Splat
 """
 
@@ -32,6 +36,7 @@ import random
 import select
 import sys
 import time
+from array import array
 
 import machine
 import ubluetooth
@@ -46,6 +51,51 @@ CONNECT_MS = 60000
 NO_MORE_MS = 15000              # give up on further Splats this long after the last one
 
 
+class PressLog:
+    """The Splats' own button messages, noted in the Bluetooth interrupt before the
+    driver sees them: every change of state, separately for 03 messages, 05 answers, and
+    answers that two in a row agree on (6), with the time of the first. One answer can be
+    old: asked before a release and delivered after it.
+    All its memory is taken before a set starts."""
+
+    def __init__(self, conns, size=2000):
+        self.unit_of = {c: i for i, c in enumerate(conns)}
+        self.size = size
+        self.t = array("i", [0] * size)
+        self.what = array("B", [0] * size)      # unit * 8 + (0: 03, 2: 05, 4: agreed) + down
+        self.was = array("B", [0] * (4 * len(conns)))
+        self.since = array("i", [0] * len(conns))       # when the present 05 state was first heard
+        self.n = self.lost = self.presses = 0
+        self.pressed_at = 0
+
+    def note(self, c, kind, down):
+        u = self.unit_of.get(c)
+        if u is None:
+            return
+        now = time.ticks_ms()
+        if kind == 3:
+            self.add(4 * u, now, down)
+        elif self.was[4 * u + 1] == down:
+            self.add(4 * u + 2, self.since[u], down)    # a second answer agrees
+        else:
+            self.since[u] = now
+            self.add(4 * u + 1, now, down)
+
+    def add(self, k, t, down):
+        if self.was[k] == down:
+            return
+        self.was[k] = down
+        if down and k & 3 != 1:
+            self.presses += 1
+            self.pressed_at = time.ticks_ms()
+        if self.n >= self.size:
+            self.lost += 1
+            return
+        self.t[self.n] = t
+        self.what[self.n] = 2 * k + down
+        self.n += 1
+
+
 class Radio:
     """Stands in for ubluetooth.BLE(). See the top of the file."""
 
@@ -57,6 +107,8 @@ class Radio:
         self.down = {}          # connection -> made-up button state
         self.tx = {}            # connection -> handle commands go to
         self.asked = {}         # connection -> button state at each unanswered readSwitches
+        self.addr = {}          # connection -> address, to keep left and right the same Splats
+        self.real = None        # a PressLog while a person presses
         self.drops = 0          # links lost since load(): any one spoils the cases after it
         self.clear()
 
@@ -82,6 +134,7 @@ class Radio:
     def _irq(self, event, data):
         if event == 7:
             self.conns.append(data[0])
+            self.addr[data[0]] = bytes(data[2])
             self.down[data[0]] = 0
             self.asked[data[0]] = []
         elif event == 8:
@@ -93,6 +146,11 @@ class Radio:
             c, raw = data[0], bytes(data[2])
             if c not in self.asked:
                 return
+            if self.real:           # a person presses: the driver gets the message as it came
+                for i in range(0, len(raw) - 2, 3):
+                    if raw[i] == 3 or raw[i] == 5:
+                        self.real.note(c, raw[i], 1 if raw[i + 2] & 0x0F else 0)
+                return self.handler(event, data)
             out = b""
             for i in range(0, len(raw) - 2, 3):
                 if raw[i] == 5:
@@ -318,6 +376,89 @@ class Tester:
             print("R %d %s" % (t, colour))
         print("X " + json.dumps(out))
 
+    # ─── A person presses ─────────────────────
+
+    def react(self, mode, what, u):
+        """The same commands as Splat Piano in case(): keep them the same."""
+        if what == "press":
+            if mode == "pauses":
+                u.off()
+                time.sleep_ms(150)
+                u.note("note_c", hold=True)
+                time.sleep_ms(30)
+            else:
+                u.note("note_c", hold=True)
+            u.color("turnred")
+        elif mode == "piano":
+            u.note_off()
+            u.color("turnoff", "outer")
+
+    def real(self, mode, quiet_s, first_s, max_s):
+        n = len(self.conn_of)
+        if self.radio.drops or n < 2:
+            raise ValueError("a Splat link dropped, or fewer than 2 Splats")
+        self.group(n)
+        unit = [self.game.unit(i) for i in range(n)]
+        # By address, so left and right are the same two Splats with either driver.
+        order = sorted(range(n), key=lambda i: self.radio.addr[self.conn_of[i]])
+        for u in unit:
+            u.color("turnoff")
+        self.spin(500)
+        game_t, game_u, seen, missed = array("i", [0] * 1000), array("B", [0] * 1000), 0, 0
+        log = PressLog(self.conn_of)
+        gc.collect()
+        self.radio.clear()
+        unit[order[0]].color("turnblue")
+        unit[order[1]].color("turnyellow")
+        longest, end = 0, "drop"
+        t0 = first = time.ticks_ms()
+        self.radio.real = log
+        try:
+            while not self.radio.drops:
+                t = time.ticks_ms()
+                ev = self.poll()
+                if ev:
+                    if ev[1] == "press":
+                        if seen < len(game_t):
+                            game_t[seen], game_u[seen] = time.ticks_ms(), ev[0]
+                            seen += 1
+                        else:
+                            missed += 1
+                    self.react(mode, ev[1], unit[ev[0]])
+                time.sleep_ms(20)                   # Splat Piano's loop time
+                now = time.ticks_ms()
+                longest = max(longest, time.ticks_diff(now, t))
+                # Only the Splats' own messages count here: the driver may miss a press.
+                if not log.presses:
+                    first = now
+                    if time.ticks_diff(now, t0) > first_s * 1000:
+                        end = "nobody pressed"
+                        break
+                elif time.ticks_diff(now, log.pressed_at) > quiet_s * 1000:
+                    end = "quiet"
+                    break
+                elif time.ticks_diff(now, first) > max_s * 1000:
+                    end = "time limit"
+                    break
+        finally:
+            self.radio.real = None
+        r = self.radio
+        out = {"mode": mode, "splats": n, "left": order[0], "right": order[1], "end": end,
+               "log_lost": log.lost + missed, "drops": r.drops, "longest_loop_ms": longest,
+               "notes": r.count.get(NOTE_ON, 0), "colours": r.count.get(LED, 0),
+               "commands": sum(r.count.values()), "refused": r.refused, "recovered": r.recovered,
+               "closest_ms": r.closest}
+        for u in unit:
+            u.note_off()
+            u.color("turnoff")
+        self.spin(500)
+        for i in range(log.n):
+            w = log.what[i]
+            print("B %d %d %d %d" % (time.ticks_diff(log.t[i], t0), w >> 3, (3, 5, 6)[(w >> 1) & 3], w & 1))
+        for i in range(seen):
+            print("G %d %d" % (time.ticks_diff(game_t[i], t0), game_u[i]))
+        print("X " + json.dumps(out))
+
     # ─── Main loop ────────────────────────────
 
     def handle(self, line):
@@ -340,6 +481,8 @@ class Tester:
                 print("O show")
             elif c == "case":
                 self.case(a[1], *[int(x) for x in a[2:8]])
+            elif c == "real":
+                self.real(a[1], int(a[2]), int(a[3]), int(a[4]))
             elif c == "quit":
                 self.done = True
         except Exception as e:

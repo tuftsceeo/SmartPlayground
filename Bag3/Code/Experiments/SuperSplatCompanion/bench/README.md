@@ -15,7 +15,7 @@ button answers "down" every time it is asked, and is announced only when it chan
 
 ## Old driver against new, silent: `ab_test.py`
 
-**Status (2026-12-24):** tested off-device only. Not run on hardware.
+**Status (2026-12-24):** one full hardware run with 4 Splats, nothing missing: `runs/2026-12-24_161114_ab/`.
 
 **Question:** do the driver changes stop lost presses, with one Splat and with up to four?
 
@@ -47,6 +47,28 @@ It takes both driver versions from git by itself, and the summary names the comm
 | 4 | 234 of 320 lost | 201 of 320 | 189 of 320 | 0 of 320 |
 
 So with one Splat the pauses are most of the problem; with four, the waiting inside the driver is.
+
+## Real presses, silent: `press_test.py`
+
+**Status (2026-12-24):** tested off-device only. Not run on hardware.
+
+**Question:** does the driver lose presses that a person makes? `ab_test.py` cannot say: its taps are made up.
+
+```bash
+python3 press_test.py --c6 PORT --splats 4      # about 7 minutes, C6 and Splats only
+```
+
+- **The person** presses the blue Splat (left), then the yellow one (right), and so on to a count of 50, at a natural
+  quick pace. No repeat press if a light does not respond. When every Splat goes dark the set is over. The next one
+  starts by itself when blue and yellow come back. There are four sets.
+- **A StickS3 can beep the pace** (`--stick PORT`): four clicks, then a high beep for each left press, a low one for
+  each right press, a soft click to let go, and three long tones after 50. Park the Stick first, as in AUTO_RUN.md.
+  At a slow pace the old driver may lose few presses, so the run then says little about old against new.
+- **Do not say which driver is running** until all four are done. The program does not print it.
+- **Driver loss** compares the Splats' own messages, noted before the driver sees them, with what the game saw. The
+  person's count does not matter for it.
+- **Two presses in a row on one side** may be a miss before the driver, or a foot bouncing.
+- A set is void, and done once more, if a link drops, the log fills up or nobody presses for 3 minutes.
 
 ## Set up the laptop (once)
 
