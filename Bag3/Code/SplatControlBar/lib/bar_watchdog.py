@@ -70,7 +70,10 @@ def run(main, dog, on_crash=None):
         raise
     except BaseException as e:
         sys.print_exception(e)
-        _log(e)
+        try:
+            _log(e)
+        except Exception:        # no memory, for example: restart cleanly all the same
+            pass
     try:
         if on_crash:
             on_crash()

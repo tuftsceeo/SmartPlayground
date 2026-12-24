@@ -108,6 +108,9 @@ class Bus:
         d = self.devices.get(addr)
         if d is None or d.gone:
             raise OSError(19)
+        if d.glitches:
+            d.glitches -= 1
+            raise OSError(19)
         return d
 
     def writeto(self, addr, data):
@@ -122,6 +125,7 @@ class FakeTwist:
 
     def __init__(self):
         self.gone = False
+        self.glitches = 0        # this many bus errors, then fine again
         self.regs = bytearray(27)
         self.regs[0], self.regs[1], self.regs[2], self.regs[3] = 0x5C, 0, 1, 2
         self.at = 0
@@ -171,6 +175,8 @@ class FakePN532:
 
     def __init__(self):
         self.gone = False
+        self.glitches = 0        # this many bus errors, then fine again
+        self.bad_pages = 0       # this many page reads fail: the card is still moving
         self.silent = False      # answers on the bus but never gets ready
         self.card = None         # (uid bytes, 64 bytes) lying on the reader
         self.begins = self.searches = self.pages = 0
@@ -202,7 +208,8 @@ class FakePN532:
             self._searching = True
         elif cmd == 0x40 and d[8] == 0x30:
             self.pages += 1
-            if self.card is None:
+            if self.card is None or self.bad_pages:
+                self.bad_pages = max(0, self.bad_pages - 1)
                 self._reply(cmd, b"\x01", 30)
             else:
                 at = (d[9] - 4) * 4

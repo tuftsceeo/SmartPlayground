@@ -29,6 +29,9 @@ class Twist:
         self._flip = False
         self._doubt = False
         self._read_at = 0
+        self._was = False        # what the last read returned as pressed
+        self._clicked = False    # a click was dropped since the last edge
+        self._edge_at = None     # an edge this recent: the switch may still bounce
         self._color = None
         self._want = None
 
@@ -40,8 +43,13 @@ class Twist:
 
         The Twist flips its pressed bit on every edge instead of reading the
         switch, so one missed edge inverts it from then on. A click that
-        leaves the button "pressed" sooner than a finger can press again
+        leaves a pressed button "pressed" sooner than a finger can press again
         means that; the next read confirms it.
+
+        It does not filter bounce either, which looks like quick extra clicks.
+        A press edge missed at rest looks the same as a bouncing press, and
+        lasts until the next press. Then the button seems to be let go without
+        a click, which cannot happen, so that corrects it.
         """
         now = time.ticks_ms()
         try:
@@ -60,18 +68,19 @@ class Twist:
             return None
         raw = bool(d[0] & 2)
         count = d[4] | d[5] << 8
-        if not self.ok or self._count is None:
-            # First answer, or the first after a failure: nobody is pressing.
-            self.ok = True
+        self.ok = True
+        if self._count is None:
+            # First answer ever: nobody is pressing. Not after a dropout, which
+            # can fall in the middle of a press.
             self._count = count
             self._flip = raw
-            self._doubt = False
             self._read_at = now
             return 0, False, False
         steps = ((count - self._count + 0x8000) & 0xFFFF) - 0x8000
         self._count = count
         if abs(steps) > JUMP:
             steps = 0
+            self._flip = raw             # nobody is pressing, as at the start
         pressed = raw != self._flip
         quick = time.ticks_diff(now, self._read_at) < 60
         self._read_at = now
@@ -80,9 +89,24 @@ class Twist:
             if pressed and not clicked:
                 self._flip = not self._flip
                 pressed = False
-        elif clicked and pressed and quick:
-            self._doubt = True
-            pressed = False
+        if self._edge_at is not None:
+            if time.ticks_diff(now, self._edge_at) < cfg.KNOB_SETTLE_MS:
+                self._clicked = self._clicked or clicked
+                return steps, self._was, False
+            self._edge_at = None
+        if self._was and not pressed and not clicked and not self._clicked:
+            self._flip = not self._flip
+            pressed = True
+        if clicked and quick:
+            if not self._was:
+                clicked = False          # too short for a press: bounce
+            elif pressed:
+                self._doubt = True
+                pressed = False
+        if clicked or pressed != self._was:
+            self._edge_at = now
+            self._clicked = False
+        self._was = pressed
         return steps, pressed, clicked
 
 

@@ -86,7 +86,7 @@ class FakeBar:
         end = clock.ticks_add(clock.ticks_ms(), ms)
         while clock.ticks_diff(end, clock.ticks_ms()) > 0:
             self._step()
-        self._new = [e for e in self._new if e[0] not in ("press", "release")]
+        self._new = [e for e in self._new if e[0] != "press"]
 
     def ms(self):
         return clock.ticks_ms()

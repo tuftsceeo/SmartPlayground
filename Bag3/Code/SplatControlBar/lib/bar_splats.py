@@ -1,0 +1,261 @@
+"""
+bar_splats.py -- the bar's Splats: one radio, one spot per Splat
+================================================================
+NOT VERIFIED ON HARDWARE. Runs on the Bluetooth board. Uses the shared driver as
+it is (SplatCompanions/lib: ble_splat, splat_link, splat_api) and takes the place
+of its splat_hub, which stops searching while any Splat is connected.
+
+- A new Splat gets the lowest free spot, in the order they are found, and keeps
+  it. When it comes back it goes to that spot.
+- The radio searches as long as a Splat is missing or a free spot may be
+  filled, lightly while others are connected (bar_config SEARCH_LIGHT).
+- A connect starts only for a Splat heard a moment ago. A sleeping Splat sends
+  nothing, so it is never tried and holds nobody up. One connect at a time.
+- service() must run every loop, and never sleeps. next_press() hands out every
+  press and release, each Splat's in order. changes lists what happened to the
+  links, oldest first.
+
+The Bluetooth stack cannot search while a connect is pending, and reports a
+failed connect with an empty address, so this file remembers whose it was.
+"""
+
+import time
+
+import bar_config as cfg
+import splat_link
+from splat_api import Splat
+from splat_link import SplatLink, ST_CONNECTING, ST_SETTLING
+
+SEEN_MAX = 8        # adverts waiting for service()
+NOBODY = b"\0\0\0\0\0\0"
+
+
+class BarSplats:
+    def __init__(self, limit=cfg.SPLAT_LIMIT):
+        # The driver reads these when it uses them. This board runs nothing else.
+        splat_link.DIRECT_CONNECT_MS = cfg.CONNECT_MS
+        splat_link.CONNECT_TIMEOUT_MS = cfg.READY_MS
+        splat_link.RETRY_BACKOFF_MS = 0      # RETRY_MS here decides
+        self.links = [SplatLink() for _ in range(limit)]
+        self.splats = [Splat(link) for link in self.links]
+        for link in self.links:
+            link.scan_gate = self._may_connect
+        self.pairing = True          # may a new Splat take a free spot?
+        self.changes = []            # (spot, "new" | "back" | "lost")
+        self._was_ready = [False] * limit
+        self._worked = [False] * limit   # has been connected on this spot
+        self._tried = {}             # addr -> [ticks_ms of the last try, failures]
+        self._seen = []              # (addr, addr_type, ticks_ms), from the IRQ
+        self._heard = {}             # the same, by addr, for service()
+        self._go = None              # the link that may connect now
+        self._pending = None         # the link whose connect the radio still holds
+        self._pending_at = 0
+        self._loose = []             # connections nobody wants, to be closed
+        self._scan = None            # the running search's timing
+        self._scan_ends = 0          # "search done" messages still to come
+        self._scan_wait = 0
+        self._next = 0
+        self.closed = False
+        self._ble = self.links[0]._ble
+        self._ble.irq(self._irq)     # last: every SplatLink above set its own
+
+    # ─── For the main loop ────────────────────
+
+    def service(self):
+        now = time.ticks_ms()
+        while self._loose:
+            self._quietly(self._ble.gap_disconnect, self._loose.pop(0))
+        if (self._pending and not self._pending._connecting
+                and time.ticks_diff(now, self._pending_at) > cfg.CONNECT_MS + 1500):
+            self._pending = None         # the end of the connect was never reported
+        for spot, link in enumerate(self.links):
+            if (link.state == ST_CONNECTING and not link.connected
+                    and not link._connecting):
+                link._give_up(now)       # the radio's own timeout, or refused
+            self.splats[spot].service()
+            self._note_change(spot, link)
+        if not self.closed:
+            self._search(now)
+
+    def next_press(self):
+        """The next (spot, True for a press or False for a release), or None."""
+        n = len(self.links)
+        for k in range(n):
+            spot = (self._next + k) % n
+            ev = self.links[spot].next_event()
+            if ev is not None:
+                self._next = (spot + 1) % n
+                return spot, ev
+        return None
+
+    @property
+    def missing(self):
+        """Spots whose Splat is away."""
+        return [i for i, k in enumerate(self.links) if k.addr and not k.ready]
+
+    @property
+    def searching(self):
+        return self._scan is not None
+
+    def close_all(self, timeout_ms=1000):
+        """Let every Splat go, for a planned stop. One left connected stays that way
+        for minutes, and cannot be found. This one may wait."""
+        self.closed = True
+        self._stop_search()
+        for link in self.links:
+            link.close()
+        end = time.ticks_add(time.ticks_ms(), timeout_ms)
+        while time.ticks_diff(end, time.ticks_ms()) > 0:
+            while self._loose:
+                self._quietly(self._ble.gap_disconnect, self._loose.pop(0))
+            time.sleep_ms(1)
+
+    # ─── Links ────────────────────────────────
+
+    def _note_change(self, spot, link):
+        if link.ready == self._was_ready[spot]:
+            return
+        self._was_ready[spot] = link.ready
+        if link.ready:
+            self.changes.append((spot, "back" if self._worked[spot] else "new"))
+            self._worked[spot] = True
+            self._tried.pop(link.addr, None)
+        else:
+            self.changes.append((spot, "lost"))
+
+    def _may_connect(self, link):
+        return link is self._go
+
+    def _spot_of(self, addr):
+        for spot, link in enumerate(self.links):
+            if link.addr == addr:
+                return spot
+        return None
+
+    def _free_spot(self):
+        return self._spot_of(None)
+
+    def _search(self, now):
+        for spot, link in enumerate(self.links):
+            t = self._tried.get(link.addr)
+            if (t and t[1] >= cfg.NEW_TRIES and not self._worked[spot]
+                    and link.state not in (ST_CONNECTING, ST_SETTLING)):
+                link.addr = link.mac_address = None      # never worked: free the spot
+        seen, self._seen = self._seen, []
+        for addr, kind, t in seen:
+            self._heard[addr] = (kind, t)
+        for addr in list(self._heard):
+            if time.ticks_diff(now, self._heard[addr][1]) > cfg.HEARD_MS:
+                del self._heard[addr]
+        wanted = self.missing or (self.pairing and self._free_spot() is not None)
+        if not wanted:
+            self._stop_search()
+            return
+        if self._pending:
+            return                       # the radio cannot search now
+        if not any(k.state in (ST_CONNECTING, ST_SETTLING) for k in self.links):
+            addr = self._pick(now)
+            if addr:
+                self._connect(addr, now)
+                return
+        want = cfg.SEARCH_LIGHT if any(k.connected for k in self.links) else cfg.SEARCH_FULL
+        if self._scan and self._scan != want:
+            self._stop_search()
+        if not self._scan and time.ticks_diff(now, self._scan_wait) >= 0:
+            try:
+                self._ble.gap_scan(cfg.SEARCH_RUN_MS, want[0], want[1])
+                self._scan = want
+                self._scan_ends += 1
+            except OSError as e:
+                print(f"  [ERR] bar: search did not start: {e}")
+                self._scan_wait = time.ticks_add(now, 500)
+
+    def _pick(self, now):
+        """The heard Splat to connect to: missing ones first, then the one
+        whose last try is longest ago."""
+        best = None
+        for addr in self._heard:
+            spot = self._spot_of(addr)
+            if spot is None:
+                if not self.pairing or self._free_spot() is None:
+                    continue
+            elif self.links[spot].ready:
+                continue
+            t = self._tried.get(addr)
+            ago = time.ticks_diff(now, t[0]) if t else 1 << 28
+            rank = (spot is not None and self._worked[spot], ago)
+            if ago >= cfg.RETRY_MS and (best is None or rank > best[0]):
+                best = (rank, addr)
+        return best and best[1]
+
+    def _connect(self, addr, now):
+        spot = self._spot_of(addr)
+        kind = self._heard.pop(addr)[0]
+        if spot is None:
+            spot = self._free_spot()
+        link = self.links[spot]
+        link.addr, link._addr_type = addr, kind
+        link.mac_address = ":".join(["%02X" % b for b in addr])
+        t = self._tried.setdefault(addr, [now, 0])
+        t[0] = now
+        t[1] += 1
+        self._stop_search()
+        self._go = self._pending = link
+        self._pending_at = now
+        link.service(now)
+        self._go = None
+        if not link._connecting and not link.connected:
+            self._pending = None         # refused at once
+
+    def _stop_search(self):
+        if self._scan:
+            self._scan = None
+            self._quietly(self._ble.gap_scan, None)
+
+    def _quietly(self, call, arg):
+        try:
+            call(arg)
+        except OSError as e:
+            print(f"  bar: Bluetooth refused: {e}")
+
+    # ─── In the Bluetooth interrupt ───────────
+
+    def _irq(self, event, data):
+        if event == 5:               # an advert
+            addr = bytes(data[1])
+            for link in self.links:
+                if link.addr == addr:
+                    break
+            else:
+                if not self.pairing or self.links[0]._parse_adv_name(data[4]) != "Splat":
+                    return
+            for s in self._seen:
+                if s[0] == addr:
+                    return
+            if len(self._seen) < SEEN_MAX:
+                self._seen.append((addr, data[0], time.ticks_ms()))
+        elif event == 6:             # a search ended
+            self._scan_ends = max(0, self._scan_ends - 1)
+            if not self._scan_ends:
+                self._scan = None
+        elif event == 7:             # connected
+            link = self._pending
+            if link and link.addr == bytes(data[2]):
+                self._pending = None
+                if link.state == ST_CONNECTING:
+                    link._irq_handler(event, data)
+                    return
+            self._loose.append(data[0])      # too late, or never asked for
+        elif event == 8:             # disconnected, or a connect that failed
+            for link in self.links:
+                if link._conn_handle is not None and link._conn_handle == data[0]:
+                    link._irq_handler(event, data)
+                    return
+            if bytes(data[2]) == NOBODY and self._pending:
+                self._pending._connecting = False
+                self._pending = None
+        elif 9 <= event <= 18:
+            for link in self.links:
+                if link._conn_handle == data[0]:
+                    link._irq_handler(event, data)
+                    return

@@ -127,7 +127,7 @@ t.ub.tx.cut = True
 t.run(cfg.LINK_SILENT_MS - 300)
 check(t.a.up, "a short silence is no fault")
 t.run(400)
-check(not t.a.up and not t.a.send(L.CMD, b"x"), "1 s of silence takes the link down")
+check(not t.a.up and not t.a.send(L.CMD, b"x"), "3 s of silence takes the link down")
 t.ub.tx.cut = False
 t.fresh()
 t.run(400)
@@ -135,10 +135,47 @@ check(t.a.up and ("up", b"") in t.at_a and t.a.restarts == 0, "and it recovers w
 t.a.send(L.CMD, b"after")
 t.run(50)
 check([d for k, d in t.at_b if k == L.CMD] == [b"after"], "with nothing repeated")
-t.run(1500, b=False)
+t.run(cfg.LINK_SILENT_MS + 500, b=False)
 check(not t.a.up, "a hung board is noticed")
 
 leds = bytes(range(42))
+
+
+def busy_pair(ms, t, a=True, b=True):
+    """Both boards keep sending, as they do in play. Sends come before poll()."""
+    for i in range(ms // 5):
+        if a:
+            t.a.send(L.CMD, b"c", key="c")
+        if b:
+            t.b.send(L.EVENT, L.pack_event(0, True, i))
+            t.b.send_now(L.STATE, L.pack_state(i % 4, "ready", False, 0, leds))
+        t.run(5, a, b)
+
+
+stuck = []
+long = cfg.LINK_SILENT_MS + 500
+for how in ("from bluetooth", "from main", "both ways", "main hangs", "bluetooth hangs"):
+    for ms in (300, long):
+        for shift in range(0, 250, 50):
+            t = Pair().run(20)
+            busy_pair(500 + shift, t)
+            t.ub.tx.cut = how in ("from bluetooth", "both ways")
+            t.ua.tx.cut = how in ("from main", "both ways")
+            busy_pair(ms, t, how != "main hangs", how != "bluetooth hangs")
+            t.ua.tx.cut = t.ub.tx.cut = False
+            busy_pair(600, t)
+            t.fresh()
+            busy_pair(100, t)
+            if not (t.a.up and t.b.up and [k for k, d in t.at_a if k == L.EVENT] and [k for k, d in t.at_b if k == L.CMD]):
+                stuck.append((how, ms, shift))
+check(not stuck, f"after 50 cuts and hangs with both boards sending, the link is back within 0.6 s {stuck[:2] or ''}")
+t = Pair().run(20)
+t.fresh()
+for i in range(20):              # GAMES.md: a game may tick only once a second
+    t.run(1000, a=False)
+    t.a.send(L.CMD, bytes([i]))
+    t.run(30)
+check(len([k for k, d in t.at_b if k == L.CMD]) == 20, "a loop that comes by once a second loses no color")
 for spot, state, pressed, count, l in [L.unpack_state(L.pack_state(11, "ready", True, 300, leds))]:
     check((spot, state, pressed, count, l) == (11, "ready", True, 44, leds), "STATE carries one spot and its 14 LEDs")
 t = Pair().run(20)

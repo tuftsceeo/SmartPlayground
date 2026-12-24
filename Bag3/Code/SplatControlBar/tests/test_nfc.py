@@ -67,7 +67,7 @@ for text, want in (("splat-AB4200007EB6", "splat-ab4200007eb6"), ("getcode:jumpi
     b.pn.lift()
     b.run(2000)
     b.pn.put(text)
-    b.run(500)
+    b.run(1000)           # an unknown card is read three times
     check(b.got[-1] == want, f"card {text} gives {want}")
 
 b.pn.lift()
@@ -94,7 +94,7 @@ b.run(2000)
 b.mid = (b.pn.pages + 2, b.pn.lift)
 b.pn.put("jumpin")
 b.run(3000)
-check(b.cards.ok and b.got[n:] == [None], "a card pulled away mid-read gives no command")
+check(b.cards.ok and b.got[n:] == [], "a card pulled away mid-read gives nothing")
 b.pn.put("stop")
 b.run(600)
 check(b.got[-1] == "stop", "and the next card reads")
@@ -117,6 +117,36 @@ b.pn.silent = True
 b.gap = 0
 b.run(30_000)
 check(not b.cards.ok and b.gap < 2500, f"a silent reader blocks for at most {b.gap} ms, under the watchdog")
+for bad in (1, 2, 3):
+    b = Bar().run(100)
+    b.pn.bad_pages = bad
+    b.pn.put("jumpin")
+    b.run(1500)
+    if b.got != (["jumpin"] if bad < 3 else [None]):
+        break
+else:
+    bad = None
+check(bad is None, "a card whose first read fails is tried 3 times while it lies there, then counts as unknown")
+b = Bar()
+b.pn.glitches = 1                # at power-on
+b.run(100)
+b.pn.put("jumpin")
+b.run(400)
+check(b.got == ["jumpin"], "one bus error at power-on costs no card")
+b.pn.lift()
+b.run(2000)
+b.pn.glitches = 1                # and later
+b.run(50)
+b.pn.put("stop")
+b.run(400)
+check(b.got[-1] == "stop", "nor does one later")
+b.pn.lift()
+b.pn.gone = True
+b.run(300)
+n = b.pn.begins
+b.pn.gone = False
+b.run(3000)
+check(b.pn.begins == n and not b.cards.ok, "after a second failure it waits 5 s")
 b = Bar()
 b.pn.gone = True
 b.tw.turn(0)

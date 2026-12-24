@@ -59,6 +59,16 @@ ends(crash)
 check("w" not in opened, "the same crash again is not written again")
 calls.clear()
 check(ends(busy) == "reset", "a main loop that returns restarts the board")
+calls.clear()
+
+
+def full(e):
+    raise MemoryError
+
+
+keep, W._log = W._log, full
+check(ends(crash) == "reset" and calls == ["drop splats"], "no memory for the crash log: still drops the Splats and restarts")
+W._log = keep
 d = started()
 clock.sleep_ms(cfg.WATCHDOG_MS - 100)
 check(not WDT.now.expired(), "the watchdog waits 8 s")

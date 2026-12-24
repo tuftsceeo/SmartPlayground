@@ -106,13 +106,12 @@ class Link:
         self._expect = 0         # next sequence wanted from the other board
         self._sent_at = 0
         self._heard_at = time.ticks_ms()
-        self._wrote_at = None
+        self._hello_at = None
 
     # ─── Sending ───
 
     def _write(self, kind, seq, data):
         self.uart.write(frame(kind, seq, data))
-        self._wrote_at = time.ticks_ms()
 
     def send(self, kind, data, key=None):
         """Queue a message that must arrive. One with the same key that has not
@@ -141,6 +140,7 @@ class Link:
         return len(self._queue)
 
     def _hello(self):
+        self._hello_at = time.ticks_ms()
         self._write(HELLO, 0, bytes([
             VERSION, self.limit, self.boot & 255, self.boot >> 8,
             self.peer_boot & 255, self.peer_boot >> 8]))
@@ -215,7 +215,8 @@ class Link:
             self._write(ACK, self._expect, b"")
         if self.up:
             self._pump(now)
-        if self._wrote_at is None or time.ticks_diff(now, self._wrote_at) >= cfg.LINK_HELLO_MS:
+        # Never skipped for other traffic: a board that is down comes back up only by a HELLO.
+        if self._hello_at is None or time.ticks_diff(now, self._hello_at) >= cfg.LINK_HELLO_MS:
             self._hello()
         return out
 

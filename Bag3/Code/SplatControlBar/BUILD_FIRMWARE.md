@@ -38,9 +38,8 @@ On macOS or Linux, with git, cmake, ninja and Python 3 installed. Use a folder w
    REPO=~/SmartPlayground
    source esp-idf/export.sh
    cd micropython/ports/esp32
-   ARGS="BOARD=SPLAT_BAR_BT BOARD_DIR=$REPO/Bag3/Code/SplatControlBar/firmware/SPLAT_BAR_BT"
-   make $ARGS submodules
-   make $ARGS
+   make BOARD=SPLAT_BAR_BT BOARD_DIR="$REPO/Bag3/Code/SplatControlBar/firmware/SPLAT_BAR_BT" submodules
+   make BOARD=SPLAT_BAR_BT BOARD_DIR="$REPO/Bag3/Code/SplatControlBar/firmware/SPLAT_BAR_BT"
    ```
 
 4. Check that both settings took. Each line must end in 12:

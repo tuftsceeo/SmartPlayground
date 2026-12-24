@@ -1,24 +1,29 @@
 # What else must change for the bar
 
-**A list only. None of this is changed yet.** Paths are under `Bag3/Code/`.
+**Session: Splat Bar. A list only; none of this is changed yet.** Paths are under `Bag3/Code/`. **Not ready to build on:** the relay messages and the bar's game type are designed, not coded or tested (updated 2026-12-24).
 
 ## Wands (`Wand Module/`)
 
+- **Undecided, for the user:** every wand near a bar, not only those that use it, may need to skip bar messages inside `poll()`. Otherwise the Dial's Start can come late or get lost (`SPEC.md` section 3, `REVIEW.md` D1).
 - **Add `lib/splat_bar.py`,** loaded only by games that use the bar. It finds a bar, asks, sends commands, repeats, turns `bar_state` into press and release, and frees the Splats at the end. It also does the wand side of bar games: `bar_in`, role, state.
 - **Register the bar with ESP-NOW directly,** as `lib/narrator_link.py` does. **Not with `ESPNowManager.add_peer()`:** `main.py` sends "stop" to that list at every game switch, which would stop the bar for everyone.
 - **Don't use `send_to()`:** it reports success even when nobody answered.
 - **No change** to `main.py` or `espnow_manager.py`. Wands without the library get bar messages as `"raw"` and existing games ignore them.
 - **Reflash** every wand that should use the bar.
 
-## Broadcast Dial and Box
+## Broadcast Dial, Box and CrowPanel
 
 - **`code_sender.py` (two copies):** `ROLE_FILES` gets `"splat_bar": ("_bar", False)`.
 - **`bdial_server.py`, `bbox_server.py`:** `STAGING_SUFFIXES` gets `_bar.py`.
 - **`BDialFirmware/game_upload.py`:** `STAGED` gets `_bar`.
 - **Fleet screens:** show kind `splat_bar`. Not checked yet: every place that filters or labels by kind, and the M5Paper Remote's label.
-- **Sending a game** to wands and bar is one push: `<slug>.py` and `<slug>_bar.py`. A no-wand game has only the second. Not checked yet: whether both hubs can push and start a game that has no wand file.
+- **Sending a game** to wands and bar is one push: `<slug>.py` and `<slug>_bar.py`. A no-wand game has only the second.
+- **No-wand bar games need two things on the hub.** Without both, sending one returns `unknown_slug` (`REVIEW.md` D6, reproduced on code without `ed8c249c`). First, `ed8c249c` (Teacher App's note), which lists a game that has no wand file. Second, `_bar` in the lists above **and** in the `('', '_icon', '_splat')` tuples that commit adds: `bdial_server.py:353,541` and `bbox_server.py:470,601`. Read in the code, not run. Each device type must be sent only its own file: not checked.
+- **CrowPanel:** a hub too, so the same three lists. Its code is not checked yet.
 
 ## ChatBroadcast
+
+Teacher App plans that its device list accepts unknown device types, and nothing else from here. Knowledge Sync owns `js/roles.js`, `js/upload.js`, `js/prompt/` and `knowledge/`.
 
 - **`js/roles.js`:** a `bar` role: suffix `_bar`, hub type `splat_bar`, `play(bar)`.
 - **`js/upload.js`:** check the new signature, a 20 KB limit, and refuse `time.sleep`, bare `except:`, `soundOff` and `allTasksOff`. Reserve every `bar_` message type.
@@ -37,11 +42,12 @@
 
 | Module | Change |
 |---|---|
-| `bar_config.py` | New: relay times and group rules. `MENU`: "match" becomes "move" and "free" |
+| `bar_splats.py` (new) | Built for 4. Next: 12 spots, saved addresses, the serial link |
+| `bar_config.py` | Has the search times and the 60 s hold. New: other relay times and group rules. `MENU`: "match" becomes "move" and "free" |
 | `bar_knob.py`, `test_knob.py` | "match" by card becomes "move" by turning. `card()` goes away |
 | `bar_lights.py` | Small: the "matching" flag now shows a holder's Splats |
 | `bar_link.py` | Small: packing of `CMD` is not written yet |
-| `bar_nfc.py`, `bar_watchdog.py` | None |
+| `bar_nfc.py`, `bar_watchdog.py` | None. Bug Review's findings B1-B8 are fixed |
 | `SPLAT_BAR_BT` firmware | None |
 
 ## Old companion code the bar uses
@@ -50,5 +56,20 @@ From `SplatCompanions/`. Nothing is deleted.
 
 - **Reused as it is, main board:** `lib/pn532.py`, `lib/nfc_reader.py`, `lib/espnow_manager.py`, `lib/espnow_code.py`, `game_store.py`, `device_cfg.py`, and the names in `lib/splat_api.py`. `lib/hubtype.py` needs a `splat_bar` entry.
 - **Reused as it is, Bluetooth board:** `lib/ble_splat.py`, `lib/splat_link.py`, and the `Splat` class of `lib/splat_api.py`.
-- **Needs work:** `lib/splat_hub.py` stops at 4 Splats and searches only while none is connected.
+- **Replaced for the bar only:** `lib/splat_hub.py`, by `bar_splats.py`. See below.
 - **Not used:** `main.py`, `mini_splat.py`, `splat_piano.py`, `jumpin.py`, `stubs.py`, the capsule reader files, `leds.py`, and the battery files.
+
+## Where the bar differs from the shared Splat driver
+
+The shared files are unchanged. `bar_splats.py` does these things its own way:
+
+| Shared `splat_hub.py` and `splat_link.py` | The bar |
+|---|---|
+| Searches only while no Splat is connected | Searches during play |
+| Tries a lost Splat blindly, up to 20 s at a time, while others wait | Connects only to one it has just heard, 2 s at most |
+| Finds a failed connect by the Splat's address. The stack reports an empty address, so the link waits for its own timer (10.5 s) | Remembers whose connect was running |
+| A connect that completes just after it was given up is not closed | Closes it |
+
+- **How:** it sets three timing constants of `splat_link` when it starts, on the Bluetooth board only.
+- **Also theirs:** a card lifted during a read can give a shortened game name, such as `getcode:jum` (`lib/nfc_reader.py:346,430`, `REVIEW.md` O1).
+- **For whoever owns the companions:** rows 3 and 4 come from reading the code and MicroPython's source. Not seen on hardware.

@@ -11,6 +11,19 @@ SPOTS = 12
 # Splats the second board may hold. 4 = stock MicroPython; 12 needs the custom
 # firmware (BUILD_FIRMWARE.md). The board reports it in HELLO.
 SPLAT_LIMIT = 4
+# Search for missing Splats, as (interval, window) in microseconds: how often the
+# radio listens and for how long. LIGHT is used while any Splat is connected.
+SEARCH_FULL = (30_000, 30_000)
+SEARCH_LIGHT = (100_000, 30_000)
+SEARCH_RUN_MS = 10_000  # one search; the next starts by itself
+HEARD_MS = 1000         # connect only to a Splat heard within this time
+CONNECT_MS = 2000       # the radio gives up a connect after this
+READY_MS = 5000         # connected but not usable after this: try again
+RETRY_MS = 1000         # before the same Splat is tried again; others go first
+NEW_TRIES = 3           # a new Splat that never works loses its spot after this
+
+# ─── Relay (not built yet) ────────────────────
+RELAY_HOLD_MS = 60_000  # a silent wand keeps its Splats this long
 
 # ─── Main board pins ──────────────────────────
 LED_PIN = 0
@@ -24,8 +37,8 @@ LINK_TX = 16
 LINK_RX = 17
 LINK_BAUD = 921_600
 LINK_RESEND_MS = 40
-LINK_HELLO_MS = 250     # send HELLO when nothing else went out for this long
-LINK_SILENT_MS = 1000   # nothing heard for this long: link down, bar fault
+LINK_HELLO_MS = 250     # HELLO goes out this often, whatever else is sent
+LINK_SILENT_MS = 3000   # nothing heard for this long: link down, bar fault
 LINK_RX_BUFFER = 4096   # about 44 ms of a full wire: rides out a card page or an LED write
 LINK_WINDOW = 8         # messages sent ahead of their acknowledgment
 LINK_QUEUE_MAX = 64
@@ -63,6 +76,7 @@ ERROR_STAGGER_MS = 100          # shift per spot, so 12 errors never look like a
 
 # ─── Knob ─────────────────────────────────────
 KNOB_POLL_MS = 10
+KNOB_SETTLE_MS = 30     # after an edge, others this soon are the switch bouncing
 DOUBLE_PRESS_MS = 400   # second press within this of the first: menu
 HOLD_MS = 2000          # stop the game and clear every Splat
 KNOB_TIMEOUT_MS = 10_000
@@ -74,5 +88,6 @@ MENU_START = "match"    # shown first; a stray press here frees nothing
 # ─── NFC reader ───────────────────────────────
 CARD_AGAIN_MS = 1500    # the same card counts again after this long away
 CARD_LOOK_MS = 200      # pause between looks while a card lies on the reader
+CARD_TRIES = 3          # reads of a card that gives no command, before it counts as unknown
 READER_REFRESH_MS = 10_000   # restart a search that has found nothing
-READER_RETRY_MS = 5000  # between attempts to wake a reader that failed
+READER_RETRY_MS = 5000  # between attempts to wake a reader that failed twice

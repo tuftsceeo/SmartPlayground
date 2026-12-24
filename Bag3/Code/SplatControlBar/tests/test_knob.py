@@ -176,4 +176,78 @@ b.run(20)
 at = b.menu.pointer
 b.turn(1)
 check(b.menu.pointer == (at + 1) % 12, "the step count may roll over")
+
+# The switch may bounce: extra edges as it closes or opens. Not measured yet.
+for where in ("press", "release", "both"):
+    for split in range(3):       # edges that fall before the next read
+        b = Bar().turn(1)
+        for _ in range(3):
+            for edge, end in ((b.hw.press, "press"), (b.hw.release, "release")):
+                edges = [edge]
+                if where in (end, "both"):
+                    other = b.hw.release if edge == b.hw.press else b.hw.press
+                    edges = [edge, other, edge]
+                for i, e in enumerate(edges):
+                    if i and i == split:
+                        b.run(cfg.KNOB_POLL_MS)
+                    e()
+                b.run(80 if end == "press" else 600)
+        if b.menu.mode != "select" or b.picks() != [0] or b.did():
+            break
+    else:
+        continue
+    break
+else:
+    where = None
+check(where is None, "a bouncing press or release counts once")
+b = Bar().turn(1)
+b.hw.press()
+b.hw.release()
+b.hw.press()
+b.run(2100)
+b.hw.release()
+b.run(600)
+check(b.did() == [("stop_clear",)], "holding still stops the game when the press bounced")
+b = Bar().turn(1).click()
+b.hw.press()
+b.hw.release()
+b.hw.press()
+b.run(80)
+b.hw.release()
+b.run(120).click()
+check(b.menu.mode == "menu" and b.picks() == [0], "a double press works when it bounces")
+
+b = Bar().turn(1)
+b.hw.lose_edge()                 # the press goes unseen, so the release leaves "pressed" set
+b.click(after=3000)
+n = len(b.did())
+for _ in range(5):
+    b.click(after=3000)
+check(n <= 1 and not b.did(), "after a lost press edge, at most one false hold: the next press corrects it")
+
+# A short loss of the Twist, 100 ms, at any point of a press.
+for at in range(0, 200, 10):
+    b = Bar().turn(1)
+    b.hw.press()
+    b.run(at)
+    b.hw.gone = True
+    b.run(50)
+    if at < 80:
+        b.hw.release()
+    b.run(50)
+    b.hw.gone = False
+    b.run(30)
+    if at >= 80:
+        b.hw.release()
+    b.run(4000)
+    if b.did():
+        break
+    b.turn(1)
+    seen = b.picks()
+    b.click()
+    if b.did() or b.picks() == seen:
+        break
+else:
+    at = None
+check(at is None, "a 100 ms dropout in a press never stops the game, and the next press works")
 done("knob")

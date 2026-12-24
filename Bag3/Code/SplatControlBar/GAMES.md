@@ -22,7 +22,7 @@ A game is one file, `<slug>_bar.py`, with `play(bar)`. It runs all 12 Splats. `b
 | `spots()`, `pressed(spot)` | Connected spots; is this one held down |
 | `color(spots, name, part=None)` | `part`: inner, outer, left, right. The bar sends the last color again after a dropout |
 | `sound(spots, name)`, `note(spots, name, hold=False)`, `note_off(spots)` | Names as in `splat_api.py` |
-| `wait(ms)` | A pause: presses in it are dropped, other events kept |
+| `wait(ms)` | A pause. Presses in it are dropped; releases and all other events are kept, so a `release` can come without its `press` |
 | `ms()` | The clock |
 | `wands()`, `role(wand)` | Who is here, in order of arrival |
 | `deal(wand, roles)`, `set_role(wand, role)` | Evens out teams; or you choose. A wand keeps its role if it restarts |

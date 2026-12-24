@@ -60,6 +60,8 @@ class CardReader:
         self._at = None
         self._uid = None
         self._seen_at = 0
+        self._tries = 0          # reads left for the card on the reader
+        self._fails = 0          # failures since the reader last answered
 
     def _go(self, step):
         self._step = step
@@ -69,20 +71,21 @@ class CardReader:
         """(text, uid) once per tap, else None. text is None for a card with no
         known command. Call every loop pass."""
         now = time.ticks_ms()
-        waited = cfg.READER_RETRY_MS if self._at is None else time.ticks_diff(now, self._at)
+        waited = 0 if self._at is None else time.ticks_diff(now, self._at)
         try:
             return self._poll(now, waited)
         except (OSError, RuntimeError) as e:
             if self.ok:
                 print(f"nfc: reader failed: {e}")
             self.ok = False
+            self._fails += 1
             self._go("off")
             return None
 
     def _poll(self, now, waited):
         nfc = self.nfc
         if self._step == "off":
-            if waited < cfg.READER_RETRY_MS:
+            if self._fails > 1 and waited < cfg.READER_RETRY_MS:
                 return None
             nfc.begin()
             self.ok = True
@@ -95,6 +98,7 @@ class CardReader:
         elif self._step == "ack":
             if nfc.ready():
                 nfc._read_ack(timeout=0)
+                self._fails = 0
                 self._go("search")
             elif waited > 500:
                 raise RuntimeError("no ACK")
@@ -116,11 +120,15 @@ class CardReader:
         same = uid == self._uid and time.ticks_diff(now, self._seen_at) < cfg.CARD_AGAIN_MS
         self._uid = uid
         self._seen_at = now
-        if same:
+        if not same:
+            self._tries = cfg.CARD_TRIES
+        if not self._tries:
             self._go("pause")
             return None
         nfc.keep(found)
         text, uid = self.reader.read_command(on_progress=self._progress)
         self._seen_at = time.ticks_ms()
         self._go("pause")
-        return text, uid
+        # A card still moving often fails its first read.
+        self._tries = 0 if text else self._tries - 1
+        return None if self._tries else (text, uid)
