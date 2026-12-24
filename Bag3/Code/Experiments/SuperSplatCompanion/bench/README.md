@@ -10,7 +10,8 @@ Tested off-device with made-up data only. **Nothing here has run on hardware.**
 
 **To check what the Splat says about its real button,** a person runs `python3 button_test.py --c6 PORT`
 (about 1.5 minutes, C6 and Splat only) and follows the Splat's lights: blue, tap 5 times; green, press and hold
-until dark. Not run on hardware yet.
+until dark. First good run: `runs/2026-12-23_185717_button/`. A held
+button answers "down" every time it is asked, and is announced only when it changes.
 
 ## Set up the laptop (once)
 

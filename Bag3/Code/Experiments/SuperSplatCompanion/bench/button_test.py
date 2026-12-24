@@ -97,7 +97,7 @@ def report(marks, replies, react_s=REACT_S):
     _, a, b, _ = at["hold, not asking"]
     own = [t for t, k, d in st if k == 3 and d and a <= t < b]
     lines.append("- **Held, not asking:** %d messages saying down came by themselves%s." % (
-        len(own), "" if len(own) < 2 else ", so the Splat repeats them"))
+        len(own), "" if len(own) < 2 else " (partial presses change the value: see the raw log)"))
     for name in ("gap 2", "end"):
         _, a, b, _ = at[name]
         late = [d for t, k, d in st if k == 5 and a + 2 <= t < b]
