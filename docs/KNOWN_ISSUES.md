@@ -314,10 +314,10 @@ Results and logs:
   reproduced.**
   - The button state is `bool(value & 0x0F)`, so one stuck pad reads as permanently pressed.
     There is no learned resting state.
-  - `SplatLink._debounce` swaps out `_raw_q` in two statements, so an edge appended by the BLE
-    task in between is lost. `_irq_raw` has already moved, so readSwitches does not recover it.
+  - Resolved 2026-12-24: a button change lost between the BLE task and `SplatLink._debounce` is
+    recovered from the latest state, and `readSwitches` replies (`05 00 xx`) are read.
   - `_process_notification` indexes `buffer[11]` on an 11-byte notification and `buffer[10]` on a
-    10-byte one (IndexError in the IRQ), and `data[0]` on an empty one.
+    10-byte one (IndexError in the IRQ). An empty one is ignored since 2026-12-24.
   - Commands are written with `gattc_write` mode 0, for which `_IRQ_GATTC_WRITE_DONE` is not
     raised. `_write_errors` stays 0.
   - The notification subscription is a mode-0 write to `_rx_char_handle + 1`, and nothing

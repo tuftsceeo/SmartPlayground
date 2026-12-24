@@ -1,12 +1,14 @@
 ---
 title: Splat soundOff and allTasksOff are persistent mutes
 date: 2026-12-03
-status: fixed in all Bag3 splat_api copies (SplatCompanions, Wand Module, Stations/SplatCompanion, Experiments/SplatAuthoringRows, Simulator/vendor); SplatCompanions cannot send either command since 2026-12-23; Bag2 open
+status: fixed in all Bag3 splat_api copies (SplatCompanions, Wand Module, Stations/SplatCompanion, Experiments/SplatAuthoringRows, Simulator/vendor); no live Bag3 driver can send either command since 2026-12-24; Bag2 open
 devices: [Splat (OpenSplat BLE), Mini Splat companion (ESP32-C6)]
 components: [splat_api, ble_splat, Splat Piano]
 code:
   - Bag3/Code/SplatCompanions/lib/splat_api.py
   - Bag3/Code/SplatCompanions/lib/ble_splat.py
+  - Bag3/Code/lib/ble_splat.py
+  - Bag3/Code/Stations/SplatCompanion/Companion/lib/ble_splat.py
   - Bag3/Code/Wand Module/lib/splat_api.py
   - Bag3/Code/Stations/SplatCompanion/Companion/splat_api.py
   - Bag3/Code/Simulator/vendor/lib/splat_api.py
@@ -60,7 +62,7 @@ Both agree that notes are muted. The rule is the same either way: never send it.
 ## Fix
 
 `SplatCompanions/lib/splat_api.py`: `note_off()` sends noteOff only, and `off()` is gone
-(2026-12-23). `SplatCompanions/lib/ble_splat.py` has neither command, and its low-level write
+(2026-12-23). The three live copies of `ble_splat.py` have neither command, and their low-level write
 refuses 02 00 and 04 00. setVolume is sent on every connect
 (`/splat_volume.txt` on the companion overrides 255 for bench testing). Held notes:
 `note(name, hold=True)` plus `note_off()`.

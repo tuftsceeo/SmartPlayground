@@ -68,8 +68,9 @@ are tested off-device only (`tests/test_companion.py`).**
   - **`waiting(color="turnblue")`**: one lit LED steps around the inner ring every `SPIN_MS`
     (400 ms), two `setLEDs` writes a step, from `poll()`; any `color`/`sound`/`note`/`play` stops
     it. Games call it so a Splat is never dark while it waits for a press (user 2026-12-03).
-- **`lib/ble_splat.py` is not a byte copy** of `Bag3/Code/lib/ble_splat.py`: it has no `soundOff`
-  or `allTasksOff`, and `_write_command` refuses their codes (02 00, 04 00), which mute a Splat
+- **`lib/ble_splat.py`** differs from `Bag3/Code/lib/ble_splat.py` only in printing send errors when
+  verbose. Neither has `soundOff` or `allTasksOff`, and `_write_command` refuses their codes
+  (02 00, 04 00), which mute a Splat
   (`known_issues/2026-12-03-splat-soundoff-alltasksoff-mute.md`).
 - The Simulator's companion vendors `lib/splat_api.py` (`Simulator/tools/sync_sources.py`).
 - `nfc_reader.py` / `pn532.py` are carried only because `game_store.py` imports from

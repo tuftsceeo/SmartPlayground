@@ -225,6 +225,22 @@ possible cause of the 12-04 trouble. It is not proven.
 
 ## 4. Driver copies
 
+> **Update, 2026-12-24** (`claude/splat-library-cleanup`). The tables below describe the code as audited.
+>
+> | Live Bag3 copy | `05 00 xx` replies read | `soundOff` / `allTasksOff` | `off()` |
+> |---|---|---|---|
+> | `SplatCompanions/lib/` | Yes | Removed; codes refused | Removed |
+> | `Bag3/Code/lib/ble_splat.py` | Yes | Removed; codes refused | Never had one |
+> | `Stations/SplatCompanion/Companion/` | Yes | Removed; codes refused | Still in its `splat_api.py`, used by its own games |
+> | `Wand Module/lib/splat_api.py` | No driver here | None | Removed |
+>
+> Not changed: Bag1, Bag2, `Live_Page/`, `wand_backups/` and `Experiments/`.
+>
+> **Seen on hardware** (`claude/super-splat-bench-results`, commit `e6bad6e9`): with the button held for
+> 10 s, every reply said pressed (`05 00 0F`), and after each release every reply said up. The low 4 bits
+> also take partial values; any non-zero value is a press. One message joined a reply and a change
+> (`05 00 02 03 00 02`). These are bench recordings; the changed driver itself has not run on hardware.
+
 ### `splat_api.py`
 
 | Copy | Live? | Note bytes | Hold and `note_off()` | soundOff / allTasksOff |
