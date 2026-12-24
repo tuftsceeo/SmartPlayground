@@ -1,8 +1,8 @@
 # Splat control bar: spec
 
-**NOT VERIFIED ON HARDWARE.** Started from `9b3310b1`; nothing is built. *Est.* marks my own unmeasured numbers.
+**NOT VERIFIED ON HARDWARE.** Started from `9b3310b1`. Built and tested off-device only: lights, knob, card reader, serial link, watchdog (`lib/`, `tests/`). **Section 2 waits for your OK.** *Est.* marks unmeasured numbers.
 
-**Wiring conflict:** your wiring stands, but the icon display's I2C code can't be reused as is. It tries SDA on GPIO16 first, the bar's UART TX. The bar uses only 22/23. The driver board's Grove LED output is also GPIO23 (the bar's SCL): leave it empty.
+**Wiring:** use only GPIO22/23 for I2C (the icon display's code tries GPIO16, the bar's UART). The driver board's Grove LED output is also GPIO23: leave it empty.
 
 ## 1. States and knob
 
@@ -10,38 +10,40 @@
 |---|---|---|---|---|
 | Idle or game | Rings mirror Splats, dots show battery | Enter knob mode | Enter knob mode | Stop game, clear all |
 | Knob mode | Pointer blinks white, picks steady white, real Splat blinks | Move pointer | Pick or unpick | Same |
-| Menu (two presses in 0.4 s) | Knob's own light shows the action | Disconnect, reset, match, cancel | Do it to the picks, or the pointer | Same |
-| Match | Picks blink white | Cancel | Cancel | Same |
+| Menu (two presses in 0.4 s) | Knob's own light shows the action | Choose match, cancel, disconnect or reset | Do it to the picks, or the pointer | Same |
+| Match | Picks blink white, waiting for a card | Cancel | Cancel | Same |
 | Bar fault | All dots double-blink purple | None | None | None |
 
-Knob mode, menu and match end after 10 s unused. Dot priority: pointer, error, pairing, battery.
+- **Presses:** a pick shows at once and counts after 0.4 s, or on the next turn. A second press or a hold takes it back first.
+- **Clear** stops lights and sound and keeps pairings. Only **disconnect** frees a spot. **Reset** reconnects to the same spot.
+- **Knob mode ends** after 10 s unused. All timings, colors and pins are in `lib/bar_config.py`.
+- **Dot priority:** pointer, error, pairing, battery. Purple comes after 5 failed tries, and 12 Splat errors blink out of step so they don't look like a bar fault.
+- **Pairing** is open when idle with a free spot; it may take a nearby companion's Splat. **Battery** dots stay off until a real reading exists.
 
-| Missing or contradictory | Proposal (each is one setting) |
-|---|---|
-| "Clear" vs. a lost Splat keeping its spot | Clear lights and sound, keep spots; only *disconnect* frees one |
-| "Reset" and "match" are undefined | Reset: reconnect to the same spot. Match: pick Splats, then tap a game card or wand sticker |
-| Splats can't run different games at once | The game gets only the matched Splats |
-| Error hides blue while reconnecting | Purple only after 5 failed tries |
-| 12 Splat errors look like a bar fault | A fault blinks all 12 in step, empty spots too |
-| Pointing overwrites a Splat's game lights | Restore them afterwards |
-| When is pairing open? | When idle with a free spot (next spot blue). It may take a nearby companion's Splat |
-| 2 LEDs per Splat arm, 1 per arm on the ring | Show the brighter |
-| The driver ignores battery replies | Dots stay off until a bench test shows one |
+## 2. One-Splat games on every spot
 
-## 2. How wands, hubs and games see it
+| | a. 12 identities | **b. One device, a game copy per spot** | c. Games written for 12 |
+|---|---|---|---|
+| Today's one-Splat games | Every spot | Every spot | Spot 1 only |
+| Memory, 12 copies of Splat Piano | As b, plus 12 identities | **25 KB**, or 12 KB sharing one compiled copy | One copy, about 6 KB |
+| Has to change | Dial, Box and ChatBroadcast | Only the bar | ChatBroadcast's `SPLATS_LOCAL` check |
+| Breaks | Every app that identifies a device by radio address: a board sends from one | Wand games that count companions by address see 1 | All existing games but on one spot |
 
-**Recommendation: one device with 12 Splats.** Apps identify a device by its radio address, and the bar has one; 12 companions would need invented identities. It keeps the kind `splat_companion`, so code sending and scans still work, and answers `splat_join` for any of its Splats. What breaks:
+**Recommendation: b, with one compiled copy per spot.** Sizes were measured on 32-bit MicroPython 1.28.0 on a PC, not on a C6.
 
-- **Existing one-Splat games** play on spot 1 only: each runs its own endless loop on `splats.unit(0)`. Twelve copies would need 12 threads, about 60 KB of stacks (*est.*), which won't fit. Bar games must declare `SPLATS_LOCAL = 12`.
-- **ChatBroadcast** refuses to send Splat files unless `SPLATS_LOCAL` is 1, so bar games go on over USB until that changes. Current companions refuse them too.
-- **Wand games** that count companions by address see one; they must read `unit` (0 to 11).
-- **Class and ID code** are per device, so all 12 Splats share them.
+- **How it runs:** a game loops forever, so 12 can't simply be called. The bar turns each `time.sleep_ms()` in `play()` into a pause and runs the next spot. All the one-Splat games checked sleep only there.
+- **Why not share the code:** on stock MicroPython, shared copies also share global variables (tested), so a score kept in one would mix spots. Separate copies cost 13 KB more.
+- **How many fit:** 12 copies of Splat Piano use 25 KB of about 175 KB free on a C6 wand, before the bar's own 28 KB. **Speed is the open question:** 12 loops on a C6 are unmeasured.
+- **The bar must also** give each copy its own ID, pass one copy's broadcasts to the others (a radio can't hear itself; Splat Piano deals notes this way), and put the spot number in `unit`.
+- **Won't work:** a game that sleeps in a helper function is refused with an error, and one that never sleeps blocks the bar.
+- **Splat Piano over radio:** its note list passes the 250-byte limit at 9 Splats, in any option. Copies on the bar still get it, other devices don't.
+- **Different games at once** will work. **Games for all 12** declare `SPLATS_LOCAL = 12` and run as one copy with `unit(0)` to `unit(11)`; ChatBroadcast's check must allow 12.
+
+**Radio messages 12 identities would add:** status replies per scan (24 instead of 2), and 12 times the settings replies and code downloads (a Dial serves 6 at once). Game broadcasts multiply by 12 in b too.
 
 ## 3. Serial link
 
-**UART0 overlap: confirmed.** Boot text comes out on GPIO16 at every reset. MicroPython's `ESP32_GENERIC_C6` build also puts a prompt on UART0, where a `0x03` byte can stop the program; the `SEEED_XIAO_ESP32C6` build does not [1]. **Use the Seeed build on both boards** and open the link as UART1, 921600 baud.
-
-Frame: `A5 5A`, type, sequence, length (max 128), data, CRC-16. Junk fails a check and the receiver looks for the next `A5 5A`.
+Boot text comes out on GPIO16 at every reset. MicroPython's `ESP32_GENERIC_C6` build also puts a prompt there, where a `0x03` byte can stop the program; the `SEEED_XIAO_ESP32C6` build does not [1]. **Use the Seeed build on both boards.** The link is UART1 at 921600 baud. Frame: `A5 5A`, type, sequence, length (max 128), data, CRC-16. Junk fails a check and is skipped.
 
 | Message | Direction | If lost |
 |---|---|---|
@@ -49,41 +51,31 @@ Frame: `A5 5A`, type, sequence, length (max 128), data, CRC-16. Junk fails a che
 | SPOTS: 12 saved addresses | To Bluetooth | Resent until acknowledged |
 | CMD: spot, action | To Bluetooth | Resent after 40 ms, duplicates ignored; newest color wins |
 | EVENT: spot, press or release, count | To main | Resent until acknowledged |
-| STATE: link, button, count, LEDs per spot | To main, every 250 ms | The next one corrects it |
+| STATE: link, button, count, LEDs of one spot | To main, each spot every 250 ms | The next one corrects it |
 
-- **Bluetooth board restarts:** new boot number, dots go blue, main resends SPOTS and colors.
-- **Main restarts:** the Bluetooth board keeps its Splats and stops notes; main rebuilds from STATE. The game ends.
-- **Silent for 1 s:** bar fault until HELLO returns.
-- **Crash:** log, disconnect Splats, reset; a watchdog catches hangs. **Weak point:** after a hard hang, Splats can stay "connected" for minutes and may need a power cycle.
+**Bluetooth board restarts:** new boot number, dots go blue, main resends SPOTS and colors. **Main restarts:** the Bluetooth board keeps its Splats and stops notes; main rebuilds from STATE. The game ends. **Silent for 1 s:** bar fault until HELLO returns.
+
+**Crash recovery.** Each board has its own hardware watchdog (8 s), and any program error also restarts it. The Bluetooth board drops its Splats before a planned restart. After a hang it can't, so Splats may stay "connected" for minutes.
+
+**Reset wire: yes, solder it.** Main D1 (GPIO1) to the second XIAO's **EN** pad restarts that board even when its watchdog isn't running yet.
+
+- **Pad:** on the back, USB end up, second row of round pads, right-hand one (the D0 side). GND is beside it: a solder bridge holds the board in reset. Check first: EN reads near 0 ohm to GND only while the reset button is held [4].
+- **Safe at boot:** GPIO1 is not a boot-mode, USB or console pin [3]. A stray pulse could only restart the second board, and the link recovers from that. Not confirmed: what GPIO1 does in the first moments of power-up.
+- **Rule for the code:** open-drain, low for 10 ms, never driven high. Used after 10 s of silence. It doesn't free stuck Splats.
 
 ## 4. Knob and reader on one I2C bus
 
-**Both should work at 100 kHz**, untested together. Our PN532 code runs at that speed, and the Twist supports up to 400 kHz [2].
-
-The current reader call blocks up to 500 ms when there is no card. The bar will start a search, then ask "ready?" once per loop (under 1 ms, *est.*). A real card still takes 0.1 to 0.3 s (*est.*), with lights redrawn between pages. The Twist counts turns itself, so none are lost, but two quick presses may read as one.
+Both run at 100 kHz, untested together. The bar starts a card search, then asks "ready?" once per loop. While a card is read, the knob and lights run between its pages.
 
 ## 5. Bluetooth limit
 
-**Confirmed: stock MicroPython v1.28.0 stops at 4** [1], and so does our driver. Its ESP-IDF (5.5.1) allows **up to 70 on the C6**, and Espressif's example log shows 14 outgoing links [3].
+**Stock MicroPython v1.28.0 stops at 4** [1], and so does our driver. Its ESP-IDF allows **up to 70 on the C6**, and Espressif's example log shows 14 [3]. **Two modes, set by `SPLAT_LIMIT`:** 4 on stock firmware (the default, for testing the rest first) and 12 on custom firmware. The custom build compiles; it has not run on a board. Steps: [BUILD_FIRMWARE.md](BUILD_FIRMWARE.md). Beyond 4, the driver also needs a higher cap and a way to find Splats while others are connected.
 
-**To get 12:** build custom firmware with `CONFIG_BT_NIMBLE_MAX_CONNECTIONS` and `CONFIG_BT_NIMBLE_GATT_MAX_PROCS` at 12 or more (both 4 today). The driver also needs a higher cap and a way to find Splats while others are connected.
-
-**What could make 12 impossible:** radio time (button checks alone are 80 writes a second), reconnects (MicroPython listens nonstop while connecting, which can starve live links), or the Splats' own timing limits. We have never run more than 4. Memory looks fine: 4 links used 8.5 KB on a C6 bench, so 12 need about 26 KB (*est.*) of 144 KB free.
-
-**Fallback:** (1) limit the bar to what the bench test holds; (2) add a third C6 on main's D8/D9 for 6 + 6, still on custom firmware. Two stock boards give only 8.
+**What could make 12 impossible:** radio time (button checks alone are 80 writes a second), reconnects that starve live links, or the Splats' own timing limits. We have never run more than 4. Memory looks fine: about 26 KB (*est.*) of 144 KB free. **Fallback:** limit the bar to what the bench test holds, or add a third C6 on main's D8/D9 for 6 + 6 on custom firmware.
 
 ## 6. Memory on the main C6
 
-**It should fit, because Bluetooth is on the other board.** Measured on a C6 wand unless marked:
-
-| Item | Size |
-|---|---|
-| Largest free block before, then after, ESP-NOW starts | 77.8 KB, then 42.0 KB |
-| Same with Bluetooth on that board (outside report) | About 22 KB |
-| Single block needed to compile the largest game | About 40 KB |
-| 96 LEDs, mirror and dots (*est.*); serial buffer | Under 3 KB; 4 KB |
-
-Large games are tight, so keep bar games under 20 KB. **Brightness:** one function writes the LEDs and applies the cap; games never get the LED pin. 25% white is about 1.4 A (*est.*).
+**It should fit**, with Bluetooth on the other board. On a C6 wand (`Experiments/SplatHostBench/README.md`), the largest free block is 77.8 KB before ESP-NOW starts and 42.0 KB after. Compiling the largest game needs about 40 KB in one block, so keep bar games under 20 KB. **Brightness:** one function writes the LEDs and caps them at 25%, about 1.4 A at full white (*est.*). A setting above 40% is cut to 40%.
 
 ## 7. Ring order
 
@@ -92,6 +84,6 @@ Large games are tight, so keep bar games under 20 KB. **Brightness:** one functi
        [ 7]<-[ 8]<-[ 9]<-[10]<-[11]<-[12]<-+   target   Numbers are spots.
 ```
 
-A U keeps data wires short, with one jumper at the tap end. This is the view from above: **mirrored when you solder from below**. One table holds order, first LED and direction. Feed 5 V at both ends.
+A U needs one jumper, at the tap end. Seen from above: **mirrored when you solder from below**. Feed 5 V at both ends.
 
-**Sources:** [1] MicroPython v1.28.0 `ports/esp32`: `boards/sdkconfig.ble`, both boards' `mpconfigboard.h`, `uart.h`, `uart.c`. [2] `sparkfun/Qwiic_Twist` firmware. [3] ESP-IDF v5.5.1: NimBLE `Kconfig.in`, `ble_multi_conn_cent` README. Ours: `docs_and_design/2026-10-06-ble-espnow-concurrency-research.md`, `Experiments/SplatHostBench/README.md`.
+**Sources:** [1] MicroPython v1.28.0 `ports/esp32`: `boards/sdkconfig.ble`, both boards' `mpconfigboard.h`, `uart.h`, `uart.c`. [2] `sparkfun/Qwiic_Twist` firmware. [3] ESP-IDF v5.5.1: NimBLE `Kconfig.in`, `ble_multi_conn_cent` README, C6 GPIO guide. [4] Seeed `OPL_Kicad_Library`: `XIAO-ESP32-C6-SMD`, pad 17.

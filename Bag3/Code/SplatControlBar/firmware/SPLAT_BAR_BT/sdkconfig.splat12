@@ -1,0 +1,3 @@
+# Stock MicroPython sets 4 connections (boards/sdkconfig.ble); GATT procs default to 4.
+CONFIG_BT_NIMBLE_MAX_CONNECTIONS=12
+CONFIG_BT_NIMBLE_GATT_MAX_PROCS=12

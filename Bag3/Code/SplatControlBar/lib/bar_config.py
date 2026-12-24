@@ -1,0 +1,78 @@
+"""
+bar_config.py -- every setting of the Splat control bar
+=======================================================
+NOT VERIFIED ON HARDWARE. Both boards carry this file. Times are in ms.
+Spots are 0-11 in code and 1-12 on the case.
+"""
+
+SPOTS = 12
+
+# ─── Bluetooth board ──────────────────────────
+# Splats the second board may hold. 4 = stock MicroPython; 12 needs the custom
+# firmware (BUILD_FIRMWARE.md). The board reports it in HELLO.
+SPLAT_LIMIT = 4
+
+# ─── Main board pins ──────────────────────────
+LED_PIN = 0
+I2C_SDA = 22
+I2C_SCL = 23
+I2C_FREQ = 100_000      # PN532 and Twist share the bus
+
+# ─── Serial link (both boards, crossed) ───────
+LINK_UART = 1           # never UART0: boot text comes out there
+LINK_TX = 16
+LINK_RX = 17
+LINK_BAUD = 921_600
+LINK_RESEND_MS = 40
+LINK_HELLO_MS = 250     # send HELLO when nothing else went out for this long
+LINK_SILENT_MS = 1000   # nothing heard for this long: link down, bar fault
+LINK_RX_BUFFER = 4096   # about 44 ms of a full wire: rides out a card page or an LED write
+LINK_WINDOW = 8         # messages sent ahead of their acknowledgment
+LINK_QUEUE_MAX = 64
+
+# ─── Watchdog (both boards) ───────────────────
+WATCHDOG_MS = 8000
+
+# ─── Lights ───────────────────────────────────
+BRIGHTNESS_CAP = 0.25   # bar_lights.py also refuses anything over its HARD_CAP
+LEDS_PER_RING = 8       # 7 arms, then the status dot
+FRAME_MS = 20           # shortest time between two frames
+
+# One row per spot: (ring's place on the data chain, LED of arm 0, direction).
+# Order is the U in SPEC.md section 7. LED and direction are NOT known yet: the
+# one-LED-at-a-time bench script will fill them in.
+RING_MAP = (
+    (0, 0, 1), (1, 0, 1), (2, 0, 1), (3, 0, 1), (4, 0, 1), (5, 0, 1),
+    (11, 0, 1), (10, 0, 1), (9, 0, 1), (8, 0, 1), (7, 0, 1), (6, 0, 1),
+)
+
+# Dot colors at full scale; the cap is applied on output.
+GREEN = (0, 255, 0)
+YELLOW = (255, 170, 0)
+RED = (255, 0, 0)
+BLUE = (0, 0, 255)
+WHITE = (255, 255, 255)
+PURPLE = (160, 0, 255)
+OFF = (0, 0, 0)
+
+POINTER_BLINK_MS = 300          # on, then off, for this long each
+PICKED_GAP_MS = 100             # pointer on a picked Splat: steady, with this short gap
+CRITICAL_BLINK_MS = 500
+PURPLE_BLINK_MS = (120, 120, 120, 840)   # on, off, on, off
+ERROR_STAGGER_MS = 100          # shift per spot, so 12 errors never look like a bar fault
+
+# ─── Knob ─────────────────────────────────────
+KNOB_POLL_MS = 10
+DOUBLE_PRESS_MS = 400   # second press within this of the first: menu
+HOLD_MS = 2000          # stop the game and clear every Splat
+KNOB_TIMEOUT_MS = 10_000
+# Menu entries in turning order, each with the knob's own light color.
+MENU = (("disconnect", (255, 0, 0)), ("reset", (255, 150, 0)),
+        ("match", (0, 0, 255)), ("cancel", (255, 255, 255)))
+MENU_START = "match"    # shown first; a stray press here frees nothing
+
+# ─── NFC reader ───────────────────────────────
+CARD_AGAIN_MS = 1500    # the same card counts again after this long away
+CARD_LOOK_MS = 200      # pause between looks while a card lies on the reader
+READER_REFRESH_MS = 10_000   # restart a search that has found nothing
+READER_RETRY_MS = 5000  # between attempts to wake a reader that failed
