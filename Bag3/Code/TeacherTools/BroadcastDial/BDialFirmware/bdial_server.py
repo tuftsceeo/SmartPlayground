@@ -350,12 +350,12 @@ class BdialServer:
         if not slug or slug not in self._index:
             self.link.send({"type": "error", "id": rid, "code": "unknown_slug"})
             return
-        for path in (GAMES_DIR + '/' + slug + '.py',
-                     GAMES_DIR + '/' + slug + '.tags.json'):
-            try:
-                os.remove(path)
-            except OSError:
-                pass
+        for suf in ('', '_icon', '_splat'):
+            for ext in ('.py', '.tags.json'):
+                try:
+                    os.remove(GAMES_DIR + '/' + slug + suf + ext)
+                except OSError:
+                    pass
         try:
             del self._index[slug]
         except KeyError:
@@ -425,6 +425,9 @@ class BdialServer:
             self.code.sender._digest = (None, None, None)
         self._boot_scan_games(reload=False)
         want = cmd.get("active")
+        for suf in STAGING_SUFFIXES:
+            if want and want.endswith(suf[:-3]):
+                want = want[:-len(suf) + 3]
         if want and want in self._index:
             self._set_active(want)
             self.code.set_game(want)
@@ -534,10 +537,14 @@ class BdialServer:
         says so, because the symptom otherwise is a menu quietly missing the
         cards the game cannot run without.
         """
-        path = GAMES_DIR + '/' + slug + '.tags.json'
-        try:
-            f = open(path, 'r')
-        except OSError:
+        f = None
+        for suf in ('', '_icon', '_splat'):
+            try:
+                f = open(GAMES_DIR + '/' + slug + suf + '.tags.json', 'r')
+                break
+            except OSError:
+                pass
+        if f is None:
             return []
         try:
             import json
@@ -584,9 +591,9 @@ class BdialServer:
 
         A name ending in a staging suffix (STAGING_SUFFIXES below) is another
         device's game, staged under the suffix ROLE_FILES uses to pick it
-        out for that device's pull (see code_sender.py) -- it is never
-        itself a playable game on this device, so it never enters the menu
-        or becomes active.
+        out for that device's pull (see code_sender.py). It is listed under
+        its base slug, so a game with no wand file (icon/splat only) still
+        gets a menu entry.
         """
         self._ensure_games_dir()
         self._load_index()
@@ -597,11 +604,16 @@ class BdialServer:
             names = os.listdir(GAMES_DIR)
         except OSError:
             names = []
+        seen = set()
         for name in names:
-            if not name.endswith('.py') or any(
-                    name.endswith(suf) for suf in STAGING_SUFFIXES):
+            if not name.endswith('.py'):
                 continue
             slug = name[:-3]
+            for suf in STAGING_SUFFIXES:
+                if name.endswith(suf):
+                    slug = name[:-len(suf)]
+            if slug in seen:
+                continue
             path = GAMES_DIR + '/' + name
             try:
                 st = os.stat(path)
@@ -611,6 +623,7 @@ class BdialServer:
                 continue
             if size <= 0:
                 continue
+            seen.add(slug)
             files.append((slug, path, mtime))
 
         new_slugs = []
