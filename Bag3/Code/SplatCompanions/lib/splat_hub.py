@@ -2,7 +2,7 @@
 splat_hub.py -- BLE links to one or more Splats on one radio
 =============================================================
 ubluetooth.BLE() is a singleton with one IRQ handler, and every
-lib/ble_splat.py OpenSplat instance registers its own in __init__, so the
+lib/ble_splat.py SplatDriver instance registers its own in __init__, so the
 last one built would receive every event. SplatHub builds N SplatLinks,
 then takes the IRQ over and routes each event to the one link it belongs
 to (the driver also ignores disconnect/GATT events for other connections).
@@ -75,7 +75,7 @@ class SplatHub:
         self._disc_until = 0
         self._found = []             # [(addr_str, addr_type, addr_bytes)]
         self.discoveries = 0
-        # Registered last: each OpenSplat.__init__ above set its own.
+        # Registered last: each SplatDriver.__init__ above set its own.
         self._ble = self.links[0]._ble
         self._ble.irq(self._irq)
 

@@ -53,7 +53,7 @@ are tested off-device only (`tests/test_companion.py`).**
     and `poll()` sends `noteOff` after `NOTE_MS` (400 ms).
   - **`note(name, hold=True)`** sounds for as long as the Splat is pressed, with no time limit, or
     until `note_off()` or the next note. `poll()` stops it when the button is up, even if the game
-    missed the release. `readSwitches` asks for the button every 150 ms and the Splat replies
+    missed the release. `ask_button` asks for the button every 150 ms and the Splat replies
     `05 00 <state>` (a change sends `03 00 <state>`), which also corrects a lost change message.
     If no button message
     arrives for `HOLD_QUIET_MS` (2 s), or the link drops, the note stops too. Called while the
@@ -66,12 +66,10 @@ are tested off-device only (`tests/test_companion.py`).**
   - **`color("turnoff")`** turns the lights off and ends `waiting()`.
   - **A link lost while the Splat is pressed** gives the game a `"release"` at once.
   - **`waiting(color="turnblue")`**: one lit LED steps around the inner ring every `SPIN_MS`
-    (400 ms), two `setLEDs` writes a step, from `poll()`; any `color`/`sound`/`note`/`play` stops
+    (400 ms), two LED writes a step, from `poll()`; any `color`/`sound`/`note`/`play` stops
     it. Games call it so a Splat is never dark while it waits for a press (user 2026-12-03).
-- **`lib/ble_splat.py`** differs from `Bag3/Code/lib/ble_splat.py` only in printing send errors when
-  verbose. Neither has `soundOff` or `allTasksOff`, and `_write_command` refuses their codes
-  (02 00, 04 00), which mute a Splat
-  (`known_issues/2026-12-03-splat-soundoff-alltasksoff-mute.md`).
+- **`lib/ble_splat.py`** is this tree's own BLE driver for one Splat. `_write_command` refuses 02 00
+  and 04 00, which mute a Splat (`known_issues/2026-12-03-splat-soundoff-alltasksoff-mute.md`).
 - The Simulator's companion vendors `lib/splat_api.py` (`Simulator/tools/sync_sources.py`).
 - `nfc_reader.py` / `pn532.py` are carried only because `game_store.py` imports from
   `nfc_reader`. `memprobe.py` and `signals.py` are copied but nothing in `main.py` calls them.
@@ -106,7 +104,7 @@ are tested off-device only (`tests/test_companion.py`).**
   lights; the code keeps running during a game from the game's own `enow.poll()` (the
   `_StartGameCapture` wrapper calls `_status_tick`). Short event flashes still use them: code
   pull progress, pull ok/fail, game refused, Splat connected, an idle Splat press, `battery`.
-- **ID code on the Splat:** shown steady (one `setLEDs` per segment, no breathing over BLE) in
+- **ID code on the Splat:** shown steady (one LED write per segment, no breathing over BLE) in
   3 left / middle / right bands, `mini_splat.SEGMENTS` = LEDs 0–3, 4 + 6 + 12, 8–10 (chosen
   on hardware 2026-12-03 so neighbouring colours don't blend), in the Splat's calibrated `splat_api.COLOR_RGB`
   colours (`ID_RGB` is for the 3 lights only), 5 s after connect, after a game and in

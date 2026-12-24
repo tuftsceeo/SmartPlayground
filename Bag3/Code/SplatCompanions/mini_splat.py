@@ -141,10 +141,10 @@ class MiniSplat:
         if not u.connected:
             return
         if not self.code:
-            u._check(u.link.setLEDsON(GLOW), "glow")
+            u._check(u.link.set_all_leds(GLOW), "glow")
             return
         for seg, c in zip(SEGMENTS, self.splat_code or self.code):
-            u._check(u.link.setLEDs(seg, c[0], c[1], c[2]), "glow")
+            u._check(u.link.set_leds(seg, c), "glow")
 
     def after_game(self):
         """A game may leave any Splat state behind: clear it, restore the glow."""

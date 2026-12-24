@@ -1,13 +1,13 @@
 """
 splat_link.py -- non-blocking BLE link to one Splat
 ===================================================
-SplatLink subclasses OpenSplat (lib/ble_splat.py) and
+SplatLink subclasses SplatDriver (lib/ble_splat.py) and
 replaces its blocking connect() with a state machine advanced by
 service(now), so the main loop keeps polling ESP-NOW while BLE scans,
 connects, discovers services, and reconnects.
 
 Splat button notifications arrive in the BLE IRQ handler. SplatLink
-overrides OpenSplat._handle_button so the IRQ only records raw state
+overrides SplatDriver._handle_button so the IRQ only records raw state
 changes with their time. service() debounces them in the main loop and
 queues accepted events (1 = press, 0 = release); take_events() hands them
 to the caller. After a rejected change the latest raw state is re-checked
@@ -31,7 +31,7 @@ scans.
 import time
 
 import ble_splat
-from ble_splat import OpenSplat
+from ble_splat import SplatDriver
 
 # Minimum ms between two commands to one Splat, switch reads and keepalives
 # included. A cautious value: the Splat's real limit is not measured.
@@ -58,7 +58,7 @@ ST_READY = 3
 ST_BACKOFF = 4
 
 
-class SplatLink(OpenSplat):
+class SplatLink(SplatDriver):
     def __init__(self, mac_address=None):
         super().__init__(mac_address=mac_address)
         self._raw_q = []             # (ticks_ms, pressed), appended in the IRQ
@@ -86,7 +86,7 @@ class SplatLink(OpenSplat):
         now = time.ticks_ms()
         self.heard_at = now
         was = self._irq_raw
-        pressed = self._believe(value, polled)
+        pressed = self._take_state(value, polled)
         if pressed == was:
             return
         if len(self._raw_q) >= EVENT_QUEUE_MAX:

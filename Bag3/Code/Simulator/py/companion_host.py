@@ -170,7 +170,7 @@ class CompanionHost(IconHost):
     def _glow(self):
         u = self.group.unit(0)
         if u.connected:
-            u._check(u.link.setLEDsON(GLOW), "glow")
+            u._check(u.link.set_all_leds(GLOW), "glow")
 
     async def _launch_game(self, name):
         try:

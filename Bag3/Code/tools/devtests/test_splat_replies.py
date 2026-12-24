@@ -1,7 +1,7 @@
 """Button messages in every live Bag3 Splat driver, off-device.
 
-A Splat sends 03 xx <state> when its button changes and answers readSwitches
-with 05 00 <state>. Checks, for each ble_splat.py that handles them itself
+A Splat sends 03 xx <state> when its button changes and answers the button
+question 05 00 with 05 00 <state>. Checks, for each ble_splat.py that handles them itself
 and each splat_link.py: joined messages, a stray first reply, replies sampled
 before a change, lost changes, malformed messages, and that the two mute
 commands (02 00, 04 00) are gone and refused.
@@ -127,9 +127,10 @@ def mutes(ble, cls, tag):
 
 for ble_dir, link_dir, own in DRIVERS:
     ble, link = load(ble_dir, link_dir)
+    cls = getattr(ble, "SplatDriver", None) or ble.OpenSplat
     if own:
-        replies(lambda: Splat(ble.OpenSplat, False), ble_dir + "/ble_splat.py")
-    mutes(ble, ble.OpenSplat, ble_dir + "/ble_splat.py")
+        replies(lambda: Splat(cls, False), ble_dir + "/ble_splat.py")
+    mutes(ble, cls, ble_dir + "/ble_splat.py")
     if link:
         replies(lambda: Splat(link.SplatLink, True), link_dir + "/splat_link.py")
 a, b = [open(os.path.join(CODE, d, "ble_splat.py"), "rb").read() for d in ("lib", STATION + "/lib")]

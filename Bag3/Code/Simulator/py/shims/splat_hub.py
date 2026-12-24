@@ -111,31 +111,31 @@ class SplatLink:
             _write_cb(self.mac_address, op, json.dumps(list(args)))
         return True
 
-    def keepAlive(self):
+    def keep_alive(self):
         return self.ready
 
-    def readSwitches(self):
+    def ask_button(self):
         if self.ready:
             self._heard()
         return self.ready
 
-    def setLEDsON(self, rgb):
+    def set_all_leds(self, rgb):
         return self._w("leds", rgb)
 
-    def setLEDs(self, leds, red, green, blue):
+    def set_leds(self, leds, rgb):
         # The LED indexes as sent (splat_api.LED_PARTS); js/splats.js maps them.
-        return self._w("ledsIdx", (list(leds), red, green, blue))
+        return self._w("ledsIdx", (list(leds),) + tuple(rgb))
 
-    def playSound(self, idx, volume):
+    def play_sound(self, idx, volume):
         return self._w("sound", (idx,))
 
-    def setVolume(self, vol):
+    def set_volume(self, vol):
         return self._w("volume", (vol,))
 
-    def noteOn(self, value, velocity, octave, instrument):
+    def start_note(self, value, octave, velocity, instrument):
         return self._w("noteOn", (value, octave))
 
-    def noteOff(self, value, velocity, octave, instrument):
+    def stop_note(self, value, octave, velocity, instrument):
         return self._w("noteOff", (value, octave))
 
     def allLEDsOff(self):

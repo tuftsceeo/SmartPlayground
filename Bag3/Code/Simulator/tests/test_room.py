@@ -101,7 +101,7 @@ def test_a_held_note_passes_while_the_splat_is_pressed():
     out = rules({"splat": game.replace("NOTE", 'pad.note("note_c", hold=True)')}, splat=1)
     assert out["game errors"] == [] and out["notes off"] == []
     # The driver never stops this one, and it is not marked as held.
-    out = rules({"splat": game.replace("NOTE", "pad.link.noteOn(1, 255, 4, 16)")}, splat=1)
+    out = rules({"splat": game.replace("NOTE", "pad.link.start_note(1, 4, 255, 16)")}, splat=1)
     assert out["notes off"]
 
 
@@ -138,7 +138,7 @@ def test_splat_rules_catch_dark_held_note_and_no_exit():
     while True:
         ev = splats.poll()
         if ev and ev[0] == "press":
-            link.noteOn(0, 100, 4, 0)
+            link.start_note(0, 4, 100, 0)
         time.sleep_ms(20)
 '''
     out = rules({"splat": bad}, splat=1)

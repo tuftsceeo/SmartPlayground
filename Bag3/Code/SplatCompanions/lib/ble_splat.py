@@ -30,25 +30,25 @@ UUID_CHARACTERISTIC_WRITE = ubluetooth.UUID(0xfff3)
 
 # Command constants
 KEEP_ALIVE = 0x01, 0x00
-READ_SWITCHES = 0x05, 0x00
+ASK_BUTTON = 0x05, 0x00
 SET_VOLUME = 0x01, 0x10
 PLAY_SOUND = 0x00, 0x20
 SET_LEDS = 0x01, 0x50
 NOTE_ON = 0x00, 0x40
 NOTE_OFF = 0x01, 0x40
 
-# A readSwitches reply takes about 150 ms, so one asked for before a button
+# A ask_button reply takes about 150 ms, so one asked for before a button
 # change can arrive after it with the old state, and the first reply after a
 # connection can be wrong. A reply changes the state only this long after the
-# last button change message, and when POLL_AGREE replies in a row say so.
-POLL_STALE_MS = 300
-POLL_AGREE = 2
+# last button change message, and when REPLIES_AGREE replies in a row say so.
+REPLY_STALE_MS = 300
+REPLIES_AGREE = 2
 
 # Minimum ms between BLE writes; splat_link.py sets its own value
 _WRITE_PACE_MS = 20
 
 
-class OpenSplat():
+class SplatDriver():
     def __init__(self, mac_address=None):
         self._ble = ubluetooth.BLE()
         self._ensure_active()
@@ -66,7 +66,7 @@ class OpenSplat():
 
         self._irq_raw = False       # button state believed now, before debounce
         self._told_at = 0           # ticks_ms of the last button change message (03)
-        self._poll_against = 0      # readSwitches replies in a row against _irq_raw
+        self._replies_against = 0      # ask_button replies in a row against _irq_raw
 
         self._last_write_ms = 0
 
@@ -162,11 +162,11 @@ class OpenSplat():
         self._rx_char_handle = None
         self._start_handle = None
         self._end_handle = None
-        self._poll_against = 0
+        self._replies_against = 0
 
     def _process_notification(self, buffer):
         """Runs in the BLE IRQ. Button state, 3 bytes: 03 xx <state> when it
-        changes, 05 00 <state> in reply to readSwitches; several can arrive
+        changes, 05 00 <state> in reply to ask_button; several can arrive
         joined. Any other message is ignored."""
         raw = bytes(buffer)
         n = len(raw)
@@ -178,21 +178,21 @@ class OpenSplat():
         for i in range(0, n, 3):
             self._handle_button(raw[i + 2], raw[i] == 5)
 
-    def _believe(self, value, polled):
+    def _take_state(self, value, polled):
         """Runs in the BLE IRQ. Takes a state message into _irq_raw and returns
-        it. A change message (03) counts at once; a readSwitches reply (polled)
-        only corrects one that was lost (POLL_STALE_MS)."""
+        it. A change message (03) counts at once; a ask_button reply (polled)
+        only corrects one that was lost (REPLY_STALE_MS)."""
         pressed = bool(value & 0x0F)
         now = time.ticks_ms()
         if not polled:
             self._told_at = now
         elif pressed != self._irq_raw:
-            if time.ticks_diff(now, self._told_at) < POLL_STALE_MS:
+            if time.ticks_diff(now, self._told_at) < REPLY_STALE_MS:
                 return self._irq_raw
-            self._poll_against += 1
-            if self._poll_against < POLL_AGREE:
+            self._replies_against += 1
+            if self._replies_against < REPLIES_AGREE:
                 return self._irq_raw
-        self._poll_against = 0
+        self._replies_against = 0
         self._irq_raw = pressed
         return pressed
 
@@ -266,37 +266,34 @@ class OpenSplat():
 
     # ── Commands ──
 
-    def keepAlive(self):
+    def keep_alive(self):
         return self._write_command(bytearray(KEEP_ALIVE))
 
-    def readSwitches(self):
-        return self._write_command(bytearray(READ_SWITCHES))
+    def ask_button(self):
+        return self._write_command(bytearray(ASK_BUTTON))
 
-    def setVolume(self, vol):
-        return self._write_command(bytearray(SET_VOLUME + (vol,)))
+    def set_volume(self, volume):
+        return self._write_command(bytearray(SET_VOLUME + (volume,)))
 
-    def playSound(self, soundIndex, vol):
-        return self._write_command(bytearray(PLAY_SOUND + (soundIndex, vol)))
+    def play_sound(self, index, volume):
+        return self._write_command(bytearray(PLAY_SOUND + (index, volume)))
 
-    def setLEDsON(self, color):
-        return self._write_command(bytearray(
-            SET_LEDS + (0xFF, 0x3F, color[0], color[1], color[2])
-        ))
+    def set_all_leds(self, rgb):
+        return self.set_leds(range(14), rgb)
 
-    def setLEDs(self, leds, red, green, blue):
-        value = 0
+    def set_leds(self, leds, rgb):
+        """Set the LEDs numbered in `leds` (0..13); the others keep their colour."""
+        mask = 0
         for led in leds:
-            value = value | 1 << led
+            mask |= 1 << led
         return self._write_command(bytearray(
-            SET_LEDS + (value & 0xFF, value >> 8 & 0xFF, red, green, blue)
-        ))
+            SET_LEDS + (mask & 0xFF, mask >> 8) + tuple(rgb)))
 
-    def noteOn(self, note, velocity, octave, instrument):
+    def start_note(self, note, octave, velocity, instrument):
         return self._write_command(bytearray(
-            NOTE_ON + (note, octave, velocity, instrument)
-        ))
+            NOTE_ON + (note, octave, velocity, instrument)))
 
-    def noteOff(self, note, velocity, octave, instrument):
+    def stop_note(self, note, octave, velocity, instrument):
+        """Stop the note started with the same four values."""
         return self._write_command(bytearray(
-            NOTE_OFF + (note, octave, velocity, instrument)
-        ))
+            NOTE_OFF + (note, octave, velocity, instrument)))

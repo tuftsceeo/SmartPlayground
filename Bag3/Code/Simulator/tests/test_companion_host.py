@@ -163,7 +163,7 @@ async def test_game_end_stops_a_held_note_and_clears_the_lights(host):
 
 
 async def test_a_held_note_follows_the_button_not_the_game(host):
-    """readSwitches answers with the button's state: the note goes on past
+    """ask_button answers with the button's state: the note goes on past
     1 s, and stops at the release although the game ignores it."""
     h = host
     h.set_game("comp", HOLD_GAME)

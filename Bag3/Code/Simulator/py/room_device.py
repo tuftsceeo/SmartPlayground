@@ -98,14 +98,14 @@ def _bootstrap(cfg):
         # A "hold" after the noteOn of a note the driver holds while the Splat
         # is pressed: room.py allows it until the release.
         import splat_api
-        real_note = splat_api.SplatAPI.note
+        real_note = splat_api.Splat.note
 
         def note(self, name, hold=False):
             ok = real_note(self, name, hold)
             if ok and self._held:
                 emit("splat", op="hold", args=[])
             return ok
-        splat_api.SplatAPI.note = note
+        splat_api.Splat.note = note
     return h, h.sim_state, []
 
 

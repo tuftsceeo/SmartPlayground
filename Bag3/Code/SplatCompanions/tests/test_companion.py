@@ -1024,7 +1024,7 @@ for _ in range(6):
 check("hold: unanswered reads for 1 s at a time do not stop it", names_since(b, q) == ["noteOn"],
       str(notes_since(b, q)))
 
-# ── readSwitches replies (05 00 xx) against button change messages (03 00 xx) ──
+# ── ask_button replies (05 00 xx) against button change messages (03 00 xx) ──
 def events_of(b):
     return [ln.split()[1] for ln in b.out().splitlines() if ln.startswith("holdg:")]
 

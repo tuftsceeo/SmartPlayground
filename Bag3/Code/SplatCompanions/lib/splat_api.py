@@ -1,11 +1,11 @@
 """
 splat_api.py -- the Splat calls games use
 =========================================
-SplatAPI drives one Splat over its splat_link.SplatLink; a game gets it as
-splats.unit(0) (mini_splat.GameSplats). SplatGroup holds one SplatAPI per
+The Splat class drives one Splat over its splat_link.SplatLink; a game gets it as
+splats.unit(0) (mini_splat.GameSplats). SplatGroup holds one Splat per
 link of a splat_hub.SplatHub: its calls act on every Splat, poll() reports a
 press or release from any of them with last_index saying which, and unit(i)
-is one Splat's own SplatAPI.
+is one Splat's own Splat.
 
 poll() must run every loop iteration: it alone services the BLE link, the
 button debounce, note stops and waiting(). The idle loop and the running
@@ -73,22 +73,22 @@ NOTE_MS = 400
 # note(name, hold=True): the note sounds while the Splat is pressed, with no time
 # limit. poll() stops it when the button is up, and also when no button state
 # has been heard for HOLD_QUIET_MS, so only fresh "pressed" messages keep it
-# going. 2 s is about 13 readSwitches in a row unanswered: a Splat does not
+# going. 2 s is about 13 ask_button in a row unanswered: a Splat does not
 # answer every one, and the longest normal gap is not measured.
 HOLD_QUIET_MS = 2000
 # A noteOff the BLE stack refused, or one due while the link was down, is sent
 # again from poll(), at most once every STOP_RETRY_MS until it is accepted.
 STOP_RETRY_MS = 100
 # waiting(): one lit LED steps around the inner ring every SPIN_MS (>= 300),
-# 2 setLEDs writes per step, from poll(). Any color/sound/note/play stops it;
+# 2 LED writes per step, from poll(). Any color/sound/note/play stops it;
 # note_off() does not. A Splat in a game is never dark: this shows that the
 # game is running and waiting for a press.
 SPIN_MS = 400
-KEEPALIVE_MS = 60000   # a spare: readSwitches already gives constant traffic
-SWITCH_POLL_MS = 150         # readSwitches cadence while ready; 0 = off
+KEEPALIVE_MS = 60000   # a spare: ask_button already gives constant traffic
+ASK_BUTTON_MS = 150         # ask_button cadence while ready; 0 = off
 
 
-class SplatAPI:
+class Splat:
     def __init__(self, link):
         self.link = link
         self.write_failures = 0
@@ -102,8 +102,8 @@ class SplatAPI:
         self._spin_i = 0
         self._spin_at = 0
         now = time.ticks_ms()
-        self._last_ka = now
-        self._last_sw = now
+        self._kept_alive_at = now
+        self._asked_at = now
         self._vol_sent = False         # setVolume sent on this connection
 
     @property
@@ -132,16 +132,16 @@ class SplatAPI:
             return None
         if not self._vol_sent:
             self._vol_sent = True
-            self._check(self.link.setVolume(SOUND_VOLUME), "setVolume")
+            self._check(self.link.set_volume(SOUND_VOLUME), "setVolume")
         if (self._spin is not None
                 and time.ticks_diff(now, self._spin_at) >= SPIN_MS):
             self._spin_step(now)
-        if time.ticks_diff(now, self._last_ka) >= KEEPALIVE_MS:
-            self._last_ka = now
-            self._check(self.link.keepAlive(), "keepAlive")
-        if SWITCH_POLL_MS and time.ticks_diff(now, self._last_sw) >= SWITCH_POLL_MS:
-            self._last_sw = now
-            self._check(self.link.readSwitches(), "readSwitches")
+        if time.ticks_diff(now, self._kept_alive_at) >= KEEPALIVE_MS:
+            self._kept_alive_at = now
+            self._check(self.link.keep_alive(), "keepAlive")
+        if ASK_BUTTON_MS and time.ticks_diff(now, self._asked_at) >= ASK_BUTTON_MS:
+            self._asked_at = now
+            self._check(self.link.ask_button(), "ask_button")
         events = self.link.take_events()
         if not events:
             return None
@@ -185,9 +185,8 @@ class SplatAPI:
         self._spin_at = now
         prev = ring if self._spin_i < 0 else (ring[self._spin_i],)
         self._spin_i = (self._spin_i + 1) % len(ring)
-        r, g, b = self._spin
-        a = self._check(self.link.setLEDs(prev, 0, 0, 0), "waiting")
-        ok = self._check(self.link.setLEDs((ring[self._spin_i],), r, g, b), "waiting") and a
+        a = self._check(self.link.set_leds(prev, COLOR_RGB["turnoff"]), "waiting")
+        ok = self._check(self.link.set_leds((ring[self._spin_i],), self._spin), "waiting") and a
         self._spin_at = time.ticks_ms()     # after the paced writes: >= SPIN_MS apart
         return ok
 
@@ -203,12 +202,12 @@ class SplatAPI:
             print("  [ERR] splat.color: unknown name %r" % name)
             return False
         if part is None:
-            return self._check(self.link.setLEDsON(rgb), "color")
+            return self._check(self.link.set_all_leds(rgb), "color")
         leds = LED_PARTS.get(part)
         if leds is None:
             print("  [ERR] splat.color: unknown part %r" % part)
             return False
-        return self._check(self.link.setLEDs(leds, rgb[0], rgb[1], rgb[2]), "color")
+        return self._check(self.link.set_leds(leds, rgb), "color")
 
     def sound(self, name):
         """Play an animal sound card name, e.g. "cat". Stops a playing note
@@ -222,7 +221,7 @@ class SplatAPI:
             print("  [ERR] splat.sound: unknown name %r" % name)
             return False
         self.note_off()
-        return self._check(self.link.playSound(idx, SOUND_VOLUME), "sound")
+        return self._check(self.link.play_sound(idx, SOUND_VOLUME), "sound")
 
     def note(self, name, hold=False):
         """Play a short note card name, e.g. "note_c", on every call: stops
@@ -243,7 +242,7 @@ class SplatAPI:
         value, octave_offset = v
         octave = NOTE_OCTAVE + octave_offset
         ok = self._check(
-            self.link.noteOn(value, NOTE_VELOCITY, octave, NOTE_INSTRUMENT),
+            self.link.start_note(value, octave, NOTE_VELOCITY, NOTE_INSTRUMENT),
             "note")
         if ok:
             self._active_note = (value, octave)
@@ -269,7 +268,7 @@ class SplatAPI:
             return False
         value, octave = self._active_note
         if not self._check(
-                self.link.noteOff(value, NOTE_VELOCITY, octave, NOTE_INSTRUMENT),
+                self.link.stop_note(value, octave, NOTE_VELOCITY, NOTE_INSTRUMENT),
                 "note_off"):
             self._stop_at = time.ticks_ms()     # after the write's pacing wait
             return False
@@ -305,7 +304,7 @@ class SplatGroup:
 
     def __init__(self, hub):
         self.hub = hub
-        self.units = [SplatAPI(link) for link in hub.links]
+        self.units = [Splat(link) for link in hub.links]
         self.links = hub.links
         self.last_index = None
         self._pending = []           # (index, "press"/"release"), oldest first
@@ -334,7 +333,7 @@ class SplatGroup:
         return sum(u.write_failures for u in self.units)
 
     def unit(self, i):
-        """One Splat's own SplatAPI, 0-based. IndexError past count."""
+        """One Splat's own Splat, 0-based. IndexError past count."""
         return self.units[i]
 
     def poll(self):
