@@ -1,8 +1,8 @@
 """Button messages in every live Bag3 Splat driver, off-device.
 
 A Splat sends 03 xx <state> when its button changes and answers readSwitches
-with 05 00 <state>. Checks, for each copy of ble_splat.py (its own handler)
-and of splat_link.py: joined messages, a stray first reply, replies sampled
+with 05 00 <state>. Checks, for each ble_splat.py that handles them itself
+and each splat_link.py: joined messages, a stray first reply, replies sampled
 before a change, lost changes, malformed messages, and that the two mute
 commands (02 00, 04 00) are gone and refused.
 
@@ -24,10 +24,11 @@ time.ticks_add = lambda a, b: a + b
 time.sleep_ms = lambda ms: NOW.__setitem__(0, NOW[0] + ms)
 
 STATION = "Stations/SplatCompanion/Companion"
-DRIVERS = (                          # (ble_splat.py folder, splat_link.py folder or None)
-    ("SplatCompanions/lib", "SplatCompanions/lib"),
-    ("lib", None),
-    (STATION + "/lib", STATION),
+# (ble_splat.py folder, splat_link.py folder or None, ble_splat.py has its own handler)
+DRIVERS = (
+    ("SplatCompanions/lib", "SplatCompanions/lib", False),
+    ("lib", None, True),
+    (STATION + "/lib", STATION, True),
 )
 UP, DOWN = b"\x03\x00\x00", b"\x03\x00\x0f"
 R_UP, R_DOWN = b"\x05\x00\x00", b"\x05\x00\x0f"
@@ -120,13 +121,14 @@ def mutes(ble, cls, tag):
           and not hasattr(ble, "SOUND_OFF") and not hasattr(ble, "ALL_TASKS_OFF"))
     ok = [o._write_command(bytearray(x)) for x in (b"\x02\x00", b"\x04\x00")]
     check("%s: 02 00 and 04 00 are refused" % tag, ok == [False, False] and sent == [], (ok, sent))
-    check("%s: other commands still go out" % tag, o.allLEDsOff() and o.LEDsOff(1, 0)
-          and sent == [b"\x03\x00", b"\x04\x20\x01\x00"], sent)
+    check("%s: other commands still go out" % tag, o._write_command(bytearray(b"\x04\x20\x01\x00"))
+          and sent == [b"\x04\x20\x01\x00"], sent)
 
 
-for ble_dir, link_dir in DRIVERS:
+for ble_dir, link_dir, own in DRIVERS:
     ble, link = load(ble_dir, link_dir)
-    replies(lambda: Splat(ble.OpenSplat, False), ble_dir + "/ble_splat.py")
+    if own:
+        replies(lambda: Splat(ble.OpenSplat, False), ble_dir + "/ble_splat.py")
     mutes(ble, ble.OpenSplat, ble_dir + "/ble_splat.py")
     if link:
         replies(lambda: Splat(link.SplatLink, True), link_dir + "/splat_link.py")

@@ -49,12 +49,12 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None, splats=None):
     print("  splatmap: running")
     while True:
         for i in range(COUNT):
-            ok(link.allLEDsOff())
+            ok(link.setLEDsON((0, 0, 0)))
             ok(link.setLEDs((i,), WHITE[0], WHITE[1], WHITE[2]))
             print("  splatmap: LED %d" % i)
             if not hold(STEP_MS):
                 return
-        ok(link.allLEDsOff())
+        ok(link.setLEDsON((0, 0, 0)))
         parts = []
         for n, seg in enumerate(SEGMENTS):
             name, c = SEG_COLORS[n]

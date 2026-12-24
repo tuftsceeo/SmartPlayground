@@ -5,7 +5,7 @@ ubluetooth.BLE() is a singleton with one IRQ handler, and every
 lib/ble_splat.py OpenSplat instance registers its own in __init__, so the
 last one built would receive every event. SplatHub builds N SplatLinks,
 then takes the IRQ over and routes each event to the one link it belongs
-to (OpenSplat also ignores disconnect/GATT events for other connections).
+to (the driver also ignores disconnect/GATT events for other connections).
 
 Discover, then connect:
 
@@ -31,7 +31,6 @@ from splat_link import SplatLink, ST_CONNECTING, ST_SETTLING, ST_READY
 
 BLE_MAX_CONNECTIONS = 4
 
-REDISCOVER_MS = 5000
 DISCOVER_MS = 8000             # one discovery scan's longest run
 DISCOVER_SCAN = (30000, 30000) # (interval_us, window_us): no link is up
 
@@ -74,7 +73,6 @@ class SplatHub:
         self.misrouted = 0
         self.discovering = False
         self._disc_until = 0
-        self.rediscover = False
         self._found = []             # [(addr_str, addr_type, addr_bytes)]
         self.discoveries = 0
         # Registered last: each OpenSplat.__init__ above set its own.
@@ -121,15 +119,6 @@ class SplatHub:
             self._check_discovery()
         elif not self._any_up():
             self._start_discovery()
-        elif self.rediscover and not self._any_connecting() and time.ticks_diff(
-                time.ticks_ms(), self._disc_until) >= REDISCOVER_MS:
-            self._start_discovery()
-        return False
-
-    def _any_connecting(self):
-        for link in self.links:
-            if link.state in (ST_CONNECTING, ST_SETTLING):
-                return True
         return False
 
     def _start_discovery(self):

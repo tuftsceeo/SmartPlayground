@@ -23,11 +23,11 @@ scan_gate(link) before every new attempt; while it returns False the link
 waits in IDLE/BACKOFF.
 
 direct, when True (the hub sets it once it has found this link's Splat and
-filled in addr/_addr_type), makes every attempt a connect_direct() to that
-address instead of a scan; the address is then kept across failures.
+filled in addr/_addr_type), lets this link connect (connect_direct()); the
+address is kept across failures. Without it the link waits: only the hub
+scans.
 """
 
-import errno
 import time
 
 import ble_splat
@@ -57,19 +57,14 @@ ST_SETTLING = 2
 ST_READY = 3
 ST_BACKOFF = 4
 
-STATE_NAMES = ("idle", "connecting", "settling", "ready", "backoff")
-
 
 class SplatLink(OpenSplat):
-    def __init__(self, mac_address=None, verbose=False):
-        super().__init__(mac_address=mac_address, verbose=verbose)
-        # A pinned link keeps its address; an unpinned one forgets the
-        # Splat it picked after a failed attempt, so the next attempt can
-        # pick another. A drop from READY keeps it (reconnect to the same).
-        self.pinned = mac_address is not None
+    def __init__(self, mac_address=None):
+        super().__init__(mac_address=mac_address)
         self._raw_q = []             # (ticks_ms, pressed), appended in the IRQ
         self.heard_at = 0            # ticks_ms of the last button state heard, changed or not
         self._raw = False            # last raw state seen by the main loop
+        self.splat_pressed = False   # the debounced state
         self._last_change = 0
         self._events = []
         self.state = ST_IDLE
@@ -79,18 +74,13 @@ class SplatLink(OpenSplat):
         self.drops = 0
         self.failed_attempts = 0
         self.events_dropped = 0
-        self.scan_already = 0
         self.scan_gate = None
         self.direct = False
         self._attempt_at = 0
-        # gap_scan (interval_us, window_us). Equal values scan continuously,
-        # which is right with no connection up; SplatHub lowers the duty
-        # while another Splat is connected so its link is not starved.
-        self.scan_params = (30000, 30000)
 
     # ─── IRQ side ─────────────────────────────
 
-    def _handle_button(self, value, polled=False):
+    def _handle_button(self, value, polled):
         """Override: runs in the BLE IRQ. Records the time of every state
         message, and raw changes."""
         now = time.ticks_ms()
@@ -109,9 +99,6 @@ class SplatLink(OpenSplat):
     @property
     def ready(self):
         return self.state == ST_READY
-
-    def state_name(self):
-        return STATE_NAMES[self.state]
 
     def _debounce(self, now):
         q = self._raw_q
@@ -169,15 +156,12 @@ class SplatLink(OpenSplat):
             elif time.ticks_diff(now, self._t) >= CONNECT_TIMEOUT_MS:
                 self._give_up(now)
             elif not self.connected and not self._scanning and not self._connecting:
-                # Scan mode: the IRQ stops the scan when it first sees a
-                # "Splat" by name and records its MAC; the next scan
-                # connects to that MAC. Direct mode: the last connect
-                # attempt failed; try again after DIRECT_RETRY_GAP_MS.
-                if (not self.direct or time.ticks_diff(now, self._attempt_at)
+                # The last connect attempt failed; try again after DIRECT_RETRY_GAP_MS.
+                if (time.ticks_diff(now, self._attempt_at)
                         >= DIRECT_CONNECT_MS + DIRECT_RETRY_GAP_MS
                         or DIRECT_RETRY_GAP_MS == 0):
                     self._attempt(now)
-            elif (self.direct and self._connecting and not self.connected
+            elif (self._connecting and not self.connected
                     and time.ticks_diff(now, self._attempt_at) > DIRECT_CONNECT_MS + 500):
                 # The stack's own timeout should have ended the attempt;
                 # if no event came, end it here.
@@ -214,9 +198,6 @@ class SplatLink(OpenSplat):
 
     def _attempt(self, now):
         self._attempt_at = now
-        if not self.direct:
-            self._scan(now)
-            return
         try:
             self.connect_direct(DIRECT_CONNECT_MS, CONN_INTERVAL_US)
         except OSError as e:
@@ -224,24 +205,8 @@ class SplatLink(OpenSplat):
                 print("  SplatLink: connect to %s failed: %s" % (self.mac_address, e))
             self._give_up(now)
 
-    def _scan(self, now):
-        try:
-            self._start_scan(0, self.scan_params[0], self.scan_params[1])
-        except OSError as e:
-            if e.args and e.args[0] == errno.EALREADY:
-                # The radio is still scanning (another caller's scan, or
-                # one this driver lost track of): counted, retried next
-                # service().
-                self.scan_already += 1
-                print("  SplatLink: gap_scan EALREADY (count=%d)" % self.scan_already)
-                return
-            print("  SplatLink: gap_scan failed: %s" % str(e))
-            self._give_up(now)
-
     def _give_up(self, now):
         self.failed_attempts += 1
-        if not self.pinned and not self.direct:
-            self.mac_address = None
         self._teardown()
         self.state = ST_BACKOFF
         self._t = now

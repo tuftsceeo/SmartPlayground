@@ -1445,8 +1445,7 @@ q = len(b.splat().writes)
 check("mute commands: refused by the low-level write",
       [drive(b, lambda: u.link._write_command(bytearray(x)))
        for x in (b"\x02\x00", b"\x04\x00", b"\x02\x00\x01")] == [False] * 3
-      and "Splat command 02 00 refused" in b.out() and "Splat command 04 00 refused" in b.out()
-      and drive(b, lambda: u.link.LEDsOff(1, 0)) is True, str(b.splat().writes[q:]))
+      and "Splat command 02 00 refused" in b.out() and "Splat command 04 00 refused" in b.out(), str(b.splat().writes[q:]))
 bad = [(t, d) for x in BOOTS for p in x.comp.ble.periphs for t, n, d in p.writes
        if bytes(d[:2]) in (b"\x02\x00", b"\x04\x00")]
 check("mute commands: no 02 00 or 04 00 written in any test above (%d boots)" % len(BOOTS),

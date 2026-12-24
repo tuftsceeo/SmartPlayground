@@ -276,11 +276,6 @@ def _run_games(name, enow, batt):
         play_func = None
         wrapper = None
         _unload_game(name)
-        if next_name == "finddevice":
-            _find_me(enow)
-            if _pending_push is not None:
-                break
-            next_name = name
         if not next_name or not is_game(next_name):
             break
         name = next_name
