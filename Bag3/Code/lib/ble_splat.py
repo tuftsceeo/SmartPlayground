@@ -5,7 +5,7 @@ Write pacing, response capture, WRITE_DONE status tracking, always-on
 error logging, button debouncing.
 
 Several OpenSplat instances can share the one ubluetooth.BLE() radio when a
-caller routes IRQ events to them (see Stations/SplatCompanion/Companion/splat_hub.py):
+caller routes IRQ events to them (splat_hub.py):
 
 - Disconnect and GATT events are acted on only when their conn_handle is
   this instance's.
@@ -42,9 +42,7 @@ UUID_CHARACTERISTIC_WRITE = ubluetooth.UUID(0xfff3)
 
 # Command constants
 KEEP_ALIVE = 0x01, 0x00
-SOUND_OFF = 0x02, 0x00
 ALL_LEDS_OFF = 0x03, 0x00
-ALL_TASKS_OFF = 0x04, 0x00
 READ_SWITCHES = 0x05, 0x00
 READ_BATTERY = 0x06, 0x00
 IDENTIFY_SPLAT = 0x00, 0x10
@@ -61,7 +59,14 @@ NOTE_OFF = 0x01, 0x40
 # Button debounce
 _DEBOUNCE_MS = 80
 
-# Minimum ms between BLE writes to let Splat process each command
+# A readSwitches reply takes about 150 ms, so one asked for before a button
+# change can arrive after it with the old state, and the first reply after a
+# connection can be wrong. A reply changes the state only this long after the
+# last button change message, and when POLL_AGREE replies in a row say so.
+POLL_STALE_MS = 300
+POLL_AGREE = 2
+
+# Minimum ms between BLE writes; splat_link.py sets its own value
 _WRITE_PACE_MS = 20
 
 # Max response notifications to keep in ring buffer
@@ -109,6 +114,9 @@ class OpenSplat():
         # Button state with debounce
         self.splat_pressed = False
         self._last_button_change_ms = 0
+        self._irq_raw = False       # button state believed now, before debounce
+        self._told_at = 0           # ticks_ms of the last button change message (03)
+        self._poll_against = 0      # readSwitches replies in a row against _irq_raw
         self._scans_pending = 0     # started scans whose SCAN_DONE is still due
 
         # Write tracking
@@ -276,6 +284,7 @@ class OpenSplat():
         self._rx_char_handle = None
         self._start_handle = None
         self._end_handle = None
+        self._poll_against = 0
 
     def _process_notification(self, buffer):
         """Process notifications from the Splat device."""
@@ -297,19 +306,43 @@ class OpenSplat():
                 print("Received date/time")
 
         else:
-            data = [d for d in buffer]
-            # Button state notification: [3, X, button_byte]
-            if data[0] == 3 and len(data) == 3:
-                self._handle_button(data[2])
+            # Button state, 3 bytes: 03 xx <state> when it changes, 05 00 <state>
+            # in reply to readSwitches. Several can arrive joined.
+            n = len(raw)
+            ok = n > 0 and n % 3 == 0
+            for i in range(0, n if ok else 0, 3):
+                if raw[i] != 3 and (raw[i] != 5 or raw[i + 1] != 0):
+                    ok = False
+            if ok:
+                for i in range(0, n, 3):
+                    self._handle_button(raw[i + 2], raw[i] == 5)
             elif self._verbose:
-                print("Notification: %s" % ' '.join('%02X' % b for b in data))
+                print("Notification: %s" % ' '.join('%02X' % b for b in raw))
 
-    def _handle_button(self, value):
+    def _believe(self, value, polled):
+        """Runs in the BLE IRQ. Takes a state message into _irq_raw and returns
+        it. A change message (03) counts at once; a readSwitches reply (polled)
+        only corrects one that was lost (POLL_STALE_MS)."""
+        pressed = bool(value & 0x0F)
+        now = time.ticks_ms()
+        if not polled:
+            self._told_at = now
+        elif pressed != self._irq_raw:
+            if time.ticks_diff(now, self._told_at) < POLL_STALE_MS:
+                return self._irq_raw
+            self._poll_against += 1
+            if self._poll_against < POLL_AGREE:
+                return self._irq_raw
+        self._poll_against = 0
+        self._irq_raw = pressed
+        return pressed
+
+    def _handle_button(self, value, polled=False):
         """Runs in the BLE IRQ. Compares against the accepted state, so a
         change rejected inside _DEBOUNCE_MS is taken on a later
         notification rather than dropped."""
         now = time.ticks_ms()
-        raw_pressed = bool(value & 0x0F)
+        raw_pressed = self._believe(value, polled)
         if raw_pressed == self.splat_pressed:
             return
         if time.ticks_diff(now, self._last_button_change_ms) < _DEBOUNCE_MS:
@@ -354,6 +387,10 @@ class OpenSplat():
 
     def _write_command(self, data):
         """Write command with pacing."""
+        # 02 00 and 04 00 mute a Splat: known_issues/2026-12-03-splat-soundoff-alltasksoff-mute.md
+        if len(data) > 1 and data[0] in (0x02, 0x04) and data[1] == 0x00:
+            print("  [ERR] Splat command %02X 00 refused: it mutes the Splat" % data[0])
+            return False
         if not self.connected or self._tx_char_handle is None:
             if self._verbose:
                 print("Not connected or TX characteristic not found")
@@ -509,14 +546,8 @@ class OpenSplat():
     def keepAlive(self):
         return self._write_command(bytearray(KEEP_ALIVE))
 
-    def soundOff(self):
-        return self._write_command(bytearray(SOUND_OFF))
-
     def allLEDsOff(self):
         return self._write_command(bytearray(ALL_LEDS_OFF))
-
-    def allTasksOff(self):
-        return self._write_command(bytearray(ALL_TASKS_OFF))
 
     def readSwitches(self):
         return self._write_command(bytearray(READ_SWITCHES))

@@ -73,6 +73,7 @@ class Periph:
         self.available = True
         self.conn = None
         self.subscribed = False
+        self.pressed = False         # the real button, linked or not
 
 
 class BLE:
@@ -224,6 +225,11 @@ class BLE:
         name = CMD_NAMES.get((data[0], data[1]), "?%02X%02X" % (data[0], data[1]))
         self.writes.append((time.ticks_ms(), name, data))
         self.writes_by.append((self.periphs.index(p), name))
+        if name == "readSwitches" and p.subscribed:
+            # The state as asked for, 130 ms later: a reply can be out of date.
+            # A reply starts with 05; a button change (button()) with 03.
+            msg = bytes([5, 0, 0x0F if p.pressed else 0])
+            self._later(130, lambda: p.conn == conn and self.handler(18, (conn, H_RECV, msg)), None)
 
     def gap_disconnect(self, conn):
         p = self._periph_by_conn(conn)
@@ -236,6 +242,7 @@ class BLE:
     def button(self, pressed, i=0):
         p = self.periphs[i]
         assert p.conn is not None and p.subscribed
+        p.pressed = pressed
         self._later(1, 18, (p.conn, H_RECV, bytes([3, 0, 1 if pressed else 0])))
 
     def drop(self, i=0):
@@ -376,6 +383,14 @@ def test_idle_press_does_nothing(r):
     assert r.comp.counters["idle_presses"] == p0 + 1
     assert ble.cmds(w0) == [], ble.cmds(w0)
     assert air_since(a0) == [], air_since(a0)
+
+
+def test_lost_button_messages_corrected_by_replies(r):
+    link = r.comp.link
+    for down in (True, False):
+        r.run(400)
+        ble.periphs[0].pressed = down          # no 03 message arrives
+        assert r.run(1500, lambda: link.splat_pressed == down), "not corrected: %s" % down
 
 
 def test_bridge_messages_ignored(r):
@@ -772,7 +787,8 @@ if __name__ == "__main__":
     tests = [
         test_copies_match, test_no_bridge_left,
         test_espnow_serviced_while_ble_connecting,
-        test_idle_press_does_nothing, test_bridge_messages_ignored,
+        test_idle_press_does_nothing, test_lost_button_messages_corrected_by_replies,
+        test_bridge_messages_ignored,
         test_idle_stop_silences,
         test_ble_drop_espnow_keeps_flowing, test_connect_timeout_retries,
         test_keepalive_under_burst, test_start_game_bubbles_to_pending,

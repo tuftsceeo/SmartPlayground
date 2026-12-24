@@ -59,6 +59,13 @@ NOTE_OFF = 0x01, 0x40
 # Button debounce
 _DEBOUNCE_MS = 80
 
+# A readSwitches reply takes about 150 ms, so one asked for before a button
+# change can arrive after it with the old state, and the first reply after a
+# connection can be wrong. A reply changes the state only this long after the
+# last button change message, and when POLL_AGREE replies in a row say so.
+POLL_STALE_MS = 300
+POLL_AGREE = 2
+
 # Minimum ms between BLE writes; splat_link.py sets its own value
 _WRITE_PACE_MS = 20
 
@@ -107,6 +114,9 @@ class OpenSplat():
         # Button state with debounce
         self.splat_pressed = False
         self._last_button_change_ms = 0
+        self._irq_raw = False       # button state believed now, before debounce
+        self._told_at = 0           # ticks_ms of the last button change message (03)
+        self._poll_against = 0      # readSwitches replies in a row against _irq_raw
         self._scans_pending = 0     # started scans whose SCAN_DONE is still due
 
         # Write tracking
@@ -274,6 +284,7 @@ class OpenSplat():
         self._rx_char_handle = None
         self._start_handle = None
         self._end_handle = None
+        self._poll_against = 0
 
     def _process_notification(self, buffer):
         """Process notifications from the Splat device."""
@@ -308,12 +319,30 @@ class OpenSplat():
             elif self._verbose:
                 print("Notification: %s" % ' '.join('%02X' % b for b in raw))
 
+    def _believe(self, value, polled):
+        """Runs in the BLE IRQ. Takes a state message into _irq_raw and returns
+        it. A change message (03) counts at once; a readSwitches reply (polled)
+        only corrects one that was lost (POLL_STALE_MS)."""
+        pressed = bool(value & 0x0F)
+        now = time.ticks_ms()
+        if not polled:
+            self._told_at = now
+        elif pressed != self._irq_raw:
+            if time.ticks_diff(now, self._told_at) < POLL_STALE_MS:
+                return self._irq_raw
+            self._poll_against += 1
+            if self._poll_against < POLL_AGREE:
+                return self._irq_raw
+        self._poll_against = 0
+        self._irq_raw = pressed
+        return pressed
+
     def _handle_button(self, value, polled=False):
         """Runs in the BLE IRQ. Compares against the accepted state, so a
         change rejected inside _DEBOUNCE_MS is taken on a later
         notification rather than dropped."""
         now = time.ticks_ms()
-        raw_pressed = bool(value & 0x0F)
+        raw_pressed = self._believe(value, polled)
         if raw_pressed == self.splat_pressed:
             return
         if time.ticks_diff(now, self._last_button_change_ms) < _DEBOUNCE_MS:
