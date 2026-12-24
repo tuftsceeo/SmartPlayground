@@ -1,7 +1,11 @@
-# Splat driver fix: queue work planned, not started
+# Splat driver fix: approved, in progress
 
-**Bag3 experiment: super splat companion.** Written 2026-12-22, updated 2026-12-23. The queue work below
-(changes 1 to 4 and 6) needs the user's go-ahead before any code.
+**Bag3 experiment: super splat companion.** Written 2026-12-22, updated 2026-12-24. The user approved the queue
+work below (changes 1 to 4 and 6) on 2026-12-24. It is being built on `claude/splat-library-cleanup`, Bag3 only.
+Not tested on hardware.
+
+**Also found on the bench:** a Splat answers `readSwitches` with `05 00 <state>`, and the driver only read messages
+starting with `03`, so polling never corrected a lost press or release. Fixed on that branch in `efda769b`.
 
 **Approved by the user on 2026-12-23, done separately** on branch `claude/splat-library-cleanup`:
 - `off()` is deleted from the driver, with no version kept for older saved games. Games use `note_off()`
@@ -9,7 +13,7 @@
 - `soundOff` is never used: it mutes the Splat, even after a power cycle. That branch removes it and
   `allTasksOff` from the live driver.
 - A `noteOff` is kept and retried until it is accepted, and sent after a reconnect.
-- Splat Piano holds until release or a maximum, with no "reset" and no sleeps.
+- Splat Piano holds until release, with no time limit. It stops if no button message arrives for 2 s. It has no "reset" and no sleeps.
 
 Build the queue on top of that branch. Evidence:
 `docs_and_design/2026-12-23-splat-command-map-and-knowledge-audit.md` on `claude/splat-knowledge-audit`.
@@ -52,7 +56,6 @@ record problems 1 and 2. Simulated losses are in `README.md`, from `tools/tapsim
 - **Shorten only a real backlog.** With more than 4 colour changes waiting (about 200 ms), drop the
   oldest that a later write to the same LEDs replaces. Count each one. Never drop a sound or a note-off.
 - Switch reads and keepalives wait for game commands, but go out at least once a second.
-- `lib/ble_splat.py` stays unchanged. It has other copies.
 
 **3. Retry refused writes** (`lib/splat_link.py`)
 - Leave the command at the head of the queue and try again after 10 ms, 3 times. Then count a failure.
@@ -60,7 +63,7 @@ record problems 1 and 2. Simulated losses are in `README.md`, from `tools/tapsim
   first after a reconnect. A `noteOff` is never given up while the link is up.
 
 **4. Time notes from when they are sent** (`lib/splat_api.py`)
-- `NOTE_MS` and `HOLD_MAX_MS` start when the note leaves the queue, not when the game calls `note()`.
+- `NOTE_MS` starts when the note leaves the queue, not when the game calls `note()`.
 - At game end the runtime clears waiting game commands, then queues `noteOff` and all LEDs to black.
 
 **5. Remove the sleeps from Splat Piano** (`splat_piano.py`)
