@@ -39,7 +39,7 @@ LEDS_PER_RING = 8       # 7 arms, then the status dot
 FRAME_MS = 20           # shortest time between two frames
 
 # One row per spot: (ring's place on the data chain, LED of arm 0, direction).
-# Order is the U in SPEC.md section 7. LED and direction are NOT known yet: the
+# Order is the U in SPEC.md section 8. LED and direction are NOT known yet: the
 # one-LED-at-a-time bench script will fill them in.
 RING_MAP = (
     (0, 0, 1), (1, 0, 1), (2, 0, 1), (3, 0, 1), (4, 0, 1), (5, 0, 1),
