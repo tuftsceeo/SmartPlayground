@@ -7,7 +7,7 @@ games from the Broadcast Box/Dial, runs them with the Wand's game contract, and 
 game the Splat as its `splats` argument. It joins a classroom when a claimed wand taps the
 Splat's sticker (`splat_join`), and a teacher's controller can start, find and configure it.
 
-**Status: beta. 8 companions were updated on 2026-12-04 (`DEVICE_VERSIONS.md`). Changes since then
+**Status: Not verified on hardware: do not merge until it is.** **Beta. 8 companions were updated on 2026-12-04 (`DEVICE_VERSIONS.md`). Changes since then
 are tested off-device only (`tests/`).**
 
 ## What it is (and isn't)
