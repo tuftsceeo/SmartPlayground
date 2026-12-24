@@ -39,12 +39,12 @@ python3 ab_test.py --c6 PORT --skip-new                   # only the old driver,
 It takes both driver versions from git by itself, and the summary names the commits. If the new driver renames
 `SplatHub` or `SplatGroup`, change `CLASSES` in `ab_test.py`.
 
-**Simulated with this same program** (80 taps of 60 ms per Splat, perfect radio, driver before the write queue):
+**Simulated with this same program** (80 taps of 60 ms per Splat, perfect radio):
 
-| Splats | Old driver, old Piano | Old driver, new Piano | Reply fix only, new Piano |
-|---|---|---|---|
-| 1 | 21 of 80 lost | 2 of 80 | 3 of 80 |
-| 4 | 234 of 320 lost | 201 of 320 | 189 of 320 |
+| Splats | Old driver, old Piano | Old driver, new Piano | Reply fix only, new Piano | New driver (`e3058286`), new Piano |
+|---|---|---|---|---|
+| 1 | 21 of 80 lost | 2 of 80 | 3 of 80 | 0 of 80 |
+| 4 | 234 of 320 lost | 201 of 320 | 189 of 320 | 0 of 320 |
 
 So with one Splat the pauses are most of the problem; with four, the waiting inside the driver is.
 
