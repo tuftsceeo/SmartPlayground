@@ -6,13 +6,17 @@ replaces its blocking connect() with a state machine advanced by
 service(now), so the main loop keeps polling ESP-NOW while BLE scans,
 connects, discovers services, and reconnects.
 
-Splat button notifications arrive in the BLE IRQ handler. SplatLink
-overrides SplatDriver._handle_button so the IRQ only records raw state
-changes with their time. service() debounces them in the main loop and
-queues accepted events (1 = press, 0 = release); take_events() hands them
-to the caller. After a rejected change the latest raw state is re-checked
-once DEBOUNCE_MS has passed, so a tap shorter than DEBOUNCE_MS still ends
-in a release without waiting for another notification.
+Buttons: messages arrive in the BLE IRQ, which only records raw state
+changes with their time. service() debounces them and keeps every press and
+release in order; next_event() hands them out one at a time. A link lost while
+the Splat is pressed adds the release.
+
+Commands: every command goes into a queue and the call returns at once. True
+means queued, False that there is no link or the queue is full. service()
+sends at most one per call, WRITE_PACE_MS apart and in order, so it must keep
+running for anything to be sent. A command the BLE stack refuses is tried
+again; a note's stop is tried until it is accepted, and is sent first after a
+reconnect if the note was still sounding.
 
 States: IDLE -> CONNECTING -> SETTLING -> READY. A CONNECTING attempt that
 is not ready after CONNECT_TIMEOUT_MS is torn down and retried after
@@ -30,14 +34,18 @@ scans.
 
 import time
 
-import ble_splat
-from ble_splat import SplatDriver
+from ble_splat import (SplatDriver, mutes_splat, ASK_BUTTON, KEEP_ALIVE,
+                       SET_LEDS, NOTE_ON, NOTE_OFF)
 
-# Minimum ms between two commands to one Splat, switch reads and keepalives
-# included. A cautious value: the Splat's real limit is not measured.
-# ble_splat._write_command reads this module global on every write.
-ble_splat._WRITE_PACE_MS = 50
-
+# Minimum ms between two commands to one Splat, of any kind. A cautious value:
+# the Splat's real limit is not measured.
+WRITE_PACE_MS = 50
+QUEUE_MAX = 16               # commands waiting; about 0.8 s. A note's stop is always taken
+LED_BACKLOG = 4              # more LED commands waiting than this: skip overwritten ones
+LOW_WAIT_MS = 300            # a button question or keep-alive waits this long behind others
+RETRY_MS = 10                # after the BLE stack refused a command
+RETRIES = 3                  # then it is given up; a note's stop goes on at RETRY_SLOW_MS
+RETRY_SLOW_MS = 100
 
 CONNECT_TIMEOUT_MS = 20000
 RETRY_BACKOFF_MS = 2000
@@ -48,8 +56,8 @@ CONN_INTERVAL_US = None      # None = stack default, or (min_us, max_us)
 # short DIRECT_CONNECT_MS gives bursts with gaps rather than back-to-back
 # attempts. 0 = retry at once (the default behavior).
 DIRECT_RETRY_GAP_MS = 0
-EVENT_QUEUE_MAX = 16
-DEBOUNCE_MS = 80             # same window as ble_splat._DEBOUNCE_MS
+EVENT_QUEUE_MAX = 16         # raw changes from the IRQ, and events not yet handed out
+DEBOUNCE_MS = 80
 
 ST_IDLE = 0
 ST_CONNECTING = 1
@@ -66,14 +74,24 @@ class SplatLink(SplatDriver):
         self._raw = False            # last raw state seen by the main loop
         self.splat_pressed = False   # the debounced state
         self._last_change = 0
-        self._events = []
+        self._events = []            # True (press) / False (release), oldest first
+        self._queue = []             # (data, ticks_ms queued), oldest first
+        self._low = []               # the same, sent when nothing else waits
+        self._retrying = None        # the list whose first command was refused
+        self._tries = 0
+        self._retry_at = 0
+        self._last_write_ms = 0
+        self._sounding = None        # the 4 note bytes started on the Splat and not stopped
+        self.on_note_start = None    # called when a start_note leaves the queue
+        self.stats = {"raw_dropped": 0, "presses": 0, "events_dropped": 0,
+                      "delivered": 0, "sent": 0, "retried": 0, "replaced": 0,
+                      "failed": 0, "full": 0, "longest_queue": 0, "longest_wait_ms": 0}
         self.state = ST_IDLE
         self._t = 0
         self.attempts = 0
         self.connects = 0
         self.drops = 0
         self.failed_attempts = 0
-        self.events_dropped = 0
         self.scan_gate = None
         self.direct = False
         self._attempt_at = 0
@@ -90,7 +108,7 @@ class SplatLink(SplatDriver):
         if pressed == was:
             return
         if len(self._raw_q) >= EVENT_QUEUE_MAX:
-            self.events_dropped += 1
+            self.stats["raw_dropped"] += 1
             return
         self._raw_q.append((now, pressed))
 
@@ -105,6 +123,10 @@ class SplatLink(SplatDriver):
         if q:
             self._raw_q = []
             for t, pressed in q:
+                # A change held back by the debounce took effect before this one.
+                due = time.ticks_add(self._last_change, DEBOUNCE_MS)
+                if time.ticks_diff(t, due) >= 0:
+                    self._accept(due)
                 self._raw = pressed
                 self._accept(t)
         # The latest state wins, so a change dropped from a full queue is not lost.
@@ -114,17 +136,137 @@ class SplatLink(SplatDriver):
     def _accept(self, t):
         if (self._raw != self.splat_pressed and
                 time.ticks_diff(t, self._last_change) >= DEBOUNCE_MS):
-            self.splat_pressed = self._raw
             self._last_change = t
-            self._events.append(1 if self._raw else 0)
+            self._change(self._raw)
 
-    def take_events(self):
-        """Return button events accepted since the last call (oldest first)."""
+    def _change(self, pressed):
+        self.splat_pressed = pressed
+        if pressed:
+            self.stats["presses"] += 1
         ev = self._events
-        if not ev:
-            return ()
-        self._events = []
-        return ev
+        if len(ev) >= EVENT_QUEUE_MAX:       # drop the oldest press with its release
+            i = 0 if ev[0] else 1
+            del ev[i:i + 2]
+            self.stats["events_dropped"] += 1
+        ev.append(pressed)
+
+    def next_event(self):
+        """The oldest button event: True (press), False (release) or None."""
+        if not self._events:
+            return None
+        self.stats["delivered"] += 1
+        return self._events.pop(0)
+
+    # ─── Command queue ────────────────────────
+
+    @property
+    def idle(self):
+        """True when no command waits."""
+        return not self._queue
+
+    def _write_command(self, data):
+        if mutes_splat(data):
+            return self._send_now(data)      # refuses it and says so
+        if not self.ready:
+            return False
+        now = time.ticks_ms()
+        kind = (data[0], data[1])
+        if kind == ASK_BUTTON or kind == KEEP_ALIVE:
+            if not any(d == data for d, t in self._low):
+                self._low.append((data, now))
+        else:
+            if len(self._queue) >= QUEUE_MAX and kind != NOTE_OFF:
+                self.stats["full"] += 1
+                return False
+            self._queue.append((data, now))
+            if kind == SET_LEDS:
+                self._skip_overwritten()
+            if len(self._queue) > self.stats["longest_queue"]:
+                self.stats["longest_queue"] = len(self._queue)
+        self._send_next(now)
+        return True
+
+    def _skip_overwritten(self):
+        """With more than LED_BACKLOG LED commands waiting, drop the oldest that
+        a later one overwrites completely."""
+        q = self._queue
+        leds = [i for i in range(len(q)) if (q[i][0][0], q[i][0][1]) == SET_LEDS]
+        if len(leds) <= LED_BACKLOG:
+            return
+        for k in range(len(leds)):
+            d = q[leds[k]][0]
+            if leds[k] == 0 and self._retrying is q:
+                continue
+            for j in leds[k + 1:]:
+                later = q[j][0]
+                if d[2] & ~later[2] == 0 and d[3] & ~later[3] == 0:
+                    del q[leds[k]]
+                    self.stats["replaced"] += 1
+                    return
+
+    def _send_next(self, now):
+        if time.ticks_diff(now, self._last_write_ms) < WRITE_PACE_MS:
+            return
+        src = self._retrying
+        if src is not None:
+            if time.ticks_diff(now, self._retry_at) < 0:
+                return
+        elif self._low and (not self._queue
+                            or time.ticks_diff(now, self._low[0][1]) >= LOW_WAIT_MS):
+            src = self._low
+        elif self._queue:
+            src = self._queue
+        else:
+            return
+        data, queued_at = src[0]
+        kind = (data[0], data[1])
+        st = self.stats
+        ok = self._send_now(data)
+        if not ok:
+            self._tries += 1
+            if self._tries <= RETRIES or kind == NOTE_OFF:
+                self._retrying = src
+                self._retry_at = time.ticks_add(
+                    now, RETRY_MS if self._tries <= RETRIES else RETRY_SLOW_MS)
+                st["retried"] += 1
+                return
+            st["failed"] += 1
+            if st["failed"] == 1:
+                print("  [ERR] Splat command %02X %02X given up: BLE refused it" % kind)
+        else:
+            self._last_write_ms = now
+            st["sent"] += 1
+            wait = time.ticks_diff(now, queued_at)
+            if src is self._queue and wait > st["longest_wait_ms"]:
+                st["longest_wait_ms"] = wait
+            if kind == NOTE_ON:
+                self._sounding = data[2:]
+            elif kind == NOTE_OFF:
+                self._sounding = None
+        src.pop(0)
+        self._retrying = None
+        self._tries = 0
+        if kind == NOTE_ON and self.on_note_start:
+            self.on_note_start()
+
+    def drop_waiting(self):
+        """Forget every waiting command. A note still sounding is stopped."""
+        self._queue = []
+        self._low = []
+        self._retrying = None
+        self._tries = 0
+        if self._sounding is not None and self.ready:
+            self.stop_note(*self._sounding)
+
+    def flush(self, timeout_ms):
+        """Send what waits, for at most timeout_ms. True when nothing is left."""
+        end = time.ticks_add(time.ticks_ms(), timeout_ms)
+        while self._queue and self.ready and time.ticks_diff(end, time.ticks_ms()) > 0:
+            self.service(time.ticks_ms())
+            time.sleep_ms(1)
+        return not self._queue
+
+    # ─── Link ─────────────────────────────────
 
     def _may_begin(self):
         return self.scan_gate is None or self.scan_gate(self)
@@ -137,10 +279,15 @@ class SplatLink(SplatDriver):
                 print("  SplatLink: connection to %s lost (drops=%d)"
                       % (self.mac_address, self.drops))
                 self.state = ST_IDLE
+                self._debounce(now)
+                if self.splat_pressed:       # its release can never arrive
+                    self._change(False)
+                self.drop_waiting()
                 if self._may_begin():
                     self._begin(now)
             else:
                 self._debounce(now)
+                self._send_next(now)
             return
         if st == ST_IDLE:
             if self._may_begin():
@@ -181,6 +328,7 @@ class SplatLink(SplatDriver):
                     self._begin(now)
             elif time.ticks_diff(now, self._t) >= READY_SETTLE_MS:
                 self.state = ST_READY
+                self.drop_waiting()          # stops a note the drop left sounding
                 self.connects += 1
                 print("  SplatLink: ready, Splat %s (connects=%d)"
                       % (self.mac_address, self.connects))
@@ -190,7 +338,6 @@ class SplatLink(SplatDriver):
         self._reset_connection_state()
         self._raw_q = []
         self._irq_raw = self._raw = self.splat_pressed = False
-        self._events = []
         self.attempts += 1
         self.state = ST_CONNECTING
         self._t = now

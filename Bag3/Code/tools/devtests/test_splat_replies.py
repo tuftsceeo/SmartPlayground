@@ -67,7 +67,13 @@ class Splat:
     def _service(self):
         if self.link:
             self.o._debounce(NOW[0])
-            self.seen += [e == 1 for e in self.o.take_events()]
+            if hasattr(self.o, "take_events"):
+                self.seen += [e == 1 for e in self.o.take_events()]
+            else:
+                ev = self.o.next_event()
+                while ev is not None:
+                    self.seen.append(ev)
+                    ev = self.o.next_event()
 
 
 def load(ble_dir, link_dir):
@@ -114,13 +120,15 @@ def replies(new, tag):
 def mutes(ble, cls, tag):
     o = cls("AB:42:00:00:7E:B6")
     sent = []
+    o.state = 3                       # a SplatLink that is ready
     o.connected, o._conn_handle, o._tx_char_handle = True, 1, 13
     o._ble = type("Radio", (), {"gattc_write": lambda self, c, h, d, m=0: sent.append(bytes(d))})()
     check("%s: no soundOff or allTasksOff" % tag,
           not [n for n in ("soundOff", "allTasksOff") if hasattr(o, n)]
           and not hasattr(ble, "SOUND_OFF") and not hasattr(ble, "ALL_TASKS_OFF"))
-    ok = [o._write_command(bytearray(x)) for x in (b"\x02\x00", b"\x04\x00")]
-    check("%s: 02 00 and 04 00 are refused" % tag, ok == [False, False] and sent == [], (ok, sent))
+    ok = [getattr(o, f)(bytearray(x)) for x in (b"\x02\x00", b"\x04\x00")
+          for f in ("_write_command", "_send_now") if hasattr(o, f)]
+    check("%s: 02 00 and 04 00 are refused" % tag, not any(ok) and sent == [], (ok, sent))
     check("%s: other commands still go out" % tag, o._write_command(bytearray(b"\x04\x20\x01\x00"))
           and sent == [b"\x04\x20\x01\x00"], sent)
 
@@ -130,7 +138,7 @@ for ble_dir, link_dir, own in DRIVERS:
     cls = getattr(ble, "SplatDriver", None) or ble.OpenSplat
     if own:
         replies(lambda: Splat(cls, False), ble_dir + "/ble_splat.py")
-    mutes(ble, cls, ble_dir + "/ble_splat.py")
+    mutes(ble, cls if own else link.SplatLink, ble_dir + "/ble_splat.py")
     if link:
         replies(lambda: Splat(link.SplatLink, True), link_dir + "/splat_link.py")
 a, b = [open(os.path.join(CODE, d, "ble_splat.py"), "rb").read() for d in ("lib", STATION + "/lib")]

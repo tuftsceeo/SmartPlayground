@@ -74,6 +74,9 @@ class SplatLink:
         self.drops = 0
         self.scan_gate = None
         self._events = []
+        self.on_note_start = None
+        self._sounding = None        # a started note not yet stopped
+        self.stats = {}
         self._down = False           # the real button, linked or not
         self.splat_pressed = False   # the state the driver knows
         self.heard_at = 0
@@ -88,21 +91,32 @@ class SplatLink:
         self.heard_at = time.ticks_ms()
         if self._down != self.splat_pressed:
             self.splat_pressed = self._down
-            self._events.append(1 if self._down else 0)
+            self._events.append(self._down)
 
     def service(self, now):
         if self.want_ready and not self.ready:
             self.ready = True
             self.connects += 1
+            self.drop_waiting()
         elif self.ready and not self.want_ready:
             self.ready = False
             self.drops += 1
-            self._events = []
-            self.splat_pressed = False
+            if self.splat_pressed:
+                self.splat_pressed = False
+                self._events.append(False)
 
-    def take_events(self):
-        ev, self._events = self._events, []
-        return ev
+    def next_event(self):
+        return self._events.pop(0) if self._events else None
+
+    # No queue here: a command reaches the simulated Splat at once.
+    idle = True
+
+    def drop_waiting(self):
+        if self._sounding is not None and self.ready:
+            self.stop_note(*self._sounding)
+
+    def flush(self, timeout_ms):
+        return True
 
     def _w(self, op, args=()):
         if not self.ready:
@@ -133,9 +147,15 @@ class SplatLink:
         return self._w("volume", (vol,))
 
     def start_note(self, value, octave, velocity, instrument):
-        return self._w("noteOn", (value, octave))
+        if not self._w("noteOn", (value, octave)):
+            return False
+        self._sounding = (value, octave, velocity, instrument)
+        if self.on_note_start:
+            self.on_note_start()
+        return True
 
     def stop_note(self, value, octave, velocity, instrument):
+        self._sounding = None
         return self._w("noteOff", (value, octave))
 
     def allLEDsOff(self):

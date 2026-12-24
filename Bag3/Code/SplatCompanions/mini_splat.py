@@ -23,6 +23,7 @@ MAC_PATH = "/splat_mac.txt"     # deleted at boot, never read
 CONNECT_JITTER_MS = 1500       # random wait before each connect attempt
 PAIR_SETTLE_MS = 5000          # link up this long before the ID code is shown
 UNIT_DRAIN = 8                 # events taken per poll()
+FLUSH_MS = 1000                # longest wait for the last commands to go out
 GLOW = (0, 12, 24)             # dim blue on the Splat when no ID code is set
 # The Splat's 14 LEDs in 3 segments for the companion's ID code (c1, c2, c3).
 # Left / middle / right bands, 4/3/3 LEDs, so neighbouring colours do not
@@ -141,21 +142,17 @@ class MiniSplat:
         if not u.connected:
             return
         if not self.code:
-            u._check(u.link.set_all_leds(GLOW), "glow")
+            u.link.set_all_leds(GLOW)
             return
         for seg, c in zip(SEGMENTS, self.splat_code or self.code):
-            u._check(u.link.set_leds(seg, c), "glow")
+            u.link.set_leds(seg, c)
 
     def after_game(self):
         """A game may leave any Splat state behind: clear it, restore the glow."""
-        self.clear()
+        self.group.clear()
         self.glow()
-
-    def clear(self):
-        """Stop a note still playing, then lights out (this also ends waiting()).
-        A noteOff that cannot go out now is sent by a later poll()."""
-        self.group.note_off()
-        self.group.color("turnoff")
+        # What follows may not poll for seconds (a code pull).
+        self.group.flush(FLUSH_MS)
 
     def pause_search(self):
         """No discovery scan while a game runs: at 100% duty it starves
@@ -173,6 +170,7 @@ class MiniSplat:
         self._in_game = False
 
     def close(self):
+        self.group.flush(FLUSH_MS)
         self.hub.close_all()
 
     def game_handle(self):
@@ -190,7 +188,7 @@ class GameSplats:
     def __init__(self, ctl):
         self._ctl = ctl
         self._pending = []
-        ctl.clear()                    # no leftover ID code or note in the game
+        ctl.group.clear()              # no leftover ID code or note in the game
         self._paused = False
         self._pause()
 

@@ -235,11 +235,11 @@ check("find me in game: status shows the game running again", last_report(b).get
 # splat_join
 b = boot(cfg={"cls": OTHER})
 claims = [0]
-_claimed0 = b.m._claimed
-def _count_claim(now_ms):
-    claims[0] += 1
-    _claimed0(now_ms)
-b.m._claimed = _count_claim
+_show0 = b.m._show
+def _count_claim(color, ms, blink=False):
+    claims[0] += color == b.m.GREEN
+    _show0(color, ms, blink)
+b.m._show = _count_claim
 b.bcast({"type": "splat_join", "s": SPLAT_B, "name": "jumpin", "cls": OWN})
 b.run(500)
 check("splat_join: another Splat's join ignored", starts(b) == [] and compboot.read_cfg()["cls"] == OTHER)
@@ -251,7 +251,7 @@ check("splat_join: my Splat -> takes the wand's cls (exempt from the cls rule)",
 check("splat_join: game started once for 3 copies", starts(b) == ["jumpin"], str(starts(b)))
 check("splat_join: new cls -> claim signal once", claims == [1], str(claims))
 check("splat_join: lights back to status after the claim signal",
-      b.m._claim_until is None and b.m._last_status not in (None, "claim"), repr(b.m._last_status))
+      b.m._hold is None and b.m._last_status not in (None, b.m.GREEN), repr(b.m._last_status))
 b.bcast({"type": "splat_join", "s": SPLAT_A, "name": "jumpin", "cls": OWN})
 b.run(3000)
 check("splat_join: same game running is not restarted", starts(b) == ["jumpin"], str(starts(b)))
@@ -820,7 +820,7 @@ check("notes: a second press of the same note sends noteOff, then noteOn again",
       [n for t, n, _ in w] == ["noteOn", "noteOff", "noteOn", "noteOff"]
       and w[0][2] == w[2][2] and w[3][0] - w[2][0] <= 1000, str(w))
 u = b.m.splat.group.unit(0)
-check("notes: nothing held after the automatic stop", u._active_note is None)
+check("notes: nothing held after the automatic stop", u._note is None)
 b.bcast({"type": "stop"})
 b.run(500)
 check("notes: game ended", starts(b) == ["noteg"] and len(b.emitted("game_end")) == 1)
@@ -875,31 +875,23 @@ def drive(b, fn):
     return b._cap(fn)
 
 
+import splat_link  # noqa: E402  (the flash copy)
 b = boot()
 u = b.m.splat.group.unit(0)
 q = len(b.splat().writes)
-drive(b, lambda: u.note("note_c", hold=True))
-at = refuse(b, OFFB, 3)
-check("refused noteOff: note_off() returns False and keeps the note",
-      drive(b, u.note_off) is False and u._active_note is not None)
+drive(b, lambda: u.note("note_c"))
+b.run(100)
+at = refuse(b, OFFB, 6)            # more than RETRIES: a stop is never given up
+drive(b, u.note_off)
 b.run(1000)
 w = notes_since(b, q)
-check("refused noteOff: poll() sends it again until accepted, once",
-      [n for t, n, a in w] == ["noteOn", "noteOff"] and w[0][2] == w[1][2]
-      and u._active_note is None and u.note_off() is True, str(w))
+check("refused noteOff: tried again until accepted, sent once",
+      len(at) == 6 and [n for t, n, a in w] == ["noteOn", "noteOff"] and w[0][2] == w[1][2], str(w))
 gaps = [t2 - t1 for t1, t2 in zip(at, at[1:])]
-check("refused noteOff: tries are at least STOP_RETRY_MS apart",
-      len(at) == 3 and min(gaps) >= splat_api.STOP_RETRY_MS, str(at))
+check("refused noteOff: tries slow down after RETRIES",
+      min(gaps) >= splat_link.RETRY_MS and min(gaps[splat_link.RETRIES:]) >= splat_link.RETRY_SLOW_MS, str(gaps))
 b.run(1000)
 check("refused noteOff: nothing more is sent afterwards", len(notes_since(b, q)) == 2)
-at = refuse(b, OFFB, 10 ** 6)
-drive(b, lambda: u.note("note_c", hold=True))
-t0 = b.sim.now
-for _ in range(100):               # a game calling note_off() in every loop
-    drive(b, u.note_off)
-    b.run(10)
-check("refused noteOff: a game calling note_off() every loop does not flood the link",
-      8 <= len(at) <= 11, "%d tries in %d ms" % (len(at), b.sim.now - t0))
 
 b = boot()                         # the timed stop of a short note is refused
 u = b.m.splat.group.unit(0)
@@ -909,30 +901,28 @@ refuse(b, OFFB, 1)
 b.run(splat_api.NOTE_MS + 500)
 w = notes_since(b, q)
 check("refused noteOff on a timed stop: sent again", [n for t, n, a in w] == ["noteOn", "noteOff"]
-      and w[1][0] - w[0][0] <= splat_api.NOTE_MS + 3 * splat_api.STOP_RETRY_MS, str(w))
+      and w[1][0] - w[0][0] <= splat_api.NOTE_MS + 100, str(w))
 
-b = boot()                         # a new note, then a sound, while a stop is pending
+b = boot()                         # a new note, then a sound, while the stop is refused
 u = b.m.splat.group.unit(0)
 q = len(b.splat().writes)
-drive(b, lambda: u.note("note_c", hold=True))
-refuse(b, OFFB, 1)
-ok = drive(b, lambda: u.note("note_e"))
-check("stop pending: a new note is not started over the old one", ok is False
-      and names_since(b, q) == ["noteOn"], str(notes_since(b, q)))
-b.run(300)
-ok = drive(b, lambda: u.note("note_e"))
-b.run(1000)
+drive(b, lambda: u.note("note_c"))
+b.run(100)
+refuse(b, OFFB, 5)
+check("stop refused: the next note is queued", drive(b, lambda: u.note("note_e")) is True)
+b.run(1500)
 w = notes_since(b, q)
-check("stop pending: the old note stops first, then the next note plays", ok is True
-      and [(n, a[0]) for t, n, a in w] == [("noteOn", 1), ("noteOff", 1), ("noteOn", 6), ("noteOff", 6)], str(w))
+check("stop refused: the old note stops first, then the next note plays its full time",
+      [(n, a[0]) for t, n, a in w] == [("noteOn", 1), ("noteOff", 1), ("noteOn", 6), ("noteOff", 6)]
+      and abs(w[3][0] - w[2][0] - splat_api.NOTE_MS) <= 60, str(w))
 q = len(b.splat().writes)
-drive(b, lambda: u.note("note_c", hold=True))
+drive(b, lambda: u.note("note_c"))
+b.run(100)
 refuse(b, OFFB, 1)
-ok = drive(b, lambda: u.sound("cat"))
+drive(b, lambda: u.sound("cat"))
 b.run(500)
 w = [n for t, n, d in b.splat().writes[q:] if n in ("noteOn", "noteOff", "playSound")]
-check("stop pending: a sound plays, and the note's stop still goes out", ok is True
-      and w == ["noteOn", "playSound", "noteOff"], str(w))
+check("stop refused: it still goes out before the sound", w == ["noteOn", "noteOff", "playSound"], str(w))
 
 HOLDG = """
 SPLATS_LOCAL = 1
@@ -1134,7 +1124,7 @@ b.bcast({"type": "stop"})
 b.run(1000)
 off, dark = cleared(b, q)
 check("game end mid-note, noteOff refused: the idle loop sends it", None not in (off, dark)
-      and b.m.splat.group.unit(0)._active_note is None, str(b.splat().cmds()[-8:]))
+      and b.m.splat.group.unit(0).link._sounding is None, str(b.splat().cmds()[-8:]))
 b, q = holdg()
 u = b.m.splat.group.unit(0)
 u.waiting("turnblue")
@@ -1355,13 +1345,14 @@ check("waiting: first step clears the ring, then one lit LED steps around it in 
       and all(c == api.COLOR_RGB["turnblue"] for t, m, c in w if c != (0, 0, 0)), str(lit[:8]))
 gaps = [t2 - t1 for (t1, _), (t2, _) in zip(lit, lit[1:])]
 check("waiting: steps no faster than SPIN_MS (>= 300), at most 2 writes a step",
-      api.SPIN_MS >= 300 and gaps and min(gaps) >= api.SPIN_MS
+      api.SPIN_MS >= 300 and gaps and min(gaps) >= api.SPIN_MS - 50     # 50: one command ahead in the queue
       and len(w) <= 2 * (len(lit) + 1), "SPIN_MS %d gaps %s writes %d lit %d" % (api.SPIN_MS, gaps[:4], len(w), len(lit)))
 for stop in (lambda: u.color("turnred"), lambda: u.sound("cat"), lambda: u.note("note_c"),
              lambda: u.play(["turngreen"])):
     u.waiting("turngreen")
     b.run(1000)
     stop()
+    b.run(150)                       # the queue sends what stop() asked for
     q = len(b.splat().writes)
     b.run(2000)
     left = [x for x in spin_writes(b, q)]

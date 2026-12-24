@@ -19,8 +19,9 @@ radio's IRQ events to the link they belong to.
   connection handle yet) clears _connecting.
 """
 
-import ubluetooth
 import time
+
+import ubluetooth
 
 
 UUID_SERVICE = ubluetooth.UUID(0xfff0)
@@ -44,11 +45,13 @@ NOTE_OFF = 0x01, 0x40
 REPLY_STALE_MS = 300
 REPLIES_AGREE = 2
 
-# Minimum ms between BLE writes; splat_link.py sets its own value
-_WRITE_PACE_MS = 20
+
+def mutes_splat(data):
+    # 02 00 and 04 00 mute a Splat: known_issues/2026-12-03-splat-soundoff-alltasksoff-mute.md
+    return data[0] in (0x02, 0x04) and data[1] == 0x00
 
 
-class SplatDriver():
+class SplatDriver:
     def __init__(self, mac_address=None):
         self._ble = ubluetooth.BLE()
         self._ensure_active()
@@ -67,8 +70,6 @@ class SplatDriver():
         self._irq_raw = False       # button state believed now, before debounce
         self._told_at = 0           # ticks_ms of the last button change message (03)
         self._replies_against = 0      # ask_button replies in a row against _irq_raw
-
-        self._last_write_ms = 0
 
     def _ensure_active(self):
         """Turn BLE on only if it is off.
@@ -209,24 +210,20 @@ class SplatDriver():
             print("Subscription failed: %s" % str(e))
 
     def _write_command(self, data):
-        """Write command with pacing."""
-        # 02 00 and 04 00 mute a Splat: known_issues/2026-12-03-splat-soundoff-alltasksoff-mute.md
-        if data[0] in (0x02, 0x04) and data[1] == 0x00:
+        """Every command below ends here; SplatLink queues it."""
+        raise NotImplementedError
+
+    def _send_now(self, data):
+        """Hand one command to the BLE stack. False if it is refused."""
+        if mutes_splat(data):
             print("  [ERR] Splat command %02X 00 refused: it mutes the Splat" % data[0])
             return False
         if not self.connected or self._tx_char_handle is None:
             return False
-
-        now = time.ticks_ms()
-        elapsed = time.ticks_diff(now, self._last_write_ms)
-        if elapsed < _WRITE_PACE_MS:
-            time.sleep_ms(_WRITE_PACE_MS - elapsed)
-
         try:
             self._ble.gattc_write(self._conn_handle, self._tx_char_handle, data)
-            self._last_write_ms = time.ticks_ms()
             return True
-        except Exception:
+        except OSError:
             return False
 
     # ── Scanning / Connection ──

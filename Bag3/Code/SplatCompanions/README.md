@@ -8,7 +8,7 @@ game the Splat as its `splats` argument. It joins a classroom when a claimed wan
 Splat's sticker (`splat_join`), and a teacher's controller can start, find and configure it.
 
 **Status: beta. 8 companions were updated on 2026-12-04 (`DEVICE_VERSIONS.md`). Changes since then
-are tested off-device only (`tests/test_companion.py`).**
+are tested off-device only (`tests/`).**
 
 ## What it is (and isn't)
 
@@ -31,7 +31,7 @@ are tested off-device only (`tests/test_companion.py`).**
 | `hubtype.txt` / `lib/hubtype.py` | `splat_mini`: 3 LEDs on GPIO20, I2C 22/23 at 400 kHz. `splat_capsule`: M5Stack Capsule, 1 LED (see "Capsule companion"). Own file, not a copy |
 | `capsule_boot.py` | Capsule only, deployed as `/boot.py`: drives the power hold (G46) high |
 | `lib/device_cfg.py` | `/device.json` (`cls`, `nk`, `sh`, `co`): load, temp-file + rename save, `set_config` checks. This tree's own copy (plan §2) |
-| `tests/` | Off-device test: `compboot.py` (harness over `tools/devtests/wandsim.py`) and `test_companion.py`. Not deployed |
+| `tests/` | Off-device test: `compboot.py` (harness over `tools/devtests/wandsim.py`), `test_companion.py` and `test_queue.py`. Not deployed |
 | `tests/games/` | `splatping_splat.py` + `splatping.py`: hardware-run test game (step 8), copied to a controller's `/games` and pulled by the companion. `splatsoak_splat.py` + `splatsoak.py`: phase 6 load test (colour every 1 s, sound every 20 s, flash and note per press, a stats line a minute; the wand file sends a numbered message every 2 s). `splatmap_splat.py` + `splatmap.py`: bench test of the Splat's LED layout (each index, then the 3 `SEGMENTS`). `splat_piano.py`: bench note test (held note per press), stored on a companion as `/games/splat_piano.py` and started with the Box's `fleet.start splat_piano`. Not deployed |
 | `lib/*.py` | Byte copies from `Wand Module/lib/` (except as noted) |
 
@@ -50,7 +50,7 @@ are tested off-device only (`tests/test_companion.py`).**
   names for `ChatBroadcast/tools/sync_splat_actions.py` (change names there and copy them here);
   its note values are old. This copy differs in:
   - **`note(name)`** plays a short note on every call: it stops the previous one, sends `noteOn`,
-    and `poll()` sends `noteOff` after `NOTE_MS` (400 ms).
+    and `poll()` stops it `NOTE_MS` (400 ms) after it was sent.
   - **`note(name, hold=True)`** sounds for as long as the Splat is pressed, with no time limit, or
     until `note_off()` or the next note. `poll()` stops it when the button is up, even if the game
     missed the release. `ask_button` asks for the button every 150 ms and the Splat replies
@@ -58,10 +58,8 @@ are tested off-device only (`tests/test_companion.py`).**
     If no button message
     arrives for `HOLD_QUIET_MS` (2 s), or the link drops, the note stops too. Called while the
     Splat is not pressed (for example on a wand's message), it is a short note.
-  - **`note_off()`** sends `noteOff` only. It returns False if the stop could not be sent; the note
-    is then kept and `poll()` tries again every `STOP_RETRY_MS` (100 ms), after a reconnect too.
-    Until it is accepted no new note starts; an animal sound still plays. It does not stop
-    `waiting()`.
+  - **`note_off()`** stops the note only: the lights and `waiting()` go on. The stop is never lost
+    (see "Commands and button events").
   - **`sound()`** stops a playing note first.
   - **`color("turnoff")`** turns the lights off and ends `waiting()`.
   - **A link lost while the Splat is pressed** gives the game a `"release"` at once.
@@ -135,6 +133,27 @@ are tested off-device only (`tests/test_companion.py`).**
   the 8th argument. They start even with no Splat connected; one can join later.
 - **Not supported:** lobby/host games (`SPLAT_HOST`, `SPLATS_MIN`, `PLAYERS_MIN`) and
   `SPLATS_LOCAL = 2`. They are refused with an `error` line, not run.
+
+## Commands and button events (`lib/splat_link.py`)
+
+- **Queue:** `color()`, `sound()`, `note()` and `play()` return at once. True means queued, False that
+  the Splat is not linked or the queue is full (`QUEUE_MAX`, 16). `poll()` sends the commands in
+  order, one per call and `WRITE_PACE_MS` (50 ms) apart, so a game that sleeps holds them up.
+- **50 ms** is a cautious value. On the bench (one Splat, 2026-12-23) the second of two colours was
+  never missed at 20 to 150 ms. The sensor did not see the first in 46 of 71 pairs at 20 ms and 4 of
+  71 at 50 ms; that may be the sensor's speed.
+- **Backlog:** with more than `LED_BACKLOG` (4) LED commands waiting, the oldest that a later one
+  overwrites completely is skipped. Sounds and notes are never skipped.
+- **Refused by the BLE stack:** tried again after 10 ms, 3 times, then given up. A note's stop is
+  never given up while the link is up, and goes first after a reconnect.
+- **Button questions** wait behind other commands for at most `LOW_WAIT_MS`, so the button is asked at
+  least every 500 ms. A held note depends on the answers.
+- **Button events:** every press and release is reported in order, one per `poll()`. A full list drops
+  the oldest press together with its release.
+- **Between games** the runtime calls `clear()` (forget what waits, stop the note, lights out) and
+  `flush()` (send it now: a code pull does not poll).
+- **Counters:** `SplatLink.stats` per Splat: presses, events delivered and dropped, commands sent,
+  retried, replaced, failed or refused as full, longest queue and longest wait.
 
 ## Capsule companion (M5Stack Capsule, ESP32-S3)
 
@@ -238,6 +257,8 @@ Run at bring-up, only if a u.FL antenna is physically fitted to the board.
 4. **Keep** the setting with the better reception and note it here.
 
 ## Off-device test
+
+`python3 Bag3/Code/SplatCompanions/tests/test_queue.py` checks the command queue and button events.
 
 `python3 Bag3/Code/SplatCompanions/tests/test_companion.py` boots the real `main.py` on a
 fake radio and fake Splat and checks boot order, status fields and size, the `cls` rule,

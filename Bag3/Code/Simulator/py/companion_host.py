@@ -77,18 +77,12 @@ class _Null:
         return lambda *a, **k: None
 
 
-def _clear(group):
-    """mini_splat.MiniSplat.clear: stop a note still playing, lights out."""
-    group.note_off()
-    group.color("turnoff")
-
-
 class GameSplats:
     """mini_splat.GameSplats: count 1, unit(i), poll() -> ("press", 0) etc."""
 
     def __init__(self, group):
         self._group = group
-        _clear(group)           # mini_splat: no leftover ID code or note in the game
+        group.clear()           # mini_splat: no leftover ID code or note in the game
 
     @property
     def count(self):
@@ -170,7 +164,7 @@ class CompanionHost(IconHost):
     def _glow(self):
         u = self.group.unit(0)
         if u.connected:
-            u._check(u.link.set_all_leds(GLOW), "glow")
+            u.link.set_all_leds(GLOW)
 
     async def _launch_game(self, name):
         try:
@@ -211,7 +205,7 @@ class CompanionHost(IconHost):
                 name = next_name
         finally:
             # main.py _launch_game: splat.after_game() turns the Splat off and glows.
-            _clear(self.group)
+            self.group.clear()
             self._glow()
 
     async def _game_load_failed(self, name, exc):
