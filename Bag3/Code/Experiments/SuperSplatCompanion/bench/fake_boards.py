@@ -44,10 +44,10 @@ class Loopback:
         self.q = queue.Queue()
         with open(path) as f:
             src = f.read()
-        fake_sys = types.SimpleNamespace(stdin=self, path=[], modules={},
-                                         print_exception=lambda e: self.print(repr(e)))
-        names = dict(modules, time=device_time(), sys=fake_sys,
+        names = dict(modules, time=device_time(),
                      select=types.SimpleNamespace(poll=lambda: self, POLLIN=1))
+        names["sys"] = types.SimpleNamespace(stdin=self, path=[], modules=names,
+                                             print_exception=lambda e: self.print(repr(e)))
 
         def imp(name, *a, **k):
             if name not in names and name in (sources or {}):

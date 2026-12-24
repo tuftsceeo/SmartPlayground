@@ -13,6 +13,41 @@ Tested off-device with made-up data only. **Nothing here has run on hardware.**
 until dark. First good run: `runs/2026-12-23_185717_button/`. A held
 button answers "down" every time it is asked, and is announced only when it changes.
 
+## Old driver against new, silent: `ab_test.py`
+
+**Status (2026-12-24):** tested off-device only. Not run on hardware.
+
+**Question:** do the driver changes stop lost presses, with one Splat and with up to four?
+
+- **Silent.** No note, sound or volume command is ever sent. Each is swapped for a harmless keepAlive just before
+  the radio, so the driver's timing stays the same. The microphone is not used, so room noise does not matter.
+- **Made-up taps, real links.** Nobody presses, and the real buttons are ignored.
+- **Three versions, in turns:** old driver with the old Splat Piano (it paused 150 + 30 ms per press), old driver
+  with the new Splat Piano (no pauses), new driver with the new Splat Piano.
+- **Light check.** The Stick's colour sensor lies on one Splat and checks that each press's colour appears.
+  The other Splats need no sensor and can sit anywhere near the C6.
+
+**Set up:** as in [AUTO_RUN.md](AUTO_RUN.md), but leave all 1 to 4 test Splats switched on. Cover the sensor and its
+Splat. Switch the Splats on last: they sleep after about 2 minutes without Bluetooth traffic.
+
+```bash
+git fetch origin claude/splat-library-cleanup
+python3 ab_test.py --c6 PORT --stick PORT --grove-5v      # about 15 minutes
+python3 ab_test.py --c6 PORT --skip-new                   # only the old driver, no sensor
+```
+
+It takes both driver versions from git by itself, and the summary names the commits. If the new driver renames
+`SplatHub` or `SplatGroup`, change `CLASSES` in `ab_test.py`.
+
+**Simulated with this same program** (80 taps of 60 ms per Splat, perfect radio, driver before the write queue):
+
+| Splats | Old driver, old Piano | Old driver, new Piano | Reply fix only, new Piano |
+|---|---|---|---|
+| 1 | 21 of 80 lost | 2 of 80 | 3 of 80 |
+| 4 | 234 of 320 lost | 201 of 320 | 189 of 320 |
+
+So with one Splat the pauses are most of the problem; with four, the waiting inside the driver is.
+
 ## Set up the laptop (once)
 
 ```bash
