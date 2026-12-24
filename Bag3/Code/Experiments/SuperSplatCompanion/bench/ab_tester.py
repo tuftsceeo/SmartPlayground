@@ -8,6 +8,7 @@ The driver gets Radio in place of ubluetooth.BLE(), so nothing here depends on
 names inside the driver:
 - Silent: only LED, readSwitches and keepAlive commands pass. Every other one
   (notes, sounds, volume, mute) is sent as a keepAlive: same slot, no sound.
+  Only `real` lets notes and the volume through; soundOff and allTasksOff never pass.
 - Made-up taps: button announcements come from a timer. A Splat's own answers to
   readSwitches pass with the made-up state, as it was when the question was sent.
   The real button is ignored.
@@ -22,7 +23,8 @@ Line commands in, and the line that ends each one:
                              game: pauses, piano or lights; n: Splats in the game;
                              after T <ticks_us> (tap) and R <ticks_us> <colour>
                              (reaction) lines for the Splat <watch>, -1 for none
-  real <game> <quiet_s> <first_s> <max_s>    X {json}    a person presses (press_test.py).
+  sides                      O sides     light the two to press, blue left, yellow right
+  real <game> <quiet_s> <first_s> <max_s> <volume>    X {json}    a person presses (press_test.py).
                              After B <ms> <unit> <3, 5 or 6> <0 or 1> (the Splat's own
                              message, before the driver; see PressLog) and G <ms> <unit> (press seen by
                              the game) lines. Ends quiet_s after the last press.
@@ -45,6 +47,7 @@ LED, ALL_BLACK = b"\x01\x50", b"\x03\x00"
 READ, KEEP = b"\x05\x00", b"\x01\x00"
 NOTE_ON, NOTE_OFF = b"\x00\x40", b"\x01\x40"
 SILENT = (LED, ALL_BLACK, READ, KEEP)
+LOUD = SILENT + (NOTE_ON, NOTE_OFF, b"\x01\x10")      # b"\x01\x10" is the volume
 COLOURS = ("turnred", "turngreen", "turnblue")
 HOST_QUIET_MS = 120000          # laptop gone: disconnect and stop
 CONNECT_MS = 60000
@@ -108,6 +111,7 @@ class Radio:
         self.tx = {}            # connection -> handle commands go to
         self.asked = {}         # connection -> button state at each unanswered readSwitches
         self.addr = {}          # connection -> address, to keep left and right the same Splats
+        self.passes = SILENT    # the commands let through
         self.real = None        # a PressLog while a person presses
         self.drops = 0          # links lost since load(): any one spoils the cases after it
         self.clear()
@@ -177,7 +181,7 @@ class Radio:
             self.asked[c].append(self.down[c])
         now = time.ticks_ms()
         try:
-            self.ble.gattc_write(c, handle, data if head in SILENT else KEEP, *mode)
+            self.ble.gattc_write(c, handle, data if head in self.passes else KEEP, *mode)
         except OSError:
             self.refused += 1
             self.pending[c] = data
@@ -378,40 +382,49 @@ class Tester:
 
     # ─── A person presses ─────────────────────
 
-    def react(self, mode, what, u):
+    def react(self, mode, what, u, note):
         """The same commands as Splat Piano in case(): keep them the same."""
         if what == "press":
             if mode == "pauses":
                 u.off()
                 time.sleep_ms(150)
-                u.note("note_c", hold=True)
+                u.note(note, hold=True)
                 time.sleep_ms(30)
             else:
-                u.note("note_c", hold=True)
+                u.note(note, hold=True)
             u.color("turnred")
         elif mode == "piano":
             u.note_off()
             u.color("turnoff", "outer")
 
-    def real(self, mode, quiet_s, first_s, max_s):
+    def sides(self):
+        """Light the two to press: blue left, yellow right. By address, so they stay the
+        same two Splats with either driver. Returns the units, left first."""
+        order = sorted(range(len(self.conn_of)), key=lambda i: self.radio.addr[self.conn_of[i]])
+        for i, u in enumerate(order):
+            self.game.unit(u).color(("turnblue", "turnyellow")[i] if i < 2 else "turnoff")
+        self.spin(300)
+        return order
+
+    def real(self, mode, quiet_s, first_s, max_s, volume):
         n = len(self.conn_of)
         if self.radio.drops or n < 2:
             raise ValueError("a Splat link dropped, or fewer than 2 Splats")
         self.group(n)
         unit = [self.game.unit(i) for i in range(n)]
-        # By address, so left and right are the same two Splats with either driver.
-        order = sorted(range(n), key=lambda i: self.radio.addr[self.conn_of[i]])
-        for u in unit:
-            u.color("turnoff")
+        order = self.sides()
+        self.radio.passes = LOUD
+        for link in self.links:
+            (getattr(link, "set_volume", None) or link.setVolume)(volume)
         self.spin(500)
+        notes = ["note_c_high" if i == order[0] else "note_c" for i in range(n)]
         game_t, game_u, seen, missed = array("i", [0] * 1000), array("B", [0] * 1000), 0, 0
         log = PressLog(self.conn_of)
         gc.collect()
         self.radio.clear()
-        unit[order[0]].color("turnblue")
-        unit[order[1]].color("turnyellow")
         longest, end = 0, "drop"
         t0 = first = time.ticks_ms()
+        t0_us = time.ticks_us()
         self.radio.real = log
         try:
             while not self.radio.drops:
@@ -424,7 +437,7 @@ class Tester:
                             seen += 1
                         else:
                             missed += 1
-                    self.react(mode, ev[1], unit[ev[0]])
+                    self.react(mode, ev[1], unit[ev[0]], notes[ev[0]])
                 time.sleep_ms(20)                   # Splat Piano's loop time
                 now = time.ticks_ms()
                 longest = max(longest, time.ticks_diff(now, t))
@@ -443,15 +456,16 @@ class Tester:
         finally:
             self.radio.real = None
         r = self.radio
-        out = {"mode": mode, "splats": n, "left": order[0], "right": order[1], "end": end,
+        out = {"mode": mode, "splats": n, "left": order[0], "right": order[1], "end": end, "t0_us": t0_us,
                "log_lost": log.lost + missed, "drops": r.drops, "longest_loop_ms": longest,
                "notes": r.count.get(NOTE_ON, 0), "colours": r.count.get(LED, 0),
                "commands": sum(r.count.values()), "refused": r.refused, "recovered": r.recovered,
                "closest_ms": r.closest}
         for u in unit:
             u.note_off()
-            u.color("turnoff")
+        self.sides()
         self.spin(500)
+        self.radio.passes = SILENT
         for i in range(log.n):
             w = log.what[i]
             print("B %d %d %d %d" % (time.ticks_diff(log.t[i], t0), w >> 3, (3, 5, 6)[(w >> 1) & 3], w & 1))
@@ -481,8 +495,11 @@ class Tester:
                 print("O show")
             elif c == "case":
                 self.case(a[1], *[int(x) for x in a[2:8]])
+            elif c == "sides":
+                self.sides()
+                print("O sides")
             elif c == "real":
-                self.real(a[1], int(a[2]), int(a[3]), int(a[4]))
+                self.real(a[1], *[int(x) for x in a[2:6]])
             elif c == "quit":
                 self.done = True
         except Exception as e:

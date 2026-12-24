@@ -1,8 +1,8 @@
 """
 stick_beat.py -- Bag3 experiment: super splat companion bench, beeps to press by
 ================================================================================
-Runs from memory on the M5 StickS3, sent by press_test.py, which puts BEAT_MS, PRESSES
-and VOLUME in front. Four short clicks to count in, then for each press: a high beep
+Runs from memory on the M5 StickS3, sent by press_test.py, which puts BEAT_MS, PRESSES,
+VOLUME and CLICK in front. Prints BEAT <n> at each press. Four short clicks to count in, then for each press: a high beep
 (left) or a low beep (right), and a soft click halfway, to let go. Then three long tones: stop.
 """
 import time
@@ -26,7 +26,9 @@ for i in range(4):
 for i in range(PRESSES):
     t = (4 + i) * BEAT_MS
     at(t, 700 if i % 2 else 1400, 90)
-    at(t + BEAT_MS // 2, 2500, 12)
+    print("BEAT %d" % i)
+    if CLICK:
+        at(t + BEAT_MS // 2, 2500, 12)
 for i in range(3):
     at((4 + PRESSES) * BEAT_MS + i * 1000, 400, 700)
 time.sleep_ms(900)

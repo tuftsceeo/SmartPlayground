@@ -1,6 +1,7 @@
 """Bag3 experiment: super splat companion bench. Off-device test of press_test.py: the real
 ab_tester.py and both real drivers from git, with fake Splats that somebody presses."""
 import os
+import queue
 import tempfile
 import threading
 import time
@@ -43,80 +44,110 @@ class Pressed(test_ab.FakeSplats):
                 time.sleep(seconds)
 
 
+class FakeBeat:
+    """Beeps on the laptop's clock, 300 ms apart, and a person who follows them."""
+
+    def __init__(self, splats, person):
+        self.s, self.person, self.times = splats, person, []
+
+    def start(self, presses, beat_ms, click):
+        def go():
+            time.sleep(1.5)
+            for i in range(presses):
+                self.times.append(time.perf_counter())
+                time.sleep(0.05)
+                self.person(self.s, i)
+                time.sleep(max(0, self.times[-1] + beat_ms / 1000 - time.perf_counter()))
+        self.times = []
+        threading.Thread(target=go, daemon=True).start()
+
+    def finish(self, presses):
+        return None if len(self.times) == presses else "short"
+
+
 class Real(test_ab.AB):
     # The tests of test_ab itself are not repeated here.
     test_finds_the_known_losses_silently = test_new_driver_and_colours = test_refused_command = None
     test_whole_run_with_a_drop = test_verdict = None
 
     def setUp(self):
-        self.addCleanup(setattr, press_test, "QUIET_S", press_test.QUIET_S)
-        press_test.QUIET_S = 1
+        for k, v in (("QUIET_S", 1), ("HOLD_S", 2)):
+            self.addCleanup(setattr, press_test, k, getattr(press_test, k))
+            setattr(press_test, k, v)
 
-    def one(self, which, person, n=2):
+    def go(self, person, commands, n=2, drop=False):
         s = Pressed(n)
-        c6 = self.start(s, which)
-        self.addCleanup(c6.close)
+        lines = queue.Queue()
+        for c in commands + [None]:
+            lines.put(c)
+        sets, problems = press_test.session(lambda w: self.start(s, w), n, lines, FakeBeat(s, person), 90, lambda *a: None)
+        for _, _, d in s.sent:
+            self.assertNotIn(d[:2], (b"\x02\x00", b"\x04\x00"))
+        self.assertEqual(s.up, set())       # every Splat is let go
+        press_test.report(sets, {"new": "x"}, problems)
+        return s, sets, problems
 
-        def go():
-            s.lit.wait(20)
-            time.sleep(0.3)
-            person(s)
-        threading.Thread(target=go, daemon=True).start()
-        x, raw, game = press_test.one_set(c6, which, n)
-        self.silent(s)
-        return x, analyse(x, raw, game)
+    def test_every_stage(self):
+        press_test.QUIET_S = 3
 
-    @staticmethod
-    def walk(s):
-        for i in range(8):
-            s.press(i % 2, 0.2)
-            time.sleep(0.25)
+        def person(s, i):
+            if i == 3:
+                return                              # beat 4: no message at all
+            if i == 4:
+                s.press(1, 0.2)                     # beat 5: the wrong side
+            elif i == 7:
+                s.press(1, 0.45, announce=False)    # beat 8: only answers
+            else:
+                s.press(i % 2, 0.2)
+        s, sets, problems = self.go(person, ["a new 10 700"], 3)
+        self.assertEqual(problems, [])
+        self.assertEqual([r[3] for r in sets[0]["rows"]],
+                         ["all seen"] * 3 + ["no raw message", "wrong side pressed"] + ["all seen"] * 2 +
+                         ["only a 05 answer"] + ["all seen"] * 2)
+        self.assertEqual((sets[0]["extra"], sets[0]["found"]["lost"]), ([], []))
+        notes = {(c, d) for _, c, d in s.sent if d[:2] == b"\x00\x40"}
+        self.assertEqual({c for c, _ in notes}, {0, 1})
+        self.assertEqual(len({d for _, d in notes}), 2)     # a different note on each side
+        self.assertIn(b"\x01\x10\x5a", [d for _, _, d in s.sent])
 
-    def test_new_driver_sees_every_press(self):
-        x, a = self.one("new", self.walk, 3)
-        self.assertEqual((a["left"], a["right"], a["other"]), (4, 4, 0))
-        self.assertEqual((a["lost"], a["extra"], a["repeats"], a["only_05"]), ([], [], [], 0))
-        self.assertEqual((a["first"], a["last"], x["end"]), ("left", "right", "quiet"))
-        self.assertEqual((x["notes"], x["drops"], x["log_lost"]), (8, 0, 0))
+    def test_driver_loss_and_change_of_driver(self):
+        def quick(s, i):
+            s.press(i % 2, 0.09)
+        _, sets, problems = self.go(quick, ["a new 6 180 noclick", "b old 12 180 noclick"])
+        self.assertEqual(problems, [])
+        self.assertEqual({r[3] for r in sets[0]["rows"]}, {"all seen"})
+        self.assertIn("driver", {r[3] for r in sets[1]["rows"]})
 
-    def test_old_driver_misses_quick_presses(self):
-        def quick(s):
-            for i in range(12):
-                s.press(i % 2, 0.09)
-                time.sleep(0.09)
-        _, a = self.one("old", quick)
-        self.assertEqual(a["raw"], 12)
-        self.assertGreater(len(a["lost"]), 1)
-
-    def test_press_only_in_an_answer(self):
-        def quiet_press(s):
-            s.press(0, 0.3)
-            time.sleep(0.3)
-            s.press(1, 0.6, announce=False)
-        _, a = self.one("old", quiet_press)
-        self.assertEqual((a["raw"], a["only_05"]), (2, 1))
-        self.assertEqual([l[1:] for l in a["lost"]], [("right", False)])    # the old driver ignores answers
-
-    def test_dropped_link_is_done_again(self):
-        people = []
-
-        def start(which):
-            s = Pressed(2)
-            first = not people
-            people.append(s)
-            c6 = self.start(s, which)
-
-            def go():
-                s.lit.wait(20)
-                s.press(0, 0.2)
-                if first:
-                    s.up.discard(1)
-                    s.irq(8, (1, 0, bytes([1, 2, 3, 4, 5, 1])))
-            threading.Thread(target=go, daemon=True).start()
+    def test_hold(self):
+        def start(w):
+            c6 = self.start(s, w)
             return c6
-        sets, missing, everything = press_test.run(start, 2, order=("new",))
-        self.assertEqual((len(people), len(sets), missing, len(everything)), (2, 1, [], 2))
-        self.assertIn("| 1 | new driver", press_test.report(sets, {"new": "x"}, missing))
+        s, lines = Pressed(2), queue.Queue()
+        lines.put("hold new")
+        lines.put(None)
+
+        def holder():
+            while not any(d == b"\x01\x10\x5a" for _, _, d in s.sent):       # the set has begun
+                time.sleep(0.05)
+            time.sleep(1)
+            s.press(0, 1.5)
+        threading.Thread(target=holder, daemon=True).start()
+        sets, problems = press_test.session(start, 2, lines, None, 90, lambda *a: None)
+        self.assertEqual((problems, sets[0]["found"]["raw"], sets[0]["found"]["lost"]), ([], 1, []))
+        self.assertIn("Pressed for:** 1.5 s", press_test.report(sets, {}, []))
+        offs = [t for t, _, d in s.sent if d[:2] == b"\x01\x40"]
+        ons = [t for t, _, d in s.sent if d[:2] == b"\x00\x40"]
+        self.assertAlmostEqual(offs[0] - ons[0], 1.5, delta=0.3)
+
+    def test_dropped_link(self):
+        def person(s, i):
+            s.press(i % 2, 0.1)
+            if i == 2:
+                s.up.discard(1)
+                s.irq(8, (1, 0, bytes([1, 2, 3, 4, 5, 1])))
+        _, sets, problems = self.go(person, ["a new 4 400"])
+        self.assertIn("link dropped", problems[0])
+        self.assertEqual(sets[0]["c6"]["drops"], 1)
 
 
 class Beeps(unittest.TestCase):
@@ -130,12 +161,12 @@ class Beeps(unittest.TestCase):
         out = []
         with open(os.path.join(press_test.sb.HERE, "stick_beat.py")) as f, \
                 tempfile.NamedTemporaryFile("w", suffix=".py") as g:
-            g.write("BEAT_MS, PRESSES, VOLUME = 60, 4, 9\n" + f.read())
+            g.write("BEAT_MS, PRESSES, VOLUME, CLICK = 60, 4, 9, 1\n" + f.read())
             g.flush()
             Loopback(g.name, stick.modules, types.SimpleNamespace(feed=lambda t, x: out.append(x))).thread.join(10)
         self.assertEqual([f for _, f in heard], [1500] * 4 + [1400, 2500, 700, 2500] * 2 + [400] * 3)
         self.assertAlmostEqual(heard[-5][0] - heard[4][0], 0.18, delta=0.03)
-        self.assertEqual(out, ["BEAT DONE"])
+        self.assertEqual(out, ["BEAT 0", "BEAT 1", "BEAT 2", "BEAT 3", "BEAT DONE"])
 
 
 class Sums(unittest.TestCase):
