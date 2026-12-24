@@ -2,7 +2,8 @@
 
 **Bag3 experiment: super splat companion.** Written 2026-12-22, updated 2026-12-24. The user approved the queue
 work below (changes 1 to 4 and 6) on 2026-12-24. It is written on `claude/splat-library-cleanup` (`e3058286`), Bag3 only.
-**Not tested on hardware:** `bench/ab_test.py` compares it with the old driver. Names below are the old ones.
+**Not verified on hardware: do not merge it until it is** (user, 2026-12-24). `bench/ab_test.py` compares it with
+the old driver; the prompt for that run is `bench/AB_LOCAL_PROMPT.md`. Names below are the old ones.
 
 **Also found on the bench:** a Splat answers `readSwitches` with `05 00 <state>`, and the driver only read messages
 starting with `03`, so polling never corrected a lost press or release. Fixed on that branch in `efda769b`.
