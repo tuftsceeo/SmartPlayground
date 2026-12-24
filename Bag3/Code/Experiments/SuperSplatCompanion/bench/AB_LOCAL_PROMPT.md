@@ -57,7 +57,8 @@ python3 ab_test.py --c6 C6_PORT --stick STICK_PORT --grove-5v --rounds 1 --taps 
 ```
 
 Go on only if it exits 0, "Splats connected" matches the number I switched on, and "Colours seen by the sensor" has a
-table. Ask me whether any Splat made a sound; if one did, stop. Then start the full run within 2 minutes, or have me
+table. Splats make their own sound when they switch on and when they connect: that is expected. Ask me whether any
+Splat made a sound during the taps; if one did, stop. Then start the full run within 2 minutes, or have me
 switch the Splats off and on again:
 
 ```bash
