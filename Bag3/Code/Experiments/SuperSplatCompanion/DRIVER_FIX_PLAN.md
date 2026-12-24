@@ -1,8 +1,9 @@
-# Splat driver fix: written, not tested on hardware
+# Splat driver fix: written, partly tested on hardware
 
 **Bag3 experiment: super splat companion.** Written 2026-12-22, updated 2026-12-24. The user approved the queue
 work below (changes 1 to 4 and 6) on 2026-12-24. It is written on `claude/splat-library-cleanup` (`e3058286`), Bag3 only.
-**Not verified on hardware: do not merge it until it is** (user, 2026-12-24). `bench/ab_test.py` compares it with
+**Not yet verified on hardware: do not merge it until the user says it is** (user, 2026-12-24). Made-up taps on 4 real
+Splats: 0 of 800 lost, old version 595 of 800 (`bench/runs/2026-12-24_161114_ab/`). Real presses and sounds are untested. `bench/ab_test.py` compares it with
 the old driver; the prompt for that run is `bench/AB_LOCAL_PROMPT.md`. Names below are the old ones.
 
 **Also found on the bench:** a Splat answers `readSwitches` with `05 00 <state>`, and the driver only read messages

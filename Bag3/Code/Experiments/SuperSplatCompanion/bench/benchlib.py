@@ -168,7 +168,7 @@ class Board:
 
 class Sense:
     """Recent colour readings and audio, by laptop time. Filled by a Stick or a laptop mic."""
-    KEEP_S = 12
+    KEEP_S = 30         # longer than ab_test's 12 light taps: at 12 the first one was lost
 
     def __init__(self):
         self.lock = threading.Lock()

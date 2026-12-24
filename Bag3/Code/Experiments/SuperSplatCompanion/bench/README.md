@@ -15,7 +15,17 @@ button answers "down" every time it is asked, and is announced only when it chan
 
 ## Old driver against new, silent: `ab_test.py`
 
-**Status (2026-12-24):** tested off-device only. Not run on hardware.
+**Status (2026-12-24):** run on hardware with 4 Splats, made-up taps: `runs/2026-12-24_161114_ab/`. Presses lost:
+
+| Splats | Old driver, old Piano | Old driver, new Piano | New driver (`9b3310b1`), new Piano |
+|---|---|---|---|
+| 1 | 67 of 200 | 4 of 200 | 0 of 200 |
+| 4 | 595 of 800 | 509 of 800 | 0 of 800 |
+
+**Colours:** that summary says 23 of 24 appeared with each driver. The raw sensor log shows all 24 for both. The test
+kept only 12 s of readings, so it lost the first tap of each case, or timed it late (the 659 and 628 ms). Fixed since.
+
+**Not covered:** real presses, sounds and held notes, a whole companion program, more than 4 Splats.
 
 **Question:** do the driver changes stop lost presses, with one Splat and with up to four?
 
