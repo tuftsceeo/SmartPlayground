@@ -48,6 +48,10 @@ It holds this companion's one Splat:
 | `splats.unit(0)` | the Splat: `color(name)`, `color(name, part)`, `note(name)`, `note(name, hold=True)`, `note_off()`, `sound(name)`, `play([name, ...])`, `waiting(color)`; `connected` (not a call) |
 | `splats.poll()` | call every loop: `("press", 0)`, `("release", 0)` or `None` |
 
+Splat commands go out one at a time, 50 ms apart, from `splats.poll()`. So never sleep longer than
+the loop's `LOOP_MS`: a longer sleep holds up every light and sound. A command that returns `True`
+is waiting its turn. When the game ends, commands still waiting are dropped.
+
 Never leave the Splat dark while a game runs. When it is waiting for a press, call
 `pad.waiting(color)` (a color name such as `"turnblue"`): one light spins around the inner ring
 until the next `color`, `sound`, `note` or `play`. Call it again when a press's effect
