@@ -1,11 +1,11 @@
 # Status note: Teacher App
 
 **Session:** Teacher App. **Branch:** `claude/teacher-app`, from `origin/design-2` `16d69238`.
-**Updated:** 2026-12-25. **Stage:** 0 (plan), waiting for Jenn's OK.
+**Updated:** 2026-12-25. **Stage:** 1 (hub connection), being built in `Bag3/Code/TeacherApp/`.
 
 ## Done
 
-- Plan written: [teacher-app-plan.md](teacher-app-plan.md). No app code changed.
+- Plan written: [teacher-app-plan.md](teacher-app-plan.md). ChatBroadcast unchanged.
 - Existing tests run on the unchanged code: all 23 ChatBroadcast scripts pass; Simulator 99 Python tests and 3 JavaScript test files pass. All simulated. Hardware: none run.
 - Read the other lanes: Bug Review's `REVIEW.md` (hub connection section) and Hub Firmware's plan. H1 checked against design-2 by reading: it is there, `connect()` in `serialAdapter.js` never closes a port the page already holds.
 - "Hub playground" settled: Jenn confirmed it means WebApp2 and its hub.
@@ -14,7 +14,8 @@
 
 ## Next
 
-- After Jenn's OK: stage 1 (shared hub connection), with Bug Review's H1 first, then H2 to H8.
+- Stage 1 (shared hub connection), with Bug Review's H1 first. Then stop: stage 2 is not started.
+- **Knowledge copy:** `knowledge/`, `js/prompt/`, `js/roles.js` and `js/upload.js` in the new folder are unedited copies. After Knowledge Sync's branch is merged, run `python3 TeacherApp/tools/copy_knowledge.py` from `Bag3/Code/` to bring its changes in.
 - Waiting for Jenn to confirm: drop stage 3 (devices another hub claimed). The coordinator reports Jenn said to control only the devices in the classroom.
 
 ## Needs from others

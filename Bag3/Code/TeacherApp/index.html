@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Playground Coder</title>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&amp;family=Nunito:wght@400;700;800&amp;family=Patrick+Hand&amp;display=swap" />
+        <link rel="stylesheet" href="css/app.css" />
+    </head>
+    <body>
+        <div class="no-serial-banner" role="status"><span data-icon="warning" data-icon-size="18"></span>This browser can't send games to wands. Use Chrome or Edge on a computer.</div>
+        <div id="app-shell">
+            <!-- Screen 1: Splash -->
+            <div id="view-splash" class="view-panel">
+                <header class="app-header app-header-home">
+                    <div class="app-brand">
+                        <span class="px-face" aria-hidden="true"></span>
+                        <span class="brand-title">Playground Coder</span>
+                    </div>
+                </header>
+                <main class="splash-inner">
+                    <section class="splash-main">
+                        <p class="splash-tagline">make magic for your playground</p>
+                        <h1 class="splash-title">What shall we make today?</h1>
+                        <p class="splash-lead">Chat a new idea into code, try a ready-made game, or open a game you saved.</p>
+                        <div class="splash-actions">
+                            <div class="splash-card primary" id="btn-scratch">
+                                <span class="splash-card-icon" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.4 7.5L3 21l1.5-5.6A8.5 8.5 0 1 1 21 12z"/></svg></span>
+                                <span class="splash-card-text">
+                                    <span class="splash-card-title">Start from scratch</span>
+                                    <span class="splash-card-note">Chat your idea into code</span>
+                                </span>
+                                <span class="splash-card-arrow" data-icon="arrow-right" data-icon-size="22" aria-hidden="true"></span>
+                            </div>
+                            <div class="splash-card splash-card-sky" id="btn-gallery">
+                                <span class="splash-card-icon" data-icon="grid-2x2" data-icon-size="22" aria-hidden="true"></span>
+                                <span class="splash-card-title">See the games</span>
+                                <span class="splash-card-note">Remix a ready-made game</span>
+                                <span class="splash-card-base"></span>
+                            </div>
+                            <div class="splash-card splash-card-orange" id="btn-saved">
+                                <span class="splash-card-icon" data-icon="folder" data-icon-size="22" aria-hidden="true"></span>
+                                <span class="splash-card-title">My saved games</span>
+                                <span class="splash-card-note">Pick up where you left off</span>
+                                <span class="splash-card-base"></span>
+                            </div>
+                        </div>
+                    </section>
+                    <!-- Decoration: icon display, wand and teacher hub. Each path
+                         draws the lit pixels, one unit per pixel. -->
+                    <div class="splash-scene" aria-hidden="true">
+                        <div class="scene-display">
+                            <div class="scene-ears"><span></span><span></span></div>
+                            <div class="scene-display-body">
+                                <div class="scene-screen"><svg viewBox="0 0 16 16"><path d="M4 4h2v3H4zM10 4h2v3h-2zM3 10h1v1H3zM12 10h1v1h-1zM4 11h1v1H4zM11 11h1v1h-1zM5 12h6v1H5z"/></svg></div>
+                                <div class="scene-display-foot"><span class="scene-speaker"></span><span class="scene-led"></span></div>
+                            </div>
+                        </div>
+                        <div class="scene-wand">
+                            <div class="scene-screen"><svg viewBox="0 0 8 8"><path d="M1 1h2v2H1zM5 2h2v1H5zM0 4h1v1H0zM7 4h1v1H7zM1 5h1v1H1zM6 5h1v1H6zM2 6h4v1H2z"/></svg></div>
+                            <span class="scene-wand-button"></span>
+                        </div>
+                        <div class="scene-hub">
+                            <div class="scene-screen"><svg viewBox="0 0 8 8"><path d="M1 1h1v1H1zM6 1h1v1H6zM0 2h1v1H0zM2 2h1v1H2zM5 2h1v1H5zM7 2h1v1H7zM1 4h1v1H1zM6 4h1v1H6zM2 5h4v1H2z"/></svg></div>
+                            <div class="scene-hub-lines"><span></span><span></span><span></span></div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+
+            <!-- Screen 2: Gallery (examples + saved) -->
+            <div id="view-gallery" class="view-panel hidden">
+                <header class="app-header" data-tab="gallery">
+                    <button type="button" class="app-brand brand-home" title="Back to home">
+                        <span class="px-face" aria-hidden="true"></span>
+                        <span class="brand-back" data-icon="arrow-left" data-icon-size="22" aria-hidden="true"></span>
+                        <span class="brand-title">Playground Coder</span>
+                    </button>
+                    <!-- No device controls while browsing games. Connecting,
+                         the link status and the Box library all belong where
+                         code is made; here they were either inert or noise. -->
+                    <div class="header-actions">
+                        <nav class="app-tabs" aria-label="Main">
+                            <button type="button" class="app-tab" data-nav="saved" title="My games">My games</button>
+                            <button type="button" class="app-tab" data-nav="examples" title="Example games">Examples</button>
+                        </nav>
+                        <button type="button" class="btn-new-game" id="btn-gallery-new" title="Start a new game">
+                            <span data-icon="plus"></span>
+                            <span>New game</span>
+                        </button>
+                    </div>
+                </header>
+                <main class="games-main">
+                    <div class="gallery-toolbar">
+                        <h1 id="gallery-title">Example games</h1>
+                        <!-- Saved-games view only: pushes the saved-game list to
+                             the NFC Station so it can write cards for them. -->
+                        <button class="btn-quiet hidden" id="btn-station-catalog" type="button"
+                                title="Send the saved games list to the NFC Station over USB">
+                            <span data-icon="nfcCard" data-icon-size="18"></span>
+                            Send games to NFC Station
+                        </button>
+                        <div class="gallery-search">
+                            <span data-icon="search" data-icon-size="18"></span>
+                            <input type="search" id="gallery-search" placeholder="search games…" aria-label="search games…" />
+                        </div>
+                        <span id="station-catalog-status" class="hidden" role="status"></span>
+                    </div>
+                    <div class="chips" id="gallery-chips"></div>
+                    <div class="gallery-grid" id="gallery-grid"></div>
+                </main>
+            </div>
+
+            <!-- Screen 3: Detail -->
+            <div id="view-detail" class="view-panel hidden">
+                <header class="app-header" data-tab="examples">
+                    <button type="button" class="app-brand brand-home" title="Back to home">
+                        <span class="px-face" aria-hidden="true"></span>
+                        <span class="brand-back" data-icon="arrow-left" data-icon-size="22" aria-hidden="true"></span>
+                        <span class="brand-title">Playground Coder</span>
+                    </button>
+                    <!-- No device controls here either -- see the gallery header. -->
+                    <div class="header-actions">
+                        <nav class="app-tabs" aria-label="Main">
+                            <button type="button" class="app-tab" data-nav="saved" title="My games">My games</button>
+                            <button type="button" class="app-tab active" data-nav="examples" title="Example games">Examples</button>
+                        </nav>
+                    </div>
+                </header>
+                <main class="games-main">
+                    <div class="detail-toolbar">
+                        <button class="icon-btn" id="btn-detail-back" type="button" title="Back" aria-label="Back"><span data-icon="arrow-left"></span></button>
+                        <h1 id="detail-title"></h1>
+                    </div>
+                    <div class="detail-body">
+                        <div class="detail-preview" id="detail-preview">
+                            <p class="detail-preview-empty" id="detail-preview-empty">loading the practice window…</p>
+                        </div>
+                        <div class="detail-side">
+                            <div class="detail-thumb" id="detail-thumb"></div>
+                            <p class="detail-desc" id="detail-desc"></p>
+                            <p class="detail-devices" id="detail-devices"></p>
+                            <div class="tag-badge hidden" id="detail-tag-note"></div>
+                            <button class="btn-primary" id="btn-remix" type="button">
+                                <span data-icon="shuffle" data-icon-size="18"></span>
+                                Remix this in chat
+                            </button>
+                            <button class="btn-secondary" id="btn-use-as-is" type="button">Use as-is → send</button>
+                        </div>
+                    </div>
+                </main>
+            </div>
+
+            <!-- Screen 4: Workspace -->
+            <div id="view-workspace" class="view-panel hidden">
+                <!-- The workspace header carries no nav tabs: the brand IS the
+                     way back to home, and everything rarely-used lives behind
+                     the ⋮ menu. Gallery/detail keep their tabs -- those views
+                     are the tabs. -->
+                <header class="app-header" data-tab="home">
+                    <button type="button" class="app-brand brand-home" title="Back to home">
+                        <span class="px-face" aria-hidden="true"></span>
+                        <span class="brand-back" data-icon="arrow-left" data-icon-size="22" aria-hidden="true"></span>
+                        <span class="brand-title">Playground Coder</span>
+                    </button>
+                    <div class="header-actions">
+                        <button type="button" class="open-saved-pill" id="btn-open-saved-pill" title="Open a saved game">
+                            <span data-icon="folder-open" data-icon-size="14"></span>
+                            <span>Open Saved</span>
+                        </button>
+                        <button type="button" class="mode-pill muted" data-mode-pill title="Connect to the teacher hub first" disabled>
+                            <span class="mode-pill-icon" data-icon="box"></span>
+                            <span class="mode-pill-label">Device</span>
+                        </button>
+                        <span class="conn-chip hidden" data-conn-chip></span>
+                        <button class="btn-secondary btn-restart-box hidden" data-restart-box type="button">
+                            <span data-icon="refresh"></span>
+                            <span class="restart-label">Restart the teacher hub</span>
+                        </button>
+                        <button class="btn-connect-header" data-connect-header type="button" title="Connect to the teacher hub">
+                            <span class="connect-icon" data-icon="cable"></span>
+                            <span class="connect-label">Connect</span>
+                        </button>
+                        <div class="more-menu">
+                            <button class="icon-btn btn-more" id="btn-more" type="button" title="More"
+                                    aria-haspopup="true" aria-expanded="false"><span data-icon="more"></span></button>
+                            <div class="more-panel hidden" id="more-panel">
+                                <button class="more-item" id="btn-mode-gear" type="button" title="Switch to advanced mode">
+                                    Advanced mode
+                                    <span class="more-check" data-icon="tick" data-icon-size="16"></span>
+                                </button>
+                                <button class="more-item advanced-only" id="btn-dev-mode" type="button"
+                                        title="Show the device, simulator and radio logs" aria-pressed="false">
+                                    Developer mode
+                                    <span class="more-check" data-icon="tick" data-icon-size="16"></span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Title bar: the actions that act on THIS game. They used to
+                     be buried in a footer, where nothing else lived. -->
+                <div class="ws-titlebar">
+                    <div class="ws-titlebar-game">
+                        <button type="button" class="ws-name" id="btn-game-name" title="Rename this game">
+                            <span id="ws-name-label">Untitled game</span>
+                            <span data-icon="pencil" data-icon-size="16"></span>
+                        </button>
+                        <input type="text" class="ws-name-input hidden" id="ws-name-input" maxlength="48"
+                               aria-label="Game name" />
+                        <button class="icon-btn" id="btn-new-game" type="button" title="New game (clears the chat and code)" aria-label="New game (clears the chat and code)">
+                            <span data-icon="plus"></span>
+                        </button>
+                        <button class="icon-btn" id="btn-save-game" type="button" title="Save (updates this game, no duplicate)" aria-label="Save (updates this game, no duplicate)">
+                            <span data-icon="save"></span>
+                        </button>
+                        <button class="icon-btn" id="btn-open-game" type="button" title="Open a saved game" aria-label="Open a saved game">
+                            <span data-icon="folder-open"></span>
+                        </button>
+                    </div>
+                    <div class="ws-titlebar-actions">
+                        <button class="btn-send-box" id="btn-send-box" type="button" disabled>Send to teacher hub →</button>
+                    </div>
+                </div>
+
+                <!-- One chat for the whole game: a game can drive several
+                     devices at once, so the device choice belongs to the
+                     code drawer, not to the conversation. -->
+                <div class="ws-body">
+                    <div class="preview-col">
+                        <!-- The code drawer opens from "View code" on a chat code block. -->
+                        <div class="preview-segment" role="tablist" aria-label="Preview">
+                            <button class="preview-tab active" id="btn-sim-view" type="button" role="tab"
+                                    aria-selected="true" title="Play the game in the simulator">
+                                Simulation
+                            </button>
+                            <button class="preview-tab" id="btn-icons-view" type="button" role="tab"
+                                    aria-selected="false" title="See and edit this game's display icons">
+                                Icons
+                            </button>
+                        </div>
+                        <div class="preview-stage">
+                            <div id="preview-empty" class="preview-empty">
+                                <span data-icon="wand" data-icon-size="46" data-icon-stroke="1.3" class="preview-empty-icon"></span>
+                                <div class="preview-empty-caption">wand preview</div>
+                            </div>
+                            <div id="preview-panel" class="hidden">
+                                <sim-room id="wand-sim"></sim-room>
+                            </div>
+                        </div>
+                        <!-- Icons view: a sibling of the preview stage, shown in
+                             its place by the Icons tab (#btn-icons-view). The list is every
+                             icon the game uses; selecting one opens it in the
+                             embedded Icon Maker beside it. -->
+                        <div id="icons-view" class="icons-view hidden">
+                            <div class="icons-list-col">
+                                <h3 class="icons-list-head">This game's icons</h3>
+                                <ul class="icons-list" id="icons-list" aria-label="Icons this game uses"></ul>
+                                <p class="icons-list-note" id="icons-list-note"></p>
+                            </div>
+                            <div class="icons-editor-col">
+                                <div class="icons-toolbar">
+                                    <span class="icons-editing" id="icons-editing">No icon open</span>
+                                    <button class="btn-quiet" id="btn-icon-import" type="button" title="Open an icon from the sample library, or upload a photo">
+                                        <span data-icon="folder-open" data-icon-size="18"></span>
+                                        Open
+                                    </button>
+                                    <input type="file" id="icon-file-input" class="hidden"
+                                           accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" />
+                                    <button class="icon-btn" id="btn-icon-undo" type="button" title="Undo" aria-label="Undo">
+                                        <span data-icon="undo" data-icon-size="18"></span>
+                                    </button>
+                                    <button class="btn-quiet" id="btn-icon-save" type="button" title="Save this icon into the game">
+                                        <span data-icon="save" data-icon-size="18"></span>
+                                        Save game icon
+                                    </button>
+                                    <div class="more-menu">
+                                        <button class="icon-btn btn-more" id="btn-icon-more" type="button" title="More" aria-label="More"
+                                                aria-haspopup="true" aria-expanded="false"><span data-icon="more" data-icon-size="20"></span></button>
+                                        <div class="more-panel hidden" id="icon-more-panel" role="menu" aria-label="More">
+                                            <button class="more-item" id="btn-icon-adjust" type="button" role="menuitemcheckbox" aria-checked="false">
+                                                <span class="more-item-label">
+                                                    <span data-icon="wrench" data-icon-size="18"></span>
+                                                    Pixelation &amp; segment colors
+                                                </span>
+                                                <span class="more-check" data-icon="tick" data-icon-size="16"></span>
+                                            </button>
+                                            <button class="more-item" id="btn-icon-export" type="button" role="menuitem">
+                                                <span class="more-item-label">
+                                                    <span data-icon="download" data-icon-size="18"></span>
+                                                    Export icon file
+                                                </span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <iframe id="icon-maker-frame" title="Icon maker"></iframe>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ws-resizer" id="ws-resizer" role="separator" aria-orientation="vertical" aria-label="Resize chat and simulator panels" tabindex="0"></div>
+                    <div class="chat-col">
+                        <div id="chat-box"></div>
+                        <div class="chat-input-row">
+                            <textarea id="user-input" rows="1" placeholder="type a request…" aria-label="Message"></textarea>
+                            <button class="btn-send-round" id="btn-send" title="Send" aria-label="Send" type="button">
+                                <span data-icon="send" data-icon-size="22" data-icon-stroke="2.2"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Code drawer -->
+        <div id="code-drawer" class="hidden" role="region" aria-labelledby="drawer-title">
+            <div class="code-drawer-resizer" id="code-drawer-resizer" role="separator" aria-orientation="vertical" aria-label="Resize code drawer" tabindex="0"></div>
+            <div class="drawer-header">
+                <span class="drawer-title" id="drawer-title" data-focus tabindex="-1">&lt;/&gt; generated code</span>
+                <div class="drawer-tools">
+                    <button class="icon-btn" id="btn-prev" type="button" title="Previous version" aria-label="Previous version">
+                        <span data-icon="arrow-left" data-icon-size="18"></span>
+                    </button>
+                    <span id="version-label">v0/0</span>
+                    <button class="icon-btn" id="btn-next" type="button" title="Next version" aria-label="Next version">
+                        <span data-icon="arrow-right" data-icon-size="18"></span>
+                    </button>
+                    <button class="icon-btn" id="btn-download" type="button" title="Download" aria-label="Download">
+                        <span data-icon="download" data-icon-size="18"></span>
+                    </button>
+                    <button class="icon-btn" id="btn-close-code" type="button" title="Close" aria-label="Close the code">
+                        <span data-icon="close" data-icon-size="18"></span>
+                    </button>
+                </div>
+            </div>
+            <!-- The editor has always held one file per role; until now the
+                 only way to switch was a rail that simple mode hid. -->
+            <div class="drawer-device-tabs preview-segment hidden" id="code-device-tabs">
+                <button type="button" class="device-tab preview-tab active" data-role="wand" title="Wands">
+                    <span data-icon="wand" data-icon-size="16"></span>
+                    Wand code
+                </button>
+                <button type="button" class="device-tab preview-tab" data-role="icon" title="Icon display">
+                    <span data-icon="gamepad" data-icon-size="16"></span>
+                    Display code
+                </button>
+                <button type="button" class="device-tab preview-tab" data-role="splat" title="Splat Companion">
+                    <span data-icon="splat" data-icon-size="16"></span>
+                    Splat code
+                </button>
+            </div>
+            <div id="code-editor-container">
+                <div id="code-editor"></div>
+            </div>
+        </div>
+
+        <!-- Tag checklist -->
+        <div id="tag-checklist-overlay" class="overlay-view hidden">
+            <div class="overlay-card overlay-card-tags" role="dialog" aria-modal="true" aria-labelledby="tag-checklist-title">
+                <button type="button" class="overlay-close-x" id="tag-checklist-close-x" title="Close" aria-label="Close">
+                    <span data-icon="close" data-icon-size="18"></span>
+                </button>
+                <img class="overlay-pic" src="assets/characters/wand-with-stack-of-tags.png" alt="" width="159" height="130" loading="lazy" />
+                <h2 id="tag-checklist-title">This game needs tags</h2>
+                <p id="tag-checklist-subtitle"></p>
+                <div class="tag-bars" id="tag-checklist-bars"></div>
+                <div id="tag-checklist-list"></div>
+                <button class="btn-primary" id="tag-checklist-continue" type="button">Done</button>
+            </div>
+        </div>
+
+        <!-- Sample library: previews of the saved device icons -->
+        <div id="icon-samples-overlay" class="overlay-view hidden">
+            <div class="overlay-card overlay-card-samples left" role="dialog" aria-modal="true" aria-label="Open an icon">
+                <button type="button" class="overlay-close-x" id="icon-samples-close-x" title="Close" aria-label="Close">
+                    <span data-icon="close" data-icon-size="18"></span>
+                </button>
+                <h2>Open an icon</h2>
+                <p class="samples-intro">Pick an icon to start from, or<button type="button" class="btn-quiet" id="btn-icon-upload-photo"><span data-icon="folder-open" data-icon-size="16"></span>Upload a photo</button></p>
+                <div class="samples-grid" id="icon-samples-grid"></div>
+            </div>
+        </div>
+
+        <!-- Connect (send-while-disconnected / errors) -->
+        <div id="connect-overlay" class="overlay-view hidden">
+            <div class="overlay-card overlay-card-send" role="dialog" aria-modal="true" aria-labelledby="connect-title">
+                <button type="button" class="overlay-close-x" id="btn-connect-close-x" title="Close" aria-label="Close">
+                    <span data-icon="close" data-icon-size="18"></span>
+                </button>
+                <h2 id="connect-title">What did you plug in?</h2>
+                <p>Connect over USB, then pick it from the browser’s list.</p>
+                <div class="plug-tiles">
+                    <!-- Wand direct-USB send hidden until tested on hardware: known_issues/2026-12-03-chatbroadcast-direct-wand-send.md -->
+                    <button class="plug-tile advanced-only" id="btn-connect-wand" type="button">
+                        <img src="assets/characters/wand-orange-smiling.png" alt="" width="360" height="192" loading="lazy" />
+                        <span>Wand</span>
+                    </button>
+                    <button class="plug-tile" id="btn-connect-box" type="button">
+                        <img src="assets/characters/teacher-hub-plugged-into-laptop.png" alt="" width="360" height="192" loading="lazy" />
+                        <span>Teacher hub</span>
+                    </button>
+                </div>
+                <div class="modal-error-row" role="alert">
+                    <span data-icon="warning" data-icon-size="18"></span>
+                    <p id="connect-error" class="modal-error"></p>
+                </div>
+                <button class="btn-text" id="btn-connect-cancel" type="button">Not now</button>
+            </div>
+        </div>
+
+        <!-- Send confirm -->
+        <div id="send-confirm-overlay" class="overlay-view hidden">
+            <div class="overlay-card overlay-card-send" role="dialog" aria-modal="true" aria-label="Send game">
+                <button type="button" class="overlay-close-x" id="btn-send-close-x" title="Close" aria-label="Close">
+                    <span data-icon="close" data-icon-size="18"></span>
+                </button>
+                <div id="send-confirm-form">
+                    <div class="send-name">
+                        <label for="send-game-name">Game name</label>
+                        <div class="send-name-field">
+                            <input type="text" id="send-game-name" maxlength="48" placeholder="Game name" aria-describedby="send-name-error" />
+                            <span class="send-name-pencil" data-icon="pencil" data-icon-size="16" aria-hidden="true"></span>
+                        </div>
+                    </div>
+                    <div class="modal-error-row" role="alert">
+                        <span data-icon="warning" data-icon-size="18"></span>
+                        <p id="send-name-error" class="modal-error"></p>
+                    </div>
+                    <img class="overlay-pic" src="assets/characters/wand-with-two-tags.png" alt="" width="179" height="120" loading="lazy" />
+                    <div class="send-need-label" id="send-need-label" hidden>To play you need</div>
+                    <ul class="send-requirements" id="send-requirements"></ul>
+                    <div class="send-actions">
+                        <button class="btn-primary" id="btn-send-confirm" type="button">Send</button>
+                        <button class="btn-text" id="btn-send-cancel" type="button">Not yet</button>
+                    </div>
+                </div>
+                <!-- The form is swapped for this while sending (app.js paintSending). -->
+                <div id="send-sending" hidden>
+                    <h2 id="sending-title">Sending…</h2>
+                    <div class="sending-hero" aria-hidden="true">
+                        <div class="sending-tile" id="sending-tile"></div>
+                        <div class="sending-dots"><i></i><i></i><i></i></div>
+                        <img src="assets/characters/teacher-hub-broadcasting.png" alt="" width="216" height="164" />
+                    </div>
+                    <p>Keep the cable plugged in.</p>
+                    <div class="sending-track"><div id="sending-bar"></div></div>
+                    <div id="sending-label"></div>
+                    <button class="btn-secondary" type="button" disabled>Please wait…</button>
+                </div>
+                <!-- Shown once the device has confirmed the file write (the
+                     real point of success -- see boxFirmwareInstaller.js).
+                     The device's own reboot happens after this and is
+                     expected, not something this screen waits on. -->
+                <div id="send-confirm-success" class="hidden">
+                    <div class="send-success-icon" data-icon="circle-check" data-icon-size="56" data-icon-stroke="1.8"></div>
+                    <h2 id="send-success-title">Sent!</h2>
+                    <p id="send-success-note"></p>
+                    <div class="send-next" id="send-next">
+                        <img src="assets/characters/teacher-hub-sending-to-devices.png" alt="" width="132" height="120" loading="lazy" />
+                        <div><b>Send it to devices now?</b><span>The teacher hub shares the game with wands and stations nearby.</span></div>
+                    </div>
+                    <button class="btn-teal hidden" id="btn-send-distribute" type="button">Choose devices</button>
+                    <button class="btn-text" id="btn-send-done" type="button">Done for now</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Distribute code (Dial only): scan, pick devices, push getcode.
+             js/distribute.js -->
+        <div id="distribute-overlay" class="overlay-view hidden">
+            <div class="overlay-card overlay-card-distribute" role="dialog" aria-modal="true" aria-labelledby="dist-title">
+                <div class="dist-top">
+                    <button type="button" class="overlay-close-x dist-icon-btn" id="btn-dist-rescan" title="Refresh" aria-label="Refresh">
+                        <span data-icon="refresh" data-icon-size="18"></span><span class="dist-rescan-text">Refresh</span>
+                    </button>
+                    <button type="button" class="overlay-close-x dist-icon-btn" id="btn-dist-close-x" title="Close" aria-label="Close">
+                        <span data-icon="close" data-icon-size="18"></span>
+                    </button>
+                </div>
+                <!-- Devices page only: the hub's status, filled by paintMyBoxHealth(). -->
+                <div id="dist-health" class="mybox-top hidden"></div>
+                <div class="dist-head">
+                    <img id="dist-pic" class="hidden" src="assets/characters/wand-holding-heart-card.png" alt="" width="77" height="84" />
+                    <h2 id="dist-title">Send to devices</h2>
+                </div>
+                <p id="dist-note" class="dist-note hidden"></p>
+                <div class="dist-main">
+                    <div id="dist-replace" class="dist-replace hidden"></div>
+                    <div id="dist-cards" class="dist-cards"></div>
+                    <!-- js/distribute.js adds Start and Stop beside the status. -->
+                    <div id="dist-run" class="dist-run"><p id="dist-status" role="status"></p></div>
+                </div>
+                <!-- Devices page only: Refresh moves here (js/distribute.js). -->
+                <div id="dist-foot" class="mybox-footer hidden"></div>
+                <button class="btn-primary hidden" id="btn-dist-send" type="button">Send</button>
+            </div>
+        </div>
+
+        <!-- "Needs update" on a device in the list above (js/distribute.js). -->
+        <div id="firmware-overlay" class="overlay-view hidden">
+            <div class="overlay-card left" role="dialog" aria-modal="true" aria-labelledby="fw-title">
+                <button type="button" class="overlay-close-x" id="btn-fw-close-x" title="Close" aria-label="Close">
+                    <span data-icon="close" data-icon-size="20"></span>
+                </button>
+                <div class="fw-main">
+                    <img class="overlay-pic" src="assets/characters/wand-updating-in-dock.png" alt="" width="174" height="130" loading="lazy" />
+                    <span class="fw-tag">Needs update</span>
+                    <h2 id="fw-title"></h2>
+                    <p id="fw-text"></p>
+                    <div id="fw-picks" class="fw-picks hidden">
+                        <div class="fw-picks-head">In Flasher, pick</div>
+                        <div class="fw-pick">
+                            <span class="fw-pick-icon" data-icon="versions" data-icon-size="20"></span>
+                            <div><span>Version</span><b id="fw-version"></b></div>
+                        </div>
+                        <div class="fw-pick">
+                            <span class="fw-pick-icon" id="fw-device-icon"></span>
+                            <div><span>Device</span><b id="fw-device"></b></div>
+                        </div>
+                    </div>
+                    <p id="fw-plug" class="fw-plug"></p>
+                </div>
+                <div class="overlay-stack">
+                    <a class="btn-primary" id="btn-fw-open" target="_blank" rel="noopener">Open Flasher<span data-icon="square-arrow-out-up-right" data-icon-size="18" data-icon-stroke="2.2"></span></a>
+                    <button class="btn-text" id="btn-fw-back" type="button">Back to devices</button>
+                </div>
+                <p class="fw-note">Opens in a new tab · Chrome or Edge required</p>
+            </div>
+        </div>
+
+        <!-- Controller menu: first page when the connected controller's pill
+             is clicked. Games opens the game library (box-library-overlay). -->
+        <div id="controller-menu-overlay" class="overlay-view hidden">
+            <div class="overlay-card overlay-card-hub" role="dialog" aria-modal="true" aria-labelledby="ctl-menu-title">
+                <button type="button" class="overlay-close-x" id="btn-ctl-menu-close-x" title="Close" aria-label="Close">
+                    <span data-icon="close" data-icon-size="20"></span>
+                </button>
+                <h2 id="ctl-menu-title">Teacher hub</h2>
+                <div class="hub-tiles">
+                    <button class="hub-tile" id="btn-ctl-games" type="button">
+                        <img src="assets/characters/three-wands-moving.png" alt="" width="175" height="100" />
+                        Games
+                    </button>
+                    <button class="hub-tile" id="btn-ctl-devices" type="button">
+                        <span class="hub-tile-wands">
+                            <img src="assets/characters/wand-green-smiling.png" alt="" width="54" height="98" />
+                            <img src="assets/characters/wand-blue-smiling.png" alt="" width="54" height="98" />
+                            <img src="assets/characters/wand-orange-smiling.png" alt="" width="54" height="98" />
+                        </span>
+                        Devices
+                    </button>
+                    <button class="hub-tile" id="btn-ctl-tags" type="button">
+                        <img src="assets/characters/teacher-hub-writing-tag.png" alt="" width="139" height="120" />
+                        Make tags
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Make tags walkthrough (controller menu): js/tagMaker.js -->
+        <div id="tagmaker-overlay" class="overlay-view hidden">
+            <div class="overlay-card overlay-card-tagmaker" role="dialog" aria-modal="true" aria-labelledby="tm-title">
+                <button type="button" class="overlay-close-x" id="btn-tm-close-x" title="Close" aria-label="Close">
+                    <span data-icon="close" data-icon-size="20"></span>
+                </button>
+                <img id="tm-pic" class="overlay-pic hidden" src="assets/characters/wand-with-two-tags.png" alt="" height="90" />
+                <h2 id="tm-title">Make tags</h2>
+                <div id="tm-body"></div>
+                <div id="tm-foot" class="tm-foot"></div>
+            </div>
+        </div>
+
+        <!-- My Box overlay -->
+        <div id="box-library-overlay" class="overlay-view hidden">
+            <div class="overlay-card left overlay-card-mybox" role="dialog" aria-modal="true" aria-label="Teacher hub games">
+                <button type="button" class="overlay-close-x" id="btn-box-lib-close" title="Close" aria-label="Close">
+                    <span data-icon="close" data-icon-size="20"></span>
+                </button>
+                <div class="mybox-top">
+                    <div id="mybox-mode-chip" class="mybox-chip mybox-mode-chip" title="">
+                        <span data-icon="box" data-icon-size="14"></span>
+                        <span id="mybox-mode-label">Teacher hub</span>
+                    </div>
+                    <div id="mybox-nfc" class="mybox-chip mybox-nfc" title="NFC reader">
+                        <span data-icon="nfcCard" data-icon-size="15"></span>
+                        <span id="mybox-nfc-status" data-icon="tick" data-icon-size="12"></span>
+                    </div>
+                    <div id="mybox-fw" class="mybox-chip" title="Firmware">
+                        <span id="mybox-fw-version">v—</span>
+                    </div>
+                </div>
+                <p id="box-library-status" role="status">Connect to the teacher hub to manage games.</p>
+                <ul id="box-library-list" class="box-library-list"></ul>
+                <div class="mybox-footer">
+                    <button class="btn-secondary btn-compact" id="btn-box-lib-clear" type="button" title="Remove every game from the teacher hub">Clear all</button>
+                    <button class="btn-secondary btn-compact" id="btn-box-lib-refresh" type="button"><span data-icon="refresh" data-icon-size="18"></span>Refresh</button>
+                </div>
+                <div class="mybox-stats">
+                    <h3>Usage</h3>
+                    <pre id="box-stats-text" class="box-stats-text" tabindex="0">—</pre>
+                    <button class="btn-secondary btn-compact" id="btn-box-stats-reset" type="button">Reset stats</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Unsaved-work choice: Save/Discard/Cancel, replaces window.confirm()
+             for leaving a dirty workspace (Home, New game). -->
+        <div id="unsaved-overlay" class="overlay-view hidden">
+            <div class="overlay-card overlay-card-send" role="dialog" aria-modal="true" aria-label="Unsaved changes">
+                <button type="button" class="overlay-close-x" id="btn-unsaved-close-x" title="Close" aria-label="Close">
+                    <span data-icon="close" data-icon-size="18"></span>
+                </button>
+                <img class="overlay-pic" src="assets/characters/game-cards-and-open-box.png" alt="" width="231" height="130" loading="lazy" />
+                <h2>Unsaved changes</h2>
+                <p id="unsaved-text">This game hasn't been saved yet. What would you like to do?</p>
+                <div class="overlay-stack">
+                    <button class="btn-primary" id="btn-unsaved-save" type="button">Save &amp; Continue</button>
+                    <button class="btn-secondary" id="btn-unsaved-discard" type="button">Discard</button>
+                </div>
+                <button class="btn-text" id="btn-unsaved-cancel" type="button">Cancel</button>
+            </div>
+        </div>
+
+        <!-- Generic yes/no confirm, replaces window.confirm() for destructive
+             device actions (clear library, reset stats). -->
+        <div id="confirm-overlay" class="overlay-view hidden">
+            <div class="overlay-card overlay-card-send" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+                <button type="button" class="overlay-close-x" id="btn-confirm-close-x" title="Close" aria-label="Close">
+                    <span data-icon="close" data-icon-size="18"></span>
+                </button>
+                <img class="overlay-pic" src="assets/characters/three-wands-sad.png" alt="" width="192" height="130" loading="lazy" />
+                <h2 id="confirm-title">Are you sure?</h2>
+                <p id="confirm-message"></p>
+                <div class="overlay-row">
+                    <button class="btn-secondary" id="btn-confirm-cancel" type="button">Cancel</button>
+                    <button class="btn-primary" id="btn-confirm-ok" type="button">Confirm</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Passphrase modal -->
+        <div class="overlay-view" id="modal-overlay" data-persistent="true">
+            <div class="overlay-card overlay-card-send" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+                <img class="overlay-pic hop" src="assets/characters/icon-display-unlocking-door.png" alt="" width="226" height="160" />
+                <img class="overlay-pic overlay-pic-no-serial" src="assets/characters/teacher-hub-unplugged-from-laptop.png" alt="" width="242" height="120" loading="lazy" />
+                <div id="no-serial-note" class="no-serial-note hidden" role="alert">
+                    <span data-icon="warning" data-icon-size="26"></span>
+                    <div>
+                        <strong>This browser can't send games to wands</strong>
+                        <span>Use Chrome or Edge on a computer. You can still make and try games here.</span>
+                    </div>
+                </div>
+                <h2 id="modal-title">Welcome!</h2>
+                <p id="modal-sub">Enter the magic code to get started.</p>
+                <input type="password" id="modal-passphrase" placeholder="Magic code…" aria-label="Magic code…" data-focus />
+                <div class="modal-error-row" role="alert">
+                    <span data-icon="warning" data-icon-size="18"></span>
+                    <div id="modal-error" class="modal-error"></div>
+                </div>
+                <button class="btn-primary" id="btn-modal-unlock" type="button">Unlock</button>
+                <button class="btn-text" id="btn-modal-skip" type="button">Continue without a code</button>
+            </div>
+        </div>
+
+        <!-- Short messages, bottom middle, above any pop-up -->
+        <div class="toasts">
+            <div id="sent-banner" class="toast hidden" role="status">
+                <span data-icon="circle-check" data-icon-size="18"></span>Sent! Hold a card on the device to write it.
+            </div>
+            <div id="toast" class="toast hidden" role="status"></div>
+            <div id="connect-toast" class="toast busy hidden" role="status">
+                <span data-icon="refresh" data-icon-size="18"></span>Choose your teacher hub…
+            </div>
+        </div>
+
+        <div id="serial-log-panel" class="hidden">
+            <div class="serial-log-resizer" id="serial-log-resizer" role="separator" aria-orientation="horizontal" aria-label="Resize logs" tabindex="0"></div>
+            <div class="serial-log-bar">
+                <div class="log-tabs preview-segment" role="tablist" aria-label="Logs">
+                    <button type="button" class="log-tab preview-tab active" role="tab" data-log="serial" aria-selected="true">Serial</button>
+                    <button type="button" class="log-tab preview-tab" role="tab" data-log="sim" aria-selected="false">Simulator</button>
+                    <button type="button" class="log-tab preview-tab" role="tab" data-log="radio" aria-selected="false">Radio</button>
+                </div>
+                <span id="serial-log-preview" class="log-preview"></span>
+                <button type="button" class="btn-quiet" id="btn-copy-log">Copy</button>
+            </div>
+            <pre id="serial-log-text" class="log-pane active" data-log="serial"></pre>
+            <pre id="sim-log-text" class="log-pane" data-log="sim"></pre>
+            <pre id="radio-log-text" class="log-pane" data-log="radio"></pre>
+        </div>
+
+        <script type="module" src="js/app.js"></script>
+    </body>
+</html>

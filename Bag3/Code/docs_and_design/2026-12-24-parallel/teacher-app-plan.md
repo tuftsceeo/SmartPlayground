@@ -1,6 +1,7 @@
 # Teacher App: plan (Stage 0)
 
-**Status:** waiting for Jenn's OK. No app code changed. Based on code reading only; no hardware run.
+**Status:** Jenn asked for this to be built as a new app in its own folder (2026-12-25). Stage 1 is being built in `Bag3/Code/TeacherApp/`, a copy of ChatBroadcast. ChatBroadcast, WebApp2 and `Live_Page` stay unchanged, and nothing is deleted. Work stops before stage 2.
+**Bag3 only:** nothing is built or worded for Bag2 devices.
 **Base:** `origin/design-2` at `16d69238` (not moved).
 **Paths used:** `Live_Page/WebApp2/` with its hub code `Live_Page/WebApp2/hubCode2/` (the only copy in the repo), `Bag3/Code/ChatBroadcast/`, `Bag3/Code/TeacherTools/BroadcastDial/BDialFirmware/`, `.../BroadcastBox/BBoxFirmware/`. ChatBroadcast has no README; I used `design-2-progress.md`.
 **Goal:** bring WebApp2's live control into ChatBroadcast, working through the Dial or Box. "Hub playground" is not a separate app, so the table is complete.
@@ -19,9 +20,9 @@
 | "To: All Wands" | **Change** to "All my devices", or chosen ones | WebApp2 broadcasts to every wand in range, other classrooms included. Box and Dial send to each scanned device. Now. |
 | Ask Device Status; Devices list (battery, signal, last polled) | **Merge** into Devices | `fleet.scan`. I add "last seen". Now. |
 | Tap a wand to find it | **Merge** | "Find Me" is there. `fleet.find`. Now. |
-| 14 main games (Color Quest, Freeze Dance, Jump In, Cooking, Melody, Shake, Shake Rainbow, Rainbow, Jump, Sound, NFC Sound, both ice cream games, Gestures) | **Keep** | Built into Bag2 and Bag3 wands. |
+| 14 main games (Color Quest, Freeze Dance, Jump In, Cooking, Melody, Shake, Shake Rainbow, Rainbow, Jump, Sound, NFC Sound, both ice cream games, Gestures) | **Keep** | Built into Bag3 wands. |
 | 7 newer games (Echo Beat, Move Mixer, Color Says, Picture Moves, Simon Stomp, Code Breakers, Host Pattern Stomp) | **Keep** when a device reports the game | Downloaded games, not built in, so the list comes from what devices report. |
-| Jump In 1–5 | **Drop** | Bench tests, on Bag2 wands only. |
+| Jump In 1–5 | **Drop** | Bench tests, not on Bag3 wands. |
 | "Try New Games" switch | **Drop** | The list shows only games the devices can run. |
 | Game info (i) | **Merge** | One line under the chosen game. |
 | Message history, message details, Send Again | **Change** to a "Last started" line with Start again | A chat-style log does not fit 2.0. Advanced mode keeps the full serial log. |
@@ -48,7 +49,7 @@
 - **A "Play" button in the web app's Teacher hub menu,** beside Games, Devices and Make tags. It is also offered after a send ("Sent! Play it now").
 - **It opens a page in the web app:** choose a game (on the hub, or built in), choose who (starts on "All my devices"), then large **Start** and **Stop** buttons and a result such as "Started on 11 of 12".
 - **Reuse:** the 2.0 overlay, device cards, buttons, toasts and characters. At phone width, Start and Stop stay at the bottom.
-- **"Not assigned" devices can be chosen.** Bag2 wands always appear there because they do not report a classroom. Today the app cannot start them after a scan.
+- **"Not assigned" devices can be chosen.** These are devices no hub has claimed yet. They are never started unless the teacher ticks them. Today the app cannot start them after a scan.
 - **Unknown device types** show as "Unknown device" with Find Me only, and are never chosen automatically.
 
 ## 5. Bringing in `ed8c249c`
@@ -71,8 +72,8 @@
 2. *Settled:* no support for WebApp2's old hubs.
 3. *Withdrawn:* Hub Firmware plans to bring in `ed8c249c`.
 4. **Where in the web app do Start and Stop go?** Not decided yet. *Recommendation:* a "Play" button in the Teacher hub menu that opens a page with Start and Stop. The Devices page stays for looking and editing.
-5. **Should Start reach "Not assigned" devices by default?** *Recommendation:* no. The teacher ticks them, because they could be a neighbor's Bag2 wands. For a Bag2-only class, one "Choose all" tick covers it.
-6. **Are the dropped controls OK?** Jump In 1–5, the "Try New Games" switch and Setup as Hub. *Recommendation:* yes.
+5. *Settled:* Start never reaches "Not assigned" devices by default. The teacher ticks them.
+6. *Settled:* Jump In 1–5, "Try New Games" and Setup as Hub are not carried into the new app. They stay in WebApp2.
 7. **Update hubs from inside the app?** Section 8. *Recommendation:* yes, Box and Dial only, as its own stage after live controls.
 
 ## 8. Idea: update a hub from inside the app
