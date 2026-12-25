@@ -18,6 +18,7 @@ sys.path.insert(0, fakes.HERE + "/../bench")
 import bar_config as cfg
 import c6_limit
 import link_limit
+from splat_api import COLOR_RGB
 import pretend_splats
 
 
@@ -27,6 +28,7 @@ def check(what, ok, detail=""):
         print(detail)
 
 
+WHITE = tuple(COLOR_RGB["turnwhite"])
 link_limit.HOLD_MARK_S, link_limit.HOLD_S = 8, 3      # shorter, for the test only
 link_limit.JOIN_S = 15
 
@@ -40,6 +42,8 @@ class Air(BLE):
         self.named = self.unnamed = 0
         self.drop_at = self.drop_held = self.lose_at = None
         self.stuck_at = None
+        self.buffers = None                  # send buffers all Splats share; None = plenty
+        self.stuck = 0                       # those waiting for a Splat out of range
 
     def config(self, addr_mode):
         assert not self.scan and not self.pending, "address changed while the radio was busy"
@@ -64,6 +68,7 @@ class Air(BLE):
 
     def part(self, s, ms):
         conn = s.conn
+        self.stuck = 0
         super().part(s, ms)
         if hasattr(s, "board"):
             s.board.handler(2, (conn, 0, s.addr))
@@ -71,6 +76,10 @@ class Air(BLE):
 
     def gattc_write(self, conn, handle, data, mode=0):
         s = self.of(conn)
+        if self.buffers and self.stuck >= self.buffers:
+            raise OSError(12)
+        if s and not s.here:
+            self.stuck += 1
         if s and hasattr(s, "board") and handle != RECV + 1:
             s.board.value = bytes(data)
             s.board.handler(3, (conn, 1))
@@ -137,11 +146,17 @@ class Bench:
         self.air = Air()
         for k, v in air.items():
             setattr(self.air, k, v)
+        self.plan = []
         self.asleep = [Splat(i + 1, awake=False) for i in range(real)]
         self.air.splats += self.asleep
         self.faults = []
-        self.boards = [pretend_splats.Pretend(Board(self.air, holds), 4, UUID, self.faults.append)
-                       for _ in range(boards)]
+        self.boards = []
+        self.usb = []                # what the laptop keeps of each board
+        for _ in range(boards):
+            keep = types.SimpleNamespace(gaps=[])
+            self.usb.append(keep)
+            self.boards.append(pretend_splats.Pretend(
+                Board(self.air, holds), 4, UUID, lambda line, keep=keep: self.said(line, keep)))
         self.out, self.inn, self.dead, self.crash_at = [], [], False, crash_at
         cfg.SPLAT_LIMIT = 12
         self.c6 = c6_limit.LimitTester(self)
@@ -162,10 +177,30 @@ class Bench:
     def told(self, text):
         if "Tap ONE" in text:
             self.asleep.pop(0).tap()
+        elif "Now carry it away" in text and not self.stays:
+            self.plan.append((clock.ticks_ms() + 5000, lambda: self.air.leave(self.white)))
+        elif "Bring it back" in text:
+            self.plan.append((clock.ticks_ms() + 5000, lambda: self.air.come_back(self.white)))
+
+    stays = False
+
+    def said(self, line, keep):
+        self.faults.append(line)
+        if line.startswith("S "):
+            keep.gaps.append(int(line.split()[6]))
+
+    def ask(self, text):
+        for _ in range(40):
+            self.nap()
+        if "WHITE" in text:
+            self.white, = [s for s in self.air.splats if s.color == WHITE]
+        return ""
 
     def nap(self):
         for _ in range(50):
             clock.sleep_ms(1)
+            while self.plan and clock.ticks_ms() >= self.plan[0][0]:
+                self.plan.pop(0)[1]()
             self.air.run()
             for b in self.boards:
                 b.step()
@@ -196,13 +231,16 @@ class Heard(io.StringIO):
 SHOW = "-v" in sys.argv
 
 
-def play(boards, target, real=0, **k):
+def play(boards, target, real=0, carry=False, stays=False, **k):
     out = Heard()
     out.bench = usb = Bench(boards, real, **k)
-    t = link_limit.Limit(usb, target - real, target)
+    usb.stays = stays
+    t = link_limit.Limit(usb, target - real, target, boards=usb.usb)
     with contextlib.redirect_stdout(out):
         try:
             t.run()
+            if carry:
+                t.carry()
             t.finish()
         except link_limit.BenchError as e:
             t.failure = str(e)
@@ -248,6 +286,21 @@ check("the boards say so", any("advert refused with 3 links" in f for f in usb.f
 
 t, usb, text = play(2, 8, crash_at=7)
 check("a C6 that dies is noticed", "silent" in t.failure and "**FAIL" in text, t.failure)
+
+# The light show while one real Splat is carried away.
+for boards, real in ((0, 2), (0, 4), (2, 4)):
+    n = boards * 4 + real
+    t, usb, text = play(boards, n, real=real, carry=True)
+    check(f"light show, {n} Splats: nothing missed with plenty of buffers",
+          "**PASS" in text and len(t.phases) == 5 and not any(p["missed"] for p in t.phases), text)
+    check(f"light show, {n}: a color every 200 ms", all(200 <= p["gap"] < 300 for p in t.phases), t.phases)
+    t, usb, text = play(boards, n, real=real, carry=True, buffers=10)
+    p = {p["name"]: p for p in t.phases}
+    check(f"light show, {n}: shared buffers that fill up are noticed",
+          "**FAIL" in text and p["being carried away"]["missed"] and p["being carried away"]["refused"]
+          and not p["all in range"]["missed"] and not p["all in range"]["refused"], text)
+t, usb, text = play(0, 2, real=2, carry=True, stays=True)
+check("light show: a Splat that never leaves is said", "never lost" in text or "FAIL**: the carried" in text, text)
 
 # The real main(), with mpremote, the boards and the USB link made up.
 import os

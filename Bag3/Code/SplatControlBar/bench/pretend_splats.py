@@ -12,7 +12,8 @@ messages. Each pretend Splat presses itself. Byte 2 of a press message counts up
 bar's side can see that one is missing. Real Splats do not count.
 
 It answers the button question at once; a real Splat takes about 130 ms.
-Lines: "S ms links presses refused free", "F ms text" (a fault).
+Lines: "S ms links presses refused free gap", "F ms text" (a fault). gap = the longest
+time between two colors that reached one of its Splats since the last S line, ms.
 """
 
 import gc
@@ -30,7 +31,8 @@ MUTES = (b"\x02\x00", b"\x04\x00")
 class Pretend:
     def __init__(self, ble, count, uuid, say=print):
         self.ble, self.count, self.say = ble, count, say
-        self.links = {}          # connection -> [down, ms of the next change, counter]
+        self.links = {}          # connection -> [down, ms of the next change, counter, last color]
+        self.gap = 0
         self.advertising = False
         self.wait = self.told = time.ticks_ms()
         self.presses = self.refused = 0
@@ -45,7 +47,7 @@ class Pretend:
     def _irq(self, event, data):
         try:
             if event == 1:           # the bar connected; the advert ends by itself
-                self.links[data[0]] = [0, time.ticks_add(time.ticks_ms(), 2000), 0]
+                self.links[data[0]] = [0, time.ticks_add(time.ticks_ms(), 2000), 0, None]
                 self.advertising = False
             elif event == 2:
                 self.links.pop(data[0], None)
@@ -54,6 +56,11 @@ class Pretend:
                 if d[:2] == b"\x05\x00":
                     down = self.links[data[0]][0]
                     self.ble.gatts_notify(data[0], self.tx, bytes((5, 0, 15 if down else 0)))
+                elif d[:2] == b"\x01\x50":
+                    k, now = self.links[data[0]], time.ticks_ms()
+                    if k[3] is not None:
+                        self.gap = max(self.gap, time.ticks_diff(now, k[3]))
+                    k[3] = now
                 elif d[:2] in MUTES:
                     self.faults.append("A MUTE COMMAND WAS SENT")
         except Exception as e:
@@ -96,7 +103,8 @@ class Pretend:
             self.told = now
             gc.collect()
             free = gc.mem_free() if hasattr(gc, "mem_free") else -1
-            self.say(f"S {now} {len(self.links)} {self.presses} {self.refused} {free}")
+            self.say(f"S {now} {len(self.links)} {self.presses} {self.refused} {free} {self.gap}")
+            self.gap = 0
 
 
 def main():

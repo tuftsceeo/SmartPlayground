@@ -51,6 +51,8 @@ Put `PORT` on the spare C6's port, alone on USB. Follow `HARDWARE_PROTOCOL.md` a
    python3 -m esptool --chip esp32c6 --port $PORT write_flash 0x0 spare_backup.bin
    ```
 
+**With real Splats, add `--carry` as well** (next section). It takes 3 minutes more.
+
 **Optional control:** with stock MicroPython v1.28.0 on the spare C6 instead, `--target 5` must stop at 4 with error 12 (ENOMEM). That shows the bench sees the limit.
 
 ## Pass marks
@@ -69,6 +71,25 @@ It adds one Splat at a time, stops at the first failure and names it. At **5, 8 
 Results: `bench/runs/<date>_<time>_limit/`: `summary.md`, `results.json`, `raw.txt`, and one file per pretend board.
 
 **What pretend Splats don't show:** how a real Splat's radio copes, range, and a real Splat's own limits. A pass with pretend ones is a yes for the C6, not yet for 12 real Splats.
+
+## Light show: does one Splat out of range disturb the others?
+
+**Works with 2 real Splats, on stock firmware too, without flashing:** a C6 with stock MicroPython v1.28.0 and no `main.py`.
+
+```bash
+python3 link_limit.py --port $PORT --real 2 --carry        # about 5 minutes; --real 4 is better
+```
+
+1. **Tap** each Splat when asked. The test then holds them for a minute and lets one go and come back.
+2. **Pick up** the one that turns white, and press Enter. All Splats now change color together, 5 times a second.
+3. **Carry** it out of the room until the script says stop. Don't switch it off. Watch the others, or have someone watch.
+4. **Bring** it back, and say whether the others kept changing together.
+
+**Pass:** none of the others drops out, every color goes out to them, and none stays on one color for more than 500 ms.
+
+**Why it may fail:** the stack goes on accepting commands for a Splat that has just gone, for about 2.6 s, and all Splats share its send buffers. In simulation 24 buffers (stock) run full and the others miss colors; 50 (our firmware) do not. That rests on an assumed way of sharing, so only this test tells. If it fails, the bar must stop sending to a Splat that has gone quiet; I would build that into the bar's own files.
+
+The summary shows, for each part of the walk, the colors that never went out, the writes the stack refused, and the longest time on one color.
 
 ## What the source code says
 

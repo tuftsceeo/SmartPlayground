@@ -189,7 +189,10 @@ class Tester:
                 self.waiting = [x for i, x in enumerate(self.waiting) if i > at or x[1] != spot]
                 break
         self.usb.write(f"P {now} {spot} {down} {wait}")
-        self.bar.splats[spot].color("turnwhite" if down else COLORS[spot % 4])
+        self.light(spot, "turnwhite" if down else COLORS[spot % 4])
+
+    def light(self, spot, color):
+        self.bar.splats[spot].color(color)
 
     def each_second(self, now):
         self.second = now

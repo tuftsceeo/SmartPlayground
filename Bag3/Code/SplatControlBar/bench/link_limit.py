@@ -8,9 +8,11 @@ plays no sound, never sends soundOff or allTasksOff.
 
   python3 -m mpremote connect list
   python3 link_limit.py --port C6PORT --pretend PORT1 PORT2 --real 0
+  python3 link_limit.py --port C6PORT --real 2 --carry     # needs no pretend Splats
 
 --pretend: boards that act as Splats, --each of them (4; stock firmware allows no more).
 --real: how many real Splats you add at the end, by tapping them when asked.
+--carry: then a light show on all of them, while you carry one real Splat out of range.
 Results: runs/<date>_<time>_limit/summary.md, results.json, raw.txt, pretend_1.txt ...
 """
 import argparse
@@ -37,6 +39,10 @@ TRIP_MS = 400           # question to answer, slowest
 FREE_MIN = 20000        # Bluetooth memory left, bytes
 LOOP_MS = 50            # slowest loop
 REJOIN_S = 10           # one leaves and one joins, with all the others playing
+SHOW_MS = 200           # the light show: a new color on every Splat this often
+SHOW_GAP_MS = 500       # longest time one of the others may stay on a color
+SHOW_S = 10             # before you leave, and while the Splat is away
+CARRY_S = 180           # for you to get out of range, and the same to come back
 
 ERRORS = {
     "12": "ENOMEM: the Bluetooth stack has no free connection. On stock firmware this is its limit of 4",
@@ -48,8 +54,10 @@ ERRORS = {
 
 
 class Limit:
-    def __init__(self, usb, pretend, target, log=None):
+    def __init__(self, usb, pretend, target, log=None, boards=()):
         self.usb, self.pretend, self.target, self.log = usb, pretend, target, log
+        self.boards = boards
+        self.shows, self.phases = {}, []             # ms -> {spot: (missed, refused, longest)}
         self.info = None
         self.t = self.quiet = 0
         self.up, self.fake = set(), {}
@@ -91,6 +99,10 @@ class Limit:
             self.t = max(self.t, t)
         elif k == "E" and len(a) > 3:
             self.errors.append((int(a[1]), int(a[2]), " ".join(a[3:])))
+        elif k == "W":
+            n = [int(x) for x in a[1:]]
+            self.shows[n[0]] = {n[i]: tuple(n[i + 1:i + 4]) for i in range(1, len(n) - 3, 4)}
+            self.t = max(self.t, n[0])
         elif len(k) == 1 and k in "CXPGRM":
             n = tuple(int(x) for x in a[1:])
             if k == "C":
@@ -226,6 +238,71 @@ class Limit:
                           f"{'after %d ms' % took if ok else 'never'}, {len(others)} others dropped out"):
             self.failure = f"at {n}: a Splat that leaves cannot be replaced during play"
 
+    def ask(self, text):
+        a = self.usb.ask(text)
+        self.usb.nap()
+        self.pump()
+        return a.strip().lower()
+
+    def carry(self):
+        """A light show on all Splats while one is carried away and back."""
+        spot = max(s for s in self.up if not self.fake.get(s))
+        since = len(self.links)
+
+        def gone():
+            return any(x[1] == spot and x[2] == "lost" for x in self.links[since:])
+        print("\nLIGHT SHOW. One real Splat turns white, the others go dark.")
+        self.usb.send(f"mark {spot}")
+        self.ask("   Pick up the WHITE one and press Enter. ")
+        print("   All show the same color now, a new one every %d ms. Stay for %d s." % (SHOW_MS, SHOW_S))
+        self.usb.send(f"show {SHOW_MS}")
+        self.phase("all in range", spot, lambda: False, SHOW_S)
+        print("   Now carry it away, out of the room, until this says stop. Don't switch it off.")
+        if not self.phase("being carried away", spot, gone, CARRY_S):
+            print("   It never lost contact, so this part says nothing.")
+            self.usb.send("show 0")
+            self.check(False, "the carried Splat lost contact")
+            return
+        print("   STOP. It is out of range.")
+        self.phase("just lost, then away", spot, lambda: False, SHOW_S)
+        print("   Bring it back. Tap it if it stays dark.")
+        came = self.phase("coming back", spot, lambda: spot in self.up, CARRY_S)
+        self.phase("back", spot, lambda: False, 3)
+        self.usb.send("show 0")
+        steady = self.ask("   Did the OTHERS keep changing color together all the time? Enter = yes, n = no: ")
+        lost = [x for x in self.links[since:] if x[2] == "lost" and x[1] != spot]
+        self.check(came, "the carried Splat came back to its spot")
+        self.check(not lost, f"{len(lost)} of the others dropped out")
+        self.check(not any(p["missed"] for p in self.phases),
+                   f"{sum(p['missed'] for p in self.phases)} colors never went out to the others")
+        gap = max(p["gap"] for p in self.phases)
+        self.check(gap <= SHOW_GAP_MS, f"longest time one of the others stayed on a color: {gap} ms")
+        self.check(steady[:1] != "n", "the others kept changing together (you said)")
+
+    def phase(self, name, spot, ready, limit):
+        """Wait, then note what the others went through. True when ready."""
+        start = self.t
+        # A board's next line or two still cover the time before the show.
+        gaps = [len(b.gaps) + (0 if self.phases else 2) for b in self.boards]
+        ok = self.wait(ready, limit)
+        self.wait(lambda s=self.t: self.t > s, 3)        # the C6's next line
+
+        def at(t):
+            rows = [ms for ms in self.shows if ms <= t]
+            return self.shows[max(rows)] if rows else {}
+        old, new = at(start), at(self.t)
+
+        def grew(k, spots):
+            return sum(max(0, new[s][k] - old.get(s, (0, 0, 0))[k]) for s in spots if s in new)
+        others = [s for s in new if s != spot]
+        seen = [g for b, i in zip(self.boards, gaps) for g in b.gaps[i:]]
+        self.phases.append(dict(
+            name=name, seconds=round((self.t - start) / 1000), missed=grew(0, others),
+            refused=grew(1, others), refused_carried=grew(1, [spot]),
+            gap=max([row[s][2] for ms, row in self.shows.items() if start < ms <= self.t
+                     for s in row if s != spot] + seen + [0])))
+        return ok
+
     def finish(self):
         self.usb.send("quit")
         self.wait(lambda: self.ended, 5)
@@ -239,7 +316,8 @@ class Limit:
         return dict(target=self.target, pretend=self.pretend, held=self.held(), failure=self.failure,
                     checks=[dict(ok=o, what=w) for o, w in self.checks], rows=self.rows,
                     links=self.links, starts=self.starts, errors=self.errors, missed=self.missed,
-                    memory=self.memory, trips=self.trips, seconds=self.seconds, game=self.game)
+                    memory=self.memory, trips=self.trips, seconds=self.seconds, game=self.game,
+                    shows=self.shows, phases=self.phases)
 
     def summary(self, note):
         good = not self.failure and len(self.rows) == self.target and all(o for o, w in self.checks)
@@ -253,6 +331,12 @@ class Limit:
         for r in self.rows:
             s.append("| {n} | {join_ms} ms | {lost} | {missed} | {trip} ms | {trip_max} ms | {loop} ms | "
                      "{idf_free} | {idf_block} | {python_free} |".format(**r))
+        if self.phases:
+            s += ["", f"Light show, a new color every {SHOW_MS} ms. All but the last column are the Splats "
+                  "that stayed:", "", "| While one Splat was | Seconds | Colors never sent | Writes refused | "
+                  "Longest on one color | Writes refused, carried Splat |", "|" + "---|" * 6]
+            s += ["| {name} | {seconds} | {missed} | {refused} | {gap} ms | {refused_carried} |".format(**p)
+                  for p in self.phases]
         return "\n".join(s) + "\n"
 
 
@@ -263,6 +347,7 @@ class Board:
 
     def __init__(self, port, count, path, folder, number):
         self.port, self.said, self.lines = port, threading.Event(), []
+        self.gaps = []           # the longest time between two colors, from each S line
         src = os.path.join(folder, f"pretend_{number}.py")
         with open(os.path.join(HERE, "pretend_splats.py"), encoding="utf-8") as f:
             text = f.read()
@@ -281,6 +366,8 @@ class Board:
             self.log.flush()
             if line.startswith("F "):
                 print(f"   {self.port}: {line.strip()}")
+            if line.startswith("S ") and len(line.split()) == 7:
+                self.gaps.append(int(line.split()[6]))
             self.lines = (self.lines + [line.strip()])[-20:]
             if line.startswith("I "):
                 self.said.set()
@@ -307,6 +394,7 @@ def main():
     p.add_argument("--pretend", nargs="*", default=[], metavar="PORT")
     p.add_argument("--each", type=int, default=4, help="pretend Splats per board (default 4)")
     p.add_argument("--real", type=int, default=0, help="real Splats to add at the end")
+    p.add_argument("--carry", action="store_true", help="a light show while you carry one real Splat away")
     p.add_argument("--target", type=int, help="stop at this many (default: all there are, 12 at most)")
     p.add_argument("--interval", type=int, default=0, metavar="MS",
                    help="connection interval; default is the stack's own, 30 to 50 ms")
@@ -318,6 +406,8 @@ def main():
     target = min(12, a.target or pretend + a.real)
     if not 1 <= target <= pretend + a.real:
         p.error("not enough Splats: %d pretend and %d real" % (pretend, a.real))
+    if a.carry and (not a.real or target < 2):
+        p.error("--carry needs a real Splat and one more")
     pretend = min(pretend, target)
     if a.real and target < pretend + a.real:
         pretend = target - a.real if target > a.real else 0
@@ -341,9 +431,11 @@ def main():
                     left -= a.each
             for b in boards:
                 b.started()
-            bench = Limit(usb, pretend, target, log)
+            bench = Limit(usb, pretend, target, log, boards)
             try:
                 bench.run()
+                if a.carry and not bench.failure:
+                    bench.carry()
                 note = "Complete run. " + (f"{pretend} pretend and {target - pretend} real Splats, interval "
                                            f"{a.interval or '30 to 50'} ms.")
             finally:
@@ -371,7 +463,7 @@ def main():
                 print("  " + str(e))
     if bench:
         print("\n" + bench.summary(note) + "\nSaved in " + folder)
-    return 0 if bench and bench.checks and not bench.failure and note != "Stopped early." else 1
+    return 0 if bench and bench.checks and all(o for o, w in bench.checks) and note != "Stopped early." else 1
 
 
 if __name__ == "__main__":
