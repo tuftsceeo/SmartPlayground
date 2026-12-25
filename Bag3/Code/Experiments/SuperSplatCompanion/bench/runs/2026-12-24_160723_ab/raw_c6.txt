@@ -1,0 +1,301 @@
+13.298289 I {"period": 1073741824, "tool": "ab_tester", "machine": "Seeed XIAO ESP32C6 with ESP32C6", "micropython": "1.28.0"}
+13.300515 I {"period": 1073741824, "tool": "ab_tester", "machine": "Seeed XIAO ESP32C6 with ESP32C6", "micropython": "1.28.0"}
+13.302212 K 0 2676770
+13.304773 K 1 2679405
+13.307194 K 2 2681856
+13.309604 K 3 2684316
+13.312101 K 4 2686769
+13.314490 K 5 2689229
+13.316995 K 6 2691678
+13.319471 K 7 2694142
+13.321877 K 8 2696602
+13.324376 K 9 2699068
+13.327038 K 10 2701703
+13.329611 K 11 2704350
+16.317467 SplatHub: unit 0 -> <splat-1>
+16.317720 SplatHub: unit 1 -> <splat-2>
+16.318054 SplatHub: unit 2 -> <splat-3>
+16.318333 SplatHub: unit 3 -> <splat-4>
+17.746210 SplatLink: ready, Splat <splat-2> (connects=1)
+19.146530 SplatLink: ready, Splat <splat-3> (connects=1)
+25.152598 SplatLink: ready, Splat <splat-4> (connects=1)
+26.527376 SplatLink: ready, Splat <splat-1> (connects=1)
+34.036666 J {"up": 4, "free": 200432}
+34.290526 O show
+35.338865 O show
+36.392935 O show
+36.601819 O show
+37.617382 O show
+38.652072 O show
+38.860147 O show
+39.878790 O show
+40.912284 O show
+41.119385 O show
+42.131376 O show
+43.173126 O show
+43.465538 O show
+44.517810 O show
+45.569414 O show
+46.620127 O show
+47.673393 O show
+47.705815 K 0 37080638
+47.709445 K 1 37084431
+47.713006 K 2 37088017
+47.716703 K 3 37091574
+47.723834 K 4 37098601
+47.730570 K 5 37105398
+47.734170 K 6 37109181
+47.737789 K 7 37112757
+47.742417 K 8 37117246
+47.747278 K 9 37122139
+47.751190 K 10 37126178
+47.754999 K 11 37129992
+59.306111 X {"notes": 13, "note_offs": 12, "sent": 20, "colours": 13, "commands": 98, "mode": "pauses", "splats": 1, "answers": 47, "drops": 0, "longest_loop_ms": 327, "asked": {"colour": 13, "note": 13}, "refused": 0, "recovered": 0, "closest_ms": 50, "seen": [13]}
+59.309897 K 0 48684866
+59.313141 K 1 48688187
+59.316285 K 2 48691374
+59.319454 K 3 48694552
+59.324081 K 4 48699044
+59.327412 K 5 48702497
+59.330600 K 6 48705693
+59.333766 K 7 48708878
+59.337026 K 8 48712057
+59.341469 K 9 48716425
+59.345882 K 10 48720061
+59.349658 K 11 48724646
+64.128809 [ERR] splat group event queue full: press from 3 dropped
+64.150863 [ERR] splat group event queue full: release from 3 dropped
+64.478242 [ERR] splat group event queue full: release from 2 dropped
+64.811404 [ERR] splat group event queue full: release from 3 dropped
+65.227804 [ERR] splat group event queue full: release from 3 dropped
+65.555338 [ERR] splat group event queue full: release from 1 dropped
+65.557604 [ERR] splat group event queue full: release from 2 dropped
+65.583405 [ERR] splat group event queue full: release from 3 dropped
+66.374555 [ERR] splat group event queue full: press from 3 dropped
+66.397389 [ERR] splat group event queue full: release from 3 dropped
+66.726719 [ERR] splat group event queue full: release from 1 dropped
+66.729130 [ERR] splat group event queue full: release from 2 dropped
+67.085301 [ERR] splat group event queue full: release from 2 dropped
+67.087654 [ERR] splat group event queue full: press from 3 dropped
+67.439293 [ERR] splat group event queue full: release from 2 dropped
+67.443255 [ERR] splat group event queue full: release from 3 dropped
+67.774533 [ERR] splat group event queue full: release from 2 dropped
+67.799245 [ERR] splat group event queue full: release from 3 dropped
+71.661388 X {"notes": 23, "note_offs": 22, "sent": 20, "colours": 23, "commands": 247, "mode": "pauses", "splats": 4, "answers": 155, "drops": 0, "longest_loop_ms": 357, "asked": {"colour": 23, "note": 23}, "refused": 0, "recovered": 0, "closest_ms": 50, "seen": [8, 5, 6, 4]}
+71.667027 K 0 61042024
+71.672197 K 1 61047200
+71.675950 K 2 61051097
+71.679622 K 3 61054739
+71.683225 K 4 61058378
+71.686853 K 5 61062001
+71.692721 K 6 61067721
+71.698206 K 7 61073184
+71.701965 K 8 61077121
+71.705566 K 9 61080706
+71.709367 K 10 61084523
+71.713149 K 11 61088305
+83.059712 X {"notes": 19, "note_offs": 19, "sent": 20, "colours": 38, "commands": 136, "mode": "piano", "splats": 1, "answers": 60, "drops": 0, "longest_loop_ms": 154, "asked": {"colour": 38, "note": 19}, "refused": 0, "recovered": 0, "closest_ms": 50, "seen": [19]}
+83.063438 K 0 72438596
+83.066643 K 1 72441931
+83.069789 K 2 72445083
+83.075763 K 3 72450851
+83.079124 K 4 72454383
+83.090558 K 5 72465638
+83.094183 K 6 72469277
+83.097861 K 7 72473005
+83.101158 K 8 72476424
+83.104370 K 9 72479632
+83.107805 K 10 72483098
+83.111200 K 11 72486494
+86.554429 [ERR] splat group event queue full: press from 3 dropped
+86.659272 [ERR] splat group event queue full: release from 3 dropped
+87.021697 [ERR] splat group event queue full: release from 1 dropped
+87.049725 [ERR] splat group event queue full: release from 3 dropped
+87.452291 [ERR] splat group event queue full: release from 1 dropped
+87.452920 [ERR] splat group event queue full: release from 2 dropped
+87.581573 [ERR] splat group event queue full: release from 3 dropped
+87.679455 [ERR] splat group event queue full: press from 1 dropped
+87.811624 [ERR] splat group event queue full: release from 1 dropped
+87.814023 [ERR] splat group event queue full: press from 3 dropped
+87.941974 [ERR] splat group event queue full: release from 3 dropped
+88.066259 [ERR] splat group event queue full: release from 2 dropped
+88.173416 [ERR] splat group event queue full: release from 1 dropped
+88.488144 [ERR] splat group event queue full: release from 2 dropped
+88.597122 [ERR] splat group event queue full: release from 1 dropped
+88.597884 [ERR] splat group event queue full: press from 2 dropped
+88.674096 [ERR] splat group event queue full: press from 1 dropped
+88.704605 [ERR] splat group event queue full: release from 2 dropped
+88.811623 [ERR] splat group event queue full: press from 3 dropped
+88.964213 [ERR] splat group event queue full: press from 2 dropped
+88.967091 [ERR] splat group event queue full: release from 3 dropped
+89.296645 [ERR] splat group event queue full: release from 2 dropped
+89.297613 [ERR] splat group event queue full: release from 3 dropped
+89.703747 [ERR] splat group event queue full: release from 2 dropped
+89.706738 [ERR] splat group event queue full: press from 3 dropped
+89.856658 [ERR] splat group event queue full: release from 1 dropped
+89.858806 [ERR] splat group event queue full: press from 2 dropped
+89.860946 [ERR] splat group event queue full: release from 3 dropped
+90.063623 [ERR] splat group event queue full: release from 2 dropped
+90.065939 [ERR] splat group event queue full: press from 3 dropped
+90.162837 [ERR] splat group event queue full: release from 3 dropped
+90.476717 [ERR] splat group event queue full: release from 1 dropped
+90.503514 [ERR] splat group event queue full: release from 2 dropped
+90.577596 [ERR] splat group event queue full: press from 1 dropped
+90.578474 [ERR] splat group event queue full: press from 3 dropped
+90.735210 [ERR] splat group event queue full: release from 1 dropped
+90.737785 [ERR] splat group event queue full: release from 2 dropped
+90.742196 [ERR] splat group event queue full: release from 3 dropped
+90.828916 [ERR] splat group event queue full: press from 3 dropped
+90.964499 [ERR] splat group event queue full: release from 3 dropped
+91.085852 [ERR] splat group event queue full: release from 1 dropped
+91.086787 [ERR] splat group event queue full: release from 2 dropped
+91.087530 [ERR] splat group event queue full: press from 3 dropped
+91.161737 [ERR] splat group event queue full: release from 3 dropped
+91.453501 [ERR] splat group event queue full: press from 2 dropped
+91.454290 [ERR] splat group event queue full: release from 3 dropped
+91.608629 [ERR] splat group event queue full: release from 1 dropped
+91.610651 [ERR] splat group event queue full: release from 2 dropped
+91.860467 [ERR] splat group event queue full: release from 3 dropped
+92.148054 [ERR] splat group event queue full: release from 3 dropped
+95.469086 X {"notes": 40, "note_offs": 39, "sent": 20, "colours": 78, "commands": 378, "mode": "piano", "splats": 4, "answers": 222, "drops": 0, "longest_loop_ms": 211, "asked": {"colour": 78, "note": 40}, "refused": 0, "recovered": 0, "closest_ms": 50, "seen": [16, 8, 9, 7]}
+95.477407 K 0 84852605
+95.481043 K 1 84856447
+95.484715 K 2 84860050
+95.488448 K 3 84863746
+95.494934 K 4 84870122
+95.500898 K 5 84876136
+95.504815 K 6 84880120
+95.509316 K 7 84883831
+95.513658 K 8 84887431
+95.515647 K 9 84891025
+95.520965 K 10 84894840
+95.524745 K 11 84899864
+110.613556 T 87612354
+110.613675 T 88550164
+110.613884 T 89568660
+110.613988 T 90625733
+110.614101 T 91729927
+110.614284 T 92793811
+110.614405 T 93393664
+110.614506 T 94037812
+110.614613 T 94955232
+110.614726 T 95485821
+110.614838 T 96423528
+110.614952 T 97350795
+110.615137 R 87798577 turnred
+110.615281 R 88601368 turngreen
+110.615411 R 89584895 turnblue
+110.615542 R 90701412 turnred
+110.615674 R 91734688 turngreen
+110.615821 R 93472345 turnblue
+110.615938 R 94048907 turnred
+110.616068 R 95116771 turngreen
+110.616296 R 95526611 turnblue
+110.616423 R 96435488 turnred
+110.616556 R 97357875 turngreen
+110.617820 X {"notes": 47, "note_offs": 47, "sent": 12, "colours": 47, "commands": 449, "mode": "lights", "splats": 4, "answers": 306, "drops": 0, "longest_loop_ms": 159, "asked": {"colour": 47, "note": 47}, "refused": 0, "recovered": 0, "closest_ms": 50, "seen": [12, 11, 12, 12]}
+111.276995 Q
+115.037728 I {"period": 1073741824, "tool": "ab_tester", "machine": "Seeed XIAO ESP32C6 with ESP32C6", "micropython": "1.28.0"}
+115.040061 I {"period": 1073741824, "tool": "ab_tester", "machine": "Seeed XIAO ESP32C6 with ESP32C6", "micropython": "1.28.0"}
+115.041749 K 0 2647629
+115.044287 K 1 2650268
+115.046712 K 2 2652730
+115.049159 K 3 2655197
+115.051646 K 4 2657659
+115.054077 K 5 2660119
+115.056576 K 6 2662590
+115.059053 K 7 2665049
+115.061490 K 8 2667516
+115.063942 K 9 2669972
+115.066589 K 10 2672616
+115.069290 K 11 2675260
+117.229546 SplatHub: unit 0 -> <splat-1>
+117.229913 SplatHub: unit 1 -> <splat-2>
+117.230293 SplatHub: unit 2 -> <splat-3>
+117.230494 SplatHub: unit 3 -> <splat-4>
+118.046338 SplatLink: ready, Splat <splat-2> (connects=1)
+119.052817 SplatLink: ready, Splat <splat-3> (connects=1)
+122.955177 SplatLink: ready, Splat <splat-4> (connects=1)
+123.781645 SplatLink: ready, Splat <splat-1> (connects=1)
+130.044733 J {"up": 4, "free": 253488}
+130.283713 O show
+131.310361 O show
+132.330197 O show
+132.536277 O show
+133.561953 O show
+134.582384 O show
+134.788328 O show
+135.807748 O show
+136.835800 O show
+137.044591 O show
+138.064759 O show
+139.084754 O show
+139.351420 O show
+140.372166 O show
+141.393212 O show
+142.415493 O show
+143.436706 O show
+143.443791 K 0 31049832
+143.448377 K 1 31053714
+143.453994 K 2 31060034
+143.459921 K 3 31066023
+143.465582 K 4 31071740
+143.472607 K 5 31078700
+143.476182 K 6 31082427
+143.481614 K 7 31087677
+143.485135 K 8 31091414
+143.488682 K 9 31094924
+143.495786 K 10 31101807
+143.503604 K 11 31109622
+154.788728 X {"notes": 20, "note_offs": 20, "sent": 20, "colours": 40, "commands": 122, "mode": "piano", "splats": 1, "answers": 42, "drops": 0, "longest_loop_ms": 28, "asked": {"colour": 40, "note": 20}, "refused": 0, "recovered": 0, "closest_ms": 44, "seen": [20]}
+154.795432 K 0 42401507
+154.800330 K 1 42406533
+154.803531 K 2 42409863
+154.808933 K 3 42415102
+154.812085 K 4 42418351
+154.815128 K 5 42421444
+154.818101 K 6 42424449
+154.821127 K 7 42427450
+154.824128 K 8 42430454
+154.829064 K 9 42435180
+154.832393 K 10 42438717
+154.835563 K 11 42441950
+167.080863 X {"notes": 80, "note_offs": 80, "sent": 20, "colours": 160, "commands": 525, "mode": "piano", "splats": 4, "answers": 205, "drops": 0, "longest_loop_ms": 36, "asked": {"colour": 160, "note": 80}, "refused": 0, "recovered": 0, "closest_ms": 49, "seen": [20, 20, 20, 20]}
+167.087398 K 0 54693673
+167.093762 K 1 54700041
+167.100004 K 2 54706178
+167.103624 K 3 54710092
+167.107225 K 4 54713647
+167.113059 K 5 54719350
+167.116658 K 6 54723111
+167.120183 K 7 54726615
+167.123702 K 8 54730145
+167.129104 K 9 54735382
+167.133054 K 10 54739475
+167.136802 K 11 54743251
+182.244753 T 57464243
+182.244950 T 58401024
+182.245122 T 59419391
+182.245247 T 60476797
+182.245394 T 61581003
+182.245443 T 62645049
+182.245569 T 63244647
+182.245702 T 63888910
+182.245818 T 64807160
+182.245934 T 65337302
+182.246041 T 66275130
+182.246186 T 67202260
+182.246362 R 57488516 turnred
+182.246482 R 58409418 turngreen
+182.246598 R 59437992 turnblue
+182.246730 R 60492549 turnred
+182.246908 R 61591112 turngreen
+182.247028 R 62650120 turnblue
+182.247152 R 63257397 turnred
+182.247283 R 63924566 turngreen
+182.247415 R 64810328 turnblue
+182.248460 R 65356340 turnred
+182.249936 R 66277849 turngreen
+182.250141 R 67207433 turnblue
+182.252298 X {"notes": 48, "note_offs": 48, "sent": 12, "colours": 48, "commands": 480, "mode": "lights", "splats": 4, "answers": 336, "drops": 0, "longest_loop_ms": 35, "asked": {"colour": 48, "note": 48}, "refused": 0, "recovered": 0, "closest_ms": 45, "seen": [12, 12, 12, 12]}
+182.932852 Q

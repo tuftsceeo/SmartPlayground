@@ -1,0 +1,18 @@
+{
+  "stick": {
+    "machine": "M5STACK StickS3 with ESP32-S3-PICO-1",
+    "period": 1073741824,
+    "grove_on": true,
+    "micropython": "1.27.0",
+    "build": "v1.27.0-dirty on 2026-11-17",
+    "tool": "stick_sense",
+    "mic_api": [
+      "begin",
+      "end",
+      "record",
+      "isRecording"
+    ],
+    "grove_api": true
+  },
+  "stream_errors": 0
+}

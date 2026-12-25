@@ -1,0 +1,1199 @@
+7.699008 I {"period": 1073741824, "tool": "ab_tester", "machine": "Seeed XIAO ESP32C6 with ESP32C6", "micropython": "1.28.0"}
+7.701230 I {"period": 1073741824, "tool": "ab_tester", "machine": "Seeed XIAO ESP32C6 with ESP32C6", "micropython": "1.28.0"}
+7.702877 K 0 2624291
+7.705459 K 1 2626943
+7.707870 K 2 2629398
+7.710322 K 3 2631870
+7.712804 K 4 2634327
+7.715228 K 5 2636797
+7.717766 K 6 2639255
+7.720148 K 7 2641714
+7.722616 K 8 2644177
+7.725058 K 9 2646637
+7.727697 K 10 2649276
+7.730344 K 11 2651921
+9.213946 SplatHub: unit 0 -> <splat-3>
+9.214181 SplatHub: unit 1 -> <splat-1>
+9.214463 SplatHub: unit 2 -> <splat-2>
+9.214782 SplatHub: unit 3 -> <splat-4>
+10.132149 SplatLink: ready, Splat <splat-1> (connects=1)
+11.494370 SplatLink: ready, Splat <splat-2> (connects=1)
+16.942355 SplatLink: ready, Splat <splat-4> (connects=1)
+17.812425 SplatLink: ready, Splat <splat-3> (connects=1)
+24.021901 J {"up": 4, "free": 234848}
+24.285814 O show
+25.324096 O show
+26.372734 O show
+26.581741 O show
+27.597623 O show
+28.638465 O show
+28.846630 O show
+29.864975 O show
+30.900588 O show
+31.109973 O show
+32.123374 O show
+33.161571 O show
+33.458712 O show
+34.511697 O show
+35.564772 O show
+36.621428 O show
+37.671390 O show
+37.695623 K 0 32617150
+37.699274 K 1 32621000
+37.705134 K 2 32626421
+37.711134 K 3 32632684
+37.714896 K 4 32636585
+37.718492 K 5 32640256
+37.722086 K 6 32643862
+37.728858 K 7 32650390
+37.732700 K 8 32654470
+37.737496 K 9 32659111
+37.742547 K 10 32664168
+37.746427 K 11 32668165
+78.905253 X {"notes": 68, "note_offs": 67, "sent": 100, "colours": 68, "commands": 434, "mode": "pauses", "splats": 1, "answers": 163, "drops": 0, "longest_loop_ms": 328, "asked": {"colour": 68, "note": 68}, "refused": 0, "recovered": 0, "closest_ms": 50, "seen": [68]}
+78.911237 K 0 73833135
+78.914520 K 1 73836537
+78.917632 K 2 73839731
+78.920864 K 3 73842932
+78.924032 K 4 73846114
+78.928539 K 5 73850406
+78.931791 K 6 73853821
+78.934961 K 7 73857036
+78.939334 K 8 73861208
+78.942723 K 9 73864764
+78.946213 K 10 73868214
+78.949528 K 11 73871586
+83.492211 [ERR] splat group event queue full: release from 2 dropped
+83.516342 [ERR] splat group event queue full: release from 3 dropped
+84.626149 [ERR] splat group event queue full: release from 2 dropped
+84.629656 [ERR] splat group event queue full: release from 3 dropped
+85.359941 [ERR] splat group event queue full: release from 2 dropped
+85.755496 [ERR] splat group event queue full: release from 3 dropped
+86.853139 [ERR] splat group event queue full: release from 2 dropped
+87.543640 [ERR] splat group event queue full: release from 2 dropped
+87.568363 [ERR] splat group event queue full: release from 3 dropped
+88.691341 [ERR] splat group event queue full: press from 2 dropped
+88.693705 [ERR] splat group event queue full: release from 3 dropped
+88.759538 [ERR] splat group event queue full: press from 1 dropped
+89.955824 [ERR] splat group event queue full: release from 3 dropped
+90.695516 [ERR] splat group event queue full: release from 3 dropped
+91.047995 [ERR] splat group event queue full: release from 3 dropped
+91.374967 [ERR] splat group event queue full: release from 2 dropped
+91.378499 [ERR] splat group event queue full: release from 3 dropped
+92.099138 [ERR] splat group event queue full: release from 2 dropped
+92.101340 [ERR] splat group event queue full: release from 3 dropped
+92.428959 [ERR] splat group event queue full: press from 1 dropped
+92.454743 [ERR] splat group event queue full: release from 2 dropped
+92.789518 [ERR] splat group event queue full: release from 1 dropped
+92.792068 [ERR] splat group event queue full: release from 2 dropped
+92.814769 [ERR] splat group event queue full: release from 3 dropped
+93.166828 [ERR] splat group event queue full: release from 3 dropped
+93.493210 [ERR] splat group event queue full: release from 1 dropped
+93.495252 [ERR] splat group event queue full: release from 2 dropped
+93.497543 [ERR] splat group event queue full: release from 3 dropped
+94.929870 [ERR] splat group event queue full: release from 1 dropped
+94.932216 [ERR] splat group event queue full: release from 2 dropped
+95.296222 [ERR] splat group event queue full: release from 2 dropped
+95.299275 [ERR] splat group event queue full: release from 3 dropped
+95.632636 [ERR] splat group event queue full: press from 2 dropped
+95.634922 [ERR] splat group event queue full: release from 3 dropped
+99.314577 [ERR] splat group event queue full: press from 3 dropped
+99.337843 [ERR] splat group event queue full: release from 2 dropped
+99.360626 [ERR] splat group event queue full: release from 3 dropped
+99.669424 [ERR] splat group event queue full: release from 1 dropped
+99.977828 [ERR] splat group event queue full: release from 2 dropped
+99.980436 [ERR] splat group event queue full: release from 3 dropped
+100.315427 [ERR] splat group event queue full: release from 2 dropped
+100.353554 [ERR] splat group event queue full: press from 3 dropped
+101.412887 [ERR] splat group event queue full: release from 1 dropped
+101.415154 [ERR] splat group event queue full: press from 2 dropped
+101.417613 [ERR] splat group event queue full: release from 3 dropped
+101.767681 [ERR] splat group event queue full: press from 1 dropped
+101.770847 [ERR] splat group event queue full: release from 2 dropped
+101.773171 [ERR] splat group event queue full: release from 3 dropped
+102.098970 [ERR] splat group event queue full: release from 1 dropped
+102.129147 [ERR] splat group event queue full: release from 3 dropped
+102.455131 [ERR] splat group event queue full: release from 1 dropped
+102.458907 [ERR] splat group event queue full: release from 2 dropped
+102.461577 [ERR] splat group event queue full: release from 3 dropped
+107.270388 [ERR] splat group event queue full: release from 2 dropped
+107.272778 [ERR] splat group event queue full: release from 3 dropped
+107.604078 [ERR] splat group event queue full: press from 2 dropped
+107.606362 [ERR] splat group event queue full: release from 3 dropped
+107.629782 [ERR] splat group event queue full: release from 2 dropped
+108.356054 [ERR] splat group event queue full: release from 2 dropped
+108.359862 [ERR] splat group event queue full: release from 3 dropped
+109.224133 [ERR] splat group event queue full: release from 3 dropped
+109.629658 [ERR] splat group event queue full: press from 3 dropped
+109.650744 [ERR] splat group event queue full: release from 1 dropped
+109.651761 [ERR] splat group event queue full: release from 3 dropped
+109.961594 [ERR] splat group event queue full: press from 1 dropped
+109.963952 [ERR] splat group event queue full: press from 2 dropped
+109.966319 [ERR] splat group event queue full: release from 3 dropped
+110.245499 [ERR] splat group event queue full: release from 1 dropped
+110.247828 [ERR] splat group event queue full: release from 2 dropped
+110.271619 [ERR] splat group event queue full: press from 3 dropped
+110.578909 [ERR] splat group event queue full: release from 1 dropped
+110.603750 [ERR] splat group event queue full: press from 2 dropped
+111.359585 [ERR] splat group event queue full: release from 3 dropped
+111.381613 [ERR] splat group event queue full: release from 1 dropped
+111.382328 [ERR] splat group event queue full: press from 2 dropped
+111.756706 [ERR] splat group event queue full: press from 3 dropped
+111.779855 [ERR] splat group event queue full: release from 1 dropped
+111.781020 [ERR] splat group event queue full: release from 3 dropped
+112.092945 [ERR] splat group event queue full: release from 1 dropped
+112.095027 [ERR] splat group event queue full: release from 2 dropped
+112.097288 [ERR] splat group event queue full: release from 3 dropped
+112.893814 [ERR] splat group event queue full: release from 3 dropped
+113.220418 [ERR] splat group event queue full: release from 1 dropped
+113.222691 [ERR] splat group event queue full: release from 2 dropped
+113.224896 [ERR] splat group event queue full: release from 3 dropped
+113.631566 [ERR] splat group event queue full: release from 2 dropped
+113.633959 [ERR] splat group event queue full: release from 3 dropped
+113.937323 [ERR] splat group event queue full: release from 2 dropped
+113.940862 [ERR] splat group event queue full: press from 3 dropped
+114.265758 [ERR] splat group event queue full: release from 1 dropped
+114.267987 [ERR] splat group event queue full: press from 2 dropped
+114.320768 [ERR] splat group event queue full: release from 3 dropped
+114.649553 [ERR] splat group event queue full: release from 1 dropped
+114.981623 [ERR] splat group event queue full: release from 1 dropped
+115.009628 [ERR] splat group event queue full: press from 2 dropped
+115.012177 [ERR] splat group event queue full: release from 3 dropped
+120.823565 X {"notes": 100, "note_offs": 97, "sent": 100, "colours": 100, "commands": 904, "mode": "pauses", "splats": 4, "answers": 509, "drops": 0, "longest_loop_ms": 382, "asked": {"colour": 100, "note": 100}, "refused": 0, "recovered": 0, "closest_ms": 50, "seen": [31, 22, 23, 24]}
+120.830496 K 0 115752691
+120.834201 K 1 115756578
+120.839977 K 2 115762223
+120.843746 K 3 115766131
+120.847440 K 4 115769751
+120.851012 K 5 115773392
+120.854653 K 6 115777042
+120.859283 K 7 115781535
+120.863030 K 8 115785386
+120.866633 K 9 115789007
+120.870485 K 10 115792847
+120.874304 K 11 115796680
+161.998099 X {"notes": 99, "note_offs": 99, "sent": 100, "colours": 198, "commands": 632, "mode": "piano", "splats": 1, "answers": 235, "drops": 0, "longest_loop_ms": 155, "asked": {"colour": 198, "note": 99}, "refused": 0, "recovered": 0, "closest_ms": 50, "seen": [99]}
+162.001848 K 0 156924384
+162.005007 K 1 156927697
+162.010839 K 2 156933342
+162.014253 K 3 156936874
+162.017483 K 4 156940152
+162.020696 K 5 156943382
+162.023894 K 6 156946583
+162.028533 K 7 156951098
+162.031913 K 8 156954556
+162.036064 K 9 156957800
+162.042577 K 10 156965084
+162.046071 K 11 156968763
+166.079967 [ERR] splat group event queue full: press from 3 dropped
+166.232302 [ERR] splat group event queue full: press from 2 dropped
+166.234500 [ERR] splat group event queue full: release from 3 dropped
+166.362411 [ERR] splat group event queue full: release from 2 dropped
+166.489679 [ERR] splat group event queue full: release from 3 dropped
+166.738629 [ERR] splat group event queue full: release from 2 dropped
+166.741237 [ERR] splat group event queue full: release from 3 dropped
+166.865295 [ERR] splat group event queue full: press from 2 dropped
+166.990268 [ERR] splat group event queue full: release from 2 dropped
+166.992881 [ERR] splat group event queue full: release from 3 dropped
+167.118154 [ERR] splat group event queue full: press from 2 dropped
+167.243155 [ERR] splat group event queue full: release from 2 dropped
+167.472130 [ERR] splat group event queue full: press from 3 dropped
+167.703000 [ERR] splat group event queue full: release from 1 dropped
+167.705482 [ERR] splat group event queue full: release from 2 dropped
+167.833907 [ERR] splat group event queue full: press from 1 dropped
+167.834892 [ERR] splat group event queue full: press from 3 dropped
+167.914258 [ERR] splat group event queue full: release from 1 dropped
+167.944199 [ERR] splat group event queue full: release from 3 dropped
+168.166379 [ERR] splat group event queue full: press from 3 dropped
+168.294016 [ERR] splat group event queue full: release from 1 dropped
+168.295019 [ERR] splat group event queue full: release from 3 dropped
+168.655060 [ERR] splat group event queue full: press from 1 dropped
+168.655820 [ERR] splat group event queue full: release from 2 dropped
+168.657646 [ERR] splat group event queue full: release from 3 dropped
+168.809767 [ERR] splat group event queue full: release from 1 dropped
+169.040743 [ERR] splat group event queue full: release from 3 dropped
+169.162617 [ERR] splat group event queue full: release from 1 dropped
+169.422318 [ERR] splat group event queue full: release from 3 dropped
+169.494278 [ERR] splat group event queue full: release from 2 dropped
+169.781428 [ERR] splat group event queue full: release from 1 dropped
+169.784866 [ERR] splat group event queue full: release from 3 dropped
+169.905042 [ERR] splat group event queue full: press from 2 dropped
+170.167653 [ERR] splat group event queue full: release from 1 dropped
+170.171222 [ERR] splat group event queue full: release from 3 dropped
+170.500066 [ERR] splat group event queue full: release from 1 dropped
+170.500746 [ERR] splat group event queue full: release from 2 dropped
+170.658085 [ERR] splat group event queue full: release from 3 dropped
+170.861875 [ERR] splat group event queue full: press from 2 dropped
+171.014455 [ERR] splat group event queue full: release from 2 dropped
+171.016727 [ERR] splat group event queue full: press from 3 dropped
+171.060209 [ERR] splat group event queue full: release from 3 dropped
+171.195870 [ERR] splat group event queue full: press from 2 dropped
+171.321423 [ERR] splat group event queue full: release from 2 dropped
+171.449432 [ERR] splat group event queue full: press from 3 dropped
+171.745291 [ERR] splat group event queue full: release from 3 dropped
+171.879223 [ERR] splat group event queue full: press from 1 dropped
+171.881631 [ERR] splat group event queue full: release from 2 dropped
+172.006283 [ERR] splat group event queue full: press from 3 dropped
+172.166439 [ERR] splat group event queue full: release from 2 dropped
+172.168640 [ERR] splat group event queue full: release from 3 dropped
+172.222742 [ERR] splat group event queue full: release from 1 dropped
+172.383252 [ERR] splat group event queue full: release from 2 dropped
+172.386667 [ERR] splat group event queue full: release from 3 dropped
+172.766013 [ERR] splat group event queue full: press from 3 dropped
+172.890254 [ERR] splat group event queue full: press from 1 dropped
+172.893666 [ERR] splat group event queue full: release from 3 dropped
+173.144944 [ERR] splat group event queue full: press from 1 dropped
+173.147243 [ERR] splat group event queue full: press from 2 dropped
+173.149358 [ERR] splat group event queue full: press from 3 dropped
+173.361434 [ERR] splat group event queue full: release from 3 dropped
+173.467980 [ERR] splat group event queue full: press from 2 dropped
+173.471010 [ERR] splat group event queue full: press from 3 dropped
+173.540402 [ERR] splat group event queue full: release from 2 dropped
+173.541213 [ERR] splat group event queue full: release from 3 dropped
+173.740352 [ERR] splat group event queue full: press from 2 dropped
+173.741177 [ERR] splat group event queue full: press from 3 dropped
+173.765213 [ERR] splat group event queue full: release from 2 dropped
+173.898477 [ERR] splat group event queue full: release from 3 dropped
+174.127386 [ERR] splat group event queue full: release from 3 dropped
+174.328157 [ERR] splat group event queue full: release from 1 dropped
+174.330520 [ERR] splat group event queue full: press from 2 dropped
+174.484377 [ERR] splat group event queue full: release from 3 dropped
+174.681707 [ERR] splat group event queue full: press from 1 dropped
+174.684174 [ERR] splat group event queue full: press from 2 dropped
+175.045224 [ERR] splat group event queue full: release from 3 dropped
+175.355911 [ERR] splat group event queue full: release from 3 dropped
+175.480210 [ERR] splat group event queue full: release from 2 dropped
+175.613774 [ERR] splat group event queue full: press from 3 dropped
+175.741114 [ERR] splat group event queue full: release from 3 dropped
+175.867484 [ERR] splat group event queue full: release from 2 dropped
+176.080567 [ERR] splat group event queue full: press from 3 dropped
+176.232237 [ERR] splat group event queue full: press from 2 dropped
+176.234331 [ERR] splat group event queue full: release from 3 dropped
+176.431895 [ERR] splat group event queue full: release from 1 dropped
+176.435257 [ERR] splat group event queue full: press from 3 dropped
+176.562530 [ERR] splat group event queue full: release from 3 dropped
+176.689361 [ERR] splat group event queue full: press from 2 dropped
+176.763375 [ERR] splat group event queue full: press from 3 dropped
+176.889428 [ERR] splat group event queue full: press from 1 dropped
+177.017696 [ERR] splat group event queue full: release from 1 dropped
+177.272273 [ERR] splat group event queue full: release from 3 dropped
+177.659683 [ERR] splat group event queue full: press from 1 dropped
+177.663259 [ERR] splat group event queue full: release from 3 dropped
+177.734984 [ERR] splat group event queue full: press from 2 dropped
+177.843149 [ERR] splat group event queue full: release from 2 dropped
+178.195740 [ERR] splat group event queue full: release from 3 dropped
+178.380199 [ERR] splat group event queue full: release from 2 dropped
+178.633918 [ERR] splat group event queue full: release from 3 dropped
+178.759705 [ERR] splat group event queue full: press from 2 dropped
+179.144656 [ERR] splat group event queue full: press from 2 dropped
+179.145715 [ERR] splat group event queue full: release from 3 dropped
+179.400307 [ERR] splat group event queue full: press from 3 dropped
+179.457871 [ERR] splat group event queue full: release from 3 dropped
+179.613261 [ERR] splat group event queue full: release from 2 dropped
+179.766724 [ERR] splat group event queue full: press from 3 dropped
+179.916860 [ERR] splat group event queue full: release from 1 dropped
+179.919192 [ERR] splat group event queue full: press from 2 dropped
+179.921387 [ERR] splat group event queue full: release from 3 dropped
+180.045490 [ERR] splat group event queue full: release from 2 dropped
+180.171226 [ERR] splat group event queue full: press from 3 dropped
+180.314045 [ERR] splat group event queue full: press from 1 dropped
+180.423447 [ERR] splat group event queue full: press from 2 dropped
+180.500704 [ERR] splat group event queue full: release from 2 dropped
+180.501480 [ERR] splat group event queue full: press from 3 dropped
+181.088404 [ERR] splat group event queue full: press from 1 dropped
+181.090981 [ERR] splat group event queue full: press from 2 dropped
+181.181367 [ERR] splat group event queue full: release from 2 dropped
+181.317644 [ERR] splat group event queue full: press from 3 dropped
+181.468536 [ERR] splat group event queue full: release from 1 dropped
+181.470838 [ERR] splat group event queue full: release from 2 dropped
+181.472851 [ERR] splat group event queue full: release from 3 dropped
+181.620472 [ERR] splat group event queue full: press from 1 dropped
+181.623855 [ERR] splat group event queue full: press from 3 dropped
+181.697334 [ERR] splat group event queue full: release from 1 dropped
+181.698168 [ERR] splat group event queue full: press from 2 dropped
+181.698847 [ERR] splat group event queue full: release from 3 dropped
+182.032160 [ERR] splat group event queue full: release from 1 dropped
+182.032913 [ERR] splat group event queue full: press from 2 dropped
+182.144318 [ERR] splat group event queue full: release from 2 dropped
+182.146639 [ERR] splat group event queue full: release from 3 dropped
+182.393301 [ERR] splat group event queue full: press from 3 dropped
+182.471610 [ERR] splat group event queue full: press from 1 dropped
+182.499158 [ERR] splat group event queue full: release from 2 dropped
+182.501369 [ERR] splat group event queue full: release from 3 dropped
+182.910471 [ERR] splat group event queue full: release from 3 dropped
+183.239249 [ERR] splat group event queue full: release from 2 dropped
+183.242221 [ERR] splat group event queue full: press from 3 dropped
+183.311762 [ERR] splat group event queue full: release from 3 dropped
+183.471866 [ERR] splat group event queue full: press from 3 dropped
+183.695949 [ERR] splat group event queue full: release from 1 dropped
+183.698309 [ERR] splat group event queue full: press from 2 dropped
+183.821066 [ERR] splat group event queue full: release from 2 dropped
+184.032463 [ERR] splat group event queue full: release from 3 dropped
+184.189147 [ERR] splat group event queue full: release from 2 dropped
+184.519678 [ERR] splat group event queue full: press from 2 dropped
+184.521841 [ERR] splat group event queue full: release from 3 dropped
+184.747430 [ERR] splat group event queue full: press from 3 dropped
+184.841572 [ERR] splat group event queue full: press from 1 dropped
+184.842482 [ERR] splat group event queue full: release from 2 dropped
+184.843106 [ERR] splat group event queue full: release from 3 dropped
+185.097497 [ERR] splat group event queue full: press from 3 dropped
+185.205303 [ERR] splat group event queue full: release from 3 dropped
+185.359579 [ERR] splat group event queue full: press from 3 dropped
+185.431417 [ERR] splat group event queue full: release from 3 dropped
+185.539602 [ERR] splat group event queue full: release from 1 dropped
+185.541831 [ERR] splat group event queue full: press from 2 dropped
+185.692569 [ERR] splat group event queue full: release from 2 dropped
+185.694824 [ERR] splat group event queue full: release from 3 dropped
+185.923158 [ERR] splat group event queue full: release from 1 dropped
+186.079449 [ERR] splat group event queue full: release from 2 dropped
+186.081678 [ERR] splat group event queue full: press from 3 dropped
+186.261026 [ERR] splat group event queue full: press from 2 dropped
+186.287524 [ERR] splat group event queue full: release from 3 dropped
+186.487595 [ERR] splat group event queue full: press from 3 dropped
+186.639457 [ERR] splat group event queue full: release from 2 dropped
+186.641709 [ERR] splat group event queue full: release from 3 dropped
+186.709883 [ERR] splat group event queue full: release from 1 dropped
+186.817702 [ERR] splat group event queue full: press from 2 dropped
+186.821284 [ERR] splat group event queue full: press from 3 dropped
+186.973661 [ERR] splat group event queue full: release from 3 dropped
+187.044724 [ERR] splat group event queue full: press from 1 dropped
+187.151802 [ERR] splat group event queue full: release from 1 dropped
+187.155846 [ERR] splat group event queue full: press from 3 dropped
+187.584747 [ERR] splat group event queue full: release from 1 dropped
+187.589198 [ERR] splat group event queue full: release from 2 dropped
+187.679024 [ERR] splat group event queue full: press from 1 dropped
+187.679962 [ERR] splat group event queue full: press from 3 dropped
+187.815367 [ERR] splat group event queue full: release from 3 dropped
+187.941219 [ERR] splat group event queue full: press from 3 dropped
+187.995792 [ERR] splat group event queue full: release from 3 dropped
+188.070693 [ERR] splat group event queue full: press from 1 dropped
+188.204936 [ERR] splat group event queue full: release from 2 dropped
+188.440920 [ERR] splat group event queue full: release from 3 dropped
+188.546482 [ERR] splat group event queue full: press from 1 dropped
+188.547240 [ERR] splat group event queue full: release from 2 dropped
+188.704137 [ERR] splat group event queue full: release from 3 dropped
+188.952148 [ERR] splat group event queue full: release from 1 dropped
+188.954314 [ERR] splat group event queue full: release from 2 dropped
+189.089645 [ERR] splat group event queue full: release from 3 dropped
+189.415550 [ERR] splat group event queue full: release from 1 dropped
+189.417903 [ERR] splat group event queue full: release from 2 dropped
+189.420093 [ERR] splat group event queue full: press from 3 dropped
+189.547057 [ERR] splat group event queue full: release from 3 dropped
+189.781069 [ERR] splat group event queue full: release from 2 dropped
+189.901428 [ERR] splat group event queue full: release from 1 dropped
+189.905136 [ERR] splat group event queue full: press from 3 dropped
+190.216547 [ERR] splat group event queue full: release from 1 dropped
+190.217320 [ERR] splat group event queue full: press from 2 dropped
+190.322178 [ERR] splat group event queue full: release from 2 dropped
+190.679731 [ERR] splat group event queue full: release from 1 dropped
+190.707522 [ERR] splat group event queue full: press from 2 dropped
+190.710175 [ERR] splat group event queue full: release from 3 dropped
+190.802388 [ERR] splat group event queue full: release from 2 dropped
+190.941586 [ERR] splat group event queue full: release from 3 dropped
+191.094752 [ERR] splat group event queue full: press from 2 dropped
+191.216576 [ERR] splat group event queue full: release from 2 dropped
+191.546347 [ERR] splat group event queue full: release from 1 dropped
+191.550286 [ERR] splat group event queue full: press from 3 dropped
+191.702270 [ERR] splat group event queue full: release from 2 dropped
+191.704546 [ERR] splat group event queue full: release from 3 dropped
+191.931475 [ERR] splat group event queue full: press from 2 dropped
+192.006618 [ERR] splat group event queue full: release from 2 dropped
+192.007497 [ERR] splat group event queue full: press from 3 dropped
+192.114585 [ERR] splat group event queue full: release from 3 dropped
+192.207863 [ERR] splat group event queue full: press from 2 dropped
+192.342617 [ERR] splat group event queue full: release from 2 dropped
+192.549124 [ERR] splat group event queue full: release from 3 dropped
+192.674564 [ERR] splat group event queue full: press from 1 dropped
+192.675493 [ERR] splat group event queue full: release from 2 dropped
+192.796606 [ERR] splat group event queue full: release from 1 dropped
+192.931668 [ERR] splat group event queue full: release from 2 dropped
+192.932429 [ERR] splat group event queue full: press from 3 dropped
+193.139086 [ERR] splat group event queue full: release from 2 dropped
+193.141680 [ERR] splat group event queue full: release from 3 dropped
+193.290623 [ERR] splat group event queue full: release from 1 dropped
+193.294150 [ERR] splat group event queue full: press from 3 dropped
+193.542484 [ERR] splat group event queue full: release from 2 dropped
+193.675642 [ERR] splat group event queue full: press from 2 dropped
+193.803449 [ERR] splat group event queue full: release from 3 dropped
+193.931698 [ERR] splat group event queue full: press from 2 dropped
+194.039092 [ERR] splat group event queue full: release from 1 dropped
+194.041483 [ERR] splat group event queue full: release from 2 dropped
+194.194330 [ERR] splat group event queue full: press from 2 dropped
+194.196549 [ERR] splat group event queue full: release from 3 dropped
+194.574411 [ERR] splat group event queue full: release from 2 dropped
+194.578111 [ERR] splat group event queue full: press from 3 dropped
+194.882966 [ERR] splat group event queue full: press from 2 dropped
+195.005934 [ERR] splat group event queue full: release from 2 dropped
+195.085062 [ERR] splat group event queue full: press from 3 dropped
+195.161163 [ERR] splat group event queue full: release from 3 dropped
+195.289274 [ERR] splat group event queue full: press from 2 dropped
+195.412923 [ERR] splat group event queue full: release from 1 dropped
+195.413881 [ERR] splat group event queue full: release from 2 dropped
+195.415037 [ERR] splat group event queue full: release from 3 dropped
+195.824943 [ERR] splat group event queue full: release from 3 dropped
+195.978612 [ERR] splat group event queue full: release from 1 dropped
+196.212923 [ERR] splat group event queue full: press from 3 dropped
+196.251556 [ERR] splat group event queue full: release from 1 dropped
+196.252289 [ERR] splat group event queue full: release from 2 dropped
+196.364675 [ERR] splat group event queue full: release from 3 dropped
+196.642849 [ERR] splat group event queue full: release from 2 dropped
+196.643839 [ERR] splat group event queue full: release from 3 dropped
+196.924245 [ERR] splat group event queue full: release from 1 dropped
+196.929140 [ERR] splat group event queue full: press from 2 dropped
+197.018534 [ERR] splat group event queue full: release from 2 dropped
+197.019296 [ERR] splat group event queue full: press from 3 dropped
+197.154044 [ERR] splat group event queue full: release from 3 dropped
+197.304578 [ERR] splat group event queue full: release from 1 dropped
+197.308093 [ERR] splat group event queue full: press from 2 dropped
+197.511570 [ERR] splat group event queue full: release from 2 dropped
+197.513819 [ERR] splat group event queue full: release from 3 dropped
+197.895528 [ERR] splat group event queue full: release from 2 dropped
+197.897789 [ERR] splat group event queue full: release from 3 dropped
+198.144856 [ERR] splat group event queue full: press from 3 dropped
+198.481127 [ERR] splat group event queue full: release from 1 dropped
+198.484634 [ERR] splat group event queue full: press from 3 dropped
+198.688568 [ERR] splat group event queue full: release from 2 dropped
+198.693810 [ERR] splat group event queue full: release from 3 dropped
+198.941111 [ERR] splat group event queue full: release from 2 dropped
+198.943311 [ERR] splat group event queue full: press from 3 dropped
+199.167152 [ERR] splat group event queue full: press from 2 dropped
+199.369604 [ERR] splat group event queue full: release from 1 dropped
+199.375086 [ERR] splat group event queue full: press from 3 dropped
+199.463863 [ERR] splat group event queue full: release from 2 dropped
+199.464752 [ERR] splat group event queue full: release from 3 dropped
+203.614031 X {"notes": 145, "note_offs": 145, "sent": 100, "colours": 346, "commands": 1434, "mode": "piano", "splats": 4, "answers": 798, "drops": 0, "longest_loop_ms": 210, "asked": {"colour": 346, "note": 145}, "refused": 0, "recovered": 0, "closest_ms": 50, "seen": [67, 45, 20, 13]}
+203.621127 K 0 198543865
+203.628022 K 1 198550780
+203.632019 K 2 198554972
+203.637059 K 3 198559905
+203.643033 K 4 198565910
+203.646741 K 5 198569747
+203.650326 K 6 198573347
+203.653926 K 7 198576923
+203.658825 K 8 198581709
+203.662540 K 9 198585534
+203.666372 K 10 198589370
+203.670174 K 11 198593166
+218.797319 T 201277649
+218.797434 T 202143717
+218.797667 T 202840992
+218.797762 T 203582594
+218.797869 T 204071122
+218.797983 T 204627770
+218.798097 T 205692159
+218.798210 T 206444948
+218.798322 T 207432497
+218.798444 T 208483412
+218.798581 T 209145327
+218.798687 T 210169834
+218.798895 R 201287625 turnred
+218.799037 R 202160425 turngreen
+218.799182 R 202988092 turnblue
+218.799314 R 203589064 turnred
+218.799452 R 204228941 turngreen
+218.799589 R 204764353 turnblue
+218.799719 R 205742182 turnred
+218.799889 R 206592139 turngreen
+218.800025 R 207626135 turnblue
+218.800157 R 208492284 turnred
+218.800294 R 209160197 turngreen
+218.800439 R 210345492 turnblue
+218.801661 X {"notes": 48, "note_offs": 48, "sent": 12, "colours": 48, "commands": 460, "mode": "lights", "splats": 4, "answers": 317, "drops": 0, "longest_loop_ms": 157, "asked": {"colour": 48, "note": 48}, "refused": 0, "recovered": 0, "closest_ms": 50, "seen": [12, 12, 12, 12]}
+219.465031 Q
+223.226513 I {"period": 1073741824, "tool": "ab_tester", "machine": "Seeed XIAO ESP32C6 with ESP32C6", "micropython": "1.28.0"}
+223.228869 I {"period": 1073741824, "tool": "ab_tester", "machine": "Seeed XIAO ESP32C6 with ESP32C6", "micropython": "1.28.0"}
+223.230568 K 0 2635350
+223.233110 K 1 2638021
+223.235611 K 2 2640488
+223.238073 K 3 2642973
+223.240528 K 4 2645443
+223.243024 K 5 2647915
+223.245520 K 6 2650386
+223.247932 K 7 2652858
+223.250473 K 8 2655338
+223.252923 K 9 2657814
+223.255551 K 10 2660471
+223.258249 K 11 2663122
+224.469211 SplatHub: unit 0 -> <splat-3>
+224.469535 SplatHub: unit 1 -> <splat-1>
+224.469922 SplatHub: unit 2 -> <splat-2>
+224.470089 SplatHub: unit 3 -> <splat-4>
+225.443402 SplatLink: ready, Splat <splat-1> (connects=1)
+226.340547 SplatLink: ready, Splat <splat-2> (connects=1)
+228.345523 SplatLink: ready, Splat <splat-4> (connects=1)
+229.060692 SplatLink: ready, Splat <splat-3> (connects=1)
+235.267725 J {"up": 4, "free": 242288}
+235.504551 O show
+236.529929 O show
+237.554415 O show
+237.763504 O show
+238.790457 O show
+239.816122 O show
+240.023747 O show
+241.046630 O show
+242.071160 O show
+242.278518 O show
+243.300014 O show
+244.323080 O show
+244.582246 O show
+245.604080 O show
+246.626620 O show
+247.646252 O show
+248.674046 O show
+248.679600 K 0 28084422
+248.688445 K 1 28093121
+248.693374 K 2 28098282
+248.696905 K 3 28101927
+248.700456 K 4 28105471
+248.703949 K 5 28108999
+248.708754 K 6 28113615
+248.712418 K 7 28117469
+248.719031 K 8 28124065
+248.722748 K 9 28127804
+248.726727 K 10 28131692
+248.730437 K 11 28135494
+289.817372 X {"notes": 100, "note_offs": 100, "sent": 100, "colours": 200, "commands": 560, "mode": "piano", "splats": 1, "answers": 161, "drops": 0, "longest_loop_ms": 31, "asked": {"colour": 200, "note": 100}, "refused": 0, "recovered": 0, "closest_ms": 44, "seen": [100]}
+289.821093 K 0 69226270
+289.824115 K 1 69229436
+289.832882 K 2 69238189
+289.837710 K 3 69242847
+289.840830 K 4 69246150
+289.843970 K 5 69249225
+289.847758 K 6 69252255
+289.851196 K 7 69256559
+289.854248 K 8 69259618
+289.857311 K 9 69262552
+289.860633 K 10 69265999
+289.863966 K 11 69269349
+331.368052 X {"notes": 400, "note_offs": 400, "sent": 100, "colours": 800, "commands": 2302, "mode": "piano", "splats": 4, "answers": 687, "drops": 0, "longest_loop_ms": 38, "asked": {"colour": 800, "note": 400}, "refused": 0, "recovered": 0, "closest_ms": 48, "seen": [100, 100, 100, 100]}
+331.372968 K 0 110778427
+331.378841 K 1 110784306
+331.382418 K 2 110788073
+331.387944 K 3 110793456
+331.392444 K 4 110798102
+331.396895 K 5 110802551
+331.401222 K 6 110806835
+331.406859 K 7 110812399
+331.411149 K 8 110816793
+331.415589 K 9 110821244
+331.420140 K 10 110825816
+331.430070 K 11 110835559
+346.540099 T 113522931
+346.540252 T 114388847
+346.540345 T 115085555
+346.540465 T 115827558
+346.540566 T 116315489
+346.540692 T 116873237
+346.540795 T 117937222
+346.540914 T 118690227
+346.541017 T 119678263
+346.541230 T 120728565
+346.541360 T 121389892
+346.541467 T 122414491
+346.541632 R 113532489 turnred
+346.541769 R 114398611 turngreen
+346.541920 R 115104924 turnblue
+346.542044 R 115863429 turnred
+346.542227 R 116337516 turngreen
+346.542355 R 116893946 turnblue
+346.542466 R 117944327 turnred
+346.542603 R 118714404 turngreen
+346.542730 R 119697961 turnblue
+346.542858 R 120737012 turnred
+346.542994 R 121404837 turngreen
+346.543203 R 122429196 turnblue
+346.544496 X {"notes": 48, "note_offs": 48, "sent": 12, "colours": 48, "commands": 483, "mode": "lights", "splats": 4, "answers": 337, "drops": 0, "longest_loop_ms": 37, "asked": {"colour": 48, "note": 48}, "refused": 0, "recovered": 0, "closest_ms": 49, "seen": [12, 12, 12, 12]}
+347.263076 Q
+351.005535 I {"period": 1073741824, "tool": "ab_tester", "machine": "Seeed XIAO ESP32C6 with ESP32C6", "micropython": "1.28.0"}
+351.007870 I {"period": 1073741824, "tool": "ab_tester", "machine": "Seeed XIAO ESP32C6 with ESP32C6", "micropython": "1.28.0"}
+351.009540 K 0 2624615
+351.012119 K 1 2627265
+351.014526 K 2 2629734
+351.016990 K 3 2632222
+351.019498 K 4 2634699
+351.021936 K 5 2637175
+351.024455 K 6 2639654
+351.026976 K 7 2642129
+351.029386 K 8 2644614
+351.031939 K 9 2647087
+351.034546 K 10 2649744
+351.037186 K 11 2652391
+352.169649 SplatHub: unit 0 -> <splat-2>
+352.169897 SplatHub: unit 1 -> <splat-3>
+352.170187 SplatHub: unit 2 -> <splat-1>
+352.170458 SplatHub: unit 3 -> <splat-4>
+353.466664 SplatLink: ready, Splat <splat-3> (connects=1)
+354.951976 SplatLink: ready, Splat <splat-1> (connects=1)
+356.892748 SplatLink: ready, Splat <splat-4> (connects=1)
+357.991193 SplatLink: ready, Splat <splat-2> (connects=1)
+364.198874 J {"up": 4, "free": 244144}
+364.437943 O show
+365.465930 O show
+366.493657 O show
+366.702938 O show
+367.724081 O show
+368.744640 O show
+368.952531 O show
+369.975499 O show
+370.998937 O show
+371.205430 O show
+372.229137 O show
+373.253649 O show
+373.515717 O show
+374.537660 O show
+375.557114 O show
+376.581718 O show
+377.643591 O show
+377.650705 K 0 29265630
+377.654326 K 1 29269522
+377.657760 K 2 29273076
+377.662658 K 3 29277854
+377.666305 K 4 29281671
+377.672639 K 5 29287961
+377.676632 K 6 29291943
+377.680203 K 7 29295577
+377.684777 K 8 29299313
+377.688874 K 9 29304126
+377.692772 K 10 29308106
+377.697764 K 11 29313000
+416.608946 X {"notes": 100, "note_offs": 100, "sent": 100, "colours": 200, "commands": 541, "mode": "piano", "splats": 1, "answers": 139, "drops": 0, "longest_loop_ms": 31, "asked": {"colour": 200, "note": 100}, "refused": 0, "recovered": 0, "closest_ms": 44, "seen": [100]}
+416.613498 K 0 68228998
+416.616789 K 1 68232415
+416.619870 K 2 68235532
+416.622875 K 3 68238556
+416.628252 K 4 68243763
+416.639848 K 5 68255241
+416.643629 K 6 68259184
+416.647857 K 7 68263358
+416.651039 K 8 68266675
+416.654027 K 9 68269708
+416.657323 K 10 68272979
+416.661507 K 11 68276239
+458.875777 X {"notes": 400, "note_offs": 400, "sent": 100, "colours": 800, "commands": 2339, "mode": "piano", "splats": 4, "answers": 738, "drops": 0, "longest_loop_ms": 40, "asked": {"colour": 800, "note": 400}, "refused": 0, "recovered": 0, "closest_ms": 47, "seen": [100, 100, 100, 100]}
+458.881117 K 0 110496909
+458.890036 K 1 110505798
+458.895791 K 2 110511590
+458.900233 K 3 110516218
+458.906925 K 4 110522671
+458.912590 K 5 110528281
+458.916383 K 6 110532449
+458.920334 K 7 110536320
+458.924046 K 8 110540103
+458.927849 K 9 110543824
+458.935372 K 10 110549889
+458.940652 K 11 110556544
+473.818252 T 112751720
+473.818392 T 113263437
+473.818512 T 114153649
+473.818625 T 115321718
+473.818745 T 116229891
+473.818878 T 117345134
+473.818964 T 118008188
+473.819075 T 118498070
+473.819182 T 119546615
+473.819295 T 120129348
+473.819494 T 120948770
+473.819584 T 121962807
+473.819721 R 112765837 turnred
+473.819860 R 113280591 turngreen
+473.820023 R 114178389 turnblue
+473.820186 R 115326289 turnred
+473.820419 R 116252805 turngreen
+473.820836 R 117366607 turnblue
+473.820836 R 118032105 turnred
+473.821098 R 118530653 turngreen
+473.821098 R 119565517 turnblue
+473.821179 R 120138751 turnred
+473.821179 R 120981463 turngreen
+473.821229 R 121972879 turnblue
+473.822431 X {"notes": 48, "note_offs": 48, "sent": 12, "colours": 48, "commands": 479, "mode": "lights", "splats": 4, "answers": 333, "drops": 0, "longest_loop_ms": 33, "asked": {"colour": 48, "note": 48}, "refused": 0, "recovered": 0, "closest_ms": 45, "seen": [12, 12, 12, 12]}
+474.539310 Q
+478.319751 I {"period": 1073741824, "tool": "ab_tester", "machine": "Seeed XIAO ESP32C6 with ESP32C6", "micropython": "1.28.0"}
+478.322080 I {"period": 1073741824, "tool": "ab_tester", "machine": "Seeed XIAO ESP32C6 with ESP32C6", "micropython": "1.28.0"}
+478.323743 K 0 2651046
+478.326264 K 1 2653692
+478.328710 K 2 2656147
+478.331212 K 3 2658608
+478.333664 K 4 2661056
+478.336064 K 5 2663519
+478.338558 K 6 2665981
+478.341017 K 7 2668448
+478.343482 K 8 2670907
+478.345949 K 9 2673394
+478.348629 K 10 2676028
+478.351246 K 11 2678673
+479.463529 SplatHub: unit 0 -> <splat-3>
+479.463881 SplatHub: unit 1 -> <splat-2>
+479.464205 SplatHub: unit 2 -> <splat-1>
+479.464541 SplatHub: unit 3 -> <splat-4>
+481.258652 SplatLink: ready, Splat <splat-2> (connects=1)
+482.854791 SplatLink: ready, Splat <splat-1> (connects=1)
+488.246770 SplatLink: ready, Splat <splat-4> (connects=1)
+489.481238 SplatLink: ready, Splat <splat-3> (connects=1)
+495.687214 J {"up": 4, "free": 198160}
+495.955207 O show
+496.987269 O show
+498.040478 O show
+498.254396 O show
+499.280465 O show
+500.306867 O show
+500.513934 O show
+501.540024 O show
+502.566686 O show
+502.774876 O show
+503.803535 O show
+504.831811 O show
+505.120043 O show
+506.171686 O show
+507.223224 O show
+508.275109 O show
+509.331884 O show
+509.336396 K 0 33663829
+509.340016 K 1 33667608
+509.344068 K 2 33671572
+509.348806 K 3 33676260
+509.352883 K 4 33680376
+509.356514 K 5 33684123
+509.360135 K 6 33687751
+509.363705 K 7 33691363
+509.367447 K 8 33694962
+509.370959 K 9 33698562
+509.374829 K 10 33702404
+509.379848 K 11 33707358
+548.596812 X {"notes": 65, "note_offs": 64, "sent": 100, "colours": 65, "commands": 414, "mode": "pauses", "splats": 1, "answers": 154, "drops": 0, "longest_loop_ms": 328, "asked": {"colour": 65, "note": 65}, "refused": 0, "recovered": 0, "closest_ms": 50, "seen": [65]}
+548.602483 K 0 72930178
+548.605834 K 1 72933735
+548.609048 K 2 72936907
+548.612165 K 3 72940083
+548.615354 K 4 72943265
+548.618523 K 5 72946451
+548.621705 K 6 72949624
+548.624920 K 7 72952806
+548.630898 K 8 72958627
+548.634272 K 9 72962183
+548.637689 K 10 72965606
+548.642435 K 11 72970196
+559.123934 [ERR] splat group event queue full: release from 3 dropped
+559.470918 [ERR] splat group event queue full: release from 2 dropped
+559.496791 [ERR] splat group event queue full: press from 3 dropped
+559.824721 [ERR] splat group event queue full: press from 1 dropped
+559.828816 [ERR] splat group event queue full: release from 2 dropped
+559.831190 [ERR] splat group event queue full: release from 3 dropped
+560.562649 [ERR] splat group event queue full: press from 2 dropped
+560.565106 [ERR] splat group event queue full: release from 3 dropped
+560.587589 [ERR] splat group event queue full: release from 2 dropped
+560.963453 [ERR] splat group event queue full: press from 2 dropped
+560.965848 [ERR] splat group event queue full: press from 3 dropped
+561.318442 [ERR] splat group event queue full: release from 2 dropped
+561.646965 [ERR] splat group event queue full: release from 1 dropped
+561.651353 [ERR] splat group event queue full: press from 2 dropped
+561.654020 [ERR] splat group event queue full: release from 3 dropped
+562.009671 [ERR] splat group event queue full: release from 2 dropped
+562.011869 [ERR] splat group event queue full: release from 3 dropped
+562.458710 [ERR] splat group event queue full: release from 3 dropped
+562.769651 [ERR] splat group event queue full: release from 2 dropped
+562.772105 [ERR] splat group event queue full: release from 3 dropped
+563.129781 [ERR] splat group event queue full: release from 3 dropped
+563.557704 [ERR] splat group event queue full: press from 3 dropped
+564.269005 [ERR] splat group event queue full: release from 2 dropped
+564.271260 [ERR] splat group event queue full: release from 3 dropped
+564.595560 [ERR] splat group event queue full: release from 1 dropped
+564.598980 [ERR] splat group event queue full: release from 2 dropped
+564.602392 [ERR] splat group event queue full: press from 3 dropped
+564.645768 [ERR] splat group event queue full: release from 3 dropped
+565.296466 [ERR] splat group event queue full: release from 3 dropped
+566.387833 [ERR] splat group event queue full: release from 1 dropped
+566.393104 [ERR] splat group event queue full: release from 3 dropped
+566.746763 [ERR] splat group event queue full: release from 2 dropped
+566.751723 [ERR] splat group event queue full: press from 3 dropped
+567.477098 [ERR] splat group event queue full: release from 2 dropped
+567.479563 [ERR] splat group event queue full: press from 3 dropped
+568.201658 [ERR] splat group event queue full: release from 1 dropped
+568.205602 [ERR] splat group event queue full: release from 3 dropped
+569.041848 [ERR] splat group event queue full: release from 1 dropped
+569.796831 [ERR] splat group event queue full: release from 2 dropped
+569.802715 [ERR] splat group event queue full: release from 3 dropped
+570.127664 [ERR] splat group event queue full: press from 1 dropped
+570.131701 [ERR] splat group event queue full: release from 3 dropped
+570.408847 [ERR] splat group event queue full: release from 1 dropped
+570.411179 [ERR] splat group event queue full: release from 2 dropped
+570.435990 [ERR] splat group event queue full: release from 3 dropped
+571.117001 [ERR] splat group event queue full: release from 1 dropped
+571.119264 [ERR] splat group event queue full: release from 2 dropped
+571.472768 [ERR] splat group event queue full: release from 2 dropped
+571.475220 [ERR] splat group event queue full: release from 3 dropped
+573.801743 [ERR] splat group event queue full: press from 3 dropped
+574.484439 [ERR] splat group event queue full: release from 1 dropped
+574.486754 [ERR] splat group event queue full: release from 2 dropped
+574.488928 [ERR] splat group event queue full: release from 3 dropped
+574.819487 [ERR] splat group event queue full: release from 2 dropped
+574.845239 [ERR] splat group event queue full: release from 3 dropped
+576.408416 [ERR] splat group event queue full: release from 2 dropped
+576.410628 [ERR] splat group event queue full: press from 3 dropped
+576.432713 [ERR] splat group event queue full: release from 3 dropped
+577.206170 [ERR] splat group event queue full: release from 2 dropped
+577.208533 [ERR] splat group event queue full: release from 3 dropped
+577.542303 [ERR] splat group event queue full: release from 3 dropped
+577.564420 [ERR] splat group event queue full: press from 1 dropped
+578.653144 [ERR] splat group event queue full: release from 2 dropped
+578.655321 [ERR] splat group event queue full: release from 3 dropped
+578.984184 [ERR] splat group event queue full: release from 1 dropped
+578.986407 [ERR] splat group event queue full: press from 2 dropped
+579.011344 [ERR] splat group event queue full: release from 3 dropped
+581.262865 [ERR] splat group event queue full: press from 1 dropped
+581.265220 [ERR] splat group event queue full: release from 2 dropped
+581.288570 [ERR] splat group event queue full: release from 1 dropped
+582.102436 [ERR] splat group event queue full: press from 3 dropped
+582.807820 [ERR] splat group event queue full: release from 2 dropped
+582.834674 [ERR] splat group event queue full: release from 3 dropped
+583.163107 [ERR] splat group event queue full: release from 1 dropped
+583.165527 [ERR] splat group event queue full: release from 2 dropped
+583.167987 [ERR] splat group event queue full: release from 3 dropped
+583.520882 [ERR] splat group event queue full: release from 2 dropped
+583.523180 [ERR] splat group event queue full: release from 3 dropped
+586.865827 [ERR] splat group event queue full: release from 3 dropped
+591.353652 X {"notes": 105, "note_offs": 101, "sent": 100, "colours": 105, "commands": 916, "mode": "pauses", "splats": 4, "answers": 500, "drops": 0, "longest_loop_ms": 365, "asked": {"colour": 105, "note": 105}, "refused": 0, "recovered": 0, "closest_ms": 50, "seen": [37, 36, 15, 17]}
+591.358064 K 0 115686191
+591.361908 K 1 115690082
+591.365525 K 2 115693800
+591.369200 K 3 115697452
+591.372826 K 4 115701060
+591.377766 K 5 115705896
+591.381500 K 6 115709735
+591.385146 K 7 115713397
+591.388750 K 8 115717020
+591.393307 K 9 115721469
+591.398382 K 10 115726473
+591.403301 K 11 115731450
+630.420278 X {"notes": 97, "note_offs": 97, "sent": 100, "colours": 194, "commands": 615, "mode": "piano", "splats": 1, "answers": 227, "drops": 0, "longest_loop_ms": 155, "asked": {"colour": 194, "note": 97}, "refused": 0, "recovered": 0, "closest_ms": 50, "seen": [97]}
+630.424061 K 0 154752509
+630.429422 K 1 154757801
+630.432826 K 2 154761337
+630.436001 K 3 154764546
+630.439229 K 4 154767754
+630.443230 K 5 154771646
+630.447404 K 6 154775097
+630.451677 K 7 154780116
+630.454914 K 8 154783517
+630.460155 K 9 154788586
+630.463677 K 10 154792254
+630.467092 K 11 154795654
+634.961050 [ERR] splat group event queue full: release from 3 dropped
+635.221673 [ERR] splat group event queue full: press from 3 dropped
+635.313801 [ERR] splat group event queue full: press from 1 dropped
+635.314874 [ERR] splat group event queue full: press from 2 dropped
+635.315758 [ERR] splat group event queue full: release from 3 dropped
+635.421277 [ERR] splat group event queue full: release from 2 dropped
+635.651821 [ERR] splat group event queue full: press from 2 dropped
+635.789496 [ERR] splat group event queue full: release from 2 dropped
+635.791941 [ERR] splat group event queue full: release from 3 dropped
+635.915328 [ERR] splat group event queue full: release from 1 dropped
+636.131045 [ERR] splat group event queue full: release from 3 dropped
+636.238080 [ERR] splat group event queue full: release from 2 dropped
+636.526946 [ERR] splat group event queue full: release from 1 dropped
+636.527848 [ERR] splat group event queue full: press from 2 dropped
+636.659798 [ERR] splat group event queue full: release from 3 dropped
+636.907609 [ERR] splat group event queue full: release from 1 dropped
+636.909999 [ERR] splat group event queue full: press from 2 dropped
+637.017574 [ERR] splat group event queue full: press from 3 dropped
+637.172538 [ERR] splat group event queue full: release from 3 dropped
+637.318344 [ERR] splat group event queue full: release from 2 dropped
+637.518092 [ERR] splat group event queue full: press from 2 dropped
+637.518995 [ERR] splat group event queue full: release from 3 dropped
+637.716144 [ERR] splat group event queue full: release from 1 dropped
+637.926812 [ERR] splat group event queue full: press from 3 dropped
+638.080990 [ERR] splat group event queue full: press from 1 dropped
+638.083222 [ERR] splat group event queue full: press from 2 dropped
+638.206966 [ERR] splat group event queue full: release from 1 dropped
+638.207696 [ERR] splat group event queue full: release from 2 dropped
+638.208450 [ERR] splat group event queue full: release from 3 dropped
+638.561752 [ERR] splat group event queue full: press from 2 dropped
+638.745237 [ERR] splat group event queue full: press from 1 dropped
+638.748633 [ERR] splat group event queue full: press from 2 dropped
+638.751881 [ERR] splat group event queue full: press from 3 dropped
+638.874880 [ERR] splat group event queue full: release from 2 dropped
+638.877022 [ERR] splat group event queue full: release from 3 dropped
+638.996062 [ERR] splat group event queue full: press from 1 dropped
+639.001742 [ERR] splat group event queue full: press from 3 dropped
+639.144928 [ERR] splat group event queue full: release from 1 dropped
+639.145902 [ERR] splat group event queue full: release from 3 dropped
+639.683982 [ERR] splat group event queue full: press from 2 dropped
+639.798650 [ERR] splat group event queue full: release from 2 dropped
+639.954559 [ERR] splat group event queue full: release from 3 dropped
+640.104699 [ERR] splat group event queue full: press from 1 dropped
+640.107174 [ERR] splat group event queue full: press from 2 dropped
+640.109631 [ERR] splat group event queue full: press from 3 dropped
+640.181891 [ERR] splat group event queue full: release from 1 dropped
+640.182679 [ERR] splat group event queue full: release from 2 dropped
+640.183524 [ERR] splat group event queue full: release from 3 dropped
+640.623781 [ERR] splat group event queue full: release from 2 dropped
+640.627271 [ERR] splat group event queue full: release from 3 dropped
+641.029590 [ERR] splat group event queue full: press from 1 dropped
+641.292915 [ERR] splat group event queue full: release from 2 dropped
+641.296267 [ERR] splat group event queue full: press from 3 dropped
+641.369612 [ERR] splat group event queue full: press from 1 dropped
+641.370399 [ERR] splat group event queue full: release from 3 dropped
+641.631790 [ERR] splat group event queue full: press from 3 dropped
+641.723481 [ERR] splat group event queue full: press from 1 dropped
+641.724386 [ERR] splat group event queue full: release from 3 dropped
+641.857033 [ERR] splat group event queue full: release from 1 dropped
+642.013518 [ERR] splat group event queue full: release from 2 dropped
+642.165400 [ERR] splat group event queue full: release from 1 dropped
+642.368163 [ERR] splat group event queue full: press from 2 dropped
+642.370277 [ERR] splat group event queue full: release from 3 dropped
+642.439277 [ERR] splat group event queue full: release from 2 dropped
+642.819880 [ERR] splat group event queue full: press from 3 dropped
+642.844206 [ERR] splat group event queue full: release from 3 dropped
+643.180221 [ERR] splat group event queue full: release from 2 dropped
+643.465770 [ERR] splat group event queue full: press from 1 dropped
+643.468379 [ERR] splat group event queue full: press from 2 dropped
+643.619357 [ERR] splat group event queue full: release from 1 dropped
+643.621994 [ERR] splat group event queue full: release from 2 dropped
+643.624685 [ERR] splat group event queue full: press from 3 dropped
+643.778506 [ERR] splat group event queue full: release from 3 dropped
+643.901758 [ERR] splat group event queue full: press from 1 dropped
+644.009695 [ERR] splat group event queue full: press from 3 dropped
+644.163669 [ERR] splat group event queue full: release from 3 dropped
+644.253941 [ERR] splat group event queue full: press from 1 dropped
+644.254650 [ERR] splat group event queue full: release from 2 dropped
+644.387333 [ERR] splat group event queue full: release from 1 dropped
+644.389492 [ERR] splat group event queue full: press from 2 dropped
+644.392967 [ERR] splat group event queue full: press from 3 dropped
+644.511562 [ERR] splat group event queue full: release from 2 dropped
+644.512313 [ERR] splat group event queue full: release from 3 dropped
+644.648463 [ERR] splat group event queue full: press from 2 dropped
+644.704921 [ERR] splat group event queue full: release from 2 dropped
+644.909394 [ERR] splat group event queue full: release from 3 dropped
+645.038010 [ERR] splat group event queue full: release from 2 dropped
+645.115788 [ERR] splat group event queue full: release from 1 dropped
+645.144021 [ERR] splat group event queue full: press from 3 dropped
+645.241308 [ERR] splat group event queue full: release from 3 dropped
+645.372617 [ERR] splat group event queue full: press from 2 dropped
+645.374770 [ERR] splat group event queue full: press from 3 dropped
+645.524716 [ERR] splat group event queue full: press from 1 dropped
+645.528573 [ERR] splat group event queue full: release from 2 dropped
+645.530752 [ERR] splat group event queue full: release from 3 dropped
+646.002752 [ERR] splat group event queue full: press from 3 dropped
+646.135407 [ERR] splat group event queue full: press from 1 dropped
+646.138657 [ERR] splat group event queue full: release from 3 dropped
+646.259930 [ERR] splat group event queue full: release from 1 dropped
+646.260773 [ERR] splat group event queue full: press from 2 dropped
+646.388813 [ERR] splat group event queue full: press from 3 dropped
+646.509584 [ERR] splat group event queue full: release from 3 dropped
+646.832164 [ERR] splat group event queue full: release from 1 dropped
+646.956587 [ERR] splat group event queue full: release from 3 dropped
+647.212677 [ERR] splat group event queue full: release from 2 dropped
+647.366968 [ERR] splat group event queue full: release from 1 dropped
+647.371666 [ERR] splat group event queue full: release from 3 dropped
+647.520040 [ERR] splat group event queue full: press from 1 dropped
+647.522756 [ERR] splat group event queue full: release from 2 dropped
+647.646164 [ERR] splat group event queue full: release from 1 dropped
+647.648887 [ERR] splat group event queue full: press from 3 dropped
+647.923856 [ERR] splat group event queue full: release from 2 dropped
+648.051384 [ERR] splat group event queue full: release from 1 dropped
+648.079774 [ERR] splat group event queue full: press from 3 dropped
+648.505828 [ERR] splat group event queue full: release from 1 dropped
+648.509119 [ERR] splat group event queue full: press from 3 dropped
+648.842870 [ERR] splat group event queue full: press from 2 dropped
+648.966702 [ERR] splat group event queue full: release from 1 dropped
+648.967518 [ERR] splat group event queue full: release from 2 dropped
+649.129284 [ERR] splat group event queue full: release from 3 dropped
+649.339785 [ERR] splat group event queue full: release from 3 dropped
+649.491244 [ERR] splat group event queue full: release from 1 dropped
+649.773132 [ERR] splat group event queue full: press from 1 dropped
+649.776433 [ERR] splat group event queue full: release from 2 dropped
+649.778768 [ERR] splat group event queue full: press from 3 dropped
+649.833468 [ERR] splat group event queue full: release from 1 dropped
+649.834412 [ERR] splat group event queue full: release from 3 dropped
+650.190965 [ERR] splat group event queue full: release from 2 dropped
+650.193655 [ERR] splat group event queue full: release from 3 dropped
+650.570633 [ERR] splat group event queue full: press from 1 dropped
+650.571646 [ERR] splat group event queue full: press from 3 dropped
+650.781591 [ERR] splat group event queue full: release from 1 dropped
+650.783948 [ERR] splat group event queue full: release from 2 dropped
+651.114109 [ERR] splat group event queue full: release from 1 dropped
+651.116630 [ERR] splat group event queue full: release from 2 dropped
+651.118856 [ERR] splat group event queue full: release from 3 dropped
+651.566634 [ERR] splat group event queue full: release from 2 dropped
+652.007586 [ERR] splat group event queue full: release from 1 dropped
+652.287278 [ERR] splat group event queue full: release from 2 dropped
+652.289864 [ERR] splat group event queue full: release from 3 dropped
+652.443755 [ERR] splat group event queue full: press from 3 dropped
+652.620843 [ERR] splat group event queue full: release from 2 dropped
+652.773573 [ERR] splat group event queue full: release from 1 dropped
+652.780747 [ERR] splat group event queue full: release from 3 dropped
+653.251285 [ERR] splat group event queue full: release from 2 dropped
+653.718837 [ERR] splat group event queue full: release from 1 dropped
+653.747193 [ERR] splat group event queue full: release from 2 dropped
+653.750639 [ERR] splat group event queue full: release from 3 dropped
+654.152548 [ERR] splat group event queue full: press from 3 dropped
+654.304708 [ERR] splat group event queue full: press from 1 dropped
+654.306822 [ERR] splat group event queue full: press from 2 dropped
+654.308988 [ERR] splat group event queue full: release from 3 dropped
+654.429227 [ERR] splat group event queue full: release from 2 dropped
+654.638280 [ERR] splat group event queue full: press from 3 dropped
+654.795871 [ERR] splat group event queue full: release from 3 dropped
+654.923513 [ERR] splat group event queue full: release from 2 dropped
+654.924194 [ERR] splat group event queue full: press from 3 dropped
+655.044123 [ERR] splat group event queue full: press from 1 dropped
+655.049055 [ERR] splat group event queue full: release from 3 dropped
+655.158554 [ERR] splat group event queue full: press from 2 dropped
+655.159293 [ERR] splat group event queue full: press from 3 dropped
+655.284592 [ERR] splat group event queue full: press from 1 dropped
+655.285523 [ERR] splat group event queue full: release from 2 dropped
+655.287939 [ERR] splat group event queue full: release from 3 dropped
+655.418687 [ERR] splat group event queue full: release from 1 dropped
+655.446121 [ERR] splat group event queue full: press from 2 dropped
+655.663259 [ERR] splat group event queue full: press from 3 dropped
+655.842234 [ERR] splat group event queue full: press from 2 dropped
+655.844836 [ERR] splat group event queue full: release from 3 dropped
+655.968666 [ERR] splat group event queue full: release from 2 dropped
+655.969618 [ERR] splat group event queue full: press from 3 dropped
+656.089769 [ERR] splat group event queue full: press from 1 dropped
+656.094761 [ERR] splat group event queue full: release from 3 dropped
+656.203344 [ERR] splat group event queue full: press from 2 dropped
+656.501137 [ERR] splat group event queue full: press from 1 dropped
+656.503602 [ERR] splat group event queue full: press from 2 dropped
+656.505738 [ERR] splat group event queue full: release from 3 dropped
+656.611804 [ERR] splat group event queue full: release from 2 dropped
+656.921096 [ERR] splat group event queue full: release from 3 dropped
+656.991447 [ERR] splat group event queue full: press from 1 dropped
+657.101572 [ERR] splat group event queue full: release from 1 dropped
+657.254813 [ERR] splat group event queue full: press from 2 dropped
+657.257024 [ERR] splat group event queue full: release from 3 dropped
+657.327119 [ERR] splat group event queue full: release from 2 dropped
+657.713142 [ERR] splat group event queue full: press from 2 dropped
+657.715335 [ERR] splat group event queue full: release from 3 dropped
+658.167301 [ERR] splat group event queue full: press from 2 dropped
+658.170208 [ERR] splat group event queue full: press from 3 dropped
+658.310018 [ERR] splat group event queue full: release from 3 dropped
+658.364398 [ERR] splat group event queue full: press from 2 dropped
+658.471202 [ERR] splat group event queue full: release from 2 dropped
+658.778181 [ERR] splat group event queue full: release from 1 dropped
+658.781683 [ERR] splat group event queue full: release from 3 dropped
+658.934246 [ERR] splat group event queue full: press from 3 dropped
+659.058082 [ERR] splat group event queue full: release from 1 dropped
+659.059131 [ERR] splat group event queue full: release from 3 dropped
+659.189705 [ERR] splat group event queue full: press from 3 dropped
+659.372584 [ERR] splat group event queue full: release from 2 dropped
+659.397985 [ERR] splat group event queue full: release from 3 dropped
+659.492760 [ERR] splat group event queue full: release from 1 dropped
+659.631779 [ERR] splat group event queue full: press from 3 dropped
+659.909515 [ERR] splat group event queue full: press from 3 dropped
+659.965641 [ERR] splat group event queue full: release from 3 dropped
+660.060345 [ERR] splat group event queue full: release from 2 dropped
+660.316805 [ERR] splat group event queue full: press from 3 dropped
+660.422430 [ERR] splat group event queue full: release from 2 dropped
+660.425496 [ERR] splat group event queue full: release from 3 dropped
+660.789443 [ERR] splat group event queue full: press from 2 dropped
+660.795162 [ERR] splat group event queue full: release from 3 dropped
+660.942935 [ERR] splat group event queue full: release from 1 dropped
+660.945328 [ERR] splat group event queue full: release from 2 dropped
+661.168787 [ERR] splat group event queue full: press from 3 dropped
+661.298120 [ERR] splat group event queue full: release from 1 dropped
+661.301750 [ERR] splat group event queue full: press from 2 dropped
+661.303384 [ERR] splat group event queue full: release from 3 dropped
+661.419292 [ERR] splat group event queue full: release from 2 dropped
+661.706031 [ERR] splat group event queue full: release from 1 dropped
+661.706926 [ERR] splat group event queue full: release from 2 dropped
+661.707601 [ERR] splat group event queue full: release from 3 dropped
+662.029908 [ERR] splat group event queue full: release from 1 dropped
+662.033501 [ERR] splat group event queue full: release from 3 dropped
+662.236152 [ERR] splat group event queue full: release from 2 dropped
+662.238369 [ERR] splat group event queue full: press from 3 dropped
+662.332671 [ERR] splat group event queue full: release from 3 dropped
+662.532034 [ERR] splat group event queue full: press from 2 dropped
+662.639203 [ERR] splat group event queue full: release from 2 dropped
+662.868316 [ERR] splat group event queue full: release from 3 dropped
+663.021212 [ERR] splat group event queue full: release from 2 dropped
+663.145657 [ERR] splat group event queue full: release from 1 dropped
+663.147672 [ERR] splat group event queue full: press from 2 dropped
+663.274648 [ERR] splat group event queue full: release from 3 dropped
+663.508249 [ERR] splat group event queue full: press from 3 dropped
+663.615259 [ERR] splat group event queue full: release from 1 dropped
+663.616363 [ERR] splat group event queue full: press from 2 dropped
+663.617306 [ERR] splat group event queue full: release from 3 dropped
+663.773677 [ERR] splat group event queue full: release from 2 dropped
+663.956758 [ERR] splat group event queue full: release from 1 dropped
+663.983939 [ERR] splat group event queue full: press from 3 dropped
+664.081047 [ERR] splat group event queue full: press from 1 dropped
+664.082197 [ERR] splat group event queue full: release from 3 dropped
+664.214396 [ERR] splat group event queue full: press from 2 dropped
+664.368794 [ERR] splat group event queue full: press from 3 dropped
+664.570140 [ERR] splat group event queue full: release from 1 dropped
+664.572343 [ERR] splat group event queue full: press from 2 dropped
+664.574546 [ERR] splat group event queue full: release from 3 dropped
+664.817433 [ERR] splat group event queue full: press from 3 dropped
+664.946070 [ERR] splat group event queue full: release from 1 dropped
+664.974009 [ERR] splat group event queue full: release from 3 dropped
+665.129570 [ERR] splat group event queue full: release from 1 dropped
+665.156841 [ERR] splat group event queue full: press from 3 dropped
+665.253197 [ERR] splat group event queue full: press from 2 dropped
+665.254077 [ERR] splat group event queue full: release from 3 dropped
+665.559778 [ERR] splat group event queue full: press from 2 dropped
+665.561986 [ERR] splat group event queue full: press from 3 dropped
+665.763291 [ERR] splat group event queue full: release from 2 dropped
+665.765525 [ERR] splat group event queue full: release from 3 dropped
+666.010168 [ERR] splat group event queue full: press from 1 dropped
+666.012480 [ERR] splat group event queue full: release from 2 dropped
+666.014585 [ERR] splat group event queue full: press from 3 dropped
+666.106030 [ERR] splat group event queue full: release from 3 dropped
+666.365912 [ERR] splat group event queue full: press from 3 dropped
+666.444150 [ERR] splat group event queue full: press from 1 dropped
+666.688627 [ERR] splat group event queue full: press from 1 dropped
+666.689334 [ERR] splat group event queue full: press from 2 dropped
+666.823313 [ERR] splat group event queue full: release from 1 dropped
+666.826794 [ERR] splat group event queue full: release from 2 dropped
+667.157641 [ERR] splat group event queue full: press from 1 dropped
+667.161630 [ERR] splat group event queue full: press from 3 dropped
+667.363206 [ERR] splat group event queue full: release from 2 dropped
+667.365875 [ERR] splat group event queue full: release from 3 dropped
+667.648283 [ERR] splat group event queue full: release from 2 dropped
+667.650269 [ERR] splat group event queue full: press from 3 dropped
+667.719333 [ERR] splat group event queue full: release from 3 dropped
+667.927516 [ERR] splat group event queue full: release from 1 dropped
+667.956535 [ERR] splat group event queue full: press from 2 dropped
+668.010883 [ERR] splat group event queue full: release from 3 dropped
+668.086749 [ERR] splat group event queue full: release from 2 dropped
+668.537643 [ERR] splat group event queue full: release from 3 dropped
+668.854270 [ERR] splat group event queue full: release from 2 dropped
+668.856218 [ERR] splat group event queue full: press from 3 dropped
+672.836725 X {"notes": 146, "note_offs": 145, "sent": 100, "colours": 351, "commands": 1479, "mode": "piano", "splats": 4, "answers": 835, "drops": 0, "longest_loop_ms": 215, "asked": {"colour": 351, "note": 146}, "refused": 0, "recovered": 0, "closest_ms": 50, "seen": [64, 41, 27, 14]}
+672.844107 K 0 197172677
+672.851582 K 1 197180238
+672.855450 K 2 197184264
+672.859001 K 3 197187903
+672.862573 K 4 197191460
+672.866164 K 5 197195045
+672.869747 K 6 197198640
+672.873340 K 7 197202222
+672.877622 K 8 197206160
+672.881192 K 9 197210075
+672.885045 K 10 197213911
+672.888895 K 11 197217753
+687.819959 T 199588904
+687.820315 T 200162742
+687.820315 T 201178900
+687.820677 T 201666946
+687.820777 T 202178342
+687.820777 T 203016361
+687.820777 T 203706594
+687.820932 T 204246748
+687.820976 T 204921761
+687.821103 T 205454978
+687.821172 T 206484997
+687.821335 T 207017395
+687.821474 R 199630939 turnred
+687.821617 R 200191371 turngreen
+687.821860 R 201256564 turnblue
+687.821934 R 201717568 turnred
+687.822068 R 202185602 turngreen
+687.822320 R 203110884 turnblue
+687.822392 R 203724958 turnred
+687.822526 R 204273300 turngreen
+687.822654 R 204932699 turnblue
+687.822792 R 205490393 turnred
+687.822922 R 206577505 turngreen
+687.823065 R 207022254 turnblue
+687.826487 X {"notes": 47, "note_offs": 47, "sent": 12, "colours": 47, "commands": 452, "mode": "lights", "splats": 4, "answers": 311, "drops": 0, "longest_loop_ms": 155, "asked": {"colour": 47, "note": 47}, "refused": 0, "recovered": 0, "closest_ms": 50, "seen": [11, 12, 12, 12]}
+688.530316 Q

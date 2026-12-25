@@ -48,6 +48,7 @@ filenames). Search front matter with `grep -l '<term>' Bag3/Code/known_issues/*.
 | [2026-12-06-hidden-tab-takes-hub-port.md](2026-12-06-hidden-tab-takes-hub-port.md) | ChatBroadcast: a second app tab or window can reopen the teacher hub port on replug (send-hang issue 5; NOT issue 1) | open (low priority; fix unmerged) | — |
 | [2026-11-14-games-must-repeat.md](2026-11-14-games-must-repeat.md) | Knowledge: generated games end after a win; all games must celebrate then start a new round, forever | fixed in code 2026-11-16 (S10), deployed 2026-11-18 | — |
 | [2026-11-14-dial-keyboard-send-stall.md](2026-11-14-dial-keyboard-send-stall.md) | Dial: distribute fails just after the keyboard is built ("schedule queue full"); TypeError lines after a soft reset | open (not reproduced; bench steps never run) | — |
+| [2026-12-22-splat-driver-missed-input.md](2026-12-22-splat-driver-missed-input.md) | Splat driver loses quick presses and refused commands; fix planned for the super splat companion | open (planned, not started) | — |
 | [2026-11-14-dial-upload-during-pull.md](2026-11-14-dial-upload-during-pull.md) | Dial JSON-link upload can replace a game file mid-pull | open (low; pre-classroom test) | — |
 | [2026-11-14-start-tag-in-tray.md](2026-11-14-start-tag-in-tray.md) | Simulator tray offers the game's own start tag; start tag should not be a play card | fixed in code 2026-11-16 (S10), deployed 2026-11-18 | — |
 

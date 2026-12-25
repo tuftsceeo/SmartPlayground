@@ -1,0 +1,538 @@
+{
+ "commits": {
+  "old": "5b552239",
+  "new": "9b3310b1"
+ },
+ "args": {
+  "c6": "/dev/cu.usbmodem1101",
+  "stick": "/dev/cu.usbmodem3101",
+  "grove_5v": true,
+  "splats": 4,
+  "rounds": 2,
+  "taps": 100,
+  "seed": 1,
+  "old": "5b552239",
+  "new": "origin/claude/splat-library-cleanup",
+  "skip_new": false
+ },
+ "cases": [
+  [
+   "old driver, old Splat Piano",
+   {
+    "notes": 68,
+    "note_offs": 67,
+    "sent": 100,
+    "colours": 68,
+    "commands": 434,
+    "mode": "pauses",
+    "splats": 1,
+    "answers": 163,
+    "drops": 0,
+    "longest_loop_ms": 328,
+    "asked": {
+     "colour": 68,
+     "note": 68
+    },
+    "refused": 0,
+    "recovered": 0,
+    "closest_ms": 50,
+    "seen": [
+     68
+    ]
+   }
+  ],
+  [
+   "old driver, old Splat Piano",
+   {
+    "notes": 100,
+    "note_offs": 97,
+    "sent": 100,
+    "colours": 100,
+    "commands": 904,
+    "mode": "pauses",
+    "splats": 4,
+    "answers": 509,
+    "drops": 0,
+    "longest_loop_ms": 382,
+    "asked": {
+     "colour": 100,
+     "note": 100
+    },
+    "refused": 0,
+    "recovered": 0,
+    "closest_ms": 50,
+    "seen": [
+     31,
+     22,
+     23,
+     24
+    ]
+   }
+  ],
+  [
+   "old driver, new Splat Piano",
+   {
+    "notes": 99,
+    "note_offs": 99,
+    "sent": 100,
+    "colours": 198,
+    "commands": 632,
+    "mode": "piano",
+    "splats": 1,
+    "answers": 235,
+    "drops": 0,
+    "longest_loop_ms": 155,
+    "asked": {
+     "colour": 198,
+     "note": 99
+    },
+    "refused": 0,
+    "recovered": 0,
+    "closest_ms": 50,
+    "seen": [
+     99
+    ]
+   }
+  ],
+  [
+   "old driver, new Splat Piano",
+   {
+    "notes": 145,
+    "note_offs": 145,
+    "sent": 100,
+    "colours": 346,
+    "commands": 1434,
+    "mode": "piano",
+    "splats": 4,
+    "answers": 798,
+    "drops": 0,
+    "longest_loop_ms": 210,
+    "asked": {
+     "colour": 346,
+     "note": 145
+    },
+    "refused": 0,
+    "recovered": 0,
+    "closest_ms": 50,
+    "seen": [
+     67,
+     45,
+     20,
+     13
+    ]
+   }
+  ],
+  [
+   "old driver",
+   {
+    "notes": 48,
+    "note_offs": 48,
+    "sent": 12,
+    "colours": 48,
+    "commands": 460,
+    "mode": "lights",
+    "splats": 4,
+    "answers": 317,
+    "drops": 0,
+    "longest_loop_ms": 157,
+    "asked": {
+     "colour": 48,
+     "note": 48
+    },
+    "refused": 0,
+    "recovered": 0,
+    "closest_ms": 50,
+    "seen": [
+     12,
+     12,
+     12,
+     12
+    ]
+   }
+  ],
+  [
+   "new driver, new Splat Piano",
+   {
+    "notes": 100,
+    "note_offs": 100,
+    "sent": 100,
+    "colours": 200,
+    "commands": 560,
+    "mode": "piano",
+    "splats": 1,
+    "answers": 161,
+    "drops": 0,
+    "longest_loop_ms": 31,
+    "asked": {
+     "colour": 200,
+     "note": 100
+    },
+    "refused": 0,
+    "recovered": 0,
+    "closest_ms": 44,
+    "seen": [
+     100
+    ]
+   }
+  ],
+  [
+   "new driver, new Splat Piano",
+   {
+    "notes": 400,
+    "note_offs": 400,
+    "sent": 100,
+    "colours": 800,
+    "commands": 2302,
+    "mode": "piano",
+    "splats": 4,
+    "answers": 687,
+    "drops": 0,
+    "longest_loop_ms": 38,
+    "asked": {
+     "colour": 800,
+     "note": 400
+    },
+    "refused": 0,
+    "recovered": 0,
+    "closest_ms": 48,
+    "seen": [
+     100,
+     100,
+     100,
+     100
+    ]
+   }
+  ],
+  [
+   "new driver",
+   {
+    "notes": 48,
+    "note_offs": 48,
+    "sent": 12,
+    "colours": 48,
+    "commands": 483,
+    "mode": "lights",
+    "splats": 4,
+    "answers": 337,
+    "drops": 0,
+    "longest_loop_ms": 37,
+    "asked": {
+     "colour": 48,
+     "note": 48
+    },
+    "refused": 0,
+    "recovered": 0,
+    "closest_ms": 49,
+    "seen": [
+     12,
+     12,
+     12,
+     12
+    ]
+   }
+  ],
+  [
+   "new driver, new Splat Piano",
+   {
+    "notes": 100,
+    "note_offs": 100,
+    "sent": 100,
+    "colours": 200,
+    "commands": 541,
+    "mode": "piano",
+    "splats": 1,
+    "answers": 139,
+    "drops": 0,
+    "longest_loop_ms": 31,
+    "asked": {
+     "colour": 200,
+     "note": 100
+    },
+    "refused": 0,
+    "recovered": 0,
+    "closest_ms": 44,
+    "seen": [
+     100
+    ]
+   }
+  ],
+  [
+   "new driver, new Splat Piano",
+   {
+    "notes": 400,
+    "note_offs": 400,
+    "sent": 100,
+    "colours": 800,
+    "commands": 2339,
+    "mode": "piano",
+    "splats": 4,
+    "answers": 738,
+    "drops": 0,
+    "longest_loop_ms": 40,
+    "asked": {
+     "colour": 800,
+     "note": 400
+    },
+    "refused": 0,
+    "recovered": 0,
+    "closest_ms": 47,
+    "seen": [
+     100,
+     100,
+     100,
+     100
+    ]
+   }
+  ],
+  [
+   "new driver",
+   {
+    "notes": 48,
+    "note_offs": 48,
+    "sent": 12,
+    "colours": 48,
+    "commands": 479,
+    "mode": "lights",
+    "splats": 4,
+    "answers": 333,
+    "drops": 0,
+    "longest_loop_ms": 33,
+    "asked": {
+     "colour": 48,
+     "note": 48
+    },
+    "refused": 0,
+    "recovered": 0,
+    "closest_ms": 45,
+    "seen": [
+     12,
+     12,
+     12,
+     12
+    ]
+   }
+  ],
+  [
+   "old driver, old Splat Piano",
+   {
+    "notes": 65,
+    "note_offs": 64,
+    "sent": 100,
+    "colours": 65,
+    "commands": 414,
+    "mode": "pauses",
+    "splats": 1,
+    "answers": 154,
+    "drops": 0,
+    "longest_loop_ms": 328,
+    "asked": {
+     "colour": 65,
+     "note": 65
+    },
+    "refused": 0,
+    "recovered": 0,
+    "closest_ms": 50,
+    "seen": [
+     65
+    ]
+   }
+  ],
+  [
+   "old driver, old Splat Piano",
+   {
+    "notes": 105,
+    "note_offs": 101,
+    "sent": 100,
+    "colours": 105,
+    "commands": 916,
+    "mode": "pauses",
+    "splats": 4,
+    "answers": 500,
+    "drops": 0,
+    "longest_loop_ms": 365,
+    "asked": {
+     "colour": 105,
+     "note": 105
+    },
+    "refused": 0,
+    "recovered": 0,
+    "closest_ms": 50,
+    "seen": [
+     37,
+     36,
+     15,
+     17
+    ]
+   }
+  ],
+  [
+   "old driver, new Splat Piano",
+   {
+    "notes": 97,
+    "note_offs": 97,
+    "sent": 100,
+    "colours": 194,
+    "commands": 615,
+    "mode": "piano",
+    "splats": 1,
+    "answers": 227,
+    "drops": 0,
+    "longest_loop_ms": 155,
+    "asked": {
+     "colour": 194,
+     "note": 97
+    },
+    "refused": 0,
+    "recovered": 0,
+    "closest_ms": 50,
+    "seen": [
+     97
+    ]
+   }
+  ],
+  [
+   "old driver, new Splat Piano",
+   {
+    "notes": 146,
+    "note_offs": 145,
+    "sent": 100,
+    "colours": 351,
+    "commands": 1479,
+    "mode": "piano",
+    "splats": 4,
+    "answers": 835,
+    "drops": 0,
+    "longest_loop_ms": 215,
+    "asked": {
+     "colour": 351,
+     "note": 146
+    },
+    "refused": 0,
+    "recovered": 0,
+    "closest_ms": 50,
+    "seen": [
+     64,
+     41,
+     27,
+     14
+    ]
+   }
+  ],
+  [
+   "old driver",
+   {
+    "notes": 47,
+    "note_offs": 47,
+    "sent": 12,
+    "colours": 47,
+    "commands": 452,
+    "mode": "lights",
+    "splats": 4,
+    "answers": 311,
+    "drops": 0,
+    "longest_loop_ms": 155,
+    "asked": {
+     "colour": 47,
+     "note": 47
+    },
+    "refused": 0,
+    "recovered": 0,
+    "closest_ms": 50,
+    "seen": [
+     11,
+     12,
+     12,
+     12
+    ]
+   }
+  ]
+ ],
+ "lights": [
+  [
+   "old driver",
+   {
+    "taps": 12,
+    "reactions": 12,
+    "seen": 12,
+    "delay_ms": [
+     658.5653124999169,
+     130.52231250014756,
+     240.22731250008178,
+     146.4303125001436,
+     254.97231249988772,
+     245.95631249999883,
+     189.43731250004703,
+     330.7003124999994,
+     292.4333125000089,
+     90.54831249989093,
+     235.37331250011562,
+     312.7703125000778
+    ]
+   }
+  ],
+  [
+   "new driver",
+   {
+    "taps": 12,
+    "reactions": 12,
+    "seen": 12,
+    "delay_ms": [
+     627.8223959999991,
+     158.10539600005313,
+     109.09839600009263,
+     123.3143959999552,
+     81.38039599998592,
+     178.2963960000643,
+     115.9523960000115,
+     104.58339600000954,
+     124.00939600007632,
+     124.83139599999049,
+     104.86439599998221,
+     189.0653959999895
+    ]
+   }
+  ],
+  [
+   "new driver",
+   {
+    "taps": 12,
+    "reactions": 12,
+    "seen": 11,
+    "delay_ms": [
+     375.52043750002895,
+     147.60443749992191,
+     131.76743750000242,
+     173.05543750001107,
+     217.19943749997128,
+     152.0294375000617,
+     159.00943750000351,
+     110.75243749996844,
+     133.20543749995295,
+     156.535437499997,
+     93.1904375000272
+    ]
+   }
+  ],
+  [
+   "old driver",
+   {
+    "taps": 12,
+    "reactions": 12,
+    "seen": 11,
+    "delay_ms": [
+     196.35949950009035,
+     160.2534994999587,
+     168.44049949975215,
+     110.30749949986784,
+     172.25249949990484,
+     130.92749949987592,
+     87.6184994998539,
+     160.99049950014432,
+     131.370499500008,
+     203.19949949998772,
+     66.90949949995684
+    ]
+   }
+  ]
+ ]
+}

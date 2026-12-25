@@ -10,7 +10,8 @@ code:
 open:
   - whether keepAlive (splat_api KEEPALIVE_MS) stops a linked Splat sleeping is untested
   - a Splat that sleeps during pairing is skipped and another may be taken
-keywords: [pairing, first come, sleep, keepAlive, Splat, companion, reset, BLE]
+  - how long after falling asleep a tap still wakes a Splat, and whether it works in the later hibernation, is untested
+keywords: [pairing, first come, sleep, keepAlive, wake, tap, Splat, companion, reset, BLE]
 ---
 
 # Splats pair first come, first served, and sleep without Bluetooth traffic
@@ -28,6 +29,10 @@ register #15 and #21).
 - The user reported that two Splats fell asleep while the companions were pairing. Splats sleep
   after about 2 minutes without Bluetooth traffic (register #15).
 - Whether the linked companion's keepAlive prevents sleep is untested.
+
+**A tap wakes a sleeping Splat (2026-12-24, seen once, 4 Splats).** About 14 minutes after their last connection the
+user reported them blinking blue. The bench C6's log shows none of the 4 in a 25 s scan. The user tapped 3, and the
+next scan heard 3. After the fourth was tapped, all 4 connected, with no power cycle.
 
 **Workaround for the play session:** wake all Splats, then reset the companions. Use Find Me to see
 which Splat a companion holds.
