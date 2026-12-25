@@ -32,6 +32,7 @@ import { SerialAdapter } from './device/serialAdapter.js';
 import { NfcStationLink } from './device/nfcStationLink.js';
 import { formatPullEvent } from './device/pullEvent.js';
 import { DistributeOverlay } from './distribute.js';
+import { PlayOverlay } from './play.js';
 import { TagMakerOverlay } from './tagMaker.js';
 import { subscribe, getEntries, toText } from './device/serialLog.js';
 import { setWorkspaceHandler } from './markdown.js';
@@ -1048,6 +1049,7 @@ class App {
         if (state === prev || !(down || state === 'live')) return;
         if (!document.getElementById('box-library-overlay').classList.contains('hidden')) this.refreshBoxLibrary();
         this._distribute?.linkChanged(!down);
+        this._play?.linkChanged(!down);
         this._tagMaker?.linkChanged(!down);
     }
 
@@ -1158,6 +1160,10 @@ class App {
         });
         document.getElementById('btn-box-lib-close')?.addEventListener('click', () => hideOverlay('box-library-overlay'));
         document.getElementById('btn-ctl-menu-close-x')?.addEventListener('click', () => hideOverlay('controller-menu-overlay'));
+        document.getElementById('btn-ctl-play')?.addEventListener('click', () => {
+            hideOverlay('controller-menu-overlay');
+            this.openPlay();
+        });
         document.getElementById('btn-ctl-games')?.addEventListener('click', () => {
             hideOverlay('controller-menu-overlay');
             this.openBoxLibrary();
@@ -3207,6 +3213,12 @@ class App {
         // A Box on pre-fleet firmware cannot scan.
         document.getElementById('btn-ctl-devices')?.classList.toggle('hidden', this.boxWithoutFleet());
         showOverlay('controller-menu-overlay');
+    }
+
+    /** Play page: Start and Stop, on game `slug` when given (js/play.js). */
+    openPlay(slug = null) {
+        this._play ||= new PlayOverlay({ app: this, showOverlay, hideOverlay });
+        this._play.open(slug);
     }
 
     /** Devices page: the distribute list with statuses, no game send. */

@@ -538,6 +538,10 @@
                 </button>
                 <h2 id="ctl-menu-title">Teacher hub</h2>
                 <div class="hub-tiles">
+                    <button class="hub-tile" id="btn-ctl-play" type="button">
+                        <img src="assets/characters/three-wands-jumping-in-window.png" alt="" width="150" height="110" />
+                        Play
+                    </button>
                     <button class="hub-tile" id="btn-ctl-games" type="button">
                         <img src="assets/characters/three-wands-moving.png" alt="" width="175" height="100" />
                         Games
@@ -554,6 +558,37 @@
                         <img src="assets/characters/teacher-hub-writing-tag.png" alt="" width="139" height="120" />
                         Make tags
                     </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Play: choose a game and devices, Start and Stop (js/play.js). -->
+        <div id="play-overlay" class="overlay-view hidden">
+            <div class="overlay-card left overlay-card-play" role="dialog" aria-modal="true" aria-labelledby="play-title">
+                <button type="button" class="overlay-close-x" id="btn-play-close-x" title="Close" aria-label="Close">
+                    <span data-icon="close" data-icon-size="20"></span>
+                </button>
+                <h2 id="play-title">Play</h2>
+                <button type="button" class="play-game hidden" id="play-game"></button>
+                <div id="play-games" class="play-games" role="group" aria-label="Choose a game"></div>
+                <div id="play-who" class="play-who hidden">
+                    <div class="play-tools">
+                        <button type="button" class="btn-secondary btn-compact" id="btn-play-mine" aria-pressed="false">All my devices</button>
+                        <button type="button" class="btn-secondary btn-compact" id="btn-play-rescan"><span data-icon="refresh" data-icon-size="18"></span>Refresh</button>
+                        <button type="button" class="btn-secondary btn-compact hidden" id="btn-play-send">Send the game first</button>
+                    </div>
+                    <div id="play-cards" class="dist-cards"></div>
+                </div>
+                <div class="play-foot">
+                    <p id="play-status" role="status"></p>
+                    <div id="play-last" class="play-last hidden">
+                        <span id="play-last-text"></span>
+                        <button type="button" class="btn-text" id="btn-play-again">Start again</button>
+                    </div>
+                    <div class="play-buttons">
+                        <button type="button" class="btn-teal" id="btn-play-start">Start</button>
+                        <button type="button" class="btn-secondary play-stop" id="btn-play-stop">Stop</button>
+                    </div>
                 </div>
             </div>
         </div>

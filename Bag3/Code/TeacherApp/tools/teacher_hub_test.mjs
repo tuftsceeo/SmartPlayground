@@ -97,9 +97,9 @@ async function t(name, opts, fn) {
 
 // -- Menu -------------------------------------------------------------------
 
-await t("menu: three tiles by keyboard, close X, and each opens its page", {}, async (app, page) => {
+await t("menu: four tiles by keyboard, close X, and each opens its page", {}, async (app, page) => {
     await menu(app);
-    assert.deepEqual(await page.locator(".hub-tile").allInnerTexts(), ["Games", "Devices", "Make tags"]);
+    assert.deepEqual(await page.locator(".hub-tile").allInnerTexts(), ["Play", "Games", "Devices", "Make tags"]);
     await page.click("#btn-ctl-menu-close-x");
     await hidden(page, "#controller-menu-overlay");
     await app.openHubMenu();
@@ -110,8 +110,8 @@ await t("menu: three tiles by keyboard, close X, and each opens its page", {}, a
     });
     assert.ok(off < 0.1, `the X is ${off}px off the middle of its button`);
     await page.click("#btn-ctl-menu-close-x");
-    for (const [n, id, x] of [[2, "box-library-overlay", "btn-box-lib-close"], [3, "distribute-overlay", "btn-dist-close-x"],
-        [4, "tagmaker-overlay", "btn-tm-close-x"]]) {
+    for (const [n, id, x] of [[2, "play-overlay", "btn-play-close-x"], [3, "box-library-overlay", "btn-box-lib-close"],
+        [4, "distribute-overlay", "btn-dist-close-x"], [5, "tagmaker-overlay", "btn-tm-close-x"]]) {
         await app.openHubMenu();
         for (let i = 0; i < n; i++) await page.keyboard.press("Tab");
         await page.keyboard.press("Enter");

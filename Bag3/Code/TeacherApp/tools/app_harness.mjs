@@ -26,6 +26,7 @@ import { fileURLToPath } from "node:url";
 import { deepEqual } from "node:assert/strict";
 import { dirname, resolve, extname, join, sep } from "node:path";
 import { tmpdir } from "node:os";
+import { BUILTIN_GAMES } from "../js/builtinGames.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const SERVE_ROOT = resolve(HERE, "../..");          // Bag3/Code
@@ -258,7 +259,7 @@ export const NEARBY_WANDS = [
  * __hub.opens counts port openings since the page loaded. A picked hub stays
  * granted after a reload, as in Chrome.
  */
-function installFakes({ serial, games, wands, hostId, storage }) {
+function installFakes({ serial, games, wands, builtin, hostId, storage }) {
     for (const [k, v] of Object.entries(storage)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v);
     window.addEventListener("sim-frame", (e) => { window.__simFrame = e.detail.pixels; }, true);
     window.addEventListener("sim-error", (e) => { window.__simError = e.detail.message; }, true);
@@ -278,7 +279,7 @@ function installFakes({ serial, games, wands, hostId, storage }) {
     }
     let out = null, buf = "", timer = null;
     const hub = { stall: null, log: [], opens: 0, games: structuredClone(games), wands, active: games[0]?.slug,
-        pickFails: false, plugged: true,
+        pickFails: false, plugged: true, deaf: [], builtin, old: false, cardScreen: false, ignoreStop: false,
         writes: { GO: 1, FREEZE: 1 } };
     window.__hub = hub;
     hub.emit = (o) => out?.enqueue(new TextEncoder().encode(JSON.stringify(o) + "\n"));
@@ -307,9 +308,26 @@ function installFakes({ serial, games, wands, hostId, storage }) {
         "tags.games": () => ({ type: "ok", mode: "write", games: hub.games.map((g) => ({ ...g,
             tags: (g.tagList || g.tags).map((t) => ({ label: t, text: t })) })) }),
     };
+    // A device that gets Start plays the game if it holds it, and says so (r) in its next report.
+    // __hub.deaf lists devices that do not answer; __hub.old makes a hub from before these commands.
+    const device = (mac) => hub.wands.find((w) => w.mac === mac);
+    const reach = (macs) => macs.filter((m) => !hub.deaf.includes(m));
+    const fleet = (c, act) => {
+        if (hub.old) return { type: "error", code: "unknown_cmd" };
+        if (!c.macs?.length) return { type: "error", code: "no_macs" };
+        if (hub.cardScreen) return { type: "error", code: "not_serving" };
+        const acked = reach(c.macs);
+        acked.map(device).forEach(act);
+        return { type: "ok", cmd: c.cmd, total: c.macs.length, acked };
+    };
+    answers["fleet.start"] = (c) => fleet(c, (w) => {
+        if (hub.builtin.includes(c.slug) || (w.g || []).some((g) => g[0] === c.slug)) w.r = c.slug;
+    });
+    answers["fleet.stop"] = (c) => fleet(c, (w) => { if (!hub.ignoreStop) delete w.r; });
+    answers["card.exit"] = () => { hub.cardScreen = false; return { type: "ok" }; };
     const after = {
         "fleet.scan": () => {
-            for (const w of hub.wands) hub.emit({ type: "status_report", ...w });
+            for (const w of hub.wands) if (!hub.deaf.includes(w.mac)) hub.emit({ type: "status_report", ...w });
             hub.emit({ type: "status_done", n: hub.wands.length });
         },
         "tags.write": (c) => hub.emit({ type: "tag_write", label: c.label, state: "waiting" }),
@@ -385,7 +403,7 @@ export async function openApp(browser, o) {
     const storage = { "wandcoder.uiMode": o.mode || "simple" };
     if (o.saved) storage["wandcoder.savedGames"] = JSON.stringify(o.saved);
     await page.addInitScript(installFakes, { serial: o.serial || "idle", games: HUB_GAMES,
-        wands: NEARBY_WANDS, hostId: HOST_ID, storage });
+        wands: NEARBY_WANDS, builtin: BUILTIN_GAMES.map((g) => g.slug), hostId: HOST_ID, storage });
 
     await page.route("**/*", async (route) => {
         const url = route.request().url();
@@ -572,7 +590,7 @@ export async function fits(page, id, { scrolls = false } = {}) {
             const o = b.getBoundingClientRect();
             if (b !== x && o.width && o.left < xr.right && o.right > xr.left && o.top < xr.bottom - 0.5 && o.bottom > xr.top) bad.push(`the close button overlaps ${b.id || b.className}`);
             if (!b.getClientRects().length || b.disabled || b.closest("#tag-checklist-list")) continue;
-            if (scrolls || b.closest(".dist-cards, .dist-replace, .box-library-list, .tm-games, .tm-tags")) b.scrollIntoView({ block: "nearest" });
+            if (scrolls || b.closest(".dist-cards, .dist-replace, .box-library-list, .tm-games, .tm-tags, .play-games")) b.scrollIntoView({ block: "nearest" });
             const q = b.getBoundingClientRect();
             for (const y of [q.top + 3, q.top + q.height / 2, q.bottom - 3]) {
                 const hit = document.elementFromPoint(q.left + q.width / 2, y);

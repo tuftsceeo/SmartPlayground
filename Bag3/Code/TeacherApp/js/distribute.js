@@ -122,8 +122,11 @@ export function deviceLabel(mac, kind) {
   return `${prefix}-${clean.slice(-6)}`;
 }
 
+/** False for a device type this app has never heard of. */
+export const knownKind = (kind) => Object.hasOwn(KINDS, kind ?? "");
+
 export function kindName(kind) {
-  return KINDS[kind]?.name || kind || "Unknown";
+  return knownKind(kind) ? KINDS[kind].name : "Unknown device";
 }
 
 /** RSSI (dBm) → 0..3 bars, -1 unknown. Same thresholds as the M5Paper Remote. */
@@ -262,7 +265,7 @@ export class DistributeState {
       rssi: obj.rssi ?? null, role: obj.role ?? null, games, ...cfg,
       status: "", why: null,
     };
-    added.selected = this.fits(added) && !this.needsUpdate(added) && this.group(added) === "mine";
+    added.selected = knownKind(kind) && this.fits(added) && !this.needsUpdate(added) && this.group(added) === "mine";
     this.rows.push(added);
   }
 
@@ -466,7 +469,7 @@ function kindIcon(kind) {
 
 /** Card icon: the device's ID shape in its ID colour when both are set. A Splat
  * companion always gets its own icon; its ID is the 3-colour code beside the name. */
-function rowIcon(r) {
+export function rowIcon(r) {
   if (r.sh && r.co && KINDS[r.kind]?.prefix !== "S") return gameIconThumb({ shape: `SHAPE_${r.sh}`, color: r.co });
   return `<span class="dicon">${iconSvg(kindIcon(r.kind), { size: 22 })}</span>`;
 }
@@ -494,20 +497,22 @@ export function isNotServing(e) {
 
 export const CARD_SCREEN_TEXT = "The teacher hub is on a card screen — press back on it.";
 
-/** fleet.scan; on not_serving, send card.exit once (back to home, radio on)
- *  and retry the scan once. Firmware without card.exit answers it with an
- *  error, and the retry's not_serving is what the caller sees. */
-export async function scanLeavingCardScreen(sendCmd) {
+/** Send a fleet.* command; on not_serving, send card.exit once (back to home,
+ *  radio on) and send it once more. Firmware without card.exit answers it with
+ *  an error, and the second not_serving is what the caller sees. */
+export async function leavingCardScreen(sendCmd, cmd, opts) {
   try {
-    return await sendCmd({ cmd: "fleet.scan" });
+    return await sendCmd(cmd, opts);
   } catch (e) {
     if (!isNotServing(e)) throw e;
   }
   try {
     await sendCmd({ cmd: "card.exit" });
   } catch (_) { /* older firmware: fall through to the retry */ }
-  return await sendCmd({ cmd: "fleet.scan" });
+  return await sendCmd(cmd, opts);
 }
+
+export const scanLeavingCardScreen = (sendCmd) => leavingCardScreen(sendCmd, { cmd: "fleet.scan" });
 
 export class DistributeOverlay {
   constructor({ app, showOverlay, hideOverlay, toast }) {

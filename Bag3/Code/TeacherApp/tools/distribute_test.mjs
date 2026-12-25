@@ -5,7 +5,7 @@
  */
 import assert from "node:assert/strict";
 import { DistributeState, deviceLabel, signalLevel, deviceNoun, slotsText, displayName,
-  cleanNick, versionOld, companionCode, cleanSlug,
+  cleanNick, versionOld, companionCode, cleanSlug, kindName,
   scanLeavingCardScreen, isNotServing, CARD_SCREEN_TEXT, flasherPicks, DistributeOverlay } from "../js/distribute.js";
 
 let failed = 0;
@@ -310,10 +310,18 @@ t("fleet.stop: selected Mine rows only", () => {
   const s = new DistributeState(null, H);
   s.upsertReport({ mac: A, kind: "wand", g: [], cls: H });
   s.upsertReport({ mac: B, kind: "wand", g: [] });                       // not assigned
-  s.upsertReport({ mac: C, kind: "splat", g: [["tag", "o"]], cls: H });
+  s.upsertReport({ mac: C, kind: "splat_companion", g: [["tag", "o"]], cls: H });
   assert.deepEqual(s.stopMacs(), [A, C]);
   s.toggle(A, false);
   assert.deepEqual(s.stopMacs(), [C]);
+});
+t("a device type this app does not know is listed, named Unknown device and never ticked by itself", () => {
+  const s = new DistributeState(null, H);
+  s.upsertReport({ mac: A, kind: "splat_bar", g: [], cls: H });
+  s.upsertReport({ mac: B, kind: "constructor", g: [], cls: H });
+  s.upsertReport({ mac: C, cls: H });
+  assert.deepEqual(s.selectedMacs(), []);
+  assert.deepEqual(s.rows.map((r) => kindName(r.kind)), Array(3).fill("Unknown device"));
 });
 t("companionCode: last 3 bytes >> 2 as 3 base-8 digits, a repeat steps on (same as the companion)", () => {
   assert.deepEqual(companionCode("00:00:00:00:00:00"), ["RED", "YELLOW", "RED"]);
