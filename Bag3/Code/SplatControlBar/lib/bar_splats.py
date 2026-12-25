@@ -19,6 +19,7 @@ The Bluetooth stack cannot search while a connect is pending, and reports a
 failed connect with an empty address, so this file remembers whose it was.
 """
 
+import errno
 import time
 
 import bar_config as cfg
@@ -30,6 +31,7 @@ SEEN_MAX = 8        # adverts waiting for service()
 NOBODY = b"\0\0\0\0\0\0"
 LONG_AGO_MS = 60_000
 DAY_MS = 86_400_000
+LET_GO_MS = 100     # after a refused disconnect
 
 
 class BarLink(SplatLink):
@@ -47,6 +49,13 @@ class BarLink(SplatLink):
         except OSError:
             self._loose.append(self._conn_handle)
 
+    def _teardown(self):
+        # Not left to the driver: it forgets a connection whose disconnect is refused.
+        if self._conn_handle is not None:
+            self._loose.append(self._conn_handle)
+            self._conn_handle = None
+        super()._teardown()
+
 
 class BarSplats:
     def __init__(self, limit=cfg.SPLAT_LIMIT):
@@ -55,6 +64,7 @@ class BarSplats:
         splat_link.CONNECT_TIMEOUT_MS = cfg.READY_MS
         splat_link.RETRY_BACKOFF_MS = 0      # RETRY_MS here decides
         self._loose = []             # connections to be closed
+        self._loose_at = 0
         self.links = [BarLink(self._loose) for _ in range(limit)]
         self.splats = [Splat(link) for link in self.links]
         for link in self.links:
@@ -86,8 +96,7 @@ class BarSplats:
         if self.errors != self._errors_told:
             self._errors_told = self.errors
             print(f"  [ERR] bar: {self.errors} errors in the Bluetooth interrupt")
-        while self._loose:
-            self._quietly(self._ble.gap_disconnect, self._loose.pop(0))
+        self._let_go(now)
         if (self._pending and not self._pending._connecting
                 and time.ticks_diff(now, self._pending_at) > cfg.CONNECT_MS + 1500):
             self._pending = None         # the end of the connect was never reported
@@ -135,11 +144,20 @@ class BarSplats:
             link.close()
         end = time.ticks_add(time.ticks_ms(), timeout_ms)
         while time.ticks_diff(end, time.ticks_ms()) > 0:
-            while self._loose:
-                self._quietly(self._ble.gap_disconnect, self._loose.pop(0))
+            self._let_go(time.ticks_ms())
             time.sleep_ms(1)
 
     # ─── Links ────────────────────────────────
+
+    def _let_go(self, now):
+        while self._loose and time.ticks_diff(now, self._loose_at) >= 0:
+            try:
+                self._ble.gap_disconnect(self._loose[0])
+            except OSError as e:
+                if e.args[0] not in (errno.ENOTCONN, errno.EALREADY):
+                    self._loose_at = time.ticks_add(now, LET_GO_MS)
+                    return               # no memory for it now: tried again
+            self._loose.pop(0)
 
     def _note_change(self, spot, link):
         if link.ready == self._was_ready[spot]:

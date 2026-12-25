@@ -9,6 +9,7 @@ after 2.56 s, an error in the callback removes the callback for good. The Splats
 bench values, marked so. It cannot show how a busy radio slows real links.
 """
 
+import errno
 import sys
 from fakes import Random, clock
 
@@ -72,6 +73,7 @@ class BLE:
         self.connect_to = []
         self.limit = 4
         self.deaf = 0            # refuse this many subscribe requests
+        self.clings = 0          # refuse this many disconnects
         self.late = False        # finish the next connect as it is cancelled
         self.handle = 1
         self.queue = []          # (due ms, number, event, data)
@@ -154,7 +156,10 @@ class BLE:
     def gap_disconnect(self, conn):
         s = self.of(conn)
         if not s:
-            raise OSError(128)
+            raise OSError(errno.ENOTCONN)
+        if self.clings:
+            self.clings -= 1
+            raise OSError(12)
         self.part(s, 5)
 
     def part(self, s, ms):
@@ -175,7 +180,7 @@ class BLE:
     def gattc_write(self, conn, handle, data, mode=0):
         s = self.of(conn)
         if not s:
-            raise OSError(128)
+            raise OSError(errno.ENOTCONN)
         d = bytes(data)
         if handle == RECV + 1:
             if self.deaf:

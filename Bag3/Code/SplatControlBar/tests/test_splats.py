@@ -308,6 +308,27 @@ for i in range(4):
     q.run(200)
 check(q.all_up(range(4)) and len(q.log) == 8, "a refused subscribe is tried again: all four report presses")
 
+for what in ("subscribe", "setup"):
+    q = Play({0, 1})
+    q.run(5000, lambda: q.all_up((0,)))
+    q.ble.clings = 3
+    if what == "subscribe":
+        q.ble.deaf = 1
+    else:                                # connected, but its services never answer
+        real = q.ble.gattc_discover_services
+        q.ble.gattc_discover_services = lambda conn: None
+        q.run(3000, lambda: q.ble.of(q.bar.links[1]._conn_handle))
+        q.run(cfg.READY_MS + 200)
+        q.ble.gattc_discover_services = real
+    q.run(15000, lambda: q.all_up((0, 1)))
+    q.run(1500)
+    q.run(8000, lambda: q.all_up((0, 1)))
+    q.log = []
+    q.ble.press(q.splat(1), True)
+    q.run(300)
+    check(q.all_up((0, 1)) and len(q.log) == 1,
+          f"after a failed {what}, a refused disconnect is tried again: the Splat works")
+
 q = Play({0, 1})
 q.run(5000, lambda: q.all_up((0, 1)))
 q.ble.press(q.splat(0), True)
