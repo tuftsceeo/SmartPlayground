@@ -9,9 +9,9 @@ Branch `claude/lossy-room-test`, from `design-2` at 16d69238 (not moved).
 |---|---|
 | No rule failures at 5% loss | Met: 0 of 200 runs |
 | At 15%, two deciders sort themselves out within 3 s | Met: no two deciders in 200 runs. In `hotpotato`, two wands held the potato together for at most 1.2 s (20 runs) |
-| 0% works as before | Met: 0 of 200 runs fail (before: 5 of 200, all Splat Colors) |
+| 0% works as before | Met: 0 of 200 runs fail (before: 7 of 200: 5 Splat Colors, 2 `hotpotato`) |
 
-No rule was changed.
+No existing rule was changed. A "one holder" rule was added on 2026-12-25 (below).
 
 Failed runs out of 40, before → after:
 
@@ -20,7 +20,7 @@ Failed runs out of 40, before → after:
 | `vote` | 0 → 0 | 11 → 0 | 31 → 0 | 39 → 0 |
 | `splatgame` | 5 → 0 | 5 → 0 | 8 → 0 | 8 → 0 |
 | `hot_potato` | 0 → 0 | 0 → 0 | 1 → 0 | 15 → 0 |
-| `hotpotato` | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 0 |
+| `hotpotato`, with the "one holder" rule | 2 → 0 | 8 → 0 | 13 → 0 | 26 → 1 |
 | `twodisplays` | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 0 |
 
 Messages per second, whole room, at 0% loss, before → after: `vote` 2.2 → 3.3, `splatgame`
@@ -69,7 +69,8 @@ Two other faults do not need lost messages:
 - **`splatgame`:** the wand in charge celebrates for about 2 s without sending, so the other wand took
   over. A following wand could also count past 5 presses and crash (`IndexError`).
 - **`hotpotato`:** two wands could reach the same pass count and both keep the potato. The longest was
-  28 s at 0% loss and 57 s at 15% (20 runs each). **No rule catches this**; see question 1.
+  28 s at 0% loss and 57 s at 15% (20 runs each). No rule caught this
+  until "one holder" was added.
 
 ## Fixes compared on vote (step 4)
 
@@ -112,12 +113,22 @@ simple to write: one flag, one timer, no extra message.
   work with a new one.
 - In `vote`, the wand that taps `newvote` repeats it as long as no display is on.
 
-## Questions (with my recommendation)
+## The "one holder" rule (added 2026-12-25)
 
-1. **Add a rule "one holder at a time"?** Yes. The current rule skips repeats of a wand's own message, so it
-   missed the `hotpotato` fault. I did not add it, because it needs to know what "holding" means in a game.
-2. **Change `game_patterns.md`?** Yes, with the wording below. Until then, chat-made games keep the 1 s / 2 s
-   pattern that failed.
+No two wands may hold the one thing (the potato) for more than 3 s at once. A game opts in with one
+comment line in its wand file, naming the variable that is true while the wand has it:
+`# room test: one holder = holding`. `hotpotato` and `hot_potato` have the line; other games skip the
+rule. A chat-made game is not checked unless its file has the line.
+
+- The original `hotpotato` fails it (table above); the fixed one fails 1 of 40 runs at 30% loss, where two
+  wands held the potato for 3.1 s.
+- `hot_potato` never fails it, before or after the fix.
+
+## Decisions and open question
+
+1. **Add a rule "one holder at a time"?** Decided 2026-12-25: yes, done.
+2. **Change `game_patterns.md`?** Decided 2026-12-25: not until the hardware check passes. The wording is
+   ready below. Until then, chat-made games keep the 1 s / 2 s pattern that failed.
 3. **Is up to 4 s without a decider acceptable?** I think so: it only happens when a device is switched off (up to 6 s in `splatgame`).
 
 ## Proposed wording for `ChatBroadcast/knowledge/game_patterns.md`

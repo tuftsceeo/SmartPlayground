@@ -13,6 +13,7 @@ from game_tags import exit_tags_excluding
 import signals
 from leds import OFF, YELLOW, ORANGE, RED, SKY, SHAPE_FLAME, SHAPE_HAND
 
+# room test: one holder = holding
 GAME_ICON = (SHAPE_FLAME, ORANGE)   # start signature
 
 _EXIT_TAGS = exit_tags_excluding("hotpotato")

@@ -49,6 +49,11 @@ limits):
                  "seen", a type ending "hello"), reports (sent during or within 600 ms after an
                  input to that device) and later repeats of a report (a
                  message the device first sent during an input)
+  one holder     only for a game that hands one thing round. Its wand file
+                 names the play() variable that is true while the wand has
+                 it, in a comment line: "# room test: one holder = holding".
+                 No two wands have it at once for more than 3 s (a lost
+                 message may take that long to sort out)
   notes off      every Splat noteOn has its noteOff within 1 s
   notes play     no soundOff or allTasksOff (both mute later notes)
   splat lit      each Splat is lit within 2 s of its game starting
@@ -87,6 +92,7 @@ PRESENCE = ("here", "seen")
 DECIDE_AFTER_MS = 3000
 REPORT_MS = 600
 TOGETHER_MS = 750
+HOLDERS_MS = 3000
 NOTE_OFF_MS = 1000
 LIT_MS = 2000
 EXIT_MS = 1000
@@ -130,6 +136,12 @@ def parse_reply(text):
         if code.strip() and role in ROLES:
             files[role] = code.strip() + "\n"
     return files
+
+
+def holder_var(src):
+    """The variable a wand file names for the "one holder" rule, or None."""
+    m = re.search(r"^#\s*room test:\s*one holder\s*=\s*(\w+)\s*$", src, re.M | re.I)
+    return m.group(1) if m else None
 
 
 def _guess_slug(files, fallback):
@@ -366,6 +378,8 @@ class Room:
             cfg = {"kind": dev.kind, "mac": dev.mac, "slug": self.slug, "seed": self.seed,
                    "src": self.files[dev.kind],
                    "workdir": os.path.join(workroot, dev.label)}
+            if dev.kind == "wand":
+                cfg["holder"] = holder_var(self.files["wand"])
             if dev.kind == "icon":
                 cfg["icons"] = icons_for(self.files["icon"], self.icon_dirs.get("icon"))
             dev.proc = subprocess.Popen(
@@ -590,6 +604,26 @@ class Room:
                     out.append((t, t2, kind))
         return out
 
+    def two_holders(self):
+        """[(start, end, labels)]: each time two or more wands had the thing."""
+        out, have, since = [], set(), None
+        evs = sorted(((e["t"], d.label, e["on"]) for d, e in self.evs("hold")), key=lambda x: x[0])
+        evs += [(d.left_at, d.label, False) for d in self.devices if d.left_at is not None]
+        end = self.stop_at or self.t
+        for t, who, on in sorted(evs, key=lambda x: x[0]) + [(end, None, False)]:
+            t = min(t, end)
+            before = sorted(have)
+            have = (have | {who}) if on else (have - {who} if who else set())
+            if len(before) < 2 <= len(have):
+                since = t
+            elif len(before) >= 2 > len(have) and t > since:
+                out.append((since, t, before))
+        return out
+
+    def rule_one_holder(self):
+        return ["%s both hold it from %d ms, for %d ms" % (" and ".join(who), a, b - a)
+                for a, b, who in self.two_holders() if b - a > HOLDERS_MS]
+
     def takeover_ms(self):
         """How long after a --leave another copy sent its first decision."""
         out = []
@@ -697,6 +731,7 @@ def _send_checks(files):
 RULES = (
     ("game errors", "rule_errors"),
     ("one decider", "rule_one_decider"),
+    ("one holder", "rule_one_holder"),
     ("notes off", "rule_notes_off"),
     ("notes play", "rule_notes_play"),
     ("splat lit", "rule_splat_lit"),
@@ -710,6 +745,9 @@ def check(room, files=None, builtin=False):
     out = []
     for name, meth in RULES:
         if name in ("notes off", "notes play", "splat lit") and "splat" not in kinds:
+            out.append((name, None))
+        elif name == "one holder" and (len([d for d in room.devices if d.kind == "wand"]) < 2
+                                       or not holder_var(room.files["wand"])):
             out.append((name, None))
         elif name == "one decider" and not any(
                 sum(1 for d in room.devices if d.kind == k) > 1 for k in kinds):

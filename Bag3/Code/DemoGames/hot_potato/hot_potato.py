@@ -16,6 +16,7 @@ from leds import (RED, ORANGE, YELLOW, SKY, BLUE, WHITE,
                   SHAPE_FLAME, SHAPE_SNOWFLAKE, SHAPE_RAINDROP, SHAPE_STAR,
                   SHAPE_BORDER, SHAPE_HOURGLASS, SHAPE_MUSIC)
 
+# room test: one holder = holder
 GAME_ICON = (SHAPE_FLAME, ORANGE)
 
 _EXIT_TAGS = exit_tags_excluding("hot_potato")

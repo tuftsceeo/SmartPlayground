@@ -8,7 +8,8 @@ runs one device per process, as the browser runs one Pyodide per device.
     python3 room_device.py '<json config>'
 
 Config: kind ("wand" | "icon" | "splat"), mac, slug, src (the game file's
-text), icons ({name: icon file text}, icon only), workdir, seed.
+text), icons ({name: icon file text}, icon only), workdir, seed, holder (the
+play() variable that is true while a wand holds the one thing, or null).
 
 Talks JSON lines: commands on stdin, events on stdout (anything the game
 prints to stdout goes to stderr). Event times "t" are virtual ms on the
@@ -24,7 +25,7 @@ room.py can leave it alone until then.
 Commands:  go {at} | at {ms} | to {ms} | rx {src, p} | tap {card, uid, dwell}
            | button {down} | press | release | quit
 Events:    ready {cards} | done {next} | run {on} | tx {dst, p} | splat {op, args}
-           | frame {p, k} (icon only) | print {text} | error {text}
+           | frame {p, k} (icon only) | hold {on} (with holder) | print {text} | error {text}
 """
 
 import asyncio
@@ -104,6 +105,18 @@ def _mac_str(m):
     return str(m)
 
 
+def _play_var(name):
+    """The value of a variable of the running play(), None when not running."""
+    for task in asyncio.all_tasks(_loop):
+        c = task.get_coro()
+        while c is not None:
+            f = getattr(c, "cr_frame", None)
+            if f is not None and f.f_code.co_name == "play" and name in f.f_locals:
+                return f.f_locals[name]
+            c = getattr(c, "cr_await", None)
+    return None
+
+
 def _bootstrap(cfg):
     kind = cfg["kind"]
     wd = cfg["workdir"]
@@ -168,6 +181,7 @@ def main():
     time_patch.set_time_scale(1.0)
     time_patch.set_clock_source(loop.ticks)
     last = [None]
+    held = [False]
 
     def handle(m):
         c = m["cmd"]
@@ -186,6 +200,11 @@ def main():
         if on != last[0]:
             emit("run", on=on)
             last[0] = on
+        if cfg.get("holder"):
+            has = bool(_play_var(cfg["holder"]))
+            if has != held[0]:
+                emit("hold", on=has)
+                held[0] = has
         emit("done", next=None if wake is None else wake * 1000)
         while True:
             m = command()

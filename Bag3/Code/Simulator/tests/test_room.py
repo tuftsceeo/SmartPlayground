@@ -172,3 +172,31 @@ def test_unknown_device_is_refused():
     for bad in ("icno0=1", "icon7=1"):
         with pytest.raises(ValueError):
             icon_room(late=bad)
+
+
+HOLD = '''import time
+# room test: one holder = mine
+
+
+def play(nfc, leds, buz, accel, i2c, enow, batt=None):
+    n = 0
+    mine = False
+    while True:
+        msg_type, data, mac = enow.poll()
+        if msg_type in ("stop", "start_game"):
+            return
+        n += 1
+        mine = WHEN
+        time.sleep_ms(50)
+'''
+
+
+def test_one_holder():
+    # both hold it for about 2 s: time to sort out a lost message
+    assert rules({"wand": HOLD.replace("WHEN", "n < 40")}, wand=2)["one holder"] == []
+    # both hold it to the end
+    bad = rules({"wand": HOLD.replace("WHEN", "True")}, wand=2)["one holder"]
+    assert len(bad) == 1 and "wand0 and wand1" in bad[0]
+    # not declared, or one wand: not applicable
+    assert rules({"wand": HOLD.replace("# room test", "#")}, wand=2)["one holder"] is None
+    assert rules({"wand": HOLD}, wand=1)["one holder"] is None
