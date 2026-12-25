@@ -1,6 +1,6 @@
 # Knowledge Sync: status note
 
-- **STATE: working** (final test run).
+- **STATE: waiting** for Jenn's answers and for the held tracks.
 - **Branch:** `claude/knowledge-sync`, from design-2 `16d69238`, plus the two approved merges: midDecember-additions `f1b5fbbc`, upbeat-hopper `8331ee9f`. Neither had moved.
 - **Not tested:** real chat replies (no API key used) and hardware.
 - This session created the branch on GitHub (Dec 24, 23:47 UTC, at `16d69238`) and made every push to it.
@@ -126,7 +126,7 @@ One miss: `ed8c249c` (sending games with no wand) flags nothing, because the Box
 
 ## Tests
 
-After the merges, before any change: 40 checks, 5 failed. After the changes: full run in progress.
+After the merges, before any change: 40 checks, 5 failed. After the changes: 42 checks (two new), the same 5 failed with the same output, nothing new.
 
 Failed before I changed anything:
 - `Simulator/tools/sync_sources.py` (`cooking.py`, `game_tags.py`)
@@ -136,4 +136,4 @@ Failed before I changed anything:
 
 ## Usage
 
-Expect to finish in this session. Left: the final test run and the report.
+All work that is not held is finished. Nothing is running.
