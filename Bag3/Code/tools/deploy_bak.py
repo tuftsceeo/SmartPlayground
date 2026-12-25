@@ -424,6 +424,16 @@ def main():
     if dev_key == "wand":
         # New code: the next boot is a debug boot (MockWand/main.py BOOT_OK_PATH).
         mpremote(port, "fs", "rm", ":/boot_ok")
+    # Dial/Box modules are .mpy (tools/build_mpy.py); MicroPython imports a
+    # leftover <name>.py ahead of <name>.mpy, so delete it.
+    shadowed = [r[:-4] + ".py" for _, r in files
+                if r.startswith("/flash/") and r.endswith(".mpy")]
+    if shadowed:
+        r = mpremote(port, "exec", "import os\nfor p in %r:\n    try:\n        os.remove(p)\n"
+                     "    except OSError:\n        pass\n" % (shadowed,))
+        if r.returncode != 0:
+            print("# could not delete the .py files the .mpy files replace -- NOT resetting")
+            sys.exit(1)
     if args.no_reset:
         print("# --no-reset: leaving the board as-is")
         return

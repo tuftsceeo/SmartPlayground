@@ -24,6 +24,11 @@ File selection:
     tree (`git diff --name-only COMMIT`, so uncommitted edits count too).
     COMMIT is whatever the boards were last deployed from.
 
+Dial/Box: modules go as the committed mpy/<name>.mpy (tools/build_mpy.py).
+The deploy stops if `build_mpy.py --check` finds one stale, and the copy
+call ends by deleting /flash/<name>.py for every .mpy in the manifest --
+MicroPython imports the .py first.
+
 No read-back verification: check the boot log (tools/serial_monitor.py).
 
 Follow HARDWARE_PROTOCOL.md before running this: ask which port is which,
@@ -212,6 +217,7 @@ def _files_for(dev_key, code_only, wand_tree="Wand Module", since=None):
         boot_local = os.path.join(firmware_dir, "boot.py")
         extra_boot = (boot_local, "/flash/boot.py") if os.path.exists(boot_local) else None
         export = "DIAL_FILES" if dev_key == "dial" else "BOX_FILES"
+        _check_mpy(dev_key)
         files = _boot_main_first(_manifest_files(firmware_dir, "manifest.js", export), extra_boot)
         return pick(files, firmware_dir)
     if dev_key == "wand":
@@ -224,6 +230,26 @@ def _files_for(dev_key, code_only, wand_tree="Wand Module", since=None):
     skip = {"icons"} if code_only else ()
     root = os.path.join(CODE, SOURCE_DIRS["icon"])
     return pick(_boot_main_first(_tree_files(root, skip_dirs=skip)), root)
+
+
+def _check_mpy(dev_key):
+    """Stop if a committed .mpy no longer matches its .py."""
+    r = subprocess.run([sys.executable, os.path.join(HERE, "build_mpy.py"),
+                        "--check", "--device", dev_key], capture_output=True, text=True)
+    if r.returncode != 0:
+        sys.exit("%s\nstale .mpy: run python3 tools/build_mpy.py --device %s and commit"
+                 % ((r.stdout + r.stderr).strip(), dev_key))
+
+
+def _shadowed_py(dev_key):
+    """/flash/<name>.py for every .mpy in the Dial/Box manifest, whatever
+    subset is being copied: a .py left beside its .mpy is imported instead."""
+    if dev_key not in ("dial", "box"):
+        return []
+    firmware_dir = os.path.join(CODE, SOURCE_DIRS[dev_key])
+    export = "DIAL_FILES" if dev_key == "dial" else "BOX_FILES"
+    return [r[:-4] + ".py" for _, r in _manifest_files(firmware_dir, "manifest.js", export)
+            if r.endswith(".mpy")]
 
 
 def _git_changed(since, source_dir):
@@ -246,7 +272,8 @@ def _select_since(files, since, source_dir):
 def build_copy_cmd(port, files, dev_key):
     """One mpremote invocation: an exec that makes directories (ignoring
     ones that exist, which `fs mkdir` would abort the chain on) and, for the
-    wand, removes /boot_ok; then every `fs cp`, chained with `+`."""
+    wand, removes /boot_ok; then every `fs cp`, chained with `+`; for the
+    Dial/Box, a last exec deletes the .py files the .mpy files replace."""
     dirs = []
     for _, remote in files:
         parts = remote.strip("/").split("/")[:-1]
@@ -261,6 +288,10 @@ def build_copy_cmd(port, files, dev_key):
     cmd = [sys.executable, "-m", "mpremote", "connect", port, "resume", "exec", setup]
     for local, remote in files:
         cmd += ["+", "fs", "cp", local, ":" + remote]
+    shadowed = _shadowed_py(dev_key)
+    if shadowed:
+        cmd += ["+", "exec", "import os\nfor p in %r:\n    try:\n        os.remove(p)\n"
+                "    except OSError:\n        pass\n" % (shadowed,)]
     return cmd
 
 
