@@ -77,7 +77,7 @@ try {
     assert.deepEqual(await names(page), ["Our melody"]);
     await page.fill("#gallery-search", "zzz");
     assert.equal(await page.locator(".game-card").count(), 0);
-    assert.equal(await page.isVisible(".gallery-empty"), true);
+    assert.equal(await page.innerText(".gallery-empty"), "No games match your search.");
     await shot(page, "no-match");
     await page.fill("#gallery-search", "");
 
@@ -101,7 +101,10 @@ try {
     app = await open({ saved: [] });
     ({ page } = app);
     await page.click("#btn-saved");
+    assert.equal(await page.innerText(".gallery-empty"), "No saved games yet — open a workspace and tap Save.");
+    await page.fill("#gallery-search", "zzz");
     assert.match(await page.innerText(".gallery-empty"), /No saved games yet/);
+    await page.fill("#gallery-search", "");
     await shot(page, "empty");
     await page.click("#btn-gallery-new");
     await app.waitFor("view-workspace");
@@ -147,10 +150,10 @@ try {
 
     await page.locator('[data-id="melody"]').click({ position: { x: 20, y: 20 } });
     await app.waitFor("detail-tag-note");
-    assert.match(await page.innerText("#detail-tag-note"), /needs 8 NFC tags/i);
+    assert.equal(await page.textContent("#detail-tag-note"), "needs 8 NFC tags");
     assert.equal(await page.innerText("#detail-devices"), "Wand · 8 NFC tags");
     assert.equal(await page.isDisabled("#btn-use-as-is"), true);
-    assert.match(await page.getAttribute("#btn-use-as-is", "title"), /^Connect to the /);
+    assert.equal(await page.getAttribute("#btn-use-as-is", "title"), "Connect to the teacher hub first");
     await app.simRunning();
     await shot(page, "detail-melody");
     for (const kind of ["game-over", "cant-simulate", "paused"]) {
