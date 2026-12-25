@@ -62,7 +62,7 @@ class Fleet:
 
     def find(self, mgr, mac):
         self.mgr = mgr
-        self._repeat({"type": "find_device", "mac": mac})
+        self._repeat({"type": "find_device", "mac": mac, "cls": HOST_ID})
 
     def distribute(self, mgr, slug, macs, replace=None):
         self.mgr = mgr
@@ -133,7 +133,8 @@ class Fleet:
 
     def _push(self, mac, now):
         self._next_at = time.ticks_add(now, STAGGER_MS)
-        msg = {"type": "code_push", "mac": mac, "slug": self.slug, "host": HOST_ID}
+        msg = {"type": "code_push", "mac": mac, "slug": self.slug, "host": HOST_ID,
+               "cls": HOST_ID}
         if self.replace:
             msg["replace"] = self.replace
         if not self.send_unicast(mac, msg):

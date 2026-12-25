@@ -264,7 +264,7 @@ class Panel:
                 self.dist["last"] = time.ticks_ms()
                 self.sent.setdefault(self.dist["slug"], set()).add(d["mac"])
                 # each wand starts the game as soon as it has it; there is no Start button (4)
-                self.unicast(d["mac"], {"type": "start_game", "name": self.dist["slug"]})
+                self.unicast(d["mac"], {"type": "start_game", "name": self.dist["slug"], "cls": HOST_ID})
                 self.playing[d["mac"]] = self.dist["slug"]
             else:
                 self.dist["state"][d["mac"]] = "fail"
@@ -394,12 +394,12 @@ class Panel:
         for mac in macs:
             fl.find(self.mgr, mac)
 
-    def send_targets(self, msg, bmsg):
+    def send_targets(self, msg):
         """Returns (acked, total); total is None for a broadcast to everyone."""
         if self.target["macs"] is None:
-            self.mgr.broadcast(bmsg)
+            self.mgr.broadcast(msg)
             time.sleep_ms(40)
-            self.mgr.broadcast(bmsg)
+            self.mgr.broadcast(msg)
             return None, None
         macs = self.macs()
         ok = 0
@@ -452,7 +452,7 @@ class Panel:
             return
         g = self.lib.get(slug)
         name = g["name"] if g else slug
-        ok, total = self.send_targets({"type": "start_game", "name": slug}, {"type": "start_game", "name": slug})
+        ok, total = self.send_targets({"type": "start_game", "name": slug, "cls": HOST_ID})
         for mac in self.macs():
             self.playing[mac] = slug
         self.add_log({"t": "note", "text": "New game:", "b": name})
@@ -463,7 +463,7 @@ class Panel:
     def stop(self):
         if not self.need_radio():
             return
-        ok, total = self.send_targets({"type": "stop"}, ["stop"])
+        ok, total = self.send_targets({"type": "stop", "cls": HOST_ID})
         for mac in self.macs():
             self.playing.pop(mac, None)
         self.add_log({"t": "mine", "text": "Stop", "color": 0xC0392B, "ok": ok, "total": total, "verb": "Stopped on"})
