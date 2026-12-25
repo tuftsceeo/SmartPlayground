@@ -161,6 +161,18 @@ check("fleet.* after card.exit: served", srv._fleet_ready(10) is not None and le
 srv.fleet = None
 srv._to_menu()
 
+# fleet.distribute hands the app's replace on: {mac: game}, one name, or nothing.
+class DistFleet(FakeFleet):
+    SLUG_MAX = 16
+    busy = False
+    def distribute(self, mgr, slug, macs, replace=None): self.got = replace
+srv.fleet = DistFleet()
+_mac = "AA:00:00:00:00:01"
+for want, sent in (({_mac: "old"}, {_mac: "old"}), ("old", "old"), (None, {}), (None, 5), (None, None)):
+    srv.do_fleet_distribute({"slug": "my_jump", "macs": [_mac], "replace": sent}, 13)
+    check("fleet.distribute replace %r" % (sent,), srv.fleet.got, want)
+srv.fleet = None
+
 # arm / disarm: accepted no-ops (reply ok, change nothing).
 # (__new__ skips __init__, so check the dispatch table in the source.)
 _src = open(os.path.join(BB, "bbox_server.py")).read()

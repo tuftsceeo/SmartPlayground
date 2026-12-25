@@ -157,7 +157,6 @@ class Joint(unittest.TestCase):
 
 
 class Distribute(unittest.TestCase):
-    @unittest.skipIf(os.environ.get("FLEET_DIR"), "per-device replace is Dial-only")
     def test_replace_per_device(self):
         fl, link, ui, mgr = make()
         fl.distribute(mgr, "g", [A, B, C], {A: "x", "aa0000000002": "y"})

@@ -288,7 +288,7 @@ Host sends `cmd`, device replies with `type`. See
 Commands: `identify`, `info`, `mode`, `repl`, `reboot`, `fleet.scan`,
 `fleet.find`, `fleet.distribute`, `fleet.cancel`, `fleet.set`, `fleet.start`, `fleet.stop`
 (as on the Dial, including `cls` on sends and the forwarded status keys;
-`fleet.py`; the Box has no per-device `replace` dict),
+`fleet.py`; `replace` is one game name, or `{mac: game}` per device),
 `games.list`, `games.select`, `games.delete`, `games.clear`, `stats.get`,
 `stats.reset`
 
