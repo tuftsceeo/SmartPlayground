@@ -1,6 +1,6 @@
 # Splat Bar bench: four Splats on one C6
 
-**The other bench, how many Splats one C6 holds: [LINK_LIMIT.md](LINK_LIMIT.md).**
+**Other benches:** how many Splats one C6 holds: [LINK_LIMIT.md](LINK_LIMIT.md). Whether a busy bar holds up a wand's Start: [START_DELAY.md](START_DELAY.md).
 
 **NOT VERIFIED ON HARDWARE.** Run only against made-up Splats so far (`tests/test_bench.py`).
 

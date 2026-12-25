@@ -86,6 +86,11 @@ def prepare(port, external, files=(), start=None):
         boot = boot.replace("ANTENNA = 0", "ANTENNA = 1")
     if start:
         boot = boot[:boot.index("import c6_four")] + start
+    launch(port, boot)
+
+
+def launch(port, boot):
+    """Restart the board and run this text on it, from memory."""
     mpremote(port, "reset", resume=False)
     with tempfile.TemporaryDirectory() as d:
         path = os.path.join(d, "boot.py")
@@ -102,20 +107,21 @@ def prepare(port, external, files=(), start=None):
 
 
 class Usb:
-    """The C6's lines, read in the background. Tells it every 2 s that we are here."""
+    """The C6's lines, read in the background. Tells it every 2 s that we are here,
+    unless talk is False: then it only listens."""
 
-    def __init__(self, port):
+    def __init__(self, port, talk=True):
         import serial
         self.ser = serial.Serial(port, 115200, timeout=0.05, write_timeout=2)
         self.got, self.lock, self.dead, self.open = [], threading.Lock(), None, True
-        threading.Thread(target=self._read, daemon=True).start()
+        threading.Thread(target=self._read, args=(talk,), daemon=True).start()
 
-    def _read(self):
+    def _read(self, talk):
         buf, said = b"", 0
         while self.open:
             try:
                 buf += self.ser.read(self.ser.in_waiting or 1)
-                if time.monotonic() - said > 2:
+                if talk and time.monotonic() - said > 2:
                     said = time.monotonic()
                     self.ser.write(b".\n")
             except Exception as e:
