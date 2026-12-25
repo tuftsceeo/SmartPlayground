@@ -202,7 +202,7 @@ class Panel:
                 self._scan_push(mac, e)
                 out = {"type": "status_report", "mac": mac, "kind": data.get("kind"),
                        "battery": data.get("battery"), "rssi": data.get("rssi")}
-                for k in ("role", "g"):
+                for k in ("role", "g", "cls", "nk", "sh", "co", "r", "v"):  # as the Dial
                     if k in data:
                         out[k] = data[k]
                 self.link.send(out)
