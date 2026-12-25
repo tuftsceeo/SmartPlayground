@@ -6,7 +6,7 @@
 |---|---|---|
 | 1. Splat driver | `claude/splat-library-cleanup` `9b3310b1`, results `claude/super-splat-bench-results` `15326696` | **ready** |
 | 2. Splat Bar | `claude/splat-control-bar` `b85685ea` | **ready** |
-| 3. ChatBroadcast 2.0 | `design-2` `16d69238` | hub section being checked, rest **ready** |
+| 3. ChatBroadcast 2.0 | `design-2` `16d69238` | **ready** |
 
 **Branches that moved during the review:**
 - **Bench results:** `5c556912` to `128c839f` to `15326696`, which is the commit reviewed.
@@ -221,7 +221,43 @@ Paths are in `Bag3/Code/ChatBroadcast/` unless a longer one is given. **Owner: T
 
 ### Hub connection (Teacher App: read this first)
 
-Still being checked by a second reviewer. It will replace this line.
+**None of these is new in design-2.** All were in the app before it. They were run in the real page in Chromium with a fake serial port that follows Chromium's own port rules. No hardware was used.
+
+**What `origin/fix-hub-state` (`3cc36250`) already covers:** H1 and half of H4, tested by porting it by hand. It does not merge cleanly: 6 of 17 parts of its `js/app.js` change are rejected on design-2.
+
+**H1. HIGH, REPRODUCED. Picking the hub while the page already holds its port locks the teacher out.** `js/device/serialAdapter.js:36-45`, `:107-136`; `js/app.js:3105-3136`, `:1204-1229`, `:1399-1408`
+- **Seen by a teacher:** "Couldn't find a teacher hub — check the cable." every time, with the hub plugged in and running. Unplugging and replugging the hub gets out of it.
+- **Trigger:** any of these.
+  - The cable falls out. The teacher clicks Connect, sees the pop-up, plugs the cable in, clicks "Teacher hub" and picks the port. The app had already reconnected behind the pop-up.
+  - The same, but the teacher cancels Chrome's list and tries again.
+  - The cable drops and returns while the Send pop-up is open. The teacher presses Send while the hub is waking up, then picks the hub.
+- **Cause:** `connect()` never closes the port the page holds, so opening it again fails. The cause was already recorded as M2 in `Bag3/Code/tools/devtests/hw_bench/logs/2026-12-05-send-hang/issue1-plan.md`, without a fix on design-2. The triggers above are new.
+- **Smallest fix:** port the one on `fix-hub-state`: keep the port if it is the one already held, and close it whenever the link becomes idle or lost. Also close the connect pop-up when the app reconnects by itself.
+
+**H2. MEDIUM, REPRODUCED. A Box send that fails leaves the hub stopped, while the app says "Connected".** `js/device/boxFirmwareInstaller.js:72-132`, `js/app.js:3588-3594`
+- **Seen by a teacher:** program text in the pop-up, such as "OSError: 28". Wands get no games. About 15 s later: "Lost the teacher hub".
+- **Trigger:** a write error on the hub during the send, for example full storage. No log I searched shows one.
+- **Way out:** send again once the cause is gone, or connect, wait and restart the hub.
+- **Smallest fix:** restart the hub after a failed send too, and show a plain sentence. Three conditions:
+  - The restart gets its own `try/catch`, so it does not hide the first error.
+  - The CrowPanel is resumed, not reset (`meta.resume`).
+  - H5 is fixed as well, or its message appears here too.
+
+**H5. MEDIUM, REPRODUCED. Every successful Box send also shows "disconnected — check the cable".** `js/app.js:1157-1165`, `:1417-1424`
+- **Seen by a teacher:** "Sent!" and that warning at the same time, for up to 5 s. They may pull the cable or send again.
+- **Trigger:** any Box send, because the Box restarts afterwards and its USB drops. The Dial only when its normal send fails.
+- **Smallest fix:** after a send that worked, go to "rebooting" without the message, in both places. Start the 20 s restart timer there too, or a hub that never returns is not reported.
+
+| ID | Label | What a teacher sees and when | Where | Smallest fix |
+|---|---|---|---|---|
+| H3 | LOW, REPRODUCED | A wand picked as "Teacher hub" may show "Connected", and Send then stops that wand. Only if a wand does not restart when Chrome opens its port (bench check below). | `js/app.js:1005-1031`, `js/device/bboxDeviceLink.js:119-131` | Refuse to send until the hub has said what it is |
+| H4 | LOW, REPRODUCED | If the hub's port refuses its first open after a replug, the app stays on "Connect". Also when two other allowed boards were plugged in while the hub was out. Clicking Connect works. | `js/app.js:1204-1229` | `fix-hub-state` covers the second case. Add a retry after 1 s for the first |
+| H6 | LOW, REPRODUCED | "Sending…" does not end if the hub stops reading its USB. No log shows this during a send. | `js/device/serialAdapter.js:303-332`, `js/app.js:1334-1337` | Limit each write to about 20 s. 5 s is too short: a Dial stall of over 15 s that recovered is in the logs |
+| H7 | LOW, READ ONLY by the second reviewer | A refresh during a Box send leaves the hub stopped until it is restarted from a game screen. The window is about 1 to 14 s, by game size. The Dial is fine. | no `beforeunload` in `js/`; `js/app.js:3145-3156` | Ask before leaving during a send (same handler as A2). Do not restart a silent hub automatically: a busy one can be quiet for 30 s |
+| H8 | LOW, REPRODUCED | "Send to devices": if the cable drops during the 6 s search, "Looking…" stays, even after a replug. Closing with X works. | `js/distribute.js:620-635` | End the search on both pages, and search again when the hub is back |
+| H9 | LOW, REPRODUCED for the files | Send a game with a display part, remove that part, send again: the hub still hands out the old display or Splat file. **Owner: nobody** (Dial and Box firmware), and Teacher App for the Box send. | `Bag3/Code/TeacherTools/BroadcastDial/BDialFirmware/game_upload.py:61-80`, `:118`; `bdial_server.py:353-354`; `Bag3/Code/TeacherTools/BroadcastBox/BBoxFirmware/bbox_server.py:465-475` | Delete the old parts on every re-send. For the Box, the app must do it in `pushPayload` |
+
+**Tests:** 9 scripts, 156 checks, all pass. **Too kind:** the fake serial port in `tools/app_harness.mjs:314-345` opens and closes without ever failing, never blocks a write, and never reports an unplug or a restart. It hides H1, H4, H5, H6 and H7.
 
 ### Rest of the app
 
@@ -252,3 +288,46 @@ Still being checked by a second reviewer. It will replace this line.
 **A10 depends on the school network.** A host that is refused quickly does no harm; only one that never answers does. Raise it if a school is known to drop these requests.
 
 **Tests:** 22 ChatBroadcast scripts and the Simulator smoke test pass, and the three drift checks are clean. **Too kind:** the fake answers every outside host at once and always sends whole replies, so A1, A5, A6 and A10 can never show up.
+
+### Not reviewed in this part
+
+- Real hubs, USB timing, Windows and Mac port behavior, and a real school network.
+- The CrowPanel, and the direct wand link beyond H3.
+- Replies from the live chat model, touch screens, the Icon Maker's own page, and CSS in full.
+- `prompt_eval` and four screenshot tools were not run.
+
+---
+
+## Bench checks worth your time, in order
+
+**1. Do real quick taps get lost in normal play?** (S4, S5, and the 6 unexplained double presses)
+- **Set up:** the companion started normally with its own `main.py`, and a hub switched on nearby. Splat Testing must first make its press tool run this way.
+- **Do:** tap two Splats in turn as fast as you can for 1 minute, filmed. Once with the new driver, once with the old one.
+- **Read:** the raw messages against the video, by hand.
+
+**2. How badly does bar traffic delay Start?** (D1, before the relay is written)
+- **Set up:** a spare ESP32 that sends about 7 broadcasts of 125 bytes a second.
+- **Do:** pick up a wand near it, then press Start on the Dial. Repeat 10 times.
+- **Decides:** whether wands near a bar need new firmware.
+
+**3. Does a held note stop when a Splat leaves range?** (S3, 2 minutes)
+- **Do:** hold a Splat so its note sounds, carry it out of range for 5 s and bring it back.
+- **Decides:** whether S3 is a real fault.
+
+**4. Does the knob's switch bounce?** (B2)
+- **Do:** read the knob's status byte every 10 ms during 50 normal presses. Look for "clicked and pressed" on a press that has just begun.
+
+**5. Does the hub come back after a replug?** (H4, H3)
+- **Do:** unplug and replug the hub 10 times and count how often the app does not reconnect by itself.
+- **Then:** pick a wand as "Teacher hub" and see whether the app says "wrong device" or "Connected".
+
+**6. Does one Splat that leaves range disturb the others?** (Splat Bar)
+- **Do:** connect 4 Splats that show `waiting()`, carry one away, and read `stats["failed"]`.
+
+**After a fix, not before:** S1 (tap 4 times while a game loads) and H1 (cable out, Connect, cable in, pick the hub). Both are certain in the code, so testing them now adds nothing.
+
+## Not reviewed at all
+
+- **Splat Bar after `b85685ea`:** the fixes for B1 to B8, `lib/bar_splats.py`, `bench/` and the new knob filter.
+- **Anything on real hardware.** Every result here comes from simulation, reading, or logs that Splat Testing saved.
+- Each part above lists its own gaps.
