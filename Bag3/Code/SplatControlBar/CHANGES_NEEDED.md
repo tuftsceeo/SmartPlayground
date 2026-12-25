@@ -1,6 +1,6 @@
 # What else must change for the bar
 
-**Session: Splat Bar. A list only; none of this is changed yet.** Paths are under `Bag3/Code/`. **Not ready to build on:** the relay messages and the bar's game type are designed, not coded or tested (updated 2026-12-24).
+**Session: Splat Bar. A list only; none of this is changed yet.** Paths are under `Bag3/Code/`. **Not ready to build on:** the relay messages and the bar's game type are designed, not coded or tested (updated 2026-12-25). They wait for the 12-Splat test (`bench/LINK_LIMIT.md`).
 
 ## Wands (`Wand Module/`)
 
@@ -10,6 +10,11 @@
 - **Don't use `send_to()`:** it reports success even when nobody answered.
 - **No change** to `main.py` or `espnow_manager.py`. Wands without the library get bar messages as `"raw"` and existing games ignore them.
 - **Reflash** every wand that should use the bar.
+- **Splat tags are retired:** the bar assigns Splats itself. The places that still handle `splat-<address>` tags are listed in Knowledge Sync's `knowledge-sync-splat-tags.md`; the bar needs none of them.
+
+## Icon display (`Stations/IconDisplay/`)
+
+- **May ask the bar for Splats, like a wand.** It needs its own copy of `lib/splat_bar.py`, and `main.py` must stay clear of the same "stop" list as the wand's. Its code is not checked for this yet.
 
 ## Broadcast Dial, Box and CrowPanel
 
@@ -27,7 +32,7 @@ Teacher App plans that its device list accepts unknown device types, and nothing
 
 - **`js/roles.js`:** a `bar` role: suffix `_bar`, hub type `splat_bar`, `play(bar)`.
 - **`js/upload.js`:** check the new signature, a 20 KB limit, and refuse `time.sleep`, bare `except:`, `soundOff` and `allTasksOff`. Reserve every `bar_` message type.
-- **`js/splat/splatGameCheck.js`:** allow the wand's `splat_bar` library. The old companion checks don't apply to the bar.
+- **`js/splat/splatGameCheck.js`:** allow the `splat_bar` library in wand and icon display games. The old companion checks don't apply to the bar.
 - **`js/chat.js`:** the Splat setting goes from 4 to 12, and wands need more than 4.
 - **`js/distribute.js`, `js/hardware.js`, `index.html`, `app.js`:** the new device, its icon and tab, Splat counts.
 - **Knowledge files:** a new `devices/bar.md` from `GAMES.md`, relay use in `devices/wand.md`, bar patterns in `game_patterns.md`, and `platform.md` (reserved types).
@@ -48,7 +53,7 @@ Teacher App plans that its device list accepts unknown device types, and nothing
 | `bar_lights.py` | Small: the "matching" flag now shows a holder's Splats |
 | `bar_link.py` | Small: packing of `CMD` is not written yet |
 | `bar_nfc.py`, `bar_watchdog.py` | None. Bug Review's findings B1-B8 are fixed |
-| `SPLAT_BAR_BT` firmware | None |
+| `SPLAT_BAR_BT` firmware | None. The built file is in `firmware/` |
 
 ## Old companion code the bar uses
 
@@ -69,7 +74,6 @@ The shared files are unchanged. `bar_splats.py` does these things its own way:
 | Tries a lost Splat blindly, up to 20 s at a time, while others wait | Connects only to one it has just heard, 2 s at most |
 | Finds a failed connect by the Splat's address. The stack reports an empty address, so the link waits for its own timer (10.5 s) | Remembers whose connect was running |
 | A connect that completes just after it was given up is not closed | Closes it |
-
 | An error in the Bluetooth callback stops it for good, for example on a malformed advert (`REVIEW.md` S2) | Catches and counts it |
 | A note's stop can go into a dead connection (S3) | Stops the last note again after a reconnect |
 | A refused subscribe leaves a Splat that lights up but reports no press (S9) | Drops that connection and connects again |

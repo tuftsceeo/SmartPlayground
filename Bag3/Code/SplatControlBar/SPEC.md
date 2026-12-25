@@ -1,10 +1,10 @@
 # Splat control bar: spec
 
-**NOT VERIFIED ON HARDWARE.** The one design document for the bar (session: Splat Bar). Started from `9b3310b1`. The two-mode design was **approved by the user on 2026-12-24**. *Est.* marks unmeasured numbers.
+**NOT VERIFIED ON HARDWARE.** The one design document for the bar (session: Splat Bar). Started from `9b3310b1`. The two-mode design was **approved by the user on 2026-12-24**, and the broker rules in section 3 were set the same day. *Est.* marks unmeasured numbers.
 
 - **Built, tested off-device only** (`lib/`, `games/`, `tests/`): lights, knob, card reader, serial link, watchdog, a draft game, and 4 Splats on one board.
-- **Ready for real Splats:** [bench/README.md](bench/README.md).
-- **Not built:** 12 spots, the relay, both main programs, the other bench scripts.
+- **Ready for you to run:** 4 real Splats ([bench/README.md](bench/README.md)), and how many one C6 holds ([bench/LINK_LIMIT.md](bench/LINK_LIMIT.md)).
+- **Not built:** 12 spots in the bar itself, the relay, both main programs, two bench scripts. **They wait for the 12-Splat result:** if it fails, the hardware changes.
 
 **Wiring:** use only GPIO22/23 for I2C (the icon display's code tries GPIO16, the bar's UART). The driver board's Grove LED output is also GPIO23: leave it empty.
 
@@ -27,12 +27,13 @@
 
 ## 2. Two modes
 
-| | Bar game | Relay |
+| | Bar game | Relay (the default) |
 |---|---|---|
+| For | Whole-class broadcast games, up to 12 Splats | Smaller games |
 | When | A bar game was started | Any time no bar game runs |
 | Runs on the bar | One `<slug>_bar.py` for all Splats ([GAMES.md](GAMES.md)) | No game: the bar passes on commands and presses |
-| Wands | None, or any number, with roles | Wand game asks for Splats |
-| Who decides | The bar | The wand game |
+| Wands | None, or any number, with roles | A wand or icon display asks for Splats |
+| Who decides | The bar | The game on the device that asked |
 
 - **No mode switch.** Starting a bar game frees every relay Splat first. A request during a bar game is refused with `game`. "Stop" or a 2 s hold ends either, and frees every relay Splat.
 - **Network:** the bar is one device of kind `splat_bar`. It gets games from a Dial or Box like other devices.
@@ -40,6 +41,8 @@
 **Bar games with wands.** A wand sends `bar_in` every 2 s with its role. If the role is wrong or missing, the bar answers with `bar_role`. The bar sends the game's state in `bar_game` at each change and every second. Wands send `bar_say`, numbered, and repeat it until `bar_game` shows its number. So a lost message or a restarted wand is corrected within about 2 s, and the bar knows the count.
 
 ## 3. Relay
+
+**The bar is a broker** (user, 2026-12-24). The whole bar is assigned, never single Splats, so there are **no Splat tags**. A wand or icon display asks for, say, 4 Splats. If 4 are free, the bar assigns them and passes messages between them and that wand or group. If not, it says so, and the game that asked is told. Below, "wand" also means an icon display that asks.
 
 Every message also carries the bar's address `b` and, once claimed, the class label `cls`. Max 240 bytes.
 
@@ -122,9 +125,9 @@ Both run at 100 kHz, untested together. The bar starts a card search, then asks 
 
 **The limit**
 
-**Stock MicroPython v1.28.0 stops at 4** [1], and so does our driver. Its ESP-IDF allows **up to 70 on the C6**, and Espressif's example log shows 14 [3]. **Two modes, set by `SPLAT_LIMIT`:** 4 on stock firmware (the default, for testing the rest first) and 12 on custom firmware. The custom build compiles; it has not run on a board. Steps: [BUILD_FIRMWARE.md](BUILD_FIRMWARE.md).
+**Stock MicroPython v1.28.0 stops at 4** [1], and so does our driver. Its ESP-IDF allows **up to 70 on the C6**, and Espressif's example log shows 14 [3]. **Two modes, set by `SPLAT_LIMIT`:** 4 on stock firmware (the default, for testing the rest first) and 12 on custom firmware. The custom build is in `firmware/`; it has not run on a board. Steps: [BUILD_FIRMWARE.md](BUILD_FIRMWARE.md).
 
-**Biggest unknown: more than 4 on one C6.** What could make 12 impossible: radio time (button checks alone are 80 writes a second), reconnects that starve live links, or the Splats' own timing limits. We have never run more than 4. Memory looks fine: about 26 KB (*est.*) of 144 KB free. **Fallback:** limit the bar to what the bench test holds, or add a third C6 on main's D8/D9 for 6 + 6 on custom firmware.
+**Biggest unknown: more than 4 on one C6.** What could make 12 impossible: radio time (button checks alone are 80 writes a second), reconnects that starve live links, or the Splats' own timing limits. We have never run more than 4. Memory looks fine: about 26 KB (*est.*) of 144 KB free. **Test before anything else is built:** [bench/LINK_LIMIT.md](bench/LINK_LIMIT.md), with what the source says about each limit and the fallbacks (first choice: a second Bluetooth C6, 6 + 6).
 
 ## 7. Memory on the main C6
 

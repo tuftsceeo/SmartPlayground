@@ -11,7 +11,22 @@
 
 Don't use `ESP32_GENERIC_C6` on either board: it puts a prompt on the pins of the serial link.
 
-The build is the stock Seeed board plus two settings, in `firmware/SPLAT_BAR_BT/sdkconfig.splat12`: `CONFIG_BT_NIMBLE_MAX_CONNECTIONS=12` and `CONFIG_BT_NIMBLE_GATT_MAX_PROCS=12`. Both are 4 in stock MicroPython.
+**The built file is `firmware/splat_bar_bt_12link_v1.28.0.bin`,** so you only need the build steps to change something. To test it on a spare C6, with a backup first: [bench/LINK_LIMIT.md](bench/LINK_LIMIT.md).
+
+- **SHA-256:** `c59e5ba7b14f5be133dbe951dafc618557ec97e5b0cefc0b79072a43d4db9b98`
+- **Made from:** MicroPython v1.28.0 (`e0e9fbb1`), ESP-IDF v5.5.1 (`fcae3288`), 2026-12-25. 1931520 bytes, written at address 0.
+- **It calls itself** `v1.28.0-dirty`, because of the `mdns` change at the end of this file.
+
+The build is the stock Seeed board plus four settings, in `firmware/SPLAT_BAR_BT/sdkconfig.splat12`:
+
+| Setting | Stock | Here |
+|---|---|---|
+| `CONFIG_BT_NIMBLE_MAX_CONNECTIONS` | 4 | 12 |
+| `CONFIG_BT_NIMBLE_GATT_MAX_PROCS` | 4 | 12 |
+| `CONFIG_BT_LE_CONN_RESERVED_MEMORY_COUNT` | 2 | 12 |
+| `CONFIG_BT_NIMBLE_MSYS_1_BLOCK_COUNT` | 24 | 50 |
+
+The first is the limit itself. The other three are precautions.
 
 ## Build
 
@@ -42,10 +57,10 @@ On macOS or Linux, with git, cmake, ninja and Python 3 installed. Use a folder w
    make BOARD=SPLAT_BAR_BT BOARD_DIR="$REPO/Bag3/Code/SplatControlBar/firmware/SPLAT_BAR_BT"
    ```
 
-4. Check that both settings took. Each line must end in 12:
+4. Check that the settings took: 12, 12, 12 and 50. If you built before, delete `build-SPLAT_BAR_BT` first, or the old values stay:
 
    ```bash
-   grep -E "NIMBLE_MAX_CONNECTIONS|GATT_MAX_PROCS" build-SPLAT_BAR_BT/sdkconfig
+   grep -E "BT_NIMBLE_MAX_CONNECTIONS|GATT_MAX_PROCS|CONN_RESERVED|MSYS_1_BLOCK_COUNT" build-SPLAT_BAR_BT/sdkconfig
    ```
 
 The result is `build-SPLAT_BAR_BT/firmware.bin`.
@@ -75,6 +90,6 @@ Follow `HARDWARE_PROTOCOL.md` and `docs_and_design/tests_and_notes/2026-12-16-fl
 
 ## What was tested
 
-- **Built:** the `make` commands of step 3 ran to the end on Linux on 2026-12-24, and step 4 showed 12 for both settings. The firmware file is 1.9 MB.
+- **Built:** the `make` commands of step 3 ran to the end on Linux on 2026-12-25, step 4 showed all four values, and esptool found the checksum and hash of the image valid.
 - **Built differently there:** ESP-IDF's installer could not reach Espressif's servers, so its Python packages came from PyPI and the `mdns` 1.1.0 component from Espressif's GitHub.
 - **Not tested:** `install.sh` and `export.sh` as written, macOS, every install step, and whether the C6 holds 12 Splats.

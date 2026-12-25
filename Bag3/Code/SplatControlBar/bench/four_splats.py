@@ -60,29 +60,32 @@ def mpremote(port, *args, resume=True, timeout=60):
     return p.stdout
 
 
-def prepare(port, external):
+def prepare(port, external, files=(), start=None):
+    """files: more files for the C6. start: what runs there instead of the last two lines of c6_boot.py."""
     out = mpremote(port, "exec", "import os; print('SB', os.uname().release, '|', "
                                  "os.uname().machine, '|', os.listdir('/'))")
     m = re.search(r"SB (\S+) \| (.*?) \| (.*)", out)
     if not m:
         raise BenchError(f"Unexpected answer from the board: {out!r}")
-    release, machine, files = m.groups()
+    release, machine, there = m.groups()
     print(f"Board: {machine}, MicroPython {release}")
     if "C6" not in machine:
         raise BenchError("This is not an ESP32-C6. Nothing was changed.")
     if release != "1.28.0":
         raise BenchError("The bench needs MicroPython v1.28.0 (v1.29.0 holds only 2 Splats). "
                          "Nothing was changed.")
-    if "'main.py'" in files:
+    if "'main.py'" in there:
         raise BenchError("This board has its own main.py, which would use the radio too. "
                          "Use a XIAO C6 with only MicroPython on it. Nothing was changed.")
-    if f"'{ON_BOARD[1:]}'" not in files:
+    if f"'{ON_BOARD[1:]}'" not in there:
         mpremote(port, "exec", f"import os; os.mkdir('{ON_BOARD}')")
-    mpremote(port, "fs", "cp", *FILES, f":{ON_BOARD}/")
+    mpremote(port, "fs", "cp", *FILES, *files, f":{ON_BOARD}/")
     with open(os.path.join(HERE, "c6_boot.py"), encoding="utf-8") as f:
         boot = f.read()
     if external:
         boot = boot.replace("ANTENNA = 0", "ANTENNA = 1")
+    if start:
+        boot = boot[:boot.index("import c6_four")] + start
     mpremote(port, "reset", resume=False)
     with tempfile.TemporaryDirectory() as d:
         path = os.path.join(d, "boot.py")
@@ -265,8 +268,7 @@ class Bench:
                    f"{what} the same color as before (you said)")
 
     def run(self, sleep=True):
-        if not self.wait(lambda: self.info, limit=1) and not self.info:
-            raise BenchError("The program on the C6 did not start.")
+        self.wait(lambda: self.info or self.t, limit=1)     # its first line can be missed
         print("\n1. JOINING. Touch nothing but what is asked.")
         for n in range(4):
             if len(self.up) <= n:

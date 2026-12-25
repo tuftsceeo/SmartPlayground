@@ -1,3 +1,8 @@
 # Stock MicroPython sets 4 connections (boards/sdkconfig.ble); GATT procs default to 4.
 CONFIG_BT_NIMBLE_MAX_CONNECTIONS=12
 CONFIG_BT_NIMBLE_GATT_MAX_PROCS=12
+# Precautions, not proven needed. Defaults: 2 and 24.
+# Take the memory of all 12 connections at start, not when the heap is in pieces.
+CONFIG_BT_LE_CONN_RESERVED_MEMORY_COUNT=12
+# Buffers for messages, shared by all connections.
+CONFIG_BT_NIMBLE_MSYS_1_BLOCK_COUNT=50

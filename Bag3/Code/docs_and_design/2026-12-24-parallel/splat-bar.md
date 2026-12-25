@@ -1,12 +1,14 @@
 # Status note: Splat Bar
 
-**Session:** Splat Bar. **Branch:** `claude/splat-control-bar`. **Updated:** 2026-12-24.
+**Session:** Splat Bar. **Branch:** `claude/splat-control-bar`. **Updated:** 2026-12-25.
 **NOT VERIFIED ON HARDWARE.** Files: `Bag3/Code/SplatControlBar/`. Design: its `SPEC.md`.
 
 ## Done
 
 - Two-mode design approved by the user.
 - Part 1: up to 4 Splats on one C6 with stock firmware (`lib/bar_splats.py`). Simulated only: Splats asleep at the start, dropping out in play, and returning to their own spots.
+- **12 connections on one C6, the risk to settle first:** firmware built, and a bench that finds the limit with real or pretend Splats: `bench/LINK_LIMIT.md`. Simulated only, nothing flashed.
+- `SPEC.md` and `CHANGES_NEEDED.md` corrected: the bar is a broker, no Splat tags, icon displays may ask too.
 - Bench script for real Splats: `bench/README.md`. Not run yet.
 - Bug Review's Splat Bar findings (`8f889c57`): B1-B8 fixed, each with a test that failed before, except B8 (shell commands). D2-D5, D7, D8 are now in `SPEC.md`. D1 waits for the user, D6 is in `CHANGES_NEEDED.md`.
 - Its Splat driver findings (`6546992e`): S2, S3, S8, S9, S10 are handled in `lib/bar_splats.py`; the shared driver is unchanged. S4 and S5 stay as they are.
@@ -14,12 +16,14 @@
 
 ## Next
 
-- **Waiting for the user:** the bench run, then "continue".
+- **Waiting for the user:** the 12-connection run, the 4-Splat run, D1, then "continue".
+- If 12 fails: a second Bluetooth board, before any more of the bar is built.
 - Then part 2: a bar game must drop presses made while it loads (S1). 12 spots, relay, both main programs, three more bench scripts.
 
 ## Needs from others
 
-- **Splat Testing:** nothing to do. If you run `bench/four_splats.py`, please push its `runs/` folder.
+- **Systems engineer (#splat-button-bar):** if one C6 cannot hold 12: is there room and power in the case for a second Bluetooth XIAO C6, with main D8/D9 as its serial link and D10 to its EN pad?
+- **Splat Testing:** nothing to do. If you run a script in `bench/`, please push its `runs/` folder.
 - **Bug Review:** please review `lib/bar_splats.py`, `bench/` and the new knob filter in `lib/bar_knob.py`. All are newer than `b85685ea`.
 - **Wand, Dial, Box, CrowPanel, Simulator (no owner):** the lists in `CHANGES_NEEDED.md`. Nothing is needed before part 2.
 - **Splat companions (no owner):** two faults read in the shared hub and one in the card reader (O1), last section of `CHANGES_NEEDED.md`.
@@ -28,6 +32,7 @@
 
 | Item | State |
 |---|---|
+| Splat tags | Retired. The bar assigns Splats itself |
 | Device type `splat_bar` | Designed, not finished |
 | Game file `<slug>_bar.py`, `play(bar)` | Draft template and one example, simulated only |
 | Bar game messages `bar_in`, `bar_role`, `bar_game`, `bar_say` | Designed, not coded for wands |

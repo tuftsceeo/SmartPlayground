@@ -5,6 +5,6 @@
 - How to write a bar game: `GAMES.md`. Bar games follow `games/template_bar.py`.
 - Shared code used from here, not copied: `../SplatCompanions/lib/`. After a change there, run `tests/test_*.py` here.
 - Every setting: `lib/bar_config.py`. Both boards and the bench scripts load it.
-- Bench scripts and their results: `bench/README.md`.
+- Bench scripts and their results: `bench/README.md`, `bench/LINK_LIMIT.md`.
 - Custom firmware: `BUILD_FIRMWARE.md` and `firmware/`.
 - Status and open needs: `../docs_and_design/2026-12-24-parallel/splat-bar.md`.

@@ -1,5 +1,7 @@
 # Splat Bar bench: four Splats on one C6
 
+**The other bench, how many Splats one C6 holds: [LINK_LIMIT.md](LINK_LIMIT.md).**
+
 **NOT VERIFIED ON HARDWARE.** Run only against made-up Splats so far (`tests/test_bench.py`).
 
 **Question:** do sleeping, lost and returning Splats come back to their own spot during play, without slowing the others?

@@ -90,9 +90,11 @@ class Usb:
 
 
 class Tester:
+    Bar = Watched
+
     def __init__(self, usb=None):
         self.usb = usb or Usb()
-        self.bar = Watched()
+        self.bar = self.Bar()
         now = time.ticks_ms()
         self.heard = self.second = self.last = now
         self.slowest = 0
@@ -160,7 +162,7 @@ class Tester:
         while bar.changes:
             spot, what = bar.changes.pop(0)
             if what != "lost":
-                bar.splats[spot].color(COLORS[spot])
+                bar.splats[spot].color(COLORS[spot % 4])
                 self.seen.discard(spot)
             bar.answers[spot][0] = None
             self.waiting = [w for w in self.waiting if w[1] != spot]
@@ -187,7 +189,7 @@ class Tester:
                 self.waiting = [x for i, x in enumerate(self.waiting) if i > at or x[1] != spot]
                 break
         self.usb.write(f"P {now} {spot} {down} {wait}")
-        self.bar.splats[spot].color("turnwhite" if down else COLORS[spot])
+        self.bar.splats[spot].color("turnwhite" if down else COLORS[spot % 4])
 
     def each_second(self, now):
         self.second = now
