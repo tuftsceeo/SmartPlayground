@@ -92,6 +92,12 @@ Not run on hardware. The copy steps were checked against a simulated board. Run 
 PORT=/dev/cu.usbmodemXXXX
 ```
 
+Once per computer (`deploy.py` checks the precompiled files with it):
+
+```bash
+python3 -m pip install --user mpy-cross==1.28.0.post2
+```
+
 Back up (use a new folder name each time):
 
 ```bash
