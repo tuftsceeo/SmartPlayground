@@ -4,7 +4,7 @@ The merged teacher app: make, send and run Bag3 games in one place. Beta; not us
 
 - **Started as a copy** of `ChatBroadcast/` at design-2 `16d69238`. ChatBroadcast is unchanged and still works. Left out of the copy: `bak/`, the Illustrator (`.ai`) sources and `design-2-progress.md`.
 - **Plan and status:** `docs_and_design/2026-12-24-parallel/teacher-app-plan.md` and `teacher-app.md`.
-- **Stage 1, the hub connection:** refresh, unplug, replug and a second tab recover.
+- **Hub connection:** `js/hubConnection.js` owns the port and its state; screens subscribe with `app.hub.on()` and never open a port. Refresh, unplug, replug and a second tab recover. Tested with a pretend hub only.
 
 ## Open it
 

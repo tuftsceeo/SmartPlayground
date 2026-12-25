@@ -725,6 +725,7 @@ export class DistributeOverlay {
     try {
       await scanLeavingCardScreen((cmd) => this.device.sendCmd(cmd));
     } catch (e) {
+      if (this._lost) return;   // the cable came out: linkChanged() has said so
       this.state.endScan();
       this._setStatus(isNotServing(e) ? CARD_SCREEN_TEXT
         : isSimple() ? "Scan failed." : `Scan failed: ${e.message}`);

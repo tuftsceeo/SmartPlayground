@@ -2760,6 +2760,7 @@ class App {
             if (errEl) errEl.textContent = problem;
             return;
         }
+        if (this.link.state === 'live') { toast('Connected.'); return; }
         const picked = kind === 'wand' ? 'wand' : 'teacher hub'; // it has not said what it is yet
         toast(this.pendingSendAfterConnect
             ? `Connected — waking up the ${picked}, then we will send…`

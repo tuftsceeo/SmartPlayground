@@ -144,7 +144,7 @@ export class HubConnection {
         this.setLinkState('opening');
         try {
             await this.device.connect();
-            this.setLinkState('waiting');
+            this._awaitHub();
             return null;
         } catch (e) {
             dbgError('device', `device.connect() rejected: ${e.message}`, e);
@@ -153,6 +153,13 @@ export class HubConnection {
             this.setLinkState('idle');
             return text;
         }
+    }
+
+    /** The port is open: wait for the hub's first message, unless it came while opening. */
+    _awaitHub() {
+        if (this.link.state === 'live') return false;
+        this.setLinkState('waiting');
+        return true;
     }
 
     /** The teacher's own Disconnect or Cancel: nothing reconnects by itself after it. */
@@ -185,8 +192,7 @@ export class HubConnection {
         if (!this.device.adapter?.loadSavedPortInfo?.()) return;
         try {
             if (await this.device.reconnect()) {
-                this.setLinkState('waiting');
-                this._notice(`Reconnected — waking up the ${this.hubShort()}…`);
+                if (this._awaitHub()) this._notice(`Reconnected — waking up the ${this.hubShort()}…`);
                 return;
             }
         } catch (e) {
@@ -450,8 +456,7 @@ export class HubConnection {
             if (await this.device.reconnect()) {
                 this._clearRebootTimer();
                 this._reconnectAttempts = 0;
-                this.setLinkState('waiting');
-                this._notice(`Reconnected — waking up the ${this.hubShort()}…`);
+                if (this._awaitHub()) this._notice(`Reconnected — waking up the ${this.hubShort()}…`);
             } else if (this.device.adapter?.lastOpenError) {
                 dbg('device', 'tryAutoReconnect(): the port refused to open — trying again shortly');
                 setTimeout(() => this.tryAutoReconnect(), this.limits.reopenRetry);

@@ -252,7 +252,9 @@ export const NEARBY_WANDS = [
  * (the port picker never returns) or "hub" (a teacher hub answers).
  * __hub.stall names a command that gets no answer; __hub.log has every one.
  * __hub.pickFails makes the port picker
- * return nothing, __hub.unplug() pulls the cable.
+ * return nothing, __hub.unplug() pulls the cable, __hub.plug() puts it back.
+ * As in Chrome: opening an open port fails, and so does opening one that
+ * another tab holds.
  * __hub.opens counts port openings since the page loaded. A picked hub stays
  * granted after a reload, as in Chrome.
  */
@@ -276,7 +278,7 @@ function installFakes({ serial, games, wands, hostId, storage }) {
     }
     let out = null, buf = "", timer = null;
     const hub = { stall: null, log: [], opens: 0, games: structuredClone(games), wands, active: games[0]?.slug,
-        pickFails: false,
+        pickFails: false, plugged: true,
         writes: { GO: 1, FREEZE: 1 } };
     window.__hub = hub;
     hub.emit = (o) => out?.enqueue(new TextEncoder().encode(JSON.stringify(o) + "\n"));
@@ -284,8 +286,17 @@ function installFakes({ serial, games, wands, hostId, storage }) {
         clearInterval(timer);
         const pulled = out;
         out = null;
+        hub.plugged = false;
+        letGo();
+        fire("disconnect");
         pulled?.error(new DOMException("The device has been lost.", "NetworkError"));
     };
+    hub.plug = () => { hub.plugged = true; fire("connect"); };
+    const HELD = "test.portHeldBy", tab = String(Math.random());
+    const letGo = () => { if (localStorage.getItem(HELD) === tab) localStorage.removeItem(HELD); };
+    window.addEventListener("pagehide", letGo);   // Chrome closes a page's ports with it
+    const on = { connect: [], disconnect: [] };
+    const fire = (type) => { for (const cb of on[type]) cb({ target: port }); };
     const answers = {
         identify: () => ({ type: "identity", device: "broadcast_dial", version: "1.4.2", fleet: 1, upload: 1,
             nfc: true, host_id: hostId }),
@@ -318,6 +329,9 @@ function installFakes({ serial, games, wands, hostId, storage }) {
         setSignals: async () => {},
         addEventListener() {}, removeEventListener() {},
         async open() {
+            if (this.readable) throw new DOMException("The port is already open.", "InvalidStateError");
+            if ((localStorage.getItem(HELD) || tab) !== tab) throw new DOMException("Failed to open serial port.", "NetworkError");
+            localStorage.setItem(HELD, tab);
             hub.opens++;
             this.readable = new ReadableStream({ start(c) { out = c; } });
             this.writable = new WritableStream({ write(chunk) {
@@ -331,17 +345,18 @@ function installFakes({ serial, games, wands, hostId, storage }) {
             } });
             timer = setInterval(() => hub.emit({ type: "heartbeat" }), 1000);
         },
-        async close() { clearInterval(timer); out = null; this.readable = this.writable = null; },
+        async close() { clearInterval(timer); out = null; this.readable = this.writable = null; letGo(); },
     };
     Object.defineProperty(navigator, "serial", { configurable: true, value: {
-        getPorts: async () => sessionStorage.getItem("test.portGranted") ? [port] : [],
+        getPorts: async () => hub.plugged && sessionStorage.getItem("test.portGranted") ? [port] : [],
         requestPort: () => {
             if (serial !== "hub") return new Promise(() => {});
             if (hub.pickFails) return Promise.reject(new DOMException("No port selected by the user.", "NotFoundError"));
             sessionStorage.setItem("test.portGranted", "1");
+            hub.plugged = true;
             return Promise.resolve(port);
         },
-        addEventListener() {}, removeEventListener() {},
+        addEventListener(type, cb) { on[type]?.push(cb); }, removeEventListener() {},
     } });
 }
 
@@ -356,10 +371,12 @@ function installFakes({ serial, games, wands, hostId, storage }) {
  *   unlock    false leaves the magic code pop-up open
  *   web       true loads the real Google Fonts and the Icon Maker's two scripts
  *   viewport  default 1440x900
+ *   esm       "blocked" or "hangs": the code editor's site refuses, or never answers
+ *   ctx       a context to open another tab in
  *   pyodide   folder from pyodideDir(); without it the simulator cannot start
  */
 export async function openApp(browser, o) {
-    const ctx = await browser.newContext({ viewport: o.viewport || { width: 1440, height: 900 },
+    const ctx = o.ctx || await browser.newContext({ viewport: o.viewport || { width: 1440, height: 900 },
         deviceScaleFactor: 1, reducedMotion: "reduce" });
     const page = await ctx.newPage();
     const app = new App(page, o);
@@ -378,6 +395,8 @@ export async function openApp(browser, o) {
             const body = await readFile(join(SERVE_ROOT, "TeacherApp/js/app.js"), "utf8");
             return route.fulfill({ contentType: "text/javascript", body: `${body}\nwindow.__app = app;\n` });
         }
+        if (url.includes("esm.sh/") && o.esm === "blocked") return route.abort();
+        if (url.includes("esm.sh/") && o.esm === "hangs") return;
         if (url.includes("esm.sh/")) return route.fulfill({ contentType: "text/javascript", body: CM_STUB });
         if (url.includes("encrypted_key.txt")) return route.fulfill({ contentType: "text/plain", body: xorB64(FAKE_KEY, PASS) });
         if (url.startsWith("https://api.anthropic.com/v1/messages")) return app._answer(route);
