@@ -127,7 +127,7 @@ await t("wand-only game sending display station-mode show passes", () => {
 });
 
 await t("wand-only game sending display station-mode dance passes", () => {
-  assert.deepEqual(gameFilesProblems({ wand: `${WAND}    enow.broadcast({"type": "dance", "s": ["star", "heart"]})\n` }), []);
+  assert.deepEqual(gameFilesProblems({ wand: `${WAND}    enow.broadcast({"type": "dance", "s": ["jump", "spin"]})\n` }), []);
 });
 
 await t("wand-only game sending an unread made-up type is still refused", () => {

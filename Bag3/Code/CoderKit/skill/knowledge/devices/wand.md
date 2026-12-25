@@ -4,9 +4,9 @@
 
 A handheld wand each child holds: a 5×5 grid of colored lights on the front, a piezo speaker, a
 button, a vibration motor, an accelerometer (senses tilting, shaking and jumping), and an NFC reader
-that reads cards tapped against it. Every wand has both the piezo speaker and the vibration motor.
+that reads tags tapped against it. Every wand has both the piezo speaker and the vibration motor.
 People call either one "the buzzer": in code, `buz` is the piezo speaker (sound) and the vibration
-motor is pin 21 (felt in the hand). Board: Seeed XIAO ESP32-C6, MicroPython v1.27. Several wands can
+motor is pin 21 (felt in the hand). Board: Seeed XIAO ESP32-C6, MicroPython v1.28. Several wands can
 play at once; each runs its own copy of the game.
 
 It has **no screen**. The piezo speaker plays tones, beeps and simple one-note-at-a-time tunes; it
@@ -24,21 +24,23 @@ The wand calls a game with exactly seven arguments, in this order:
 def play(nfc, leds, buz, accel, i2c, enow, batt=None):
 ```
 
-Write all seven, even if the game uses only some. A shorter signature crashes at launch with
-`TypeError`. Never add an eighth parameter: the wand refuses games that declare `SPLATS_LOCAL`,
-`SPLAT_HOST`, `SPLATS_MIN` or `PLAYERS_MIN`. (The icon display has a different signature; never use it.)
+Write all seven, even if the game uses only some. With fewer than six the game does not
+start (three red X). An eighth would always be `None`. Never declare `SPLATS_LOCAL`, `SPLAT_HOST`,
+`SPLATS_MIN` or `PLAYERS_MIN`: the wand refuses the game. (The icon display has a different signature; never use it.)
 
 | Argument | What it is | Notes |
 |---|---|---|
-| `nfc` | PN532 card reader, already started | Wrap it: `reader = NfcReader(nfc, COMMANDS)` |
+| `nfc` | PN532 tag reader, already started | Wrap it: `reader = NfcReader(nfc, COMMANDS)` |
 | `leds` | the 5×5 light grid (`Leds`) | Already built |
 | `buz` | the piezo speaker (`Buzzer`): tones and beeps | Already built. Not the vibration motor |
-| `accel` | accelerometer (`LIS2DW12`, ±4 g, 100 Hz) | **May be `None`** — guard with `if accel:` |
+| `accel` | accelerometer (`LIS2DW12`, ±4 g, 100 Hz) | Never `None`, but a read can fail with `OSError`: use `try`, as in the template |
 | `i2c` | the shared I2C bus | Rarely needed; never change its speed |
 | `enow` | ESP-NOW manager, already started | Never `None`; poll every loop |
-| `batt` | battery gauge (`MAX17048`) | **May be `None`** — guard with `if batt:` |
+| `batt` | battery gauge (`MAX17048`) | A read can fail with `OSError`: use `try` |
 
-Never create another `ESPNowManager`, `Leds`, `Buzzer`, `PN532` or I2C bus inside a game.
+Never create another `ESPNowManager`, `Leds`, `Buzzer`, `PN532` or I2C bus inside a game. Never use
+`Pin.irq`, `machine.Timer` or `enow.set_status_provider`, and never keep an argument of `play()` in a
+module-level variable: they outlive the game and break the next one.
 
 ## Canonical template
 
@@ -62,8 +64,8 @@ from leds import OFF, RED, GREEN, BLUE, YELLOW, SHAPE_HEART, SHAPE_STAR, MINT
 GAME_ICON = (SHAPE_STAR, MINT)   # start signature: unique shape + color for this game
 
 _EXIT_TAGS = exit_tags_excluding("your_game")
-COMMANDS = _EXIT_TAGS            # add this game's own cards: _EXIT_TAGS | {"red", "blue"}
-NFC_EVERY = 10                   # read cards every N loops (~0.5 s)
+COMMANDS = _EXIT_TAGS            # add this game's own tags: _EXIT_TAGS | {"red", "blue"}
+NFC_EVERY = 10                   # read tags every N loops (~0.5 s)
 LOOP_MS = 50
 
 
@@ -86,9 +88,12 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None):
             if msg_type in ("stop", "start_game"):
                 return
 
-            # 2. Cards, every NFC_EVERY loops
+            # 2. Tags, every NFC_EVERY loops
             if frame % NFC_EVERY == 0:
-                cmd, uid = reader.read_command(timeout=100)
+                try:
+                    cmd, uid = reader.read_command(timeout=100)
+                except OSError:           # reader hiccup: try again next time
+                    cmd = uid = None
                 if cmd in _EXIT_TAGS:
                     return
                 # elif cmd == "red": ...
@@ -100,10 +105,12 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None):
             btn_was_down = down
 
             # 4. Motion
-            if accel:
+            try:
                 x, y, z = accel.read()
                 strength = math.sqrt(x * x + y * y + z * z)
-                # strength > 1.4 -> shaken; strength < 0.3 -> jumping
+            except OSError:               # sensor not answering: no motion
+                strength = 1.0
+            # strength > 1.4 -> shaken; strength < 0.3 -> jumping
 
             # 5. Game logic and lights here
 
@@ -117,8 +124,10 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None):
 
 ### Lights — `leds`
 
-Import color and shape names from `leds`; they are tuned for the hardware and dim automatically in
-bright rooms. Do not write raw `(r, g, b)` tuples for these colors. A color that arrives in a
+Import color and shape names from `leds`; they are tuned for the hardware. The wand sets
+its brightness once, at power-on: dimmer in a dark room, brighter in a bright one. Everything is
+scaled by it, so indoors a channel below about 20 disappears: never compute faint colors. Do not
+write raw `(r, g, b)` tuples for the named colors. A color that arrives in a
 message from another device may be used as it arrives: `leds.fill(tuple(data["rgb"]))`.
 
 - **Colors:** `OFF RED ROSE ORANGE AMBER YELLOW LIME GREEN TEAL CYAN BLUE INDIGO PURPLE MAGENTA
@@ -130,14 +139,14 @@ message from another device may be used as it arrives: `leds.fill(tuple(data["rg
     SHAPE_QUESTION SHAPE_EXCLAIM SHAPE_PLUS SHAPE_HOUSE SHAPE_TREE SHAPE_FLAME SHAPE_MOON
     SHAPE_RAINDROP SHAPE_FISH SHAPE_BIRD SHAPE_PACMAN SHAPE_INVADER SHAPE_GHOST SHAPE_CHECKERS
     SHAPE_SPIRAL SHAPE_HOURGLASS SHAPE_BULLSEYE SHAPE_PLAY SHAPE_PAUSE SHAPE_POINTER SHAPE_POWER
-    SHAPE_RECTANGLE SHAPE_FASTFORWARD SHAPE_REWIND SHAPE_BORDER SHAPE_HAND SHAPE_SNOWFLAKE`
+    SHAPE_RECTANGLE SHAPE_FASTFORWARD SHAPE_REWIND SHAPE_HAND SHAPE_SNOWFLAKE`
   - Color-table shapes (differ in outline, not only color): `SHAPE_CIRCLE` (filled), `SHAPE_TRIANGLE`,
     `SHAPE_BORDER` (a hollow square), `SHAPE_STAR`
   - Faces: `SHAPE_HAPPY_FACE SHAPE_SAD_FACE SHAPE_ANGRY_FACE SHAPE_NEUTRAL_FACE SHAPE_SL_FACE
     SHAPE_SLEEPY_FACE`
   - Arrows: `SHAPE_ARROW_UP SHAPE_ARROW_DN SHAPE_ARROW_L SHAPE_ARROW_R SHAPE_DIAG_L SHAPE_DIAG_R`
   - Grid parts: `SHAPE_TOP_ROW SHAPE_ROW2 SHAPE_ROW3 SHAPE_ROW4 SHAPE_BOT_ROW SHAPE_LEFT_COL
-    SHAPE_COL2 SHAPE_COL3 SHAPE_COL4 SHAPE_RIGHT_COL SHAPE_BORDER SHAPE_INNER_3x3 SHAPE_CORNERS
+    SHAPE_COL2 SHAPE_COL3 SHAPE_COL4 SHAPE_RIGHT_COL SHAPE_INNER_3x3 SHAPE_CORNERS
     SHAPE_CENTER SHAPE_SLASH_L SHAPE_SLASH_R`
 - **Grid layout:** light index = `row * 5 + col`, 0 at top-left, 24 at bottom-right.
 
@@ -160,9 +169,11 @@ Animations — call every loop with the frame count; bigger `frames_per_step` is
 
 ### Sound — `buz`
 
+Every `buz` call pauses the game while it plays: about 0.3–0.5 s, `celebrate()` 0.6 s, `melody()` 0.9 s.
+
 | Call | Sound |
 |---|---|
-| `buz.beep(freq, ms)` | One tone (pauses the game while it plays). C4=262, E4=330, G4=392, A4=440, C5=523, E5=659, G5=784, C6=1047 |
+| `buz.beep(freq, ms)` | One tone. C4=262, E4=330, G4=392, A4=440, C5=523, E5=659, G5=784, C6=1047 |
 | `buz.melody()` | Short rising tune |
 | `buz.confirm()` / `buz.success()` / `buz.celebrate()` | Right answer / success / big win |
 | `buz.start()` / `buz.stop()` | Entering / leaving a mode |
@@ -172,7 +183,8 @@ Animations — call every loop with the frame count; bigger `frames_per_step` is
 ### Shared signals — `import signals`
 
 The built-in games give the same light and sound for the same event, so children learn them once.
-Use these for those events instead of inventing new ones. Each pauses the game for under a second.
+Use these for those events instead of inventing new ones. Each pauses the game for
+about 0.6 s; `win` for about 1.4 s.
 
 | Call | Light + sound | Use for |
 |---|---|---|
@@ -182,11 +194,11 @@ Use these for those events instead of inventing new ones. Each pauses the game f
 | `signals.level_up(leds, buz)` | brief sparkle + `buz.success()` | next level |
 | `signals.win(leds, buz)` | rainbow + `buz.celebrate()` | the end or a win |
 
-### Cards — `NfcReader`
+### Tags — `NfcReader`
 
-- `reader = NfcReader(nfc, COMMANDS)`; `COMMANDS` is every card value the game reacts to, always
+- `reader = NfcReader(nfc, COMMANDS)`; `COMMANDS` is every tag value the game reacts to, always
   including `_EXIT_TAGS`.
-- `cmd, uid = reader.read_command(timeout=100)` returns the card value (or `None`) and the card's
+- `cmd, uid = reader.read_command(timeout=100)` returns the tag's value (or `None`) and the tag's
   unique id. Read only every `NFC_EVERY` loops.
 - To react once per tap, remember the last `uid` and ignore repeats until `uid` is `None` again.
 
@@ -208,7 +220,7 @@ the template) so a button held at start does not count as a press.
 | Lights facing up (lying flat, face up) | `z ≈ -1` |
 | Lights facing down | `z ≈ +1` |
 
-- Shake: `strength > 1.4`. Jump / free fall: `strength < 0.3`. A lean: that axis passes ±0.5.
+- Shake: `strength > 1.4` (the built-in games use 1.15 for a gentle shake, 2.0 for a hard one). Jump / free fall: `strength < 0.3`. A lean: that axis passes ±0.5.
 - "Tilt left" is ambiguous. Pick one meaning (for example "left side down", `y < -0.5`) and say it
   in How to play.
 
@@ -223,11 +235,13 @@ motor = Pin(21, Pin.OUT, value=0)
 motor.value(1); time.sleep_ms(200); motor.value(0)
 ```
 Use it to confirm a tap or success, or as a gentle "not now" for a mistake (like pressing out of
-turn). Keep a vibration under about 4 seconds; long and short buzzes are easy to tell apart.
+turn). Keep a vibration under about 4 seconds; long and short buzzes are easy to tell apart. The
+wand does not switch the motor off when a game ends, so a game that uses it adds `motor.value(0)` to
+its `finally:`.
 
 ### Battery
 
-`if batt: volts, percent = batt.read_all()`
+`volts, percent = batt.read_all()`, inside `try: … except OSError:`. `percent` can read a little over 100.
 
 ## Everyday words → code
 
@@ -247,11 +261,10 @@ turn). Keep a vibration under about 4 seconds; long and short buzzes are easy to
 | "jump" | `strength < 0.3` |
 | "hold it upright" / "turn it upside down" | `x < -0.5` / `x > 0.5` |
 | "lay it flat, lights up" | `z < -0.8` |
-| "tap a card" | `reader.read_command(...)` every `NFC_EVERY` loops |
+| "tap a tag", "tap a card" | `reader.read_command(...)` every `NFC_EVERY` loops |
 | "vibrate", "rumble", "buzz in your hand" | motor on pin 21 |
 | "buzz", "the buzzer" | ask whether it is heard or felt: a sound is `buz`, a feeling is the motor |
 | "show it on the display", "add a point on the big screen" | `enow.broadcast({"type": "<slug>", "from": "wand", "team": "green"})`; the display game draws it |
-| "start / freeze the music" | `enow.broadcast("FD_GO")` / `enow.broadcast("FD_FREEZE")` — plays on the speaker devices |
 
 ## Splats
 
@@ -264,22 +277,25 @@ After the code of a Splat game: `[GAME_SETTINGS: {"splats": 2, "wands": 1}]` (pl
 
 ## Limits and why
 
-- **Read cards only every 10–15 loops.** A read takes 200–500 ms; reading every loop freezes the
+- **Read tags only every 10–15 loops.** A read takes 200–500 ms; reading every loop freezes the
   lights and motion.
-- **Poll `enow` every loop.** Otherwise the teacher cannot switch games.
-- **`flash_color`, `pulse_color`, `fade_shape` and `beep` pause the loop.** Keep them short, or
-  the game feels stuck and misses cards.
+- **Poll `enow` every loop.** Otherwise the teacher cannot switch games and the teacher hub stops
+  seeing the wand.
+- **`flash_color`, `pulse_color`, `fade_shape`, `signals` and every `buz` call pause the loop.** Keep
+  them short, or the game feels stuck and misses tags and messages.
+- **Time things with `time.ticks_ms()`, not by counting loops.** A tag read or a sound makes some loops
+  much longer than `LOOP_MS`.
 - **Only use the imports shown here.** Library files on the wand (`main.py`, `leds.py`, …) are not
   editable from the app.
-- **Keep the file small** (platform size budget). The wand refuses files over 32 KB.
+- **Keep the file small** (platform size budget).
 
 ## Checklist
 
 - [ ] `[DEVICE: wand]` before the block
 - [ ] `def play(nfc, leds, buz, accel, i2c, enow, batt=None):` — all seven
-- [ ] `_EXIT_TAGS = exit_tags_excluding("<slug>")`; game cards unioned into `COMMANDS`
+- [ ] `_EXIT_TAGS = exit_tags_excluding("<slug>")`; game tags unioned into `COMMANDS`
 - [ ] `enow.poll()` every loop; return on `"stop"` / `"start_game"`
-- [ ] Cards read every `NFC_EVERY` loops; return on any `_EXIT_TAGS` card
-- [ ] `accel` and `batt` guarded; `leds.off()` in `finally`
-- [ ] Colors and shapes imported from `leds`; no f-strings
-- [ ] Every card value listed in `[NFC_CARDS: ...]`
+- [ ] Tags read every `NFC_EVERY` loops; return on any `_EXIT_TAGS` tag
+- [ ] `accel` and `batt` reads inside `try`; `leds.off()` (and the motor) in `finally`
+- [ ] Colors and shapes imported from `leds`
+- [ ] Every tag value listed in `[NFC_CARDS: ...]`

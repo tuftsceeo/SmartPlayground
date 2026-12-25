@@ -20,17 +20,20 @@ The practice window runs the game in Pyodide (CPython 3.12) in the browser, not 
   library code for leds, the buzzer, actions, battery, espnow_manager and game_tags runs unchanged.
   A wand game declaring `SPLATS_LOCAL`, `SPLAT_HOST`, `SPLATS_MIN` or `PLAYERS_MIN` is refused, as
   on the wand.
-- **Icon Display:** runs in its own Python, with display_tags, icon_store, shapes and
-  espnow_manager, on a simulated 16x16 matrix. It is called as `play(None, panel, enow)`.
+- **Icon Display:** runs in its own Python, with display_tags, icon_store, shapes, draw16,
+  chart16 and espnow_manager, on a simulated 16x16 matrix. It is called as `play(None, panel, enow)`, so a
+  display game that takes the wand's arguments to read its own tags fails here with a `TypeError` but
+  works on the display. Station mode (`show`, `dance`) is not simulated. A mistake while running shows a
+  red X here; on the display it shows nothing.
 - **Not provided:** any module outside these. Importing one fails at load with
-  `ModuleNotFoundError`.
+  `ModuleNotFoundError`. That is a real problem, because the device does not have the module either.
 - **Splat Companion:** each runs the `[DEVICE: splat]` file in its own Python, called with all
-  eight arguments; `splats` is its one Splat and runs the real splat_api, and `leds` is its 3
-  status lights. `nfc`, `buz` and `accel` do nothing. That is a real problem, because the device does not have the module either.
+  eight arguments; `splats` is its one Splat and runs the real splat_api, and `nfc`, `leds`,
+  `buz` and `accel` do nothing.
 
 ## Inputs the teacher can give
 
-- **Tap a tag:** a chip for each entry in the game's `COMMANDS` / `GAME_COMMANDS`. The tag is held
+- **Tap a tag:** a chip for each entry in the game's `COMMANDS` / `GAME_COMMANDS`, except exit tags and `stop`. The tag is held
   under the reader for 600 ms with a short confirm beep.
 - **Unknown tags:** the simulator passes any tapped text to the game, while the real reader returns
   `None` for text outside `commands`. The simulator also gives no low beep for unknown tags.
@@ -46,7 +49,7 @@ speed, so heavy work that is fine here may be slow on the wand.
 ## Several devices
 
 `[GAME_SETTINGS]` sets the number of wands (1–4) and, for a game with a splat file, of Splats
-(1–4), each with its own companion. Extra wands start as "?" and boot only when clicked. All wands,
+(1–4), each with its own companion. Extra wands start when the window for several devices opens. All wands,
 the Icon Display and the companions share one simulated ESP-NOW channel.
 
 The simulator does not have the Splats' Bluetooth link: a companion's Splat is always connected.

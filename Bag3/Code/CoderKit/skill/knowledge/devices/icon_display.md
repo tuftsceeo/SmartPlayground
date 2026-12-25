@@ -4,10 +4,10 @@
 
 A 16×16 grid of colored lights (256 pixels) that shows one big picture the **whole class** can see
 from across the room. Board: XIAO ESP32-C6. It usually shows what the wands are doing: a team's
-score, whose turn it is, a picture that matches a card.
+score, whose turn it is, a picture that matches a tag.
 
-It has **no buzzer, no motion sensor and no button**. It may have a card reader, used only to leave
-a game.
+It has **no buzzer, no motion sensor and no button**. It may have a tag reader: a game
+can use it, but must also work when there is none.
 
 ## Without a display game: station mode
 
@@ -18,15 +18,17 @@ use the display without writing a display file:
 |---|---|
 | `enow.broadcast({"type": "show", "icon": "frog"})` | that icon (a name from the icon list), for up to 60 s |
 | `enow.broadcast({"type": "show", "text": "12"})` | up to 4 characters: digits, space, `-`, `:`, `.` |
-| `enow.broadcast({"type": "show", "px": [[row, col, [r, g, b]], ...]})` | up to 64 pixels on a dark panel |
-| `enow.broadcast({"type": "dance", "s": ["jump", "spin", "wave", "freeze"]})` | loops the dance, one move every 2 s |
+| `enow.broadcast({"type": "show", "px": [[row, col, [r, g, b]], ...]})` | up to 64 pixels on a dark panel; with more, nothing is shown |
+| `enow.broadcast({"type": "dance", "s": ["jump", "spin", "wave", "freeze"]})` | loops the dance, one move every 2 s, up to 6 moves, for up to 10 minutes. Only these four moves exist |
 
 Never use `"show"` or `"dance"` as a game's own message type. Nothing says which wand sent a
-message. A stop, a card tap or a game on the display ends what station mode shows.
+message, and every display shows the same thing. A stop, a tag tap or a game on the display ends what
+station mode shows.
 
 ## The `play()` contract
 
-The display calls a game with exactly three arguments:
+Use these three arguments, unless children tap the game's own tags on the display (see "A display
+that reads the game's tags" below):
 
 ```python
 def play(nfc, panel, enow):
@@ -40,8 +42,7 @@ def play(nfc, panel, enow):
 
 Never create another `ESPNowManager` or `Matrix`. Two light drivers on one pin fight each other.
 Never keep `panel`, `nfc` or `enow` in a module-level variable or register a callback on `enow`:
-the game is loaded and unloaded each time it is played, and a kept reference holds the whole game
-in memory.
+they outlive the game and break the next one.
 
 ## Canonical template
 
@@ -60,16 +61,15 @@ GAME_ICON = (shapes.SHAPE_STAR, (30, 190, 50))   # SHAPE_STAR, MINT
 _EXIT_TAGS = exit_tags_excluding("your_game")
 COMMANDS = _EXIT_TAGS
 
-IDLE_ICON = "ready_green_check"
+IDLE_ICON = "ready_green_check"   # the app shows this as the game's picture
 IDLE_INTENSITY = 0.12
 ACTIVE_INTENSITY = 0.30
 NFC_EVERY = 12
 LOOP_MS = 40
 
 
-def _show(panel, name, intensity):
+def _show(panel, intensity):
     panel.set_intensity(intensity)
-    icon_store.read_icon(name, into=panel.src)
     panel.draw_bytes(panel.src)
 
 
@@ -79,7 +79,8 @@ def play(nfc, panel, enow):
         panel.set_intensity(ACTIVE_INTENSITY)
         shapes.draw_shape(panel, GAME_ICON[0], GAME_ICON[1])   # start signature, ~1 s
         time.sleep_ms(1000)
-        _show(panel, IDLE_ICON, IDLE_INTENSITY)
+        icon_store.read_icon("ready_green_check", into=panel.src)
+        _show(panel, IDLE_INTENSITY)
         while True:
             frame += 1
 
@@ -88,7 +89,8 @@ def play(nfc, panel, enow):
                 return
             if msg_type == "raw" and isinstance(data, dict):
                 if data.get("type") == "yourmsg":
-                    _show(panel, "whale", ACTIVE_INTENSITY)
+                    icon_store.read_icon("whale", into=panel.src)
+                    _show(panel, ACTIVE_INTENSITY)
 
             if nfc is not None and frame % NFC_EVERY == 0:
                 cmd, _uid = nfc.read_command(timeout=100)
@@ -101,8 +103,74 @@ def play(nfc, panel, enow):
 ```
 
 Set `GAME_ICON` to the same shape and color as the wand file's, writing the color as its RGB
-from the wand's `leds` palette (for example `ORANGE` is `(120, 40, 0)`). Replace `"your_game"` with the game's slug, and `"ready_green_check"` / `"whale"` with icon names from the list
-sent with the request.
+from the wand's `leds` palette (for example `ORANGE` is `(120, 40, 0)`); for `WHITE` and `PINK` use the
+values in the table below instead, or they look wrong on this panel. The display has fewer
+shapes than the wand: it has **no** `SHAPE_CIRCLE`, `SHAPE_TRIANGLE`, `SHAPE_HAND`,
+`SHAPE_SNOWFLAKE`, `SHAPE_HALF`, `SHAPE_DOUBLE` or `SHAPE_REST`, and naming one stops the game
+from loading. Never give a game one of these as its signature; pick another (for example
+`SHAPE_HEART`, `SHAPE_STAR`, `SHAPE_DIAMOND`, `SHAPE_MUSIC`) for the wand and the display alike.
+Replace `"your_game"` and `"yourmsg"` with the game's slug, and `"ready_green_check"` / `"whale"`
+with icon names from the list sent with the request.
+
+## A display that reads the game's tags
+
+The three-argument game sees only exit tags. When children tap the game's **own** tags on the display,
+use the wand's arguments and build the reader in the game. This is a complete game:
+
+```python
+"""
+Animal Show — tap an animal tag on the display to see its picture
+"""
+import time
+
+from nfc_reader import NfcReader
+from display_tags import exit_tags_excluding
+import icon_store
+import shapes
+
+GAME_ICON = (shapes.SHAPE_HEART, (30, 190, 50))
+_EXIT_TAGS = exit_tags_excluding("animal_show")
+COMMANDS = {"whale", "frog"} | _EXIT_TAGS
+
+NFC_EVERY = 6
+LOOP_MS = 40
+
+
+def play(nfc, leds, buz, accel, i2c, enow, batt=None):
+    # leds is the 16x16 panel; buz, accel and batt are None on the display
+    panel = leds
+    reader = NfcReader(nfc, COMMANDS) if nfc is not None else None
+    frame = 0
+    try:
+        panel.set_intensity(0.15)
+        shapes.draw_shape(panel, GAME_ICON[0], GAME_ICON[1])
+        time.sleep_ms(1000)
+        while True:
+            frame += 1
+            msg_type, data, _mac = enow.poll()
+            if msg_type in ("stop", "start_game"):
+                return
+            if reader and frame % NFC_EVERY == 0:
+                cmd, _uid = reader.read_command(timeout=100)
+                if cmd in _EXIT_TAGS:
+                    return
+                if cmd == "whale":
+                    icon_store.read_icon("whale", into=panel.src)
+                    panel.draw_bytes(panel.src)
+                elif cmd == "frog":
+                    icon_store.read_icon("frog", into=panel.src)
+                    panel.draw_bytes(panel.src)
+            time.sleep_ms(LOOP_MS)
+    finally:
+        panel.clear()
+```
+
+- Everything else on this page still applies: `leds` here is the panel, never the wand's 5×5 grid, and
+  never touch `buz` or `accel`.
+- List the tags in `[NFC_CARDS: ...]`.
+- Not every display has a reader. If the game cannot be played without one, say so in the reply.
+- The practice window cannot run this kind of display game yet: say so, and that it needs trying on
+  the display itself.
 
 ## API
 
@@ -110,7 +178,7 @@ sent with the request.
 
 | Call | What it does |
 |---|---|
-| `panel.set_intensity(v)` | Brightness, 0.0–0.50 |
+| `panel.set_intensity(v)` | Brightness, 0.0–0.50, used by the **next** `draw_bytes`, `set_pixels` or `redraw()` |
 | `panel.draw_bytes(src)` | Show 768 bytes: 256 (r, g, b) triples, row by row from the top-left |
 | `panel.set_pixels(triples)` | Change some pixels: `(index, r, g, b)`, index 0–255 |
 | `panel.clear()` | All off |
@@ -133,10 +201,15 @@ icon_store.read_icon("whale", into=panel.src)
 panel.draw_bytes(panel.src)
 ```
 
-Use **only** names from "ICONS CURRENTLY AVAILABLE" sent with the request; the app refuses to send a
-game that names any other. If the game needs a picture that is not in the list, say so and suggest
-the closest one. `read_icon` raises if a name is missing — let it: a display that looks on but
-shows nothing is the hardest failure to spot.
+Use **only** names from "ICONS CURRENTLY AVAILABLE" sent with the request. Always write the
+name as a quoted string directly inside the `read_icon("…")` call, as above: the app checks only
+names written that way, and a name passed in a variable or looked up from a list is not checked.
+If the game needs a picture that is not in the list, say so and suggest the closest one.
+
+A display game that hits a mistake **while running** shows nothing: the panel clears and the
+display goes back to its green ready square, as if no game had started. (Only a game that cannot
+load shows a red X.) So a misspelled icon name, or any other runtime mistake, looks to the teacher
+like a game that never started. Check every name against the list before sending.
 
 ### Live numbers and shapes — `draw16`
 
@@ -150,8 +223,11 @@ draw16.number(panel.src, score, 5, color=(0, 200, 60))   # row 5, centered
 draw16.show(panel)
 ```
 
-- Shapes: `px, get, clear, rect, frame, circle, ellipse, line`. Text: `glyph, text, number,
-  width` (3×5 font: digits, space, `- : .`). Flush: `show(panel)`.
+- Shapes: `px(src, row, col, color)`, `rect` / `frame` / `line` `(src, r0, c0, r1, c1, color)` (two
+  corners, both included, not a width and height), `circle(src, row, col, radius, color)`,
+  `ellipse(src, row, col, r_row, r_col, color)`, `clear(src)`.
+- Text: `text(src, s, row, col, color)`, `width(s)` (3×5 font: only digits, space, `- : .`). Flush:
+  `show(panel)`.
 - **All coordinates are `(row, col)`**, from the top-left.
 - Drawing calls take `panel.src`, not `panel`, and do not display anything. Draw the whole frame,
   then call `draw16.show(panel)` **once**; showing after each shape flickers.
@@ -184,10 +260,11 @@ draw16.show(panel)
 ### Countable pictures — `chart16`
 
 Young children understand a quantity they can **count** better than a numeral. `chart16` draws
-counts using the same `SHAPE_*` pictures as the wand.
+counts using the display's `SHAPE_*` pictures (not every wand shape; see above).
 
 ```python
-import chart16, shapes
+import chart16, draw16
+draw16.clear(panel.src)
 chart16.blocks(panel.src, [green, blue], [(0, 200, 60), (40, 120, 200)], empty=(80, 110, 65))
 draw16.show(panel)
 ```
@@ -197,10 +274,10 @@ draw16.show(panel)
 | `chart16.count_glyphs(src, n, shape, color, per_axis=3, gap=0, empty=None)` | One quantity as copies of a picture; 3×3 counts to nine, `per_axis=2` to four |
 | `chart16.blocks(src, values, colors, cap=5, empty=None, labels=None)` | Blocks per team, up to five. With `labels=[(shape, color), ...]` pass `cap=4` |
 | `chart16.grid(src, cells)` / `chart16.grid_row(src, entries)` | The 3×3 layout addressed cell by cell |
-| `chart16.line_graph(src, values, color, baseline=None)` | Change over time |
+| `chart16.line_graph(src, values, color, vmax=None, baseline=None)` | Change over time. `baseline=` is a color: always name it |
 
-`count_glyphs` and `blocks` return how many they could not fit. `empty=` draws unearned slots as dim
-outlines ("we need two more").
+`count_glyphs` and `blocks` return how many they could not fit. `empty=` is the color of the slots
+not earned yet ("we need two more"): outlines in `count_glyphs`, solid blocks in `blocks`.
 
 ## Everyday words → code
 
@@ -210,13 +287,15 @@ outlines ("we need two more").
 | "show the score" | `draw16.number(...)` |
 | "show how many points each team has" | `chart16.blocks(...)` |
 | "show 5 stars" | `chart16.count_glyphs(src, 5, shapes.SHAPE_STAR, color)` |
-| "make it brighter when someone wins" | `set_intensity(0.30)` briefly, then back to 0.12 |
+| "make it brighter when someone wins" | `panel.set_intensity(0.30)` then `panel.redraw()`; later the same with 0.12 |
 
 ## Limits and why
 
 - **Poll `enow` every loop**, or the game cannot be switched.
-- **Cards every 12 loops**, only to leave the game. Rounds are driven by ESP-NOW messages from the
-  wands, not by cards on the display.
+- **Tags every 12 loops** when the reader is only for leaving the game. Rounds are usually driven by
+  ESP-NOW messages from the wands.
+- **Several displays run the same file.** Teachers often switch on two. A display that decides
+  anything (first goal wins, whose turn) follows "One decider among several" in the game patterns.
 - **Loop delay about 40 ms.** The panel keeps its picture; redraw only on change.
 - **`draw16` and `chart16` live on the display.** A display with older firmware raises
   `ImportError` for them; named icons always work.
@@ -224,7 +303,7 @@ outlines ("we need two more").
 ## Checklist
 
 - [ ] `[DEVICE: icon]` before the block
-- [ ] `def play(nfc, panel, enow):` — exactly three
+- [ ] `def play(nfc, panel, enow):`, or the wand's arguments when the display reads the game's own tags
 - [ ] `enow.poll()` every loop; return on `"stop"` / `"start_game"`
 - [ ] Every `nfc` use guarded with `if nfc is not None:`
 - [ ] Every icon name is in the list sent with the request

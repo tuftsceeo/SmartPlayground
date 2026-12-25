@@ -4,18 +4,18 @@ Read this whenever a game involves more than one wand, or a wand plus the icon d
 
 ## Facts that shape every multi-player game
 
-- **Today, every wand gets the same game file.** The Box currently serves one file per device
-  type for each game, so different children cannot be sent different code. Anything that differs
+- **Today, every wand gets the same game file.** The teacher hub currently serves one file per
+  device type for each game, so different children cannot be sent different code. Anything that differs
   between wands (caller or player, green team or blue team) is chosen **while the game runs**.
   This is how distribution works now, not a design rule; it may change.
-- **Choose roles with cards.** A child taps a role card (`"caller"`, `"player"`) or a team card
+- **Choose roles with tags.** A child taps a role tag (`"caller"`, `"player"`) or a team tag
   (`"green"`, `"blue"`) after the game starts. Show the chosen role on the lights straight away
   (a color or a shape) so the teacher can see who is what. Give every wand a **default role** so a
   child who taps nothing can still play.
 - **Exactly one device decides.** Every decision (who holds the potato, whose turn, who won, any
   `random` pick, when a round starts) is made by one device and broadcast; every other device
   copies it. Never let two devices each pick: they pick differently and two children get the
-  potato. Teachers often switch on **two displays**, tap **two caller cards**, or start the game
+  potato. Teachers often switch on **two displays**, tap **two caller tags**, or start the game
   on **several Splats**, so always assume more than one device of the deciding kind is running
   and use the lowest-`src` rule (section "One decider among several" below). Within a round, the
   first decision heard wins; later ones are ignored until the next round.
@@ -24,7 +24,7 @@ Read this whenever a game involves more than one wand, or a wand plus the icon d
   repeat that state about once a second, so a wand that missed it, or joined late, catches up.
 - **Every file exits** on `"stop"` / `"start_game"`, whatever its role.
 - **Games repeat.** Every game celebrates a win and then starts a new round, forever, until a
-  stop message (`"stop"`, `"start_game"`, or an exit card). Never
+  stop message (`"stop"`, `"start_game"`, or an exit tag). Never
   return from `play()` because someone won.
 - **Hold actions fill a light.** Game text for any hold (a button held to start or to trigger)
   says "hold until the light fills".
@@ -42,10 +42,9 @@ Plan the messages before writing any file, and use exactly the same names in eve
   `{"type": "frogs", "from": "caller", "e": "go"}`,
   `{"type": "frogs", "from": "wand", "team": "green", "e": "goal"}`.
 - **Role-specific messages** name who should act on them with a `"for"` key (`"for": "players"`),
-  and each receiver ignores messages not meant for its role. Never `"to"`: it holds a device MAC
-  for the icon display.
+  and each receiver ignores messages not meant for its role.
 - **Send what the receiver needs**, as small plain values: an event name, a team name, a count, a
-  color name or a short `[r, g, b]` list. About 240 bytes at most.
+  color name or a short `[r, g, b]` list (size limit: platform section).
 - The `mac` returned by `enow.poll()` identifies the sending device, if a game needs to tell wands
   apart (for example to count players). Most games only need the role or team.
 
@@ -57,34 +56,36 @@ start the music.").
 Every wand plays the same game independently (a shake counter, a color hunt). No messages are
 needed. This is the simplest multi-player game: each child holds a wand running the same file.
 
-## Pattern B — role cards
+## Pattern B — role tags
 
 One wand leads and the others follow (Freeze Dance: the caller starts and freezes; players dance
-or hold still), or wands play on teams. **Roles come from cards, never from join order or a
-lobby**: whoever taps the `"caller"` card is the caller, and every other wand stays a player.
-A second caller card makes a second caller; the callers use the lowest-`src` rule (section
+or hold still), or wands play on teams. **Roles come from tags, never from join order or a
+lobby**: whoever taps the `"caller"` tag is the caller, and every other wand stays a player.
+A second caller tag makes a second caller; the callers use the lowest-`src` rule (section
 "One decider among several") so only one of them leads at a time.
 
 ```python
-# Inside the wand's play(): the role is chosen by card, with a default.
-role = "player"                      # default role
+# Inside the wand's play(): the role is chosen by tag, with a default.
+role, state, sent_at = "player", "freeze", 0     # default role
 ...
+now = time.ticks_ms()
 if cmd == "caller":
     role = "caller"; leds.show_shape(SHAPE_STAR, YELLOW)
 elif cmd == "player":
     role = "player"; leds.show_shape(SHAPE_HAPPY_FACE, GREEN)
 
-# Caller: announce, and repeat the state about once a second
-if role == "caller" and frame % 20 == 0:
-    enow.broadcast({"type": "frogs", "from": "caller", "for": "players", "e": state})
+# Caller: announce, and repeat the state once a second (me: see "One decider among several")
+if role == "caller" and time.ticks_diff(now, sent_at) >= 1000:
+    sent_at = now
+    enow.broadcast({"type": "frogs", "from": "caller", "for": "players", "src": me, "e": state})
 
 # Player: act only on messages for players
-if (msg_type == "raw" and isinstance(data, dict) and data.get("type") == "frogs"
-        and data.get("for") == "players"):
+if (role == "player" and msg_type == "raw" and isinstance(data, dict)
+        and data.get("type") == "frogs" and data.get("for") == "players"):
     state = data.get("e")
 ```
 
-Role and team cards go in `COMMANDS` and in `[NFC_CARDS: ...]`.
+Role and team tags go in `COMMANDS` and in `[NFC_CARDS: ...]`.
 
 ## Pattern C — wands with other device types
 
@@ -104,11 +105,13 @@ The icon display usually acts as **referee and scoreboard**: the wands report, t
 decides, and everyone reacts to the display. Based on the built-in Team Goal Race (which predates
 the slug-as-type rule and uses the types `"goal"` and `"winner"`; new games use their slug):
 
-- Wand: tap a team card to join (the built-in uses `"teamgreen"` / `"teamblue"`), shown on the
+- Wand: tap a team tag to join (the built-in uses `"teamgreen"` / `"teamblue"`), shown on the
   lights.
-- Wand: tap the `"goal"` card → `{"type": "<slug>", "e": "goal", "team": "green"}`.
+- Wand: tap the `"goal"` tag → `{"type": "<slug>", "from": "wand", "e": "goal", "team": "green", "n": 7}`,
+  sent three times with the same `n`, so a missed message does not lose the goal.
 - Display: the **first** goal message of a round wins; it shows the team's picture and broadcasts
-  `{"type": "<slug>", "e": "winner", "team": "green"}`.
+  `{"type": "<slug>", "from": "icon", "src": me, "e": "winner", "team": "green"}` once a second for
+  about 6 seconds, then opens the next round by itself.
 - Wands: on the winner message, the winning team celebrates and the others show a friendly
   "next round" color. Nobody is out.
 
@@ -123,12 +126,16 @@ decides and every file that obeys, even if the teacher asked for only one displa
 - Every message a deciding device sends carries `"src"`:
   `int.from_bytes(get_unique_id()[-3:], "big") + 1`, with `get_unique_id` imported as in the
   code below. Never use `machine.unique_id()` alone: on many boards it is the same on every device.
-- A deciding device that heard a lower `src` in the last 2 s decides nothing and sends nothing:
-  it copies that device's state onto its own lights or screen. If the lower one goes quiet for
-  2 s, it takes over and decides again.
-- Devices that obey act only on the lowest `src` heard in the last 2 s and ignore the others.
-- Because it repeats its state about once a second (above), a device that takes over is never
-  more than a second behind.
+- **Every** device that could decide sends one message a second: its state when it is in charge,
+  `"e": "here"` when it is not. Without this the lowest one cannot know the others exist (Splat Piano
+  does this).
+- A deciding device that heard a lower `src` in the last 3 s decides nothing: it keeps sending
+  only its "here" message and copies that device's state onto its own lights or screen. If the
+  lower one goes quiet for 3 s, it takes over and decides again.
+- Devices that obey act only on the lowest `src` heard in the last 3 s and ignore the others.
+- Use the clock (`time.ticks_ms()`) for these times, never a count of loops: loops take a different
+  time on each device, and longer whenever a tag is read or a sound plays.
+- Compare `src` only among devices that can decide: check `"from"`. A wand's reports have no `src`.
 
 ```python
 # Deciding device (display, caller wand, Splat): stand down while a lower src is in charge
@@ -137,29 +144,58 @@ try:
 except ImportError:
     from machine import unique_id as get_unique_id   # devices not yet updated
 me = int.from_bytes(get_unique_id()[-3:], "big") + 1
-lead_src, lead_at = me, 0
+lead, lead_at, sent_at, state = me, 0, 0, "go"
 ...
-if msg_type == "raw" and isinstance(data, dict) and data.get("type") == "<slug>":
+now = time.ticks_ms()
+if (msg_type == "raw" and isinstance(data, dict) and data.get("type") == "<slug>"
+        and data.get("from") == "<device>"):         # only devices that can decide
     s = data.get("src", 0)
-    if s and s < me:
-        lead_src, lead_at = s, now
-        state = data.get("e")            # copy its state onto this device
-following = lead_src < me and time.ticks_diff(now, lead_at) < 2000
+    if s and s < me and (s <= lead or time.ticks_diff(now, lead_at) >= 3000):
+        lead, lead_at = s, now
+        if data.get("e") != "here":
+            state = data.get("e")                    # copy its state onto this device
+following = lead < me and time.ticks_diff(now, lead_at) < 3000
 if not following:
-    pass                                 # decide (random picks too) and broadcast with "src": me
-
-# Device that obeys (wand): act on one decider only
-src = data.get("src", 0)
-if src <= lead or time.ticks_diff(now, lead_at) >= 2000:
-    lead, lead_at = src, now             # this device decides; act on the message
-else:
-    pass                                 # another decider: ignore
+    lead = me                                        # in charge: change state here (random picks too)
+if time.ticks_diff(now, sent_at) >= 1000:
+    sent_at = now
+    enow.broadcast({"type": "<slug>", "from": "<device>", "src": me,
+                    "e": "here" if following else state})
 ```
+
+```python
+# Device that obeys (wand): act on one decider only
+lead, lead_at, state = None, 0, None
+...
+now = time.ticks_ms()
+if (msg_type == "raw" and isinstance(data, dict) and data.get("type") == "<slug>"
+        and data.get("from") == "<device>"):         # the deciding kind of device
+    s = data.get("src", 0)
+    if s and (lead is None or s <= lead or time.ticks_diff(now, lead_at) >= 3000):
+        lead, lead_at = s, now                       # this device decides
+        if data.get("e") != "here":
+            state = data.get("e")                    # act on it
+```
+
+### Different jobs for several displays or Splats
+
+Every display gets the same file, and so does every Splat, and neither has a role tag. When they need
+different jobs (left and right, team A and team B), they share them out over the air:
+
+- each sends `{"type": "<slug>", "from": "<device>", "src": me, "e": "here"}` once a second;
+- the one with the lowest `src` gives each `src` it heard in the last 3 s a job, in order of `src`, and
+  repeats once a second: `{"type": "<slug>", "from": "<device>", "src": me, "for": s, "job": 1}`;
+- each takes only the job whose `"for"` is its own `src`, and shows it (a color, a picture) so the
+  teacher can see which is which. Alone, a device takes the first job.
+
+For turns, the one in charge names whose turn it is the same way, and moves on when that device has
+not been heard for 3 s. If a game needs N displays or Splats, count their `src` values as Pattern E
+counts wands.
 
 ### Splats: one note per Splat
 
-When each Splat gets its own note, the Splat with the lowest `src` (the decider above, `src`
-from `get_unique_id()`) hands the notes out and the others play the note it gives them. It deals
+When each Splat gets its own note, every Splat sends its "here" message about once a second
+(above), and the Splat with the lowest `src` (`src` from `get_unique_id()`) hands the notes out and the others play the note it gives them. It deals
 from all eight notes in order: `note_c`, `note_d`, `note_e`, `note_f`, `note_g`, `note_a`,
 `note_b`, `note_c_high`, one per `src` it has heard, lowest first, and repeats the list about once
 a second. Never pick a note from a MAC or ID byte modulo N (`KEYS[mac[-1] % 7]`): the last MAC
@@ -167,7 +203,8 @@ byte is a multiple of 4 on these boards, so several Splats get the same note.
 
 ```python
 NOTES = ["note_c", "note_d", "note_e", "note_f", "note_g", "note_a", "note_b", "note_c_high"]
-# Decider: srcs = sorted set of every src heard in the last 2 s, plus me
+# Every Splat, about once a second: enow.broadcast({"type": "<slug>", "from": "splat", "src": me, "e": "here"})
+# Decider: srcs = sorted set of every src heard in the last 3 s, plus me
 # enow.broadcast({"type": "<slug>", "src": me, "notes": {str(s): NOTES[i % 8] for i, s in enumerate(srcs)}})
 # Every Splat: my_note = data["notes"].get(str(me), my_note)
 ```
@@ -188,10 +225,11 @@ There is no lobby and no host: every wand runs the same rule, so they all start 
 
 ```python
 NEED = 2                               # wands this game needs
-seen = {}                              # mac -> last time heard
+seen, sent_at = {}, 0                  # seen: mac -> last time heard
 ...
 now = time.ticks_ms()
-if frame % 20 == 0:
+if time.ticks_diff(now, sent_at) >= 1000:
+    sent_at = now
     enow.broadcast({"type": "pass", "e": "here"})
 if (msg_type == "raw" and isinstance(data, dict) and data.get("type") == "pass"
         and data.get("e") == "here"):
@@ -203,7 +241,7 @@ waiting = len(seen) + 1 < NEED         # + 1: a wand does not hear itself
 if waiting:
     leds.show_shape(SHAPE_HOURGLASS, WHITE)   # buttons and motion ignored
 else:
-    pass                               # the round: read buttons, motion, cards
+    pass                               # the round: read buttons, motion, tags
 ```
 
 With other classes nearby, their wands count too unless the game declares `CLASS_ONLY = True`
@@ -212,6 +250,6 @@ With other classes nearby, their wands count too unless the game declares `CLASS
 ## For young children
 
 - **The teacher holds the leading wand** in role games, and tells the class what each light means.
-- **Role and team cards should carry a picture or color**, since children cannot read the names.
+- **Role and team tags should carry a picture or color**, since children cannot read the names.
 - **Everyone stays in.** Being caught or losing a round shows a short, friendly signal, then the
   wand is back in the game.
