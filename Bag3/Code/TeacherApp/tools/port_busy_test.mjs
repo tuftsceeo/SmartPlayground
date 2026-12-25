@@ -7,56 +7,37 @@
  * exercised.
  *
  * Run:  node Bag3/Code/TeacherApp/tools/port_busy_test.mjs
- *
- * app.js builds the whole app on import, so tryAutoReconnect() is lifted out
- * of its source text and run against a stub `this`.
  */
-import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import {
   isPortBusyError, samePort, askOtherTabs, answerPortQuestions, portBusyMessage, PORT_CHANNEL,
 } from "../js/device/portBusy.js";
+import { HubConnection } from "../js/hubConnection.js";
 import { deviceProductName } from "../js/device/bboxDeviceLink.js";
-
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 let failed = 0;
 async function t(name, fn) {
   try { await fn(); console.log(`ok   ${name}`); } catch (e) { failed++; console.log(`FAIL ${name}\n     ${e.message}`); }
 }
 
-// ---- tryAutoReconnect(), lifted from app.js ---------------------------------
-function methodSource(src, header) {
-  const start = src.indexOf(header);
-  assert.ok(start >= 0, `${header} not found in app.js`);
-  let depth = 0;
-  for (let i = src.indexOf("{", start); i < src.length; i++) {
-    if (src[i] === "{") depth++;
-    else if (src[i] === "}" && --depth === 0) return src.slice(start, i + 1);
-  }
-  throw new Error(`unbalanced ${header}`);
-}
-const appSrc = readFileSync(resolve(ROOT, "js/app.js"), "utf8");
-const doc = { hidden: false };
-const makeTry = new Function("document", "dbg", "dbgWarn", "toast", "MAX_AUTO_RECONNECT_ATTEMPTS",
-  `return ({ ${methodSource(appSrc, "async tryAutoReconnect() {")} }).tryAutoReconnect;`);
-const tryAutoReconnect = makeTry(doc, () => {}, () => {}, () => {}, 2);
+// ---- tryAutoReconnect(), on the real HubConnection ---------------------------------
+const doc = { hidden: false, listeners: [], addEventListener(type, cb) { if (type === "visibilitychange") this.listeners.push(cb); } };
+globalThis.document = doc;
+Object.defineProperty(globalThis, "navigator", { value: { serial: { addEventListener() {} } }, configurable: true });
 
 function stubApp(state) {
-  const app = {
-    link: { state }, _reconnecting: false, _reconnectAttempts: 0, reopenCalls: 0, states: [],
-    device: { reconnect: async () => { app.reopenCalls++; return true; } },
-    _clearRebootTimer() {}, setLinkState(s) { app.states.push(s); app.link.state = s; }, deviceShort: () => "teacher hub",
-  };
+  const app = new HubConnection();
+  Object.assign(app, { reopenCalls: 0, states: [] });
+  app.link.state = state;
+  app.device.reconnect = async () => { app.reopenCalls++; return true; };
+  app.on("state", (s) => app.states.push(s));
   return app;
 }
 
 await t("hidden tab: tryAutoReconnect() does not reopen or count an attempt", async () => {
   doc.hidden = true;
   const app = stubApp("lost");
-  await tryAutoReconnect.call(app);
+  await app.tryAutoReconnect();
   assert.equal(app.reopenCalls, 0);
   assert.equal(app._reconnectAttempts, 0);
   assert.deepEqual(app.states, []);
@@ -65,16 +46,19 @@ await t("hidden tab: tryAutoReconnect() does not reopen or count an attempt", as
 await t("visible tab: tryAutoReconnect() reopens as before", async () => {
   doc.hidden = false;
   const app = stubApp("lost");
-  await tryAutoReconnect.call(app);
+  await app.tryAutoReconnect();
   assert.equal(app.reopenCalls, 1);
   assert.deepEqual(app.states, ["waiting"]);
 });
 
-await t("app.js wires one reconnecting visibilitychange listener, inside the _globalSerialWired guard", () => {
-  const guard = methodSource(appSrc, "if (navigator.serial && !this._globalSerialWired) {");
-  assert.match(guard, /addEventListener\('visibilitychange'/);
-  const reconnecting = appSrc.match(/addEventListener\('visibilitychange'[^}]*tryAutoReconnect/g) || [];
-  assert.equal(reconnecting.length, 1);
+await t("a tab that is shown again reconnects, once", async () => {
+  const app = stubApp("lost");
+  app.start();
+  app.start();
+  assert.equal(doc.listeners.length, 1);
+  doc.listeners[0]();
+  await new Promise((r) => setTimeout(r, 5));
+  assert.equal(app.reopenCalls, 1);
 });
 
 // ---- busy-port message ------------------------------------------------------

@@ -78,8 +78,9 @@ function sleep(ms) {
 export class BboxDeviceLink {
   kind = "box"; // covers both Box and Dial -- see deviceShortName()/deviceProductName() above
 
-  constructor() {
-    this.adapter = new SerialAdapter();
+  /** @param {{adapter?: object}} [o]  the transport; USB unless given (hubConnection.js says what one must offer) */
+  constructor({ adapter } = {}) {
+    this.adapter = adapter || new SerialAdapter();
     this.repl = new ReplController(this.adapter);
     this.json = null;
     this.running = false;
@@ -184,13 +185,13 @@ export class BboxDeviceLink {
     this.atRepl = false;
     this.wrongDevice = false;
     await this.adapter.connect();
-    this.adapter.saveLastPortInfo(); // lets a page reload reopen it (App.restoreLinkAfterReload)
+    this.adapter.saveLastPortInfo(); // lets a page reload reopen it (HubConnection.restoreLinkAfterReload)
     this._attachJson();
     // Fire the first identify without awaiting it. The reply arrives as an
     // ordinary `identity` event either way, so awaiting bought nothing and cost
     // the caller the full timeout sitting in "connecting…" before the UI
     // could even show "waking up the device". Retries are the host's job now
-    // (App._armIdentifyNudge), because one probe can cross a busy moment on
+    // (HubConnection._armIdentifyNudge), because one probe can cross a busy moment on
     // the device and nothing would ever ask again.
     this.nudgeIdentify().catch(() => {});
     logInfo("=== connect() returned (port open; awaiting device messages) ===");
@@ -253,6 +254,7 @@ export class BboxDeviceLink {
   async restartFirmware({ timeoutMs = 12000 } = {}) {
     this._autoRecoverArmed = false;
     if (!this.json) this._attachJson();
+    this._emit("restarting");
     if (this.deviceInfo?.device === "crowpanel") {
       // A soft reset panics the CrowPanel and leaves touch dead; pulse EN through RTS instead.
       logInfo("=== restartFirmware: EN pulse (RTS) ===");
@@ -330,7 +332,8 @@ export class BboxDeviceLink {
     this._detachJson();
     let pushResult;
     try {
-      pushResult = await pushPayload(this.repl, this.adapter, code, onProgress, { ...meta, resume });
+      pushResult = await pushPayload(this.repl, this.adapter, code, onProgress,
+        { ...meta, resume, onRestart: () => this._emit("restarting") });
     } finally {
       this._attachJson();
       this.deviceInfo = info;
@@ -361,6 +364,6 @@ export class BboxDeviceLink {
   }
 }
 
-export function createDeviceLink() {
-  return new BboxDeviceLink();
+export function createDeviceLink(opts) {
+  return new BboxDeviceLink(opts);
 }

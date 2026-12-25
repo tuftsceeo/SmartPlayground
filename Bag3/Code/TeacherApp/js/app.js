@@ -27,14 +27,12 @@ import { splatGameProblems, companionGameProblems } from './splat/splatGameCheck
 import { updateTagChecklist, setCardWriter, cardWriteEnded } from './nfc.js';
 import { EXAMPLES, CATEGORIES, findExample, loadExampleCode, loadExampleSplatCode } from './examples.js';
 import { showView, showOverlay, hideOverlay, setConnectionBadge, toast, setSendProgress, showConnectToast, syncNavTabs } from './router.js';
-import { createDeviceLink, deviceShortName, deviceProductName } from './device/bboxDeviceLink.js';
+import { HubConnection } from './hubConnection.js';
 import { SerialAdapter } from './device/serialAdapter.js';
-import { isPortBusyError, askOtherTabs, answerPortQuestions, portBusyMessage } from './device/portBusy.js';
 import { NfcStationLink } from './device/nfcStationLink.js';
 import { formatPullEvent } from './device/pullEvent.js';
 import { DistributeOverlay } from './distribute.js';
 import { TagMakerOverlay } from './tagMaker.js';
-import { createWandDeviceLink } from './device/wandDeviceLink.js';
 import { subscribe, getEntries, toText } from './device/serialLog.js';
 import { setWorkspaceHandler } from './markdown.js';
 import { dbg, dbgWarn, dbgError } from './debug.js';
@@ -58,40 +56,9 @@ import { groupIcons } from './ledicons/iconCategories.js';
 import { gameIconThumb, gameTint } from './ledicons/thumb5.js';
 import { GAME_ICONS } from './ledicons/shapes5.js';
 
-const SILENCE_LIMIT_MS = 15000;
 const SIM_IDLE_PAUSE_MS = 60000;
 const SIM_KNOWLEDGE = 'knowledge/simulator.md';
 const SIM_LOG_FOR_CHAT = 40;
-const SILENCE_GAME_MS = 45000;
-const REBOOT_LIMIT_MS = 20000;
-const WATCHDOG_TICK_MS = 2000;
-const PANEL_PING_MS = 5000;
-/* Auto-reconnect (tryAutoReconnect()) is a convenience for the ordinary
-   post-send reboot, not a guarantee -- cap it so a device that genuinely
-   isn't coming back (or one that keeps bouncing its USB) doesn't turn into
-   an endless silent retry loop. REBOOT_LIMIT_MS is the other half of that
-   ceiling; whichever is hit first ends the wait, and the teacher can always
-   cancel out sooner via the header button. */
-const MAX_AUTO_RECONNECT_ATTEMPTS = 2;
-/* A running Box sends a heartbeat every HEARTBEAT_MS (5s, bbox_server.py) on
-   top of its boot identity, and GRACE_S is now 1s. So total silence for this long
-   does not mean "still waking up" -- it means the firmware is not running (or
-   the port we opened is not the one it talks on). Say so instead of waiting
-   forever. */
-const WAITING_LIMIT_MS = 12000;
-/* The wand's full boot (grace + sensor init) runs >20s (HARDWARE_PROTOCOL.md)
-   vs. the Box's ~5s -- untested against real hardware as of this writing, so
-   generous rather than tuned. Only matters for a connect made while the wand
-   is mid-boot; once running, its heartbeat is every 5s same as the Box's. */
-const WAITING_LIMIT_WAND_MS = 25000;
-/* The Box volunteers its identity only once, at boot. If we opened the port
-   after it booted, that one announcement is already gone, so re-ask on a cadence rather
-   than betting everything on a single probe that may have crossed a busy
-   moment. Replies arrive as ordinary `identity` events and promote us to live.
-   This is a convenience, not the liveness test: `heartbeat` alone reaches live
-   within 5s regardless. */
-const IDENTIFY_NUDGE_MS = 2500;
-
 /** Minimum interval between redraws of a streaming chat reply. */
 const STREAM_RENDER_MS = 80;
 
@@ -201,10 +168,7 @@ function gameCard({ name, gameIcon, devices, note, menu }) {
 
 class App {
     constructor() {
-        // Default to a Box/Dial link; onConnect(kind) swaps this for a
-        // WandDeviceLink when the teacher picks "Wand" on the connect
-        // overlay, and re-runs setupDeviceListeners() -- see onConnect().
-        this.device = createDeviceLink();
+        this.hub = new HubConnection();
         this.chatHistory = [];
         // Interview mode state, or null: {turns, asked} (startInterview).
         this.interview = null;
@@ -231,50 +195,17 @@ class App {
         this._simLastDisplay = null;
         this._simLastSettings = null;
         this._simPendingSource = null;
-        // One store for connection UI — badge and button share this.
-        this.link = {
-            state: 'idle',
-            boxMode: null,
-            deviceInfo: null,
-            lastMsgAt: 0,
-            waitingSince: 0,
-            detail: null,
-        };
-        this._watchdogTimer = null;
-        this._rebootTimer = null;
-        this._identifyNudgeTimer = null;
-        this._reconnecting = false;
-        this._reconnectAttempts = 0;
-        this._chosenIdle = false; // the teacher chose idle (Disconnect, Cancel, `released`): plugging in does nothing; no adopting a late message
-        this._lastPortGone = false; // our last port was unplugged; its 'connect' resets the attempt cap
-        this._closingPort = null; // in-flight device.disconnect() started by setLinkState (idle/lost)
-        this._silenceLimitMs = SILENCE_LIMIT_MS;
         this._boxGames = []; // last games.list from the Box
         this._pendingReplaceSlug = null;
     }
 
-    /** Short UI name for the linked device ("teacher hub" or "Wand").
-     *  `this.device.kind` is known the instant a WandDeviceLink is picked on
-     *  the connect overlay -- checked first so labels read right before the
-     *  wand's own `identity` has even arrived (link.deviceInfo is still
-     *  null then). deviceShortName() covers Box vs. Dial, which share one
-     *  link class and are told apart only by that identity. */
-    deviceShort() {
-        if (this.device.kind === 'wand') return 'Wand';
-        return deviceShortName(this.link.deviceInfo);
-    }
-
-    /** The same on the teacher hub's own pages, which are named before it has said what it is. */
-    hubShort() {
-        return this.link.deviceInfo || this.device.kind === 'wand' ? this.deviceShort() : 'teacher hub';
-    }
-
-    /** Product UI name ("Teacher hub" or "Wand"). */
-    deviceProduct() {
-        if (this.device.kind === 'wand') return 'Wand';
-        if (!this.link.deviceInfo) return 'Teacher hub';
-        return deviceProductName(this.link.deviceInfo);
-    }
+    // The hub connection (hubConnection.js), under the names the screens use.
+    get device() { return this.hub.device; }
+    get link() { return this.hub.link; }
+    setLinkState(state) { this.hub.setLinkState(state); }
+    deviceShort() { return this.hub.deviceShort(); }
+    hubShort() { return this.hub.hubShort(); }
+    deviceProduct() { return this.hub.deviceProduct(); }
 
     async init() {
         dbg('app', 'init() starting');
@@ -289,7 +220,7 @@ class App {
         initCodeDrawerSplit();
         this.watchDetailView();
         this.setupGallery();
-        this.setupDeviceListeners();
+        this.setupHub();
         this.setupSerialLog();
         this.applyUiMode(loadUiMode());
         initSkipCode();
@@ -301,7 +232,7 @@ class App {
         this.showSerialWarning();
         initAuthModal();
         dbg('app', 'auth modal initialized');
-        this.restoreLinkAfterReload(); // with or without a code; once per page load
+        this.hub.restoreLinkAfterReload(); // with or without a code; once per page load
 
         document.addEventListener('uimode:change', (e) => {
             this.applyUiMode(e.detail.mode);
@@ -1006,63 +937,35 @@ class App {
         });
     }
 
-    setupDeviceListeners() {
-        this.paintLink();
-        this._startWatchdog();
-
-        // A message that arrives in the middle of a send does not end the send.
-        const sent = () => this.link.state === 'sending' && !this._uploading;
-        const onTyped = (obj, label) => {
-            dbg('device', `event: ${label}`, obj);
-            this._noteMessage(obj);
-            if (this.link.state === 'wrong') return;
-            // 'no-answer' is included deliberately: giving up must not be a
-            // one-way door. If the Box is restarted, finally finishes booting,
-            // or comes back from a blocking serve, its first message promotes
-            // us straight back to live with no user action.
-            if (this.link.state === 'waiting' || this.link.state === 'rebooting'
-                || this.link.state === 'opening' || this.link.state === 'no-answer'
-                || sent()) {
-                this.setLinkState('live');
-            } else if (this.link.state === 'stuck' && obj?.type && obj.type !== 'repl') {
-                this.setLinkState('live');
-            } else if ((this.link.state === 'idle' || this.link.state === 'lost') && this._canAdopt()) {
-                dbgWarn('device', `adopted an open port (${label} in ${this.link.state}) → live`);
-                this.setLinkState('live');
-            } else {
-                this.paintLink();
-            }
-        };
-
-        this.device.on('identity', (obj) => onTyped(obj, 'identity'));
-        this.device.on('heartbeat', (obj) => onTyped(obj, 'heartbeat'));
-        this.device.on('mode', (obj) => {
-            dbg('device', 'event: mode', obj);
-            this._noteMessage(obj);
-            this.link.boxMode = obj.mode || null;
-            const active = obj.active || null;
-            const pretty = (this._boxGames || []).find((g) => g.slug === active)?.name;
-            this.link.detail = {
-                ...(this.link.detail || {}),
-                active,
-                activeName: pretty || active,
-                games: obj.games,
-            };
-            if (this.link.state === 'waiting' || this.link.state === 'rebooting'
-                || this.link.state === 'no-answer' || sent()) {
-                this.setLinkState('live');
-            } else {
-                this.paintLink();
-            }
+    /** What the screens do about the hub connection. The connection itself is hubConnection.js. */
+    setupHub() {
+        this.hub.on('notice', (text, isError) => toast(text, isError));
+        this.hub.on('change', () => this.paintLink());
+        this.hub.on('state', (state, prev) => this.onLinkState(state, prev));
+        this.hub.on('identity', (obj) => {
+            setCardWriter(obj.device === 'crowpanel'
+                ? {
+                    // ctx: { game, index, total } -- the panel shows "tag n of m"; older panels ignore it
+                    write: (tag, ctx = {}) => this.device.sendCmd({ cmd: 'card.write', text: tag, label: tag, ...ctx })
+                        .catch((e) => { dbg('device', `card.write: ${e.message}`); throw e; }),
+                    cancel: () => this.device.sendCmd({ cmd: 'card.cancel' })
+                        .catch((e) => dbg('device', `card.cancel: ${e.message}`)),
+                }
+                : null);
         });
-        this.device.on('pull', (obj) => {
-            dbg('device', 'event: pull', obj);
-            this._noteMessage(obj);
+        this.hub.on('mode', (obj) => {
+            dbg('device', 'event: mode', obj);
+            const active = obj.active || null;
+            this.link.detail = { ...this.link.detail,
+                activeName: (this._boxGames || []).find((g) => g.slug === active)?.name || active };
+            this.paintLink();
+        });
+        this.hub.on('pull', (obj) => {
             const name = (this._boxGames || []).find((g) => g.slug === obj?.slug)?.name;
             dbg('device', formatPullEvent(obj, name).msg);
         });
-        this.device.on('card_present', (obj) => dbg('device', 'event: card_present', obj));
-        this.device.on('card_written', (obj) => {
+        this.hub.on('card_present', (obj) => dbg('device', 'event: card_present', obj));
+        this.hub.on('card_written', (obj) => {
             dbg('device', 'event: card_written', obj);
             const label = obj?.label || obj?.tag || obj?.card;
             if (!label) return;
@@ -1070,35 +973,15 @@ class App {
             cardWriteEnded();
             updateTagChecklist(this.tagWrites);
         });
-        this.device.on('write_failed', (obj) => {
+        this.hub.on('write_failed', (obj) => {
             dbg('device', 'event: write_failed', obj);
             cardWriteEnded();
         });
-        this.device.on('fatal', (obj) => {
+        this.hub.on('fatal', (obj) => {
             dbgError('device', 'event: fatal', obj);
             toast(obj?.msg || `The ${this.hubShort()} reported a serious error — check the cable.`, true);
         });
-        // Wand-only (MockWand/main.py's _launch_game()): a running game blocks
-        // the wand's idle loop -- raise the silence limit while it runs.
-        // Never fires on a BboxDeviceLink.
-        this.device.on('game_start', (obj) => {
-            dbg('device', 'event: game_start', obj);
-            this._noteMessage(obj);
-            this._silenceLimitMs = SILENCE_GAME_MS;
-            if (this.link.state === 'waiting' || this.link.state === 'rebooting'
-                || this.link.state === 'no-answer') {
-                this.setLinkState('live');
-            } else {
-                this.paintLink();
-            }
-        });
-        this.device.on('game_end', (obj) => {
-            dbg('device', 'event: game_end', obj);
-            this._noteMessage(obj);
-            this._silenceLimitMs = SILENCE_LIMIT_MS;
-            this.paintLink();
-        });
-        this.device.on('error', (obj) => {
+        this.hub.on('error', (obj) => {
             dbgError('device', 'event: error', obj);
             // Wand-only shape (MockWand/main.py's _game_load_failed()): a
             // pushed game that will not import. Box `error` events don't
@@ -1127,181 +1010,11 @@ class App {
                 }
             }
         });
-        this.device.on('wrong_device', (obj) => {
-            dbgWarn('device', 'event: wrong_device', obj);
-            const label = this.device.kind === 'wand' ? 'a wand' : 'a teacher hub';
-            toast(`That device isn't ${label} — check what's plugged in.`, true);
-            this.setLinkState('wrong');
+        // Closing the page in the middle of a send leaves the hub stopped.
+        window.addEventListener('beforeunload', (e) => {
+            if (this.hub.uploading) e.preventDefault();
         });
-        this.device.on('bye', (obj) => {
-            dbg('device', 'event: bye', obj);
-            this.setLinkState('rebooting');
-            this._armRebootTimer();
-        });
-        this.device.on('released', async () => {
-            dbg('device', 'event: released');
-            await this.device.disconnect();
-            this.setLinkState('idle');
-            this._chosenIdle = true;
-            toast('Disconnected.');
-        });
-        this.device.on('booting', (obj) => {
-            dbg('device', 'event: booting', obj);
-            // Also from 'no-answer': a `# booting` line is proof the Box is
-            // alive after all, so stop saying it isn't answering and wait out
-            // the boot instead.
-            if (this.link.state === 'live' || this.link.state === 'sending'
-                || this.link.state === 'waiting' || this.link.state === 'rebooting'
-                || this.link.state === 'no-answer') {
-                this.setLinkState('rebooting');
-                this._armRebootTimer();
-            }
-        });
-        this.device.on('repl', (info) => {
-            dbgWarn('device', 'event: repl (firmware not running)', info);
-            if (this.link.state === 'sending' || this.link.state === 'rebooting') return;
-            this.setLinkState('stuck');
-        });
-        this.device.on('close', async (info) => {
-            dbgWarn('device', 'adapter close', info);
-            const name = this.deviceProduct();   // forgotten once the link is lost
-            try {
-                await this.device.disconnect();
-            } catch (_) { /* already gone */ }
-            this.setLinkState('lost');
-            toast(`${name} disconnected — check the cable.`, true);
-        });
-
-        // Guarded: setupDeviceListeners() now re-runs whenever onConnect()
-        // swaps device kinds (see onConnect()), and this listener must not
-        // stack a new closure onto navigator.serial (a global, not
-        // per-device) each time.
-        if (navigator.serial && !this._globalSerialWired) {
-            this._globalSerialWired = true;
-            navigator.serial.addEventListener('disconnect', (e) => {
-                dbgWarn('device', 'navigator.serial disconnect event fired');
-                if (this._isLastPort(e.target)) this._lastPortGone = true;
-                // Only our own port: another device's unplug (a wand on
-                // another port) must not drop the hub.
-                if (!e.target || e.target !== this.device.adapter?.port) return;
-                if (this.link.state !== 'idle' && this.link.state !== 'lost') {
-                    this.onSerialDrop();
-                }
-            });
-            // The device's own reboot (after a send, or a manual restart)
-            // re-enumerates its native USB, which the browser reports here
-            // the moment the port is available again -- well before any
-            // fixed timeout would give up. Device-agnostic: Box and Dial
-            // both reopen the same way (see BboxDeviceLink.reconnect()).
-            navigator.serial.addEventListener('connect', (e) => {
-                dbg('device', 'navigator.serial connect event fired');
-                // Our port coming back after it dropped earns a fresh attempt
-                // budget; other devices' plug-ins may have used it up.
-                if (this._lastPortGone && this._isLastPort(e.target)) {
-                    this._lastPortGone = false;
-                    this._reconnectAttempts = 0;
-                }
-                this.tryAutoReconnect();
-            });
-            // A hidden tab never reopens the port (see tryAutoReconnect());
-            // it tries once it is shown again.
-            document.addEventListener('visibilitychange', () => {
-                if (!document.hidden) this.tryAutoReconnect();
-            });
-            // Tell another tab whose open() failed that this tab holds the port.
-            answerPortQuestions(() => {
-                const s = this.link.state;
-                const adapter = this.device.adapter;
-                if (s === 'idle' || s === 'lost' || !adapter?.port) return null;
-                return adapter._lastPortInfo || {};
-            });
-        }
-    }
-
-    /**
-     * Reopen a previously granted port without prompting, when the browser
-     * reports the device's port is available again. Only fires while we
-     * are actively expecting or hoping for the device back (rebooting, or
-     * lost after being connected) -- never for an intentional disconnect
-     * (state 'idle'), never more than one attempt at a time, and never more
-     * than MAX_AUTO_RECONNECT_ATTEMPTS total per drop -- this is a
-     * convenience for the ordinary post-send reboot, not a promise to keep
-     * retrying against a device that genuinely isn't coming back. The
-     * teacher can also always cancel out via the header button (see
-     * toggleConnect()'s 'rebooting' case) rather than wait on either the
-     * cap or the reboot timer.
-     */
-    async tryAutoReconnect() {
-        // Also from idle, unless the teacher chose it (Disconnect, Cancel,
-        // `released`): a device plugged in after an error should come back.
-        const s = this.link.state;
-        if (s !== 'rebooting' && s !== 'lost' && !(s === 'idle' && !this._chosenIdle)) return;
-        // A hidden tab must not take the port from the tab the teacher is
-        // using; the visibilitychange listener retries when it is shown.
-        if (document.hidden) {
-            dbg('device', 'tryAutoReconnect(): tab is hidden — not reopening');
-            return;
-        }
-        if (this._reconnecting) return;
-        if (this._reconnectAttempts >= MAX_AUTO_RECONNECT_ATTEMPTS) {
-            dbg('device', `tryAutoReconnect(): already made ${this._reconnectAttempts} attempt(s) — not retrying again`);
-            return;
-        }
-        this._reconnecting = true;
-        this._reconnectAttempts += 1;
-        dbg('device', `tryAutoReconnect() attempt ${this._reconnectAttempts}/${MAX_AUTO_RECONNECT_ATTEMPTS} — link state is ${this.link.state}`);
-        try {
-            const reopened = await this.device.reconnect();
-            if (reopened) {
-                this._clearRebootTimer();
-                this._reconnectAttempts = 0;
-                this.setLinkState('waiting');
-                toast(`Reconnected — waking up the ${this.hubShort()}…`);
-            } else {
-                dbg('device', 'tryAutoReconnect(): no matching granted port to reopen yet');
-            }
-        } catch (e) {
-            dbgWarn('device', `tryAutoReconnect() failed: ${e.message}`);
-        } finally {
-            this._reconnecting = false;
-        }
-    }
-
-    /** True if `port` has the USB ids of the last port this link opened. */
-    _isLastPort(port) {
-        const last = this.device.adapter?._lastPortInfo;
-        let info = null;
-        try { info = port?.getInfo?.(); } catch { /* gone */ }
-        return !!(last && info && info.usbVendorId === last.usbVendorId
-            && info.usbProductId === last.usbProductId);
-    }
-
-    /** A message in idle or lost may promote to live only while the port is
-     *  open and read, and not while it is being closed (the last chunk of a
-     *  Disconnect, or setLinkState's close) or after the teacher chose idle. */
-    _canAdopt() {
-        return !this._closingPort && !this._chosenIdle && this.device.isConnected()
-            && !!this.device.adapter?.readLoopActive;
-    }
-
-    _noteMessage(obj) {
-        this.link.lastMsgAt = Date.now();
-        if (obj?.type === 'identity') {
-            this.link.deviceInfo = obj;
-            setCardWriter(obj.device === 'crowpanel'
-                ? {
-                    // ctx: { game, index, total } -- the panel shows "tag n of m"; older panels ignore it
-                    write: (tag, ctx = {}) => this.device.sendCmd({ cmd: 'card.write', text: tag, label: tag, ...ctx })
-                        .catch((e) => { dbg('device', `card.write: ${e.message}`); throw e; }),
-                    cancel: () => this.device.sendCmd({ cmd: 'card.cancel' })
-                        .catch((e) => dbg('device', `card.cancel: ${e.message}`)),
-                }
-                : null);
-        }
-        this._clearRebootTimer();
-        if (obj?.type && obj.type !== 'game_start') {
-            this._silenceLimitMs = SILENCE_LIMIT_MS;
-        }
+        this.hub.start();
     }
 
     /** Without Web Serial the app can't reach a device: say so before the magic code. */
@@ -1312,62 +1025,26 @@ class App {
         document.body.classList.add('no-serial');
     }
 
-    setLinkState(state) {
-        const prev = this.link.state;
-        dbg('device', `link state ${prev} → ${state}`);
-        this.link.state = state;
-        const down = state === 'idle' || state === 'lost';
+    /** The link state changed: what the open screens do about it. */
+    onLinkState(state, prev) {
         if (state === 'live' && this._reconnectNote) {
             this._reconnectNote = false;
             const note = document.getElementById('send-success-note');
             if (note) note.textContent = '';
         }
-        // Only `waiting` re-asks the Box to identify itself; every other state
-        // either already has an answer or has given up, so stop nudging.
-        if (state === 'waiting') {
-            if (prev !== 'waiting') this.link.waitingSince = Date.now();
-            this._armIdentifyNudge();
-        } else {
-            this._clearIdentifyNudge();
+        // Connected, perhaps by itself behind the connect pop-up: nothing left to pick there.
+        if (state === 'waiting' || state === 'live') {
+            if (!document.getElementById('connect-overlay').classList.contains('hidden')) hideOverlay('connect-overlay');
+            showConnectToast(false);
         }
-        if (state === 'opening' || state === 'waiting' || state === 'live') this._chosenIdle = false;
-        if (down) {
-            // No hidden open port: the UI must not say idle or lost while
-            // this page still holds the port (a later Connect into it fails).
-            if (!this._closingPort && this.device.isConnected()) {
-                dbgWarn('device', `${state} with the port still open — closing it`);
-                this._closingPort = this.device.disconnect()
-                    .catch((e) => dbgWarn('device', `closing the port failed: ${e.message}`))
-                    .finally(() => { this._closingPort = null; });
-            }
-            this.link.boxMode = null;
-            this.link.deviceInfo = null;
-            this.link.detail = null;
-            this.link.lastMsgAt = 0;
-            this.link.waitingSince = 0;
-            this._silenceLimitMs = SILENCE_LIMIT_MS;
-            this._clearRebootTimer();
+        if (state === 'live' && this.pendingSendAfterConnect) {
+            this.pendingSendAfterConnect = false;
+            dbg('app', 'link live — resuming deferred send confirm');
+            toast('Connected — continuing to send…');
+            this.showSendConfirm();
         }
-        if (state === 'idle') {
-            // A fresh cycle (explicit disconnect, or the teacher cancelling
-            // out of a reboot/reconnect wait) earns a full new attempt
-            // budget next time -- 'lost' does NOT reset this: it's usually
-            // mid-drop, on the way to 'rebooting', and resetting there would
-            // make the attempt cap meaningless.
-            this._reconnectAttempts = 0;
-        }
-        if (state === 'live') {
-            this._clearRebootTimer();
-            this._reconnectAttempts = 0;
-            if (this.pendingSendAfterConnect) {
-                this.pendingSendAfterConnect = false;
-                dbg('app', 'link live — resuming deferred send confirm');
-                toast('Connected — continuing to send…');
-                this.showSendConfirm();
-            }
-        }
-        this.paintLink();
         // The teacher hub pages follow the cable while they are open.
+        const down = state === 'idle' || state === 'lost';
         if (state === prev || !(down || state === 'live')) return;
         if (!document.getElementById('box-library-overlay').classList.contains('hidden')) this.refreshBoxLibrary();
         this._distribute?.linkChanged(!down);
@@ -1389,108 +1066,6 @@ class App {
                 useBtn.title = `Send ${name} to the ${this.deviceShort()}`;
             }
         }
-    }
-
-    _startWatchdog() {
-        if (this._watchdogTimer) return;
-        this._watchdogTimer = setInterval(() => this._watchdogTick(), WATCHDOG_TICK_MS);
-    }
-
-    _watchdogTick() {
-        const s = this.link.state;
-        if (s === 'sending' || s === 'rebooting' || s === 'opening' || s === 'idle'
-            || s === 'lost' || s === 'no-answer') return;
-        // `waiting` is checked against when we started waiting, NOT against
-        // lastMsgAt — before first contact lastMsgAt is 0, so keying off it
-        // here is what let this state hang indefinitely.
-        if (s === 'waiting') {
-            const waited = Date.now() - (this.link.waitingSince || Date.now());
-            const limit = this.device.kind === 'wand' ? WAITING_LIMIT_WAND_MS : WAITING_LIMIT_MS;
-            if (waited > limit) {
-                dbgWarn('device', `no reply ${waited}ms after port open → no-answer`);
-                this.setLinkState('no-answer');
-                // Deliberately does not assert the Box is broken: connecting
-                // during a serve can block its main loop for ~30s
-                // (SOCK_REPLY_TIMEOUT_S), which looks identical from here.
-                // The state is not terminal — any inbound message promotes
-                // straight back to live — so the copy suggests, not accuses.
-                toast(`The ${this.hubShort()} isn't answering. If it stays quiet, try Restart the ${this.hubShort()}.`, true);
-            }
-            return;
-        }
-        // A CrowPanel cannot see the port close, so it drops the link after 15 s
-        // without a command; ping it while live.
-        if (s === 'live' && this.link.deviceInfo?.device === 'crowpanel'
-            && Date.now() - (this._lastPingAt || 0) >= PANEL_PING_MS) {
-            this._lastPingAt = Date.now();
-            this.device.sendCmd({ cmd: 'ping' }, { timeoutMs: 2000 }).catch(() => {});
-        }
-        if (!this.link.lastMsgAt) return;
-        const age = Date.now() - this.link.lastMsgAt;
-        if (s === 'live' || s === 'stuck') {
-            if (age > this._silenceLimitMs) {
-                dbgWarn('device', `watchdog silence ${age}ms > ${this._silenceLimitMs}`);
-                this.setLinkState('lost');
-                toast(`Lost the ${this.hubShort()} — check the cable.`, true);
-            }
-        }
-    }
-
-    /** Re-ask the Box to identify itself while waiting. Harmless to repeat:
-     *  do_identify() just replies, and each send carries a fresh id.
-     *  No-op for a wand: it has no command listener at all (see
-     *  wandDeviceLink.js), so there is nothing to nudge -- its identity is
-     *  volunteered once at boot and heartbeat is what proves it is alive. */
-    _armIdentifyNudge() {
-        if (this._identifyNudgeTimer) return;
-        if (this.device.kind === 'wand') return;
-        this._identifyNudgeTimer = setInterval(() => {
-            if (this.link.state !== 'waiting') {
-                this._clearIdentifyNudge();
-                return;
-            }
-            this.device.nudgeIdentify().catch(() => {});
-        }, IDENTIFY_NUDGE_MS);
-    }
-
-    _clearIdentifyNudge() {
-        if (this._identifyNudgeTimer) {
-            clearInterval(this._identifyNudgeTimer);
-            this._identifyNudgeTimer = null;
-        }
-    }
-
-    _armRebootTimer() {
-        this._clearRebootTimer();
-        this._rebootTimer = setTimeout(() => {
-            if (this.link.state !== 'rebooting') return;
-            // Port still open: the device never re-enumerated, so it may
-            // still answer -- no-answer, which any message promotes to live.
-            if (this.device.isConnected()) {
-                dbgWarn('device', 'reboot timer expired with the port still open → no-answer');
-                this.setLinkState('no-answer');
-                toast(`The ${this.hubShort()} isn't answering. If it stays quiet, try Restart the ${this.hubShort()}.`, true);
-                return;
-            }
-            dbgWarn('device', 'reboot timer expired → lost');
-            this.setLinkState('lost');
-            toast(`The ${this.hubShort()} did not come back — check the cable.`, true);
-        }, REBOOT_LIMIT_MS);
-    }
-
-    _clearRebootTimer() {
-        if (this._rebootTimer) {
-            clearTimeout(this._rebootTimer);
-            this._rebootTimer = null;
-        }
-    }
-
-    onSerialDrop() {
-        // Legacy path — real unplug goes through adapter onClose → 'close'.
-        dbgWarn('device', 'onSerialDrop (navigator.serial) — delegating to lost');
-        const name = this.deviceProduct();
-        this.setLinkState('lost'); // closes the port (setLinkState)
-        toast(`${name} disconnected — check the cable.`, true);
     }
 
     bindEvents() {
@@ -3173,72 +2748,22 @@ class App {
      *   protocol entirely -- see wandDeviceLink.js).
      */
     async onConnect(kind) {
-        dbg('app', `onConnect(${kind}) — requesting serial port`);
-        if (this.device.kind !== kind) {
-            // Close the old link first, or the page keeps its port open.
-            try { await this.device.disconnect(); } catch (e) { dbgWarn('device', `old link disconnect: ${e.message}`); }
-            this.device = kind === 'wand' ? createWandDeviceLink() : createDeviceLink();
-            this._boxGames = []; // stale Box/Dial library from a previous session must not leak in
-            this.setupDeviceListeners();
-        }
+        if (this.device.kind !== kind) this._boxGames = []; // another kind's game list must not leak in
         const errEl = document.getElementById('connect-error');
         if (errEl) errEl.textContent = '';
-        this.setLinkState('opening');
         showConnectToast(true);
-        const picked = kind === 'wand' ? 'wand' : 'teacher hub'; // it has not said what it is yet
-        try {
-            await this.device.connect();
-            dbg('app', 'device.connect() resolved (port open; awaiting heartbeat/identity)');
-            hideOverlay('connect-overlay');
-            showConnectToast(false);
-            this.setLinkState('waiting');
-            if (this.pendingSendAfterConnect) {
-                toast(`Connected — waking up the ${picked}, then we will send…`);
-            } else {
-                toast(`Connected — waking up the ${picked}…`);
-            }
-        } catch (e) {
-            dbgError('app', `device.connect() rejected: ${e.message}`, e);
-            showConnectToast(false);
+        const problem = await this.hub.connect(kind);
+        showConnectToast(false);
+        if (problem) {
             // Header connect: show overlay so the error is visible; send-flow already has it open.
             showOverlay('connect-overlay');
-            const busy = await this._portBusyMessage();
-            if (errEl) errEl.textContent = busy || `Couldn't find a ${picked} — check the cable.`;
-            this.setLinkState('idle');
+            if (errEl) errEl.textContent = problem;
+            return;
         }
-    }
-
-    /** If the last open() failed because the port is busy, the message to
-     *  show (asks the other tabs first, ~300 ms); otherwise null. */
-    async _portBusyMessage() {
-        const failed = this.device.adapter?.lastOpenError;
-        if (!failed || !isPortBusyError(failed)) return null;
-        const heldByTab = await askOtherTabs(failed.port);
-        dbg('device', `port busy (${failed.message}) — another tab ${heldByTab ? 'answered' : 'did not answer'}`);
-        return portBusyMessage(heldByTab, this.device.kind === 'wand' ? 'wand' : 'teacher hub');
-    }
-
-    /**
-     * After a reload, with or without the magic code: reopen the last Box/Dial port once,
-     * without a prompt, from the ports Chrome already granted. Same path as a
-     * manual connect from 'waiting' on (identify nudges, identity handling).
-     * On nothing to reopen or any failure, stay idle with the normal Connect
-     * button and no error -- except a busy port, which gets a toast saying so.
-     */
-    async restoreLinkAfterReload() {
-        if (this.device.kind === 'wand' || this.link.state !== 'idle') return;
-        if (!this.device.adapter?.loadSavedPortInfo?.()) return;
-        try {
-            if (await this.device.reconnect()) {
-                this.setLinkState('waiting');
-                toast(`Reconnected — waking up the ${this.hubShort()}…`);
-                return;
-            }
-        } catch (e) {
-            dbgWarn('device', `restoreLinkAfterReload() failed: ${e.message}`);
-        }
-        const busy = await this._portBusyMessage();
-        if (busy) toast(busy, true);
+        const picked = kind === 'wand' ? 'wand' : 'teacher hub'; // it has not said what it is yet
+        toast(this.pendingSendAfterConnect
+            ? `Connected — waking up the ${picked}, then we will send…`
+            : `Connected — waking up the ${picked}…`);
     }
 
     /** Standalone header "Connect"/"Disconnect"/"Cancel" toggle. */
@@ -3252,18 +2777,13 @@ class App {
             // of waiting on the reboot timer or an attempt limit.
             dbg('app', `toggleConnect() — cancel ${s}`);
             showConnectToast(false);
-            this._clearRebootTimer();
-            await this.device.disconnect();
-            this.setLinkState('idle');
-            this._chosenIdle = true;
+            await this.hub.leave();
             toast('Canceled.');
             return;
         }
         if (s === 'live' || s === 'stuck' || s === 'wrong' || s === 'no-answer') {
             dbg('app', 'toggleConnect() — disconnecting');
-            await this.device.disconnect();
-            this.setLinkState('idle');
-            this._chosenIdle = true;
+            await this.hub.leave();
             toast('Disconnected.');
             return;
         }
@@ -3277,21 +2797,7 @@ class App {
     async onRestartBox() {
         dbg('app', 'onRestartBox() — restartFirmware');
         toast(`Nudging the ${this.hubShort()}…`);
-        this.setLinkState('rebooting');
-        this._armRebootTimer();
-        try {
-            const state = await this.device.restartFirmware();
-            if (state === 'running') {
-                this.setLinkState('live');
-                toast(`${cap(this.hubShort())} is back.`);
-            } else {
-                toast(`Still waiting for the ${this.hubShort()}…`, true);
-            }
-        } catch (e) {
-            dbgError('app', `restartFirmware failed: ${e.message}`, e);
-            toast(`Could not restart the ${this.hubShort()} — try unplugging.`, true);
-            this.setLinkState('stuck');
-        }
+        await this.hub.restart();
     }
 
     async startSendFlow() {
@@ -3508,22 +3014,11 @@ class App {
     }
 
     /** Close the send-confirm overlay after a successful send (Done, its
-     * auto-close timer, or the kill-switch X all land here) and put the
-     * link into 'rebooting' -- the state that quietly rides out the
-     * device's own reboot instead of reporting it as a disconnect. */
+     * auto-close timer, or the kill-switch X all land here). */
     finishSend() {
         clearTimeout(this._sendSuccessTimer);
         hideOverlay('send-confirm-overlay');
         this._pendingReplaceSlug = null;
-        // Only claim 'rebooting' if we're still sitting on the disconnect
-        // from the send's own reboot. tryAutoReconnect() can already have
-        // gotten us to 'waiting' or 'live' by the time Done is clicked (or
-        // the auto-close timer fires) -- forcing 'rebooting' here would
-        // wrongly downgrade an already-recovered connection.
-        if (this.link.state === 'lost') {
-            this.setLinkState('rebooting');
-            this._armRebootTimer();
-        }
     }
 
     async confirmSend() {
@@ -3578,6 +3073,11 @@ class App {
             hideOverlay('send-confirm-overlay');
             this.pendingSendAfterConnect = true;
                 showOverlay('connect-overlay');
+            return;
+        }
+        if (!await this.hub.knowsDevice()) {
+            // Sending stops the program on the board, so be sure it is a hub.
+            this.showSendError("This device hasn't said it is a teacher hub yet. Check that the right one is plugged in, then press Send again.");
             return;
         }
         const isWand = this.device.kind === 'wand';
@@ -3658,8 +3158,7 @@ class App {
         setSendProgress(0, '0%');
         this.setSendBusy(true);
 
-        this.setLinkState('sending');
-        this._uploading = true;
+        this.hub.beginSend();
         const result = await uploadPayload(this.device, code, window.onUploadProgress, {
             linkState: 'sending',
             deviceProduct: this.deviceProduct(),
@@ -3668,7 +3167,7 @@ class App {
             meta,
             files: Object.fromEntries(ROLE_TABLE.map(r => [r.key, getCode(r.key)])),
         });
-        this._uploading = false;
+        this.hub.endSend(result);
         dbg('app', 'uploadPayload() result', result);
 
         this.setSendBusy(false);
@@ -3677,17 +3176,13 @@ class App {
             // Stay on the overlay so the teacher can fix the name and retry.
             dbgError('app', `send failed: ${result.error}`);
             this.showSendError(result.error || 'Send failed — try again.');
-            this.setLinkState(this.device.isConnected() ? 'live' : 'lost');
             return;
         }
 
         dbg('app', 'send succeeded — showing success screen');
         // Sent over the JSON link (jsonGameUpload.js): the device never
         // restarted, so the link is still up.
-        if (result.live) {
-            this.setLinkState('live');
-            this.fetchBoxGames().catch(() => {});
-        }
+        if (result.live) this.fetchBoxGames().catch(() => {});
         // Tag-writing to-do list is out of scope here now -- the device
         // manages that itself. The overlay's job is just to make "it worked,
         // the device is restarting" visible and unambiguous. A wand says

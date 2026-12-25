@@ -78,30 +78,39 @@ export async function pushPayload(repl, adapter, code, onProgress, meta = {}) {
   const extras = Array.isArray(meta.extraFiles) ? meta.extraFiles : [];
   const total = 1 + extras.length;
   onProgress?.({ current: 1, total, file: label, status: "uploading" });
-  await repl.enterRepl();
-  await repl.enterRawRepl();
-  // Ensure /flash/games exists when pushing into the library.
-  if (destPath.startsWith("/flash/games/")) {
-    await repl.ensureDirectory("/flash/games");
-  }
-  // uploadFile() throws if the device doesn't echo "OK" -- reaching the
-  // line after it IS the device's confirmation that the file is written.
-  // That is the real "receipt confirmed" moment; everything below is a
-  // best-effort reboot, not a condition of success.
-  await repl.uploadFile(destPath, code);
-  if (Array.isArray(meta.tags) && meta.tags.length) {
-    const tagsPath = destPath.replace(/\.py$/, "") + ".tags.json";
-    await repl.uploadFile(tagsPath, JSON.stringify(meta.tags));
-  }
-  let done = 1;
-  for (const extra of extras) {
-    if (!extra?.path || extra.content === undefined) continue;
-    const dir = extra.path.slice(0, extra.path.lastIndexOf("/"));
-    if (dir && dir !== "/flash") await repl.ensureDirectory(dir);
-    done++;
-    const name = extra.path.split("/").pop();
-    onProgress?.({ current: done, total, file: name, status: "uploading" });
-    await repl.uploadFile(extra.path, extra.content);
+  try {
+    await repl.enterRepl();
+    await repl.enterRawRepl();
+    // Ensure /flash/games exists when pushing into the library.
+    if (destPath.startsWith("/flash/games/")) {
+      await repl.ensureDirectory("/flash/games");
+    }
+    // uploadFile() throws if the device doesn't echo "OK" -- reaching the
+    // line after it IS the device's confirmation that the file is written.
+    // That is the real "receipt confirmed" moment; everything below is a
+    // best-effort reboot, not a condition of success.
+    await repl.uploadFile(destPath, code);
+    if (Array.isArray(meta.tags) && meta.tags.length) {
+      const tagsPath = destPath.replace(/\.py$/, "") + ".tags.json";
+      await repl.uploadFile(tagsPath, JSON.stringify(meta.tags));
+    }
+    let done = 1;
+    for (const extra of extras) {
+      if (!extra?.path || extra.content === undefined) continue;
+      const dir = extra.path.slice(0, extra.path.lastIndexOf("/"));
+      if (dir && dir !== "/flash") await repl.ensureDirectory(dir);
+      done++;
+      const name = extra.path.split("/").pop();
+      onProgress?.({ current: done, total, file: name, status: "uploading" });
+      await repl.uploadFile(extra.path, extra.content);
+    }
+  } catch (e) {
+    // The hub's program is stopped by now. Start it again, or wands get no
+    // games; a failure here must not hide the first one.
+    console.warn(`pushPayload: ${e.message}`);
+    if (!repl.adapter.isConnected()) throw new Error("The connection to the teacher hub was lost during the send. Check the cable, then send again.");
+    await startAgain(repl, meta);
+    throw new Error("The teacher hub could not save the game, so it is restarting. Send again when it is connected. If it fails again, delete some old games from the teacher hub first.");
   }
   onProgress?.({ current: total, total, file: label, status: "uploaded" });
   // Confirmed on hardware (both Box and Dial): exitRawRepl()+softReset()'s
@@ -112,7 +121,19 @@ export async function pushPayload(repl, adapter, code, onProgress, meta = {}) {
   // errors. So the reboot is now fire-and-forget: any error here (write
   // failing because the port already died under it, etc.) is logged, not
   // thrown, and never turns a completed write into a reported failure.
+  await startAgain(repl, meta);
+  // Best-effort only, per the above -- if the device is still attached and
+  // happens to answer quickly, `restarted` says so, but nothing below
+  // depends on it.
+  const restarted = await waitForTypedMessage(adapter, 3000).catch(() => false);
+  onProgress?.({ current: total, total, file: label, status: "done" });
+  return { ok: true, restarted };
+}
+
+/** Leave the raw REPL and start the hub's program again. Never throws. */
+async function startAgain(repl, meta) {
   try {
+    if (!meta.resume) meta.onRestart?.(); // the USB drop that follows is expected
     await repl.exitRawRepl();
     if (meta.resume) {
       // CrowPanel: Ctrl-C stopped its loop at the REPL; resume it (it rescans its games).
@@ -123,12 +144,6 @@ export async function pushPayload(repl, adapter, code, onProgress, meta = {}) {
   } catch (e) {
     console.warn(`pushPayload: reset step raised (expected on reboot): ${e.message}`);
   }
-  // Best-effort only, per the above -- if the device is still attached and
-  // happens to answer quickly, `restarted` says so, but nothing below
-  // depends on it.
-  const restarted = await waitForTypedMessage(adapter, 3000).catch(() => false);
-  onProgress?.({ current: total, total, file: label, status: "done" });
-  return { ok: true, restarted };
 }
 
 async function waitForTypedMessage(adapter, timeoutMs) {

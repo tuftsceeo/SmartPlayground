@@ -10,10 +10,8 @@
  * The real SerialAdapter, BboxDeviceLink and BboxLink run against a fake
  * navigator.serial whose ports behave as Chrome's do: a second open() throws
  * InvalidStateError, and close() rejects while the readable stream is locked.
- * app.js builds the whole app on import, so the App methods involved are
- * lifted out of its source text and run on a stub object (as
- * port_busy_test.mjs does). Real Web Serial, the DOM and hardware are not
- * exercised.
+ * HubConnection (js/hubConnection.js) is the app's own; only the page around it
+ * is missing. Real Web Serial and hardware are not exercised.
  */
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -94,81 +92,30 @@ globalThis.sessionStorage = {
 };
 
 const { SerialAdapter } = await import("../js/device/serialAdapter.js");
-const { createDeviceLink } = await import("../js/device/bboxDeviceLink.js");
-const { createWandDeviceLink } = await import("../js/device/wandDeviceLink.js");
+const { HubConnection } = await import("../js/hubConnection.js");
 
-// ---- App methods, lifted from app.js -----------------------------------------
-function methodSource(src, header) {
-  const start = src.indexOf(header);
-  assert.ok(start >= 0, `${header} not found in source`);
-  let depth = 0;
-  for (let i = src.indexOf("{", start); i < src.length; i++) {
-    if (src[i] === "{") depth++;
-    else if (src[i] === "}" && --depth === 0) return src.slice(start, i + 1);
-  }
-  throw new Error(`unbalanced ${header}`);
-}
-const appSrc = readFileSync(resolve(ROOT, "js/app.js"), "utf8");
-const METHODS = [
-  "setupDeviceListeners() {", "async tryAutoReconnect() {", "_isLastPort(port) {", "_canAdopt() {",
-  "_noteMessage(obj) {", "setLinkState(state) {", "_armRebootTimer() {", "_clearRebootTimer() {",
-  "onSerialDrop() {", "async onConnect(kind) {", "async restoreLinkAfterReload() {", "async toggleConnect() {",
-];
+// ---- the hub connection, with what app.js adds to it ----------------------------
 const logs = [];
 const toasts = [];
-const elements = new Map();
-const doc = {
-  hidden: false,
-  getElementById(id) {
-    if (!elements.has(id)) elements.set(id, { textContent: "", classList: { add() {}, remove() {}, toggle() {}, contains: () => true } });
-    return elements.get(id);
-  },
-  addEventListener() {},
-};
-const GLOBALS = {
-  document: doc,
-  navigator: globalThis.navigator,
-  dbg: (_s, msg) => logs.push(["dbg", msg]),
-  dbgWarn: (_s, msg) => logs.push(["warn", msg]),
-  dbgError: (_s, msg) => logs.push(["error", msg]),
-  toast: (msg, err) => toasts.push([msg, !!err]),
-  formatPullEvent: () => ({ msg: "" }),
-  cardWriteEnded() {}, updateTagChecklist() {}, addMsg() {}, setCardWriter() {},
-  answerPortQuestions() {},
-  showConnectToast() {}, hideOverlay() {}, showOverlay() {},
-  createDeviceLink, createWandDeviceLink,
-  SILENCE_LIMIT_MS: 15000, SILENCE_GAME_MS: 45000,
-  REBOOT_LIMIT_MS: 40, MAX_AUTO_RECONNECT_ATTEMPTS: 2,
-};
-const proto = new Function(...Object.keys(GLOBALS),
-  `return { ${METHODS.map((h) => methodSource(appSrc, h)).join(",\n")} };`)(...Object.values(GLOBALS));
+for (const kind of ["warn", "error"]) console[kind] = (...a) => logs.push([kind, a.join(" ")]);
+let errText = () => "";
+globalThis.document = { hidden: false, addEventListener() {} };
 
-function makeApp() {
-  const app = Object.create(proto);
-  Object.assign(app, {
-    device: createDeviceLink(),
-    link: { state: "idle", boxMode: null, deviceInfo: null, lastMsgAt: 0, waitingSince: 0, detail: null },
-    _rebootTimer: null, _reconnecting: false, _reconnectAttempts: 0, _silenceLimitMs: 15000,
-    _chosenIdle: false, _lastPortGone: false, _closingPort: null, _boxGames: [],
-    pendingSendAfterConnect: false, tagWrites: {},
-    paintLink() {}, _armIdentifyNudge() {}, _clearIdentifyNudge() {}, _startWatchdog() {},
-    deviceShort: () => "teacher hub", hubShort: () => "teacher hub", deviceProduct: () => "Teacher hub",
-    _portBusyMessage: async () => null,
-  });
-  return app;
-}
-
-// setupDeviceListeners() wires the navigator.serial listeners once per page;
-// each test app is a fresh page, so only the listeners the current app added
-// receive events.
-function freshApp() {
-  const app = makeApp();
+// start() wires the navigator.serial listeners once per connection; each test
+// app is a fresh page, so only the listeners the current one added receive
+// events.
+function freshApp(limits = {}) {
+  const app = new HubConnection({ limits: { reboot: 40, reopenRetry: 20, ...limits } });
   const before = { connect: serialListeners.connect.length, disconnect: serialListeners.disconnect.length };
-  app.setupDeviceListeners();
+  app.on("notice", (msg, err) => toasts.push([msg, !!err]));
+  app.start();
   serial.routes = {
     connect: serialListeners.connect.slice(before.connect),
     disconnect: serialListeners.disconnect.slice(before.disconnect),
   };
+  let problem = "";
+  app.onConnect = async (kind) => { problem = await app.connect(kind) || ""; };
+  errText = () => problem;
   return app;
 }
 const HUB_IDS = [0x303a, 0x1001];
@@ -179,7 +126,6 @@ function reset() {
   storage.clear();
   logs.length = 0;
   toasts.length = 0;
-  elements.clear();
 }
 /** A Connect click that picks `port`, ending live once the device speaks. */
 async function connectLive(app, port) {
@@ -190,7 +136,6 @@ async function connectLive(app, port) {
   await tick(5);
   assert.equal(app.link.state, "live");
 }
-const errText = () => doc.getElementById("connect-error").textContent;
 
 // ---- the fake behaves as Chrome does (baseline signature) --------------------
 await t("fake port: second open() throws InvalidStateError; close() refuses while locked", async () => {
@@ -203,6 +148,18 @@ await t("fake port: second open() throws InvalidStateError; close() refuses whil
   await p.close();
   assert.equal(p.isOpen, false);
 });
+
+/** One function out of a module that does not export it. */
+function methodSource(src, header) {
+  const start = src.indexOf(header);
+  assert.ok(start >= 0, `${header} not found in source`);
+  let depth = 0;
+  for (let i = src.indexOf("{", start); i < src.length; i++) {
+    if (src[i] === "{") depth++;
+    else if (src[i] === "}" && --depth === 0) return src.slice(start, i + 1);
+  }
+  throw new Error(`unbalanced ${header}`);
+}
 
 // ---- F3: Connect reuses or truly closes ---------------------------------------
 await t("F3 adapter: connect() into the port it already holds keeps it (one open, no error)", async () => {
@@ -398,8 +355,7 @@ await t("F2: reboot timer with the port still open → no-answer, then a heartbe
   const p = new FakePort(...HUB_IDS);
   const app = freshApp();
   await connectLive(app, p);
-  app.setLinkState("rebooting");
-  app._armRebootTimer();
+  app._rebooting();
   await tick(70);
   assert.equal(app.link.state, "no-answer");
   assert.ok(p.isOpen);
@@ -412,8 +368,7 @@ await t("F2: reboot timer with the port still open → no-answer, then a heartbe
 await t("F2: reboot timer with the port gone → lost", async () => {
   reset();
   const app = freshApp();
-  app.setLinkState("rebooting");
-  app._armRebootTimer();
+  app._rebooting();
   await tick(70);
   assert.equal(app.link.state, "lost");
 });
@@ -469,7 +424,7 @@ await t("F4 guard: a user Disconnect ends idle even if a heartbeat follows", asy
   const p = new FakePort(...HUB_IDS);
   const app = freshApp();
   await connectLive(app, p);
-  await app.toggleConnect();
+  await app.leave();
   assert.equal(app.link.state, "idle");
   assert.equal(p.isOpen, false);
   app.device._emit("heartbeat", { type: "heartbeat" });
@@ -556,7 +511,7 @@ await t("F6: after the teacher's Disconnect, plugging in does nothing; the first
   const p = new FakePort(...HUB_IDS);
   const app = freshApp();
   await connectLive(app, p);
-  await app.toggleConnect();
+  await app.leave();
   assert.equal(app.link.state, "idle");
   serial.fire("disconnect", p);
   serial.fire("connect", p);
@@ -575,7 +530,7 @@ await t("F6: Cancel during rebooting is a chosen idle too", async () => {
   const app = freshApp();
   app.device.adapter._lastPortInfo = { usbVendorId: HUB_IDS[0], usbProductId: HUB_IDS[1] };
   app.setLinkState("rebooting");
-  await app.toggleConnect();
+  await app.leave();
   assert.equal(app.link.state, "idle");
   assert.equal(app._chosenIdle, true);
   let reopens = 0;
@@ -600,6 +555,183 @@ await t("F7: switching device kind closes the old link's port before opening the
   assert.equal(wandPort.isOpen, false);
   assert.ok(hubPort.isOpen);
   assert.equal(errText(), "");
+  await app.device.disconnect();
+});
+
+// ---- Sends and restarts (Bug Review H2 to H6) -------------------------------------
+/** A Box: takes a game over the raw REPL and drops its USB when it restarts. */
+class BoxPort extends FakePort {
+  constructor() { super(...HUB_IDS); this.raw = false; this.script = ""; this.failWrites = false; this.restarts = 0; this.deaf = false; }
+  async open() {
+    await super.open();
+    this.raw = false;
+    this.writable = new WritableStream({ write: (chunk) => this.deaf ? new Promise(() => {}) : this.take(new TextDecoder().decode(chunk)) });
+  }
+  say(text) { this._ctrl.enqueue(new TextEncoder().encode(text)); }
+  take(text) {
+    for (const c of text) {
+      if (c === "\x01") { this.raw = true; this.script = ""; this.say("raw REPL; CTRL-B to exit\r\n>"); }
+      else if (c === "\x02") { this.raw = false; this.say("\r\n>>> "); }
+      else if (c === "\x04" && this.raw) {
+        const bad = this.failWrites && /open\(/.test(this.script);
+        this.script = "";
+        this.say(bad ? "OK\x04Traceback\r\nOSError: 28\r\n\x04>" : "OKOK\r\n\x04\x04>");
+      } else if (c === "\x04") { this.restarts++; serial.granted = []; serial.fire("disconnect", this); this.yank(); }
+      else this.script += c;
+    }
+  }
+  back() { serial.granted = [this]; serial.fire("connect", this); }
+}
+const wentWrong = () => toasts.filter(([, err]) => err).map(([m]) => m);
+const BOX = { type: "identity", device: "broadcast_box" };
+async function connectBox(app, p) {
+  serial.pick = p;
+  await app.onConnect("box");
+  p.send(BOX);
+  await tick(5);
+  assert.equal(app.link.state, "live", errText());
+}
+async function sendGame(app) {
+  app.beginSend();
+  let result;
+  try { result = await app.device.sendGame("x = 1", { destPath: "/flash/games/x.py" }); } catch (e) { result = { ok: false, error: e.message }; }
+  app.endSend(result);
+  return result;
+}
+
+await t("H5: a Box send that worked restarts the hub with no 'disconnected' warning, and comes back", async () => {
+  reset();
+  const p = new BoxPort();
+  const app = freshApp({ reboot: 5000 });
+  await connectBox(app, p);
+  const result = await sendGame(app);
+  assert.equal(result.ok, true, result.error);
+  assert.equal(p.restarts, 1);
+  assert.equal(app.link.state, "rebooting");
+  p.back();
+  await tick(20);
+  assert.equal(app.link.state, "waiting");
+  p.send(BOX);
+  await tick(5);
+  assert.equal(app.link.state, "live");
+  assert.deepEqual(wentWrong(), []);
+  // The next drop is a real one.
+  serial.granted = []; serial.fire("disconnect", p); p.yank();
+  await tick(10);
+  assert.equal(app.link.state, "lost");
+  assert.deepEqual(wentWrong(), ["Teacher hub disconnected — check the cable."]);
+});
+
+await t("H5: a hub that never comes back from its restart is reported once", async () => {
+  reset();
+  const p = new BoxPort();
+  const app = freshApp();
+  await connectBox(app, p);
+  await sendGame(app);
+  await tick(70);
+  assert.equal(app.link.state, "lost");
+  assert.deepEqual(wentWrong(), ["The teacher hub did not come back — check the cable."]);
+});
+
+await t("H2: a Box send that failed restarts the hub and says so in plain words", async () => {
+  reset();
+  const p = new BoxPort();
+  p.failWrites = true;
+  const app = freshApp({ reboot: 5000 });
+  await connectBox(app, p);
+  const result = await sendGame(app);
+  assert.equal(result.ok, false);
+  assert.match(result.error, /could not save the game, so it is restarting/);
+  assert.doesNotMatch(result.error, /OSError/);
+  assert.equal(p.restarts, 1);
+  assert.equal(app.link.state, "rebooting");
+  assert.deepEqual(wentWrong(), []);
+  p.back();
+  await tick(20);
+  p.send(BOX);
+  await tick(5);
+  assert.equal(app.link.state, "live");
+});
+
+await t("a cable pulled during a send is reported, not taken for a restart", async () => {
+  reset();
+  const p = new BoxPort();
+  const app = freshApp();
+  await connectBox(app, p);
+  const sending = sendGame(app);
+  await tick(50);
+  serial.granted = []; serial.fire("disconnect", p); p.yank();
+  const result = await sending;
+  assert.equal(result.ok, false);
+  assert.match(result.error, /lost during the send/);
+  assert.equal(app.link.state, "lost");
+  assert.deepEqual(wentWrong(), ["Teacher hub disconnected — check the cable."]);
+});
+
+await t("H6: a hub that stops reading its USB ends the send after the limit", async () => {
+  reset();
+  const p = new BoxPort();
+  const app = freshApp();
+  await connectBox(app, p);
+  app.device.adapter.writeLimitMs = 60;
+  p.deaf = true;
+  const result = await sendGame(app);
+  assert.equal(result.ok, false);
+  assert.equal(app.uploading, false);
+  await tick(600); // closing gives up on the stuck write after 500 ms
+  assert.equal(app.link.state, "lost");
+});
+
+await t("H3: a device that has not said what it is, is asked; silent means no send", async () => {
+  reset();
+  const p = new FakePort(...HUB_IDS);
+  const app = freshApp();
+  serial.pick = p;
+  await app.onConnect("box");
+  p.send({ type: "heartbeat" });
+  await tick(5);
+  assert.equal(app.link.state, "live");
+  assert.ok(app._identifyNudgeTimer, "still asking what it is");
+  assert.equal(await app.knowsDevice(), false);
+  p.send(BOX);
+  await tick(5);
+  assert.equal(await app.knowsDevice(), true);
+  assert.equal(app._identifyNudgeTimer, null);
+  await app.device.disconnect();
+});
+
+await t("H4: a port that refuses its first open after a replug is tried once more", async () => {
+  reset();
+  const p = new FakePort(...HUB_IDS);
+  const app = freshApp();
+  await connectLive(app, p);
+  serial.granted = []; p.yank(); serial.fire("disconnect", p);
+  await tick(10);
+  const open = p.open.bind(p);
+  let tries = 0;
+  p.open = async () => { if (++tries === 1) throw domError("NetworkError", "Failed to open serial port."); return open(); };
+  serial.granted = [p]; serial.fire("connect", p);
+  await tick(60);
+  assert.equal(tries, 2);
+  assert.equal(app.link.state, "waiting");
+  await app.device.disconnect();
+});
+
+await t("a screen's subscription moves to the new link when the device kind changes", async () => {
+  reset();
+  const app = freshApp();
+  const got = [];
+  const off = app.on("status_report", (o) => got.push(o.mac));
+  app.device._emit("status_report", { mac: "a" });
+  serial.pick = new FakePort(...WAND_IDS);
+  await app.onConnect("wand");
+  serial.pick = new FakePort(...HUB_IDS);
+  await app.onConnect("box");
+  app.device._emit("status_report", { mac: "b" });
+  assert.deepEqual(got, ["a", "b"]);
+  off();
+  app.device._emit("status_report", { mac: "c" });
+  assert.deepEqual(got, ["a", "b"]);
   await app.device.disconnect();
 });
 

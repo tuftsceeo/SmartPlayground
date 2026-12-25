@@ -1,8 +1,3 @@
-import { EditorView, basicSetup } from 'https://esm.sh/codemirror@6.0.1';
-import { python } from 'https://esm.sh/@codemirror/lang-python@6.1.6';
-import { HighlightStyle, syntaxHighlighting } from 'https://esm.sh/@codemirror/language@6';
-import { tags } from 'https://esm.sh/@lezer/highlight@1';
-
 /**
  * Per-role editor state.
  *
@@ -13,8 +8,14 @@ import { tags } from 'https://esm.sh/@lezer/highlight@1';
  * cheaper than N mounted editors and keeps the existing markup.
  */
 import { ROLES } from './chat.js';
+import { dbgWarn } from './debug.js';
 
-let editorView = null;
+/* The editor comes from another site. It loads after the page, so a school
+ * network that blocks esm.sh still gets the app, with a plain text box here. */
+const CODEMIRROR = ['codemirror@6.0.1', '@codemirror/lang-python@6.1.6', '@codemirror/language@6', '@lezer/highlight@1'];
+
+/** What is on screen: {get(): string, set(text)}. A text box, then CodeMirror. */
+let view = null;
 let activeRole = ROLES[0];
 
 /** @returns {{doc: string, versions: {code: string, label: string}[], index: number}} */
@@ -30,47 +31,79 @@ function slot(role) {
     return roleState[role || activeRole] || roleState[activeRole];
 }
 
-/* The colors of the chat code blocks (app.css --code-*). */
-const lightHighlightStyle = HighlightStyle.define([
-    { tag: tags.keyword, color: 'var(--code-keyword)' },
-    { tag: tags.operator, color: 'var(--code-keyword)' },
-    { tag: [tags.string, tags.special(tags.string)], color: 'var(--code-string)' },
-    { tag: tags.comment, color: 'var(--code-comment)', fontStyle: 'italic' },
-    { tag: tags.number, color: 'var(--code-number)' },
-    { tag: [tags.function(tags.variableName), tags.function(tags.propertyName)], color: 'var(--code-function)' },
-    { tag: [tags.bool, tags.null, tags.atom, tags.self, tags.className], color: 'var(--code-literal)' },
-    { tag: tags.propertyName, color: 'var(--code-number)' },
-    { tag: tags.definition(tags.variableName), color: 'var(--code-literal)' },
-]);
+/** Loads CodeMirror. @returns {Promise<(doc: string) => view>} */
+async function loadCodeMirror(parent) {
+    const [{ EditorView, basicSetup }, { python }, { HighlightStyle, syntaxHighlighting }, { tags }] =
+        await Promise.all(CODEMIRROR.map((name) => import(`https://esm.sh/${name}`)));
 
-const lightEditorTheme = EditorView.theme({
-    '&': {
-        height: '100%',
-        maxHeight: '100%',
-        backgroundColor: 'var(--code-bg)',
-        color: 'var(--code-text)',
-    },
-    '.cm-scroller': { overflow: 'auto' },
-    '.cm-content': { caretColor: 'var(--code-text)' },
-    '.cm-gutters': { backgroundColor: 'var(--code-bg)', color: 'var(--ink-soft)', border: 'none' },
-    // See-through: CodeMirror draws the selection under the line.
-    '.cm-activeLine': { backgroundColor: 'color-mix(in srgb, var(--sky) 12%, transparent)' },
-    '.cm-activeLineGutter': { backgroundColor: 'color-mix(in srgb, var(--sky) 12%, transparent)' },
-    '.cm-selectionBackground, ::selection': { backgroundColor: 'color-mix(in srgb, var(--sky) 35%, transparent) !important' },
-}, { dark: false });
+    /* The colors of the chat code blocks (app.css --code-*). */
+    const lightHighlightStyle = HighlightStyle.define([
+        { tag: tags.keyword, color: 'var(--code-keyword)' },
+        { tag: tags.operator, color: 'var(--code-keyword)' },
+        { tag: [tags.string, tags.special(tags.string)], color: 'var(--code-string)' },
+        { tag: tags.comment, color: 'var(--code-comment)', fontStyle: 'italic' },
+        { tag: tags.number, color: 'var(--code-number)' },
+        { tag: [tags.function(tags.variableName), tags.function(tags.propertyName)], color: 'var(--code-function)' },
+        { tag: [tags.bool, tags.null, tags.atom, tags.self, tags.className], color: 'var(--code-literal)' },
+        { tag: tags.propertyName, color: 'var(--code-number)' },
+        { tag: tags.definition(tags.variableName), color: 'var(--code-literal)' },
+    ]);
+
+    const lightEditorTheme = EditorView.theme({
+        '&': {
+            height: '100%',
+            maxHeight: '100%',
+            backgroundColor: 'var(--code-bg)',
+            color: 'var(--code-text)',
+        },
+        '.cm-scroller': { overflow: 'auto' },
+        '.cm-content': { caretColor: 'var(--code-text)' },
+        '.cm-gutters': { backgroundColor: 'var(--code-bg)', color: 'var(--ink-soft)', border: 'none' },
+        // See-through: CodeMirror draws the selection under the line.
+        '.cm-activeLine': { backgroundColor: 'color-mix(in srgb, var(--sky) 12%, transparent)' },
+        '.cm-activeLineGutter': { backgroundColor: 'color-mix(in srgb, var(--sky) 12%, transparent)' },
+        '.cm-selectionBackground, ::selection': { backgroundColor: 'color-mix(in srgb, var(--sky) 35%, transparent) !important' },
+    }, { dark: false });
+
+    return (doc) => {
+        const cm = new EditorView({
+            doc,
+            extensions: [basicSetup, python(), syntaxHighlighting(lightHighlightStyle), lightEditorTheme],
+            parent,
+        });
+        return {
+            get: () => cm.state.doc.toString(),
+            set: (text) => cm.dispatch({ changes: { from: 0, to: cm.state.doc.length, insert: text } }),
+        };
+    };
+}
 
 export function initEditor() {
-    editorView = new EditorView({
-        doc: '# AI-generated code will appear here\n',
-        extensions: [basicSetup, python(), syntaxHighlighting(lightHighlightStyle), lightEditorTheme],
-        parent: document.getElementById('code-editor'),
-    });
+    const parent = document.getElementById('code-editor');
+    const box = document.createElement('textarea');
+    box.className = 'code-plain';
+    box.spellcheck = false;
+    box.setAttribute('aria-label', 'Code');
+    box.value = '# AI-generated code will appear here\n';
+    parent.append(box);
+    view = { get: () => box.value, set: (text) => { box.value = text; } };
+
+    loadCodeMirror(parent).then((make) => {
+        const swap = () => {
+            const text = box.value;
+            box.remove();
+            view = make(text);
+        };
+        // Not under someone's typing.
+        if (document.activeElement === box) box.addEventListener('blur', swap, { once: true });
+        else swap();
+    }).catch((e) => dbgWarn('app', `the code editor did not load (${e.message}) — using a plain text box`));
 }
 
 /** The code for a role: live from the view when it is the active one. */
 export function getCode(role) {
     if (!role || role === activeRole) {
-        return editorView ? editorView.state.doc.toString() : slot().doc;
+        return view ? view.get() : slot().doc;
     }
     return slot(role).doc;
 }
@@ -78,10 +111,7 @@ export function getCode(role) {
 export function setCode(code, role) {
     const target = role || activeRole;
     roleState[target].doc = code;
-    if (target !== activeRole || !editorView) return;
-    editorView.dispatch({
-        changes: { from: 0, to: editorView.state.doc.length, insert: code },
-    });
+    if (target === activeRole) view?.set(code);
 }
 
 export function getActiveRole() { return activeRole; }
@@ -99,11 +129,7 @@ export function setActiveRole(role) {
     if (!roleState[role] || role === activeRole) return activeRole;
     roleState[activeRole].doc = getCode();
     activeRole = role;
-    if (editorView) {
-        editorView.dispatch({
-            changes: { from: 0, to: editorView.state.doc.length, insert: slot().doc },
-        });
-    }
+    view?.set(slot().doc);
     updateVersionUI();
     return activeRole;
 }

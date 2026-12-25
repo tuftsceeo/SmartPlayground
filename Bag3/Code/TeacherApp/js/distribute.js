@@ -613,8 +613,11 @@ export class DistributeOverlay {
     this._setStatus(isSimple() ? "Reconnecting…" : "Waiting for the teacher hub to restart…");
     this.render();
     this.showOverlay("distribute-overlay");
-    if (!(await this._waitLive())) {
-      this._lost = true;   // the Devices page looks again when the hub is back
+    this._waiting = true;
+    const live = await this._waitLive();
+    this._waiting = false;
+    if (!live) {
+      this._lost = true;   // it looks again when the hub is back
       this._setStatus(isSimple() ? "Not connected."
         : "The teacher hub did not come back. Reconnect it, then press Refresh.");
       return;
@@ -629,7 +632,9 @@ export class DistributeOverlay {
       this._setStatus("Not connected.");
       this.render();
     }
-    if (!this.view || this.el("distribute-overlay").classList.contains("hidden")) return;
+    if (this._waiting || this.el("distribute-overlay").classList.contains("hidden")) return;   // open() is waiting for the hub itself
+    // After a send its results stay on show; only a search is ended and repeated.
+    if (!this.view && !this.state.scanning && !this._lost) return;
     if (!up) {
       this._lost = true;
       this.state.endScan();

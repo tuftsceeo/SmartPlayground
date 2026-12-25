@@ -19,6 +19,7 @@ import { logTx, logRx, logInfo, logWarn, logError } from "./serialLog.js";
 const SERIAL_CHUNK = 256; // bytes per paced write -- USB stdin ring buffer is small (~512B), see plan
 const SERIAL_CHUNK_DELAY_MS = 10;
 const ABORT_WAIT_MS = 500; // longest a close waits for writer.abort() (abortWriter)
+const WRITE_LIMIT_MS = 20000; // a Dial that stalled for over 15 s and recovered is in the logs, so not shorter
 const LAST_PORT_KEY = "cb.lastSerialPort"; // sessionStorage: {usbVendorId, usbProductId} of the last Box/Dial port
 
 function sleep(ms) {
@@ -75,6 +76,7 @@ export class SerialAdapter {
     this._rxBytes = 0;
     this._txBytes = 0;
     this._closeFired = false;
+    this.writeLimitMs = WRITE_LIMIT_MS;
     this.lastOpenError = null; // {name, message, port} of the last failed open() -- App tells a busy port apart (portBusy.js)
     this._lastPortInfo = null; // {usbVendorId, usbProductId} of the last port opened via connect() -- lets reopenLastPort() find it again in getPorts() without a new requestPort() prompt
     this._openLock = null; // one open at a time: a reload's reopenLastPort() and a Connect click can race on the same SerialPort
@@ -386,6 +388,25 @@ export class SerialAdapter {
     }
   }
 
+  /** One write, with a limit: a device that stops reading its USB would hold it for ever. */
+  async _put(bytes) {
+    let timer, stalled = false;
+    const limit = new Promise((_, reject) => {
+      timer = setTimeout(() => { stalled = true; reject(new Error("The device stopped answering. Unplug it, plug it in again, then try again.")); }, this.writeLimitMs);
+    });
+    try {
+      if (!this.writer) throw new Error("Not connected. Check the cable.");
+      const write = this.writer.write(bytes);
+      write.catch(() => {}); // rejected later, when the port is closed
+      await Promise.race([write, limit]);
+    } catch (e) {
+      if (stalled) this._fireClose(`a write took over ${this.writeLimitMs} ms`);
+      throw e;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   /** Raw write -- string or Uint8Array, no framing. */
   async write(data) {
     const bytes = typeof data === "string" ? new TextEncoder().encode(data) : data;
@@ -394,7 +415,7 @@ export class SerialAdapter {
       throw new Error("Not connected. Check the cable.");
     }
     logTx(typeof data === "string" ? data : `<${bytes.length} binary bytes>`, { bytes: bytes.length });
-    await this.writer.write(bytes);
+    await this._put(bytes);
     this._txBytes += bytes.length;
   }
 
@@ -412,7 +433,7 @@ export class SerialAdapter {
       chunkSize,
     });
     for (let i = 0; i < bytes.length; i += chunkSize) {
-      await this.writer.write(bytes.subarray(i, i + chunkSize));
+      await this._put(bytes.subarray(i, i + chunkSize));
       if (i + chunkSize < bytes.length) await sleep(delayMs);
     }
     this._txBytes += bytes.length;
