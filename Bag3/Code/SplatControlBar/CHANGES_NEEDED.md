@@ -81,5 +81,6 @@ The shared files are unchanged. `bar_splats.py` does these things its own way:
 
 - **Left as in the driver:** a quick press right after a lost release message can be missed (S4: 1.5% of quick taps in Bug Review's simulation), and taps that arrive together after a radio pause can merge (S5).
 - **How:** it sets three timing constants of `splat_link` when it starts, on the Bluetooth board only.
+- **Also theirs:** when the radio refuses a disconnect, `_teardown` in `splat_link.py` still forgets the connection. That Splat stays connected and cannot be found. The bar tries again in its own file.
 - **Also theirs:** a card lifted during a read can give a shortened game name, such as `getcode:jum` (`lib/nfc_reader.py:346,430`, `REVIEW.md` O1).
 - **For whoever owns the companions:** rows 3 and 4 come from reading the code and MicroPython's source. Not seen on hardware.

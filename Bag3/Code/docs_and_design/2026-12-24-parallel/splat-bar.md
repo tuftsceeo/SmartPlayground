@@ -10,13 +10,16 @@
 - **12 connections on one C6, the risk to settle first:** firmware built, and a bench that finds the limit with real or pretend Splats: `bench/LINK_LIMIT.md`. Simulated only, nothing flashed.
 - `SPEC.md` and `CHANGES_NEEDED.md` corrected: the bar is a broker, no Splat tags, icon displays may ask too.
 - Bench script for real Splats: `bench/README.md`. Not run yet.
+- **What to pack and the order to run it in:** `bench/TRIP.md`.
+- Three more bench scripts, simulated only: Start next to a busy bar (Bug Review D1, `bench/START_DELAY.md`), knob bounce (B2, `bench/KNOB_LOG.md`), and a light show while one Splat is carried out of range (its bench check 6, `link_limit.py --carry`).
+- Reread of my newest code: one fault found and fixed. A Splat whose button messages could not be turned on stayed lit but deaf when the disconnect was refused too. **The shared driver has the same gap** (`_teardown` in `splat_link.py` forgets the connection); the bar handles it in its own file.
 - Bug Review's Splat Bar findings (`8f889c57`): B1-B8 fixed, each with a test that failed before, except B8 (shell commands). D2-D5, D7, D8 are now in `SPEC.md`. D1 waits for the user, D6 is in `CHANGES_NEEDED.md`.
 - Its Splat driver findings (`6546992e`): S2, S3, S8, S9, S10 are handled in `lib/bar_splats.py`; the shared driver is unchanged. S4 and S5 stay as they are.
 - Earlier, simulated only: lights, knob, card reader, serial link, watchdog, a draft bar game.
 
 ## Next
 
-- **Waiting for the user:** the 12-connection run, the 4-Splat run, D1, then "continue".
+- **Waiting for the user:** the 12-connection run, the 4-Splat run, D1 (its script measures it first; I recommend deciding after that), then "continue".
 - If 12 fails: a second Bluetooth board, before any more of the bar is built.
 - Then part 2: a bar game must drop presses made while it loads (S1). 12 spots, relay, both main programs, three more bench scripts.
 
