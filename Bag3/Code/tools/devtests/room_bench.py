@@ -30,6 +30,7 @@ HUB_MACS = {"dialA": "10:51:DB:55:50:94", "dialB": "10:51:DB:56:00:4C",
             "box": "D0:CF:13:0E:CD:64"}
 WARM_MS = 45_000        # boot, then 30 s still: every wand is NFC-asleep, as on the bench
 SCAN_S = 6.3
+SENT = ("follow_the_leade", "unicorn_detector")     # games the bench sent
 LOSS = 0.004            # quiet bench scans: 2028 of 2040 report copies arrived
 
 
@@ -67,7 +68,7 @@ def replay(job):
     room = roomsim.Room(seed, loss=LOSS)
     games = [os.path.join(tree, "bench_games", g) for g in os.listdir(os.path.join(tree, "bench_games"))]
     for m in bench_macs:
-        room.add_wand(m, tree, games=[g for g in games if "follow_the" not in g])
+        room.add_wand(m, tree, games=[g for g in games if os.path.basename(g)[:-3] not in SENT])
     hubs = {}
     for c in sorted({r[1] for r in rows}):
         hubs[c] = room.add_hub(HUB_MACS[c], tree, kind="box" if c == "box" else "dial", games=games)
@@ -144,7 +145,8 @@ def bench_tree(rev):
     # Three pulled games a wand, so status_report is about bench size.
     src = os.path.join(roomsim.CODE, roomsim.WAND_DIR, "games")
     for a, b in (("colorsays", "gait_detector"), ("echobeat", "ai_lesson_1"),
-                 ("movemixer", "ai_lesson_2"), ("picturemoves", "follow_the_leade")):
+                 ("movemixer", "ai_lesson_2"), ("picturemoves", "follow_the_leade"),
+                 ("colorsays", "unicorn_detector")):
         shutil.copy(os.path.join(src, a + ".py"), os.path.join(tmp, "bench_games", b + ".py"))
     return tmp
 

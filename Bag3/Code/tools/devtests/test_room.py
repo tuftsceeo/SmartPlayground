@@ -13,6 +13,7 @@ Run: python3 tools/devtests/test_room.py [options]
   --seeds N       rooms per case (default 1, about a minute on 4 CPUs)
   --hubs 1,3,8  --wands 10,17,30  --states rest,hand,game
   --fix a+b       apply FIXES (below) to a throwaway copy of the firmware
+  --half          with --fix: only every second wand gets the fix
   --rev REV       firmware of a git revision, e.g. e2aa0aef^
   --loss X  --msg-ms X  --hub-ms X    vary the model: lost frames (0.004),
                   time to read a message (0), controller loop work (6)
@@ -103,10 +104,11 @@ def wand_running(w):
 
 def run_room(job):
     tree, n_hubs, n_wands, state, seed = job
+    plain = MODEL.get("plain", tree)        # firmware of wands left without the fix
     room = roomsim.Room("%d/%d/%d" % (seed, n_hubs, n_wands), loss=MODEL["loss"])
     rng, games = room.rng, os.path.join(tree, "room_games")
     wands = [room.add_wand("98:A3:16:%02X:%02X:%02X" % (0x80 + i, rng.randrange(256), 4 * rng.randrange(64)),
-                           tree, games=[os.path.join(games, GAME + ".py")]) for i in range(n_wands)]
+                           plain if i % 2 else tree, games=[os.path.join(games, GAME + ".py")]) for i in range(n_wands)]
     hubs = [room.add_hub("10:51:DB:5%X:%02X:%02X" % (i, 0x10 + i, 4 * rng.randrange(64)), tree,
                          kind="box" if i % 3 == 2 else "dial",
                          games=[os.path.join(games, SENT + ".py")]) for i in range(n_hubs)]
@@ -281,12 +283,15 @@ def main():
     roomsim.MSG_MS = float(opt("--msg-ms", roomsim.MSG_MS))
     roomsim.HUB_WORK_MS = float(opt("--hub-ms", roomsim.HUB_WORK_MS))
     tree = make_tree(rev, fixes)
+    if "--half" in a:
+        MODEL["plain"] = make_tree(rev, [])
     try:
         res = run(tree, hubs, sizes, states, seeds)
     finally:
-        shutil.rmtree(tree, ignore_errors=True)
+        for t in {tree, MODEL.get("plain", tree)}:
+            shutil.rmtree(t, ignore_errors=True)
     print("SIMULATED. firmware: %s%s, %d rooms per case" % (
-        rev or "working tree", " + " + "+".join(fixes) if fixes else "", seeds),
+        rev or "working tree", " + " + "+".join(fixes) + (" on half the wands" if "--half" in a else "") if fixes else "", seeds),
           "loss %g, message %g ms, controller loop %g ms" % (MODEL["loss"], roomsim.MSG_MS, roomsim.HUB_WORK_MS))
     show(res, hubs, sizes, states)
     if "--json" in a:
