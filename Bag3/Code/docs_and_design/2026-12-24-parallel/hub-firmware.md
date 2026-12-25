@@ -1,10 +1,12 @@
 # Status note: Hub Firmware
 
 **Session:** Hub Firmware. **Branch:** `claude/hub-firmware`, from `origin/design-2` `16d69238` (not moved).
-**Updated:** 2026-12-24. **State:** plan written, waiting for Jenn's OK. No firmware changed.
+**Updated:** 2026-12-25. **State:** built and pushed, steps 1 to 7. Not tested on hardware.
 
-**SIMULATED:** all 7 Dial and Box test scripts pass on the unchanged code, and again with `ed8c249c` applied in a throwaway copy. The CrowPanel has no tests.
+**SIMULATED:** the 7 Dial and Box test scripts pass before and after. New CrowPanel test: 9 pass. `build_mpy.py --check` passes (23 Dial, 14 Box modules).
 **HARDWARE:** none run.
+
+**Do not install this branch on a Dial or Box from ChatBroadcast, TeacherApp or the Flasher yet.** See question 1. Use `deploy_dial.py` or `deploy.py` for the Dial, and the README's copy-then-reset commands for the Box.
 
 ## Check first
 
@@ -16,59 +18,118 @@
 | Is `2216c9f6` (send-hang) in? | No, not in any of the five branches compared. |
 | Where is `ed8c249c`? | `midDecember-additions`, and since tonight `claude/knowledge-sync` (merge `35ef22c6`). |
 
-## Plan
+## Done
 
-1. **Games with no wand part.** Cherry-pick `ed8c249c` unchanged. The trial applied without conflicts.
-2. **CrowPanel classroom report.** In `panel.py` `on_msg`, forward `cls nk sh co r v` as well as `role g`. Only that line from `4090bb92`.
-3. **CrowPanel classroom limit.** Confirmed: none of its messages carries `cls`, so another class's devices accept them. Add `"cls": HOST_ID` to Find and send (`fleet.py:65,136`), Start (`panel.py:267,455`) and Stop (`panel.py:466`). The broadcast Stop becomes a dict, because the list `["stop"]` cannot carry a label. "Not assigned" devices still accept everything.
-4. **CrowPanel `fleet.start` and `fleet.stop`.** Add both to `host.py`, with the Dial's replies.
-5. **Box: clear the picked game.** The app sends `replace` as `{mac: slug}`. The Box accepts only a string and silently ignores the dict (`bbox_server.py`, `do_fleet_distribute`). Copy the Dial's handling into the Box's `fleet.py` and `bbox_server.py`.
-6. **Old parts after a re-send** (Bug Review finding). Confirmed, and reproduced in simulation on the Dial: after re-sending only `tag.py`, `tag_icon.py` and `tag_splat.py` were still there, and `code_sender` serves any part file it finds.
-   - Dial fix: `game_upload.py` remembers the files received in this send. On `games.rescan`, delete that game's other parts, tags and icons. A send that fails before the rescan deletes nothing.
-   - Box and CrowPanel: the app writes their files directly, so the firmware cannot see a send. This needs an app change (see "Needs from others").
-7. **Last: Dial memory fix and rebuild.** In the trial, `build_mpy.py --check` failed after `ed8c249c` (both server files stale) and passed after a rebuild. I will copy files, not merge the branch: a partial merge would mark the left-out files as merged, and a later merge would skip them.
-   - **Bring in:** the Dial and Box files (`manifest.js`, `mpy/`, READMEs, `deploy_dial.py`), `Bag3/Code/tools/` (`build_mpy.py`, `deploy.py`, `deploy_bak.py`), `HARDWARE_PROTOCOL.md` (one conflict to resolve) and the `bag3-hardware-protocol` skill.
-   - **Leave out:** `Live_Page/Flasher/` (3 files), `ChatBroadcast/js/device/boxFirmwareInstaller.js`, and `.github/workflows/mpy_check.yml` (it runs only on pull requests into `September_2026`).
+| Step | Commit | What changed |
+|---|---|---|
+| 1. Games with no wand part | `3fbd2f8f` | `ed8c249c`, same diff |
+| 2. CrowPanel report | `6348ab2c` | `status_report` passes on `cls nk sh co r v` |
+| 3. CrowPanel classroom limit | `b7079c40` | Find, send, Start and Stop carry `cls`. The broadcast Stop is now a dict. "Not assigned" devices still accept everything |
+| 4. CrowPanel start and stop | `c1c8f237` | `fleet.start` and `fleet.stop`, with the Dial's replies |
+| 5. Box: clear the picked game | `45a1f003` | `replace` accepts `{mac: slug}`. Box and Dial `fleet.py` are now identical |
+| 6. Old parts after a re-send (Bug Review H9) | `08aa64d5` | Dial only: `games.rescan` removes that game's files that were not in this send. A send that fails before the rescan removes nothing |
+| 7. Dial memory fix and rebuild | `5b82b13a` | Files copied from `fix-dial-mpy`, not merged, then every `.mpy` rebuilt |
 
-**Tests:** run the Dial and Box scripts before and after. Add one test each for CrowPanel start, stop, labels and report fields, the Box `replace` dict, and the Dial re-send.
+New tests: `tools/devtests/test_crowpanel_fleet.py` (steps 2 to 4), 5 `replace` checks in the Box's `test_box_serve.py`, 5 re-send tests in the Dial's `test_game_upload.py`. The Dial's `test_fleet.py` also runs against the Box's `fleet.py`.
 
-**Hub feature list:** recommended, not in the plan until approved. Add `"features": [...]` to each hub's identity reply. Cost: about one line and one test per hub, plus a few dozen bytes of memory. The app can already detect a missing command (`unknown_cmd`), but not an ignored option such as the Box's `replace` dict.
+## Not done
 
-## Risk: installing from the app after step 7
-
-MicroPython loads `foo.py` ahead of `foo.mpy`. After step 7 the file lists install `.mpy` files, and the installer must delete the old `.py` files. The two edits that do this are among the files left out. Until they land, installing from ChatBroadcast or the Flasher onto a Dial or Box that already has firmware leaves the **old firmware running, with no error**. `deploy.py` and `deploy_dial.py` do delete the old files.
+- **Left out of step 7:** `Live_Page/Flasher/` (3 files), `ChatBroadcast/js/device/boxFirmwareInstaller.js`, `.github/workflows/mpy_check.yml`. Nothing on GitHub runs `--check` for this branch.
+- **Old parts on the Box and CrowPanel:** the app writes their files directly, so the app must delete them.
+- **Not approved, so not built:** the hub feature list, `2216c9f6`, and two more CrowPanel gaps (questions 2 to 4).
+- **Already failing on design-2, not touched:** `test_dial_code_link.py`, `test_deploy_changed.py`, `game_menu_scan.py`.
 
 ## Questions for Jenn
 
-1. **OK the plan, including the files outside my three folders in step 7?** Recommend yes.
-2. **Who makes the installer edits?** Recommend: Teacher App takes the 8-line `boxFirmwareInstaller.js` edit from `5702e9f3`/`2be800c0`, and you decide on the `Live_Page` edit. Until both land, install this branch only with the deploy tools.
-3. **Add `2216c9f6`?** One line: the Dial stops a send at the first failure instead of waiting about 2 s per failed packet. Recommend yes, Dial only. The Box and CrowPanel have the same loop. Its test file already fails on design-2 for another reason (`CodeLink` has no `arm`).
-4. **Add the hub feature list?** Recommend yes.
-5. **Fix two more CrowPanel gaps?** It ignores the `replace` dict as the Box does, and its `code_sender.py` cannot serve Splat parts, although `ed8c249c` makes it list Splat-only games. Recommend yes to both.
+1. **Who makes the installer edits?** The firmware is now installed as `.mpy`, but MicroPython loads an old `foo.py` ahead of the new `foo.mpy`. The app installers do not delete the old `.py`, so the old firmware keeps running with no error. Both edits are in `5702e9f3`. Recommend: Teacher App makes the `boxFirmwareInstaller.js` edit in its own folder; you decide on `Live_Page/Flasher` and ChatBroadcast.
+2. **Add the hub feature list to `identity`?** Recommend yes. About one line and one test per hub, plus a few dozen bytes of memory. The app cannot otherwise tell whether a Box understands the `replace` dict.
+3. **Add `2216c9f6`?** The Dial then stops a send at the first failure instead of waiting about 2 s per failed packet. Recommend yes, Dial only.
+4. **Fix two more CrowPanel gaps?** It ignores the `replace` dict, and it lists Splat-only games but cannot send their Splat part. Recommend waiting: Teacher App does not support the CrowPanel.
+
+## Next
+
+1. Hardware check on one Dial, then one Box: back up, flash, send a game, Start, Stop, re-send without its display part.
+2. The installer edits (question 1).
+
+## Bring Chat_to_Tap_Doggle up to date
+
+Merging this branch into it is a fast-forward: no conflicts, and it also brings in design-2's 73 commits. Do the hardware check and the installer edits first. Jenn's decision; nothing merged.
 
 ## Needs from others
 
-- **Teacher App:** the installer edit (question 2). For Box and CrowPanel, delete a game's old parts before a re-send.
-- **Knowledge Sync:** it already carries `ed8c249c`, which this branch will also cherry-pick. Whoever merges second may get conflicts where step 5 edits the same Box code; keep this branch's version of the hub files.
-
-## For Teacher App (planned, not built)
-
-- CrowPanel `fleet.start {slug, macs}` replies `{"type":"ok","id","cmd":"fleet.start","slug","total","acked":[macs]}`.
-- CrowPanel `fleet.stop {macs}` replies `{"type":"ok","id","cmd":"fleet.stop","total","acked":[macs]}`.
-- Errors for both: `no_macs`, `not_serving`; `fleet.start` also `unknown_slug`.
-- `acked` means the radio delivered the message. A device from another classroom can appear there and still ignore it, so compare `cls` in `status_report`.
-- CrowPanel `status_report` adds `cls nk sh co r v` when the device sends them.
-- Jenn decided the app controls only the teacher's own classroom. Sending, Start, Stop and Find for devices claimed by another hub will not be built.
+- **Teacher App:** the installer edit in `TeacherApp/js/device/boxFirmwareInstaller.js`. For the Box, delete a game's old parts before a re-send.
+- **Knowledge Sync, `midDecember-additions`:** each conflicts with this branch in one file, `bdial_server.py`. Keep this branch's version, then rebuild the `.mpy` files.
 
 ## Knowledge impact
 
-- None yet. After the build: CrowPanel Start and Stop from the app, the CrowPanel classroom limit, Box clearing the picked game, and Dial and Box modules installed as `.mpy`.
+- CrowPanel: the app can start and stop games. Its messages now reach only its own classroom and "Not assigned" devices.
+- Box: sending a game can clear the game the teacher picked on each device, as on the Dial.
+- Dial: re-sending a game replaces all of its parts.
+- Dial and Box: modules are installed as `.mpy`. After editing a module `.py`, run `Bag3/Code/tools/build_mpy.py` and commit the result.
+
+## For Teacher App
+
+- **Box `fleet.distribute`:** `replace` may be a slug or `{mac: slug}`, as on the Dial.
+- **Dial re-send:** send every current part, then `games.rescan {active}`. Files of that game left out of the send are then deleted. Reply unchanged.
+- **CrowPanel `fleet.start {slug, macs}`** replies `{"type":"ok","id","cmd":"fleet.start","slug","total","acked":[macs]}`.
+- **CrowPanel `fleet.stop {macs}`** replies `{"type":"ok","id","cmd":"fleet.stop","total","acked":[macs]}`.
+- Errors for both: `no_macs`, `not_serving`; `fleet.start` also `unknown_slug` (no slug given).
+- `acked` means the radio delivered the message. A device from another classroom can appear there and still ignore it, so compare `cls` in `status_report`.
+- **CrowPanel `status_report`** adds `cls nk sh co r v` when the device sends them.
+- `identity` still reports version 0.1.0.
+- Sending, Start, Stop and Find for a device another hub has claimed: not built, by Jenn's decision.
 
 ## Splat Bar items (D6), listed only
 
 - `_bar` role in both `code_sender.py` files, both servers' `STAGING_SUFFIXES`, `game_upload.py` `STAGED`, and the suffix lists `ed8c249c` adds.
 - Fleet screens show kind `splat_bar`. The CrowPanel needs the same lists.
 
+## Back up, flash and restore one Dial
+
+Not run on hardware. The copy steps were checked against a simulated board. Run from `Bag3/Code/` with only that Dial's port. If a command says the port is missing after a `reset`, wait 2 s and repeat it.
+
+```bash
+PORT=/dev/cu.usbmodemXXXX
+```
+
+Back up (use a new folder name each time):
+
+```bash
+python3 -m mpremote connect $PORT reset
+```
+
+```bash
+python3 -m mpremote connect $PORT resume fs cp -r :/flash ~/dial_backup
+```
+
+Flash:
+
+```bash
+python3 tools/deploy.py $PORT --type dial --dry-run
+```
+
+```bash
+python3 tools/deploy.py $PORT --type dial -y
+```
+
+Restore the old firmware (saved games are not touched):
+
+```bash
+python3 -m mpremote connect $PORT reset
+```
+
+```bash
+python3 -m mpremote connect $PORT resume exec "import os
+for n in os.listdir('/flash'):
+    if n.endswith('.mpy'): os.remove('/flash/' + n)" + fs cp ~/dial_backup/*.* :/flash/
+```
+
+```bash
+python3 -m mpremote connect $PORT reset
+```
+
+Record the MAC and commit in `DEVICE_VERSIONS.md` after a flash or a restore.
+
 ## Usage
 
-Plan stage done. I expect to finish the build in this session. Not polling while waiting.
+Build finished in this session. Nothing left running.
