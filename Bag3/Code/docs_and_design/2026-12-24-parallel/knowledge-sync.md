@@ -111,7 +111,8 @@ Files Git merged by itself (`icon_display.md`, `platform.md`, `game_patterns.md`
 | `claude/splat-library-cleanup`, and `claude/splat-control-bar` on top of it | `CoderKit/artifact/coderkit.js`, `CoderKit/skill/kit/coderkit.js`, `CoderKit/skill.zip` | Built files: take either side, rebuild |
 | same | `Simulator/js/panels/splats.js` | Not from this branch: design-2 already conflicts there |
 | same | `js/upload.js`, `js/prompt/buildRequest.js`, `full-files.json`, `priming.md` | Git merges them; reread the first two, rebuild the others |
-| `claude/teacher-app`, `claude/hub-firmware` | none today; both hold only plans | Teacher App's app code will meet the changes in `js/upload.js` (`altSignature`, one message) and `buildRequest.js` (two brief lines) |
+| `claude/hub-firmware` (`03220ead`, Dec 25) | `TeacherTools/BroadcastDial/BDialFirmware/bdial_server.py` | Both sides changed it; here the change is `ed8c249c`, which came with midDecember-additions. Hub Firmware should resolve it, then rebuild its `.mpy` files |
+| `claude/teacher-app` (`1335daaa`, Dec 25) | none | Its copies of the knowledge and send checks are refreshed with its `tools/copy_knowledge.py` after this merges. Teacher App's app code will meet the changes in `js/upload.js` (`altSignature`, one message) and `buildRequest.js` (two brief lines) |
 
 `devices/splat.md` does not conflict: this branch did not touch it.
 
