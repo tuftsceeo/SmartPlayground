@@ -117,6 +117,11 @@ Where a document acknowledges funding, use this paragraph exactly, on its own, u
 
 > This material is based upon work supported by the National Science Foundation under Grant No. 2301249. Any opinions, findings, and conclusions or recommendations expressed in this material are those of the author(s) and do not necessarily reflect the views of the National Science Foundation.
 
+## Spelling
+
+Use US spelling everywhere: UI text, docs, comments and new identifiers ("color", "center", "gray").
+Existing British spellings in code identifiers stay until someone renames them.
+
 ## Naming
 
 New or renamed directories and files use no spaces (`CrowPanel5_Display`, not `CrowPanel5 Display`).
