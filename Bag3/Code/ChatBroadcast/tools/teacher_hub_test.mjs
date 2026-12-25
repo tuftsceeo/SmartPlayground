@@ -36,6 +36,8 @@ async function got(app, cmd, n = 1) {
 const focused = (page, sel) => page.waitForFunction((s) => document.activeElement?.matches(s), sel);
 const hidden = (page, sel) => page.locator(sel).waitFor({ state: "hidden" });
 const foot = (page) => page.locator("#tm-foot button").allInnerTexts();
+/** The closing page's tags and how each went. */
+const closing = async (page) => (await page.locator("#tm-body [data-tag]").allInnerTexts()).map((s) => s.replace(/\s+/g, " ").trim());
 const unplug = (page) => page.evaluate(() => window.__hub.unplug());
 /** Plugged in again: the pop-up covers the header, so the app's own button is called. */
 async function plugIn(app) {
@@ -387,12 +389,35 @@ await t("make tags: list, pick, every step, then All done", {}, async (app, page
     assert.equal(await page.innerText("#tm-title"), "Tag 2 of 2");
     assert.equal(await tagIs(app, 4, "written"), "FREEZE");
     await says(page, ".tm-line", "Written ✓");
-    assert.deepEqual(await foot(page), ["Again", "Done"]);
+    assert.deepEqual(await foot(page), ["Next", "Again", "Done"]);
     assert.deepEqual((await sent(app, "tags.write")).map((c) => [c.label, c.text]),
         [["GO", "GO"], ["GO", "GO"], ["GO", "GO"], ["FREEZE", "FREEZE"]]);
+    await page.click('[data-act="next"]');
+    await says(page, "#tm-title", "All done");
+    assert.deepEqual(await closing(page), ["GO Written ✓", "FREEZE Written ✓"]);
+    assert.deepEqual(await foot(page), ["Start again", "Done"]);
+    // One tag again, which fails at first.
+    await page.focus('[data-tag="GO"]');
+    await page.keyboard.press("Enter");
+    assert.equal(await page.innerText("#tm-title"), "Tag 1 of 2");
+    await tagIs(app, 5, "failed");
+    await page.click('[data-act="again"]');
+    await tagIs(app, 6, "written");
+    await page.click('[data-act="next"]');
+    await says(page, "#tm-title", "All done");
+    await page.click('[data-act="start"]');
+    assert.equal(await page.innerText("#tm-title"), "Tag 1 of 2");
+    await tagIs(app, 7, "written");
+    await page.click('[data-act="next"]');
+    assert.equal(await page.innerText("#tm-title"), "Tag 2 of 2");
+    await tagIs(app, 8, "written");
+    await page.click('[data-act="next"]');
+    await says(page, "#tm-title", "All done");
+    assert.equal((await sent(app, "tags.cancel")).length, 0);
     await page.click('[data-act="done"]');
     await got(app, "tags.cancel");
     await hidden(page, "#tagmaker-overlay");
+    assert.equal((await sent(app, "tags.cancel")).length, 1);
 });
 
 await t("make tags: opens on the game just sent, and Back has the others", {}, async (app, page) => {
@@ -424,13 +449,17 @@ await t("make tags: a tag shown on the hub itself says teacher hub, then All don
     await tagIs(app, 1, "showing");
     await says(page, ".tm-line", "Tap wand on teacher hub");
     assert.deepEqual(await foot(page), ["Next", "Done"]);
-    await page.evaluate(() => { window.__app._tagMaker.tm.mode = "write"; });
-    await tagIs(app, 1, "written");
     await page.click('[data-act="next"]');
-    await tagIs(app, 2, "written");
-    // No button leads to "All done" from the last tag, as before; the app's own step does.
-    await page.evaluate(() => window.__app._tagMaker.tm.next());
+    await tagIs(app, 2, "waiting");
+    assert.deepEqual(await foot(page), ["Next", "Done"]);
+    await page.click('[data-act="next"]');                                 // before the hub showed it
+    await says(page, "#tm-title", "1 of 2 shown");
+    assert.deepEqual(await closing(page), ["GO Shown ✓", "FREEZE Not shown"]);
+    await page.click('[data-tag="FREEZE"]');
+    await tagIs(app, 3, "showing");
+    await page.click('[data-act="next"]');
     await says(page, "#tm-title", "All done");
+    assert.deepEqual(await closing(page), ["GO Shown ✓", "FREEZE Shown ✓"]);
     await page.click('[data-act="done"]');
     await hidden(page, "#tagmaker-overlay");
 });
@@ -536,6 +565,10 @@ for (const [width, height] of [[390, 844], [820, 600], [820, 1180], [1440, 600],
         await tagIs(app, 1, "written");
         await says(page, ".tm-line", "Written ✓");
         await check("tagmaker-overlay", "tags-step");
+        await page.evaluate(() => { const { tm } = window.__app._tagMaker; tm.i = tm.steps.length - 1; });   // 18 tags: straight to the last
+        await page.click('[data-act="next"]');
+        await says(page, "#tm-title", "1 of 18 written");
+        await check("tagmaker-overlay", "tags-closing");
         await unplug(page);
         await page.click("#btn-tm-close-x");
     });

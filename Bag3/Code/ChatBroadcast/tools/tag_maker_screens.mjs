@@ -1,7 +1,7 @@
 /**
  * tag_maker_screens.mjs — the "Make tags" walkthrough (js/tagMaker.js) in
  * headless Chromium with a fake controller: pick a game, tick tags, step
- * through written / failed, and tags.cancel on Done and on the close X.
+ * through written / failed to the closing page, and tags.cancel on Done and on the close X.
  * Also checks the controller menu tiles are in index.html. No hardware.
  *
  * From ChatBroadcast/:  node tools/tag_maker_screens.mjs [--screenshot DIR]
@@ -153,8 +153,12 @@ try {
     await page.locator('#tm-foot [data-act="start"]').click();
     await page.evaluate(() => window.device.emit({ type: "tag_write", label: "Claim", state: "showing" }));
     assert.equal(await page.locator(".tm-line").innerText(), "Tap wand on teacher hub");
-    assert.deepEqual(await foot(), ["Done"]);          // one tag: last step
+    assert.deepEqual(await foot(), ["Next", "Done"]);
     await shot("5-emulate");
+    await page.locator('#tm-foot [data-act="next"]').click();
+    assert.equal(await page.locator("#tm-title").innerText(), "All done");
+    assert.deepEqual(await foot(), ["Start again", "Done"]);
+    await shot("6-all-done");
     await page.locator("#btn-tm-close-x").click();
     assert.deepEqual(await sent(), ["tags.games", "tags.write", "tags.cancel"]);
   });

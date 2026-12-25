@@ -2,7 +2,9 @@
  * tagMaker.js — "Make tags" walkthrough (controller menu).
  *
  * The teacher picks a game the controller holds, ticks which of its tags to
- * make, then steps through them one by one. Wire contract (fixed in
+ * make, then steps through them one by one with Next. After the last tag comes
+ * the closing page: which tags were written (or shown), start the set again, or
+ * pick one tag, make it and come back. Wire contract (fixed in
  * docs_and_design/2026-12-demo/demo-plan.md):
  *   {"cmd":"tags.games"} → {games:[{slug, name, tags:[{label, text}]}], mode:"write"|"emulate"}
  *   {"cmd":"tags.write", label, text} → ok, then events
@@ -21,8 +23,9 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({
 
 /**
  * Stages: "loading" → "games" (pick one) → "pick" (tick tags) → "step"
- * (one tag at a time) → "done". `step` is null before any write, else
- * "waiting" | "written" | "failed" | "showing".
+ * (one tag at a time) → "done" (the closing page). `step` is null before any
+ * write, else "waiting" | "written" | "failed" | "showing". `worked` holds the
+ * labels whose latest try was written (write mode) or shown (emulate mode).
  */
 export class TagMaker {
   constructor(device, onChange = () => {}) {
@@ -37,6 +40,8 @@ export class TagMaker {
     this.i = 0;
     this.step = null;
     this.why = null;
+    this.worked = new Set();
+    this.single = false;      // one tag picked on the closing page
     this.error = null;
     this._off = device?.on?.("tag_write", (o) => this.onEvent(o)) || null;
   }
@@ -46,7 +51,11 @@ export class TagMaker {
   }
 
   get last() {
-    return this.i >= this.steps.length - 1;
+    return this.single || this.i >= this.steps.length - 1;
+  }
+
+  get allWorked() {
+    return this.steps.every((t) => this.worked.has(t.label));
   }
 
   _changed() {
@@ -95,7 +104,19 @@ export class TagMaker {
   async begin() {
     this.steps = (this.game?.tags || []).filter((t) => this.chosen.has(t.label));
     if (!this.steps.length) return;
+    this.worked.clear();
+    this.single = false;
     this.i = 0;
+    this.stage = "step";
+    await this._write();
+  }
+
+  /** One tag from the closing page; Next then comes back to it. */
+  async pickTag(label) {
+    const i = this.steps.findIndex((t) => t.label === label);
+    if (this.stage !== "done" || i < 0) return;
+    this.single = true;
+    this.i = i;
     this.stage = "step";
     await this._write();
   }
@@ -109,27 +130,32 @@ export class TagMaker {
     try {
       await this.device.sendCmd({ cmd: "tags.write", label: t.label, text: t.text });
     } catch (e) {
-      this.step = "failed";
-      this.why = e.message;
-      this._changed();
+      if (this.stage === "step" && this.current === t) this._failed(e.message);
     }
+  }
+
+  _failed(why) {
+    this.step = "failed";
+    this.why = why;
+    this.worked.delete(this.current.label);
+    this._changed();
   }
 
   /** tag_write event: only the current tag's counts. */
   onEvent(o) {
     if (this.stage !== "step" || !o || o.label !== this.current?.label) return;
     if (!["waiting", "written", "failed", "showing"].includes(o.state)) return;
+    if (o.state === "failed") { this._failed(o.why || null); return; }
     this.step = o.state;
-    this.why = o.why || null;
+    this.why = null;
+    if (o.state === "written" || (o.state === "showing" && this.mode === "emulate")) this.worked.add(o.label);
     this._changed();
   }
 
   /** The controller went away: a tag it was waiting for will not come. */
   linkLost() {
     if (this.stage !== "step" || !["waiting", "showing"].includes(this.step)) return;
-    this.step = "failed";
-    this.why = "not connected";
-    this._changed();
+    this._failed("not connected");
   }
 
   /** Same tag again (Again / Try again). */
@@ -175,15 +201,25 @@ export function stepText(tm) {
 /** Buttons for the step screen: [{act, text, primary}]. */
 export function stepButtons(tm) {
   if (tm.step === "failed") return [{ act: "again", text: "Try again", primary: true }, { act: "done", text: "Done" }];
-  if (tm.mode === "emulate") {
-    return tm.last ? [{ act: "done", text: "Done", primary: true }]
-      : [{ act: "next", text: "Next", primary: true }, { act: "done", text: "Done" }];
-  }
+  if (tm.mode === "emulate") return [{ act: "next", text: "Next", primary: true }, { act: "done", text: "Done" }];
   if (tm.step === "written") {
-    return (tm.last ? [] : [{ act: "next", text: "Next", primary: true }])
-      .concat([{ act: "again", text: "Again" }, { act: "done", text: "Done", primary: tm.last }]);
+    return [{ act: "next", text: "Next", primary: true }, { act: "again", text: "Again" }, { act: "done", text: "Done" }];
   }
   return [{ act: "done", text: "Done" }];
+}
+
+/** The closing page: {title, line, tags: [{label, ok, text}]}. */
+export function doneText(tm) {
+  const word = tm.mode === "emulate" ? "shown" : "written";
+  const tags = tm.steps.map(({ label }) => {
+    const ok = tm.worked.has(label);
+    return { label, ok, text: ok ? `${word[0].toUpperCase()}${word.slice(1)} ✓` : `Not ${word}` };
+  });
+  return {
+    title: tm.allWorked ? "All done" : `${tags.filter((t) => t.ok).length} of ${tags.length} ${word}`,
+    line: `Tap a tag to ${tm.mode === "emulate" ? "show" : "write"} it again.`,
+    tags,
+  };
 }
 
 /** DOM painter for #tagmaker-overlay. `app` supplies `device`. */
@@ -225,6 +261,7 @@ export class TagMakerOverlay {
     const b = e.target.closest("button, input");
     if (!b) return;
     if (b.dataset.game) tm.pickGame(b.dataset.game);
+    else if (b.dataset.tag) tm.pickTag(b.dataset.tag);
     else if (b.matches("input.tm-check")) tm.toggleTag(b.dataset.label, b.checked);
     else if (b.dataset.act === "start") tm.begin();
     else if (b.dataset.act === "back") tm.back();
@@ -238,7 +275,7 @@ export class TagMakerOverlay {
     const card = this.el("tagmaker-overlay").querySelector(".overlay-card");
     const on = document.activeElement;
     const had = card.contains(on);
-    const attr = ["data-label", "data-game", "data-act"].find((a) => on?.hasAttribute(a));
+    const attr = ["data-label", "data-game", "data-tag", "data-act"].find((a) => on?.hasAttribute(a));
     const same = attr && `[${attr}="${CSS.escape(on.getAttribute(attr))}"]`;
     const top = card.querySelector(".tm-tags")?.scrollTop || 0;
     this._paint();
@@ -293,9 +330,14 @@ export class TagMakerOverlay {
         + `<b class="tm-label">${esc(head)}</b><p class="tm-line">${esc(line)}</p></div>`;
       foot.innerHTML = stepButtons(tm).map(btn).join("");
     } else if (tm.stage === "done") {
-      title.textContent = "All done";
-      body.innerHTML = `<div class="tm-step tm-written"><span class="tm-glyph">${iconSvg("circle-check", { size: 56, strokeWidth: 1.6 })}</span></div>`;
-      foot.innerHTML = btn({ act: "done", text: "Done", primary: true });
+      const done = doneText(tm);
+      title.textContent = done.title;
+      body.innerHTML = (tm.allWorked ? `<span class="tm-glyph">${iconSvg("circle-check", { size: 56, strokeWidth: 1.6 })}</span>` : "")
+        + `<p>${esc(done.line)}</p><div class="tm-games">`
+        + done.tags.map((t) => `<button type="button" class="tm-game${t.ok ? " tm-ok" : ""}" data-tag="${esc(t.label)}">`
+          + `${iconSvg("nfcCard", { size: 18 })}<b>${esc(t.label)}</b><span>${esc(t.text)}</span></button>`).join("")
+        + `</div>`;
+      foot.innerHTML = btn({ act: "start", text: "Start again" }) + btn({ act: "done", text: "Done", primary: true });
     }
   }
 }
