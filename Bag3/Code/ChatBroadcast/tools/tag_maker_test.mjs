@@ -124,9 +124,12 @@ await t("writer: failed → Try again re-sends the same tag", async () => {
   d.emit({ type: "tag_write", label: "Claim", state: "failed", why: "verify" });
   assert.equal(stepText(tm).line, "Didn't work.");
   assert.equal(tm.why, "verify");
-  assert.deepEqual(stepButtons(tm).map((b) => [b.act, b.text]), [["again", "Try again"], ["done", "Done"]]);
+  assert.deepEqual(stepButtons(tm).map((b) => [b.act, b.text]), [["again", "Try again"], ["next", "Next"], ["done", "Done"]]);
   await tm.again();
   assert.deepEqual(d.sent.at(-1), { cmd: "tags.write", label: "Claim", text: "claim" });
+  d.emit({ type: "tag_write", label: "Claim", state: "failed" });
+  await tm.next();
+  assert.deepEqual([tm.stage, doneText(tm).title], ["done", "0 of 1 written"]);
 });
 
 await t("closing page: a tag that failed is not written; pick it, write it, come back", async () => {
