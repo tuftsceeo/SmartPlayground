@@ -6,6 +6,9 @@ The merged teacher app: make, send and run Bag3 games in one place. Beta; not us
 - **Plan and status:** `docs_and_design/2026-12-24-parallel/teacher-app-plan.md` and `teacher-app.md`.
 - **Hub connection:** `js/hubConnection.js` owns the port and its state; screens subscribe with `app.hub.on()` and never open a port. Refresh, unplug, replug and a second tab recover. Tested with a pretend hub only.
 
+- **Play page:** `js/play.js` starts and stops games on chosen devices through the teacher hub. It lists games on the hub, games devices already hold, and the wand's built-in games (`js/builtinGames.js`; `tools/play_test.mjs` checks them against `Wand Module/main.py`).
+- **App version:** `js/version.js`, a date set by hand, shown in the "..." menu.
+
 ## Open it
 
 Serve `Bag3/Code/` (the app loads the Simulator and Icon Maker from beside this folder), then open the page in Chrome or Edge:

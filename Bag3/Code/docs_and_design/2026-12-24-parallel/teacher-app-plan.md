@@ -1,6 +1,6 @@
 # Teacher App: plan (Stage 0)
 
-**Status:** Jenn asked for this to be built as a new app in its own folder (2026-12-25). Stage 1 is being built in `Bag3/Code/TeacherApp/`, a copy of ChatBroadcast. ChatBroadcast, WebApp2 and `Live_Page` stay unchanged, and nothing is deleted. Work stops before stage 2.
+**Status:** Jenn asked for this to be built as a new app in its own folder (2026-12-25). Stages 1 and 2 are built in `Bag3/Code/TeacherApp/`, a copy of ChatBroadcast. ChatBroadcast, WebApp2 and `Live_Page` stay unchanged, and nothing is deleted. Stage 3 and in-app updating are not built. Progress and the full control check: [teacher-app.md](teacher-app.md).
 **Bag3 only:** nothing is built or worded for Bag2 devices.
 **Base:** `origin/design-2` at `16d69238` (not moved).
 **Paths used:** `Live_Page/WebApp2/` with its hub code `Live_Page/WebApp2/hubCode2/` (the only copy in the repo), `Bag3/Code/ChatBroadcast/`, `Bag3/Code/TeacherTools/BroadcastDial/BDialFirmware/`, `.../BroadcastBox/BBoxFirmware/`. ChatBroadcast has no README; I used `design-2-progress.md`.
@@ -46,7 +46,7 @@
 
 ## 4. Where live controls sit
 
-- **A "Play" button in the web app's Teacher hub menu,** beside Games, Devices and Make tags. It is also offered after a send ("Sent! Play it now").
+- **A "Play" button in the web app's Teacher hub menu,** beside Games, Devices and Make tags. After a send, the send page already has its own Start and Stop for that game, so no extra button was added.
 - **It opens a page in the web app:** choose a game (on the hub, or built in), choose who (starts on "All my devices"), then large **Start** and **Stop** buttons and a result such as "Started on 11 of 12".
 - **Reuse:** the 2.0 overlay, device cards, buttons, toasts and characters. At phone width, Start and Stop stay at the bottom.
 - **"Not assigned" devices can be chosen.** These are devices no hub has claimed yet. They are never started unless the teacher ticks them. Today the app cannot start them after a scan.

@@ -1,54 +1,90 @@
 # Status note: Teacher App
 
 **Session:** Teacher App. **Branch:** `claude/teacher-app`, from `origin/design-2` `16d69238`.
-**Updated:** 2026-12-25. **Stage:** 1 (hub connection) built in `Bag3/Code/TeacherApp/` and tested in simulation. Hardware: none run. Stopped before stage 2.
+**Updated:** 2026-12-25. **Stage:** 1 (hub connection) and 2 (live controls) built in `Bag3/Code/TeacherApp/`, and the stage 4 control check done. All tests are SIMULATED. **HARDWARE: none run.**
+
+**Do not give this to teachers yet.** It has not run with a real hub or wand.
 
 ## Done
 
-- Plan written: [teacher-app-plan.md](teacher-app-plan.md). ChatBroadcast unchanged.
-- Existing tests run on the unchanged code: all 23 ChatBroadcast scripts pass; Simulator 99 Python tests and 3 JavaScript test files pass. All simulated. Hardware: none run.
-- Read the other lanes: Bug Review's `REVIEW.md` (hub connection section) and Hub Firmware's plan. H1 checked against design-2 by reading: it is there, `connect()` in `serialAdapter.js` never closes a port the page already holds.
-- "Hub playground" settled: Jenn confirmed it means WebApp2 and its hub.
-- Scope set by Jenn (2026-12-25): no CrowPanel work, no support for WebApp2's old hubs. In-app updating of out-of-date hardware is to be considered: plan section 8 recommends Box and Dial only, after live controls. Nothing built.
-- Firm limit set by Jenn (2026-12-25): live control is in the web app only. No change to the Dial or Box screens or on-device controls. Checked by reading: the Start, Stop and Find commands call no screen code on either hub, and no item below changes a screen.
+- **Unchanged:** ChatBroadcast, WebApp2, `Live_Page` and all firmware. Nothing deleted.
+- **Stage 1, one hub connection** (`js/hubConnection.js`): refresh, unplug, replug and a second tab recover. The page opens with `esm.sh` blocked. Bug Review H1 to H8 fixed.
+- **Stage 2, Play page** (Teacher hub menu, Play): choose a game, choose devices, Start, Stop.
+  - Starts on "All my devices". "Not assigned" devices only when ticked. Another classroom's devices cannot be chosen.
+  - After Start it asks the devices what they are playing, because the hub's reply only proves the message arrived.
+  - A device that does not have the game is left out, says so, and can be sent the game from there.
+  - "Last started" with Start again, kept after a refresh.
+  - A hub too old for this shows "needs a firmware update".
+- **Unknown device types** are listed as "Unknown device" with Find Me only, and are never ticked by themselves.
+- **Bug Review:** S7, A1, A2 and K8 fixed. The Box half of H9 fixed: a re-sent game's old display or Splat part is removed from the Box.
+- **For Hub Firmware:** the app's installer now deletes a module's old `.py` when it installs the `.mpy`. It does nothing with today's firmware, which has no `.mpy`.
+- **Small:** a clear message when the browser blocks the device list; app version in the "..." menu; "Last seen" in a device's details.
 
-- **Stage 1:** one hub connection, `js/hubConnection.js`, used by every screen. Fixes ported by hand from `fix-hub-state`.
-  - Refresh, unplug, replug and a second tab recover. The page opens with `esm.sh` blocked or silent; the code box is then plain text.
-  - Bug Review H1 to H8 fixed. H9 not done (below).
-  - Found on the way and fixed: with the cable out during a search, the Devices page said "Scan failed." instead of "Not connected."
-- **Tests, SIMULATED:** all 27 TeacherApp scripts pass, including the new `connection_recovery_test.mjs`; Simulator 99 Python tests pass. Breaking four of the fixes on purpose made the tests fail, as it should.
-- **Tests, HARDWARE:** none run.
+## Every WebApp2 control (stage 4)
+
+"Test" names the script in `TeacherApp/tools/` that covers it with the pretend hub.
+
+| WebApp2 control | In TeacherApp | Test |
+|---|---|---|
+| Connect, Disconnect, Retry, Connect Different Device | Header button, Restart the teacher hub | `connection_recovery_test`, `teacher_hub_test` |
+| Browser not supported; permission blocked | Note on the first page; message in the connect pop-up | `send_popups_test` (blocked list) |
+| Pick a game, Send Command | Play: choose a game, Start | `play_test` |
+| Stop | Play: Stop | `play_test` |
+| To: All Wands | Play: All my devices, or ticked ones | `play_test` |
+| Ask Device Status, Devices list, last polled | Devices, and Refresh on Play | `teacher_hub_test`, `distribute_test` |
+| Tap a wand to find it | Find Me, on Devices and Play | `play_test` |
+| 14 main games | Play: Built in to wands | `play_test` (names checked against the wand's code) |
+| 7 newer games | Play: listed when the hub or a device has them | `play_test` |
+| Game info (i) | One line under the chosen game | `play_test` |
+| Message history, details, Send Again | Last started, Start again. The full log is in Advanced mode | `play_test` |
+| App version | "..." menu | `keep_work_test` |
+| Jump In 1 to 5, Try New Games, Setup as Hub | **Dropped**, with Jenn's OK (2026-12-25) | |
+
+## Not done
+
+- **Stage 3**, devices another hub claimed. Nothing built. I have not seen Jenn say to drop it.
+- **Updating a hub from the app.** Jenn's idea to consider; recommendation in plan section 8.
+- **Knowledge Sync's list for this lane:** the unused `#sent-banner`, AP-05, FR-04, FR-06, DS-03, AP-03, AP-10, AP-21, FR-08, AP-12, AP-09.
+- **Bug Review, low:** A3 to A10; K9's idea of a send check for tags named after a built-in game.
 
 ## Next
 
-- Stage 2, live controls, when Jenn says go.
-- Then, not started: Bug Review S7, A1 and A2; the app's half of H9 (Box send); Knowledge Sync's list for this lane (the unused `#sent-banner`, AP-05, FR-04, FR-06, DS-03, AP-03, AP-10, AP-21, FR-08, AP-12, AP-09). Knowledge Sync points at ChatBroadcast; these would be fixed in TeacherApp only, because ChatBroadcast stays unchanged.
-- **Knowledge copy:** `knowledge/`, `js/prompt/`, `js/roles.js` and `js/upload.js` in the new folder are unedited copies. After Knowledge Sync's branch is merged, run `python3 TeacherApp/tools/copy_knowledge.py` from `Bag3/Code/` to bring its changes in.
-- Waiting for Jenn to confirm: drop stage 3 (devices another hub claimed). The coordinator reports Jenn said to control only the devices in the classroom.
+1. The bench test below.
+2. After Knowledge Sync's branch is merged, run `python3 TeacherApp/tools/copy_knowledge.py` from `Bag3/Code/`. `knowledge/`, `js/prompt/`, `js/roles.js` and `js/upload.js` are unedited copies.
 
 ## Needs from others
 
-Box and Dial firmware (Hub Firmware's lane). Listed only, not changed:
-
-- Hub Firmware plans to bring in `ed8c249c`, so I will not. Then flash hubs with it, so games with no wand file can be sent.
-- Only if stage 3 stays: the `unlabelled` part of `ccr/festive-fermi-l4u5h1` (`4090bb92`), so a game can be sent to a device another hub claimed.
-- Only if stage 3 stays: start, stop and find without the classroom label, for those same devices.
-- For in-app updating: a real firmware version in the hub's `identity` reply (always 0.1.0 today).
-- New: a list of supported features in the hub's `identity` reply. The app can detect a missing command from the `unknown_cmd` reply, but not a missing option, which the hub ignores silently.
-
-Splat Bar: the device list will accept device types it does not know (stage 2). Nothing else from `CHANGES_NEEDED.md` is planned.
+- **Hub Firmware:** its branch on the hubs, so games with no wand part can be sent (`ed8c249c`), and a list of supported features in the hub's `identity` reply.
+- **Hub Firmware, only if updating from the app is wanted:** a real firmware version in `identity` (always 0.1.0 today).
+- **Only if stage 3 stays:** sending, Start, Stop and Find without the classroom label (part of `ccr/festive-fermi-l4u5h1`).
 
 ## Knowledge impact
 
-- Finished: connection wording in TeacherApp only. A failed send says "The teacher hub could not save the game, so it is restarting"; a normal send no longer says "disconnected". No change to tags, messages or device types.
+- **Finished:** the app can start and stop games on chosen devices, including the wand's built-in games. No change to tags, messages or device types.
+- **Finished:** Send is refused while a reply is being written, or while a device's file that the chat announced is missing. The chat then offers "Write it now".
+- **Finished:** connection wording. A failed send says "The teacher hub could not save the game, so it is restarting"; a normal send no longer says "disconnected".
 
-## Bench test for stage 1 (about 10 minutes)
+## Bench test (about 20 minutes)
 
-Needs one Box, one Dial and one wand. Open the app as the [README](../../TeacherApp/README.md) says. Do steps 1 to 5 with the Box, then again with the Dial.
+Needs one Box, one Dial and at least two wands, one of them not assigned to any hub. Open the app as the [README](../../TeacherApp/README.md) says. Do it with the Box, then again with the Dial.
 
-1. Connect. Refresh the page. **Expect:** it reconnects without a click.
-2. Pull the cable, wait 5 seconds, plug it back in. Three times. **Expect:** "disconnected" each time, then connected without a click.
-3. Pull the cable, press Connect to open the pop-up, plug the cable in. **Expect:** the pop-up closes by itself.
-4. Open the app in a second tab and press Connect there. **Expect:** "being used by another tab"; the first tab stays connected.
-5. Send a game. **Expect:** no "disconnected" message, and the hub is ready again afterward. Then open the game on the wand.
-6. Box only: pull the cable in the middle of a send, then plug it in. **Expect:** a message that the hub was lost during the send. If the Box stays stopped, unplug it and plug it in again, and note that it did.
+**Connection**
+
+1. Connect, then refresh the page. **Expect:** it reconnects without a click.
+2. Pull the cable, wait 5 seconds, plug it in. Three times. **Expect:** "disconnected", then connected without a click.
+3. Open the app in a second tab and press Connect. **Expect:** "being used by another tab"; the first tab stays connected.
+
+**Play**
+
+4. Teacher hub, Play. **Expect:** your wands under Mine, ticked. The other wand under Not assigned, not ticked.
+5. Choose Color Quest, press Start. **Expect:** your wands start it, the other does not, and the page then says how many are playing.
+6. Press Stop. **Expect:** the wands leave the game.
+7. Tick the Not assigned wand and press Start. **Expect:** it starts too.
+8. Switch one wand off and press Start. **Expect:** the count is one short and that wand's row says it did not answer.
+9. Send a new game to the hub and wands, then start it from Play.
+10. If a second classroom's hub is there: **expect** its wands cannot be ticked, and keep playing through your Start and Stop.
+
+**Box only**
+
+11. Send a game with a display part. Remove the display part, send again, then send it to a display. **Expect:** the display does not get the old part.
+12. Pull the cable in the middle of a send, then plug it in. **Expect:** a message that the hub was lost. If the Box stays stopped, unplug it, plug it in again, and note it.

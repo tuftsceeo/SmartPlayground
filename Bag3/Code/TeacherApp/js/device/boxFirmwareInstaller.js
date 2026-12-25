@@ -47,6 +47,7 @@ export async function installBoxFirmware(repl, adapter, onProgress, device = nul
     await repl.uploadFile(f.path, f.content);
     onProgress?.({ current: i + 1, total: files.length, file: f.localPath, status: "uploaded" });
   }
+  await removeOldModules(repl, files);
 
   await repl.exitRawRepl();
   await repl.softReset();
@@ -56,6 +57,30 @@ export async function installBoxFirmware(repl, adapter, onProgress, device = nul
       `Files uploaded, but the teacher hub firmware did not confirm restart. Try Restart firmware, or power-cycle and reconnect.`
     );
   }
+}
+
+/**
+ * MicroPython imports foo.py ahead of foo.mpy: delete the .py of every module
+ * installed precompiled, or the hub keeps running the old one.
+ */
+export async function removeOldModules(repl, files) {
+  const old = files.filter((f) => f.path.endsWith(".mpy")).map((f) => f.path.slice(0, -4) + ".py");
+  if (!old.length) return;
+  await repl.execScript(`import os\nfor p in ${JSON.stringify(old)}:\n try:\n  os.remove(p)\n except OSError:\n  pass\n`);
+}
+
+/**
+ * Script that removes the parts of game `slug` that this send left out, so no
+ * device pulls a display or Splat part the teacher took away. The Dial does
+ * the same by itself (game_upload.py prune()); a Box cannot.
+ */
+export function pruneScript(slug, sent) {
+  const parts = ["", "_icon", "_splat"].flatMap((s) => [".py", ".tags.json"].map((x) => `/flash/games/${slug}${s}${x}`));
+  const icons = `/flash/games/${slug}_icons`;
+  return `import os\nsent = ${JSON.stringify(sent)}\nold = ${JSON.stringify(parts)}\n`
+    + `try:\n old += ['${icons}/' + n for n in os.listdir('${icons}')]\nexcept OSError:\n pass\n`
+    + `for p in old:\n if p not in sent:\n  try:\n   os.remove(p)\n  except OSError:\n   pass\n`
+    + `try:\n os.rmdir('${icons}')\nexcept OSError:\n pass\n`;   // only if it is empty now
 }
 
 /**
@@ -90,9 +115,11 @@ export async function pushPayload(repl, adapter, code, onProgress, meta = {}) {
     // That is the real "receipt confirmed" moment; everything below is a
     // best-effort reboot, not a condition of success.
     await repl.uploadFile(destPath, code);
+    const sent = [destPath];
     if (Array.isArray(meta.tags) && meta.tags.length) {
       const tagsPath = destPath.replace(/\.py$/, "") + ".tags.json";
       await repl.uploadFile(tagsPath, JSON.stringify(meta.tags));
+      sent.push(tagsPath);
     }
     let done = 1;
     for (const extra of extras) {
@@ -103,7 +130,11 @@ export async function pushPayload(repl, adapter, code, onProgress, meta = {}) {
       const name = extra.path.split("/").pop();
       onProgress?.({ current: done, total, file: name, status: "uploading" });
       await repl.uploadFile(extra.path, extra.content);
+      sent.push(extra.path);
     }
+    // Last, so a send that fails removes nothing. The game is there by now:
+    // a failure here must not call the send failed.
+    if (meta.slug) await repl.execScript(pruneScript(meta.slug, sent)).catch((e) => console.warn(`old parts: ${e.message}`));
   } catch (e) {
     // The hub's program is stopped by now. Start it again, or wands get no
     // games; a failure here must not hide the first one.
