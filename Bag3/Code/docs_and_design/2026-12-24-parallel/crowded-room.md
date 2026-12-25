@@ -111,9 +111,9 @@ Average devices listed per scan, out of 17:
 | Random polls, about 2 s apart | 15.1 | 15.2 | 17.0 |
 | Random polls, about 1.3 s apart | 12.7 | 12.7 | 17.0 |
 | Three controllers, busy | 15.6 | 15.8 | 17.0 |
-| Finds and scans together | 12.5 | 12.9 | 15.4 |
+| Finds and scans together | 12.5 | 12.9 | 15.5 |
 | Scans only (`k1`) | 14.9 | 14.9 | 17.0 |
-| Finds to real devices (`k3`) | 14.2 | 14.0 | 14.5 |
+| Finds to real devices (`k3`) | 14.2 | 14.0 | 14.8 |
 
 So in simulation `e2aa0aef` fixes repeated polling, but not the loss after a Find Me.
 
