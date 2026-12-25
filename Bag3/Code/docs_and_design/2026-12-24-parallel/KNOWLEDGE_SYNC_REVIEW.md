@@ -55,7 +55,30 @@ Paths start at `Bag3/Code/`; `kn/` is `ChatBroadcast/knowledge/`.
 
 ### Wand
 
-*Being checked; added in the next push.*
+#### K8. MEDIUM. The wand template puts tags on the teacher's list that the game does not use
+- **Text:** `kn/devices/wand.md:67`, the comment `# add this game's own tags: _EXIT_TAGS | {"red", "blue"}` on the `COMMANDS` line. Older.
+- **Code:** `ChatBroadcast/js/gameTags.js:48`, `topLevelAssignment()` does not skip comments, so `extractGameTags()` reads "red" and "blue" as tags. The apostrophe in "game's" also makes it read on into the lines below.
+- **Seen:** a game whose only tag is "go" lists go, red, blue, stop, start_game and a whole sentence of code. From reading, that list feeds the tag count and the tags the hub offers to write. The game itself runs normally.
+- **Trigger:** any generated game that keeps the template's comment.
+- **Smallest fix (Knowledge Sync):** move the comment to its own line above `COMMANDS`. Safer as well (Teacher App): skip comments in `topLevelAssignment()`.
+- **REPRODUCED** for the list; READ ONLY for the hub and the count.
+
+#### K9. MEDIUM. Nothing warns against using a built-in game's name as a tag
+- **Text:** `kn/platform.md:187-190`, "Tag values are short, lowercase, plain words". Older.
+- **Code:** `Wand Module/lib/game_tags.py:22-56`, `EXIT_TAGS` holds plain words such as `jump`, `shake`, `rainbow`, `sound`, `melody` and `cooking`. The template leaves the game on any of them.
+- **Seen:** in a "do the move on the tag" game, the Spin tag works and the Jump tag ends the game. From reading, the built-in Jump game then starts. The send checks let the game through.
+- **Smallest fix (Knowledge Sync):** "Never use `stop` or a built-in game's name as a game's own tag: it ends the game. Add a prefix, such as `move_jump`." A send check would be safer.
+- **REPRODUCED** for the game ending.
+
+#### Smaller ones
+- **K10. LOW.** `kn/platform.md`, "What the app refuses to send": a wand file with a variable named `splats` is also refused (`ChatBroadcast/js/splat/splatGameCheck.js:44`, `splatGameProblems()`), and the list does not say so. REPRODUCED.
+- **K11. LOW.** `kn/platform.md:203-215`: the list of start pictures already taken leaves out five: STAR BLUE, PLAY CYAN, DANCER2 PINK, DANCER1 TEAL, MUSIC YELLOW. Also, Splat Piano does have a `GAME_ICON`, so "the examples' own code has no `GAME_ICON`" is not quite true. READ ONLY.
+
+**Worth one check, not proven:** `kn/platform.md:68` offers `random` with no warning. As far as I know, MicroPython's `random` has no `shuffle`, `sample` or `choices`, but the practice window's Python does. If so, a game that shuffles turns works in practice and crashes on the wand. Check on a wand: `import random; print(hasattr(random, "shuffle"))`.
+
+**Checked and true:** the wand template and the `game_patterns.md` loops I ran work on the real wand library with three pretend wands, including one that joins late. So do the lights calls that were run, the exit rules, the reserved message types, the 32,000-byte limit and the motion numbers.
+
+**Their snippet test is kinder than a wand:** its pretend tag reader never fails and never returns an exit tag, its pretend radio does not check message length, and nothing checks the tag list. That is why K4, K8 and K9 pass it.
 
 ## 3. Tests
 
