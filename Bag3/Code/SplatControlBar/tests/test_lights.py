@@ -90,8 +90,8 @@ dark2 = sum(li.dot(0, t) == cfg.OFF for t in range(6000)) / 6000
 check(dark == 0.5 and 0 < dark2 < 0.2, "a pick under the pointer is steady with a short gap")
 li.pointer = None
 check(over(li, px, 1200) == [W], "a pick is steady white")
-li.matching = True
-check(set(over(li, px, 1200)) == {W, OFF}, "picks blink while waiting for a card")
+li.holder = True
+check(set(over(li, px, 1200)) == {W, OFF}, "a holder's Splats blink while one is chosen")
 
 px, li = new()
 li.pointer = 4

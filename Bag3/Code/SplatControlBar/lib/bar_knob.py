@@ -184,12 +184,15 @@ class Knob:
 
 
 class KnobMenu:
-    """mode is "idle", "select", "menu" or "match". handle() and tick() return
-    the actions chosen: ("disconnect"|"reset", spots), ("match", spots, card),
-    ("stop_clear",), and ("point", spot or None) for the Splat to blink."""
+    """mode is "idle", "select", "menu" or "move". handle() and tick() return
+    the actions chosen: ("disconnect"|"reset"|"free", spots), ("move", spots,
+    share number), ("stop_clear",), and ("point", spot or None) for the Splat to
+    blink."""
 
-    def __init__(self, filled):
+    def __init__(self, filled, holders=lambda: ()):
         self._filled = filled    # callable: the spots that hold a Splat, in order
+        self._holders = holders  # callable: bar_relay's holders()
+        self.holder = None       # "move": the share number shown
         self.mode = "idle"
         self.pointer = None
         self.picks = set()
@@ -206,11 +209,13 @@ class KnobMenu:
     def draw(self, lights, twist):
         on = self.mode != "idle"
         shown = self.shown_picks()
-        lights.pointer = self.pointer if on and self.mode != "match" else None
-        lights.matching = self.mode == "match"
-        targets = self.targets() if self.mode == "match" else shown
+        moving = self.mode == "move"
+        lights.pointer = self.pointer if on and not moving else None
+        lights.holder = moving
+        if moving:                       # the Splats of the wand or group turned to
+            shown = dict(self._holders()).get(self.holder, ())
         for i in range(cfg.SPOTS):
-            lights.picked[i] = on and i in targets
+            lights.picked[i] = on and i in shown
         # The knob's own light: the menu entry, or white while the pointed
         # Splat is picked, which answers a press at once.
         if self.mode == "menu":
@@ -259,6 +264,8 @@ class KnobMenu:
         left, moved = self._refresh()
         if not left:
             return self._leave()
+        if self.mode == "move" and self.holder not in [h[0] for h in self._holders()]:
+            self.mode = "select"             # that wand or group is gone: not to another by surprise
         return [("point", self.pointer)] if moved else []
 
     def handle(self, ev, steps=0):
@@ -299,25 +306,24 @@ class KnobMenu:
             self.item = (self.item + steps) % len(cfg.MENU)
         elif ev == "up":
             name = cfg.MENU[self.item][0]
-            if name == "match":
-                self.mode = "match"
+            if name == "move" and self._holders():
+                self.mode = "move"
+                self.holder = self._holders()[0][0]
                 return []
             self.mode = "select"
+            if name == "move":           # nobody has Splats
+                return []
             if name != "cancel":
                 spots = self.targets()
                 self.picks = set()
                 return [(name, spots)]
         return []
 
-    def _in_match(self, ev, steps):
-        if ev in ("turn", "up"):
-            self.mode = "select"
+    def _in_move(self, ev, steps):
+        numbers = [h[0] for h in self._holders()]
+        if ev == "turn":
+            at = numbers.index(self.holder) if self.holder in numbers else 0
+            self.holder = numbers[(at + steps) % len(numbers)]
+        elif ev == "up":
+            return [("move", self.targets(), self.holder)] + self._leave()
         return []
-
-    def card(self, text):
-        """A card was read. In match mode it goes to the picks; otherwise []
-        and the caller treats it as an ordinary tap."""
-        if self.mode != "match" or self.fault or not text:
-            return []
-        spots = self.targets()
-        return [("match", spots, text)] + self._leave()

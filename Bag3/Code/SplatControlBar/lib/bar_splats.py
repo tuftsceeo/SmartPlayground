@@ -24,7 +24,7 @@ import time
 
 import bar_config as cfg
 import splat_link
-from splat_api import Splat
+from splat_api import ANIMAL_SOUNDS, COLOR_RGB, Splat
 from splat_link import SplatLink, ST_CONNECTING, ST_SETTLING
 
 SEEN_MAX = 8        # adverts waiting for service()
@@ -125,6 +125,18 @@ class BarSplats:
                 self._next = (spot + 1) % n
                 return spot, ev
         return None
+
+    def do(self, spot, name, option=None):
+        """A command as bar_relay.py gives it: a name of splat_api or "note_off";
+        option: a part of the LEDs, "hold" or None."""
+        splat = self.splats[spot]
+        if name == "note_off":
+            return splat.note_off()
+        if name in COLOR_RGB:
+            return splat.color(name, option)
+        if name in ANIMAL_SOUNDS:
+            return splat.sound(name)
+        return splat.note(name, option == "hold")
 
     @property
     def missing(self):

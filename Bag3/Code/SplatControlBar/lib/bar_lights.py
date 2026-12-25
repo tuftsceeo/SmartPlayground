@@ -38,7 +38,7 @@ class Lights:
         self.error = [False] * n
         self.picked = [False] * n
         self.pointer = None                  # spot, or None
-        self.matching = False                # picks blink, waiting for a card
+        self.holder = False                  # the picked ones are a holder's, and blink
         self.fault = False
         self._next = bytearray(n * cfg.LEDS_PER_RING * 3)
         self._shown = None
@@ -69,7 +69,7 @@ class Lights:
                 on = (now // cfg.POINTER_BLINK_MS) % 2 == 0
             return cfg.WHITE if on else cfg.OFF
         if self.picked[spot]:
-            on = not self.matching or (now // cfg.POINTER_BLINK_MS) % 2 == 0
+            on = not self.holder or (now // cfg.POINTER_BLINK_MS) % 2 == 0
             return cfg.WHITE if on else cfg.OFF
         if self.error[spot]:
             return cfg.PURPLE if double_blink_on(now + spot * cfg.ERROR_STAGGER_MS) else cfg.OFF

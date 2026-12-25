@@ -3,6 +3,7 @@
 - The design: `SPEC.md`. If you change behavior here, change it there.
 - Changes the bar needs in wands, hubs and ChatBroadcast: `CHANGES_NEEDED.md`. Knowledge Sync and Teacher App read it.
 - How to write a bar game: `GAMES.md`. Bar games follow `games/template_bar.py`.
+- `wand/splat_bar.py` is the wand's end of `lib/bar_relay.py`: change both together. It is a draft for `../Wand Module/lib/`.
 - Shared code used from here, not copied: `../SplatCompanions/lib/`. After a change there, run `tests/test_*.py` here.
 - Every setting: `lib/bar_config.py`. Both boards and the bench scripts load it.
 - Bench scripts and their results: `bench/README.md`, `bench/LINK_LIMIT.md`.

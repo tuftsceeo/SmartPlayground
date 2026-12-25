@@ -1,6 +1,6 @@
 # Splat Bar bench: four Splats on one C6
 
-**Only a few boards with you?** [TRIP.md](TRIP.md) says what to pack and the order. **Other benches:** how many Splats one C6 holds: [LINK_LIMIT.md](LINK_LIMIT.md). Whether a busy bar holds up a wand's Start: [START_DELAY.md](START_DELAY.md). Whether the knob bounces: [KNOB_LOG.md](KNOB_LOG.md).
+**Only a few boards with you?** [TRIP.md](TRIP.md) says what to pack and the order. **Other benches:** how many Splats one C6 holds: [LINK_LIMIT.md](LINK_LIMIT.md). Whether a busy bar holds up a wand's Start: [START_DELAY.md](START_DELAY.md). Whether the knob bounces: [KNOB_LOG.md](KNOB_LOG.md). Card reader and knob on the same wires: [WIRES.md](WIRES.md).
 
 **NOT VERIFIED ON HARDWARE.** Run only against made-up Splats so far (`tests/test_bench.py`).
 

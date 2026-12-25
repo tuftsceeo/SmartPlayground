@@ -2,6 +2,8 @@
 
 **NOT VERIFIED ON HARDWARE.** All scripts pass in simulation only. Each step's own page says what a pass looks like.
 
+**You packed 2 Splats:** skip step 1, it needs 4. Step 2 runs with `--real 2`. For 12 in step 3 you need **3 boards that act as Splats**, so 4 boards in all.
+
 **Short on time or space? Pack for 12 and do only step 3.** It decides whether the bar can be built as designed.
 
 ## Pack
@@ -14,12 +16,13 @@
 | 8 | 1 | 4 | 2 |
 | 8, no Splats | 2 | 0 | 3 |
 | **12** | **2** | **4** | **3** |
+| **12, with your 2 Splats** | **3** | **2** | **4** |
 | 12, no Splats | 3 | 0 | 4 |
 
 - **Boards that act as Splats:** any ESP32-C6 or S3 with MicroPython, wands too. Nothing is saved on them. No M5 devices.
 - **Take one board more than you need.** If fewer than 4 links work on one, the spare fills the gap.
 - **Best if the C6 to test** has stock MicroPython v1.28.0 and no `main.py`. Steps 1, 2 and 4 then need no flashing.
-- **For step 4:** 1 wand that has the Rainbow game. **For step 5:** the SparkFun Twist and 4 wires.
+- **For step 4:** 1 wand that has the Rainbow game. **For step 5:** the SparkFun Twist and 4 wires. **For step 6:** also the PN532 reader and a game card.
 
 **While you have internet:**
 
@@ -44,13 +47,14 @@ Quit Thonny. Switch other Splats, companions and hubs off. Find ports with `pyth
 2. **Carry one away** (6 minutes, no flashing). 2 Splats are enough: [LINK_LIMIT.md](LINK_LIMIT.md), "Light show"
 
    ```bash
-   python3 link_limit.py --port PORT --real 4 --carry
+   python3 link_limit.py --port PORT --real 2 --carry        # --real 4 if you have them
    ```
 
 3. **12 at once** (about 25 minutes). Save the C6, install our firmware and put the old one back later: steps 1, 2 and 4 of [LINK_LIMIT.md](LINK_LIMIT.md). In between, run the line that fits what you have:
 
    ```bash
    python3 link_limit.py --port PORT --pretend PORT1 PORT2 --real 4 --carry    # 12
+   python3 link_limit.py --port PORT --pretend PORT1 PORT2 PORT3 --real 2 --target 12 --carry    # 12, with 2 Splats
    python3 link_limit.py --port PORT --pretend PORT1 PORT2 PORT3               # 12, no Splats
    python3 link_limit.py --port PORT --pretend PORT1 --real 4 --carry          # 8
    python3 link_limit.py --port PORT --pretend PORT1 --real 1 --carry          # 5
@@ -68,6 +72,12 @@ Quit Thonny. Switch other Splats, companions and hubs off. Find ports with `pyth
 
    ```bash
    python3 knob_log.py --port PORT
+   ```
+
+6. **Card reader and knob on the same wires** (3 minutes, only if you have both): [WIRES.md](WIRES.md)
+
+   ```bash
+   python3 wires.py --port PORT
    ```
 
 ## Afterwards

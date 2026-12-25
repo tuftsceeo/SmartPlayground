@@ -22,8 +22,13 @@ READY_MS = 5000         # connected but not usable after this: try again
 RETRY_MS = 1000         # before the same Splat is tried again; others go first
 NEW_TRIES = 3           # a new Splat that never works loses its spot after this
 
-# ─── Relay (not built yet) ────────────────────
+# ─── Relay (main board; the wand's own times are in wand/splat_bar.py) ───
 RELAY_HOLD_MS = 60_000  # a silent wand keeps its Splats this long
+RELAY_STATE_MS = 1000   # bar_state goes out at least this often, for each wand or group
+RELAY_AGAIN_MS = (40, 120)   # and twice more after each change
+RELAY_GAP_MS = 20       # never sooner than this after the last one
+RELAY_MEMBERS_MAX = 40  # wands in one group: more do not fit in a message
+RELAY_ENDED_MAX = 64    # ended requests remembered
 
 # ─── Main board pins ──────────────────────────
 LED_PIN = 0
@@ -82,8 +87,8 @@ HOLD_MS = 2000          # stop the game and clear every Splat
 KNOB_TIMEOUT_MS = 10_000
 # Menu entries in turning order, each with the knob's own light color.
 MENU = (("disconnect", (255, 0, 0)), ("reset", (255, 150, 0)),
-        ("match", (0, 0, 255)), ("cancel", (255, 255, 255)))
-MENU_START = "match"    # shown first; a stray press here frees nothing
+        ("free", (160, 0, 255)), ("move", (0, 0, 255)), ("cancel", (255, 255, 255)))
+MENU_START = "move"     # shown first; a stray press here frees nothing
 
 # ─── NFC reader ───────────────────────────────
 CARD_AGAIN_MS = 1500    # the same card counts again after this long away

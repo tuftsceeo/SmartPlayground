@@ -1,20 +1,20 @@
 # What else must change for the bar
 
-**Session: Splat Bar. A list only; none of this is changed yet.** Paths are under `Bag3/Code/`. **Not ready to build on:** the relay messages and the bar's game type are designed, not coded or tested (updated 2026-12-25). They wait for the 12-Splat test (`bench/LINK_LIMIT.md`).
+**Session: Splat Bar. A list only; none of this is changed yet.** Paths are under `Bag3/Code/`. **Not ready to build on** (updated 2026-12-25): the relay messages are coded and simulated, not tried on hardware. The bar game messages are only designed. Both wait for the 12-Splat test (`bench/LINK_LIMIT.md`).
 
 ## Wands (`Wand Module/`)
 
 - **Undecided, for the user:** every wand near a bar, not only those that use it, may need to skip bar messages inside `poll()`. Otherwise the Dial's Start can come late or get lost (`SPEC.md` section 3, `REVIEW.md` D1).
-- **Add `lib/splat_bar.py`,** loaded only by games that use the bar. It finds a bar, asks, sends commands, repeats, turns `bar_state` into press and release, and frees the Splats at the end. It also does the wand side of bar games: `bar_in`, role, state.
-- **Register the bar with ESP-NOW directly,** as `lib/narrator_link.py` does. **Not with `ESPNowManager.add_peer()`:** `main.py` sends "stop" to that list at every game switch, which would stop the bar for everyone.
-- **Don't use `send_to()`:** it reports success even when nobody answered.
+- **Copy `SplatControlBar/wand/splat_bar.py` into `lib/`** after a hardware test. Loaded only by games that use the bar, after the radio is up. It finds a bar, asks, sends commands, repeats, turns `bar_state` into press and release, and frees the Splats at the end. How a game uses it is at the top of the file. Still missing: the wand side of bar games (`bar_in`, role, state).
+- **A game must call `close()` when it ends,** also when it is stopped. Without it the Splats stay reserved for 60 s.
+- **The library registers the bar with ESP-NOW directly,** as `lib/narrator_link.py` does. **Not with `ESPNowManager.add_peer()`:** `main.py` sends "stop" to that list at every game switch, which would stop the bar for everyone.
 - **No change** to `main.py` or `espnow_manager.py`. Wands without the library get bar messages as `"raw"` and existing games ignore them.
 - **Reflash** every wand that should use the bar.
 - **Splat tags are retired:** the bar assigns Splats itself. The places that still handle `splat-<address>` tags are listed in Knowledge Sync's `knowledge-sync-splat-tags.md`; the bar needs none of them.
 
 ## Icon display (`Stations/IconDisplay/`)
 
-- **May ask the bar for Splats, like a wand.** It needs its own copy of `lib/splat_bar.py`, and `main.py` must stay clear of the same "stop" list as the wand's. Its code is not checked for this yet.
+- **May ask the bar for Splats, like a wand.** It needs its own copy of `splat_bar.py`, and `main.py` must stay clear of the same "stop" list as the wand's. Its code is not checked for this yet.
 
 ## Broadcast Dial, Box and CrowPanel
 
@@ -48,9 +48,8 @@ Teacher App plans that its device list accepts unknown device types, and nothing
 | Module | Change |
 |---|---|
 | `bar_splats.py` (new) | Built for 4. Next: 12 spots, saved addresses, the serial link |
-| `bar_config.py` | Has the search times and the 60 s hold. New: other relay times and group rules. `MENU`: "match" becomes "move" and "free" |
-| `bar_knob.py`, `test_knob.py` | "match" by card becomes "move" by turning. `card()` goes away |
-| `bar_lights.py` | Small: the "matching" flag now shows a holder's Splats |
+| `bar_relay.py` (new) | Done, simulated. The main program will connect it to the radio, the knob and the serial link |
+| `bar_config.py`, `bar_knob.py`, `bar_lights.py` | Done: relay times, "move" by turning and "free" replace "match" by card |
 | `bar_link.py` | Small: packing of `CMD` is not written yet |
 | `bar_nfc.py`, `bar_watchdog.py` | None. Bug Review's findings B1-B8 are fixed |
 | `SPLAT_BAR_BT` firmware | None. The built file is in `firmware/` |

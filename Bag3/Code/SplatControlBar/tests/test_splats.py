@@ -1,10 +1,12 @@
 """The bar's Splats: sleeping, lost and returning ones: python3 tests/test_splats.py"""
+import json
 import fakes
 from fakes import Random, check, clock, done
 import fake_ble
 from fake_ble import BLE, Splat
 import bar_config as cfg
 import bar_splats
+from bar_relay import Relay
 from splat_api import COLOR_RGB
 
 COLORS = ("turnred", "turngreen", "turnblue", "turnyellow")
@@ -352,5 +354,58 @@ q.run(1000)
 q.ble.press(q.splat(0), True)
 q.run(200)
 check(q.log and q.log[-1][2], "a press counts after days without one")
+# The relay on top: a wand's messages, the shared driver, made-up Splats.
+said = []
+q = Play({0, 1, 2, 3})
+relay = Relay("b" * 12, lambda text: said.append(json.loads(text)) or True, q.bar.do)
+
+
+def lend(ms, until=None):
+    """q.run(), with the relay in the loop, as the main program will have it."""
+    for _ in range(ms):
+        links, log = len(q.links), len(q.log)
+        q.step()
+        for t, spot, what in q.links[links:]:
+            relay.connected(spot, what != "lost")
+        for t, spot, down in q.log[log:]:
+            relay.press(spot, down)
+        relay.poll()
+        if until and until():
+            return
+
+
+def tell(kind, **d):
+    relay.take(dict(type=kind, r=7, **d), "AA:AA:AA:AA:AA:AA")
+
+
+lend(9000, lambda: q.all_up(range(4)))
+tell("bar_ask", n=3, game="memory", a=0, b="b" * 12)
+give = said[-2] if said[-1]["type"] != "bar_give" else said[-1]
+check(give["sp"] == "123" and give["c"] == 7, "the relay lends three Splats")
+who = [[i for i in range(4) if q.spot(i) == s][0] for s in range(4)]
+q.ble.press(q.splat(who[1]), True)
+lend(100)
+tell("bar_cmd", q=1, do=[["turnred", "02"], ["turnblue", "1"], ["note_c", "1", "hold"]])
+lend(500)
+check([q.splat(who[s]).color for s in range(3)] == [COLOR_RGB[c] for c in ("turnred", "turnblue", "turnred")]
+      and [q.splat(who[s]).sounding for s in range(4)] == [False, True, False, False], "a wand's colors and held note reach them")
+q.ble.press(q.splat(who[1]), False)
+q.ble.press(q.splat(who[2]), True)
+lend(200)
+check(said[-1]["type"] == "bar_state" and said[-1]["d"] == 4 and said[-1]["n"] == "000101", "a real press goes out to the wand")
+q.ble.press(q.splat(who[2]), False)
+q.ble.leave(q.splat(who[0]))
+lend(9000, lambda: not q.up(who[0]))
+lend(300)
+check(said[-1]["c"] == 6, "so does a lost Splat")
+tell("bar_cmd", q=2, do=[["turngreen", "0"]])
+q.ble.come_back(q.splat(who[0]))
+lend(9000, lambda: q.up(who[0]))
+lend(500)
+check(said[-1]["c"] == 7 and q.splat(who[0]).color == COLOR_RGB["turngreen"], "back again, it gets the color it missed")
+tell("bar_free", b="b" * 12)
+lend(500)
+check(all(q.splat(who[s]).color == COLOR_RGB["turnoff"] for s in range(3)) and not q.splat(who[1]).sounding,
+      "given back, they are dark and silent")
 check(all(w not in (b"\x02\x00", b"\x04\x00") for w in sent), "no mute command (the fake refuses them)")
 done("test_splats")

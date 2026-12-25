@@ -2,9 +2,9 @@
 
 **NOT VERIFIED ON HARDWARE.** The one design document for the bar (session: Splat Bar). Started from `9b3310b1`. The two-mode design was **approved by the user on 2026-12-24**, and the broker rules in section 3 were set the same day. *Est.* marks unmeasured numbers.
 
-- **Built, tested off-device only** (`lib/`, `games/`, `tests/`): lights, knob, card reader, serial link, watchdog, a draft game, and 4 Splats on one board.
-- **Ready for you to run:** 4 real Splats ([bench/README.md](bench/README.md)), and how many one C6 holds ([bench/LINK_LIMIT.md](bench/LINK_LIMIT.md)).
-- **Not built:** 12 spots in the bar itself, the relay, both main programs, two bench scripts. **They wait for the 12-Splat result:** if it fails, the hardware changes.
+- **Built, tested off-device only** (`lib/`, `games/`, `wand/`, `tests/`): lights, knob, card reader, serial link, watchdog, a draft game, 4 Splats on one board, and the relay with its wand side.
+- **Ready for you to run:** what to pack and in which order is in [bench/TRIP.md](bench/TRIP.md).
+- **Not built:** 12 spots in the bar itself, both main programs, the bench script for the reset wire. **They wait for the 12-Splat result:** if it fails, the hardware changes.
 
 **Wiring:** use only GPIO22/23 for I2C (the icon display's code tries GPIO16, the bar's UART). The driver board's Grove LED output is also GPIO23: leave it empty.
 
@@ -22,7 +22,7 @@
 - **Clear** stops lights and sound and keeps pairings. Only **disconnect** frees a spot. **Reset** reconnects to the same spot.
 - **Knob mode ends** after 10 s unused. All timings, colors and pins are in `lib/bar_config.py`.
 - **Dot priority:** pointer, error, pairing, battery. Purple comes after 5 failed tries, and 12 Splat errors blink out of step so they don't look like a bar fault.
-- **Move needs no card:** pick Splats, turn to the wand or group, press. **Free** takes a Splat from its wand but keeps the pairing. The knob code still has the old "match" by card.
+- **Move needs no card:** pick Splats, turn to the wand or group, press. **Free** takes a Splat from its wand but keeps the pairing. The knob shows only wands that have Splats: a refused one can't be chosen.
 - **Pairing** is open when no bar game runs and a spot is free; it may take a nearby companion's Splat. **Battery** dots stay off until a real reading exists.
 
 ## 2. Two modes
@@ -44,23 +44,34 @@
 
 **The bar is a broker** (user, 2026-12-24). The whole bar is assigned, never single Splats, so there are **no Splat tags**. A wand or icon display asks for, say, 4 Splats. If 4 are free, the bar assigns them and passes messages between them and that wand or group. If not, it says so, and the game that asked is told. Below, "wand" also means an icon display that asks.
 
-Every message also carries the bar's address `b` and, once claimed, the class label `cls`. Max 240 bytes.
+**Coded and simulated:** `lib/bar_relay.py` (bar) and `wand/splat_bar.py` (wand, a draft that is on no wand). JSON, at most 240 bytes; the longest seen is 225. `cls` is the class label. Addresses are 12 hex digits, and the sender's own is not repeated in the text.
 
-| Message | Direction | Carries | If lost |
+| Message | Direction | Fields | If lost |
 |---|---|---|---|
-| `bar_ask` | Wand to all | Boot number, request number, how many, group, game. No `b`: "which bars are here?" | Repeats every 0.3 s until answered; then every 5 s as a sign of life. Commands count from 1 again after a new boot number |
-| `bar_here` | Bar to wand | Free Splats, and whether it already serves this group | Comes with the next ask |
-| `bar_give` | Bar to wand or group | Assignment number and its spots, or a refusal (`full` with the free count, or `game`) | The same ask gets the same answer |
-| `bar_cmd` | Wand to bar | Assignment, sequence number, actions up to 240 bytes: Splat 0, 1, 2... of the assignment and a name, such as `turnred` | Repeats until `bar_state` shows its number, then the game is told |
-| `bar_state` | Bar to wand or group | Press count of each Splat, which are down, which are connected, last sequence number from each wand | Sent at each change, again after 40 and 120 ms, and every second |
-| `bar_free` | Both | Request number, and why | The bar remembers freed requests: a command or sign of life for one gets it again |
+| `bar_ask` | Wand to all, then to one bar | `r` random request number, `n` how many, `game`, `g` group, `a` its share number or 0, `b` the bar. No `b`: "which bars are here?" | Repeats about every 0.35 s until answered, then every 5 s as a sign of life. Gives up after 6 s |
+| `bar_here` | Bar to wand | `to`, `r`, `f` free Splats, `has` 1 if it already serves this wand or group | Comes with the next ask |
+| `bar_give` | Bar to wand | `to`, `r`, `m` place in `w`, and `a q sp n d c` as below. Or a refusal: `no` = `full` or `game`, and `f` | The same ask gets the same answer |
+| `bar_cmd` | Wand to bar | `r`, `q` 1-255, `do`: `[name, Splats, option]`, such as `["turnred","02"]` for Splats 0 and 2. Option: a part of the lights, or `hold` | One at a time, repeated every 0.1 s until `w` shows its `q` |
+| `bar_state` | Bar to a wand or group | `a` share, `q` its own number, `sp` spot of each Splat (`0` = taken away), `n` presses so far, `d` down, `c` connected, `w` last `q` of each wand, `k` group key | Sent at each change, again after 40 and 120 ms, and every second |
+| `bar_free` | Both | `to`, `r` or `a` (a whole share), `why`: `knob stop game old bye gone` | The bar remembers ended requests: a late copy gets it again |
 
 - **Press and release are one message.** The wand compares counts, so a lost press arrives late instead of never, and a repeat never counts twice. The first counts a wand hears are its starting point.
-- **By sender:** the bar looks up the sender's address, and drops commands with an old sequence or assignment number.
-- **Groups** are named by the team tag the children tap, such as `red`, within one game and class. The bar keeps each group's members, and frees the Splats when the last one leaves or goes silent.
-- **Restarts:** Splats stay reserved for **60 s** after the last message (`RELAY_HOLD_MS`). A wand that asks again for the same game and number gets the same ones. One that asks for a different game loses its old ones. After a bar restart, wands get `gone` and ask again.
-- **More than one bar:** a wand waits 0.3 s and picks the bar that already serves its group, or else the strongest signal. It ignores other bars from then on. If two bars gave Splats to one group at the same moment, the one with the lower address keeps it, and a wand told of that bar moves to it. Other classes' bars don't hear labeled messages.
-- **More wands than the peer limit. Verified: 20 peers, and the broadcast address uses one** [5]. That limits who a device sends to, not who it hears. So wands send straight to the bar (one peer each), and the bar answers by broadcast with the wand's address or group in it. No limit on wands, and one message reaches a whole group. The price: the radio doesn't confirm answers, hence the repeats.
+- **By sender:** the bar looks up the sender's address and request number, and drops old command numbers and any name that is not a color, sound or note.
+- **Groups** are named by the team tag the children tap, such as `red`, within one game and class: 40 wands at most. The first wand's number of Splats counts. The bar frees them when the last wand leaves or goes silent.
+- **Restarts:** Splats stay reserved for **60 s** after the last message (`RELAY_HOLD_MS`). A wand that asks again for the same game and number gets the same ones: dark if it is alone, unchanged in a group. One that asks for something else loses its old ones. After a bar restart wands get `gone`, ask again, and send their colors again.
+- **Knob:** a moved Splat leaves a hole, so the others keep their numbers. It starts dark at its new owner. Moving or freeing the last one ends the share, and the wand does not ask again by itself.
+- **More than one bar:** a wand waits 0.3 s and picks the bar that already serves it, or else the strongest signal, even if that one is full. If two bars serve one group, everybody moves to the one with the lower address. Other classes' bars don't hear labeled messages.
+- **More wands than the peer limit. Verified: 20 peers, and the broadcast address uses one** [5]. That limits who a device sends to, not who it hears. So wands send straight to the bar (one peer each), and the bar only broadcasts. One message reaches a whole group. The price: the radio doesn't confirm answers, hence the repeats.
+
+**What the simulation shows** (`tests/test_relay.py`, 60 runs with different random losses, all passed). The loss rates are made up, and far worse than a room should be.
+
+| Case | Result |
+|---|---|
+| 30% lost, 15% twice, 20% up to 150 ms late | About 550 presses, each exactly once and in order; every Splat ends in the last color sent |
+| 60% lost, 30% twice, 30% late | Same, but in 17 of 60 runs a wand gave up after 6 s and had to start again |
+| 25 wands in one group | Each hears every press. 38 messages a second, 7% of the air time (*est.*) |
+| 25 wands asking for 1 Splat each | 12 get one, 13 are told `full` |
+| Bar restart; group split over two bars | Everybody has Splats again. No child does anything |
 
 **Open, for the user: the bar's messages can block the Dial's Start.** A wand on its idle screen reads about 2 messages a second and drops the rest. Bug Review's model (`REVIEW.md` D1, not measured): with one group pressing every 5 s, Start takes 3 s; with 3 groups pressing every second, 43% of Starts are lost. The cure is new firmware on **every** wand near a bar, which skips bar messages that are not for it. Fewer repeats alone don't solve it.
 
@@ -70,7 +81,7 @@ Every message also carries the bar's address `b` and, once claimed, the class la
 2. **"Newest" means the last to arrive at the bar.** Wands share no clock. Two wands changing the same Splat at once will flicker between their colors.
 3. **Every wand in a group gets every press.** If each one counts it, the score is multiplied: the game needs one deciding wand, by today's `src` rule.
 4. **Splats run out fast.** 12 wands asking for 4 each: 3 get them, 9 are refused. Games should ask for few, or by group. A request is all or nothing.
-5. **After the knob frees or moves a Splat,** the wand must not ask for it again by itself, or it undoes your choice.
+5. **Presses on different Splats can swap order** when a message was lost: each Splat's own order is always right.
 6. **Delay:** radio, serial link and up to 50 ms spacing per Splat. *Est.* under 0.1 s each way, not measured.
 
 ## 4. Serial link
@@ -99,7 +110,7 @@ Boot text comes out on GPIO16 at every reset. MicroPython's `ESP32_GENERIC_C6` b
 
 **Switch bounce is not measured, and the Twist does not filter it.** The code ignores changes for 30 ms after an edge. An edge the Twist misses can still cause one false 2 s hold, which stops the game: measure this before relying on the hold.
 
-Both run at 100 kHz, untested together. The bar starts a card search, then asks "ready?" once per loop. While a card is read, the knob and lights run between its pages.
+Both run at 100 kHz, untested together: [bench/WIRES.md](bench/WIRES.md) tests it. The bar starts a card search, then asks "ready?" once per loop. While a card is read, the knob and lights run between its pages.
 
 ## 6. Splats
 
@@ -120,6 +131,10 @@ Both run at 100 kHz, untested together. The bar starts a card search, then asks 
 | About 3 to 6 light, fast taps probably never registered on the Splat. No driver can recover those | Same: right twice in a row 6 times, or double presses. No video |
 | Splats sometimes skip an announcement: 3 times here. Asking found one whole press, so **keep asking** | Same |
 | A sleeping Splat stops advertising, and a tap wakes it with no power cycle | `128c839f`, known issue `2026-12-04-splat-pairing-and-sleep`. **Seen once,** 4 Splats |
+
+| Old driver with the old Splat Piano: 595 of 800 made-up 60 ms taps lost. New driver: 0 of 800 | `5c556912`, commit message and `runs/2026-12-24_161114_ab/summary.md` |
+
+**Which chip:** stay with the C6. Splat Control Planner's advice: an S3 only if much bigger games are wanted.
 
 **Rules for all bar code:** never send soundOff (`02 00`) or allTasksOff (`04 00`), which mute a Splat. No sleeping in the main loop. Never keep only the latest press.
 
