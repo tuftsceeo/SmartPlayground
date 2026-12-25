@@ -97,14 +97,14 @@ function xorB64(text, pass) {
     return Buffer.from(out, "binary").toString("base64");
 }
 
-function sse(text) {
+function sse(text, stop = "end_turn") {
     const ev = [
         { type: "message_start", message: { usage: { input_tokens: 12, cache_read_input_tokens: 0 } } },
         { type: "content_block_start", index: 0, content_block: { type: "text", text: "" } },
         ...text.match(/[\s\S]{1,40}/g).map((t) => ({ type: "content_block_delta", index: 0, delta: { type: "text_delta", text: t } })),
         { type: "content_block_stop", index: 0 },
-        { type: "message_delta", delta: { stop_reason: "end_turn" }, usage: { output_tokens: 50 } },
-        { type: "message_stop" },
+        ...(stop ? [{ type: "message_delta", delta: { stop_reason: stop }, usage: { output_tokens: 50 } },
+            { type: "message_stop" }] : []),
     ];
     return ev.map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join("");
 }
@@ -448,7 +448,8 @@ export class App {
         this.opts = opts;
         this.errors = [];
         this.requests = [];
-        /** Next answers: strings; null leaves the request waiting ("Thinking…"), false fails it. */
+        /** Next answers: strings; null leaves the request waiting ("Thinking…"), false fails it;
+         *  { text, stop } ends with that stop_reason, stop null with none. */
         this.replies = [];
         this.hub = {
             emit: (o) => page.evaluate((x) => window.__hub.emit(x), o),
@@ -460,14 +461,15 @@ export class App {
     async _answer(route) {
         const body = JSON.parse(route.request().postData());
         this.requests.push({ body, headers: route.request().headers() });
-        const text = this.replies.length ? this.replies.shift() : "(no scripted reply)";
+        const next = this.replies.length ? this.replies.shift() : "(no scripted reply)";
+        const { text, stop } = next && typeof next === "object" ? next : { text: next };
         if (text === null) return;                       // left open on purpose
         if (text === false) return route.abort();        // the network failed
         if (body.stream === false) {
             return route.fulfill({ status: 200, contentType: "application/json",
                 body: JSON.stringify({ content: [{ type: "text", text }], stop_reason: "end_turn" }) });
         }
-        return route.fulfill({ status: 200, contentType: "text/event-stream", body: sse(text) });
+        return route.fulfill({ status: 200, contentType: "text/event-stream", body: sse(text, stop) });
     }
 
     /** Wait until #id is on screen (or, with shown=false, is not). */

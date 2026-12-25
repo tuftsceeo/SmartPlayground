@@ -20,7 +20,7 @@ import {
     editedRoles, keepEdits, editedFrom,
     setActiveRole, getActiveRole, rolesWithCode, clearAllRoles,
 } from './editor.js';
-import { uploadPayload, validateGameCode, validateGameSignature, codeBytes, MAX_WAND_GAME_BYTES } from './upload.js';
+import { uploadPayload, validateGameCode, validateGameSignature, oneFileProblems, codeBytes, MAX_WAND_GAME_BYTES } from './upload.js';
 import { ROLES as ROLE_TABLE, roleInfo, DEFAULT_ROLE } from './roles.js';
 import { listSplatActions, unknownSplatActionsIn } from './splat/splatActionCheck.js';
 import { splatGameProblems, companionGameProblems } from './splat/splatGameCheck.js';
@@ -285,8 +285,11 @@ class App {
                 return;
             }
             dbg('app', `workspace handler: code block sent to editor (${code.length} chars)`);
-            setCode(code);
-            saveVersion(code, 'From chat (sent manually)');
+            // The device this file is for, not the one the editor is showing.
+            const own = ROLE_TABLE.find((r) => validateGameSignature(code, r.key)[0])?.key || getActiveRole();
+            setCode(code, own);
+            saveVersion(code, 'From chat (sent manually)', own);
+            if (own !== getActiveRole()) this.selectRole(own);
             this.dirty = true;
             addProcessMsg(`Code sent to editor (v${getVersionCount()})`);
             showOverlay('code-drawer');
@@ -1344,6 +1347,10 @@ class App {
                     return;
                 }
                 if (!iconOnly) this.onSaveGame(); // the icon is kept with the game
+                if (!iconOnly && !this.dirty && this.isGenerating) {
+                    this.cancelReply(); // its answer would go to no game
+                    toast(`Saved “${this.gameName}”. Your last change was not made.`);
+                }
                 resolve(!iconOnly && this.dirty ? 'cancel' : 'continue'); // still unsaved: stay
             };
             const onDiscard = () => {
@@ -1452,21 +1459,28 @@ class App {
         // Save vs Save As: same name as the copy this workspace came from
         // (opened or last saved) replaces it; a renamed game is a new copy.
         const replaceId = this.savedId && this.gameName === this.savedName ? this.savedId : null;
-        const entry = saveGame({
-            id: replaceId,
-            name: this.gameName,
-            desc: this.gameDesc,
-            code,
-            roleCode,
-            requiredTags: this.requiredTags,
-            hardware: this.hardware,
-            chatHistory: this.chatHistory.slice(),
-            // Only what this game edited. Anything it merely uses still
-            // resolves to the shipped icon when it is reopened.
-            icons: getGameIcons(),
-            simSettings: this.simSettings,
-            gameIcon: this.gameIcon,
-        });
+        let entry;
+        try {
+            entry = saveGame({
+                id: replaceId,
+                name: this.gameName,
+                desc: this.gameDesc,
+                code,
+                roleCode,
+                requiredTags: this.requiredTags,
+                hardware: this.hardware,
+                chatHistory: this.chatHistory.slice(),
+                // Only what this game edited. Anything it merely uses still
+                // resolves to the shipped icon when it is reopened.
+                icons: getGameIcons(),
+                simSettings: this.simSettings,
+                gameIcon: this.gameIcon,
+            });
+        } catch (e) {
+            dbgError('app', `save failed: ${e.message}`, e);
+            toast('This game was not saved: the browser has no room left. Delete games you do not need from My games, then save again.', true);
+            return;
+        }
         this.savedId = entry.id;
         this.savedName = entry.name;
         this.dirty = false;
@@ -2682,17 +2696,22 @@ class App {
         await this.callClaude(msg);
     }
 
-    /** Send-time wand checks (upload.js validateGameCode: Splat
-     * declarations, `net` use, Splat action names) as plain sentences;
+    /** What Send would refuse in any device's file (upload.js
+     * validateGameCode, unknown names, missing icons) as plain sentences;
      * none when the game passes. Size is warned about separately. */
     gameCheckProblems() {
-        const code = getCode('wand');
-        if (!code.trim() || !validateGameSignature(code, 'wand')[0]) return [];
-        const out = splatGameProblems(code);
-        const unknown = unknownSplatActionsIn(code);
-        if (unknown.length) out.push(`The wand game uses Splat action names the Splats do not have: ${unknown.join(', ')}.`);
-        const splat = getCode('splat');
-        if (splat.trim()) out.push(...companionGameProblems(splat));
+        const out = [];
+        for (const info of ROLE_TABLE) {
+            const code = getCode(info.key);
+            if (!isRunnableCode(code) || !validateGameSignature(code, info.key)[0]) continue;
+            if (info.key === 'wand') out.push(...splatGameProblems(code));
+            if (info.key === 'splat') out.push(...companionGameProblems(code));
+            const unknown = info.key === 'wand' ? unknownSplatActionsIn(code) : info.unknownNamesIn?.(code) || [];
+            if (unknown.length) out.push(`The ${info.label} game uses Splat action names the Splats do not have: ${unknown.join(', ')}.`);
+            const icons = info.hasIconLeg ? missingIconsIn(code) : [];
+            if (icons.length) out.push(`The display game asks for icons that do not exist: ${icons.join(', ')}.`);
+            out.push(...oneFileProblems(code, info.key));
+        }
         return out;
     }
 
@@ -2874,7 +2893,7 @@ class App {
     /** Recompute the hardware requirements from the current code + declared tags. */
     refreshHardware(code) {
         // Built from the files the game has: no wand file, no wand or tags.
-        const wand = !!getCode(DEFAULT_ROLE).trim();
+        const wand = isRunnableCode(getCode(DEFAULT_ROLE));
         this.hardware = buildHardwareReqs({
             code: wand ? (code !== undefined ? code : getCode(DEFAULT_ROLE)) : '',
             wand,
@@ -3683,8 +3702,10 @@ class App {
         addThinkingMsg();
         this.isGenerating = true;
         const waiting = this.reply = new AbortController();
+        // Takes a half-written answer off the screen.
+        let dropHalf = () => {};
 
-        try {
+        reply: try {
             const body = JSON.stringify(buildRequestBody({
                 system: this.getSystemBlocks(),
                 // The API accepts only role and content per message.
@@ -3727,10 +3748,12 @@ class App {
                 const box = document.getElementById('chat-box');
                 box.scrollTop = box.scrollHeight;
             };
+            dropHalf = () => { clearTimeout(renderTimer); botDiv?.remove(); };
             const result = await readMessageStream(resp, (text) => {
                 pending = text;
                 if (!renderTimer) renderTimer = setTimeout(draw, STREAM_RENDER_MS);
             });
+            dropHalf = () => {};
             if (renderTimer) { clearTimeout(renderTimer); }
             removeTyping();
             dbg('chat', `stream done: stop_reason=${result.stopReason}, first text ${result.firstTextMs} ms`, result.usage);
@@ -3757,14 +3780,15 @@ class App {
             const chatBox = document.getElementById('chat-box');
             chatBox.scrollTop = chatBox.scrollHeight;
 
-            if (result.stopReason === 'max_tokens') {
+            // No stop reason: the connection closed before the reply was finished.
+            if (result.stopReason === 'max_tokens' || !result.stopReason) {
                 // A truncated reply usually ends mid-code-block; extracting it
                 // would put broken code in the editor. The message keeps only
                 // the prose before the code, and history records that the code
                 // was cut off. The first cut-off is re-asked automatically
                 // (retryCut, after the finally block) for a shorter file; the
                 // teacher is told only when the re-ask is cut off as well.
-                dbgWarn('chat', `reply truncated at max_tokens${retried ? ' (after retry)' : ''}`);
+                dbgWarn('chat', `reply cut off (stop_reason ${result.stopReason})${retried ? ' (after retry)' : ''}`);
                 const prose = reply.split('```')[0].trim();
                 // Never leave half a code block on screen: keep the prose only.
                 if (prose) renderMarkdown(botDiv, prose); else botDiv.remove();
@@ -3773,10 +3797,10 @@ class App {
                 if (retried) {
                     addMsg('The reply was too long and got cut off, so your game was not changed. '
                         + 'Ask for a simpler or shorter version.', 'system');
-                } else {
-                    retryCut = true;
+                    return;
                 }
-                return;
+                retryCut = true;
+                break reply; // not return: the re-ask is below the finally block
             }
 
             const nfcCards = parseNfcCards(rawReply);
@@ -3883,6 +3907,9 @@ class App {
             if (waiting.signal.aborted) return;
             removeTyping();
             dbgError('chat', `network/fetch error: ${e.message}`, e);
+            dropHalf();
+            // Unanswered, so the next message does not follow it in the history.
+            if (this.chatHistory.at(-1)?.role === 'user') this.chatHistory.pop();
             const msg = 'Network error — check your connection and try again.';
             addMsg(msg, 'system');
             toast(msg, true);
@@ -3897,7 +3924,8 @@ class App {
             dbg('chat', 'auto-retrying cut-off reply');
             await this.callClaude('Your last reply was cut off before the code finished, so nothing '
                 + 'reached the editor. Send it again in full, but shorter: one device file only, '
-                + 'the same game, fewer comments, no repeated code, and the least text around it.',
+                + 'the same game, fewer comments, no repeated code, and the least text around it. '
+                + 'If another device file is not finished, name it with [NEXT_DEVICE: ...].',
                 { hidden: true, chain, retried: true });
             return;
         }
@@ -3925,7 +3953,7 @@ function briefSummary(brief) {
     }
     const play = field['how to play'] || field.play;
     if (!field.title || !play) return brief;
-    const devices = [field.wands, field.extras].filter((t) => t && !/^none\b/i.test(t)).join('; ');
+    const devices = [field.wands, field.splats, field.displays, field.extras].filter((t) => t && !/^none\b/i.test(t)).join('; ');
     return [`- Name: ${field.title}`, `- What players do: ${play}`,
         devices ? `- Devices: ${devices}` : null].filter(Boolean).join('\n');
 }

@@ -5,6 +5,20 @@
 
 **Do not give this to teachers yet.** It has not run with a real hub or wand.
 
+## Pick up here (paused 2026-12-25, about 05:15 UTC, at Jenn's request)
+
+The last commit is **work in progress**. It is complete code, not cut off halfway, but the full test run was stopped partway.
+
+1. Rerun every script in `TeacherApp/tools/`. After the last edits, 15 passed and none failed: `chat_request`, `box_install`, `check_tags`, `connection_recovery`, `distribute`, `chat_ui_smoke`, `hardware_pills`, `hub_state`, `icon_upload`, `games_ui`, `json_upload`, `keep_work`, `nfc_station_link`, `no_code_entry`, `reply_errors`. **Not rerun: all the others**, `play_test`, `teacher_hub_test`, `send_popups_test` and `splat_game_check_test` among them. The Simulator tests last passed (99) just before these edits.
+2. A second read of the Play page code was started and stopped. It gave no result.
+3. Then the bench test at the end of this note.
+
+**What the work-in-progress commit changes:**
+
+- A reply that is too long, or cut short, is asked for again once. The retry was already in the code but could never run. **ChatBroadcast has the same bug** (`js/app.js`, `retryCut`); not changed there.
+- Bug Review A3 to A8: network lost during a reply, no room to save, Save & Continue during a reply, See the code on an old answer, a display-only game no longer says it needs a wand (this last one has no test yet).
+- Knowledge Sync AP-03 (names the wand cannot open), AP-05 (every device's file is checked before Send), AP-10 (the retry asks for the other unfinished file), FR-06 (Simple mode's summary lists Splats and displays; no test yet), and the unused `#sent-banner` removed.
+
 ## Done
 
 - **Unchanged:** ChatBroadcast, WebApp2, `Live_Page` and all firmware. Nothing deleted.
@@ -44,12 +58,12 @@
 
 - **Stage 3**, devices another hub claimed. Nothing built. I have not seen Jenn say to drop it.
 - **Updating a hub from the app.** Jenn's idea to consider; recommendation in plan section 8.
-- **Knowledge Sync's list for this lane:** the unused `#sent-banner`, AP-05, FR-04, FR-06, DS-03, AP-03, AP-10, AP-21, FR-08, AP-12, AP-09.
-- **Bug Review, low:** A3 to A10; K9's idea of a send check for tags named after a built-in game.
+- **Knowledge Sync's list for this lane:** FR-04, DS-03, AP-21, FR-08, AP-12, AP-09.
+- **Bug Review, low:** A9 and A10; K9's idea of a send check for tags named after a built-in game.
 
 ## Next
 
-1. The bench test below.
+1. "Pick up here", above.
 2. After Knowledge Sync's branch is merged, run `python3 TeacherApp/tools/copy_knowledge.py` from `Bag3/Code/`. `knowledge/`, `js/prompt/`, `js/roles.js` and `js/upload.js` are unedited copies.
 
 ## Needs from others

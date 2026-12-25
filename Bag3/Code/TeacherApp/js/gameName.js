@@ -34,8 +34,21 @@ export const WAND_RESERVED = [
   "shakerainbow", "rainbow", "jump", "sound", "nfcsound", "simpleicecream",
   "multiicecream", "gestures", "finddevice", "goalrace", "splatecho",
   "lobbytest", "splattag", "relaycolor",
+  "echobeat", "movemixer", "colorsays", "picturemoves",
   "start", "stop", "unpair", "erase", "battery", "getcode", "done",
   "buttondown", "buttonup", "whenshake", "playnote",
+];
+
+/**
+ * The wand's other module names (Wand Module/ and its lib/). `import` finds
+ * these before /games/<slug>.py, so a game by one of these names never opens.
+ */
+const WAND_MODULES = [
+  "actions", "brightness", "buzzer", "device_cfg", "espnow_code", "espnow_manager",
+  "game_slots", "game_store", "game_tags", "hubtype", "leds", "lis2dw12",
+  "max17048", "memprobe", "narrator_link", "nfc_reader", "opt3002", "pn532",
+  "power_led", "signals", "splat_api", "stdin_drain", "target", "import_bench",
+  "color_quest", "freeze_dance", "nfc_sound", "shake_rainbow",
 ];
 
 /** Box-side names that are not games. */
@@ -48,6 +61,7 @@ export const RESERVED_SLUGS = new Set([
   ...EXAMPLES.map((e) => e.id),
   ...PYTHON_RESERVED,
   ...WAND_RESERVED,
+  ...WAND_MODULES,
   ...BOX_RESERVED,
   ...DISPLAY_RESERVED,
 ]);
