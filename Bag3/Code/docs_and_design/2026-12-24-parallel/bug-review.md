@@ -1,6 +1,6 @@
 # Status note: Bug Review
 
-**Session:** Bug Review. **Branch:** `claude/bug-review` (this note and `REVIEW.md` only, no code changes).
+**Session:** Bug Review. **Branch:** `claude/bug-review` (this note, `REVIEW.md` and `KNOWLEDGE_SYNC_REVIEW.md` only, no code changes).
 **Updated:** 2026-12-25
 
 ## Commits under review
@@ -9,8 +9,9 @@
 |---|---|---|
 | 1. Splat driver | `claude/splat-library-cleanup` | `9b3310b1` (as expected) |
 | 1. Hardware results | `claude/super-splat-bench-results` | `15326696` (moved on from `5c556912`) |
-| 2. Splat Bar | `claude/splat-control-bar` | `b85685ea` (as expected; has since moved to `d44c13d6`, not reviewed) |
+| 2. Splat Bar | `claude/splat-control-bar` | `b85685ea` (as expected; has since moved on, not reviewed) |
 | 3. ChatBroadcast 2.0 | `design-2` | `16d69238` (as expected) |
+| 4. Knowledge Sync (added by the coordinator) | `claude/knowledge-sync` | `ac047d24` |
 
 ## Done
 
@@ -19,6 +20,7 @@
 - [REVIEW.md](REVIEW.md) part 3, ChatBroadcast 2.0 without the hub connection: 10 bugs, 2 of them medium, none new in design-2.
 - [REVIEW.md](REVIEW.md) part 3, hub connection: 9 bugs, 1 high (H1), 2 medium (H2, H5). None new in design-2.
 - [REVIEW.md](REVIEW.md) closing sections: bench checks in order, and what was not reviewed.
+- [KNOWLEDGE_SYNC_REVIEW.md](KNOWLEDGE_SYNC_REVIEW.md): facts, merges, tests and the copy into TeacherApp. 12 findings: 1 high (K1), 6 medium, 5 low.
 
 ## Next
 
@@ -26,6 +28,9 @@
 
 ## Needs from others
 
+- **Knowledge Sync:** K12 first, then the text fixes K1 to K11.
+- **Teacher App:** `briefSummary()` when the knowledge is copied (KNOWLEDGE_SYNC_REVIEW.md, section 4).
+- **Icon display firmware, no owner:** K1, catch an error when a just-sent game starts.
 - **Splat Bar:** nothing new. Its note says B1 to B8 are fixed and D2 to D5, D7 and D8 are in its spec. I have not checked that. Its request to review the newer code waits for Jenn.
 - **Splat Testing, if there is time:** the knob switch check for B2.
 - **Splat Testing:** S12 (bench tool), and bench check 1: a press tool that runs with the companion's own `main.py` and ESP-NOW on.

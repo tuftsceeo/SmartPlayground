@@ -1,7 +1,7 @@
 # Bug Review: check of Knowledge Sync
 
 **Session:** Bug Review. **Asked by:** the coordinator session, for Jenn. Report only; nothing was fixed or copied.
-**Commit read:** `claude/knowledge-sync` `ac047d24`, compared with design-2 `16d69238`. TeacherApp read at `claude/teacher-app` `28d4fb57`.
+**Commit read:** `claude/knowledge-sync` `ac047d24`, compared with design-2 `16d69238`. TeacherApp read at `claude/teacher-app` `25816c12` (it moved three times during the check).
 **Not used:** hardware, the AI service, the API key.
 
 Labels: **REPRODUCED** = the real file was run off-device with stand-in hardware. **MODEL** = the size or timing was worked out, not measured on a board. **READ ONLY** = read in the code.
@@ -53,6 +53,14 @@ Paths start at `Bag3/Code/`; `kn/` is `ChatBroadcast/knowledge/`.
 
 **Checked and true:** all other Box and Dial screen names, menu names, beeps and battery colors; the app's button names; both complete display games and the Splat template (they pass the send checks and run on the real library); the drawing functions; the list of seven shapes the display lacks.
 
+### Send check
+
+#### K12. MEDIUM. A wand file marked as a display file is no longer refused
+- **Code:** `ChatBroadcast/js/upload.js:82`, `validateGameSignature()`, with the new `altSignature` in `js/roles.js:66`. A display game may now take the wand's arguments, which is right for a display that reads the game's own tags. But every wand game has those arguments too. New.
+- **Seen:** when the assistant puts the wrong device name on a wand file, the app now accepts it as the display game. It replaces the display file in the editor (`js/app.js:4155`) and can be sent. The display has no `leds` or `game_tags` module, so by reading it shows a red X and the game never starts. Before this branch the app refused the file.
+- **Smallest fix (Knowledge Sync):** with the wand's arguments, refuse a display file that imports `leds` or `game_tags`. `codebreakers.py` imports neither, so it still passes.
+- **REPRODUCED** for the check, by the repo's own `tools/devtests/chatbroadcast_flow.mjs` ("wand file is REJECTED as an icon file" passes on design-2 and fails here). READ ONLY for the display.
+
 ### Wand
 
 #### K8. MEDIUM. The wand template puts tags on the teacher's list that the game does not use
@@ -82,8 +90,43 @@ Paths start at `Bag3/Code/`; `kn/` is `ChatBroadcast/knowledge/`.
 
 ## 3. Tests
 
-*Running; added in the next push.*
+Same scripts on both commits, on copies outside the repo. All simulated.
+
+| | design-2 `16d69238` | Knowledge Sync `ac047d24` |
+|---|---|---|
+| Pass | 32 | 35 (three new checks) |
+| Fail | 5 | the same 5 |
+
+- **Failed before the branch started:** `check_game_tags.py`, `sync_sources.py --check` (`cooking.py`, `game_tags.py`), and the old developer tests `icon_panel.mjs`, `chatbroadcast_flow.mjs` and `role_state.mjs`.
+- **The branch's note says these five fail "with the same output". That is true for four.** `chatbroadcast_flow.mjs` has one more failing step than before: K12.
+- **New checks:** `knowledge_snippets_test`, `pending_test` and `check_folder_notes.py` all pass. PENDING.md does not reach the prompt or CoderKit.
+- **Not run:** `prompt_eval` (needs the API key), the screenshot tools, and the older device tests in `tools/devtests`.
 
 ## 4. Is it safe to copy into TeacherApp?
 
-*Added in the next push.*
+**Yes, once Knowledge Sync is merged. I tried it on a scratch copy; nothing was copied in the repo.** TeacherApp's `knowledge/`, `js/prompt/`, `js/roles.js` and `js/upload.js` are still identical to design-2's, so no edits would be lost. The merge has no conflicts, and TeacherApp's own `tools/copy_knowledge.py` copies 17 files. At `25816c12`, all 28 TeacherApp test scripts I ran pass with the copy applied.
+
+**What needs a small change with it:**
+
+1. **Simple mode's summary loses devices.** The brief now has its own Splats and Displays lines, but `briefSummary()` in `TeacherApp/js/app.js` reads only Wands and Extras. A game with only Splats and a display shows no "Devices" line. REPRODUCED. Fix (Teacher App): add `field.splats` and `field.displays` to that list. The branch's note has this as FR-06.
+2. **`check_folder_notes.py` fails** with "TeacherApp: no CLAUDE.md". Fix: add a note, or a line in the script's `WAITING` list. The new `RuleBoard` and `SplatControlBar` folders will need the same.
+3. **The tests do not come along.** `copy_knowledge.py` leaves out the new `pending_test.mjs`, `knowledge_snippets_test.mjs` and the new cases in `send_checks_test.mjs`. PENDING.md itself is copied, so TeacherApp would hold it with no test guarding it. It does not reach the prompt today.
+4. **K12 comes along** with `js/upload.js` and `js/roles.js`. Fix it first.
+5. **A display game that reads its own tags can now be sent, but fails in the practice window** (`Simulator/py/icon_host.py:317`). Already on the branch's list as DS-04.
+
+**Order that avoids work twice:** fix K12 and the text errors on `claude/knowledge-sync`, merge it, run the copy step, then change `briefSummary()`.
+
+## 5. Not checked
+
+- Hardware, real chat replies, and a real MicroPython interpreter. The library ran in ordinary Python with stand-in hardware.
+- One command by a helper was refused by this session's permission check, and was not retried. It would have downloaded MicroPython and run some extra test games through the send checks. That is why the `random` question is open.
+- The Splat rows held for the new driver, the 79 files that mention Splat tags, and the built CoderKit files beyond their own tests.
+- `claude/hub-firmware` got firmware commits during this check (tip `7f749e86`). I did not review them. They change the Dial's `bdial_server.py`, but not the functions behind K2 and K3.
+
+## For Jenn
+
+1. **Safe to merge after small fixes.** The merges lost nothing, and the branch's own tests pass.
+2. **Fix first: K1.** If a new display game crashes right after it is sent, the display stops until it is switched off and on. The text says otherwise, and the real cure is a small display firmware fix that nobody owns.
+3. **Fix first: K12.** The app no longer refuses a wand game marked as a display game.
+4. **Copying into TeacherApp works**, with one small change so Simple mode still lists Splats and displays.
+5. **One 10-second wand check:** does `random.shuffle` exist? If not, games that shuffle turns will crash on wands.
