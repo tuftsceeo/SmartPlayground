@@ -101,7 +101,7 @@ async def test_twodisplays_icon(tmp_path, own, peer, side):
         await asyncio.sleep(0.3)
         assert h.frames[-1][0] == icon_bytes(first)
         # a wand picks this side: the next picture, bright
-        send(h, WAND, {"type": "twodisplays", "from": "wand", "e": "pick", "side": side})
+        send(h, WAND, {"type": "twodisplays", "from": "wand", "e": "pick", "side": side, "k": 1})
         assert await until(lambda: h.frames[-1][0] == icon_bytes(second))
         assert h.frames[-1][1] == pytest.approx(0.30)
         # the other side is picked: this display rests, dim

@@ -14,6 +14,7 @@ COMMANDS = _EXIT_TAGS | {"apple", "banana", "newvote"}
 CHOICE_COLOR = {"apple": RED, "banana": YELLOW}
 NFC_EVERY = 10
 REPEAT = 20          # repeat my vote about once a second
+AGAIN = 6            # repeat newvote about 3 times a second until a display shows it
 LOOP_MS = 50
 
 
@@ -22,6 +23,8 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None):
     frame = 0
     last_uid = None
     r = 0                # vote round
+    shown_r = 0          # newest round a display has shown
+    asked_r = 0          # round my newvote card started
     choice = None        # my vote this round
     shown = None
 
@@ -36,10 +39,14 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None):
             if msg_type in ("stop", "start_game"):
                 return
             if (msg_type == "raw" and isinstance(data, dict) and data.get("type") == "vote"
-                    and data.get("e") == "round" and data.get("r", 0) > r):
-                r = data.get("r", 0)
-                choice = None
-                buz.info()
+                    and data.get("e") == "round"):
+                mr = data.get("r", 0)
+                if data.get("from") == "icon":
+                    shown_r = max(shown_r, mr)
+                if mr > r:
+                    r = mr
+                    choice = None
+                    buz.info()
 
             if frame % NFC_EVERY == 0:
                 cmd, uid = reader.read_command(timeout=100)
@@ -59,12 +66,16 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None):
                             buz.reject()      # one vote each
                     elif cmd == "newvote":
                         r += 1
+                        asked_r = r
                         choice = None
                         buz.start()
                         enow.broadcast({"type": "vote", "from": "wand", "e": "round", "r": r})
 
             if choice is not None and frame % REPEAT == 0:
                 enow.broadcast({"type": "vote", "from": "wand", "e": "vote", "c": choice, "r": r})
+
+            if asked_r > shown_r and frame % AGAIN == 0:
+                enow.broadcast({"type": "vote", "from": "wand", "e": "round", "r": asked_r})
 
             if choice != shown:
                 if choice is None:

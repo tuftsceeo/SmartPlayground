@@ -116,11 +116,26 @@ Pyodide loads with WebAssembly's JSPI hidden (`js/pyboot.js`
 
 `py/room.py` runs one game (folder, file, saved chat reply or `builtin:NAME`) as many wands,
 icon displays and Splat companions, one process each (`py/room_device.py`), on one fake radio
-and clock, and checks the rules every game keeps: one decider at a time, every Splat noteOn
+and clock, and checks the rules every game keeps: one decider at a time, one
+holder at a time (for a game whose wand file has the line `# room test: one holder = <variable>`),
+every Splat noteOn
 off within 1 s, no `soundOff` / `allTasksOff`, a Splat lit within 2 s of its game starting,
 every device out of its game within 1 s of `stop`, no game errors, and ChatBroadcast's send
 checks. Every board reports the same `machine.unique_id()`, as ESP32-C6 boards do. The rules
 and their limits are in the module docstring; `tests/test_room.py` tests each rule.
+
+The clock is virtual: devices move along it together, so a run takes about a second of real time
+per virtual minute and the same `--seed` gives the same run. The radio is perfect by default.
+`--loss`, `--burst`, `--delay` and `--dup` make it lossy, `--late` and `--leave` switch a device on
+later or off, `--seeds N` runs N seeds and prints how many failed, and `--log FILE` writes every
+delivery and loss:
+
+```bash
+python3 py/room.py ../DemoGames/vote --loss 0.15 --run-ms 60000 --seeds 30
+python3 py/room.py ../DemoGames/vote --loss 0.15 --run-ms 60000 --seed 1 --log /tmp/vote.log
+```
+
+Simulated loss is random, not measured in a classroom.
 
 ## Run locally
 

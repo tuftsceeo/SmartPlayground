@@ -9,8 +9,10 @@ rows; the numbers keep counting past 10. The `newvote` card clears every wand an
 - **Cards:** `apple`, `banana`, `newvote` (teacher).
 - **Markers:** `[GAME_ICON: SHAPE_PLUS, LIME]` · `[NFC_CARDS: "apple", "banana", "newvote"]` · `[GAME_SETTINGS: {"wands": 4}]`
 - **One vote each:** the display counts the first vote it hears from each wand's radio address in
-  the current round; wands repeat their vote once a second, so a missed message is filled in. The
-  display repeats the round number once a second, so a wand that missed `newvote` resets too.
+  the current round; wands repeat their vote once a second, so a missed message is filled in. One
+  display repeats the round number every 500 ms, so a wand that missed `newvote` resets too; if it
+  goes quiet for 4 s, the other display takes over. The wand that tapped `newvote` repeats it until
+  a display shows the new round.
 
 ## Teacher steps
 1. Start Class Vote.

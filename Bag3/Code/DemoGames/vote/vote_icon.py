@@ -20,7 +20,8 @@ BANANA = (255, 150, 0)
 EMPTY = (80, 110, 65)
 BAR_TOP = 6          # bars fill rows 6..15: one row per vote, up to 10
 INTENSITY = 0.15
-REPEAT_EVERY = 25    # repeat the round number about once a second
+SAY_MS = 500         # the display in charge repeats the round this often
+LEAD_MS = 4000       # quiet this long (8 repeats missed): another display takes over
 NFC_EVERY = 12
 LOOP_MS = 40
 
@@ -43,14 +44,18 @@ def play(nfc, panel, enow):
     r = 0
     votes = {}         # wand MAC -> "apple" / "banana", one vote per wand
     me = int.from_bytes(get_unique_id()[-3:], "big") + 1
-    lead_src, lead_at = me, 0   # a second display with a lower src repeats the round
+    said_at = 0
     try:
         panel.set_intensity(0.30)
         shapes.draw_shape(panel, GAME_ICON[0], GAME_ICON[1])
         time.sleep_ms(1000)
         _draw(panel, 0, 0)
+        # Listen for half a second, then take charge unless another display is.
+        in_charge = False
+        lead_at = time.ticks_add(time.ticks_ms(), 500 - LEAD_MS)
         while True:
             frame += 1
+            now = time.ticks_ms()
 
             msg_type, data, mac = enow.poll()
             if msg_type in ("stop", "start_game"):
@@ -59,8 +64,8 @@ def play(nfc, panel, enow):
                 e = data.get("e")
                 mr = data.get("r", 0)
                 s = data.get("src", 0)
-                if s and s < me:
-                    lead_src, lead_at = s, time.ticks_ms()
+                if s and (s < me or not in_charge):
+                    lead_at = now            # that display is in charge
                 changed = False
                 if mr > r:
                     r = mr
@@ -77,8 +82,9 @@ def play(nfc, panel, enow):
                             apple += 1
                     _draw(panel, apple, len(votes) - apple)
 
-            following = lead_src < me and time.ticks_diff(time.ticks_ms(), lead_at) < 2000
-            if frame % REPEAT_EVERY == 0 and not following:
+            in_charge = time.ticks_diff(now, lead_at) >= LEAD_MS
+            if in_charge and time.ticks_diff(now, said_at) >= SAY_MS:
+                said_at = now
                 enow.broadcast({"type": "vote", "from": "icon", "e": "round", "r": r, "src": me})
 
             if nfc is not None and frame % NFC_EVERY == 0:

@@ -35,6 +35,7 @@ def play(nfc, panel, enow):
     other = None       # the other display's MAC
     side = "day"       # until both displays know each other, everyone is "day"
     step = 0           # which picture of the story is showing
+    picks = {}         # wand MAC -> its newest pick number, to skip repeats
     try:
         panel.set_intensity(ACTIVE_INTENSITY)
         shapes.draw_shape(panel, GAME_ICON[0], GAME_ICON[1])
@@ -57,7 +58,9 @@ def play(nfc, panel, enow):
                                         "m": mac})
                 elif data.get("from") == "icon" and e == "seen" and mac == other:
                     me = data.get("m")
-                elif data.get("from") == "wand" and e == "pick":
+                elif (data.get("from") == "wand" and e == "pick"
+                        and data.get("k") != picks.get(mac)):
+                    picks[mac] = data.get("k")
                     if data.get("side") == side:
                         step = (step + 1) % len(STORY[side])
                         _show(panel, STORY[side][step], ACTIVE_INTENSITY)

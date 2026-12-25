@@ -34,7 +34,7 @@ async def test_splatgame_splat(tmp_path):
         send({"type": "start_game", "name": "splatgame"})
         assert await until(lambda: h.running_game == "splatgame")
         await asyncio.sleep(0.3)
-        send({"type": "splatgame", "from": "wand", "e": "color", "c": "red"})
+        send({"type": "splatgame", "from": "wand", "e": "color", "c": "red", "w": 0})
         await asyncio.sleep(0.2)
         n = len(writes)
         hub.press(h.splat_mac)
@@ -44,7 +44,7 @@ async def test_splatgame_splat(tmp_path):
         assert await until(lambda: len([w for w in writes[n:] if w[1] in ("leds", "ledsIdx")]) >= 2)
         # win: white flash and the cat sound again
         m = len(writes)
-        send({"type": "splatgame", "from": "wand", "e": "win"})
+        send({"type": "splatgame", "from": "wand", "e": "color", "c": "red", "w": 1})
         assert await until(lambda: any(op == "sound" for _, op, _ in writes[m:]))
         assert not any(op in ("noteOn", "noteOff", "tasksOff") for _, op, _ in writes[n:])
         send({"type": "stop"})

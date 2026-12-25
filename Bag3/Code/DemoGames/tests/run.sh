@@ -11,6 +11,11 @@ ROOM="$HERE/../../Simulator/py/room.py"
 FIX="$HERE/room_fixtures"
 python3 "$ROOM" "$HERE/../hot_potato" "$HERE/../hotpotato" "$HERE/../splatgame" \
   "$HERE/../twodisplays" "$HERE/../vote"
+# The same rules when each device misses 5% and 15% of the messages.
+for loss in 0.05 0.15; do
+  python3 "$ROOM" --loss $loss --seeds 8 "$HERE/../hot_potato" "$HERE/../hotpotato" \
+    "$HERE/../splatgame" "$HERE/../twodisplays" "$HERE/../vote"
+done
 python3 "$ROOM" --splats 8 "$FIX/splat_piano_v2_radio_id.py"
 # Known bad, must fail: the 12-04 rerun's KEYS[mac[-1] % 7], and the saved
 # Splat Piano reply, whose machine.unique_id() is the same on every C6 board.

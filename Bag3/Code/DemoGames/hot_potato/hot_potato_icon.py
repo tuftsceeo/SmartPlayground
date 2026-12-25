@@ -24,7 +24,7 @@ NFC_EVERY = 12
 LOOP_MS = 40
 STAGE_ICONS = ("snowflake", "water_drop", "flame")
 STAGE_LEVELS = (0.15, 0.15, 0.25)
-LEAD_MS = 2000          # a lower src heard this recently decides; we copy it
+LEAD_MS = 4000          # another display heard this recently decides; we copy it
 PHASES = ("wait", "idle", "play", "boom")
 
 
@@ -47,11 +47,11 @@ def play(nfc, panel, enow):
     last_send = 0
     shown = None
     me = int.from_bytes(get_unique_id()[-3:], "big") + 1
-    lead_at = time.ticks_add(time.ticks_ms(), -LEAD_MS)   # a lower display last heard
-    follow = False
+    follow = True           # copy the display in charge; at the start, listen for one
     try:
         _icon(panel, GAME_ICON_NAME, BIG)
         time.sleep_ms(1000)
+        lead_at = time.ticks_add(time.ticks_ms(), 500 - LEAD_MS)   # listen for half a second
         while True:
             frame += 1
             now = time.ticks_ms()
@@ -69,8 +69,8 @@ def play(nfc, panel, enow):
                     seen[wid] = now
                 elif e == "go":
                     go = True
-                elif e in ("s", "boom") and data.get("src", 0) < me:
-                    lead_at = now                   # a lower display decides
+                elif e in ("s", "boom") and (follow or data.get("src", 0) < me):
+                    lead_at = now                   # that display decides
                     if e == "s":
                         phase = PHASES[min(3, data.get("p", 0))]
                         t = min(2, data.get("t", 0))
@@ -90,7 +90,7 @@ def play(nfc, panel, enow):
                     del seen[i]
 
             if time.ticks_diff(now, lead_at) < LEAD_MS:
-                follow = True               # copy the lower display; decide nothing
+                follow = True               # copy the other display; decide nothing
             elif follow:
                 follow = False              # it went quiet: take over from here
                 start = now
