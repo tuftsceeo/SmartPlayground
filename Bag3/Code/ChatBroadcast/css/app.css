@@ -1974,6 +1974,7 @@ button.dist-badge:hover { border-color: var(--orange-deep); }
 body.ui-advanced .advanced-only { display: revert !important; }
 body.ui-advanced .more-item.advanced-only { display: flex !important; }
 body.ui-advanced .plug-tile.advanced-only { display: flex !important; }
+body.ui-advanced .mybox-stats.advanced-only { display: flex !important; }
 .muted { color: var(--ink-soft); font-size: 13px; }
 
 /* ── Short messages, bottom middle ── */
