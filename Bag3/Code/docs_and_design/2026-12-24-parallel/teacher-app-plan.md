@@ -53,8 +53,8 @@
 
 ## 5. Bringing in `ed8c249c`
 
-- **Cherry-pick that one commit** as the first step of stage 1. A trial merge had no conflicts.
-- **It changes hub firmware, not the app:** Box, Dial, Emulated Tag Dial and CrowPanel files, plus two documents. That is outside my lane, so it needs your OK (question 3).
+- **Changed 2026-12-25:** the Hub Firmware session plans to bring it in on its own branch, so I will not cherry-pick it.
+- **It changes hub firmware, not the app:** Box, Dial, Emulated Tag Dial and CrowPanel files, plus two documents. That is outside my lane.
 - **It does nothing until hubs are flashed.** Hubs without it refuse a no-wand game with `unknown_slug`; the app will say the hub needs an update.
 
 ## 6. Stage 3: devices claimed by another hub
@@ -68,7 +68,7 @@
 
 1. **May the CrowPanel go without Start and Stop at first?** *Recommendation:* yes. They need a firmware change from someone else; the app will be ready for it.
 2. **Must WebApp2's old hubs work in the new app,** or do their controls just move to the Dial, Box and CrowPanel? *Recommendation:* move the controls, show old hubs a clear message, and keep WebApp2 live for them.
-3. **May I cherry-pick `ed8c249c`,** firmware files included? *Recommendation:* yes, unchanged.
+3. *Withdrawn:* Hub Firmware plans to bring in `ed8c249c`.
 4. **Is a Play tile the right place?** *Recommendation:* yes. The Devices page stays for looking and editing.
 5. **Should Start reach "Not assigned" devices by default?** *Recommendation:* no. The teacher ticks them, because they could be a neighbor's Bag2 wands. For a Bag2-only class, one "Choose all" tick covers it.
 6. **Are the dropped controls OK?** Jump In 1–5, the "Try New Games" switch and Setup as Hub. *Recommendation:* yes.
