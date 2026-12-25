@@ -157,12 +157,14 @@ export function interviewStatusText(asked, finish = false) {
 export const BRIEF_FIELDS = [
     ['title', 'Title'],
     ['wands', 'Wands'],
+    ['splats', 'Splats'],
+    ['displays', 'Displays'],
     ['play', 'Play'],
     ['extras', 'Extras'],
     ['how_to_play', 'How to play'],
     ['what_happens', 'What happens'],
     ['start_and_end', 'Start and next round'],
-    ['cards', 'Cards'],
+    ['cards', 'Tags'],
     ['classes', 'Other classes nearby'],
     ['defaults', 'Defaults I chose'],
 ];

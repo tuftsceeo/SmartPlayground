@@ -5,9 +5,9 @@
  * runs on wands and an icon display game only ever runs on icon displays, so
  * each role names its own hardware. roles.js is the client-side copy of
  * what each device's main.py actually calls; keep it in step with
- * MockWand/main.py's _launch_game() and IconDisplay/main.py's.
+ * Wand Module/main.py's _start_play() and IconDisplay/main.py's.
  */
-import { ROLES as ROLE_TABLE, signatureFor } from './roles.js';
+import { ROLES as ROLE_TABLE, roleInfo, signatureFor } from './roles.js';
 import { splatGameProblems, companionGameProblems } from './splat/splatGameCheck.js';
 import { unknownSplatActionsIn } from './splat/splatActionCheck.js';
 
@@ -19,7 +19,7 @@ export const ROLE_SIGNATURES = Object.fromEntries(
  * Parameters a role's play() may omit and still run.
  *
  * `batt` became a real wand parameter long after games had been written
- * against six, and MockWand/main.py's _start_play() still calls those the way
+ * against six, and Wand Module/main.py's _start_play() still calls those the way
  * they were written. Refusing to SEND one would strand every game a teacher
  * generated before the change, on a device that can run it perfectly well.
  * New code should still declare it -- the knowledge files ask for it -- but a
@@ -34,7 +34,7 @@ export { signatureFor };
  * Largest wand game file, in UTF-8 bytes, that ChatBroadcast will send.
  *
  * The wand compiles a pulled game in its running heap, which needs one
- * contiguous block. Measured on the MockWand (2026-09-26, see
+ * contiguous block. Measured on the wand (2026-09-26, see
  * docs_and_design/2026-09-26-eum-bench-results.md): 33,004 B compiles,
  * 56,926 B fails. The threshold between them has not been narrowed, so
  * this sits just under the largest size known to work.
@@ -90,6 +90,8 @@ export function validateGameSignature(code, role) {
         return [false, `Missing ${sig} function.`];
     }
     const optional = OPTIONAL_PARAMS[role] || [];
+    const alt = roleInfo(role).altSignature;
+    if (alt && alt.every(p => params.has(p))) return [true, null];
     const missing = expected.filter(p => !params.has(p) && !optional.includes(p));
     if (missing.length > 0) {
         return [false, `play() is missing parameters: ${missing.join(', ')}\nExpected: ${sig}`];
@@ -205,8 +207,12 @@ export function gameFilesProblems(files) {
                 return all.length > asSent.length;
             });
             if (!read) {
-                out.push(`The ${role} file sends "${type}" messages, but no file of the game reads them. `
-                    + `Use the same message type in every file.`);
+                out.push(roles.length === 1
+                    ? `The ${role} file sends "${type}" messages, but the game has no other file, and this one `
+                        + `does not read them. If they are for another device, its file was never written: `
+                        + `ask the assistant to write it.`
+                    : `The ${role} file sends "${type}" messages, but no file of the game reads them. `
+                        + `Use the same message type in every file.`);
             }
         }
     }
