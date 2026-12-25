@@ -352,6 +352,8 @@ Check these before you answer; the teacher sees the refusal only after pressing 
   `"src"` (game patterns, "One decider among several");
 - a value picked from a device address modulo a number (`mac[-1] % 7`);
 - an icon name in `read_icon("…")` that is not in the list, or a Splat action name that does not exist;
+- a wand file that uses the name `splats` or `net`, even for its own variable;
+- a display file that imports `leds` or `game_tags`;
 - a file over the size budget, a `play()` with the wrong parameters, or a name the platform rules
   above refuse.
 
@@ -382,6 +384,10 @@ Every game must stop promptly when told to, so the teacher can switch games at a
 A game may react to its own tags (for example `"red"`, `"blue"`, `"go"`). Tag values are short,
 lowercase, plain words. List every one in the `[NFC_CARDS: ...]` marker.
 
+Never use `stop` or a built-in game's name as a game's own tag: it ends the game. The names that are easy
+to pick by accident: `jump`, `shake`, `rainbow`, `sound`, `melody`, `cooking`, `gestures`. Add a prefix,
+such as `move_jump`.
+
 ## Start signature
 
 Every game starts with its own signature: one 5×5 shape in one color, plus a short entry sound,
@@ -395,14 +401,15 @@ so children can tell which game just began.
 - Pick a pair that fits the game's theme (a fish for a sea game, a star for a night game).
 - These pairs belong to built-in games: FLAME ORANGE, INNER_3x3 PURPLE, MUSIC CYAN, MUSIC AMBER,
   ARROW_UP LIME, ARROW_UP SKY, ROW3 TEAL, SPIRAL MAGENTA, SLASH_L AMBER, RAINDROP PINK, DIAMOND ROSE,
-  DIAMOND YELLOW, POINTER INDIGO, FASTFORWARD LIME, BULLSEYE GREEN.
+  DIAMOND YELLOW, POINTER INDIGO, FASTFORWARD LIME, BULLSEYE GREEN, STAR BLUE, PLAY CYAN,
+  DANCER2 PINK, DANCER1 TEAL, MUSIC YELLOW.
 - Don't use the wand's status pictures: `SHAPE_CHECK`, `SHAPE_X`, the `SHAPE_WIFI*` bars, the
   battery shapes, `SHAPE_INNER_3x3` in any color or `SHAPE_EXCLAIM` in white. Don't use `OFF`, `BLACK` or a `*_DIM` color.
 - The entry sound differs from the built-in games' and from the template's.
 - The signature stays the same: every later version of the same game keeps the same `GAME_ICON`
   shape and color and writes the same marker. Change it only when the teacher asks; the teacher
-  decides. A remix of an example is a new game and gets a new pair; the examples' own code has no
-  `GAME_ICON`, so add it.
+  decides. A remix of an example is a new game and gets a new pair; most examples' own
+  code has no `GAME_ICON`, so add it.
 
 
 ---
@@ -741,7 +748,7 @@ wand.
 ## Writing tags
 
 Tags are written by the teacher hub, never by a phone or another app. After a game is sent, the
-app says it "is on the teacher hub" and offers **Choose devices** or **Done for now**. The teacher
+app says "Sent!" and offers **Choose devices** or **Done for now**. The teacher
 hub does **not** start writing tags by itself: holding a tag on it then does nothing. Either click the
 teacher hub in this app and choose **Make tags**, which goes through them one by one, or start from
 the teacher hub's own menu:
@@ -794,9 +801,9 @@ works, but a game that uses that sensor may not).
 |---|---|
 | "Starting" | Turning on or restarting — normal on the Box after a game is sent. A battery line here is amber at 30% or below, red at 15% or below |
 | "Tag Writer" or "Pulled by N" at the top (Box) | The menu. N wands have got the newest game since the Box was turned on |
-| Read / Tags / Text (Dial) | The menu. "No Game" under Tags: no game has been sent yet |
-| Any screen that waits for, reads or writes a tag; Text (Dial) | The radio is **off** on these screens: wands cannot get games and Start/Stop do not reach devices until you go back to the menu |
-| "Sending 2/5" in the top line, or a ring filling with "2 of 5 updated" | Sending a game to wands. The count includes wands that did not get it; the final count stays for about three seconds |
+| Read / Tags / Text (Dial) | The menu. Tags always lists the wand's built-in games. If your game's name is not there, it is not on this teacher hub: send it |
+| Any screen that waits for, reads or writes a tag | The radio is **off** on these screens: wands cannot get games and Start/Stop do not reach devices until you go back to the menu |
+| "Sending 2/5" in the top line, or a ring filling with "2 of 5 updated" | Sending a game to wands. The count includes wands that did not get it. On the Dial the final count stays for about three seconds; on the Box's menu "Pulled by N" can replace it as each wand finishes |
 
 When a wand cannot get a game, the teacher hub shows no error; the Box's "Pulled by" count just does not go up. Look at the wand instead (red X or wifi bars, above).
 
@@ -807,6 +814,7 @@ Starting to read or write a tag while a game is being sent cancels the send to t
 | Picture | Meaning |
 |---|---|
 | Green square, slowly breathing | Ready, no game running. If a game was just running, it stopped or hit a mistake |
+| **Dark, or stuck on one picture**, and Start and tags do nothing, right after a game was sent | The new game hit a mistake as it started. Turn the display off and on, then ask for a corrected version and send it |
 | **Red X** for about a second | That game is not on this display, it could not start, or it did not arrive whole. Send it again; if it still shows, ask for a corrected version |
 | **Red X**, very short | The display does not know that tag |
 | Green check | New game received (it starts by itself), or the claim tag was read |
@@ -890,7 +898,8 @@ from leds import OFF, RED, GREEN, BLUE, YELLOW, SHAPE_HEART, SHAPE_STAR, MINT
 GAME_ICON = (SHAPE_STAR, MINT)   # start signature: unique shape + color for this game
 
 _EXIT_TAGS = exit_tags_excluding("your_game")
-COMMANDS = _EXIT_TAGS            # add this game's own tags: _EXIT_TAGS | {"red", "blue"}
+# With tags of its own, the game adds them here: _EXIT_TAGS | {"red", "blue"}
+COMMANDS = _EXIT_TAGS
 NFC_EVERY = 10                   # read tags every N loops (~0.5 s)
 LOOP_MS = 50
 
@@ -1149,7 +1158,7 @@ use the display without writing a display file:
 |---|---|
 | `enow.broadcast({"type": "show", "icon": "frog"})` | that icon (a name from the icon list), for up to 60 s |
 | `enow.broadcast({"type": "show", "text": "12"})` | up to 4 characters: digits, space, `-`, `:`, `.` |
-| `enow.broadcast({"type": "show", "px": [[row, col, [r, g, b]], ...]})` | up to 64 pixels on a dark panel; with more, nothing is shown |
+| `enow.broadcast({"type": "show", "px": [[row, col, [r, g, b]], ...]})` | up to 7 pixels on a dark panel; a longer message is never sent, and each message replaces the last picture. For anything bigger use an icon |
 | `enow.broadcast({"type": "dance", "s": ["jump", "spin", "wave", "freeze"]})` | loops the dance, one move every 2 s, up to 6 moves, for up to 10 minutes. Only these four moves exist |
 
 Never use `"show"` or `"dance"` as a game's own message type. Nothing says which wand sent a
@@ -1298,6 +1307,7 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None):
 
 - Everything else on this page still applies: `leds` here is the panel, never the wand's 5×5 grid, and
   never touch `buz` or `accel`.
+- Never import `leds` or `game_tags`: the display does not have them, and the app refuses the file.
 - List the tags in `[NFC_CARDS: ...]`.
 - Not every display has a reader. If the game cannot be played without one, say so in the reply.
 - The practice window cannot run this kind of display game yet: say so, and that it needs trying on
@@ -1337,10 +1347,14 @@ name as a quoted string directly inside the `read_icon("…")` call, as above: t
 names written that way, and a name passed in a variable or looked up from a list is not checked.
 If the game needs a picture that is not in the list, say so and suggest the closest one.
 
-A display game that hits a mistake **while running** shows nothing: the panel clears and the
-display goes back to its green ready square, as if no game had started. (Only a game that cannot
-load shows a red X.) So a misspelled icon name, or any other runtime mistake, looks to the teacher
-like a game that never started. Check every name against the list before sending.
+A display game that hits a mistake **while running**, such as a misspelled icon name, gives no error
+message. Check every name against the list before sending. What the teacher sees:
+
+- **Right after a send** (the new game starts by itself): the display can go dark or keep its last
+  picture, and stop answering. Turn it off and on, then send the corrected game.
+- **Started by Start or a Play tag:** the display goes back to its green ready square, as if no game had
+  started.
+- A game that cannot load, or that calls something with the wrong number of values, shows a red X.
 
 ### Live numbers and shapes — `draw16`
 

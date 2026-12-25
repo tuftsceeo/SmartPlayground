@@ -26,7 +26,7 @@ wand.
 ## Writing tags
 
 Tags are written by the teacher hub, never by a phone or another app. After a game is sent, the
-app says it "is on the teacher hub" and offers **Choose devices** or **Done for now**. The teacher
+app says "Sent!" and offers **Choose devices** or **Done for now**. The teacher
 hub does **not** start writing tags by itself: holding a tag on it then does nothing. Either click the
 teacher hub in this app and choose **Make tags**, which goes through them one by one, or start from
 the teacher hub's own menu:
@@ -79,9 +79,9 @@ works, but a game that uses that sensor may not).
 |---|---|
 | "Starting" | Turning on or restarting — normal on the Box after a game is sent. A battery line here is amber at 30% or below, red at 15% or below |
 | "Tag Writer" or "Pulled by N" at the top (Box) | The menu. N wands have got the newest game since the Box was turned on |
-| Read / Tags / Text (Dial) | The menu. "No Game" under Tags: no game has been sent yet |
-| Any screen that waits for, reads or writes a tag; Text (Dial) | The radio is **off** on these screens: wands cannot get games and Start/Stop do not reach devices until you go back to the menu |
-| "Sending 2/5" in the top line, or a ring filling with "2 of 5 updated" | Sending a game to wands. The count includes wands that did not get it; the final count stays for about three seconds |
+| Read / Tags / Text (Dial) | The menu. Tags always lists the wand's built-in games. If your game's name is not there, it is not on this teacher hub: send it |
+| Any screen that waits for, reads or writes a tag | The radio is **off** on these screens: wands cannot get games and Start/Stop do not reach devices until you go back to the menu |
+| "Sending 2/5" in the top line, or a ring filling with "2 of 5 updated" | Sending a game to wands. The count includes wands that did not get it. On the Dial the final count stays for about three seconds; on the Box's menu "Pulled by N" can replace it as each wand finishes |
 
 When a wand cannot get a game, the teacher hub shows no error; the Box's "Pulled by" count just does not go up. Look at the wand instead (red X or wifi bars, above).
 
@@ -92,6 +92,7 @@ Starting to read or write a tag while a game is being sent cancels the send to t
 | Picture | Meaning |
 |---|---|
 | Green square, slowly breathing | Ready, no game running. If a game was just running, it stopped or hit a mistake |
+| **Dark, or stuck on one picture**, and Start and tags do nothing, right after a game was sent | The new game hit a mistake as it started. Turn the display off and on, then ask for a corrected version and send it |
 | **Red X** for about a second | That game is not on this display, it could not start, or it did not arrive whole. Send it again; if it still shows, ask for a corrected version |
 | **Red X**, very short | The display does not know that tag |
 | Green check | New game received (it starts by itself), or the claim tag was read |

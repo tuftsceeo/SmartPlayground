@@ -18,7 +18,7 @@ use the display without writing a display file:
 |---|---|
 | `enow.broadcast({"type": "show", "icon": "frog"})` | that icon (a name from the icon list), for up to 60 s |
 | `enow.broadcast({"type": "show", "text": "12"})` | up to 4 characters: digits, space, `-`, `:`, `.` |
-| `enow.broadcast({"type": "show", "px": [[row, col, [r, g, b]], ...]})` | up to 64 pixels on a dark panel; with more, nothing is shown |
+| `enow.broadcast({"type": "show", "px": [[row, col, [r, g, b]], ...]})` | up to 7 pixels on a dark panel; a longer message is never sent, and each message replaces the last picture. For anything bigger use an icon |
 | `enow.broadcast({"type": "dance", "s": ["jump", "spin", "wave", "freeze"]})` | loops the dance, one move every 2 s, up to 6 moves, for up to 10 minutes. Only these four moves exist |
 
 Never use `"show"` or `"dance"` as a game's own message type. Nothing says which wand sent a
@@ -167,6 +167,7 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None):
 
 - Everything else on this page still applies: `leds` here is the panel, never the wand's 5×5 grid, and
   never touch `buz` or `accel`.
+- Never import `leds` or `game_tags`: the display does not have them, and the app refuses the file.
 - List the tags in `[NFC_CARDS: ...]`.
 - Not every display has a reader. If the game cannot be played without one, say so in the reply.
 - The practice window cannot run this kind of display game yet: say so, and that it needs trying on
@@ -206,10 +207,14 @@ name as a quoted string directly inside the `read_icon("…")` call, as above: t
 names written that way, and a name passed in a variable or looked up from a list is not checked.
 If the game needs a picture that is not in the list, say so and suggest the closest one.
 
-A display game that hits a mistake **while running** shows nothing: the panel clears and the
-display goes back to its green ready square, as if no game had started. (Only a game that cannot
-load shows a red X.) So a misspelled icon name, or any other runtime mistake, looks to the teacher
-like a game that never started. Check every name against the list before sending.
+A display game that hits a mistake **while running**, such as a misspelled icon name, gives no error
+message. Check every name against the list before sending. What the teacher sees:
+
+- **Right after a send** (the new game starts by itself): the display can go dark or keep its last
+  picture, and stop answering. Turn it off and on, then send the corrected game.
+- **Started by Start or a Play tag:** the display goes back to its green ready square, as if no game had
+  started.
+- A game that cannot load, or that calls something with the wrong number of values, shows a red X.
 
 ### Live numbers and shapes — `draw16`
 

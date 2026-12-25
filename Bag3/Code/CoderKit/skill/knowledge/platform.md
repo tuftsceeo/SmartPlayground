@@ -159,6 +159,8 @@ Check these before you answer; the teacher sees the refusal only after pressing 
   `"src"` (game patterns, "One decider among several");
 - a value picked from a device address modulo a number (`mac[-1] % 7`);
 - an icon name in `read_icon("…")` that is not in the list, or a Splat action name that does not exist;
+- a wand file that uses the name `splats` or `net`, even for its own variable;
+- a display file that imports `leds` or `game_tags`;
 - a file over the size budget, a `play()` with the wrong parameters, or a name the platform rules
   above refuse.
 
@@ -189,6 +191,10 @@ Every game must stop promptly when told to, so the teacher can switch games at a
 A game may react to its own tags (for example `"red"`, `"blue"`, `"go"`). Tag values are short,
 lowercase, plain words. List every one in the `[NFC_CARDS: ...]` marker.
 
+Never use `stop` or a built-in game's name as a game's own tag: it ends the game. The names that are easy
+to pick by accident: `jump`, `shake`, `rainbow`, `sound`, `melody`, `cooking`, `gestures`. Add a prefix,
+such as `move_jump`.
+
 ## Start signature
 
 Every game starts with its own signature: one 5×5 shape in one color, plus a short entry sound,
@@ -202,11 +208,12 @@ so children can tell which game just began.
 - Pick a pair that fits the game's theme (a fish for a sea game, a star for a night game).
 - These pairs belong to built-in games: FLAME ORANGE, INNER_3x3 PURPLE, MUSIC CYAN, MUSIC AMBER,
   ARROW_UP LIME, ARROW_UP SKY, ROW3 TEAL, SPIRAL MAGENTA, SLASH_L AMBER, RAINDROP PINK, DIAMOND ROSE,
-  DIAMOND YELLOW, POINTER INDIGO, FASTFORWARD LIME, BULLSEYE GREEN.
+  DIAMOND YELLOW, POINTER INDIGO, FASTFORWARD LIME, BULLSEYE GREEN, STAR BLUE, PLAY CYAN,
+  DANCER2 PINK, DANCER1 TEAL, MUSIC YELLOW.
 - Don't use the wand's status pictures: `SHAPE_CHECK`, `SHAPE_X`, the `SHAPE_WIFI*` bars, the
   battery shapes, `SHAPE_INNER_3x3` in any color or `SHAPE_EXCLAIM` in white. Don't use `OFF`, `BLACK` or a `*_DIM` color.
 - The entry sound differs from the built-in games' and from the template's.
 - The signature stays the same: every later version of the same game keeps the same `GAME_ICON`
   shape and color and writes the same marker. Change it only when the teacher asks; the teacher
-  decides. A remix of an example is a new game and gets a new pair; the examples' own code has no
-  `GAME_ICON`, so add it.
+  decides. A remix of an example is a new game and gets a new pair; most examples' own
+  code has no `GAME_ICON`, so add it.

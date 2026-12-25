@@ -113,6 +113,22 @@ await t("a display game may take the wand's arguments (it reads its own tags), b
   assert.equal(validateGameCode(`def play(nfc, panel, enow):\n${body}`, "wand")[0], false);
 });
 
+await t("a wand game marked as a display game is refused", () => {
+  const sig = "def play(nfc, leds, buz, accel, i2c, enow, batt=None):\n    pass\n";
+  for (const imp of ["from leds import OFF, RED", "from game_tags import exit_tags_excluding", "import leds", "import time, leds"]) {
+    const [ok, msg] = validateGameCode(`${imp}\n\n${sig}`, "icon");
+    assert.equal(ok, false, imp);
+    assert.match(msg, /wand game/, imp);
+    assert.deepEqual(validateGameCode(`${imp}\n\n${sig}`, "wand"), [true, null], imp);
+  }
+  for (const f of ["Wand Module/games/colorsays.py", "Wand Module/games/picturemoves.py", "DemoGames/vote/vote.py", "DemoGames/twodisplays/twodisplays.py"]) {
+    assert.equal(validateGameCode(read(f), "icon")[0], false, f);
+  }
+  for (const imp of ["from display_tags import exit_tags_excluding", "# from leds import OFF", "import time  # not leds"]) {
+    assert.deepEqual(validateGameCode(`${imp}\n\n${sig}`, "icon"), [true, null], imp);
+  }
+});
+
 await t("a type read only by other copies of the sending file counts as read", () => {
   const wand = `${WAND}    enow.broadcast({"type": "pass", "e": "here"})\n    if data.get("type") == "pass":\n        pass\n`;
   assert.deepEqual(gameFilesProblems({ wand }), []);

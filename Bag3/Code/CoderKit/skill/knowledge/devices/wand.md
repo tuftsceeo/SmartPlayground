@@ -64,7 +64,8 @@ from leds import OFF, RED, GREEN, BLUE, YELLOW, SHAPE_HEART, SHAPE_STAR, MINT
 GAME_ICON = (SHAPE_STAR, MINT)   # start signature: unique shape + color for this game
 
 _EXIT_TAGS = exit_tags_excluding("your_game")
-COMMANDS = _EXIT_TAGS            # add this game's own tags: _EXIT_TAGS | {"red", "blue"}
+# With tags of its own, the game adds them here: _EXIT_TAGS | {"red", "blue"}
+COMMANDS = _EXIT_TAGS
 NFC_EVERY = 10                   # read tags every N loops (~0.5 s)
 LOOP_MS = 50
 

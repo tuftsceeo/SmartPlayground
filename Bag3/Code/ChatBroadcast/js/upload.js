@@ -73,8 +73,13 @@ function playParams(code) {
     return null;
 }
 
+/** Wand library modules a wand game imports and an icon display does not have. */
+const WAND_ONLY_IMPORT = /^[ \t]*(?:from[ \t]+|import[ \t]+(?:[\w., \t]+,[ \t]*)?)(leds|game_tags)\b/m;
+
 /**
- * Check a game file against its role's play() signature only.
+ * Check a game file against its role's play() signature only. A display file
+ * may take the wand's arguments (altSignature); the imports then tell it from
+ * a wand file under the wrong device name.
  * @param {string} code
  * @param {string} role  a key of ROLE_SIGNATURES
  * @returns {[boolean, string|null]} [ok, error message]
@@ -91,7 +96,14 @@ export function validateGameSignature(code, role) {
     }
     const optional = OPTIONAL_PARAMS[role] || [];
     const alt = roleInfo(role).altSignature;
-    if (alt && alt.every(p => params.has(p))) return [true, null];
+    if (alt && alt.every(p => params.has(p))) {
+        const wandModule = WAND_ONLY_IMPORT.exec(code);
+        if (wandModule) {
+            return [false, `This looks like a wand game, not a display game: `
+                + `it imports \`${wandModule[1]}\`, which only the wand has.\nExpected: ${sig}`];
+        }
+        return [true, null];
+    }
     const missing = expected.filter(p => !params.has(p) && !optional.includes(p));
     if (missing.length > 0) {
         return [false, `play() is missing parameters: ${missing.join(', ')}\nExpected: ${sig}`];

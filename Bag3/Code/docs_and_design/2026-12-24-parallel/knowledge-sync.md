@@ -14,6 +14,11 @@
 - Every Python snippet in the knowledge runs as a test: `ChatBroadcast/tools/knowledge_snippets_test.mjs`. On the old text four snippets were broken: two in `game_patterns.md`, one in `devices/wand.md`, one in `devices/icon_display.md`.
 - `knowledge/PENDING.md`, and `tools/pending_test.mjs`, which fails if that file reaches the prompt or CoderKit. I made it leak both ways; it failed both times.
 - 11 folder notes, `tools/check_folder_notes.py`, one section in `Bag3/AGENTS.md`.
+- **Dec 25:** fixed the findings of Bug Review's `KNOWLEDGE_SYNC_REVIEW.md` (`claude/bug-review` `d5bc93b0`), K1 to K12:
+  - K12: `js/upload.js` again refuses a wand game marked as a display game. With the wand's arguments, a display file may not import `leds` or `game_tags`. `codebreakers.py` still passes.
+  - K1: a display game that crashes right after a send can leave the display dark or stuck until it is switched off and on. Corrected in `icon_display.md`; new row in `troubleshooting.md`.
+  - K2 to K11: corrected in the text. K4 differs from the review: it suggested 9 pixels per message, but the worst case that fits 250 bytes is 8, or 7 with a class label, so the text says 7. Worked out, not measured.
+  - Not proven, so not changed: whether `random.shuffle`, `sample` and `choices` exist on the wand.
 - CoderKit rebuilt. Its page had lost all its colors, because `app.css` now imports `tokens.css`; the build script now includes that file.
 
 ## Rows (counts from v2)
@@ -61,11 +66,13 @@ Smallest change for each. Paths from `Bag3/Code/`; `CB/` is `ChatBroadcast/`.
 - DS-03, `CB/js/ledicons/iconLibrary.js:252`: also report `read_icon(` with anything but a quoted name.
 - AP-03, `CB/js/gameName.js:32`: add the wand library names and `echobeat`, `movemixer`, `colorsays`, `picturemoves`.
 - AP-10, `CB/js/app.js:4247`: the cut-off retry should ask for every unfinished file. AP-21, `CB/js/app.js:2559`: pass the example's settings to the preview.
+- K8, `CB/js/gameTags.js:48` `topLevelAssignment()`: skip comments. The wand template no longer triggers this, but a generated game with a comment on its `COMMANDS` line still puts false tags on the teacher's list.
+- K9, optional: a send check that refuses a built-in game's name as a game's own tag.
 - FR-08: one Splat starter idea in `CB/js/starterIdeas.js`. AP-12: starter prompt text in `CB/js/examples.js`. AP-09: one sentence, `CB/REPLY_HANDLING.md:61`.
 
 **Whoever owns `js/splat/` (HELD: Splat driver)**
 - Mute commands: `splats.link.soundOff()` and `splats.link.allTasksOff()` pass every check. Smallest fix: `companionGameProblems` in `CB/js/splat/splatGameCheck.js` refuses `.link`, `soundOff` and `allTasksOff`.
-- Made-up note names: a quoted one, such as `note("H9")`, is refused when the teacher sends (`CB/js/app.js:3535`), but not by `js/upload.js` or the earlier game check. One held in a variable passes everything. Smallest fix: call `unknownSplatActionsIn` for the Splat file at `CB/js/upload.js:135` (mine) and `CB/js/app.js:3038`. A name in a variable cannot be checked before sending.
+- Made-up note names: a quoted one, such as `note("H9")`, is refused when the teacher sends (`CB/js/app.js:3535`), but not by `js/upload.js` or the earlier game check. One held in a variable passes everything. Smallest fix: call `unknownSplatActionsIn` for the Splat file at `CB/js/upload.js:147` (mine) and `CB/js/app.js:3038`. A name in a variable cannot be checked before sending.
 - This is also Bug Review S7.
 
 **Wand firmware, no owner**
@@ -73,6 +80,7 @@ Smallest change for each. Paths from `Bag3/Code/`; `CB/` is `ChatBroadcast/`.
 - WA-14: switch the motor pin off when a game ends.
 
 **Icon display firmware, no owner**
+- **K1, `Stations/IconDisplay/main.py:709-716` `main()`:** wrap the launch of a just-sent game in `try/except`, as `Wand Module/main.py:1157-1160` does. Without it, a game that crashes right after a send stops the display until it is switched off and on.
 - MG-03, `Stations/IconDisplay/lib/espnow_manager.py:135`: add `self.enow.config(rxbuf=4096)`, as the wand does.
 
 **Simulator, no owner**
@@ -126,7 +134,9 @@ One miss: `ed8c249c` (sending games with no wand) flags nothing, because the Box
 
 ## Tests
 
-After the merges, before any change: 40 checks, 5 failed. After the changes: 42 checks (two new), the same 5 failed with the same output, nothing new.
+After the merges, before any change: 40 checks, 5 failed. After the changes: 42 checks (two new), the same 5 failed, nothing new.
+
+**Correction (Dec 25):** this note first said those five failed "with the same output". That was wrong for `chatbroadcast_flow.mjs`: it had one more failing step, "wand file is REJECTED as an icon file", caused by this branch (K12). I had compared only the end of each log. After the K12 fix the full logs match, except the wording of that one refusal, which now says the file looks like a wand game.
 
 Failed before I changed anything:
 - `Simulator/tools/sync_sources.py` (`cooking.py`, `game_tags.py`)

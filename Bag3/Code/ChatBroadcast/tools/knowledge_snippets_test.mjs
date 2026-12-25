@@ -1,7 +1,8 @@
 /**
  * knowledge_snippets_test.mjs -- every ```python block in the knowledge the
  * chat model is sent runs (tools/knowledge_snippets.py), and every whole game
- * among them passes the send checks. Needs python3; no device, no API key.
+ * among them passes the send checks. The wand template puts no tag of its own
+ * on the teacher's list. Needs python3; no device, no API key.
  *
  * Usage, from ChatBroadcast/: node tools/knowledge_snippets_test.mjs
  */
@@ -12,6 +13,7 @@ import { dirname, resolve } from "node:path";
 import { knowledgePaths } from "../js/prompt/buildRequest.js";
 import { ROLES } from "../js/roles.js";
 import { validateGameCode } from "../js/upload.js";
+import { extractGameTags } from "../js/gameTags.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const paths = [...knowledgePaths(), "knowledge/simulator.md"];
@@ -29,6 +31,12 @@ for (const role of ROLES) {
         const [ok, err] = validateGameCode(code, role.key);
         if (!ok) failed++;
         console.log(`${ok ? "ok  " : "FAIL"} ${role.key} game passes the send checks${ok ? "" : `: ${err}`}`);
+        if (role.key === "wand" && code.includes('"your_game"')) {
+            const { tags } = extractGameTags(code.replace("COMMANDS = _EXIT_TAGS\n", 'COMMANDS = _EXIT_TAGS | {"go"}\n'));
+            const clean = tags.filter((t) => t !== "stop").join() === "go";
+            if (!clean) failed++;
+            console.log(`${clean ? "ok  " : "FAIL"} the wand template lists only the game's own tags${clean ? "" : `: ${tags}`}`);
+        }
     }
 }
 process.exit(failed ? 1 : 0);
