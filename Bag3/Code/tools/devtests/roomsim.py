@@ -23,7 +23,8 @@ sender has already had its acknowledgement, as on the ESP32. `loss`, `dup` and
 Code run time is not simulated: only sleeps, driver waits and airtime take
 virtual time. The *_MS constants stand in for the rest.
 
-test_room.py uses this file; run that.
+Used by test_room.py (the room), room_bench.py (bench comparison) and
+test_roomsim.py (checks of the radio).
 """
 import builtins
 import heapq
@@ -258,7 +259,8 @@ def _mtype(msg):
     if t is None:
         try:
             d = json.loads(msg)
-            t = d.get("type", "dict") if isinstance(d, dict) else str(d[:1])
+            t = (d.get("type", "dict") if isinstance(d, dict)
+                 else str(d[:1]) if isinstance(d, list) else "raw")
         except ValueError:
             t = "raw"
         if len(_TYPES) > 5000:
