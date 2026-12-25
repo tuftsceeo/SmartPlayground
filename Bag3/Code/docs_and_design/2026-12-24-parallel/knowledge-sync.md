@@ -3,7 +3,7 @@
 - **STATE: working** (final test run).
 - **Branch:** `claude/knowledge-sync`, from design-2 `16d69238`, plus the two approved merges: midDecember-additions `f1b5fbbc`, upbeat-hopper `8331ee9f`. Neither had moved.
 - **Not tested:** real chat replies (no API key used) and hardware.
-- The branch already existed on GitHub at `16d69238` with nothing on it. I built on it.
+- This session created the branch on GitHub (Dec 24, 23:47 UTC, at `16d69238`) and made every push to it.
 
 ## Done
 
