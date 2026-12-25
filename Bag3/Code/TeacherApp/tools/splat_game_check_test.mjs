@@ -105,5 +105,13 @@ t("known names through splats.unit(i) pass", () => {
   assert.deepEqual(unknownSplatActionsIn(code), []);
 });
 
+t("only strings that are list items themselves are read as actions", () => {
+  const ok = 'pad.play([TURN["red"], "note_c"])\npad.play((names.get("frog"), "cat",))\n'
+    + 'pad.play(["turnred",  # the "warm" one\n  "note_a"])\npad.play(["cat" if t == "frog" else "duck"])\n';
+  assert.deepEqual(unknownSplatActionsIn(ok), []);
+  assert.deepEqual(unknownSplatActionsIn('pad.play([TURN["red"], "mooo"])'), ["mooo"]);
+  assert.deepEqual(unknownSplatActionsIn('pad.play(["cat",\n  "blorp",\n])'), ["blorp"]);
+});
+
 console.log(failed ? `${failed} failed` : "all passed");
 process.exit(failed ? 1 : 0);

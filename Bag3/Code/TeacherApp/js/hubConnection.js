@@ -27,6 +27,8 @@ import { createWandDeviceLink } from './device/wandDeviceLink.js';
 import { isPortBusyError, askOtherTabs, answerPortQuestions, portBusyMessage } from './device/portBusy.js';
 import { dbg, dbgWarn, dbgError } from './debug.js';
 
+const BLOCKED_TEXT = "The browser blocked the device list. Allow USB or serial devices for this page, then try again. On a school computer, IT may have to allow it.";
+
 const LIMITS = {
     silence: 15000,
     silenceInGame: 45000,
@@ -142,6 +144,7 @@ export class HubConnection {
             this._listen();
         }
         this.setLinkState('opening');
+        const asked = Date.now();
         try {
             await this.device.connect();
             this._awaitHub();
@@ -149,7 +152,10 @@ export class HubConnection {
         } catch (e) {
             dbgError('device', `device.connect() rejected: ${e.message}`, e);
             const picked = kind === 'wand' ? 'wand' : 'teacher hub'; // it has not said what it is yet
-            const text = await this.portBusyText() || `Couldn't find a ${picked} — check the cable.`;
+            // No person closes the browser's list this fast: it never opened.
+            const blocked = e.name === 'SecurityError' || (e.name === 'NotFoundError' && Date.now() - asked < 150);
+            const text = blocked ? BLOCKED_TEXT
+                : await this.portBusyText() || `Couldn't find a ${picked} — check the cable.`;
             this.setLinkState('idle');
             return text;
         }

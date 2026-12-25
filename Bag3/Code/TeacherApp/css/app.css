@@ -149,6 +149,7 @@ textarea:focus-visible,
     text-align: left;
 }
 .more-item:hover { background: var(--sky-wash); }
+.more-version { margin: 0; padding: 6px 14px 8px; font: 600 13px/18px var(--font-body); color: var(--ink-soft); }
 .more-check { display: flex; opacity: 0.25; }
 .more-item.active .more-check { opacity: 1; }
 

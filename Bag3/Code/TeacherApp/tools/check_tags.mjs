@@ -115,5 +115,15 @@ console.log("\n== wand built-ins never reach the card list ==");
     console.log(`${ok2 ? "ok  " : "FAIL"} melody keeps its own declared tags`);
 }
 
+console.log("\n== comments name no tags ==");
+{
+    const { tags } = extractGameTags("COMMANDS = _EXIT_TAGS | {\"go\"}  # add this game's own tags: {\"red\", \"blue\"}\n"
+        + "X = 'stop'\n");
+    const multi = extractGameTags("COMMANDS = {\n    'go',  # don't use \"red\"\n    '#1',\n}\n").tags;
+    const ok = JSON.stringify([tags, multi]) === '[["go"],["go","#1"]]';
+    if (!ok) fail++;
+    console.log(`${ok ? "ok  " : "FAIL"} a comment on or in COMMANDS  ${JSON.stringify([tags, multi])}`);
+}
+
 console.log(fail ? `\n${fail} FAILURES` : "\nall expectations met");
 process.exit(fail ? 1 : 0);

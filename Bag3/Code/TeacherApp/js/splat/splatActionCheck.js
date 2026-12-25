@@ -21,13 +21,34 @@ export function listSplatActions() {
     return { colors: [...COLORS], notes: [...NOTES], sounds: [...SOUNDS], parts: [...PARTS] };
 }
 
+/** The strings that are whole items of the list whose first item starts at `i`. */
+function listItemStrings(code, i) {
+    const out = [];
+    let depth = 1, before = ",";   // the last character that was not a space
+    for (; i < code.length && depth > 0; i++) {
+        const c = code[i];
+        if (/\s/.test(c)) continue;
+        if (c === "#") { while (i < code.length && code[i] !== "\n") i++; continue; }
+        if (c === '"' || c === "'") {
+            const start = i + 1;
+            for (i++; i < code.length && code[i] !== c; i++) if (code[i] === "\\") i++;
+            const next = code.slice(i + 1).match(/^(?:\s|#[^\n]*)*(.)/)?.[1];
+            if (depth === 1 && before === "," && /[,\])]/.test(next || "")) out.push(code.slice(start, i));
+        } else if ("([{".includes(c)) depth++;
+        else if (")]}".includes(c)) depth--;
+        before = c;
+    }
+    return out;
+}
+
 /**
  * Action names a Splat game passes as string literals that the device does
  * not have, sorted and de-duplicated.
  *
  * Checks the first argument of any `.color("x")`, `.waiting("x")` (a color),
- * `.note("x")` and `.sound("x")` call against that category, and every string literal inside
- * a `.play([...])` or `.play((...))` list against all three, and a `.color("x", "part")`
+ * `.note("x")` and `.sound("x")` call against that category, and every string literal that is itself
+ * an item of a `.play([...])` or `.play((...))` list against all three
+ * (`TURN["red"]` in the list is a lookup: its "red" is not an action), and a `.color("x", "part")`
  * second argument against PARTS ("inner", "outer", "left", "right"). The receiver is not checked, so
  * `splats.unit(0).color("x")` and an alias such as
  * `s = splats.unit(0); s.color("x")` are both covered; `buz.play(name)` takes no
@@ -44,9 +65,9 @@ export function unknownSplatActionsIn(code) {
     for (const m of code.matchAll(/\.color\s*\(\s*["'][^"']*["']\s*,\s*(?:part\s*=\s*)?["']([^"']*)["']/g)) {
         if (!PART_SET.has(m[1])) bad.add(m[1]);
     }
-    for (const m of code.matchAll(/\.play\s*\(\s*[\[(]([^\])]*)[\])]/g)) {
-        for (const s of m[1].matchAll(/["']([^"']*)["']/g)) {
-            if (!ALL.has(s[1])) bad.add(s[1]);
+    for (const m of code.matchAll(/\.play\s*\(\s*[\[(]/g)) {
+        for (const s of listItemStrings(code, m.index + m[0].length)) {
+            if (!ALL.has(s)) bad.add(s);
         }
     }
     return [...bad].sort();

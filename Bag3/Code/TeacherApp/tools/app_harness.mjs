@@ -369,7 +369,9 @@ function installFakes({ serial, games, wands, builtin, hostId, storage }) {
         getPorts: async () => hub.plugged && sessionStorage.getItem("test.portGranted") ? [port] : [],
         requestPort: () => {
             if (serial !== "hub") return new Promise(() => {});
-            if (hub.pickFails) return Promise.reject(new DOMException("No port selected by the user.", "NotFoundError"));
+            const none = () => new DOMException("No port selected by the user.", "NotFoundError");
+            if (hub.pickBlocked) return Promise.reject(none());          // the list never opens
+            if (hub.pickFails) return new Promise((_, no) => setTimeout(() => no(none()), 300));
             sessionStorage.setItem("test.portGranted", "1");
             hub.plugged = true;
             return Promise.resolve(port);
@@ -446,7 +448,7 @@ export class App {
         this.opts = opts;
         this.errors = [];
         this.requests = [];
-        /** Next answers: strings; null leaves the request waiting ("Thinking…"). */
+        /** Next answers: strings; null leaves the request waiting ("Thinking…"), false fails it. */
         this.replies = [];
         this.hub = {
             emit: (o) => page.evaluate((x) => window.__hub.emit(x), o),
@@ -460,6 +462,7 @@ export class App {
         this.requests.push({ body, headers: route.request().headers() });
         const text = this.replies.length ? this.replies.shift() : "(no scripted reply)";
         if (text === null) return;                       // left open on purpose
+        if (text === false) return route.abort();        // the network failed
         if (body.stream === false) {
             return route.fulfill({ status: 200, contentType: "application/json",
                 body: JSON.stringify({ content: [{ type: "text", text }], stop_reason: "end_turn" }) });

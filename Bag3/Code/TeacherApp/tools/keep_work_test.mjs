@@ -9,7 +9,7 @@
  */
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { startServer, openApp, SERVE_ROOT, SAVED_GAMES } from "./app_harness.mjs";
+import { startServer, openApp, SERVE_ROOT, SAVED_GAMES, FREEZE_ASK, freezeReply, displayGame } from "./app_harness.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const server = await startServer(SERVE_ROOT);
@@ -115,6 +115,72 @@ await t("the search box is empty on the other list", {}, async (app, page) => {
     await page.click("#btn-saved");
     assert.equal(await page.inputValue("#gallery-search"), "");
     assert.equal(await page.locator("#gallery-grid h3").count(), 4);
+});
+
+await t("leaving the page asks first while a game is not saved or a reply is coming, not otherwise", {}, async (app, page) => {
+    const asked = [];
+    page.on("dialog", async (d) => { asked.push(d.type()); await d.dismiss(); });
+    const refresh = () => page.evaluate(() => { location.reload(); }).then(() => page.waitForTimeout(500));
+    await app.freezeDanceChat();
+    await refresh();
+    assert.deepEqual(asked, ["beforeunload"], "not saved");
+    await page.click("#btn-save-game");
+    await page.waitForFunction(() => !window.__app.dirty);
+    app.replies.push(null);
+    await app.send("Make it faster");
+    await refresh();
+    assert.equal(asked.length, 2, "a reply is on its way");
+    await page.evaluate(() => { window.__app.cancelReply(); window.__app.dirty = false; window.__stay = true; });
+    await refresh();
+    await page.waitForFunction(() => window.__app && !window.__stay);
+    assert.equal(asked.length, 2, "nothing to lose");
+});
+
+await t("the second device's file is missing: Send waits, says which part, and Write it now gets it", { serial: "hub" }, async (app, page) => {
+    const toast = (words) => page.locator("#toast").filter({ hasText: words }).waitFor();
+    const confirm = () => page.isVisible("#btn-send-confirm");
+    await app.newGame();
+    await app.connectHub();
+    app.replies.push(`${freezeReply()}\n[NEXT_DEVICE: icon]`, false);
+    await app.send(FREEZE_ASK);
+    await app.waitRequests(2);
+    const chip = page.locator("[data-missing-part]");
+    await chip.waitFor();
+    assert.match(await page.innerText("#chat-box"), /display part of this game is not written yet/);
+    await page.click("#btn-send-box");
+    await toast(/display part is not written yet/);
+    assert.ok(!await confirm());
+    assert.equal(await chip.count(), 1, "one line, not two");
+    app.replies.push(null);
+    await chip.click();
+    await app.waitRequests(3);
+    await page.click("#btn-send-box");
+    await toast(/still being written/);
+    assert.ok(!await confirm());
+    await page.evaluate(() => window.__app.cancelReply());
+    app.replies.push(`Here it is.\n[DEVICE: icon]\n\`\`\`python\n${displayGame([])}\n\`\`\``);
+    await page.evaluate(() => window.__app.writePart("icon", 1));
+    assert.match(await code(page, "icon"), /def play/);
+    await page.click("#btn-send-box");
+    await app.waitFor("btn-send-confirm");
+});
+
+await t("a new request that drops the second device lets the game be sent", { serial: "hub" }, async (app, page) => {
+    await app.newGame();
+    await app.connectHub();
+    app.replies.push(`${freezeReply()}\n[NEXT_DEVICE: icon]`, false);
+    await app.send(FREEZE_ASK);
+    await app.waitRequests(2);
+    app.replies.push(freezeReply());
+    await app.send("No display, only wands");
+    await page.click("#btn-send-box");
+    await app.waitFor("btn-send-confirm");
+});
+
+await t("the menu shows the app version", {}, async (app, page) => {
+    await app.newGame();
+    await page.click("#btn-more");
+    assert.match(await page.locator("#app-version").innerText(), /^App version \d{4}-\d\d-\d\d$/);
 });
 
 await browser.close();

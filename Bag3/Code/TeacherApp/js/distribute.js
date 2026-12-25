@@ -244,7 +244,7 @@ export class DistributeState {
     if (!obj?.mac) return;
     const cfg = {
       cls: obj.cls || null, nk: obj.nk || null, sh: obj.sh || null, co: obj.co || null,
-      r: obj.r || null, v: obj.v || null, heard: true,
+      r: obj.r || null, v: obj.v || null, heard: true, at: Date.now(),
       gm: Array.isArray(obj.gm) ? obj.gm : null,   // paper remote: its pushed game names
     };
     const row = this._row(obj.mac);
@@ -1056,6 +1056,7 @@ export class DistributeOverlay {
       ? `<div class="dist-details"><span>Games</span><b>${esc(slotsText(r.games, this.slug).replace(/^Games /, "") || "Unknown")}</b>`
         + (r.r ? `<span>Playing</span><b>${esc(r.r)}</b>` : "")
         + `<span>Version</span><b>${esc(r.v || "Old")}</b>`
+        + (r.at ? `<span>Last seen</span><b>${esc(new Date(r.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }))}</b>` : "")
         + `<span>Controller</span><b>${esc(ctl)}</b></div>` : "";
     const detail = r.status
       ? `<div class="dbar"><div class="dbar-fill dbar-${r.status}"></div></div>`

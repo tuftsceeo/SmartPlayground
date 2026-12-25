@@ -54,6 +54,10 @@ function topLevelAssignment(src, name) {
     let out = "";
     for (; i < src.length; i++) {
         const c = src[i];
+        if (c === "#" && !quote) {   // a comment names no tags
+            while (i + 1 < src.length && src[i + 1] !== "\n") i++;
+            continue;
+        }
         out += c;
         if (quote) {
             if (c === "\\") { out += src[++i] || ""; continue; }

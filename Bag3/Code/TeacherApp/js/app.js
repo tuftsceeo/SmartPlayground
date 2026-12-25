@@ -37,6 +37,7 @@ import { TagMakerOverlay } from './tagMaker.js';
 import { subscribe, getEntries, toText } from './device/serialLog.js';
 import { setWorkspaceHandler } from './markdown.js';
 import { dbg, dbgWarn, dbgError } from './debug.js';
+import { APP_VERSION } from './version.js';
 import { loadUiMode, toggleUiMode, getUiMode } from './uiMode.js';
 import { loadDevMode, toggleDevMode } from './devMode.js';
 import { loadSavedGames, saveGame, findSavedGame, renameSavedGame, deleteSavedGame } from './library.js';
@@ -1011,9 +1012,11 @@ class App {
                 }
             }
         });
-        // Closing the page in the middle of a send leaves the hub stopped.
+        // Closing the page in the middle of a send leaves the hub stopped;
+        // at other times it can lose a game, an icon or a reply on its way.
         window.addEventListener('beforeunload', (e) => {
-            if (this.hub.uploading) e.preventDefault();
+            if (this.hub.uploading || this.isGenerating || this.dirty || editedRoles().length
+                || this.iconUnsaved()) e.preventDefault();
         });
         this.hub.start();
     }
@@ -1202,6 +1205,7 @@ class App {
             btn.addEventListener('click', () => this.onNavTab('home'));
         });
 
+        document.getElementById('app-version').textContent = `App version ${APP_VERSION}`;
         const moreBtn = document.getElementById('btn-more');
         moreBtn?.addEventListener('click', () => {
             const panel = document.getElementById('more-panel');
@@ -2196,6 +2200,7 @@ class App {
     resetGameContext() {
         dbg('app', 'resetGameContext() — clearing name/tags/example');
         this.cancelReply();
+        this._missingRole = null;
         this.savedId = null;
         this.savedName = null;
         // Every role's code and history goes with the game it belonged to:
@@ -2815,11 +2820,55 @@ class App {
             toast('Generate some code first — describe your game in chat.', true);
             return;
         }
+        if (this.isGenerating) {
+            toast('The game is still being written. Send it when the reply is done.', true);
+            return;
+        }
+        if (this.missingPart()) {
+            toast(`The ${roleInfo(this.missingPart()).label.toLowerCase()} part is not written yet. Press “Write it now” in the chat.`, true);
+            this.offerMissingPart();
+            return;
+        }
         this.refreshHardware(primary.code);
         dbg('app', `required tags: [${this.requiredTags.join(', ')}]`);
         // Confirm is the FIRST screen: name the game and see what it needs.
         // Connecting and the tag to-do list both happen on the far side of Send.
         this.showSendConfirm();
+    }
+
+    /** The device whose file the chat said comes next and never came, or null. */
+    missingPart() {
+        const role = this._missingRole;
+        return role && !getCode(role).trim() ? role : null;
+    }
+
+    /** One chat line with a chip that asks for the missing device's file again. */
+    offerMissingPart() {
+        const role = this.missingPart();
+        if (!role) return;
+        document.querySelector('[data-missing-part]')?.closest('.msg')?.remove();
+        const wrap = addMsg(`The ${roleInfo(role).label.toLowerCase()} part of this game is not written yet.`, 'system');
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'starter-chip starter-chip-guided';
+        chip.dataset.missingPart = '';
+        chip.textContent = 'Write it now';
+        chip.addEventListener('click', () => {
+            if (this.isGenerating || this.needsCode()) return;
+            wrap.remove();
+            this.writePart(role, 1);
+        });
+        wrap.appendChild(chip);
+        wrap.scrollIntoView({ block: 'end' });
+    }
+
+    /** Ask the chat for one device's file of the game in the editor. */
+    async writePart(role, chain) {
+        const label = roleInfo(role).label.toLowerCase();
+        addProcessMsg(`Now writing the ${label} part…`);
+        await this.callClaude(`Now write the ${label} file `
+            + `([DEVICE: ${role}]) for this game, matching the files already in the editor.`,
+            { hidden: true, chain });
     }
 
     /** Recompute the hardware requirements from the current code + declared tags. */
@@ -3823,6 +3872,8 @@ class App {
                 } else if (next) {
                     dbgWarn('chat', `[NEXT_DEVICE: ${next}] ignored (chain ${chain}, wrote ${seen.join(', ')})`);
                 }
+                // A new request from the teacher may have dropped that device.
+                if (nextRole || !chain) this._missingRole = nextRole;
             } else if (!blocks.length) {
                 dbg('chat', 'no code block found in reply — editor unchanged');
             }
@@ -3851,14 +3902,11 @@ class App {
             return;
         }
         if (nextRole) {
-            const label = roleInfo(nextRole).label;
-            addProcessMsg(`Now writing the ${label.toLowerCase()} part…`);
             dbg('chat', `auto-requesting [DEVICE: ${nextRole}] (chain ${chain + 1})`);
-            await this.callClaude(`Now write the ${label.toLowerCase()} file `
-                + `([DEVICE: ${nextRole}]) for this game, matching the files already in the editor.`,
-                { hidden: true, chain: chain + 1 });
+            await this.writePart(nextRole, chain + 1);
             return;
         }
+        if (chain && this.missingPart()) return this.offerMissingPart();
         if (wroteGame) await this.checkNewGame();
     }
 }

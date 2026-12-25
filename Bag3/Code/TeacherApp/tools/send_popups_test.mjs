@@ -91,6 +91,15 @@ await t("connect: by keyboard; the hub answers", {}, async (app, page) => {
     await linkIs(page, "live");
 });
 
+await t("connect: the browser never opened its list: says it is blocked", {}, async (app, page) => {
+    await app.newGame();
+    await app.openConnect();
+    await app.hub.set({ pickBlocked: true });
+    await page.click("#btn-connect-box");
+    await page.locator("#connect-error").filter({ hasText: "The browser blocked the device list." }).waitFor();
+    await linkIs(page, "idle");
+});
+
 await t("connect: nothing picked says so in the pop-up; the next try clears it", {}, async (app, page) => {
     await app.newGame();
     await app.openConnect();
