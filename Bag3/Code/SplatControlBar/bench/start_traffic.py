@@ -76,7 +76,7 @@ class Traffic:
         if msg and b"status_report" in msg:
             try:
                 d = json.loads(msg)
-                self.say(f"W {':'.join(['%02X' % b for b in mac])} {d.get('kind')} {d.get('r')}")
+                self.say("W %s %s %s" % (":".join(["%02X" % b for b in mac]), d.get("kind"), d.get("r")))
             except ValueError:
                 pass
         if time.ticks_diff(now, self.told) >= 1000:
