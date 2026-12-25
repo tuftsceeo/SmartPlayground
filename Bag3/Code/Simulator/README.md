@@ -122,6 +122,19 @@ every device out of its game within 1 s of `stop`, no game errors, and ChatBroad
 checks. Every board reports the same `machine.unique_id()`, as ESP32-C6 boards do. The rules
 and their limits are in the module docstring; `tests/test_room.py` tests each rule.
 
+The clock is virtual: devices move along it together, so a run takes about a second of real time
+per virtual minute and the same `--seed` gives the same run. The radio is perfect by default.
+`--loss`, `--burst`, `--delay` and `--dup` make it lossy, `--late` and `--leave` switch a device on
+later or off, `--seeds N` runs N seeds and prints how many failed, and `--log FILE` writes every
+delivery and loss:
+
+```bash
+python3 py/room.py ../DemoGames/vote --loss 0.15 --run-ms 60000 --seeds 30
+python3 py/room.py ../DemoGames/vote --loss 0.15 --run-ms 60000 --seed 1 --log /tmp/vote.log
+```
+
+Simulated loss is random, not measured in a classroom.
+
 ## Run locally
 
 From the repo root:
