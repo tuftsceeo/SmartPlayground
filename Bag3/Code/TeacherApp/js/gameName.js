@@ -41,7 +41,8 @@ export const WAND_RESERVED = [
 
 /**
  * The wand's other module names (Wand Module/ and its lib/). `import` finds
- * these before /games/<slug>.py, so a game by one of these names never opens.
+ * these before /games/<slug>.py: a game named "Freeze Dance" (freeze_dance.py)
+ * would open the built-in one instead.
  */
 const WAND_MODULES = [
   "actions", "brightness", "buzzer", "device_cfg", "espnow_code", "espnow_manager",
@@ -116,7 +117,9 @@ export function validateGameName(prettyName, opts = {}) {
     return { ok: false, reason: `"${pretty}" can't be used as a game name.`, slug };
   }
   if (RESERVED_SLUGS.has(slug)) {
-    return { ok: false, reason: `"${pretty}" is reserved — pick another name.`, slug };
+    const my = `My ${pretty}`;
+    const hint = RESERVED_SLUGS.has(slugify(my)) ? "Pick another name." : `Try "${my}", or another name.`;
+    return { ok: false, reason: `The devices already use the name "${pretty}". ${hint}`, slug };
   }
   const badSuffix = RESERVED_SUFFIXES.find((suf) => slug.endsWith(suf));
   if (badSuffix) {

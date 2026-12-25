@@ -24,7 +24,7 @@ let failed = 0;
 
 const [PIP, MINE, FREE, OLD, OTHER] = NEARBY_WANDS.map((w) => w.mac);
 const HOST = NEARBY_WANDS[0].cls;
-const REMOTE = { mac: "A0:B7:65:AA:00:01", kind: "paper_remote", battery: 90, rssi: -50, cls: HOST, v: "0.2.0", gm: ["freeze_dance"] };
+const REMOTE = { mac: "A0:B7:65:AA:00:01", kind: "paper_remote", battery: 90, rssi: -50, cls: HOST, v: "0.2.0", gm: ["freeze_party"] };
 const SPLAT = { mac: "A0:B7:65:AA:00:02", kind: "splat_companion", battery: 77, rssi: -50, cls: HOST, v: "0.2.0", role: "splat_host" };
 const row = (mac) => `#dist-cards [data-mac="${mac}"]`;
 const box = (mac) => `${row(mac)} .dist-check`;
@@ -38,7 +38,7 @@ async function got(app, cmd, n = 1) {
 }
 const focused = (page, sel) => page.waitForFunction((s) => document.activeElement?.matches(s), sel);
 
-/** Freeze dance is sent to the hub and "Send to wands" has its list. */
+/** Freeze party is sent to the hub and "Send to wands" has its list. */
 async function devices(app, wands = NEARBY_WANDS, games = []) {
     await app.hub.set({ games, active: null, wands });
     await app.openSaved(0);
@@ -120,7 +120,7 @@ await t("paper remote: Push games sends the chosen list", {}, async (app, page) 
     assert.equal(await page.locator(`${row(SPLAT.mac)} .dist-code i`).count(), 3);
     await says(page, `${row(SPLAT.mac)} .dsub`, "Splat host");
     await page.click(`${row(REMOTE.mac)} .dist-push`);
-    for (const name of ["freeze_dance", "tag"]) {          // one on the list already, then a new one
+    for (const name of ["freeze_party", "tag"]) {          // one on the list already, then a new one
         await page.focus(".dist-push-input");
         await page.keyboard.type(name);
         await page.keyboard.press("Enter");
@@ -128,7 +128,7 @@ await t("paper remote: Push games sends the chosen list", {}, async (app, page) 
         await focused(page, ".dist-push-input");
     }
     await page.click('[data-act="push"]');
-    assert.deepEqual((await got(app, "fleet.set")).gm.sort(), ["freeze_dance", "tag"]);
+    assert.deepEqual((await got(app, "fleet.set")).gm.sort(), ["freeze_party", "tag"]);
 });
 
 // -- Sending ----------------------------------------------------------------
@@ -184,7 +184,7 @@ await t("full wand: the question asks which slot; Cancel, then a slot", {}, asyn
 });
 
 await t("Start and Stop reach the wands that hold the game", {}, async (app, page) => {
-    await devices(app, NEARBY_WANDS.map((w) => w.mac === PIP ? { ...w, g: [["freeze_dance", 1, "p"]] } : w));
+    await devices(app, NEARBY_WANDS.map((w) => w.mac === PIP ? { ...w, g: [["freeze_party", 1, "p"]] } : w));
     await says(page, "#btn-dist-start", "Start on 1");
     await page.click("#btn-dist-start");
     assert.deepEqual((await got(app, "fleet.start")).macs, [PIP]);

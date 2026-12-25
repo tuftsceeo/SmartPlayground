@@ -140,9 +140,28 @@ await t("a display icon that does not exist is found before Send", {}, async (ap
 await t("a game name the wand cannot open is refused", {}, async (app, page) => {
     const r = await page.evaluate(async () => {
         const { validateGameName } = await import("./js/gameName.js");
-        return ["Actions", "Signals", "EchoBeat", "Freeze party"].map((n) => validateGameName(n).ok);
+        return ["Actions", "Freeze Dance", "EchoBeat", "Freeze party"].map((n) => validateGameName(n).ok);
     });
     assert.deepEqual(r, [false, false, false, true]);
+});
+
+await t("a game with only a display file asks for no wand, even with a placeholder wand file", {}, async (app, page) => {
+    await app.newGame();
+    app.replies.push(`A sun.\n[DEVICE: icon]\n\`\`\`python\n${displayGame(["star"])}\n\`\`\`\n[GAME_NAME: Sun]`);
+    await app.send("Show a star on the display");
+    const hw = await page.evaluate(async () => {
+        (await import("./js/editor.js")).setCode("# AI-generated code will appear here", "wand");
+        return window.__app.refreshHardware();
+    });
+    assert.deepEqual([hw.minWands, hw.displays], [0, 1]);
+});
+
+await t("Simple mode's summary lists the Splats and displays of a brief", {}, async (app, page) => {
+    await app.newGame();
+    await page.click('[data-ng="interview"]');
+    app.replies.push("[GAME_BRIEF]\n- Title: Pond\n- How to play: Stomp a pad.\n- Wands: none\n- Splats: 2 Splats\n- Displays: 1 icon display\n[/GAME_BRIEF]");
+    await app.send("A pond game");
+    assert.match(await chat(page), /Devices: 2 Splats; 1 icon display/);
 });
 
 await browser.close();

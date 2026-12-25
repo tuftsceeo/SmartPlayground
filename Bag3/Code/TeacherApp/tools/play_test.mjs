@@ -356,6 +356,15 @@ for (const [width, height] of [[1440, 900], [1440, 600], [820, 600], [390, 844],
         await app.connectHub();
         await app.openHubMenu();
         await look("controller-menu-overlay", "menu");
+        if (height === 600 && width === 820) {   // a phone held sideways: every tile in view
+            await page.setViewportSize({ width: 844, height: 390 });
+            const cut = await page.$$eval(".hub-tile", (tiles) => {
+                const card = document.querySelector(".overlay-card-hub").getBoundingClientRect();
+                return tiles.filter((x) => x.getBoundingClientRect().bottom > card.bottom).map((x) => x.id);
+            });
+            assert.deepEqual(cut, []);
+            await page.setViewportSize({ width, height });
+        }
         await page.click("#btn-ctl-play");
         await ready(app);
         await look("play-overlay", "play-games");

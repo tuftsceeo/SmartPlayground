@@ -5,19 +5,19 @@
 
 **Do not give this to teachers yet.** It has not run with a real hub or wand.
 
-## Pick up here (paused 2026-12-25, about 05:15 UTC, at Jenn's request)
+## Pick up here
 
-The last commit is **work in progress**. It is complete code, not cut off halfway, but the full test run was stopped partway.
+The app is finished as far as it can be without hardware. **Next is the bench test** at the end of this note.
 
-1. Rerun every script in `TeacherApp/tools/`. After the last edits, 15 passed and none failed: `chat_request`, `box_install`, `check_tags`, `connection_recovery`, `distribute`, `chat_ui_smoke`, `hardware_pills`, `hub_state`, `icon_upload`, `games_ui`, `json_upload`, `keep_work`, `nfc_station_link`, `no_code_entry`, `reply_errors`. **Not rerun: all the others**, `play_test`, `teacher_hub_test`, `send_popups_test` and `splat_game_check_test` among them. The Simulator tests last passed (99) just before these edits.
-2. A second read of the Play page code was started and stopped. It gave no result.
-3. Then the bench test at the end of this note.
+**Test results, SIMULATED, 2026-12-25:** all 29 TeacherApp scripts and the 99 Simulator tests pass. Screens were looked at in screenshots at laptop (1440 wide) and phone (390 wide) size.
 
-**What the work-in-progress commit changes:**
+**Added since the first test plan:**
 
 - A reply that is too long, or cut short, is asked for again once. The retry was already in the code but could never run. **ChatBroadcast has the same bug** (`js/app.js`, `retryCut`); not changed there.
-- Bug Review A3 to A8: network lost during a reply, no room to save, Save & Continue during a reply, See the code on an old answer, a display-only game no longer says it needs a wand (this last one has no test yet).
-- Knowledge Sync AP-03 (names the wand cannot open), AP-05 (every device's file is checked before Send), AP-10 (the retry asks for the other unfinished file), FR-06 (Simple mode's summary lists Splats and displays; no test yet), and the unused `#sent-banner` removed.
+- Bug Review A3 to A8: network lost during a reply, no room to save, Save & Continue during a reply, See the code on an old answer, a display-only game no longer says it needs a wand.
+- Knowledge Sync AP-03, AP-05 (every device's file is checked before Send), AP-10 (the retry asks for the other unfinished file) and FR-06 (Simple mode's summary lists Splats and displays).
+- **Names the devices already use are refused** (AP-03), with a suggestion: "Freeze Dance" gives "Try "My Freeze Dance"". From reading `Wand Module/main.py`: a wand looks for a game's file among its own files first, so a sent game called Freeze Dance, Color Quest, Shake Rainbow or NFC Sound would open the built-in one. Not seen on hardware.
+- The Teacher hub menu fits on a phone held sideways.
 
 ## Done
 
@@ -54,28 +54,31 @@ The last commit is **work in progress**. It is complete code, not cut off halfwa
 | App version | "..." menu | `keep_work_test` |
 | Jump In 1 to 5, Try New Games, Setup as Hub | **Dropped**, with Jenn's OK (2026-12-25) | |
 
+## Dropped
+
+- **Stage 3**, control of devices another classroom's hub has claimed: dropped by Jenn, 2026-12-25. The app lists them but cannot send to, start or stop them (`play_test`, `distribute_test`).
+
 ## Not done
 
-- **Stage 3**, devices another hub claimed. Nothing built. I have not seen Jenn say to drop it.
 - **Updating a hub from the app.** Jenn's idea to consider; recommendation in plan section 8.
 - **Knowledge Sync's list for this lane:** FR-04, DS-03, AP-21, FR-08, AP-12, AP-09.
 - **Bug Review, low:** A9 and A10; K9's idea of a send check for tags named after a built-in game.
 
 ## Next
 
-1. "Pick up here", above.
+1. The bench test.
 2. After Knowledge Sync's branch is merged, run `python3 TeacherApp/tools/copy_knowledge.py` from `Bag3/Code/`. `knowledge/`, `js/prompt/`, `js/roles.js` and `js/upload.js` are unedited copies.
 
 ## Needs from others
 
 - **Hub Firmware:** its branch on the hubs, so games with no wand part can be sent (`ed8c249c`), and a list of supported features in the hub's `identity` reply.
 - **Hub Firmware, only if updating from the app is wanted:** a real firmware version in `identity` (always 0.1.0 today).
-- **Only if stage 3 stays:** sending, Start, Stop and Find without the classroom label (part of `ccr/festive-fermi-l4u5h1`).
 
 ## Knowledge impact
 
 - **Finished:** the app can start and stop games on chosen devices, including the wand's built-in games. No change to tags, messages or device types.
 - **Finished:** Send is refused while a reply is being written, or while a device's file that the chat announced is missing. The chat then offers "Write it now".
+- **Finished:** a game cannot have the name of a file on the wand (list in `js/gameName.js`). The chat should not suggest those names.
 - **Finished:** connection wording. A failed send says "The teacher hub could not save the game, so it is restarting"; a normal send no longer says "disconnected".
 
 ## Bench test (about 20 minutes)

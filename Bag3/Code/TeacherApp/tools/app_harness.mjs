@@ -115,7 +115,7 @@ export const FREEZE_TAGS = ["GO", "FREEZE", "DANCE", "RESET"];
 export const FREEZE_ASK = "Make freeze dance: wands glow orange while music plays and turn white when it stops.";
 export const FREEZE_ANSWER = "Done. Wands glow orange during the song and turn white when you press pause. Hold still to stay in!";
 
-/** Wand file for Freeze dance: lit orange, white while the button is down. */
+/** Wand file for Freeze party: lit orange, white while the button is down. */
 export function freezeDance(tags = FREEZE_TAGS) {
     return `import time
 from machine import Pin
@@ -123,7 +123,7 @@ from nfc_reader import NfcReader
 from game_tags import exit_tags_excluding
 from leds import ORANGE, WHITE
 
-_EXIT_TAGS = exit_tags_excluding("freeze_dance")
+_EXIT_TAGS = exit_tags_excluding("freeze_party")
 COMMANDS = set([${tags.map((t) => `"${t}"`).join(", ")}]) | _EXIT_TAGS
 
 def play(nfc, leds, buz, accel, i2c, enow, batt=None):
@@ -184,7 +184,7 @@ export function freezeReply({ tags = FREEZE_TAGS, text = FREEZE_ANSWER, choices 
     const files = { wand: freezeDance(tags), ...extra };
     return `${text}\n\n`
         + Object.entries(files).map(([role, code]) => `[DEVICE: ${role}]\n\`\`\`python\n${code}\n\`\`\`\n`).join("\n")
-        + "[GAME_NAME: Freeze dance]\n"
+        + "[GAME_NAME: Freeze party]\n"
         + `[NFC_CARDS: ${tags.join(", ")}]\n[GAME_ICON: SNOWFLAKE, ORANGE]`
         + (choices.length ? `\n[CHOICES: ${choices.map((c) => `"${c}"`).join(", ")}]` : "");
 }
@@ -203,7 +203,7 @@ export function sunIcon() {
 export const ICONS_ASK = "Show a sun on the icon display when the music stops.";
 export const ICONS_ANSWER = "Done. When the music stops the display shows my_sun. You can draw it in the Icons tab.";
 
-/** A saved Freeze dance whose display file names `icons`; my_sun is its own drawing. */
+/** A saved Freeze party whose display file names `icons`; my_sun is its own drawing. */
 export function iconsGame(icons) {
     const game = { ...SAVED_GAMES()[0], roleCode: { icon: displayGame(icons) } };
     if (icons.includes("my_sun")) game.icons = { my_sun: sunIcon() };
@@ -221,7 +221,7 @@ export function SAVED_GAMES(now = Date.now()) {
         iconCode: null, roleCode: {}, requiredTags: [], hardware: null, chatHistory: [], icons: {},
         simSettings: {}, gameIcon: { shape, color }, updatedAt: now - ago, ...extra });
     return [
-        g("g1", "Freeze dance", 0, "SHAPE_INNER_3x3", "ORANGE", { chatHistory: [
+        g("g1", "Freeze party", 0, "SHAPE_INNER_3x3", "ORANGE", { chatHistory: [
             { role: "user", content: FREEZE_ASK }, { role: "assistant", content: FREEZE_ANSWER }] }),
         g("g2", "Rainbow race", 2 * HOUR, "SHAPE_ARROW_UP", "PURPLE",
             { simSettings: { wands: 3 }, roleCode: { icon: "def play(display, enow):\n    pass\n" } }),
@@ -233,7 +233,7 @@ export function SAVED_GAMES(now = Date.now()) {
 
 /** Games on the pretend hub, and the wands near it (Send to devices board). */
 export const HUB_GAMES = [
-    { slug: "freeze_dance", name: "Freeze dance", pulls: 12, tags: ["GO", "FREEZE"] },
+    { slug: "freeze_party", name: "Freeze party", pulls: 12, tags: ["GO", "FREEZE"] },
     { slug: "rainbow_race", name: "Rainbow race", pulls: 7, tags: [] },
     { slug: "our_melody", name: "Our melody", pulls: 3, tags: [] },
 ];
@@ -509,7 +509,7 @@ export class App {
         await this.page.waitForTimeout(600);
     }
 
-    /** New game, one message, and a finished Freeze dance in the workspace. */
+    /** New game, one message, and a finished Freeze party in the workspace. */
     async freezeDanceChat(reply = {}) {
         await this.newGame();
         this.replies.push(freezeReply(reply));

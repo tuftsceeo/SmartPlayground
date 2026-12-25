@@ -99,7 +99,7 @@ async function newGame() {
     return app;
 }
 
-/** Freeze dance after one chat, with the wand lit in the practice window. */
+/** Freeze party after one chat, with the wand lit in the practice window. */
 async function workspace({ reply, ...o } = {}) {
     const app = await home(o);
     await app.freezeDanceChat(reply);
@@ -153,10 +153,10 @@ async function sendDevices() {
 
 async function makeTags() {
     const app = await connected();
-    await app.hub.set({ games: [{ slug: "freeze_dance", name: "Freeze dance", pulls: 12, tags: FREEZE_TAGS }] });
+    await app.hub.set({ games: [{ slug: "freeze_party", name: "Freeze party", pulls: 12, tags: FREEZE_TAGS }] });
     await app.openHubMenu();
     await app.page.click("#btn-ctl-tags");
-    await app.page.locator('#tm-body [data-game="freeze_dance"]').click();
+    await app.page.locator('#tm-body [data-game="freeze_party"]').click();
     for (const t of ["DANCE", "RESET"]) await app.page.locator(`#tm-body [data-label="${t}"]`).uncheck();
     return app;
 }
@@ -201,7 +201,7 @@ async function withPhoto(icons = BOARD_ICONS) {
 
 /** The tags the practice window boards draw. */
 const SIM_TAGS = ["GO", "FREEZE", "DANCE", "RESET", "orange", "pink"];
-/** Freeze dance as those boards draw it: the wand reads its accelerometer too. */
+/** Freeze party as those boards draw it: the wand reads its accelerometer too. */
 const simWand = () => freezeDance(SIM_TAGS).replace("button =", "accel.read()\n    button =");
 /** The settings line that asks for more Splats or wands. */
 const simText = (settings) => `${FREEZE_ANSWER}\n[GAME_SETTINGS: ${JSON.stringify(settings)}]`;
@@ -251,7 +251,7 @@ const DRIVERS = {
         const app = await newGame();
         await app.page.click('[data-ng="interview"]');
         app.replies.push(null);
-        await app.send("Freeze dance");
+        await app.send("Freeze party");
         return app;
     },
     WorkspaceGuided: async () => {

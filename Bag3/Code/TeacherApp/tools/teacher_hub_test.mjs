@@ -160,16 +160,16 @@ await t("games: status, rows, choose one, tags, note, usage", {}, async (app, pa
     assert.equal(await page.innerText("#mybox-fw-version"), "v1.4.2");
     assert.ok(!await page.isVisible("#box-library-status"));
     assert.equal(await page.locator(".box-lib-pulls").first().innerText(), "12×");
-    assert.match(await page.innerText("#box-stats-text"), /pulls: .*freeze_dance.*writes: .*GO.*since: 0/s);
+    assert.match(await page.innerText("#box-stats-text"), /pulls: .*freeze_party.*writes: .*GO.*since: 0/s);
 
     await page.focus("#box-library-list li:first-child .box-lib-expand");
     await page.keyboard.press("Enter");
-    const tagRows = game(page, "Freeze dance").locator(".box-tag-row");
+    const tagRows = game(page, "Freeze party").locator(".box-tag-row");
     await tagRows.first().waitFor();
     const text = (await tagRows.allInnerTexts()).map((s) => s.replace(/\s+/g, " ").trim());
     assert.ok(text.includes("GO") && text.includes("FREEZE not written"), text.join("|"));
     assert.equal(await tagRows.filter({ hasText: /^GO$/ }).locator("[role=img]").getAttribute("aria-label"), "written 2×");
-    assert.equal(await game(page, "Freeze dance").locator(".box-tag-note").count(), 0);   // saved on this computer
+    assert.equal(await game(page, "Freeze party").locator(".box-tag-note").count(), 0);   // saved on this computer
     await page.keyboard.press("Enter");
     await tagRows.first().waitFor({ state: "hidden" });
     await game(page, "From away").locator(".box-lib-expand").click();
@@ -343,11 +343,11 @@ await t("make tags: list, pick, every step, then All done", {}, async (app, page
     await tags(app);
     await page.waitForSelector(".tm-game");
     assert.equal(await page.innerText("#tm-title"), "Pick a game");
-    assert.deepEqual(await page.locator(".tm-game b").allInnerTexts(), ["Freeze dance", "Rainbow race", "Our melody"]);
+    assert.deepEqual(await page.locator(".tm-game b").allInnerTexts(), ["Freeze party", "Rainbow race", "Our melody"]);
     await page.click('[data-game="rainbow_race"]');
     assert.ok(await page.isDisabled('[data-act="start"]'));                // no tags in this game
     await page.click('[data-act="back"]');
-    await page.focus('[data-game="freeze_dance"]');
+    await page.focus('[data-game="freeze_party"]');
     await page.keyboard.press("Enter");
     await says(page, "#tm-body", "Which tags?");
     await page.focus('[data-label="FREEZE"]');
@@ -395,7 +395,7 @@ await t("make tags: opens on the game just sent, and Back has the others", {}, a
     await page.waitForFunction(() => window.__app.link.state === "live");
     await app.openHubMenu();
     await page.click("#btn-ctl-tags");
-    await says(page, "#tm-title", "Freeze dance");
+    await says(page, "#tm-title", "Freeze party");
     assert.match(await page.getAttribute("#tm-pic", "src"), /freeze-dance-tags/);
     await page.click('[data-act="back"]');
     await page.click('[data-game="our_melody"]');
@@ -407,7 +407,7 @@ await t("make tags: a tag shown on the hub itself says teacher hub, then All don
     await tags(app);
     await page.waitForSelector(".tm-game");
     await page.evaluate(() => { window.__app._tagMaker.tm.mode = "emulate"; });
-    await page.click('[data-game="freeze_dance"]');
+    await page.click('[data-game="freeze_party"]');
     await page.click('[data-act="start"]');
     await tagIs(app, 1, "showing");
     await says(page, ".tm-line", "Tap wand on teacher hub");
@@ -427,7 +427,7 @@ for (const width of [360, 390, 560, 820]) {
     await t(`make tags: tag names stay on one line at ${width} wide`, { viewport: { width, height: 844 } }, async (app, page) => {
         await app.hub.set({ games: [{ ...HUB_GAMES[0], tags: FREEZE_TAGS }] });
         await tags(app);
-        await page.click('[data-game="freeze_dance"]');
+        await page.click('[data-game="freeze_party"]');
         await page.waitForSelector(".tm-tag");
         const lines = await page.locator(".tm-tag span").evaluateAll((s) => s.filter((x) => x.textContent.trim())
             .map((x) => [x.textContent.trim(), Math.round(x.getBoundingClientRect().height / parseFloat(getComputedStyle(x).lineHeight))]));
@@ -452,7 +452,7 @@ await t("make tags: loading, no games, cannot load, and the cable out", {}, asyn
     await app.hub.set({ games: HUB_GAMES });
     await app.openHubMenu();
     await page.click("#btn-ctl-tags");
-    await page.click('[data-game="freeze_dance"]');
+    await page.click('[data-game="freeze_party"]');
     await page.click('[data-act="start"]');
     await got(app, "tags.write");
     await unplug(page);

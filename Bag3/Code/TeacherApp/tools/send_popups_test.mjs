@@ -47,7 +47,7 @@ const open = (page, id) => page.locator(`#${id}`).isVisible();
 const says = (page, sel, words) => page.locator(sel).filter({ hasText: words, visible: true }).waitFor();
 const toastSays = (page, words) => says(page, "#toast", words);
 const linkIs = (page, state) => page.waitForFunction((s) => window.__app.link.state === s, state, { timeout: 30000 });
-/** Freeze dance, connected to a hub that has no games unless told. */
+/** Freeze party, connected to a hub that has no games unless told. */
 async function ready(app, games = []) {
     await app.hub.set({ games, active: null });
     await app.openSaved(0);
@@ -150,7 +150,7 @@ await t("name and check: Not yet and X send nothing; needs are listed", {}, asyn
     await ready(app);
     for (const how of ["#btn-send-cancel", "#btn-send-close-x"]) {
         await form(app);
-        assert.equal(await page.inputValue("#send-game-name"), "Freeze dance");
+        assert.equal(await page.inputValue("#send-game-name"), "Freeze party");
         assert.equal(await text(page, "#send-need-label"), "To play you need");
         assert.equal(await text(page, "#send-requirements li >> nth=0"), "Wand");
         await page.click(how);
@@ -177,23 +177,23 @@ await t("name problems stop the send, in the pop-up only", {}, async (app, page)
 });
 
 await t("a name already on the hub asks; a new name takes the question back; Replace sends", {}, async (app, page) => {
-    await ready(app, [{ slug: "freeze_dance", name: "Freeze dance", pulls: 0, tags: [] }]);
+    await ready(app, [{ slug: "freeze_party", name: "Freeze party", pulls: 0, tags: [] }]);
     await form(app);
     const ask = async () => {
         await page.click("#btn-send-confirm");
-        await says(page, "#send-name-error", '"Freeze dance" is already on the teacher hub. Click Replace to overwrite it, or change the name.');
+        await says(page, "#send-name-error", '"Freeze party" is already on the teacher hub. Click Replace to overwrite it, or change the name.');
         assert.equal(await text(page, "#btn-send-confirm"), "Replace existing game");
     };
     await ask();
-    await page.fill("#send-game-name", "Freeze dance 2");
+    await page.fill("#send-game-name", "Freeze party 2");
     assert.equal(await text(page, "#btn-send-confirm"), "Send");
     assert.ok(!await open(page, "send-name-error"));
-    await page.fill("#send-game-name", "Freeze dance");
+    await page.fill("#send-game-name", "Freeze party");
     await ask();
     assert.deepEqual(await files(app), []);
     await page.click("#btn-send-confirm");
     await app.waitFor("send-confirm-success");
-    assert.ok((await files(app)).includes("/flash/games/freeze_dance.py"));
+    assert.ok((await files(app)).includes("/flash/games/freeze_party.py"));
 });
 
 const broken = { ...SAVED_GAMES()[0], code: "def play(nfc):\n    pass\n" };
@@ -243,7 +243,7 @@ await t("the hub goes away while naming: Send asks to connect, then comes back t
     assert.ok(!await open(page, "send-confirm-overlay"));
     await page.click("#btn-connect-box");
     await app.waitFor("btn-send-confirm");
-    assert.equal(await page.inputValue("#send-game-name"), "Freeze dance");
+    assert.equal(await page.inputValue("#send-game-name"), "Freeze party");
 });
 
 // -- Sending and sent -------------------------------------------------------
@@ -376,7 +376,7 @@ for (const [width, height] of SIZES) {
             if (shots) await page.screenshot({ path: `${shots}/${width}x${height}_${name}.png` });
             await fits(page, id, { scrolls: small });
         };
-        await app.hub.set({ games: [{ slug: "freeze_dance", name: "Freeze dance", pulls: 0, tags: [] }], active: null });
+        await app.hub.set({ games: [{ slug: "freeze_party", name: "Freeze party", pulls: 0, tags: [] }], active: null });
         await app.openSaved(0);
         await app.openConnect();
         await look("connect-overlay", "connect");

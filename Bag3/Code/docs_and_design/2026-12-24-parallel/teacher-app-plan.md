@@ -1,6 +1,6 @@
 # Teacher App: plan (Stage 0)
 
-**Status:** Jenn asked for this to be built as a new app in its own folder (2026-12-25). Stages 1 and 2 are built in `Bag3/Code/TeacherApp/`, a copy of ChatBroadcast. ChatBroadcast, WebApp2 and `Live_Page` stay unchanged, and nothing is deleted. Stage 3 and in-app updating are not built. Progress and the full control check: [teacher-app.md](teacher-app.md).
+**Status:** Jenn asked for this to be built as a new app in its own folder (2026-12-25). Stages 1 and 2 are built in `Bag3/Code/TeacherApp/`, a copy of ChatBroadcast. ChatBroadcast, WebApp2 and `Live_Page` stay unchanged, and nothing is deleted. Stage 3 is dropped (Jenn, 2026-12-25); in-app updating is not built. Progress and the full control check: [teacher-app.md](teacher-app.md).
 **Bag3 only:** nothing is built or worded for Bag2 devices.
 **Base:** `origin/design-2` at `16d69238` (not moved).
 **Paths used:** `Live_Page/WebApp2/` with its hub code `Live_Page/WebApp2/hubCode2/` (the only copy in the repo), `Bag3/Code/ChatBroadcast/`, `Bag3/Code/TeacherTools/BroadcastDial/BDialFirmware/`, `.../BroadcastBox/BBoxFirmware/`. ChatBroadcast has no README; I used `design-2-progress.md`.
@@ -60,11 +60,7 @@
 
 ## 6. Stage 3: devices claimed by another hub
 
-**May be dropped.** The coordinator reports that Jenn wants the app to control only the devices in the classroom. Waiting for Jenn to confirm; nothing here is built before that.
-
-- **Sending:** port the warning from `ccr/festive-fermi-l4u5h1` (app part only), with stronger wording: "This device may be in a different classroom."
-- **Start, Stop and Find:** I can build the app side, but no firmware supports it yet. Claimed devices ignore messages labeled by another hub.
-- **Needs from others (Box and Dial):** the festive-fermi firmware change for sending, and a new "send without classroom label" option for start, stop and find. Until then these stay off, with the reason shown. An older hub ignores the option silently, so firmware must also announce that it has it.
+**Dropped by Jenn, 2026-12-25** ("drop control of another class's devices"). The app lists these devices under "Other controller" but never sends to, starts or stops them. No firmware change is needed for this.
 
 ## 7. Questions
 

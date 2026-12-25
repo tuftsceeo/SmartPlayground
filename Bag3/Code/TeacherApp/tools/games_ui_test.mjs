@@ -32,7 +32,7 @@ try {
     let app = await open({ saved: SAVED_GAMES() });
     let { page } = app;
     await page.click("#btn-saved");
-    assert.deepEqual(await names(page), ["Freeze dance", "Rainbow race", "Our melody", "Jump count"]);
+    assert.deepEqual(await names(page), ["Freeze party", "Rainbow race", "Our melody", "Jump count"]);
     assert.deepEqual(await page.locator(".card-note").allInnerTexts(), ["just now", "2 hours ago", "yesterday", "5 days ago"]);
     assert.equal(await page.isVisible("#btn-station-catalog"), false, "NFC Station is Advanced only");
     assert.equal(await page.isVisible("#gallery-chips"), false);
@@ -58,7 +58,7 @@ try {
     await shot(page, "rename");
     await page.keyboard.type("Nope");
     await page.keyboard.press("Escape");
-    assert.equal((await names(page))[0], "Freeze dance");
+    assert.equal((await names(page))[0], "Freeze party");
     await rename(0);
     await page.keyboard.type("Statues");
     await page.keyboard.press("Enter");

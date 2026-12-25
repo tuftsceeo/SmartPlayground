@@ -277,7 +277,7 @@ export class TagMakerOverlay {
     } else if (tm.stage === "pick") {
       title.textContent = tm.game.name || tm.game.slug;
       // The drawn tags say GO, FREEZE, DANCE, RESET: right for that game only.
-      pic.src = `assets/characters/${tm.game.slug === "freeze_dance" ? "freeze-dance-tags" : "wand-with-two-tags"}.png`;
+      pic.src = `assets/characters/${/freeze/.test(tm.game.slug) ? "freeze-dance-tags" : "wand-with-two-tags"}.png`;
       body.innerHTML = `<p>Which tags?</p><div class="tm-tags">`
         + (tm.game.tags || []).map((t) => `<label class="tm-tag"><input type="checkbox" class="tm-check"`
           + ` data-label="${esc(t.label)}" ${tm.chosen.has(t.label) ? "checked" : ""}>`

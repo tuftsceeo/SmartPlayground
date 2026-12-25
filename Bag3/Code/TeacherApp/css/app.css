@@ -2228,6 +2228,14 @@ body:not(.ui-advanced) .adv-only { display: none !important; }
     .hub-tile { height: 140px; gap: 4px; }
     .hub-tile > * { zoom: 0.7; }
 }
+/* A phone held sideways: all four in one row, nothing to scroll. */
+@media (max-height: 480px) and (min-width: 600px) {
+    .overlay-card.overlay-card-hub { padding: 14px 24px 20px; gap: 8px; }
+    .overlay-card-hub .overlay-close-x { top: 8px; right: 14px; }
+    .overlay-card-hub .hub-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .overlay-card-hub .hub-tile { height: 124px; font-size: 18px; }
+    .overlay-card-hub .hub-tile > * { zoom: 0.6; }
+}
 .hub-tile:hover { box-shadow: 0 7px 0 var(--outline); }
 .hub-tile:active { box-shadow: 0 0 0 var(--outline); }
 @media (prefers-reduced-motion: no-preference) {
