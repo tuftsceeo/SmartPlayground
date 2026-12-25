@@ -35,6 +35,7 @@ class Host:
             "stats.get": self.stats_get, "stats.reset": self.stats_reset,
             "fleet.scan": self.fleet_scan, "fleet.find": self.fleet_find,
             "fleet.distribute": self.fleet_distribute, "fleet.cancel": self.fleet_cancel,
+            "fleet.start": self.fleet_start, "fleet.stop": self.fleet_stop,
             "card.write": self.card_write, "card.cancel": self.card_cancel, "unlink": self.unlink, "ping": self.ok,
             "panel.restart": self.panel_restart,
         }
@@ -284,6 +285,49 @@ class Host:
         if self.P.fleet is not None:
             self.P.fleet.cancel("cancelled")
         self.ok(cmd, rid)
+
+    def _unicast_all(self, macs, msg):
+        """One-to-one to each device. Returns the acked macs."""
+        acked = []
+        for mac in macs:
+            try:
+                if self.P.unicast(mac, msg):
+                    acked.append(mac)
+            except (ValueError, AttributeError):    # not an AA:BB:.. address from the app
+                pass
+        return acked
+
+    def fleet_start(self, cmd, rid):
+        slug = cmd.get("slug")
+        macs = cmd.get("macs")
+        if not slug or not isinstance(slug, str):
+            self.send({"type": "error", "id": rid, "code": "unknown_slug"})
+            return
+        if not isinstance(macs, list) or not macs:
+            self.send({"type": "error", "id": rid, "code": "no_macs"})
+            return
+        if self._fleet(rid) is None:
+            return
+        acked = self._unicast_all(macs, {"type": "start_game", "name": slug, "cls": HOST_ID})
+        for mac in acked:
+            self.P.playing[mac] = slug
+        self.P.note_feed(f"Computer: start {slug}")
+        self.P.dirty = True
+        self.ok(cmd, rid, slug=slug, total=len(macs), acked=acked)
+
+    def fleet_stop(self, cmd, rid):
+        macs = cmd.get("macs")
+        if not isinstance(macs, list) or not macs:
+            self.send({"type": "error", "id": rid, "code": "no_macs"})
+            return
+        if self._fleet(rid) is None:
+            return
+        acked = self._unicast_all(macs, {"type": "stop", "cls": HOST_ID})
+        for mac in acked:
+            self.P.playing.pop(mac, None)
+        self.P.note_feed("Computer: stop")
+        self.P.dirty = True
+        self.ok(cmd, rid, total=len(macs), acked=acked)
 
     def pull(self, r):
         path = r.get("path") or ""
