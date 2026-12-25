@@ -14,6 +14,8 @@ Run: python3 tools/devtests/test_room.py [options]
   --hubs 1,3,8  --wands 10,17,30  --states rest,hand,game
   --fix a+b       apply FIXES (below) to a throwaway copy of the firmware
   --rev REV       firmware of a git revision, e.g. e2aa0aef^
+  --loss X  --msg-ms X  --hub-ms X    vary the model: lost frames (0.004),
+                  time to read a message (0), controller loop work (6)
   --json FILE     also write the raw per-room results
 
 Exits 1 if a check in CHECKS fails.
@@ -34,11 +36,13 @@ SENT = "colorsays"
 SCAN_MS = 6300
 SCANS, FINDS, SEND = 85_000, 155_000, 235_000
 SEND_LIMIT = 240_000
+MODEL = {"loss": LOSS}
 
 ESPNOW = os.path.join(roomsim.WAND_DIR, "lib", "espnow_manager.py")
 FLEETS = [os.path.join(d, "fleet.py") for d in (roomsim.DIAL_DIR, roomsim.BOX_DIR)]
 
 # Trial fixes: name -> [(file, old, new)]. Applied to a temporary copy only.
+
 FIXES = {
     # wand: read up to 12 waiting messages a pass, skipping other devices' reports
     "drain": [(ESPNOW, "    def poll(self, timeout_ms=0):\n", '''    def poll(self, timeout_ms=0):
@@ -99,7 +103,7 @@ def wand_running(w):
 
 def run_room(job):
     tree, n_hubs, n_wands, state, seed = job
-    room = roomsim.Room("%d/%d/%d" % (seed, n_hubs, n_wands), loss=LOSS)
+    room = roomsim.Room("%d/%d/%d" % (seed, n_hubs, n_wands), loss=MODEL["loss"])
     rng, games = room.rng, os.path.join(tree, "room_games")
     wands = [room.add_wand("98:A3:16:%02X:%02X:%02X" % (0x80 + i, rng.randrange(256), 4 * rng.randrange(64)),
                            tree, games=[os.path.join(games, GAME + ".py")]) for i in range(n_wands)]
@@ -273,13 +277,17 @@ def main():
     seeds = int(opt("--seeds", "1"))
     fixes = [f for f in opt("--fix", "").split("+") if f]
     rev = opt("--rev", None)
+    MODEL["loss"] = float(opt("--loss", LOSS))      # pool workers inherit these
+    roomsim.MSG_MS = float(opt("--msg-ms", roomsim.MSG_MS))
+    roomsim.HUB_WORK_MS = float(opt("--hub-ms", roomsim.HUB_WORK_MS))
     tree = make_tree(rev, fixes)
     try:
         res = run(tree, hubs, sizes, states, seeds)
     finally:
         shutil.rmtree(tree, ignore_errors=True)
     print("SIMULATED. firmware: %s%s, %d rooms per case" % (
-        rev or "working tree", " + " + "+".join(fixes) if fixes else "", seeds))
+        rev or "working tree", " + " + "+".join(fixes) if fixes else "", seeds),
+          "loss %g, message %g ms, controller loop %g ms" % (MODEL["loss"], roomsim.MSG_MS, roomsim.HUB_WORK_MS))
     show(res, hubs, sizes, states)
     if "--json" in a:
         with open(opt("--json", ""), "w") as f:

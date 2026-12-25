@@ -54,6 +54,7 @@ ACCEL_MS = (4, 12)
 NFC_EXTRA_MS = (25, 60)
 LED_MS = 1              # NeoPixel write
 HUB_WORK_MS = 6         # guess: screen and touch work per hub loop
+MSG_MS = 0              # not measured: reading and parsing one message
 NFC_CMD_MS = 20         # guess: one PN532 command with a card present
 
 
@@ -369,6 +370,8 @@ def _espnow_module(radio):
                 k.wait(end - k.now)
                 radio.waiter = None
             mac, msg = radio.take()
+            if MSG_MS:
+                k.wait(MSG_MS)
             return mac, bytearray(msg)
 
         recv = irecv

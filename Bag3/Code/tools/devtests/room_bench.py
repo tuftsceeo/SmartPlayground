@@ -2,8 +2,9 @@
 
 Reads the recorded command times (run, run2, t1, t2, t3ctl .jsonl in
 docs_and_design/2026-11-18-multi-controller-bench/), sends the same commands
-at the same virtual times to simulated controllers with the same 17 wand
-MACs, and prints bench beside simulator.
+at the same virtual times to simulated controllers with the same 17 device
+MACs (one was an Icon Display; it runs as a wand here),
+and prints bench beside simulator.
 
 Run: python3 tools/devtests/room_bench.py            pre-fix code (e2aa0aef^)
      python3 tools/devtests/room_bench.py --today    the working tree
@@ -25,8 +26,8 @@ import roomsim
 BENCH = os.path.join(roomsim.CODE, "docs_and_design", "2026-11-18-multi-controller-bench")
 PRE_FIX = "e2aa0aef^"
 FILES = ("run", "run2", "t1", "t2", "t3ctl")
-HUB_MACS = {"dialA": "10:51:DB:56:00:4C", "dialB": "10:51:DB:55:F2:84",
-            "box": "D0:CF:13:0E:4C:38"}
+HUB_MACS = {"dialA": "10:51:DB:55:50:94", "dialB": "10:51:DB:56:00:4C",
+            "box": "D0:CF:13:0E:CD:64"}
 WARM_MS = 45_000        # boot, then 30 s still: every wand is NFC-asleep, as on the bench
 SCAN_S = 6.3
 LOSS = 0.004            # quiet bench scans: 2028 of 2040 report copies arrived
@@ -37,11 +38,16 @@ def slot(mac):
 
 
 def load(name):
-    """(rows of (t, ctl, phase, 'sent'|'rx', dict)) with t from the first row."""
-    out, t0 = [], None
+    """(rows of (t, ctl, phase, 'sent'|'rx', dict)) with t from the first row.
+    A controller's rows end where its USB dropped (the Box, in k3_finds_real)."""
+    out, t0, gone = [], None, set()
     for line in open(os.path.join(BENCH, name + ".jsonl")):
         r = json.loads(line)
         t0 = r["ta"] if t0 is None else t0
+        if "readerr" in r:
+            gone.add(r.get("c"))
+        if r.get("c") in gone and "c" in r:
+            continue
         for k in ("sent", "rx"):
             if k in r and isinstance(r[k], dict):
                 out.append((r["ta"] - t0, r.get("c", "dialA"), r["ph"], k, r[k]))
