@@ -62,6 +62,12 @@ class Upload(unittest.TestCase):
     def test_identity_says_upload(self):
         self.assertEqual(self.srv._identity_payload()["upload"], 1)
 
+    def test_identify_lists_features(self):
+        r = self.cmd(cmd="identify")
+        self.assertEqual(r["type"], "identity")
+        self.assertEqual(r["features"],
+                         ["start_stop", "replace_map", "no_wand_games", "resend_clean"])
+
     def test_send_and_rescan_makes_it_active(self):
         code = b"def play():\n    pass\n" * 200       # several chunks
         self.assertEqual(self.send(GU.ROOT + "tag.py", code)["type"], "ok")

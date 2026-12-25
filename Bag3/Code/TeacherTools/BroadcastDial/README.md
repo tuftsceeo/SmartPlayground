@@ -184,7 +184,7 @@ Same commands and events as the Box, with these differences:
 Identity payload:
 
 ```json
-{"type":"identity","device":"broadcast_dial","version":"0.1.0","w":240,"h":240,"nfc":true|false,"host_id":"004c"}
+{"type":"identity","device":"broadcast_dial","version":"0.1.0","w":240,"h":240,"nfc":true|false,"host_id":"004c","upload":1,"features":["start_stop","replace_map","no_wand_games","resend_clean"]}
 ```
 
 Fleet commands (`cls` is this Dial's `host_id`; need the radio up, i.e. no card being read or

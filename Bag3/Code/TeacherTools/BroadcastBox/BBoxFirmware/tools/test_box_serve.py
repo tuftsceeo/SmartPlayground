@@ -124,6 +124,8 @@ srv.link = FakeLink()
 srv.fleet = None
 srv._nfc_ok = True
 check("identity says fleet", srv._identity_payload().get("fleet"), 1)
+check("identity lists features", srv._identity_payload().get("features"),
+      ["start_stop", "replace_map", "no_wand_games"])
 
 class FakeFleet:
     def __init__(self): self.why = None; self.steps = 0

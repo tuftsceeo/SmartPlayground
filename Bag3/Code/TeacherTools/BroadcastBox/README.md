@@ -313,7 +313,8 @@ the link is up on *any* typed message and must never wait on a specific one.
 purpose:
 
 - `identify` -> `identity`: who and what this device is. `device`, `version`,
-  screen `w`/`h`, `fleet: 1` (has `fleet.*`), and `nfc` (the real `_init_nfc()` result, not a hardcoded
+  screen `w`/`h`, `fleet: 1` (has `fleet.*`), `features` (list of names, see
+  `docs_and_design/2026-12-24-parallel/hub-firmware.md`), and `nfc` (the real `_init_nfc()` result, not a hardcoded
   `true`). Every field is fixed for the life of a boot. The Box also volunteers
   this once at boot, which is *informational only* -- it is not an introduction
   or a readiness signal, and a host that attaches later never sees it.

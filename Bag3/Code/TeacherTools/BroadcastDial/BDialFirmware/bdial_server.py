@@ -265,6 +265,9 @@ class BdialServer:
             "host_id": HOST_ID,
             # file.* and games.rescan: send a game with no reset (S5 step 4).
             "upload": 1,
+            # What this firmware can do that older ones cannot; names are in
+            # docs_and_design/2026-12-24-parallel/hub-firmware.md.
+            "features": ["start_stop", "replace_map", "no_wand_games", "resend_clean"],
         }
 
     def _send_identity(self, rid=None):

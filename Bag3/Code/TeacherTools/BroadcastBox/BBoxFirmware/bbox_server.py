@@ -392,6 +392,9 @@ class BboxServer:
             # fleet.scan/find/distribute/cancel (S12); the app shows
             # Distribute for a Box only when this is present.
             "fleet": 1,
+            # What this firmware can do that older ones cannot; names are in
+            # docs_and_design/2026-12-24-parallel/hub-firmware.md.
+            "features": ["start_stop", "replace_map", "no_wand_games"],
         }
 
     def _send_identity(self, rid=None):
