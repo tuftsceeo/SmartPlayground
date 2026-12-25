@@ -2,12 +2,13 @@
 
 **Status:** waiting for Jenn's OK. No app code changed. Based on code reading only; no hardware run.
 **Base:** `origin/design-2` at `16d69238` (not moved).
-**Paths used:** `Live_Page/WebApp2/` with its hub code `Live_Page/WebApp2/hubCode2/` (the only copy in the repo), `Bag3/Code/ChatBroadcast/`, `Bag3/Code/TeacherTools/BroadcastDial/BDialFirmware/`, `.../BroadcastBox/BBoxFirmware/`, `Bag3/Code/Experiments/CrowPanel5_Display/`. ChatBroadcast has no README; I used `design-2-progress.md`.
-**Goal, as Jenn confirmed:** combine WebApp2 and its hub (live control) with ChatBroadcast and the Dial, Box or CrowPanel (sending games). "Hub playground" is not a separate app, so the table is complete.
+**Paths used:** `Live_Page/WebApp2/` with its hub code `Live_Page/WebApp2/hubCode2/` (the only copy in the repo), `Bag3/Code/ChatBroadcast/`, `Bag3/Code/TeacherTools/BroadcastDial/BDialFirmware/`, `.../BroadcastBox/BBoxFirmware/`. ChatBroadcast has no README; I used `design-2-progress.md`.
+**Goal:** bring WebApp2's live control into ChatBroadcast, working through the Dial or Box. "Hub playground" is not a separate app, so the table is complete.
+**Scope set by Jenn, 2026-12-25:** no CrowPanel work (it has other issues), and no support for WebApp2's old hubs (none in the field, being replaced). Nothing in `Live_Page/WebApp2` is changed or deleted, and what ChatBroadcast already does with a CrowPanel is left as it is.
 
 ## 1. Controls
 
-"Now" = works with Box and Dial firmware already on `design-2`. The CrowPanel does less: see section 3.
+"Now" = works with Box and Dial firmware already on `design-2`.
 
 | WebApp2 control | Decision | Why, and hub firmware needed |
 |---|---|---|
@@ -23,7 +24,7 @@
 | "Try New Games" switch | **Drop** | The list shows only games the devices can run. |
 | Game info (i) | **Merge** | One line under the chosen game. |
 | Message history, message details, Send Again | **Change** to a "Last started" line with Start again | A chat-style log does not fit 2.0. Advanced mode keeps the full serial log. |
-| Setup as Hub (loads hub firmware) | **Drop** | It installs the old hub code. Flasher does this job. |
+| Setup as Hub (loads hub firmware) | **Drop** | It installs the old hub code. Updating a Box or Dial from the app is a separate idea: section 8. |
 | App version | **Merge** | Into the "..." menu. |
 
 ## 2. One hub connection
@@ -39,9 +40,7 @@
 | Hub | What the teacher sees |
 |---|---|
 | Box or Dial with device commands | Everything except the firmware items in section 6 |
-| CrowPanel | Sending, scan and find work today. **Start and Stop do not:** it has them on its own screen but not as app commands. Play says so instead of failing |
 | Box or Dial from before device commands | Play and Devices hidden, "Needs a firmware update" shown. Found by its `unknown_cmd` reply, because the reported version is always 0.1.0 |
-| Old WebApp2 hub | It speaks a different language. Today the app opens the port but never identifies it. I will recognize it and say it needs WebApp2 or an update (question 2) |
 
 ## 4. Where live controls sit
 
@@ -54,21 +53,35 @@
 ## 5. Bringing in `ed8c249c`
 
 - **Changed 2026-12-25:** the Hub Firmware session plans to bring it in on its own branch, so I will not cherry-pick it.
-- **It changes hub firmware, not the app:** Box, Dial, Emulated Tag Dial and CrowPanel files, plus two documents. That is outside my lane.
+- **It changes hub firmware, not the app,** plus two documents. That is outside my lane.
 - **It does nothing until hubs are flashed.** Hubs without it refuse a no-wand game with `unknown_slug`; the app will say the hub needs an update.
 
 ## 6. Stage 3: devices claimed by another hub
 
+**May be dropped.** The coordinator reports that Jenn wants the app to control only the devices in the classroom. Waiting for Jenn to confirm; nothing here is built before that.
+
 - **Sending:** port the warning from `ccr/festive-fermi-l4u5h1` (app part only), with stronger wording: "This device may be in a different classroom."
 - **Start, Stop and Find:** I can build the app side, but no firmware supports it yet. Claimed devices ignore messages labeled by another hub.
-- **The CrowPanel gives no warning today.** It does not pass on which classroom a device belongs to, so every device looks "Not assigned", and its messages carry no classroom label, so claimed devices accept them. Until its firmware reports the classroom, I will show the warning for every device it finds.
 - **Needs from others (Box and Dial):** the festive-fermi firmware change for sending, and a new "send without classroom label" option for start, stop and find. Until then these stay off, with the reason shown. An older hub ignores the option silently, so firmware must also announce that it has it.
 
 ## 7. Questions
 
-1. **May the CrowPanel go without Start and Stop at first?** *Recommendation:* yes. They need a firmware change from someone else; the app will be ready for it.
-2. **Must WebApp2's old hubs work in the new app,** or do their controls just move to the Dial, Box and CrowPanel? *Recommendation:* move the controls, show old hubs a clear message, and keep WebApp2 live for them.
+1. *Settled:* no CrowPanel work.
+2. *Settled:* no support for WebApp2's old hubs.
 3. *Withdrawn:* Hub Firmware plans to bring in `ed8c249c`.
 4. **Is a Play tile the right place?** *Recommendation:* yes. The Devices page stays for looking and editing.
 5. **Should Start reach "Not assigned" devices by default?** *Recommendation:* no. The teacher ticks them, because they could be a neighbor's Bag2 wands. For a Bag2-only class, one "Choose all" tick covers it.
 6. **Are the dropped controls OK?** Jump In 1–5, the "Try New Games" switch and Setup as Hub. *Recommendation:* yes.
+7. **Update hubs from inside the app?** Section 8. *Recommendation:* yes, Box and Dial only, as its own stage after live controls.
+
+## 8. Idea: update a hub from inside the app
+
+Jenn asked to consider this. Nothing is built yet.
+
+- **Today:** Devices marks out-of-date wands and displays "Needs update" and links to Flasher. ChatBroadcast also has code that installs Box and Dial firmware (`installFirmware()` in `bboxDeviceLink.js`), but no button uses it.
+- **Recommendation: Box and Dial first.** The hub is already plugged in, so the teacher would press "Update teacher hub" and wait. Keep the Flasher link for wands and displays: each needs its own cable, and Flasher already covers them.
+- **Three things must come first:**
+  1. **A real version number from the hub.** Every hub reports 0.1.0, so the app cannot tell which are out of date (Hub Firmware).
+  2. **Removing old files during an install.** Hub Firmware plans compiled files. If the old source files stay, the hub keeps running the old firmware with no error.
+  3. **A bench test,** including pulling the cable halfway through and updating again.
+- **Also to settle:** which firmware version the live site hands out. The installer reads the firmware from folders beside the app, so those must be published with it.
