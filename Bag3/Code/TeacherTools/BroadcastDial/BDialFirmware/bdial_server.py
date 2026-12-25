@@ -423,11 +423,13 @@ class BdialServer:
     def do_games_rescan(self, cmd, rid):
         if self.code.sender is not None:
             self.code.sender._digest = (None, None, None)
-        self._boot_scan_games(reload=False)
         want = cmd.get("active")
         for suf in STAGING_SUFFIXES:
             if want and want.endswith(suf[:-3]):
                 want = want[:-len(suf) + 3]
+        if want and self._upload is not None:
+            self._upload.prune(want)
+        self._boot_scan_games(reload=False)
         if want and want in self._index:
             self._set_active(want)
             self.code.set_game(want)

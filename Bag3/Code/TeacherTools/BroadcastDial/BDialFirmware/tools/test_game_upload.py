@@ -136,6 +136,56 @@ class Upload(unittest.TestCase):
         self.send(GU.ROOT + "t.tags.json", b"[]")
         self.assertTrue(os.path.exists(self.games + "/u_icons/a.py"))
 
+    def _names(self):
+        return sorted(n for n in os.listdir(self.games) if n.startswith("t"))
+
+    def _full_game(self):
+        for p in ("t.py", "t.tags.json", "t_icon.py", "t_icons/a.py", "t_splat.py"):
+            self.send(GU.ROOT + p, b"[]")
+        self.cmd(cmd="games.rescan", active="t")
+
+    def test_full_send_keeps_every_part(self):
+        self._full_game()
+        self.assertEqual(self._names(), ["t.py", "t.tags.json", "t_icon.py", "t_icons", "t_splat.py"])
+        self.assertEqual(os.listdir(self.games + "/t_icons"), ["a.py"])
+
+    def test_resend_drops_parts_left_out(self):
+        self._full_game()
+        self.send(GU.ROOT + "u_icon.py", b"x")          # another game: untouched
+        self.cmd(cmd="games.rescan", active="u_icon")
+        self.send(GU.ROOT + "t.py", b"x = 2\n")
+        self.assertIn("t_splat.py", self._names())      # not before the send is complete
+        r = self.cmd(cmd="games.rescan", active="t")
+        self.assertEqual(r["active"], "t")
+        self.assertEqual(self._names(), ["t.py"])
+        self.assertTrue(os.path.exists(self.games + "/u_icon.py"))
+
+    def test_resend_without_wand_part(self):
+        self._full_game()
+        self.send(GU.ROOT + "t_icon.py", b"x = 2\n")
+        self.send(GU.ROOT + "t_icons/b.py", b"B = 1\n")
+        r = self.cmd(cmd="games.rescan", active="t_icon")
+        self.assertEqual(r["active"], "t")
+        self.assertEqual(self._names(), ["t_icon.py", "t_icons"])
+        self.assertEqual(os.listdir(self.games + "/t_icons"), ["b.py"])
+
+    def test_rescan_without_a_send_removes_nothing(self):
+        self._full_game()
+        before = self._names()
+        self.cmd(cmd="games.rescan", active="t")
+        self.send(GU.ROOT + "u.py", b"x")
+        self.cmd(cmd="games.rescan", active="t")
+        self.assertEqual(self._names(), before)
+
+    def test_failed_send_then_resend(self):
+        # unplugged after the display part: the retry has no display part
+        self._full_game()
+        self.send(GU.ROOT + "t.py", b"x = 2\n")
+        self.send(GU.ROOT + "t_icon.py", b"x = 2\n")
+        self.send(GU.ROOT + "t.py", b"x = 3\n")
+        self.cmd(cmd="games.rescan", active="t")
+        self.assertEqual(self._names(), ["t.py"])
+
     def _loop_once(self):
         # the check run() makes each pass
         if self.srv._rescan_pending and self.srv.st.serving():
