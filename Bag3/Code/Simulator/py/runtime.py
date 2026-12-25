@@ -385,6 +385,29 @@ class Runtime:
             return []
         return sorted(cmds)
 
+    def _tag_order(self, tags):
+        """tags in the order the game's code first names them. A word the code
+        never spells out (built at run time) goes last, by name. The game's own
+        tag in exit_tags_excluding("...") does not count as naming it.
+        """
+        import ast
+        first = {}
+        try:
+            tree = ast.parse(self._game_src or "")
+        except SyntaxError:
+            return sorted(tags)
+        skip = set()
+        for node in ast.walk(tree):
+            if (isinstance(node, ast.Call)
+                    and getattr(node.func, "id", getattr(node.func, "attr", "")) == "exit_tags_excluding"):
+                skip.update(id(a) for a in node.args)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Constant) and isinstance(node.value, str) and id(node) not in skip:
+                at = (node.lineno, node.col_offset)
+                if at < first.get(node.value, (1 << 30, 0)):
+                    first[node.value] = at
+        return sorted(tags, key=lambda t: (first.get(t, (1 << 30, 0)), t))
+
     def _game_reads_battery(self):
         """True when the game's play() actually reads its batt parameter.
 
@@ -546,7 +569,7 @@ class Runtime:
         game_specific = commands - game_tags.EXIT_TAGS
         if self._game_name in _TEACHER_TABLE:
             game_specific |= own_tag & commands
-        nfc_tags = sorted(game_specific)
+        nfc_tags = self._tag_order(game_specific)
 
         battery = self._game_reads_battery()
 

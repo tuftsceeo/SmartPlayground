@@ -67,22 +67,6 @@ const TAG_COLORS = {
   red: "#ff3b3b", orange: "#ff8a3d", yellow: "#ffd23f", green: "#22c35a",
   blue: "#3b5bff", purple: "#c03bff", pink: "#ff9cc6", white: "#ffffff",
 };
-const ROLE_TAGS = /^(code(maker|breaker)|player\w*|team\w*|x|o)$/;
-
-/**
- * Sort tags into Roles, Tags (Controls and anything else) and Colors, in
- * that order.
- * @param {string[]} tags
- * @returns {{name: string, tags: string[]}[]}
- */
-export function groupTags(tags) {
-  const buckets = { Roles: [], Tags: [], Colors: [] };
-  for (const t of tags) {
-    const key = ROLE_TAGS.test(t) ? "Roles" : t in TAG_COLORS ? "Colors" : "Tags";
-    buckets[key].push(t);
-  }
-  return Object.entries(buckets).filter(([, v]) => v.length).map(([name, list]) => ({ name, tags: list }));
-}
 
 // Pad coordinates run -100..100 on both axes; ±45 is where the artboard
 // calls an orientation, matching the dashed circle it draws.
@@ -265,8 +249,8 @@ input[type=range] { height: 28px; margin: 0; accent-color: #1b7d6a; }
   .sim-pane-ctrl { flex: 1 1 100%; padding: 9px 14px 14px; }
 }
 
-/* NFC tags: one chip per tag the game reads, grouped Roles, Controls and
-   other tags, then Colors. Tapping one touches it to the wand. */
+/* NFC tags: one chip per tag the game reads, in the order the game uses them
+   (runtime.py _tag_order). Tapping one touches it to the wand. */
 .tag-tray {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px;
   padding: 10px 14px; border-radius: 20px; background: #fff; border: 1.5px solid #c9dbea;
@@ -276,7 +260,6 @@ input[type=range] { height: 28px; margin: 0; accent-color: #1b7d6a; }
   display: flex; align-items: center;
   font: 800 12px/14px 'Nunito', system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase;
 }
-.tray-sep { width: 1.5px; height: 28px; background: #c9dbea; }
 .tag-tile {
   height: 40px; padding: 0 14px; border-radius: 12px; background: #fff; color: #2b2523;
   border: 1.5px solid #c9dbea; box-shadow: 0 3px 0 #c9dbea;
@@ -321,7 +304,6 @@ input[type=range] { height: 28px; margin: 0; accent-color: #1b7d6a; }
 :host([small]) .simple .btn-stack svg { width: 16px; height: 16px; }
 :host([small]) .simple .tag-tray { padding: 8px; gap: 6px; border-radius: 16px; }
 :host([small]) .simple .tray-label { flex: 1 1 100%; justify-content: center; }
-:host([small]) .simple .tray-sep { flex: 1 1 100%; width: auto; height: 1.5px; }
 :host([small]) .simple .tag-tile { height: 32px; padding: 0 8px; gap: 5px; font-size: 12px; border-radius: 10px; }
 
 /* ── Advanced mode ───────────────────────────────────────────────────────
@@ -668,26 +650,19 @@ export function createControls(container, handlers = {}) {
     label.className = "tray-label";
     label.textContent = "NFC tags";
     tray.appendChild(label);
-    groupTags(tags).forEach((group, i) => {
-      if (i > 0) {
-        const sep = document.createElement("div");
-        sep.className = "tray-sep";
-        tray.appendChild(sep);
-      }
-      for (const cmd of group.tags) {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "tag-tile";
-        b.title = "Touch this tag to the wand";
-        const color = TAG_COLORS[cmd];
-        b.innerHTML = color
-          ? `<span class="swatch" style="background:${color}"></span>`
-          : icon("tag", 16);
-        b.append(cmd);
-        b.addEventListener("click", () => handlers.onNfc?.(cmd));
-        tray.appendChild(b);
-      }
-    });
+    for (const cmd of tags) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "tag-tile";
+      b.title = "Touch this tag to the wand";
+      const color = TAG_COLORS[cmd];
+      b.innerHTML = color
+        ? `<span class="swatch" style="background:${color}"></span>`
+        : icon("tag", 16);
+      b.append(cmd);
+      b.addEventListener("click", () => handlers.onNfc?.(cmd));
+      tray.appendChild(b);
+    }
   }
 
   // Any tag word, from the advanced drawer.

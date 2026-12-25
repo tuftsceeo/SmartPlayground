@@ -32,9 +32,9 @@ export const EXAMPLES = [
             button: "tap",
             motion: [],
             // Loaded as source, so the tray would drop its own tag, which
-            // this game uses in play (clear); list the tray in full.
-            nfcTags: ["backspace", "double_length", "erase", "halve_length", "melody",
-                "note_a", "note_b", "note_c", "note_c_high", "note_d", "note_e", "note_f", "note_g", "rest"],
+            // this game uses in play (clear); list the tray in full, in the code's order.
+            nfcTags: ["note_c", "note_d", "note_e", "note_f", "note_g", "note_a", "note_b", "note_c_high",
+                "erase", "melody", "backspace", "rest", "double_length", "halve_length"],
         },
     },
     {
@@ -111,8 +111,8 @@ export const EXAMPLES = [
             button: "tap",
             motion: [],
             // Loaded as source, so the tray would drop its own tag, which
-            // this game uses in play (clear); list the tray in full.
-            nfcTags: ["butter", "cheese", "cooking", "egg", "flour", "milk", "sugar", "tomato"],
+            // this game uses in play (clear); list the tray in full, in the code's order.
+            nfcTags: ["tomato", "milk", "cheese", "flour", "egg", "butter", "sugar", "cooking"],
         },
     },
     {
