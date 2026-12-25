@@ -4,7 +4,6 @@ import sys
 
 sys.path.insert(0, "/app")
 
-import binascii
 import json
 
 import framebuf
@@ -17,8 +16,9 @@ body = world.body
 owed = 0
 
 
-def b64(b):
-    return binascii.b2a_base64(b).decode().strip()
+def text(b):
+    # Not base64: this MicroPython does that in Python, 20 s for one display.
+    return bytes(b).hex()
 
 
 def step(ms):
@@ -59,7 +59,7 @@ panels = dict(w.panels)
 
 
 def glass(name):
-    return b64(panels[name].epaper.shown)
+    return text(panels[name].epaper.shown)
 
 
 def icon(panel, name):
@@ -79,7 +79,7 @@ def icon(panel, name):
     else:
         a, b = START["go"][name]
         pictures._output(fb, 48, 48, 40, name, a, b, 0.5 if name == "color" else 0.7)
-    return b64(buf)
+    return text(buf)
 
 
 def pose(pitch, roll, shake):

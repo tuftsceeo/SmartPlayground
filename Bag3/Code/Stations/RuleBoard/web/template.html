@@ -134,11 +134,13 @@ const [step, pose, setLight, setSlide, setTag, setButton, turn, push, setEnds, t
 
 // ── the board ──
 const INK = [27, 28, 26], PAPER = [233, 232, 225];
-const paint = (cv, b64, w, h, clear) => {
-  const src = bytes(b64), im = new ImageData(w, h);
-  for (let i = 0; i < w * h; i++) {
-    const on = src[i >> 3] >> (7 - (i & 7)) & 1, c = on ? INK : PAPER;
-    im.data.set(c, i * 4); im.data[i * 4 + 3] = on || !clear ? 255 : 0;
+const rgba = (c, a) => new Uint32Array(new Uint8ClampedArray([...c, a]).buffer)[0];
+const paint = (cv, hex, w, h, clear) => {
+  const im = new ImageData(w, h), px = new Uint32Array(im.data.buffer);
+  const ink = rgba(INK, 255), paper = rgba(PAPER, clear ? 0 : 255);
+  for (let i = 0; i < w * h; i += 8) {
+    const v = parseInt(hex.substr(i / 4, 2), 16);
+    for (let k = 0; k < 8; k++) px[i + k] = v >> 7 - k & 1 ? ink : paper;
   }
   cv.getContext("2d").putImageData(im, 0, 0);
 };
