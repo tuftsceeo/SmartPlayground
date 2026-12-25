@@ -65,7 +65,8 @@ async def test_hotpotato(runtime):
     await tap(rt, "potato", "card1")
     assert await until(lambda: any(m.get("n") == 1 for m in msgs(sent, "hotpotato")))
     m = msgs(sent, "hotpotato")[0]
-    assert m == {"type": "hotpotato", "e": "got", "n": 1, "r": 0}
+    src = m.pop("src")
+    assert src and m == {"type": "hotpotato", "e": "got", "n": 1, "r": 0}
     # holding: flame lit, yellow
     assert await until(lambda: frames and lit(frames[-1]) > 3)
     # another wand catches it with n=2 -> this wand drops (hand shape)
@@ -78,7 +79,7 @@ async def test_hotpotato(runtime):
     n0 = len(msgs(sent, "hotpotato"))
     await tap(rt, "potato", "card1")
     assert await until(lambda: len(msgs(sent, "hotpotato")) > n0)
-    assert msgs(sent, "hotpotato")[n0] == {"type": "hotpotato", "e": "got", "n": 1, "r": 1}
+    assert msgs(sent, "hotpotato")[n0] == {"type": "hotpotato", "e": "got", "n": 1, "r": 1, "src": src}
     # holder repeats its state
     assert await until(lambda: len(msgs(sent, "hotpotato")) >= n0 + 2, 3)
     # tapping again while holding does not count a pass
@@ -97,9 +98,10 @@ async def test_hotpotato_holder_cooks(runtime):
     await asyncio.sleep(0.1)
     await tap(rt, "potato", "card9")
     assert await until(lambda: any(m.get("n") == 8 for m in msgs(sent, "hotpotato")))
-    await asyncio.sleep(1.0)
-    # after the win the wand is not holding: no more repeats of n=8
+    # after the win it repeats n=8 for 3 s, for wands that missed it, then stops
+    await asyncio.sleep(5.5)
     k = len(msgs(sent, "hotpotato"))
+    assert k >= 4 and all(m["n"] == 8 for m in msgs(sent, "hotpotato"))
     await asyncio.sleep(0.6)
     assert len(msgs(sent, "hotpotato")) == k
     await rt.stop()
@@ -113,10 +115,15 @@ async def test_twodisplays_wand(runtime):
     await asyncio.sleep(0.2)
     await tap(rt, "day", "d1")
     assert await until(lambda: msgs(sent, "twodisplays"))
-    assert msgs(sent, "twodisplays")[-1] == {"type": "twodisplays", "from": "wand", "e": "pick", "side": "day"}
+    assert msgs(sent, "twodisplays")[0] == {"type": "twodisplays", "from": "wand", "e": "pick", "side": "day", "k": 1}
     await tap(rt, "night", "n1")
     assert await until(lambda: msgs(sent, "twodisplays")[-1]["side"] == "night")
-    assert len(msgs(sent, "twodisplays")) == 2
+    # each pick is repeated for about 2 s under its own number, then stops
+    await asyncio.sleep(3.0)
+    k = len(msgs(sent, "twodisplays"))
+    assert {(m["side"], m["k"]) for m in msgs(sent, "twodisplays")} == {("day", 1), ("night", 2)}
+    await asyncio.sleep(0.6)
+    assert len(msgs(sent, "twodisplays")) == k
     await rt.stop()
 
 
@@ -128,10 +135,13 @@ async def test_splatgame_wand(runtime):
     assert await until(lambda: any(m.get("c") == "green" for m in msgs(sent, "splatgame")))
     await tap(rt, "red", "r1")
     assert await until(lambda: msgs(sent, "splatgame")[-1].get("c") == "red")
-    for i in range(5):
-        deliver(rt.sim_state, "02:00:00:00:0e:01", {"type": "splatgame", "from": "splat", "e": "press"})
+    # a repeated press counts once; a lost one (4) is made up by the next total
+    for k in (1, 2, 2, 3):
+        deliver(rt.sim_state, "02:00:00:00:0e:01", {"type": "splatgame", "from": "splat", "e": "press", "k": k})
         await asyncio.sleep(0.15)
-    assert await until(lambda: any(m.get("e") == "win" for m in msgs(sent, "splatgame")))
+    assert await until(lambda: msgs(sent, "splatgame")[-1].get("h") == 3)
+    deliver(rt.sim_state, "02:00:00:00:0e:01", {"type": "splatgame", "from": "splat", "e": "press", "k": 5})
+    assert await until(lambda: any(m.get("w") == 1 for m in msgs(sent, "splatgame")))
     await rt.stop()
 
 

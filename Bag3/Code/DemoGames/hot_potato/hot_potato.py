@@ -23,7 +23,8 @@ COMMANDS = _EXIT_TAGS | {"leader"}
 NFC_EVERY = 10
 LOOP_MS = 50
 HOLD_FRAMES = 20
-LEAD_MS = 2000          # obey the lowest display src heard this recently
+LEAD_MS = 4000          # obey the lowest display src heard this recently
+AGAIN = 4               # repeat "pass" and "go" this often (frames) until a display acts
 
 HEAT_SHAPES = (SHAPE_SNOWFLAKE, SHAPE_RAINDROP, SHAPE_FLAME)
 HEAT_COLORS = (SKY, BLUE, ORANGE)
@@ -43,6 +44,8 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None):
     ph = 0              # 0 waiting for wands, 1 waiting for leader, 2 playing, 3 pop
     last_state = time.ticks_add(time.ticks_ms(), -10000)
     passed_until = 0
+    ask = None          # "pass" or "go" until a display acts on it
+    ask_until = 0
     boom_r = -1
     shown = None
     held = 0
@@ -73,10 +76,15 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None):
                         e = None            # another display: ignore it
                 if e == "s":
                     last_state = now
+                    if data.get("h") != myid:
+                        passed_until = now      # the pass went through
                     holder = (data.get("h") == myid
                               and time.ticks_diff(now, passed_until) >= 0)
                     stage = min(2, data.get("t", 0))
                     ph = data.get("p", 0)
+                    if ((ask == "pass" and (ph != 2 or data.get("h") != myid))
+                            or (ask == "go" and ph != 1)):
+                        ask = None          # a display acted on it
                 elif e == "boom" and data.get("r") != boom_r:
                     boom_r = data.get("r")
                     if data.get("h") == myid:
@@ -105,8 +113,10 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None):
             down = (btn.value() == 0)
             if down and not btn_was_down and holder and ph == 2:
                 enow.broadcast({"type": "hot_potato", "e": "pass", "id": myid})
+                ask = "pass"
+                ask_until = time.ticks_add(now, 2000)
                 holder = False
-                passed_until = time.ticks_add(now, 900)
+                passed_until = time.ticks_add(now, 2000)
                 shown = None
                 motor.value(1)
                 time.sleep_ms(80)
@@ -120,6 +130,8 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None):
                 leds.np.write()
                 if held >= HOLD_FRAMES:
                     enow.broadcast({"type": "hot_potato", "e": "go", "id": myid})
+                    ask = "go"
+                    ask_until = time.ticks_add(now, 2000)
                     buz.start()
                     held = -1
                     filling = False
@@ -133,6 +145,11 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None):
 
             if frame % 10 == 0:
                 enow.broadcast({"type": "hot_potato", "e": "here", "id": myid})
+            elif ask and frame % AGAIN == 0:
+                if time.ticks_diff(ask_until, now) > 0:
+                    enow.broadcast({"type": "hot_potato", "e": ask, "id": myid})
+                else:
+                    ask = None
 
             if not filling:
                 if time.ticks_diff(now, last_state) > 5000 or ph == 0:

@@ -4,6 +4,10 @@ Hot Potato — pass the potato card from wand to wand; it gets hotter each pass
 import time
 from machine import Pin
 
+try:
+    from espnow_manager import get_unique_id    # the radio address
+except ImportError:
+    from machine import unique_id as get_unique_id   # devices not yet updated
 from nfc_reader import NfcReader
 from game_tags import exit_tags_excluding
 import signals
@@ -16,7 +20,8 @@ COMMANDS = _EXIT_TAGS | {"potato"}
 NFC_EVERY = 10
 LOOP_MS = 50
 COOKED = 8          # passes until the potato is cooked
-REPEAT = 20         # holder repeats its state about once a second
+SAY_MS = 500        # the holder repeats its state this often
+COOKED_MS = 3000    # the wand that cooked it keeps saying so this long
 
 
 def _heat(n):
@@ -34,6 +39,11 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None):
     n = 0               # passes so far this round
     r = 0               # round number: goes up each time the potato is cooked
     holding = False
+    me = int.from_bytes(get_unique_id()[-3:], "big") + 1
+    owner = 0           # src of the wand that has the potato
+    said = None         # my newest message, repeated while I hold or have just cooked it
+    said_at = 0
+    cooked_at = None
     last_uid = None
     shown = None
 
@@ -52,13 +62,17 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None):
                     and data.get("type") == "hotpotato"):
                 m = data.get("n", 0)
                 mr = data.get("r", 0)
-                if data.get("e") == "got" and (mr > r or (mr == r and m > n)):
+                s = data.get("src", 0)
+                # Newest pass wins; on a tie, the wand with the lower src keeps it.
+                if data.get("e") == "got" and (mr > r or (mr == r and (
+                        m > n or (m == n and s < owner)))):
                     if holding:
                         holding = False
                         buz.beep(660, 60)
                         buz.beep(440, 90)
                     r = mr
                     n = m
+                    owner = s
                     if n >= COOKED:
                         cooked = True
 
@@ -73,7 +87,11 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None):
                     if not holding:
                         holding = True
                         n += 1
-                        enow.broadcast({"type": "hotpotato", "e": "got", "n": n, "r": r})
+                        owner = me
+                        said = {"type": "hotpotato", "e": "got", "n": n, "r": r, "src": me}
+                        said_at = time.ticks_ms()
+                        cooked_at = None
+                        enow.broadcast(said)
                         motor.value(1)
                         buz.beep(523, 60)
                         buz.beep(784, 120)
@@ -83,13 +101,20 @@ def play(nfc, leds, buz, accel, i2c, enow, batt=None):
 
             if cooked:
                 signals.win(leds, buz)
+                if holding:
+                    cooked_at = time.ticks_ms()
                 n = 0
                 r += 1
+                owner = 0
                 holding = False
                 shown = None
 
-            if holding and frame % REPEAT == 0:
-                enow.broadcast({"type": "hotpotato", "e": "got", "n": n, "r": r})
+            now = time.ticks_ms()
+            if cooked_at is not None and time.ticks_diff(now, cooked_at) >= COOKED_MS:
+                cooked_at = None
+            if (holding or cooked_at is not None) and time.ticks_diff(now, said_at) >= SAY_MS:
+                said_at = now
+                enow.broadcast(said)
 
             want = ("hold", n) if holding else ("wait", 0)
             if want != shown:
