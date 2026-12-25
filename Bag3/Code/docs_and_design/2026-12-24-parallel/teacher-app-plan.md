@@ -5,6 +5,7 @@
 **Paths used:** `Live_Page/WebApp2/` with its hub code `Live_Page/WebApp2/hubCode2/` (the only copy in the repo), `Bag3/Code/ChatBroadcast/`, `Bag3/Code/TeacherTools/BroadcastDial/BDialFirmware/`, `.../BroadcastBox/BBoxFirmware/`. ChatBroadcast has no README; I used `design-2-progress.md`.
 **Goal:** bring WebApp2's live control into ChatBroadcast, working through the Dial or Box. "Hub playground" is not a separate app, so the table is complete.
 **Scope set by Jenn, 2026-12-25:** no CrowPanel work (it has other issues), and no support for WebApp2's old hubs (none in the field, being replaced). Nothing in `Live_Page/WebApp2` is changed or deleted, and what ChatBroadcast already does with a CrowPanel is left as it is.
+**Firm limit set by Jenn, 2026-12-25:** all control happens in the web app on the computer. The Dial and Box only pass commands on to the devices. No change to the Dial or Box screens or on-device controls, and neither becomes a game remote.
 
 ## 1. Controls
 
@@ -40,12 +41,12 @@
 | Hub | What the teacher sees |
 |---|---|
 | Box or Dial with device commands | Everything except the firmware items in section 6 |
-| Box or Dial from before device commands | Play and Devices hidden, "Needs a firmware update" shown. Found by its `unknown_cmd` reply, because the reported version is always 0.1.0 |
+| Box or Dial from before device commands | The live control page and Devices hidden, "Needs a firmware update" shown. Found by its `unknown_cmd` reply, because the reported version is always 0.1.0 |
 
 ## 4. Where live controls sit
 
-- **A fourth tile, "Play", in the Teacher hub menu,** beside Games, Devices and Make tags. It is also offered after a send ("Sent! Play it now").
-- **Play page:** choose a game (on the hub, or built in), choose who (starts on "All my devices"), then large **Start** and **Stop** buttons and a result such as "Started on 11 of 12".
+- **A "Play" button in the web app's Teacher hub menu,** beside Games, Devices and Make tags. It is also offered after a send ("Sent! Play it now").
+- **It opens a page in the web app:** choose a game (on the hub, or built in), choose who (starts on "All my devices"), then large **Start** and **Stop** buttons and a result such as "Started on 11 of 12".
 - **Reuse:** the 2.0 overlay, device cards, buttons, toasts and characters. At phone width, Start and Stop stay at the bottom.
 - **"Not assigned" devices can be chosen.** Bag2 wands always appear there because they do not report a classroom. Today the app cannot start them after a scan.
 - **Unknown device types** show as "Unknown device" with Find Me only, and are never chosen automatically.
@@ -69,7 +70,7 @@
 1. *Settled:* no CrowPanel work.
 2. *Settled:* no support for WebApp2's old hubs.
 3. *Withdrawn:* Hub Firmware plans to bring in `ed8c249c`.
-4. **Is a Play tile the right place?** *Recommendation:* yes. The Devices page stays for looking and editing.
+4. **Where in the web app do Start and Stop go?** Not decided yet. *Recommendation:* a "Play" button in the Teacher hub menu that opens a page with Start and Stop. The Devices page stays for looking and editing.
 5. **Should Start reach "Not assigned" devices by default?** *Recommendation:* no. The teacher ticks them, because they could be a neighbor's Bag2 wands. For a Bag2-only class, one "Choose all" tick covers it.
 6. **Are the dropped controls OK?** Jump In 1–5, the "Try New Games" switch and Setup as Hub. *Recommendation:* yes.
 7. **Update hubs from inside the app?** Section 8. *Recommendation:* yes, Box and Dial only, as its own stage after live controls.

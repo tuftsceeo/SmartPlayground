@@ -10,6 +10,7 @@
 - Read the other lanes: Bug Review's `REVIEW.md` (hub connection section) and Hub Firmware's plan. H1 checked against design-2 by reading: it is there, `connect()` in `serialAdapter.js` never closes a port the page already holds.
 - "Hub playground" settled: Jenn confirmed it means WebApp2 and its hub.
 - Scope set by Jenn (2026-12-25): no CrowPanel work, no support for WebApp2's old hubs. In-app updating of out-of-date hardware is to be considered: plan section 8 recommends Box and Dial only, after live controls. Nothing built.
+- Firm limit set by Jenn (2026-12-25): live control is in the web app only. No change to the Dial or Box screens or on-device controls. Checked by reading: the Start, Stop and Find commands call no screen code on either hub, and no item below changes a screen.
 
 ## Next
 
