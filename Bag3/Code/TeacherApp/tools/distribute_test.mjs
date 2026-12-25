@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { DistributeState, deviceLabel, signalLevel, deviceNoun, slotsText, displayName,
   cleanNick, versionOld, companionCode, cleanSlug,
-  scanLeavingCardScreen, isNotServing, CARD_SCREEN_TEXT, flasherPicks } from "../js/distribute.js";
+  scanLeavingCardScreen, isNotServing, CARD_SCREEN_TEXT, flasherPicks, DistributeOverlay } from "../js/distribute.js";
 
 let failed = 0;
 function t(name, fn) {
@@ -383,6 +383,20 @@ t("Flasher picks: null when the lists or the device are not known", () => {
 });
 t("card-screen message tells the teacher what to do", () => {
   assert.equal(CARD_SCREEN_TEXT, "The teacher hub is on a card screen — press back on it.");
+});
+
+t("close() with the link down hides the overlay and doesn't throw", () => {
+  const mk = () => ({ classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+    addEventListener() {}, before() {}, append() {}, prepend() {}, setAttribute() {}, querySelector: () => null });
+  const els = {};
+  globalThis.document ??= { getElementById: (id) => (els[id] ??= mk()), createElement: mk, addEventListener() {} };
+  const hidden = [];
+  const app = { link: { state: "idle" },
+    device: { sendCmd() { throw new Error("not connected — call connect() first"); } } };
+  const o = new DistributeOverlay({ app, showOverlay() {}, hideOverlay: (id) => hidden.push(id), toast() {} });
+  o.state.running = true;
+  o.close();
+  assert.deepEqual(hidden, ["distribute-overlay"]);
 });
 
 if (failed) { console.log(`\n${failed} failed`); process.exit(1); }
