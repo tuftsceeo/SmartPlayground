@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Rule Board</title>
+<style>
+:root{--grass:#3f7d3a;--deep:#2b5a29;--wood:#f2c14e;--edge:#c8922a;--ink:#1d2417;--paper:#e9e8e1;--glass:#1b1c1a;--red:#d8432b;--white:#fff;--f:"Avenir Next","Nunito Sans","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--grass);color:var(--ink);font:16px/1.45 var(--f);overflow-x:clip}
+header{color:var(--white);padding:18px max(3vw,16px) 0;display:flex;flex-wrap:wrap;gap:8px 28px;align-items:end;justify-content:space-between}
+h1{font-size:34px;line-height:1.05;margin:0}
+header p{margin:4px 0 0;max-width:62ch}
+h2{font-size:18px;margin:0 0 8px}
+main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;padding:18px max(3vw,16px) 28px;max-width:1500px;margin:auto}
+#board{background:var(--wood);border-radius:26px;box-shadow:0 10px 0 var(--edge),0 18px 0 var(--deep);padding:20px 22px 22px;align-self:start}
+.screen{background:var(--glass);border-radius:12px;padding:12px}
+.screen canvas{display:block;width:100%;border-radius:3px;background:var(--paper)}
+.slider{position:relative;margin:10px 0 20px;padding:0 12px}
+.marks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.marks button{background:none;border:0;padding:4px 0 2px;min-height:44px;cursor:pointer}
+.marks canvas{width:min(46px,88%);display:block;margin:auto}
+.slider input{width:calc(100% - 100%/7 + 34px);margin:0 calc(100%/14 - 17px);display:block;height:40px;appearance:none;background:none;cursor:grab}
+.slider input::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:var(--edge)}
+.slider input::-moz-range-track{height:14px;border-radius:7px;background:var(--edge)}
+.slider input::-webkit-slider-thumb{appearance:none;width:34px;height:38px;margin-top:-12px;border-radius:10px;background:var(--red);border:3px solid var(--white)}
+.slider input::-moz-range-thumb{width:30px;height:34px;border-radius:10px;background:var(--red);border:3px solid var(--white)}
+#low{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+#spot{flex:1 1 200px;min-height:96px;border-radius:18px;border:5px dashed var(--ink);background:none;font:600 18px/1.2 var(--f);color:inherit;cursor:pointer;touch-action:none;user-select:none}
+#spot.on{background:var(--ink);color:var(--wood)}
+#knobs{display:flex;gap:8px;align-items:center}
+#knob{width:92px;height:92px;border-radius:50%;border:12px solid #333;background:#111;position:relative;cursor:pointer;color:var(--white);font:600 14px var(--f)}
+#knob i{position:absolute;left:50%;top:-9px;width:6px;height:22px;margin-left:-3px;background:var(--white);border-radius:3px;transform-origin:3px 43px}
+#knobs.off{display:none}
+#hand{background:var(--deep);color:var(--white);border-radius:26px;padding:20px 22px;align-self:start}
+#wand{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:18px;align-items:center}
+#face{background:#f7f5ee;border-radius:24px;padding:14px;aspect-ratio:1;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+#face b{border-radius:50%;background:#2a2b28;aspect-ratio:1}
+#side{width:100%;display:block}
+.row{display:grid;grid-template-columns:104px minmax(0,1fr) 56px;gap:10px;align-items:center;min-height:44px}
+.row input{width:100%;accent-color:var(--wood)}
+.row output{text-align:right;font-variant-numeric:tabular-nums}
+button.b{font:600 16px var(--f);border:0;border-radius:12px;min-height:44px;padding:8px 14px;background:var(--white);color:var(--ink);cursor:pointer;touch-action:none;user-select:none}
+button.b.big{background:var(--red);color:var(--white);width:100%;min-height:58px;font-size:18px}
+button.b:disabled{opacity:.45;cursor:default}
+.bs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#says{min-height:3em;margin:12px 0 0}
+#held{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+#held li{background:var(--wood);color:var(--ink);border-radius:9px;padding:3px 10px;font-weight:600}
+fieldset{border:0;margin:0;padding:0;display:flex;gap:6px;color:var(--white);align-items:center;flex-wrap:wrap}
+legend{float:left;margin-right:8px;font-weight:600}
+fieldset label{background:var(--deep);border-radius:12px;padding:9px 14px;cursor:pointer;min-height:44px;display:flex;gap:7px;align-items:center}
+fieldset label:has(:checked){background:var(--white);color:var(--ink)}
+footer{background:var(--ink);color:var(--white);padding:20px max(3vw,16px) 40px}
+footer>div{max-width:1500px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+footer label{display:flex;gap:9px;align-items:center;min-height:44px}
+footer input[type=checkbox]{width:20px;height:20px;accent-color:var(--wood)}
+#log{margin:0;padding:0;list-style:none;font-size:14px;min-height:190px}
+#log li{padding:3px 0;border-top:1px solid #ffffff2e}
+#load{color:var(--white);padding:14px max(3vw,16px);font-weight:600}
+:focus-visible{outline:4px solid var(--white);outline-offset:2px}
+@media(max-width:860px){main,footer>div{grid-template-columns:minmax(0,1fr)}#board,#hand{padding:14px}.screen{padding:7px}.slider{padding:0}#wand{grid-template-columns:minmax(0,150px) minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Rule Board</h1><p>Slide what the wand feels, slide what the wand does, then touch the wand to the board.</p></div>
+  <fieldset id="ends"><legend>Set the ends by</legend>
+    <label><input type="radio" name="ends" id="e-show" value="show" checked>showing it</label>
+    <label><input type="radio" name="ends" id="e-knob" value="knob">the knob</label></fieldset>
+</header>
+<div id="load" role="status">Starting…</div>
+<main hidden>
+  <section id="board" aria-label="Rule Board">
+    <div class="screen"><canvas id="p-in" width="792" height="272" role="img"></canvas></div>
+    <div class="slider"><div class="marks" id="m-in"></div><input type="range" id="s-in" min="0" max="6" value="1" aria-label="What the wand feels"></div>
+    <div class="screen"><canvas id="p-out" width="792" height="272" role="img"></canvas></div>
+    <div class="slider"><div class="marks" id="m-out"></div><input type="range" id="s-out" min="0" max="6" value="2" aria-label="What the wand does"></div>
+    <div id="low">
+      <button id="spot">Touch the wand here</button>
+      <div id="knobs" class="off">
+        <button class="b" id="k-l" aria-label="Turn the knob left">↺</button>
+        <button id="knob" aria-label="Push the knob"><i></i>push</button>
+        <button class="b" id="k-r" aria-label="Turn the knob right">↻</button>
+      </div>
+    </div>
+  </section>
+  <section id="hand" aria-label="Wand">
+    <div id="wand"><div id="face" role="img" aria-label="The wand's 25 lights"></div>
+      <svg id="side" viewBox="0 0 200 190" role="img" aria-label="How the wand is held">
+        <path d="M10 150H190" stroke="#fff" stroke-width="3" opacity=".5"/>
+        <g id="stick"><path d="M50 150H128" stroke="#f7f5ee" stroke-width="13" stroke-linecap="round"/><circle cx="140" cy="150" r="21" fill="#f7f5ee"/><ellipse id="lean" cx="140" cy="150" rx="13" ry="13" fill="#2a2b28"/></g></svg></div>
+    <p id="says" role="status"></p>
+    <button class="b big" id="press">Press the wand's button</button>
+    <div class="row"><label for="pitch">Point up</label><input type="range" id="pitch" min="-90" max="90" value="0"><output id="o-pitch"></output></div>
+    <div class="row"><label for="roll">Lean</label><input type="range" id="roll" min="-90" max="90" value="0"><output id="o-roll"></output></div>
+    <div class="row"><label for="shake">Shake</label><input type="range" id="shake" min="0" max="100" value="0"><output id="o-shake"></output></div>
+    <div class="row"><label for="lux">Light</label><input type="range" id="lux" min="0" max="100" value="70"><output id="o-lux"></output></div>
+    <div class="bs"><button class="b" id="flat">Lay it flat</button><button class="b" id="up">Hold it upright</button><button class="b" id="sound" aria-pressed="false">Turn sound on</button></div>
+    <h2 style="margin-top:18px">Rules in the wand</h2>
+    <ul id="held"></ul>
+    <div class="bs"><button class="b" id="stop">Stop card</button><button class="b" id="off">Switch wand off</button></div>
+  </section>
+</main>
+<footer hidden><div>
+  <section><h2>Make something go wrong</h2>
+    <label><input type="checkbox" id="t-lose">Lose the next two answers from the board</label>
+    <label><input type="checkbox" id="t-off">Radio blocked: nothing gets through</label>
+    <label><input type="checkbox" id="t-noise">Jittery sensors</label>
+    <label><input type="checkbox" id="t-gone">Unplug the lower display</label>
+    <p>This page runs the wand's game and the board's own MicroPython code. The display times are 6 s for a full refresh and 0.3 s for a quick one. Copying the game on the first touch is only drawn here; the real copy has its own test.</p></section>
+  <section><h2>Radio messages</h2><ul id="log"></ul></section>
+</div></footer>
+<script id="data" type="application/json">/*DATA*/</script>
+<script type="module">
+/*MICROPYTHON*/
+
+const $ = id => document.getElementById(id);
+const data = JSON.parse($("data").textContent);
+const COPY_MS = 1800;                       // drawn only
+const fail = e => { $("load").hidden = false; $("load").textContent = "This page stopped: " + e.message; throw e; };
+const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+const mp = await loadMicroPython({
+  url: URL.createObjectURL(new Blob([bytes(data.wasm)], { type: "application/wasm" })),
+  heapsize: 4 << 20, stdout: s => console.log(s) }).catch(fail);
+mp.FS.writeFile("/hubtype.txt", "wand");
+mp.FS.mkdirTree("/app");
+for (const n in data.files) mp.FS.writeFile("/app/" + n, data.files[n]);
+mp.runPython(data.page);
+const py = n => mp.globals.get(n);
+const [step, pose, setLight, setSlide, setTag, setButton, turn, push, setEnds, trouble, launch, end, glass, icon] =
+  ["step", "pose", "set_light", "set_slide", "set_tag", "set_button", "turn", "push", "set_ends", "trouble", "launch", "end", "glass", "icon"].map(py);
+
+// ── the board ──
+const INK = [27, 28, 26], PAPER = [233, 232, 225];
+const paint = (cv, b64, w, h, clear) => {
+  const src = bytes(b64), im = new ImageData(w, h);
+  for (let i = 0; i < w * h; i++) {
+    const on = src[i >> 3] >> (7 - (i & 7)) & 1, c = on ? INK : PAPER;
+    im.data.set(c, i * 4); im.data[i * 4 + 3] = on || !clear ? 255 : 0;
+  }
+  cv.getContext("2d").putImageData(im, 0, 0);
+};
+const flood = (cv, on) => { const g = cv.getContext("2d"); g.fillStyle = `rgb(${on ? INK : PAPER})`; g.fillRect(0, 0, 792, 272); };
+const NAMES = {
+  in: ["light", "tilt", "pitch", "roll", "button", "shake", "open"],
+  out: ["number", "shape", "color", "bright", "note", "volume", "open"] };
+const SAY = { light: "light", tilt: "tilt", pitch: "pitch", roll: "roll", button: "button", shake: "shaking", open: "open place",
+  number: "how many lights", shape: "shape", color: "color", bright: "brightness", note: "note", volume: "loudness" };
+for (const p in NAMES) {
+  NAMES[p].forEach((n, k) => {
+    const b = document.createElement("button"), c = document.createElement("canvas");
+    b.setAttribute("aria-label", SAY[n]); c.width = c.height = 96;
+    paint(c, icon(p, n), 96, 96, true);
+    b.append(c); b.onclick = () => { $("s-" + p).value = k; slide(p); };
+    $("m-" + p).append(b);
+  });
+  $("s-" + p).oninput = () => slide(p);
+}
+function slide(p) {
+  const n = NAMES[p][$("s-" + p).value];
+  $("s-" + p).setAttribute("aria-valuetext", SAY[n]);
+  $("p-" + p).setAttribute("aria-label", "Display: " + SAY[n]);
+  setSlide(p, n);
+}
+slide("in"); slide("out");
+
+let angle = 0;
+const spin = d => { angle += d * 15; $("knob").firstChild.style.transform = `rotate(${angle}deg)`; turn(d); };
+$("k-l").onclick = () => spin(-1);
+$("k-r").onclick = () => spin(1);
+$("knob").onclick = () => push();
+$("knob").onwheel = e => { e.preventDefault(); spin(Math.sign(e.deltaY)); };
+for (const r of $("ends").querySelectorAll("input")) r.onchange = () => { setEnds(r.value); $("knobs").className = r.value === "knob" ? "" : "off"; };
+
+// ── holding things down; a quick click still counts as a short touch ──
+function hold(el, on, off, least) {
+  let at = 0, down = false;
+  const go = () => { if (!down) { down = true; at = performance.now(); on(); } };
+  const stop = () => { if (down) { down = false; setTimeout(() => { if (!down) off(); }, Math.max(0, least - performance.now() + at)); } };
+  el.onpointerdown = e => { el.setPointerCapture(e.pointerId); go(); };
+  el.onpointerup = el.onpointercancel = stop;
+  el.onkeydown = e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); go(); } };
+  el.onkeyup = el.onblur = stop;
+}
+let copying = 0, blocked = false;
+hold($("spot"), () => {
+  $("spot").className = "on";
+  if (now.running) setTag("getcode:ruleboard@rule1");
+  else if (!copying) copying = performance.now();
+}, () => { $("spot").className = ""; setTag(null); }, 500);
+hold($("press"), () => setButton(true), () => setButton(false), 120);
+hold($("stop"), () => setTag("stop"), () => setTag(null), 400);
+$("off").onclick = () => { copying = 0; end(); };
+
+// ── the wand ──
+const LED = [...Array(25)].map(() => $("face").appendChild(document.createElement("b")));
+const val = id => +$(id).value;
+function move() {
+  pose(val("pitch"), val("roll"), val("shake") / 100 * 3);
+  $("o-pitch").value = val("pitch") + "°"; $("o-roll").value = val("roll") + "°"; $("o-shake").value = val("shake") + "%";
+  $("stick").setAttribute("transform", `translate(0 -45) rotate(${-val("pitch")} 95 150)`);
+  $("lean").setAttribute("rx", 13 * Math.cos(val("roll") * Math.PI / 180) + 1);
+}
+for (const i of ["pitch", "roll", "shake"]) $(i).oninput = move;
+$("lux").oninput = () => { const l = 2 * 2 ** (val("lux") / 10); setLight(l); $("o-lux").value = Math.round(l) + " lx"; };
+$("flat").onclick = () => { $("pitch").value = 0; $("roll").value = 0; move(); };
+$("up").onclick = () => { $("pitch").value = 90; $("roll").value = 0; move(); };
+move(); $("lux").oninput();
+const tell = () => trouble($("t-off").checked, $("t-noise").checked, $("t-gone").checked);
+for (const i of ["t-off", "t-noise", "t-gone"]) $(i).onchange = tell;
+$("t-lose").onchange = () => { mp.runPython(`w.air.lose = ${$("t-lose").checked ? 2 : 0}`); };
+
+let ac, osc, gain;
+$("sound").onclick = () => {
+  if (!ac) { ac = new AudioContext(); osc = ac.createOscillator(); osc.type = "square"; gain = ac.createGain(); gain.gain.value = 0; osc.connect(gain).connect(ac.destination); osc.start(); }
+  const on = $("sound").getAttribute("aria-pressed") !== "true";
+  $("sound").setAttribute("aria-pressed", on); $("sound").textContent = on ? "Turn sound off" : "Turn sound on";
+};
+
+// ── every frame ──
+const now = { running: false };
+const seen = { in: "", out: "" };
+let last = performance.now(), told = "";
+const set = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+function frame(t) {
+  try {
+    if (copying && t - copying > COPY_MS) { copying = 0; if (!$("t-off").checked) launch(); }
+    const s = JSON.parse(step(Math.min(200, Math.max(0, t - last))));
+    last = t;
+    now.running = s.running;
+    for (const p in seen) {
+      const g = s.glass[p];
+      const beat = g.full >= 0 && g.full < 5400 ? 1 + (g.full / 600 | 0) % 2 : 0;
+      const k = g.n + "/" + beat;
+      if (k === seen[p]) continue;
+      seen[p] = k;
+      if (beat) flood($("p-" + p), beat === 1); else if (g.n) paint($("p-" + p), glass(p), 792, 272);
+    }
+    const lit = copying ? Math.min(25, (t - copying) / COPY_MS * 25) : 0;
+    LED.forEach((d, i) => {
+      let c = s.raw[i].map(v => v / s.mult / 130);
+      if (copying) c = (4 - (i / 5 | 0)) * 5 + i % 5 < lit ? [0, .15, .8] : [0, 0, 0];
+      const m = Math.max(...c);
+      const look = m > 0 ? `rgb(${c.map(v => Math.round(Math.min(255, 255 * (v / m) ** .6 * Math.min(1, .3 + .7 * m))))})` : "#2a2b28";
+      if (d.dataset.look === look) return;             // untouched lights cost no repaint
+      d.dataset.look = look;
+      d.style.background = look;
+      d.style.boxShadow = m > 0 ? `0 0 ${4 + 12 * Math.min(1.5, m)}px ${look}` : "none";
+    });
+    if (ac) { const on = s.duty && $("sound").getAttribute("aria-pressed") === "true"; if (on) osc.frequency.value = s.freq; gain.gain.setTargetAtTime(on ? .15 * s.duty / 32768 : 0, ac.currentTime, .01); }
+    const [r, g, b] = s.knob;
+    if ($("knob").dataset.look !== s.knob.join()) {
+      $("knob").dataset.look = s.knob.join();
+      $("knob").style.background = `rgb(${r},${g},${b})`;
+      $("knob").style.color = r + g + b > 330 ? "#111" : "#fff";
+    }
+    if ($("t-lose").checked && !s.lose) $("t-lose").checked = false;
+    set($("says"), copying ? "Copying the game into the wand." :
+      !s.running ? "The wand has no rules yet. Touch it to the board." :
+      s.asking ? "Asking the board for the rule." :
+      s.teach === 0 ? "It shows the first end. Hold the wand how that should be, then press its button." :
+      s.teach === 1 ? "Now the other end. Hold the wand the other way, then press its button." :
+      s.duty ? `Playing ${s.freq} Hz.` : s.held.length ? "The rules are running. Move the wand." : "No rule came. Touch the board again.");
+    const h = JSON.stringify([s.held, s.log]);
+    if (h !== told) {
+      told = h;
+      $("held").replaceChildren(...s.held.map(([i, o]) => Object.assign(document.createElement("li"), { textContent: `${SAY[i]} → ${SAY[o]}` })));
+      $("log").replaceChildren(...s.log.map(x => Object.assign(document.createElement("li"), { textContent: x })));
+    }
+  } catch (e) { fail(e); }
+  requestAnimationFrame(frame);
+}
+$("load").hidden = true;
+document.querySelector("main").hidden = document.querySelector("footer").hidden = false;
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
