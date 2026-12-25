@@ -110,4 +110,16 @@ async def test_runs_in_the_simulator(runtime):
     assert await until(rt, lambda: lit() == 25), lit()
     st.tap_nfc("stop")
     assert await until(rt, lambda: not rt.is_running())
-    assert rt.sim_state.pwm_duty == 0
+    # Waits, because the Simulator plays its own "tag read" beep about now.
+    assert await until(rt, lambda: rt.sim_state.pwm_duty == 0)
+
+
+def test_gather_makes_a_complete_folder_for_each_panel(tmp_path):
+    cmd = [sys.executable, os.path.join(ROOT, "gather.py"), str(tmp_path), "--ends", "knob"]
+    subprocess.run(cmd, check=True, capture_output=True)
+    for panel in ("in", "out"):
+        names = os.listdir(tmp_path / panel)
+        assert "main.py" in names and ("ruleboard_wand.py" in names) == (panel == "in")
+        text = (tmp_path / panel / "config.py").read_text()
+        assert f'\nPANEL = "{panel}"\n' in text and '\nENDS = "knob"\n' in text
+    assert subprocess.run(cmd, capture_output=True).returncode     # never overwrites
