@@ -11,7 +11,10 @@ white and meows, and the count starts again.
 - **Splat actions used:** `turnred turngreen turnblue turnwhite cat`. Only the Splat's lights; no
   companion `leds`. No notes: on hardware a held note droned and `pad.off()` did not reliably stop
   it, so the game uses only the short "cat" sound, as the companion firmware does.
-- The wand repeats the color once a second, so a late companion catches up.
+- **Who decides:** one wand. It repeats the color, the press count and the number of wins every
+  500 ms; the other wands and the Splats copy them, so a late companion catches up. If it goes quiet
+  for 4 s, another wand takes over. A card tapped on another wand is repeated until the color shows.
+- **Lost messages:** a Splat sends its total presses, not "one press", and repeats it for 2 s.
 
 ## Teacher steps
 1. Start Splat Colors.

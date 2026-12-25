@@ -11,6 +11,8 @@ card on a wand moves that story on one picture, bright; the other display dims.
   echo each other's address back; the display with the lower radio address is Day, the other is
   Night (settles within about 2 s of start). A display alone is Day. Uses only icons in
   `defaultIcons.js`: `sun chicken flower butterfly moon owl bat star`.
+- **Lost messages:** a wand sends each pick 7 times in about 2 s, with a number, so the displays
+  count it once.
 
 ## Teacher steps
 1. Start Day and Night.
