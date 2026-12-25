@@ -45,12 +45,15 @@ BOX_DIR = "TeacherTools/BroadcastBox/BBoxFirmware"
 WAND_DIR = "Wand Module"
 BCAST = b"\xff" * 6
 
-# Time the real drivers take that no sleep in the firmware shows.
-NFC_EXTRA_MS = 20       # PN532 command, ack and 10 ms ready-poll granularity
-ACCEL_MS = 1            # one I2C register read
+# Time a pass takes beyond the sleeps in the firmware. Set from the 2026-11-18
+# bench log: two report copies are 0.21 s apart from a sleeping wand (two
+# passes of 100 ms plus ACCEL_MS) and 0.49-0.53 s from an awake one (one pass
+# of 450 ms plus NFC_EXTRA_MS). Each wand draws its own value.
+ACCEL_MS = (4, 12)
+NFC_EXTRA_MS = (25, 60)
 LED_MS = 1              # NeoPixel write
-HUB_WORK_MS = 6         # screen, touch and NFC work per hub loop
-AWAKE_WORK_MS = 0       # extra per idle NFC pass; set from the bench log
+HUB_WORK_MS = 6         # guess: screen and touch work per hub loop
+NFC_CMD_MS = 20         # guess: one PN532 command with a card present
 
 
 class _Kill(BaseException):
@@ -686,7 +689,8 @@ class Wand(Device):
         if device:
             with open(self.path("device.json"), "w") as f:
                 f.write(json.dumps(device))
-        self.nfc_passes = 0
+        self.accel_ms = self.rng.uniform(*ACCEL_MS)
+        self.nfc_extra_ms = self.rng.uniform(*NFC_EXTRA_MS)
 
     def _drivers(self):
         d, k = self, self.k
@@ -696,22 +700,21 @@ class Wand(Device):
                 pass
 
             def begin(self):
-                k.wait(NFC_EXTRA_MS)
+                k.wait(NFC_CMD_MS)
                 return 0x32, 1, 6
 
             def power_down(self):
                 k.wait(5)
 
             def read_passive_target(self, baud=0, timeout=500):
-                d.nfc_passes += 1
                 if d.card is None:
-                    k.wait(timeout + NFC_EXTRA_MS + (AWAKE_WORK_MS if timeout == 250 else 0))
+                    k.wait(timeout + d.nfc_extra_ms)
                     return None
-                k.wait(NFC_EXTRA_MS)
+                k.wait(NFC_CMD_MS)
                 return {"uid": b"\x04\x01\x02\x03", "uid_hex": "04010203", "sak": 0}
 
             def ntag_read_page(self, page):
-                k.wait(NFC_EXTRA_MS)
+                k.wait(NFC_CMD_MS)
                 if d.card is None:
                     raise RuntimeError("card gone")
                 return ndef_pages(d.card)[(page - 4) * 4:(page - 3) * 4]
@@ -721,7 +724,7 @@ class Wand(Device):
                 pass
 
             def read(self):
-                k.wait(ACCEL_MS)
+                k.wait(d.accel_ms)
                 if d.moving:
                     return tuple(d.rng.uniform(0.6, 1.2) for _ in range(3))
                 return 0.0, 0.0, 1.0
