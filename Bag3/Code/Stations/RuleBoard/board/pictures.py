@@ -131,12 +131,16 @@ def _roll(fb, x, y, r, f):
 
 
 def _button(fb, x, y, r, f):
+    """A hand with one finger out, above the button or pushing it down."""
     down = r * 0.22 if f else 0
-    fb.fill_rect(x - r, int(y + r * 0.6), 2 * r, r // 3, 1)
-    fb.fill_rect(int(x - r * 0.5), int(y + r * 0.2 + down), r, int(r * 0.42 - down), 1)
-    tip = y + r * 0.2 + down - (4 if f else r * 0.45)
-    _line(fb, x, tip - r * 0.75, x, tip - r * 0.1, r * 0.3)      # a finger
-    _disc(fb, x, tip - r * 0.12, r * 0.15)
+    fb.fill_rect(x - r, int(y + r * 0.66), 2 * r, int(r * 0.3), 1)
+    fb.fill_rect(int(x - r * 0.5), int(y + r * 0.28 + down), r, int(r * 0.4 - down), 1)
+    tip = y + r * 0.28 + down - (3 if f else r * 0.3)
+    _line(fb, x - r * 0.2, tip - r * 0.6, x - r * 0.2, tip - r * 0.13, r * 0.26)
+    _disc(fb, x - r * 0.2, tip - r * 0.13, r * 0.13)
+    for k in range(4):                  # the other fingers, curled up
+        _disc(fb, x - r * 0.2 + k * r * 0.2, tip - r * 0.55, r * 0.13)
+    fb.fill_rect(int(x - r * 0.33), int(tip - r * 0.95), int(r * 0.86), int(r * 0.4), 1)
 
 
 def _shake(fb, x, y, r, f):
@@ -200,20 +204,24 @@ def _bulb(fb, x, y, r, v):
                   x + c * far, y - r * 0.05 + s * far, max(3, r // 12))
 
 
+def _tune(fb, x, y, r):
+    """A music note, its head at x, y."""
+    _disc(fb, x, y, r * 0.3)
+    _line(fb, x + r * 0.24, y, x + r * 0.24, y - r, max(3, r * 0.13))
+    _line(fb, x + r * 0.2, y - r * 0.93, x + r * 0.62, y - r * 0.6, max(3, r * 0.2))
+
+
 def _note(fb, x, y, r, v):
-    """Stairs up to the note; a higher note sits on a higher stair."""
-    for k in range(8):
-        h = r * (0.2 + 0.13 * k)
-        w = r * 0.22
-        px, py = int(x - r * 0.9 + k * w), int(y + r - h)
-        if k == v - 1:
-            fb.fill_rect(px, py, int(w) - 1, int(h), 1)
-            _disc(fb, px + w / 2, py - r * 0.16, r * 0.14)
-            _line(fb, px + w * 0.95, py - r * 0.16, px + w * 0.95, py - r * 0.72, max(3, r // 16))
-        else:
-            fb.rect(px, py, int(w) - 1, int(h), 1)
+    """A music note on stairs; a higher note stands on a higher stair."""
     if not v:
-        _line(fb, x - r * 0.8, y - r * 0.8, x + r * 0.8, y + r * 0.8, max(4, r // 9))
+        _tune(fb, x - r * 0.1, y + r * 0.45, r * 1.2)
+        _line(fb, x - r * 0.8, y - r * 0.8, x + r * 0.8, y + r * 0.8, max(4, r // 7))
+        return
+    w = r * 0.24
+    for k in range(8):
+        h = r * (0.12 + 0.12 * k)
+        fb.fill_rect(int(x - r + k * w), int(y + r - h), int(w) + 1, int(h), 1)
+    _tune(fb, x - r + (v - 0.5) * w, y + r * (0.68 - 0.12 * (v - 1)), r * 0.65)
 
 
 def _speaker(fb, x, y, r, v):
@@ -230,11 +238,11 @@ def _speaker(fb, x, y, r, v):
 # ── a thing for each color: apple, carrot, banana, leaf, drop, grapes ──
 
 def _apple(fb, x, y, r):
-    _disc(fb, x - r * 0.3, y + r * 0.12, r * 0.55)
-    _disc(fb, x + r * 0.3, y + r * 0.12, r * 0.55)
-    _disc(fb, x, y + r * 0.35, r * 0.5)
-    _line(fb, x, y - r * 0.25, x + r * 0.12, y - r * 0.8, max(3, r // 9))
-    _disc(fb, x - r * 0.42, y - r * 0.08, r * 0.1, 0)
+    for d in (-1, 1):
+        fb.ellipse(int(x + d * r * 0.27), int(y + r * 0.22), int(r * 0.5), int(r * 0.6), 1, True)
+    _line(fb, x, y - r * 0.2, x + r * 0.08, y - r * 0.75, max(3, r // 9))
+    fb.ellipse(int(x + r * 0.36), int(y - r * 0.6), int(r * 0.26), int(r * 0.13), 1, True)   # its leaf
+    _disc(fb, x - r * 0.42, y - r * 0.02, r * 0.1, 0)
 
 
 def _carrot(fb, x, y, r):

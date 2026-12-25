@@ -76,6 +76,8 @@ def icon(panel, name):
             fb.fill_rect(80, k, 4, 12, 1)
     elif panel == "in":
         pictures._INPUT[name](fb, 48, 48, 38, 0.6 if name in ("tilt", "pitch") else 0.8)
+    elif name == "note":
+        pictures._tune(fb, 38, 66, 52)
     else:
         a, b = START["go"][name]
         pictures._output(fb, 48, 48, 40, name, a, b, 0.5 if name == "color" else 0.7)
