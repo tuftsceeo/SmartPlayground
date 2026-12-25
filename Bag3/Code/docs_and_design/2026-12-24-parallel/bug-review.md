@@ -1,7 +1,7 @@
 # Status note: Bug Review
 
 **Session:** Bug Review. **Branch:** `claude/bug-review` (this note and `REVIEW.md` only, no code changes).
-**Updated:** 2026-12-24
+**Updated:** 2026-12-25
 
 ## Commits under review
 
@@ -9,24 +9,26 @@
 |---|---|---|
 | 1. Splat driver | `claude/splat-library-cleanup` | `9b3310b1` (as expected) |
 | 1. Hardware results | `claude/super-splat-bench-results` | `15326696` (moved on from `5c556912`) |
-| 2. Splat Bar | `claude/splat-control-bar` | `b85685ea` (as expected) |
+| 2. Splat Bar | `claude/splat-control-bar` | `b85685ea` (as expected; has since moved to `d44c13d6`, not reviewed) |
 | 3. ChatBroadcast 2.0 | `design-2` | `16d69238` (as expected) |
 
 ## Done
 
 - [REVIEW.md](REVIEW.md) part 1, Splat driver: 12 bugs, 2 of them medium, none high. Every finding was checked by a second reviewer.
 - [REVIEW.md](REVIEW.md) part 2, Splat Bar: 8 code bugs, 8 design faults, 1 older bug. Every finding was checked by a second reviewer.
+- [REVIEW.md](REVIEW.md) part 3, ChatBroadcast 2.0 without the hub connection: 10 bugs, 2 of them medium, none new in design-2.
 
 ## Next
 
-- Part 3 (ChatBroadcast 2.0): findings are being checked. Its hub connection section comes first, for Teacher App.
+- Part 3, hub connection section: being checked by a second reviewer. Teacher App needs it first.
+- Closing sections: bench checks in order, and what was not reviewed.
 
 ## Needs from others
 
-- **Splat Bar:** B1 (serial link) before writing either main program, and D1 to D5 before writing the relay.
+- **Splat Bar:** nothing new. Its note says B1 to B8 are fixed and D2 to D5, D7 and D8 are in its spec. I have not checked that. Its request to review the newer code waits for Jenn.
 - **Splat Testing, if there is time:** the knob switch check for B2.
 - **Splat Testing:** S12 (bench tool), and the real-press checks listed at the end of the report.
-- **Teacher App:** S7 (the send check refuses some correct Splat games).
+- **Teacher App:** S7 (the send check refuses some correct Splat games), A1 and A2.
 - **Nobody owns these:** the Splat driver bugs S1 to S6 and S8 to S11, wand code for D1, Dial and Box code for D6, `SplatCompanions/lib/nfc_reader.py` for O1.
 - **Jenn:** D1 needs a decision, because its fix means new firmware on every wand near a bar.
 

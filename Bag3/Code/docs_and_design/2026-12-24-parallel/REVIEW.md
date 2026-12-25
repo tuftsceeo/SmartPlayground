@@ -6,9 +6,11 @@
 |---|---|---|
 | 1. Splat driver | `claude/splat-library-cleanup` `9b3310b1`, results `claude/super-splat-bench-results` `15326696` | **ready** |
 | 2. Splat Bar | `claude/splat-control-bar` `b85685ea` | **ready** |
-| 3. ChatBroadcast 2.0 | `design-2` `16d69238` | in progress |
+| 3. ChatBroadcast 2.0 | `design-2` `16d69238` | hub section being checked, rest **ready** |
 
-**Branches that moved during the review:** only the bench results, `5c556912` to `128c839f` to `15326696`.
+**Branches that moved during the review:**
+- **Bench results:** `5c556912` to `128c839f` to `15326696`, which is the commit reviewed.
+- **Splat Bar:** `b85685ea` to `d44c13d6`, after Part 2 was published. Its note says B1 to B8 are fixed. **I have not checked those fixes or its new code** (`lib/bar_splats.py`, `bench/`, the new knob filter).
 
 **Labels**
 - **REPRODUCED:** the real code failed in a throwaway test off-device.
@@ -210,3 +212,43 @@ The main programs of both boards and the relay do not exist yet, so nobody meets
 - **Checked and fine:** message checksums, resync and ordering on a clean wire, LED current limit and color order, knob counter wrap, I2C addresses, pins, firmware option names, and both games in 120 rougher runs with 1 to 12 Splats.
 - **Not reviewed, because it does not exist:** boot order, memory before the radio starts, watchdog feeding during slow work, and which code owns the I2C bus.
 - **Not checked:** a full firmware build, real radio timing, real switch bounce, and Bag2 wands near a bar.
+
+---
+
+## Part 3. ChatBroadcast 2.0
+
+Paths are in `Bag3/Code/ChatBroadcast/` unless a longer one is given. **Owner: Teacher App**, unless named.
+
+### Hub connection (Teacher App: read this first)
+
+Still being checked by a second reviewer. It will replace this line.
+
+### Rest of the app
+
+**None of these is new in design-2.** All were in the app before it, so they do not argue against merging it. Each was run in the real page in Chromium with a fake hub and fake AI replies.
+
+**A1. MEDIUM, older, REPRODUCED. Send works while the second device's file is missing.** `js/app.js:3209-3222`, `:4235-4241`, `:4257-4265`
+- **Seen by a teacher:** "Sent!", but the display or Splat has no game, and nothing says a part is missing.
+- **Trigger:** a game with two devices. The chat writes one file per reply. Press Send while the second one is still being written, or after that second request failed with "Network error".
+- **Partly guarded:** if the wand sends messages to the display, Send is refused. The reason it gives ("use the same message type in every file") is misleading, because the display file was never written. Knowledge Sync says it has corrected that message on its branch.
+- **Smallest fix:** turn Send off while a reply is on its way. If the second request fails, remember it, say "The display part was not written", and refuse Send until it is there.
+
+**A2. MEDIUM, older, REPRODUCED. Refreshing or closing the page loses unsaved work without asking.** No `beforeunload` handler exists.
+- **Seen by a teacher:** the game, the chat and the typed text are gone.
+- **Trigger:** make a game, do not save it, press refresh.
+- **Smallest fix:** let the browser ask first, using the same test as `confirmUnsavedWork()` (`js/app.js:1661-1670`), and also while a reply is on its way.
+
+| ID | Label | What a teacher sees and when | Where | Smallest fix |
+|---|---|---|---|---|
+| A3 | LOW, older, REPRODUCED | "See the code" on an old wand answer overwrites the display's file, if the display is the device showing. Send is then refused. The back arrow restores it. | `js/app.js:351-352`, `js/markdown.js:49` | Pass the device of that code block to `setCode` and `saveVersion` |
+| A4 | LOW, older, REPRODUCED | "Save & Continue" while a reply is on its way saves the old version. The new answer is lost once another game is opened. | `js/app.js:1683-1693` | Cancel the reply and say the change was not made |
+| A5 | LOW, older, REPRODUCED | Wi-Fi drops during a reply: half-written code stays in the chat above "Network error". | `js/app.js:4235-4241` | Remove the half message, as the other error paths do |
+| A6 | LOW, older, REPRODUCED | A reply cut short without an error counts as complete. Half a game can be sent. Rare. | `js/app.js:4115` | Treat a missing stop reason like "too long" |
+| A7 | LOW, older, REPRODUCED | Save does nothing and says nothing when the browser's storage is full. This takes hundreds of games. | `js/library.js:17`, `js/app.js:1800` | Catch the error and show a message |
+| A8 | LOW, older, REPRODUCED | A game with only a display file says it needs a wand. | `js/app.js:3227` | Use `isRunnableCode()` there |
+| A9 | LOW, older, REPRODUCED | Home during the guided questions drops the answers without asking. | `js/app.js:1628-1634` | Count running questions as unsaved work |
+| A10 | LOW, older, REPRODUCED for the first two | A slow outside host leaves part of the page waiting with no message. Google Fonts: a blank page for 30 s or more (`index.html:7`). GitHub: the Unlock button does nothing (`js/app.js:296-298`). READ ONLY by the second reviewer: Icons tab, simulator and a stalled chat request. | as listed | Load the fonts without blocking; make Unlock work, or say "Loading", before the download ends |
+
+**A10 depends on the school network.** A host that is refused quickly does no harm; only one that never answers does. Raise it if a school is known to drop these requests.
+
+**Tests:** 22 ChatBroadcast scripts and the Simulator smoke test pass, and the three drift checks are clean. **Too kind:** the fake answers every outside host at once and always sends whole replies, so A1, A5, A6 and A10 can never show up.
