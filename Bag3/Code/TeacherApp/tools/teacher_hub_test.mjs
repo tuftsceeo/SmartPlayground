@@ -378,7 +378,7 @@ await t("make tags: list, pick, every step, then All done", {}, async (app, page
     assert.deepEqual(await foot(page), ["Done"]);
     assert.equal(await tagIs(app, 1, "failed"), "GO");
     await says(page, ".tm-line", "Didn't work.");
-    assert.deepEqual(await foot(page), ["Try again", "Done"]);
+    assert.deepEqual(await foot(page), ["Try again", "Next", "Done"]);
     await page.click('[data-act="again"]');
     await tagIs(app, 2, "written");
     await says(page, ".tm-line", "Written ✓");
@@ -396,12 +396,15 @@ await t("make tags: list, pick, every step, then All done", {}, async (app, page
     await says(page, "#tm-title", "All done");
     assert.deepEqual(await closing(page), ["GO Written ✓", "FREEZE Written ✓"]);
     assert.deepEqual(await foot(page), ["Start again", "Done"]);
-    // One tag again, which fails at first.
+    // One tag again, which fails: not "All done" any more.
     await page.focus('[data-tag="GO"]');
     await page.keyboard.press("Enter");
     assert.equal(await page.innerText("#tm-title"), "Tag 1 of 2");
     await tagIs(app, 5, "failed");
-    await page.click('[data-act="again"]');
+    await page.click('[data-act="next"]');
+    await says(page, "#tm-title", "1 of 2 written");
+    assert.deepEqual(await closing(page), ["GO Not written", "FREEZE Written ✓"]);
+    await page.click('[data-tag="GO"]');
     await tagIs(app, 6, "written");
     await page.click('[data-act="next"]');
     await says(page, "#tm-title", "All done");
@@ -562,6 +565,11 @@ for (const [width, height] of [[390, 844], [820, 600], [820, 1180], [1440, 600],
         await page.click('[data-game="game_0"]');
         await check("tagmaker-overlay", "tags-pick");
         await page.click('[data-act="start"]');
+        await tagIs(app, 1, "failed");
+        await says(page, ".tm-line", "Didn't work.");
+        const tops = await page.locator("#tm-foot button").evaluateAll((b) => b.map((x) => Math.round(x.getBoundingClientRect().top)));
+        assert.equal(tops.length, 3);
+        assert.equal(new Set(tops).size, 1, "Try again, Next and Done on one line");
         await tagIs(app, 1, "written");
         await says(page, ".tm-line", "Written ✓");
         await check("tagmaker-overlay", "tags-step");

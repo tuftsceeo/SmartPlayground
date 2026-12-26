@@ -200,7 +200,9 @@ export function stepText(tm) {
 
 /** Buttons for the step screen: [{act, text, primary}]. */
 export function stepButtons(tm) {
-  if (tm.step === "failed") return [{ act: "again", text: "Try again", primary: true }, { act: "done", text: "Done" }];
+  if (tm.step === "failed") {
+    return [{ act: "again", text: "Try again", primary: true }, { act: "next", text: "Next" }, { act: "done", text: "Done" }];
+  }
   if (tm.mode === "emulate") return [{ act: "next", text: "Next", primary: true }, { act: "done", text: "Done" }];
   if (tm.step === "written") {
     return [{ act: "next", text: "Next", primary: true }, { act: "again", text: "Again" }, { act: "done", text: "Done" }];

@@ -134,12 +134,12 @@ try {
     assert.deepEqual(await foot(), ["Next", "Again", "Done"]);
   });
   await shot("3-written");
-  await step("Next: Play; failed shows Try again", async () => {
+  await step("Next: Play; failed shows Try again and Next", async () => {
     await page.locator('#tm-foot [data-act="next"]').click();
     assert.equal(await page.locator(".tm-label").innerText(), "Play");
     await page.evaluate(() => window.device.emit({ type: "tag_write", label: "Play", state: "failed", why: "verify" }));
     assert.equal(await page.locator(".tm-line").innerText(), "Didn't work.");
-    assert.deepEqual(await foot(), ["Try again", "Done"]);
+    assert.deepEqual(await foot(), ["Try again", "Next", "Done"]);
   });
   await shot("4-failed");
   await step("Done sends tags.cancel and closes", async () => {

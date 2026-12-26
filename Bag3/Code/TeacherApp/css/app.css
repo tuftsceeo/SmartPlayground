@@ -2349,6 +2349,8 @@ body:not(.ui-advanced) .adv-only { display: none !important; }
 .tm-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
 .tm-single .tm-foot { justify-content: center; }
 .tm-foot:empty { display: none; }
+/* Try again, Next and Done stay on one line on a phone. */
+@media (max-width: 420px) { .tm-single .tm-foot { gap: 8px; } .tm-single .tm-foot button { padding-inline: 16px; } }
 .tm-foot button.btn-primary, .tm-foot button.btn-secondary { width: auto; }
 @media (max-height: 640px) {
     #tm-pic { height: 56px; }
