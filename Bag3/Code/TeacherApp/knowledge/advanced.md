@@ -9,7 +9,9 @@ for testing and debugging. It adds to the rules above; it does not remove any of
   here. Complete-file code blocks with `[DEVICE:]` markers are still required, because every fenced
   block still replaces the editor contents.
 - **Serial output.** When the user pastes serial output from a device, read it closely: `[FAIL]`,
-  `[ERR]` and `Traceback` lines name the failing file and line. Explain the cause, then give the
+  `[ERR]` and `Traceback` lines from a wand, display or Splat Companion name the failing file and line.
+  `[ENX] rejected: … does not compile` means a game arrived with a syntax error or was too big. The teacher
+  hub prints only `# …` lines. Explain the cause, then give the
   corrected complete game file.
 - **Device facts beyond this knowledge base.** You may use general MicroPython and ESP32 knowledge,
   but say clearly when something is not verified on these devices. Firmware and library files
