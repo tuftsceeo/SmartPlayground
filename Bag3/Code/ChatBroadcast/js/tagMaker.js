@@ -3,14 +3,17 @@
  *
  * The teacher picks a game the controller holds, ticks which of its tags to
  * make, then steps through them one by one with Next. After the last tag comes
- * the closing page: which tags were written (or shown), start the set again, or
- * pick one tag, make it and come back. Wire contract (fixed in
+ * the closing page: "All tags done" or the count, with Done and Write more.
+ * Write more is a page of its own to tick the tags to make next. The app says
+ * which tag is written at every step; the only thing done at the hub is
+ * touching a tag to it. Wire contract (fixed in
  * docs_and_design/2026-12-demo/demo-plan.md):
  *   {"cmd":"tags.games"} → {games:[{slug, name, tags:[{label, text}]}], mode:"write"|"emulate"}
  *   {"cmd":"tags.write", label, text} → ok, then events
  *     {"type":"tag_write", label, state:"waiting"|"written"|"failed"|"showing", why?}
  *   {"cmd":"tags.cancel"} → ok; the controller goes home and serves again.
- * Done and close always send tags.cancel.
+ * tags.cancel goes out before the closing page shows, since a failed or shown
+ * tag leaves the hub waiting, and on Done or close if it has not already.
  *
  * TagMaker is DOM-free (tools/tag_maker_test.mjs); TagMakerOverlay paints it
  * into #tagmaker-overlay (tools/tag_maker_screens.mjs).
@@ -23,9 +26,11 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({
 
 /**
  * Stages: "loading" → "games" (pick one) → "pick" (tick tags) → "step"
- * (one tag at a time) → "done" (the closing page). `step` is null before any
- * write, else "waiting" | "written" | "failed" | "showing". `worked` holds the
- * labels whose latest try was written (write mode) or shown (emulate mode).
+ * (one tag at a time) → "done" (the closing page) → "more" (tick tags again)
+ * → "step". `step` is null before any write, else "waiting" | "written" |
+ * "failed" | "showing". `asked` holds the labels started on since the game was
+ * picked, `worked` those whose latest try was written (write mode) or shown
+ * (emulate mode).
  */
 export class TagMaker {
   constructor(device, onChange = () => {}) {
@@ -40,8 +45,9 @@ export class TagMaker {
     this.i = 0;
     this.step = null;
     this.why = null;
+    this.asked = new Set();
     this.worked = new Set();
-    this.single = false;      // one tag picked on the closing page
+    this.idle = false;        // tags.cancel went out after the last tags.write
     this.error = null;
     this._off = device?.on?.("tag_write", (o) => this.onEvent(o)) || null;
   }
@@ -51,11 +57,11 @@ export class TagMaker {
   }
 
   get last() {
-    return this.single || this.i >= this.steps.length - 1;
+    return this.i >= this.steps.length - 1;
   }
 
   get allWorked() {
-    return this.steps.every((t) => this.worked.has(t.label));
+    return this.worked.size === this.asked.size;
   }
 
   _changed() {
@@ -84,6 +90,8 @@ export class TagMaker {
     this.game = this.games.find((g) => g.slug === slug) || null;
     if (!this.game) return;
     this.chosen = new Set((this.game.tags || []).map((t) => t.label));
+    this.asked.clear();
+    this.worked.clear();
     this.stage = "pick";
     this._changed();
   }
@@ -94,29 +102,29 @@ export class TagMaker {
     this._changed();
   }
 
-  /** Back from the tag list to the game list. */
+  /** From the closing page: tick what to make next; what did not work is ticked. */
+  more() {
+    if (this.stage !== "done") return;
+    this.chosen = new Set([...this.asked].filter((label) => !this.worked.has(label)));
+    this.stage = "more";
+    this._changed();
+  }
+
+  /** Back from the tag list to the game list, or from Write more to the closing page. */
   back() {
-    this.game = null;
-    this.stage = "games";
+    if (this.stage === "more") this.stage = "done";
+    else {
+      this.game = null;
+      this.stage = "games";
+    }
     this._changed();
   }
 
   async begin() {
     this.steps = (this.game?.tags || []).filter((t) => this.chosen.has(t.label));
     if (!this.steps.length) return;
-    this.worked.clear();
-    this.single = false;
+    for (const t of this.steps) this.asked.add(t.label);
     this.i = 0;
-    this.stage = "step";
-    await this._write();
-  }
-
-  /** One tag from the closing page; Next then comes back to it. */
-  async pickTag(label) {
-    const i = this.steps.findIndex((t) => t.label === label);
-    if (this.stage !== "done" || i < 0) return;
-    this.single = true;
-    this.i = i;
     this.stage = "step";
     await this._write();
   }
@@ -126,6 +134,7 @@ export class TagMaker {
     if (!t) return;
     this.step = "waiting";
     this.why = null;
+    this.idle = false;
     this._changed();
     try {
       await this.device.sendCmd({ cmd: "tags.write", label: t.label, text: t.text });
@@ -167,22 +176,31 @@ export class TagMaker {
     if (this.last) {
       this.stage = "done";
       this.step = null;
+      const quiet = this._cancel();
       this._changed();
+      await quiet;
       return;
     }
     this.i += 1;
     await this._write();
   }
 
-  /** Done or close: always tags.cancel, so the controller serves again. */
-  async finish() {
-    if (this._off) { this._off(); this._off = null; }
-    this.stage = "closed";
+  /** The controller stops waiting for a tag and serves again. */
+  async _cancel() {
+    if (this.idle) return;
+    this.idle = true;
     try {
       await this.device.sendCmd({ cmd: "tags.cancel" });
     } catch {
-      // the controller may be gone; nothing to undo here
+      this.idle = false;      // it may be gone; Done or close asks once more
     }
+  }
+
+  /** Done or close. */
+  async finish() {
+    if (this._off) { this._off(); this._off = null; }
+    this.stage = "closed";
+    await this._cancel();
   }
 }
 
@@ -210,18 +228,13 @@ export function stepButtons(tm) {
   return [{ act: "done", text: "Done" }];
 }
 
-/** The closing page: {title, line, tags: [{label, ok, text}]}. */
+/** The closing page, and the name of its way on: {title, line, more}. */
 export function doneText(tm) {
   const word = tm.mode === "emulate" ? "shown" : "written";
-  const tags = tm.steps.map(({ label }) => {
-    const ok = tm.worked.has(label);
-    return { label, ok, text: ok ? `${word[0].toUpperCase()}${word.slice(1)} ✓` : `Not ${word}` };
-  });
-  return {
-    title: tm.allWorked ? "All done" : `${tags.filter((t) => t.ok).length} of ${tags.length} ${word}`,
-    line: `Tap a tag to ${tm.mode === "emulate" ? "show" : "write"} it again.`,
-    tags,
-  };
+  const more = tm.mode === "emulate" ? "Show more" : "Write more";
+  if (tm.allWorked) return { title: "All tags done", line: "", more };
+  const missing = [...tm.asked].filter((label) => !tm.worked.has(label));
+  return { title: `${tm.worked.size} of ${tm.asked.size} tags ${word}`, line: `Not ${word}: ${missing.join(", ")}`, more };
 }
 
 /** DOM painter for #tagmaker-overlay. `app` supplies `device`. */
@@ -263,10 +276,10 @@ export class TagMakerOverlay {
     const b = e.target.closest("button, input");
     if (!b) return;
     if (b.dataset.game) tm.pickGame(b.dataset.game);
-    else if (b.dataset.tag) tm.pickTag(b.dataset.tag);
     else if (b.matches("input.tm-check")) tm.toggleTag(b.dataset.label, b.checked);
     else if (b.dataset.act === "start") tm.begin();
     else if (b.dataset.act === "back") tm.back();
+    else if (b.dataset.act === "more") tm.more();
     else if (b.dataset.act === "again") tm.again();
     else if (b.dataset.act === "next") tm.next();
     else if (b.dataset.act === "done") this.close();
@@ -277,7 +290,7 @@ export class TagMakerOverlay {
     const card = this.el("tagmaker-overlay").querySelector(".overlay-card");
     const on = document.activeElement;
     const had = card.contains(on);
-    const attr = ["data-label", "data-game", "data-tag", "data-act"].find((a) => on?.hasAttribute(a));
+    const attr = ["data-label", "data-game", "data-act"].find((a) => on?.hasAttribute(a));
     const same = attr && `[${attr}="${CSS.escape(on.getAttribute(attr))}"]`;
     const top = card.querySelector(".tm-tags")?.scrollTop || 0;
     this._paint();
@@ -299,7 +312,8 @@ export class TagMakerOverlay {
     const single = tm.stage === "step" || tm.stage === "done";
     body.closest(".overlay-card").classList.toggle("tm-single", single);
     body.setAttribute("aria-live", single ? "polite" : "off");
-    pic.classList.toggle("hidden", tm.stage !== "pick");
+    const picking = tm.stage === "pick" || tm.stage === "more";
+    pic.classList.toggle("hidden", !picking);
     const btn = (b) => `<button type="button" class="${b.primary ? "btn-primary" : "btn-secondary"}" data-act="${b.act}">${esc(b.text)}</button>`;
     if (tm.stage === "loading") {
       title.textContent = "Make tags";
@@ -313,8 +327,8 @@ export class TagMakerOverlay {
           + `${iconSvg("nfcCard", { size: 18 })}<b>${esc(g.name || g.slug)}</b>`
           + `<span>${(g.tags || []).length}</span></button>`).join("")}</div>`;
       foot.innerHTML = btn({ act: "done", text: "Close" });
-    } else if (tm.stage === "pick") {
-      title.textContent = tm.game.name || tm.game.slug;
+    } else if (picking) {
+      title.textContent = tm.stage === "more" ? doneText(tm).more : tm.game.name || tm.game.slug;
       // The drawn tags say GO, FREEZE, DANCE, RESET: right for that game only.
       pic.src = `assets/characters/${tm.game.slug === "freeze_dance" ? "freeze-dance-tags" : "wand-with-two-tags"}.png`;
       body.innerHTML = `<p>Which tags?</p><div class="tm-tags">`
@@ -335,11 +349,8 @@ export class TagMakerOverlay {
       const done = doneText(tm);
       title.textContent = done.title;
       body.innerHTML = (tm.allWorked ? `<span class="tm-glyph">${iconSvg("circle-check", { size: 56, strokeWidth: 1.6 })}</span>` : "")
-        + `<p>${esc(done.line)}</p><div class="tm-games">`
-        + done.tags.map((t) => `<button type="button" class="tm-game${t.ok ? " tm-ok" : ""}" data-tag="${esc(t.label)}">`
-          + `${iconSvg("nfcCard", { size: 18 })}<b>${esc(t.label)}</b><span>${esc(t.text)}</span></button>`).join("")
-        + `</div>`;
-      foot.innerHTML = btn({ act: "start", text: "Start again" }) + btn({ act: "done", text: "Done", primary: true });
+        + (done.line ? `<p class="tm-missing">${esc(done.line)}</p>` : "");
+      foot.innerHTML = btn({ act: "more", text: done.more }) + btn({ act: "done", text: "Done", primary: true });
     }
   }
 }

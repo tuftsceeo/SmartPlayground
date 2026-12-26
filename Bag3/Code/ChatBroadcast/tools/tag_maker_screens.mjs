@@ -156,8 +156,8 @@ try {
     assert.deepEqual(await foot(), ["Next", "Done"]);
     await shot("5-emulate");
     await page.locator('#tm-foot [data-act="next"]').click();
-    assert.equal(await page.locator("#tm-title").innerText(), "All done");
-    assert.deepEqual(await foot(), ["Start again", "Done"]);
+    assert.equal(await page.locator("#tm-title").innerText(), "All tags done");
+    assert.deepEqual(await foot(), ["Show more", "Done"]);
     await shot("6-all-done");
     await page.locator("#btn-tm-close-x").click();
     assert.deepEqual(await sent(), ["tags.games", "tags.write", "tags.cancel"]);

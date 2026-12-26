@@ -2249,9 +2249,7 @@ body:not(.ui-advanced) .adv-only { display: none !important; }
 .tm-game svg { flex: none; color: var(--sky-ink); }
 .tm-game b { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .tm-game span { font: 800 14px/18px var(--font-body); color: var(--ink-soft); }
-/* Closing page: each tag and how it went. */
-.tm-game[data-tag] span { flex: none; color: var(--orange-deep); }
-.tm-game.tm-ok span { color: var(--mint-deep); }
+.tm-missing { overflow-wrap: anywhere; }   /* closing page: the tags not made */
 #tm-body > .tm-glyph { flex: none; display: flex; justify-content: center; }
 .tm-tag {
     display: flex;

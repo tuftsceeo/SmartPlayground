@@ -36,8 +36,6 @@ async function got(app, cmd, n = 1) {
 const focused = (page, sel) => page.waitForFunction((s) => document.activeElement?.matches(s), sel);
 const hidden = (page, sel) => page.locator(sel).waitFor({ state: "hidden" });
 const foot = (page) => page.locator("#tm-foot button").allInnerTexts();
-/** The closing page's tags and how each went. */
-const closing = async (page) => (await page.locator("#tm-body [data-tag]").allInnerTexts()).map((s) => s.replace(/\s+/g, " ").trim());
 const unplug = (page) => page.evaluate(() => window.__hub.unplug());
 /** Plugged in again: the pop-up covers the header, so the app's own button is called. */
 async function plugIn(app) {
@@ -353,7 +351,7 @@ await t("devices: opened with the cable out, it loads when the hub is back", {},
 
 // -- Make tags --------------------------------------------------------------
 
-await t("make tags: list, pick, every step, then All done", {}, async (app, page) => {
+await t("make tags: list, pick, every step, then the closing page and Write more", {}, async (app, page) => {
     await tags(app);
     await page.waitForSelector(".tm-game");
     assert.equal(await page.innerText("#tm-title"), "Pick a game");
@@ -393,34 +391,43 @@ await t("make tags: list, pick, every step, then All done", {}, async (app, page
     assert.deepEqual((await sent(app, "tags.write")).map((c) => [c.label, c.text]),
         [["GO", "GO"], ["GO", "GO"], ["GO", "GO"], ["FREEZE", "FREEZE"]]);
     await page.click('[data-act="next"]');
-    await says(page, "#tm-title", "All done");
-    assert.deepEqual(await closing(page), ["GO Written ✓", "FREEZE Written ✓"]);
-    assert.deepEqual(await foot(page), ["Start again", "Done"]);
-    // One tag again, which fails: not "All done" any more.
-    await page.focus('[data-tag="GO"]');
+    await says(page, "#tm-title", "All tags done");
+    assert.deepEqual(await foot(page), ["Write more", "Done"]);
+    assert.equal(await page.locator("#tm-body button, #tm-body input").count(), 0);   // nothing to tap but the two
+    assert.equal((await sent(app, "tags.cancel")).length, 1);              // the hub waits for nothing here
+    // Write more: a page of its own, nothing ticked. The next try fails.
+    await page.focus('[data-act="more"]');
     await page.keyboard.press("Enter");
-    assert.equal(await page.innerText("#tm-title"), "Tag 1 of 2");
+    await says(page, "#tm-title", "Write more");
+    assert.equal(await page.locator(".tm-check:checked").count(), 0);
+    assert.ok(await page.isDisabled('[data-act="start"]'));
+    await page.click('[data-act="back"]');
+    await says(page, "#tm-title", "All tags done");
+    await page.click('[data-act="more"]');
+    await page.click('.tm-tag:has([data-label="GO"])');
+    await page.click('[data-act="start"]');
+    assert.equal(await page.innerText("#tm-title"), "Tag 1 of 1");
     await tagIs(app, 5, "failed");
     await page.click('[data-act="next"]');
-    await says(page, "#tm-title", "1 of 2 written");
-    assert.deepEqual(await closing(page), ["GO Not written", "FREEZE Written ✓"]);
-    await page.click('[data-tag="GO"]');
+    await says(page, "#tm-title", "1 of 2 tags written");
+    await says(page, "#tm-body", "Not written: GO");
+    await page.click('[data-act="more"]');
+    assert.ok(await page.isChecked('[data-label="GO"]') && !await page.isChecked('[data-label="FREEZE"]'));
+    await page.click('[data-act="start"]');
     await tagIs(app, 6, "written");
     await page.click('[data-act="next"]');
-    await says(page, "#tm-title", "All done");
-    await page.click('[data-act="start"]');
-    assert.equal(await page.innerText("#tm-title"), "Tag 1 of 2");
-    await tagIs(app, 7, "written");
-    await page.click('[data-act="next"]');
-    assert.equal(await page.innerText("#tm-title"), "Tag 2 of 2");
-    await tagIs(app, 8, "written");
-    await page.click('[data-act="next"]');
-    await says(page, "#tm-title", "All done");
-    assert.equal((await sent(app, "tags.cancel")).length, 0);
+    await says(page, "#tm-title", "All tags done");
     await page.click('[data-act="done"]');
-    await got(app, "tags.cancel");
     await hidden(page, "#tagmaker-overlay");
-    assert.equal((await sent(app, "tags.cancel")).length, 1);
+    assert.equal((await sent(app, "tags.cancel")).length, 3);              // one per closing page, none more for Done
+    // Closed while a tag is waiting: the hub is told.
+    await app.openHubMenu();
+    await page.click("#btn-ctl-tags");
+    await page.click(".tm-game >> nth=0");
+    await page.click('[data-act="start"]');
+    await got(app, "tags.write", 7);
+    await page.click('[data-act="done"]');
+    await got(app, "tags.cancel", 4);
 });
 
 await t("make tags: opens on the game just sent, and Back has the others", {}, async (app, page) => {
@@ -443,7 +450,7 @@ await t("make tags: opens on the game just sent, and Back has the others", {}, a
     assert.match(await page.getAttribute("#tm-pic", "src"), /wand-with-two-tags/);
 });
 
-await t("make tags: a tag shown on the hub itself says teacher hub, then All done", {}, async (app, page) => {
+await t("make tags: a tag shown on the hub itself says teacher hub, then the closing page", {}, async (app, page) => {
     await tags(app);
     await page.waitForSelector(".tm-game");
     await page.evaluate(() => { window.__app._tagMaker.tm.mode = "emulate"; });
@@ -456,13 +463,16 @@ await t("make tags: a tag shown on the hub itself says teacher hub, then All don
     await tagIs(app, 2, "waiting");
     assert.deepEqual(await foot(page), ["Next", "Done"]);
     await page.click('[data-act="next"]');                                 // before the hub showed it
-    await says(page, "#tm-title", "1 of 2 shown");
-    assert.deepEqual(await closing(page), ["GO Shown ✓", "FREEZE Not shown"]);
-    await page.click('[data-tag="FREEZE"]');
+    await says(page, "#tm-title", "1 of 2 tags shown");
+    await says(page, "#tm-body", "Not shown: FREEZE");
+    await got(app, "tags.cancel");
+    assert.deepEqual(await foot(page), ["Show more", "Done"]);
+    await page.click('[data-act="more"]');
+    await says(page, "#tm-title", "Show more");
+    await page.click('[data-act="start"]');
     await tagIs(app, 3, "showing");
     await page.click('[data-act="next"]');
-    await says(page, "#tm-title", "All done");
-    assert.deepEqual(await closing(page), ["GO Shown ✓", "FREEZE Shown ✓"]);
+    await says(page, "#tm-title", "All tags done");
     await page.click('[data-act="done"]');
     await hidden(page, "#tagmaker-overlay");
 });
@@ -575,8 +585,10 @@ for (const [width, height] of [[390, 844], [820, 600], [820, 1180], [1440, 600],
         await check("tagmaker-overlay", "tags-step");
         await page.evaluate(() => { const { tm } = window.__app._tagMaker; tm.i = tm.steps.length - 1; });   // 18 tags: straight to the last
         await page.click('[data-act="next"]');
-        await says(page, "#tm-title", "1 of 18 written");
+        await says(page, "#tm-title", "1 of 18 tags written");
         await check("tagmaker-overlay", "tags-closing");
+        await page.click('[data-act="more"]');
+        await check("tagmaker-overlay", "tags-more");
         await unplug(page);
         await page.click("#btn-tm-close-x");
     });
