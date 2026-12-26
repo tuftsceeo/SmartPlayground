@@ -9,7 +9,7 @@ Rules for filling it in:
 - Every fact must come from the device's firmware tree (main.py launch call, lib/ APIs). Put the
   source path in a comment next to anything non-obvious. If you cannot verify something, leave it
   out or mark it "unverified" — the assistant is told to trust this file over its own memory.
-- Shared rules (no f-strings, ESP-NOW basics, markers, size budget, exit behavior) live in
+- Shared rules (`%` formatting, ESP-NOW basics, markers, size budget, exit behavior) live in
   platform.md. Do not repeat them here; only add what differs for this device.
 - Write the "What it is" section for a teacher; write the rest for the model.
 -->
@@ -34,7 +34,7 @@ def play(<args exactly as main.py passes them>):
 | `<arg>` | <type, and whether it arrives already built> | <may it be None? the guard required> |
 
 Never create <objects the firmware already owns: radio, drivers, buses> inside a game.
-<!-- Also state: does the game read cards itself, or does the station deliver card taps as enow
+<!-- Also state: does the game read tags itself, or does the device deliver tag taps as enow
 "stop"/"start_game"? -->
 
 ## Canonical template

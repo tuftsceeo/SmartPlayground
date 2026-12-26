@@ -14,6 +14,11 @@ the Broadcast Box / Dial serving side, host devtests and repository docs, follow
 | `policy.md` | Behavior: audience, scope, honesty, reply format, game design | Always |
 | `platform.md` | Rules shared by every device: markers, MicroPython limits, ESP-NOW, exit behavior, size budget | Always |
 | `game_patterns.md` | Multi-player, mixed-device and combined game patterns; message design | Always |
+| `accessibility.md` | Games every child can play | Always |
+| `game_types.md` | Which kind of game to write | Always |
+| `interview.md` | How to interview a teacher | Interview only |
+| `simulator.md` | What the practice window simulates | After a simulator problem |
+| `PENDING.md` | Unfinished work that must not be taught yet | Never |
 | `troubleshooting.md` | Firmware-verified meaning of every light, sound and screen, per device; USB and card-writing steps | Always |
 | `advanced.md` | Technical addendum | Advanced UI mode only |
 | `devices/<role>.md` | One device: contract, API, template, limits, checklist | Always, one per row in `js/roles.js` |
@@ -54,11 +59,10 @@ edits `platform.md` only if the device changes a rule every device shares.
    `game_patterns.md` saying which role it usually plays (reporter, referee, output) and one
    example message. Keep the patterns themselves device-agnostic.
 7. **Starter ideas and guided mode.** Add two or three teacher-language ideas tagged with the role
-   to `js/starterIdeas.js`, and add the device as a choice in guided mode. *(Both land with step 5
-   of the prompt plan; skip until they exist.)*
+   to `js/starterIdeas.js`.
 8. **Test prompts.** Run `node tools/chat_request_test.mjs` (fails if the new file is missing).
    Add prompts for the device to `tools/prompt_eval.mjs`: one game for the device
-   alone and one two-device game with the wand. *(Lands with step 4 of the prompt plan.)*
+   alone and one two-device game with the wand.
 9. **Firmware, Box/Dial, devtests, docs:** `DEVICE_ONBOARDING_SURFACES.md`.
 
 ## App surfaces a device touches
@@ -72,7 +76,7 @@ needed. Checked against the code on 2026-09-29; re-check line references before 
 | Knowledge loading | `js/chat.js` `loadKnowledgeBase` via `buildRequest.js` `knowledgePaths` (from `knowledgeFile`) | Generic |
 | Code block routing | `js/chat.js` `extractCodeBlocks` / `roleBefore` | Generic |
 | Signature check at send | `js/upload.js` `validateGameCode` (from `signature`, `optional`) | Generic |
-| Size check at send | `js/upload.js` `MAX_WAND_GAME_BYTES` | Wand only; add a limit if the device has its own measured one |
+| Size check at send | `js/upload.js` `MAX_WAND_GAME_BYTES` | Wand and display; add a limit if the device has its own measured one |
 | Reserved slug suffixes | `js/gameName.js` (from `designator`) | Generic |
 | Per-role editor state | `js/editor.js` `roleState` | Generic |
 | Device tabs markup | `index.html` — two `.device-tab[data-role]` groups (preview toolbar and code drawer) | **Per device** — one button in each group |

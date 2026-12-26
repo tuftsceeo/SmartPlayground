@@ -76,6 +76,14 @@
   "from": "/home/user/SmartPlayground/Bag3/Code/Simulator/py/icon_host.py",
   "contentType": "text/plain"
  },
+ "Simulator/py/room.py": {
+  "from": "/home/user/SmartPlayground/Bag3/Code/Simulator/py/room.py",
+  "contentType": "text/plain"
+ },
+ "Simulator/py/room_device.py": {
+  "from": "/home/user/SmartPlayground/Bag3/Code/Simulator/py/room_device.py",
+  "contentType": "text/plain"
+ },
  "Simulator/py/runtime.py": {
   "from": "/home/user/SmartPlayground/Bag3/Code/Simulator/py/runtime.py",
   "contentType": "text/plain"
