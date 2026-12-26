@@ -1068,7 +1068,7 @@ class App {
             const live = this.link.state === 'live';
             useBtn.disabled = !live;
             if (!live) {
-                useBtn.title = `Connect to the ${this.deviceShort()} first`;
+                useBtn.title = 'Connect to the teacher hub first';
             } else {
                 const name = this.currentExample?.name || 'this game';
                 useBtn.title = `Send ${name} to the ${this.deviceShort()}`;
@@ -1528,14 +1528,16 @@ class App {
         if (this.galleryMode === 'saved') {
             title.textContent = 'My games';
             chips.classList.add('hidden');
-            const saved = loadSavedGames().filter((g) => {
+            const all = loadSavedGames();
+            const saved = all.filter((g) => {
                 if (!q) return true;
                 return (g.name || '').toLowerCase().includes(q) || (g.desc || '').toLowerCase().includes(q);
             });
             if (saved.length === 0) {
                 const empty = document.createElement('p');
                 empty.className = 'gallery-empty';
-                empty.textContent = 'No saved games yet — open a workspace and tap Save.';
+                empty.textContent = all.length ? 'No games match your search.'
+                    : 'No saved games yet — open a workspace and tap Save.';
                 grid.appendChild(empty);
                 return;
             }
@@ -1829,8 +1831,8 @@ class App {
         document.getElementById('detail-desc').textContent = ex.description;
         document.getElementById('detail-devices').textContent = exampleDevices(ex);
         const note = document.getElementById('detail-tag-note');
-        if (ex.tagNote) {
-            note.textContent = `needs ${ex.tags.length} NFC tags — ${ex.tagNote.toLowerCase()}`;
+        if (ex.tagNote != null) {
+            note.textContent = `needs ${ex.tags.length} NFC tags${ex.tagNote && ` — ${ex.tagNote.toLowerCase()}`}`;
             note.classList.remove('hidden');
         } else {
             note.classList.add('hidden');

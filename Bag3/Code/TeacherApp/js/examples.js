@@ -24,7 +24,7 @@ export const EXAMPLES = [
         icon: "music",
         category: "sound",
         description: "Tap each note-tag to play a tune.",
-        tagNote: "8 NFC tags",
+        tagNote: "",
         tags: ["note_c", "note_d", "note_e", "note_f", "note_g", "note_a", "note_b", "note_c_high"],
         starterPrompt: "Start from the Melody example — one tag per note.",
         vendorGame: "melody",
