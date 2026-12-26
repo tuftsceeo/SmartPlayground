@@ -171,4 +171,7 @@ After flashing any Bag3 device, record its MAC address and the flashed commit in
 
 - **Hardware work uses whatever devices are plugged in, identified by physical port.** Units of one kind (wands especially) are identical and unmarked. Tests and other hardware work must not be tied to a particular device: never choose a device by MAC, and never put a MAC in a test plan, prompt or user-facing step. Agent-only records such as `DEVICE_VERSIONS.md` and logs may record MACs.
 - **The user names physical ports.** Device names (`/dev/cu.*`, `COMn`) vary between sessions; map them yourself.
-- **To agree with the user on a single device,** make it show itself with its LEDs, LED matrix, screen or buzzer, and ask which one responded. 
+- **To agree with the user on a single device,** make it show itself with its LEDs, LED matrix, screen or buzzer, and ask which one responded.
+- **Jenn's bench boards are test hardware, not fielded devices (Jenn, 2026-12-26).** Until the work is on hardware that will be fielded, any suitable board can play any part. The wands and the Icon Display are XIAO ESP32-C6 boards, so either can serve as a plain C6 for a bench test. The StickS3 narrator was a proof of concept; none of the StickS3 boards carry its code now.
+- **Bench boards need no backup.** No code on them is irreplaceable, so do not back it up or restore it. Reinstall a board's normal program from the repo when a test needs it. The other rules in `HARDWARE_PROTOCOL.md` still apply.
+- Neither rule covers fielded hardware (Bag1, Bag2) or a device Jenn says will be fielded.
