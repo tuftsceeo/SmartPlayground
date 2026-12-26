@@ -1,7 +1,7 @@
 # Status note: Teacher App
 
 **Session:** Teacher App. **Branch:** `claude/teacher-app`, from `origin/design-2` `16d69238`.
-**Updated:** 2026-12-25. **Stage:** 1 (hub connection) and 2 (live controls) built in `Bag3/Code/TeacherApp/`, and the stage 4 control check done. All tests are SIMULATED. **HARDWARE: none run.**
+**Updated:** 2026-12-26. **Stage:** 1 (hub connection) and 2 (live controls) built in `Bag3/Code/TeacherApp/`, and the stage 4 control check done. All tests are SIMULATED. **HARDWARE: none run.**
 
 **Do not give this to teachers yet.** It has not run with a real hub or wand.
 
@@ -9,7 +9,7 @@
 
 The app is finished as far as it can be without hardware. **Next is the bench test** at the end of this note.
 
-**Test results, SIMULATED, 2026-12-25:** all 29 TeacherApp scripts and the 99 Simulator tests pass. Screens were looked at in screenshots at laptop (1440 wide) and phone (390 wide) size.
+**Test results, SIMULATED, 2026-12-26:** all 32 TeacherApp test scripts pass. The 99 Simulator tests passed on 2026-12-25. The "all 29" reported on 2026-12-25 left out `tag_maker_screens`, `distribute_screens` and `preview_no_wand`; the first failed in December staging because it did not expect the Play button, and only the test was changed. `board_pairs` was not run: it needs the design boards, which are not in this repo. Screens were looked at in screenshots at laptop (1440 wide) and phone (390 wide) size.
 
 **Added since the first test plan:**
 

@@ -102,10 +102,10 @@ try {
   const sent = () => page.evaluate(() => window.device.sent.map((c) => c.cmd));
   const foot = () => page.locator("#tm-foot button").allInnerTexts();
 
-  await step("controller menu: Games, Devices, Make tags", async () => {
+  await step("controller menu: Play, Games, Devices, Make tags", async () => {
     await page.evaluate(() => document.getElementById("controller-menu-overlay").classList.remove("hidden"));
     const tiles = await page.locator("#controller-menu-overlay .hub-tile").allInnerTexts();
-    assert.deepEqual(tiles.map((s) => s.trim()), ["Games", "Devices", "Make tags"]);
+    assert.deepEqual(tiles.map((s) => s.trim()), ["Play", "Games", "Devices", "Make tags"]);
     await shot("0-controller-menu", "#controller-menu-overlay .overlay-card");
     await page.evaluate(() => document.getElementById("controller-menu-overlay").classList.add("hidden"));
   });

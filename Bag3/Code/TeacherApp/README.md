@@ -33,4 +33,4 @@ The Icon Maker and the Simulator still read ChatBroadcast's icon list and send c
 
 ## Tests
 
-From `TeacherApp/`, one script at a time: `node tools/<name>_test.mjs`. All use a pretend hub; none touch hardware.
+From `TeacherApp/`, one script at a time: `node tools/<name>_test.mjs`. All use a pretend hub; none touch hardware. Run these too, they do not end in `_test`: `tag_maker_screens.mjs`, `distribute_screens.mjs`, `preview_no_wand.mjs`, `chat_ui_smoke.mjs`, `check_tags.mjs`.
