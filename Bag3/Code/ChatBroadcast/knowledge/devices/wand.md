@@ -299,4 +299,4 @@ After the code of a Splat game: `[GAME_SETTINGS: {"splats": 2, "wands": 1}]` (pl
 - [ ] Tags read every `NFC_EVERY` loops; return on any `_EXIT_TAGS` tag
 - [ ] `accel` and `batt` reads inside `try`; `leds.off()` (and the motor) in `finally`
 - [ ] Colors and shapes imported from `leds`
-- [ ] Every tag value listed in `[NFC_CARDS: ...]`
+- [ ] Every tag value listed in `[NFC_CARDS: ...]`; three or more also in `tag_groups` (platform section)

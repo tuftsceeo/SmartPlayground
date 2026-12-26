@@ -221,6 +221,11 @@ await test("[GAME_SETTINGS:] is read for the simulator and hidden from the chat"
     assert.equal(parseGameSettings('[GAME_SETTINGS: {"splats": "two"}]'), null);
     assert.equal(parseGameSettings("[GAME_SETTINGS: {splats: 2}]"), null);
     assert.equal(parseGameSettings("no marker"), null);
+    // The tag tray's groups; anything that is not a list of words is dropped.
+    const tagged = 'Done.\n[GAME_SETTINGS: {"wands": 2, "tag_groups": [["caller", "player"], ["go", 3], [], "x"]}]';
+    assert.deepEqual(parseGameSettings(tagged), { wands: 2, tag_groups: [["caller", "player"], ["go"]] });
+    assert.equal(stripAllMarkers(tagged), "Done.");
+    assert.equal(parseGameSettings('[GAME_SETTINGS: {"tag_groups": "red"}]'), null);
     // Half-streamed: the line is hidden before its bracket arrives.
     assert.equal(stripAllMarkers('Done.\n[GAME_SETTINGS: {"wand_spl'), "Done.");
 });

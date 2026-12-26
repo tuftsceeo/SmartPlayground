@@ -68,6 +68,71 @@ async function developer(app, page) {
     await app.waitFor("serial-log-panel");
 }
 
+// -- Practice window's tags ---------------------------------------------------
+
+/** Wait until the tag tray's chips, one list per group, are `want`. */
+async function trayIs(page, want, host = "#wand-sim") {
+    let got;
+    for (let i = 0; i < 100; i++) {
+        got = await page.locator(`${host} wand-sim .tag-tray`).first().evaluate((el) => {
+            const out = [[]];
+            for (const c of el.children) {
+                if (c.matches(".tray-sep")) out.push([]);
+                else if (c.matches(".tag-tile")) out.at(-1).push(c.textContent);
+            }
+            return out;
+        });
+        if (JSON.stringify(got) === JSON.stringify(want)) return;
+        await page.waitForTimeout(100);
+    }
+    assert.deepEqual(got, want);
+}
+
+await t("practice tags: the chat's groups, kept with a saved game; none given is one group", {}, async (app, page) => {
+    const groups = [["GO", "FREEZE"], ["red"]];
+    await app.newGame();
+    app.replies.push(freezeReply({ tags: ["GO", "red", "FREEZE", "RESET"] })
+        + `\n[GAME_SETTINGS: ${JSON.stringify({ wands: 1, tag_groups: groups })}]`);
+    await app.send("Make freeze dance.");
+    await app.simRunning();
+    await trayIs(page, [...groups, ["RESET"]]);
+    assert.ok(!(await page.innerText("#view-workspace")).includes("tag_groups"));
+    await page.click("#btn-save-game");
+    app.replies.push(freezeReply({ tags: ["GO", "red", "FREEZE"] }));
+    await app.send("No reset.");
+    await trayIs(page, [["GO", "red", "FREEZE"]]);
+    await page.evaluate(() => { window.__app.goHome(); });                 // asks about version 2
+    await page.click("#btn-unsaved-discard");
+    await app.openSaved(0);
+    await trayIs(page, [...groups, ["RESET"]]);
+});
+
+for (const [id, want, first, said] of [
+    ["cooking", [["tomato", "milk", "cheese", "flour", "egg", "butter", "sugar"], ["reset"]], "Added: tomato", "Recipe reset"],
+    ["melody", [["note_c", "note_d", "note_e", "note_f", "note_g", "note_a", "note_b", "note_c_high", "rest"],
+        ["double_length", "halve_length"], ["backspace", "erase", "reset"]], "Note: note_c", "Melody erased"],
+]) {
+    await t(`practice tags: ${id} in its groups; reset sends the ${id} tag`, {}, async (app, page) => {
+        await page.click("#btn-gallery");
+        await page.locator(`[data-id="${id}"] [data-open]`).click();
+        await app.simRunning();
+        await trayIs(page, want, "#detail-sim");                          // loaded by name
+        await page.click("#btn-remix");
+        await trayIs(page, want);                                         // loaded as source
+        await page.evaluate(() => { window.__simFrame = []; });           // the example's own preview drew these
+        await app.simRunning();
+        await page.evaluate(() => {
+            window.__said = [];
+            document.querySelector("#wand-sim").addEventListener("sim-log", (e) => window.__said.push(e.detail.text));
+        });
+        const hears = (w) => page.waitForFunction((x) => window.__said.some((s) => s.includes(x)), w);
+        await sim(page, ".tag-tile").first().click();
+        await hears(first);
+        await sim(page, ".tag-tile").filter({ hasText: "reset" }).click();
+        await hears(said);
+    });
+}
+
 // -- Code drawer ------------------------------------------------------------
 
 await t("drawer: opened from the chat, focus goes in and comes back", { pyodide: null }, async (app, page) => {

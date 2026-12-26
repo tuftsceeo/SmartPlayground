@@ -15,7 +15,9 @@
  * the whole pose-and-move wall. A preview loaded by `vendorGame` gets the
  * real table entry and needs no profile. `button` is "tap"/"hold"/"none";
  * `motion` is the subset of poses/moves the game reads. The NFC tag row
- * always comes from the code's own COMMANDS.
+ * always comes from the code's own COMMANDS; `tagGroups` says which tags
+ * belong together, and `resetTag` is the game's own tag where touching it
+ * starts the game over (shown as "reset").
  */
 export const EXAMPLES = [
     {
@@ -31,10 +33,12 @@ export const EXAMPLES = [
         simProfile: {
             button: "tap",
             motion: [],
-            // Loaded as source, so the tray would drop its own tag, which
-            // this game uses in play (clear); list the tray in full, in the code's order.
-            nfcTags: ["note_c", "note_d", "note_e", "note_f", "note_g", "note_a", "note_b", "note_c_high",
-                "erase", "melody", "backspace", "rest", "double_length", "halve_length"],
+            tagGroups: [
+                ["note_c", "note_d", "note_e", "note_f", "note_g", "note_a", "note_b", "note_c_high", "rest"],
+                ["double_length", "halve_length"],
+                ["backspace", "erase", "melody"],
+            ],
+            resetTag: "melody",
         },
     },
     {
@@ -50,6 +54,7 @@ export const EXAMPLES = [
         simProfile: {
             button: "none",
             motion: ["shake"],
+            tagGroups: [["caller", "player"], ["go", "freeze"], ["rejoin"]],
         },
     },
     {
@@ -110,9 +115,8 @@ export const EXAMPLES = [
         simProfile: {
             button: "tap",
             motion: [],
-            // Loaded as source, so the tray would drop its own tag, which
-            // this game uses in play (clear); list the tray in full, in the code's order.
-            nfcTags: ["tomato", "milk", "cheese", "flour", "egg", "butter", "sugar", "cooking"],
+            tagGroups: [["tomato", "milk", "cheese", "flour", "egg", "butter", "sugar"], ["cooking"]],
+            resetTag: "cooking",
         },
     },
     {

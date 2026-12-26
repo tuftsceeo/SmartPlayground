@@ -27,11 +27,18 @@ The app reads these marker lines out of your reply and hides them from the teach
 - **`[GAME_SETTINGS: {"wands": 2}]`** exactly once for any game played on more than one wand,
   and **`[GAME_SETTINGS: {"splats": 2, "wands": 1}]`** for a game with a `[DEVICE: splat]` file,
   as one line of JSON. The app uses it for the practice window and the "you need" device list; no
-  device sees it. Those two keys are the only ones: there is no setting for displays. `wands` is how many
+  device sees it. The only other key is `tag_groups` (next item): there is no setting for displays. `wands` is how many
   children's wands the game is meant for (1 to 4), 1 for a game one child plays alone; `splats` is
   how many Splats, each with its own companion, the game is meant for (1 to 4), only when the game
   has a splat file. The practice window shows that many wands, so a game that sends
   messages between wands needs `wands` of at least 2.
+- **`"tag_groups"`** in the same `[GAME_SETTINGS:]` line whenever the wand file reads three or more
+  tags of its own, also for a game on one wand:
+  `[GAME_SETTINGS: {"wands": 2, "tag_groups": [["caller", "player"], ["go", "freeze"]]}]`.
+  The practice window shows the tags in these groups. Group by what the tags do in this game (roles,
+  moves, ingredients, answers), with two to four groups in the order children use them, and every
+  tag in one group. Colors are not a group of their own unless picking a color is what those
+  tags do. One group is fine when the tags all do the same thing. Leave out the game's own name.
 - Repeat `[NFC_CARDS:]` and `[GAME_SETTINGS:]` whenever a reply contains every file the game has (a
   wand-only game, always): without them the app goes back to one wand and no tags.
 - **`[CHOICES: "option one", "option two", "option three"]`** optionally, as the very last line.

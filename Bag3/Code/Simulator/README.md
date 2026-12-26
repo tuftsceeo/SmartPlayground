@@ -333,8 +333,12 @@ the Bag trees, not here, and has been left alone.
 - The panel lays out in two panes above 420px of its own width and one below
   it (container queries in `js/controls.js`). Its design width is 500px. The left pane is the
   pad (the drawn wand, no box) and the game's NFC tags as chips under it,
-  in the order the game's code names them; tapping a chip touches that tag to
-  the wand. In advanced mode the status line and Turn over sit under
+  in the game's groups with a line between them; tapping a chip touches that
+  tag to the wand. The groups come from the chat (`tag_groups` in
+  `[GAME_SETTINGS:]`), an example's `simProfile.tagGroups` or
+  `py/runtime.py`'s table; without any, the tags are one group in the order the
+  game's code names them (`js/tag_groups.js`). A game's own tag shows only
+  where play uses it, and says "reset" where it starts the game over. In advanced mode the status line and Turn over sit under
   the pad, and the right pane has the toolbar, Jump, Spin and Shake in one
   row, the shake strength (Gentle, Strong, Intense), then whatever the host
   slots in (the icon display). In simple mode Flip (Turn over), Jump and

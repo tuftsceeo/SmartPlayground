@@ -2901,7 +2901,10 @@ class App {
         // _TEACHER_TABLE can't match it and capabilities fall back to "show
         // everything". The example's own profile is what narrows that back
         // down; a game generated from scratch has none and shows the lot.
-        this._sim.profile = this.currentExample?.simProfile || null;
+        // The groups the chat gave for this version's tags go before the example's.
+        const tagGroups = settings?.tag_groups;
+        this._sim.profile = tagGroups ? { ...this.currentExample?.simProfile, tagGroups }
+            : this.currentExample?.simProfile || null;
         // Before the source: the room reads the wand and Splat counts
         // ahead of the game loading.
         this._sim.settings = settings;
@@ -4203,7 +4206,7 @@ class App {
                 this.declaredTags = nfcCards?.length ? nfcCards : (partial ? this.declaredTags : null);
                 dbg('chat', `declared tags from [NFC_CARDS]: [${(nfcCards || []).join(', ')}]`);
                 // The same for the simulator's settings: none means the defaults.
-                this.simSettings = simSettings || (partial ? this.simSettings : null);
+                this.simSettings = partial ? (simSettings ? { ...this.simSettings, ...simSettings } : this.simSettings) : simSettings;
                 // The start signature stays the same across versions; the
                 // model changes it only when the teacher asks.
                 if (gameIcon) {

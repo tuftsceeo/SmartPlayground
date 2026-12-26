@@ -151,3 +151,29 @@ def test_capabilities_tag_order_of_a_generated_game(runtime):
         "    pass\n"
     )
     assert runtime.get_capabilities()["nfcTags"] == ["red", "wash", "blue", "answer", "abc"]
+
+
+@pytest.mark.parametrize("name", [n for n, _, _ in _EXPECTED])
+def test_capabilities_tag_groups(runtime, name):
+    """A built-in game's groups hold each of its tags once; only Cooking and
+    Melody start over with their own tag."""
+    runtime.load_game(name)
+    caps = runtime.get_capabilities()
+    if caps["tagGroups"]:
+        assert sorted(t for g in caps["tagGroups"] for t in g) == sorted(caps["nfcTags"])
+    assert caps["resetTag"] == (name if name in ("cooking", "melody") else None)
+    if caps["resetTag"]:
+        assert caps["ownTag"] == caps["resetTag"]
+
+
+def test_capabilities_own_tag_of_a_generated_game(runtime):
+    """Not in nfcTags, but named, so a host that knows what it does can add it."""
+    runtime.load_game(
+        "from game_tags import exit_tags_excluding\n"
+        '_EXIT_TAGS = exit_tags_excluding("melody")\n'
+        'COMMANDS = _EXIT_TAGS | {"melody", "red"}\n'
+        "def play(nfc, leds, buz, accel, i2c, enow):\n"
+        "    pass\n"
+    )
+    caps = runtime.get_capabilities()
+    assert (caps["nfcTags"], caps["ownTag"], caps["resetTag"], caps["tagGroups"]) == (["red"], "melody", None, None)
