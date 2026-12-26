@@ -1,11 +1,13 @@
 # Status note: Rule Board
 
-**Session:** Rule Board. **Branch:** `claude/rule-board`, from `midDecember-additions` `f1b5fbbc`. **Updated:** 2026-12-25.
+**Session:** Rule Board. **Branch:** `claude/rule-board`, from `midDecember-additions` `f1b5fbbc`. **Updated:** 2026-12-26.
 **NOT TESTED ON HARDWARE.** Files: `Bag3/Code/Stations/RuleBoard/`. Start with its `README.md`; design in `DESIGN.md`.
+
+**On hold (Jenn, 2026-12-26):** the look and the child's steps come first, in another session. This session is firmware only and starts no hardware work until then.
 
 ## Done
 
-- **Web page** `rule-board.html`: one file, no downloads. Both sliders, both displays, a wand to tilt, lean, shake, press and light. Touch to pull works. Both ways to set the ends. Runs the real wand and board files in MicroPython.
+- **Web page, archived** in `archive/html_prototype/`: one file, no downloads. Both sliders, both displays, a wand to tilt, lean, shake, press and light. Touch to pull works. Both ways to set the ends. Runs the real wand and board files in MicroPython.
 - **Rule engine** `wand/ruleboard.py`: six inputs, six outputs, one rule per output, several at once. At most 16.3 KB while running (64-bit upper bound).
 - **Draft firmware** `board/`, tested on fakes. `gather.py` collects each panel's files.
 - **Getting the rule:** today's `getcode` tag and pull path. No wand change needed.
@@ -13,9 +15,8 @@
 
 ## Next
 
-1. Try the page with children: 10-minute plan in `README.md`. Test "showing it" first.
-2. Confirm pins, then try one CrowPanel alone: display first, then reader, then radio.
-3. Check the `Epaper` driver against the SSD1683 datasheet and Elecrow's example.
+1. Wait for the new design, then list what it changes in `board/` and `wand/`.
+2. After that, and only when Jenn asks: confirm pins, check the `Epaper` driver, try one CrowPanel.
 
 ## Guesses
 

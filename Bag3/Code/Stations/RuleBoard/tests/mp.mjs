@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadMicroPython } from "../web/vendor/micropython.mjs";
+import { loadMicroPython } from "../archive/html_prototype/web/vendor/micropython.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.join(HERE, "..");

@@ -13,9 +13,9 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
+ROOT = os.path.abspath(os.path.join(HERE, "../../.."))
 LIB = os.path.join(ROOT, "../../Wand Module/lib")
-OUT = os.path.join(ROOT, "rule-board.html")
+OUT = os.path.join(HERE, "../rule-board.html")
 FILES = ([(LIB, n) for n in ("leds", "brightness", "hubtype", "nfc_reader", "pn532",
                              "opt3002", "game_tags")]
          + [(os.path.join(ROOT, "wand"), "ruleboard")]
