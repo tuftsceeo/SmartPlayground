@@ -149,7 +149,7 @@ await t("What did you plug in? still connects", {}, async (app, page) => {
 
 // -- Games and usage --------------------------------------------------------
 
-await t("games: status, rows, choose one, tags, note, usage", {}, async (app, page) => {
+await t("games: status, rows, choose one, tags, note, usage", { mode: "advanced" }, async (app, page) => {
     const TWO = [...HUB_GAMES, { slug: "from_away", name: "From away", pulls: 1, tags: ["HOP"] }];
     await app.hub.set({ games: TWO, writes: { GO: 2 } });
     await games(app);
@@ -190,7 +190,19 @@ await t("games: a wand on the cable has its own name on this page", {}, async (a
     await page.getByRole("dialog", { name: "Wand games", exact: true }).waitFor();
 });
 
-await t("games: Delete? asks first, then Clear all and Reset stats ask too", {}, async (app, page) => {
+await t("games: Usage and Reset stats only in Advanced; Refresh always", {}, async (app, page) => {
+    await games(app);
+    await page.waitForSelector("#box-library-list li");
+    assert.equal(await page.isVisible(".mybox-stats"), false);
+    assert.equal(await page.isVisible("#btn-box-stats-reset"), false);
+    assert.equal(await page.isVisible("#btn-box-lib-refresh"), true);
+    await page.evaluate(() => document.body.classList.add("ui-advanced"));
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector(".mybox-stats")).display), "flex");
+    assert.equal(await page.isVisible("#btn-box-stats-reset"), true);
+    assert.equal(await page.isVisible("#btn-box-lib-refresh"), true);
+});
+
+await t("games: Delete? asks first, then Clear all and Reset stats ask too", { mode: "advanced" }, async (app, page) => {
     await games(app);
     await game(page, "Our melody").locator(".box-lib-del").focus();
     await page.keyboard.press("Enter");
@@ -229,7 +241,7 @@ await t("games: Distribute opens Send to devices as before", {}, async (app, pag
     assert.ok(!await page.isVisible(".dist-rescan-text"));
 });
 
-await t("games: loading, no answer, then the cable out and in again", {}, async (app, page) => {
+await t("games: loading, no answer, then the cable out and in again", { mode: "advanced" }, async (app, page) => {
     await app.hub.set({ stall: "games.list" });
     await games(app);
     await says(page, "#box-library-status", "Loading…");
