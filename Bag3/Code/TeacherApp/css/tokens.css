@@ -1,0 +1,59 @@
+/* Smart Playground 2.0 design tokens, copied from the design system.
+   Imported by app.css. The --text-* names are font shorthands. */
+:root {
+  --sky: #5aaee8; /* Brand blue. Large fills, the header band, selected states. Dark ink on it is 6.2:1; white on it is only 2.4:1, so never set white text on it. Use sky-deep for fills that need a white label. */
+  --sky-soft: #8ccbf2; /* Selected filter chip fill under ink or sky-ink text. Ink on it is 8.6:1. */
+  --sky-wash: #e8f4fd; /* Tinted panels and tag strips under sky-ink or link text. */
+  --sky-ink: #17527f; /* Chip and tag text on white, sky-wash and sky-soft (8.2:1, 6.6:1, 4.7:1). */
+  --sky-deep: #004591; /* Dark blue of the logo. Fill for buttons with white text (9.3:1), and blue text on white (9.3:1), sky-wash (8.3:1) or sky-soft (5.3:1). Pairs with mint-deep, orange-deep and pink-deep. */
+  --link: #1f6ea8; /* Text links and small blue text on white (5.5:1) or sky-wash (4.9:1). */
+  --mint: #4fd4ba; /* Approval and primary action: the send button, See the games, step numbers. Always with ink text (8.2:1), never white. */
+  --mint-wash: #e6f8f4; /* Success and approved tint panels under ink or mint-deep text. */
+  --mint-deep: #1b7d6a; /* Mint-family text on white (5.0:1). */
+  --orange: #ff8a3d; /* Vivid accent: speaker rings, the round send button, pixel faces, a lit LED. Ink on it is 6.4:1. */
+  --orange-soft: #ff9a55; /* Softer orange for card bases and large fills. Ink on it is 7.2:1. */
+  --orange-wash: #fff2e6; /* Warm tint panels under ink or orange-deep text. */
+  --orange-deep: #b4510f; /* Orange-family text on white (5.1:1). */
+  --pink: #ff9cc6; /* Small, warm accents and the broadcast box base. About 15% of any screen. Ink on it is 7.8:1. No red and no purple anywhere in the UI. */
+  --pink-deep: #c2336f; /* Pink-family fill for buttons with white text (5.3:1) and pink text on white (5.3:1) or page-home (4.9:1). Pairs with sky-deep, mint-deep and orange-deep. */
+  --ink: #2b2523; /* All body text and the dark outline on the send button (15:1 on white, 13.3:1 on page-app). Warm near-black, never pure black. */
+  --ink-soft: #5f5753; /* Secondary text on white (7.1:1) and page-app (6.2:1). */
+  --outline: #3a3330; /* The single dark outline and hard shadow, used only on the primary call to action. */
+  --white: #ffffff; /* Raised surfaces: cards, chips, inputs, device bodies. */
+  --page-app: #eaf2f9; /* App page background. White controls sit on it and are separated by border. */
+  --panel-chat: #dfeaf4; /* Chat panel in the app, one step darker than page-app. */
+  --page-home: #f3f8fc; /* Project home page background. */
+  --border: #c9dbea; /* Thin 1.5px outline on white controls over page-app. Decoration only: 1.25:1, so never the only cue for state. */
+  --screen: #1d1b20; /* Smoky transparent-black device screen (wands, icon display, dial, puck). Pixel colors on it: white 15:1, mint 9.3:1, orange 7.3:1, sky 7.0:1, pink 8.8:1. */
+  --pixel-off: #2a272f; /* An unlit pixel on a screen. Always drawn, so the grid shows. */
+  --pixel-white: #f4f6ff; /* A white LED pixel. */
+  --led-green: #3fb070; /* Hardware arcade button only. Not a UI color. */
+  --led-yellow: #f2c94c; /* Hardware arcade button only. Not a UI color. */
+  --shadow-soft: 0 12px 14px rgba(43,37,35,0.12); /* Devices and cards resting on a surface. */
+  --shadow-hard: 0 4px 0 #3a3330; /* Only the primary call to action, with its outline. */
+}
+:root {
+  --space-1: 4px; /* Gap between pixels in a face, icon padding. */
+  --space-2: 8px; /* Gap inside chips and between chips. */
+  --space-3: 12px; /* Control padding. */
+  --space-4: 16px; /* Card padding. */
+  --space-5: 24px; /* Gap between cards. */
+  --space-6: 32px; /* Section padding. */
+  --space-7: 48px; /* Page gutters on the home page. */
+  --radius-sm: 12px; /* Inputs and small tags. */
+  --radius-md: 20px; /* Buttons and panels. */
+  --radius-lg: 34px; /* Game cards and device bodies: generously rounded, pillowy. */
+  --radius-pill: 999px; /* Chips and round buttons. */
+  --font-display: "Fredoka", "Nunito", system-ui, sans-serif;
+  --font-body: "Nunito", system-ui, sans-serif;
+  --font-hand: "Patrick Hand", "Nunito", cursive;
+  --font-device: "Montserrat", system-ui, sans-serif;
+  --text-display: 600 44px/48px var(--font-display); /* Hero titles on the home page. */
+  --text-heading: 600 28px/34px var(--font-display); /* Section and page headings. */
+  --text-subheading: 600 20px/26px var(--font-display); /* Card titles, game names. */
+  --text-body: 400 16px/24px var(--font-body); /* Paragraphs and chat messages. */
+  --text-body-strong: 700 16px/24px var(--font-body); /* Emphasis inside body text. */
+  --text-label: 800 13px/16px var(--font-body); /* Chips, tags and button labels. */
+  --text-tagline: 400 22px/26px var(--font-hand); /* Taglines and captions. Use sparingly, never for paragraphs. */
+  --text-device-label: 600 12px/14px var(--font-device); /* Mini device UI on tiny screens. Montserrat is the only face available there; scale to the bounding box. */
+}

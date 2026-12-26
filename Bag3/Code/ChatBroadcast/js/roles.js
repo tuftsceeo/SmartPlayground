@@ -61,6 +61,9 @@ export const ROLES = [
         designator: '_icon',
         hubtype: 'icon_display',
         signature: ['nfc', 'panel', 'enow'],
+        // IconDisplay/main.py _start_play also calls the wand's shape, with the
+        // raw reader: a display that reads the game's own tags (codebreakers.py).
+        altSignature: ['nfc', 'leds', 'buz', 'accel', 'i2c', 'enow'],
         optional: [],
         hasPreview: true,
         hasIconLeg: true,
@@ -95,9 +98,9 @@ export function roleInfo(key) {
 
 export const DEFAULT_ROLE = ROLES[0].key;
 
-/** Parameters shown with a `=None` default: the device passes `batt` to a
- * 7- or 8-parameter play() and `net` only to an 8-parameter Splat game
- * (MockWand/main.py). */
+/** Parameters shown with a `=None` default: the wand passes `batt` to a
+ * 7-parameter play() (Wand Module/main.py _start_play), the Splat Companion
+ * its Splat as the 8th (SplatCompanions/main.py). */
 const DEFAULT_NONE = new Set(['batt', 'splats']);
 
 /** `def play(...)` line for a role, optional wand parameters shown with

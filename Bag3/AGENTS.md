@@ -48,3 +48,7 @@ bench-only and never deployed to the device.
 ## Experimental Work, Scratchpad and Tests
 
 Store all test development prototype firmware, test scripts and results in `Bag3\Code\Experiments`. Doing so leaves developer team breadcrumbs for tracing and building on your work. Avoid working in local "App Data", scratch pad, or other locations outside the repo. Failed scripts, firmware, and results may be overwritten or not pushed to origin.
+
+## Folder notes
+
+When a device's behavior changes, update its folder's `CLAUDE.md` and `Code/ChatBroadcast/knowledge/PENDING.md` in the same commit (check: `python3 Code/tools/check_folder_notes.py`).

@@ -93,6 +93,42 @@ await t("a message type no file reads is reported", () => {
   assert.deepEqual(gameFilesProblems({ wand, icon: icon.replace("toads", "frogs") }), []);
 });
 
+await t("with only one file, an unread type says the other file is missing", () => {
+  const [p] = gameFilesProblems({ wand: `${WAND}    enow.broadcast({"type": "zap"})\n`, icon: "", splat: null });
+  assert.match(p, /never written/);
+  assert.doesNotMatch(p, /same message type/);
+  const [q] = gameFilesProblems({ wand: `${WAND}    enow.broadcast({"type": "zap"})\n`, icon: `${ICON}    pass\n` });
+  assert.match(q, /same message type/);
+});
+
+await t("a display game may take the wand's arguments (it reads its own tags), but not half of them", () => {
+  const body = "    pass\n";
+  for (const sig of ["nfc, leds, buz, accel, i2c, enow", "nfc, leds, buz, accel, i2c, enow, batt=None", "nfc, panel, enow"]) {
+    assert.deepEqual(validateGameCode(`def play(${sig}):\n${body}`, "icon"), [true, null], sig);
+  }
+  for (const sig of ["nfc, leds, enow", "nfc, leds, buz, accel, enow", "panel, enow"]) {
+    assert.equal(validateGameCode(`def play(${sig}):\n${body}`, "icon")[0], false, sig);
+  }
+  assert.deepEqual(validateGameCode(read("Stations/IconDisplay/games/codebreakers.py"), "icon"), [true, null]);
+  assert.equal(validateGameCode(`def play(nfc, panel, enow):\n${body}`, "wand")[0], false);
+});
+
+await t("a wand game marked as a display game is refused", () => {
+  const sig = "def play(nfc, leds, buz, accel, i2c, enow, batt=None):\n    pass\n";
+  for (const imp of ["from leds import OFF, RED", "from game_tags import exit_tags_excluding", "import leds", "import time, leds"]) {
+    const [ok, msg] = validateGameCode(`${imp}\n\n${sig}`, "icon");
+    assert.equal(ok, false, imp);
+    assert.match(msg, /wand game/, imp);
+    assert.deepEqual(validateGameCode(`${imp}\n\n${sig}`, "wand"), [true, null], imp);
+  }
+  for (const f of ["Wand Module/games/colorsays.py", "Wand Module/games/picturemoves.py", "DemoGames/vote/vote.py", "DemoGames/twodisplays/twodisplays.py"]) {
+    assert.equal(validateGameCode(read(f), "icon")[0], false, f);
+  }
+  for (const imp of ["from display_tags import exit_tags_excluding", "# from leds import OFF", "import time  # not leds"]) {
+    assert.deepEqual(validateGameCode(`${imp}\n\n${sig}`, "icon"), [true, null], imp);
+  }
+});
+
 await t("a type read only by other copies of the sending file counts as read", () => {
   const wand = `${WAND}    enow.broadcast({"type": "pass", "e": "here"})\n    if data.get("type") == "pass":\n        pass\n`;
   assert.deepEqual(gameFilesProblems({ wand }), []);
@@ -107,7 +143,7 @@ await t("wand-only game sending display station-mode show passes", () => {
 });
 
 await t("wand-only game sending display station-mode dance passes", () => {
-  assert.deepEqual(gameFilesProblems({ wand: `${WAND}    enow.broadcast({"type": "dance", "s": ["star", "heart"]})\n` }), []);
+  assert.deepEqual(gameFilesProblems({ wand: `${WAND}    enow.broadcast({"type": "dance", "s": ["jump", "spin"]})\n` }), []);
 });
 
 await t("wand-only game sending an unread made-up type is still refused", () => {
