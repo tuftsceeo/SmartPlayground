@@ -14,7 +14,7 @@ export const WAND_LIBS = ["leds", "brightness", "hubtype", "nfc_reader", "pn532"
 export const files = () => [
   ...WAND_LIBS.map(n => [n + ".py", path.join(WAND, "lib", n + ".py")]),
   ["ruleboard.py", path.join(ROOT, "wand/ruleboard.py")],
-  ...["config", "rules", "readers", "epaper", "station", "pictures",
+  ...["config", "rules", "readers", "buttons", "epaper", "station", "pictures",
       "board_setup"]
     .map(n => [n + ".py", path.join(ROOT, "board", n + ".py")]),
   ["world.py", path.join(ROOT, "fakes/world.py")],

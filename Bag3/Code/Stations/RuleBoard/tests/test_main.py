@@ -46,14 +46,21 @@ def run(panel, ms, slide):
     air.inbox.clear()
     air.log.clear()
     friend = world.Radio(mac["out" if panel == "in" else "in"])
-    order = []
+    order, keys, pressed = [], {}, set()
 
     class DPin(world.Pin):
         def __init__(self, n, *a, value=None, **k):
             self.n = n
 
+        IRQ_FALLING, IRQ_RISING = 1, 2
+
+        def irq(self, handler, trigger):
+            keys[self.n] = (self, handler)
+
         def value(self, v=None):
             import config
+            if self.n in (config.BTN_LEFT, config.BTN_RIGHT):
+                return 0 if self.n in pressed else 1
             if v is None:
                 return 1 if self.n == config.EPD_BUSY and clock.now < glass.until else 0
             if self.n == config.EPD_CS:
@@ -92,6 +99,12 @@ def run(panel, ms, slide):
     sent = 0
     step = clock.sleep_ms
 
+    def finger(n, down):
+        (pressed.add if down else pressed.discard)(n)
+        keys[n][1](keys[n][0])
+    clock.later.append((end - 1500, lambda: finger(config.BTN_RIGHT, True)))
+    clock.later.append((end - 1300, lambda: finger(config.BTN_RIGHT, False)))
+
     def beat(t):                  # the other panel's heartbeat
         nonlocal sent
         step(t)
@@ -121,5 +134,5 @@ print("ok   main.py as the input panel: radio first, game installed, both halves
 
 glass, friend = run("out", 9000, ("rbo:color", "rbo:number"))
 picks = [d for _t, src, _dst, d in air.log if src == world.World.OUT]
-assert picks[-1]["v"] == "number", picks[-1]
-print("ok   main.py as the output panel: reads its slider and tells the other panel")
+assert picks[-1]["v"] == "number" and picks[-1]["e"] == [0, 1], picks[-1]
+print("ok   main.py as the output panel: reads its slider and buttons, and tells the other panel")

@@ -27,6 +27,11 @@ I2C_SCL = 16
 I2C_HZ = 100000
 NFC_ADDR = 0x24           # PN532
 
+# UNCONFIRMED: the two NeoKey buttons beside this screen, and their lights
+BTN_LEFT = 9
+BTN_RIGHT = 14
+BTN_LIGHTS = 8            # left first, then right
+
 # Display refresh. Slowest published figures win:
 # Good Display (panel maker): full 3 s, partial 0.3 s, at 25 C; a full refresh
 # after every 5 partial ones; at least one refresh every 24 hours.
@@ -58,6 +63,11 @@ START = {
     "count": (0, 25), "number": (0, 9),
 }
 EQUAL_ENDS = False        # may both ends be the same?
+
+# Button lights, steady: white, or the color that end is set to.
+LIGHT_PLAIN = (40, 40, 40)
+LIGHT_COLORS = ((80, 0, 0), (80, 25, 0), (70, 50, 0), (0, 70, 0), (0, 50, 60), (0, 0, 90),
+                (45, 0, 70))
 
 # Written into the wand's game when this board installs it (board_setup.py).
 WAND = {

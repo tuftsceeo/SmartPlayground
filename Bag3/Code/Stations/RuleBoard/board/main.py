@@ -15,9 +15,11 @@ import time
 import framebuf
 import machine
 from machine import Pin
+from neopixel import NeoPixel
 
 import config as cfg
 from board_setup import install_game
+from buttons import Buttons
 from code_sender import CodeSender
 from epaper import Epaper, Plan, W, H
 from nfc_reader import read_ndef_text
@@ -35,6 +37,8 @@ def main():
     epaper = Epaper(spi, Pin(cfg.EPD_CS, Pin.OUT, value=1), Pin(cfg.EPD_DC, Pin.OUT),
                     Pin(cfg.EPD_RST, Pin.OUT, value=1), Pin(cfg.EPD_BUSY, Pin.IN),
                     Pin(cfg.EPD_POWER, Pin.OUT))
+    buttons = Buttons([Pin(n, Pin.IN, Pin.PULL_UP) for n in (cfg.BTN_LEFT, cfg.BTN_RIGHT)],
+                      NeoPixel(Pin(cfg.BTN_LIGHTS), 2))
     i2c = machine.SoftI2C(sda=Pin(cfg.I2C_SDA), scl=Pin(cfg.I2C_SCL), freq=cfg.I2C_HZ)
     nfc = PN532Bus(i2c, cfg.NFC_ADDR)
     try:
@@ -46,7 +50,7 @@ def main():
         install_game("/ruleboard_wand.py", GAMES_DIR, cfg.WAND)
         sender = CodeSender(mgr, games_dir=GAMES_DIR, host_id=cfg.BOARD_ID)
     station = Station(cfg, cfg.PANEL, mgr, epaper, fb, buf,
-                      SliderReader(nfc, read_ndef_text), Plan(cfg))
+                      SliderReader(nfc, read_ndef_text), Plan(cfg), buttons)
     gc.collect()
     while True:
         while True:

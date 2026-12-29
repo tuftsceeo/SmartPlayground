@@ -211,6 +211,74 @@ def test_buttons_step_through_the_choices():
     assert not r.press("in", 0) and r.ends("in") is None
 
 
+def test_a_press_counts_once_and_is_never_lost():
+    for ms in (35, 120, 5000):                    # a tap, a press, leaning on it
+        for slow in (0, 40):                      # 40: every tag read finds nothing
+            w = fresh("side", "count", launch=False, slider_miss_ms=slow)
+            w.slide["in"] = None
+            r = w.panels["in"].rules
+            for n in range(1, 4):
+                w.keys["in"][0].press(ms=ms)
+                w.run(ms + 100)
+                assert r.ends("in") == [1 + n, 6], (ms, slow, n, r.ends("in"))
+    # Two whole presses inside one blocked pass, and both buttons together.
+    k = w.keys["in"]
+    k[0].press(5, 40)
+    k[0].press(90, 40)
+    k[1].press(20, 60)
+    world.clock.skip(300)
+    w.run(40)
+    assert r.ends("in") == [1, 2], r.ends("in")
+    assert w.panels["in"].buttons.count == [0, 0]
+
+
+def test_a_press_while_the_screen_refreshes():
+    w = fresh("side", "count", launch=False)
+    w.run(500)
+    p = w.panels["out"]
+    assert p.epaper.busy()
+    w.keys["out"][1].press()
+    w.run(200)
+    assert p.rules.ends("out") == [0, 5]
+    w.run(8000)
+    assert p.plan.shown[3] == 5 and w.panels["in"].rules.rule()["y"] == [0, 5]
+    w.launch()                                    # and the wand gets it
+    w.run(1500)
+    put(w, "side", 1)
+    assert level("count") == 5, level("count")
+
+
+def test_a_button_held_at_power_on():
+    from buttons import Buttons
+    k = (world.Key(), world.Key())
+    k[0].v = 0
+    b = Buttons(k, world.NeoPixel(None, 2))
+    assert b.poll() == [0, 0]
+    k[0]._go(1)
+    world.clock.skip(50)
+    assert b.poll() == [0, 0]
+    k[0].press()
+    world.clock.skip(300)
+    assert b.poll() == [1, 0]
+
+
+def test_button_lights():
+    from config import LIGHT_COLORS, LIGHT_PLAIN
+    w = fresh("pitch", "color", launch=False)
+    inn, out = w.panels["in"].buttons.lights, w.panels["out"].buttons.lights
+    assert inn.buf == [LIGHT_PLAIN] * 2 and out.buf == [LIGHT_COLORS[0], LIGHT_COLORS[6]]
+    w.keys["out"][0].press()
+    w.run(300)
+    assert out.buf == [LIGHT_COLORS[1], LIGHT_COLORS[6]], out.buf
+    slide(w, "pitch", "count")
+    assert out.buf == [LIGHT_PLAIN] * 2
+    w.keys["out"][0].press(ms=5000)               # steady while held
+    writes = []
+    out.write = lambda: writes.append(1)
+    w.run(6000)
+    assert not writes
+
+
 def test_ends_are_kept_for_each_stop():
     w = fresh("pitch", "color", launch=False)
     w.panels["out"].rules.press("out", 0)

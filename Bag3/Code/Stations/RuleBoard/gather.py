@@ -24,7 +24,7 @@ SHARED = [DIAL / "code_link.py", DIAL / "code_sender.py", DIAL / "stats_log.py",
           CODE / "Experiments/CrowPanel5_Display/pn532_bus.py",
           WAND / "pn532.py", WAND / "nfc_reader.py"]
 BUILT_IN = {"array", "binascii", "espnow", "framebuf", "gc", "hashlib", "json", "machine",
-            "math", "network", "os", "sys", "time"}
+            "math", "neopixel", "network", "os", "sys", "time"}
 
 
 def imports(path):

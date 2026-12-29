@@ -14,10 +14,10 @@ READ_EVERY_MS = 60
 
 
 class Station:
-    def __init__(self, cfg, panel, mgr, epaper, fb, buf, reader, plan):
+    def __init__(self, cfg, panel, mgr, epaper, fb, buf, reader, plan, buttons):
         self.cfg, self.panel, self.mgr = cfg, panel, mgr
         self.epaper, self.fb, self.buf = epaper, fb, buf
-        self.reader, self.plan = reader, plan
+        self.reader, self.plan, self.buttons = reader, plan, buttons
         self.rules = Rules()
         self.peer_at = None
         self.boot_at = time.ticks_ms()
@@ -62,10 +62,21 @@ class Station:
             got = self.reader.poll()
             if got and got[1] == self.panel:
                 changed = self.rules.pick(got[0], self.panel)
+        presses = self.buttons.poll()
+        for end in (0, 1):
+            for _ in range(presses[end]):
+                changed = self.rules.press(self.panel, end) or changed
+        self.buttons.light(*self.lights())
         if changed or time.ticks_diff(now, self.pick_at) >= PICK_EVERY_MS:
             self.send_pick()
         if not busy_radio:
             self.show(now)
+
+    def lights(self):
+        r = self.rules
+        if r.on[self.panel] == "color":
+            return [self.cfg.LIGHT_COLORS[v] for v in r.ends(self.panel)]
+        return self.cfg.LIGHT_PLAIN, self.cfg.LIGHT_PLAIN
 
     def show(self, now):
         busy = self.epaper.busy()

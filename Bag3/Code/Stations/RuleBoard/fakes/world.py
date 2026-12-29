@@ -178,6 +178,32 @@ class Nfc:
         return data[(page - 4) * 4:(page - 4) * 4 + 4]
 
 
+class Key:
+    """One button beside a screen. press() plans what a finger does."""
+
+    IRQ_FALLING, IRQ_RISING = 1, 2
+    BOUNCE = (0, 1, 3, 4, 7)      # ms: down, up, down, up, down
+
+    def __init__(self):
+        self.v = 1
+
+    def value(self):
+        return self.v
+
+    def irq(self, handler, trigger):
+        assert trigger == 3
+        self.handler = handler
+
+    def _go(self, v):
+        self.v = v
+        self.handler(self)
+
+    def press(self, after=0, ms=120):
+        for k, t in enumerate(self.BOUNCE):
+            clock.later.append((clock.now + after + t, lambda v=k % 2: self._go(v)))
+            clock.later.append((clock.now + after + ms + t, lambda v=1 - k % 2: self._go(v)))
+
+
 # ── the radio ──
 
 class Air:
@@ -306,7 +332,7 @@ class World:
 
     WAND, IN, OUT = "02:00:00:00:00:01", "02:00:00:00:00:02", "02:00:00:00:00:03"
 
-    def __init__(self, nfc_miss_ms=0):
+    def __init__(self, nfc_miss_ms=0, slider_miss_ms=0):
         import framebuf
         import config
         from epaper import Plan, W, H
@@ -314,17 +340,21 @@ class World:
         from readers import SliderReader
         from station import Station
         from leds import Leds
+        from buttons import Buttons
         self.clock, self.body, self.air = clock, body, air
         self.cfg = config
         self.slide = {"in": None, "out": None}   # the tag text under each reader
         self.panels = {}
+        self.keys = {}            # screen -> (left, right)
         for name, mac in (("in", self.IN), ("out", self.OUT)):
             buf = bytearray(W * H // 8)
             fb = framebuf.FrameBuffer(buf, W, H, framebuf.MONO_HLSB)
-            nfc = Nfc(lambda n=name: self.slide[n])
+            nfc = Nfc(lambda n=name: self.slide[n], slider_miss_ms)
+            self.keys[name] = (Key(), Key())
             self.panels[name] = Station(
                 config, name, Radio(mac), Paper(), fb, buf,
-                SliderReader(nfc, read_ndef_text), Plan(config))
+                SliderReader(nfc, read_ndef_text), Plan(config),
+                Buttons(self.keys[name], NeoPixel(None, 2)))
         self.radio = Radio(self.WAND)
         self.leds = Leds()
         self.nfc = Nfc(lambda: body.tag, nfc_miss_ms)
