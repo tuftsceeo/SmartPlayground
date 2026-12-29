@@ -64,11 +64,11 @@ class Station:
         """Screen 2 hears what screen 1 has to play sounds for."""
         n, on = d.get("n"), d.get("v")
         if self.peer_on is not None:             # not for what was there at power-on
-            if n != self.given:
+            if 0 < ((n or 0) - self.given & 0x3FF) < 9:     # not a count begun again
                 self.sound("chime")
-            elif on != self.peer_on:
+            elif on and self.peer_on and on != self.peer_on:
                 self.sound("click")
-        self.given, self.peer_on = n, on or ""
+        self.given, self.peer_on = n or 0, on or ""
 
     def sound(self, name):
         if self.speaker is not None and self.cfg.SOUNDS:

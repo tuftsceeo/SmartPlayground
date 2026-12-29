@@ -27,6 +27,9 @@ I2C_SCL = 16
 I2C_HZ = 100000
 NFC_ADDR = 0x24           # PN532
 
+# Only for coins left blank: {"04:A1:...": "rbi:pitch"}. Written coins need nothing here.
+COINS = {}
+
 # UNCONFIRMED: the two NeoKey buttons beside this screen, and their lights
 BTN_LEFT = 9
 BTN_RIGHT = 14

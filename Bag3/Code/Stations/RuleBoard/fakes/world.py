@@ -161,8 +161,17 @@ class Nfc:
     def __init__(self, get, miss_ms=0):
         self.get, self.miss_ms = get, miss_ms
         self.text = None
+        self.dead = False         # unplugged, or not answering
+        self.starts = 0
+
+    def start(self):
+        self.starts += 1
+        if self.dead:
+            raise OSError(19)
 
     def read_passive_target(self, timeout=500, baud=0):
+        if self.dead:
+            raise OSError(19)
         self.text = self.get()
         if not self.text:
             clock.skip(min(self.miss_ms, timeout))
@@ -354,36 +363,43 @@ class World:
     WAND, IN, OUT = "02:00:00:00:00:01", "02:00:00:00:00:02", "02:00:00:00:00:03"
 
     def __init__(self, nfc_miss_ms=0, slider_miss_ms=0):
-        import framebuf
         import config
-        from epaper import Plan, W, H
-        from nfc_reader import read_ndef_text
-        from readers import SliderReader
-        from station import Station
         from leds import Leds
-        from buttons import Buttons
-        from speaker import Speaker
+        self.slider_miss_ms = slider_miss_ms
         self.clock, self.body, self.air = clock, body, air
         self.cfg = config
         self.slide = {"in": None, "out": None}   # the tag text under each reader
         self.panels = {}
         self.amp = I2S()
         self.keys = {}            # screen -> (left, right)
-        for name, mac in (("in", self.IN), ("out", self.OUT)):
-            buf = bytearray(W * H // 8)
-            fb = framebuf.FrameBuffer(buf, W, H, framebuf.MONO_HLSB)
-            nfc = Nfc(lambda n=name: self.slide[n], slider_miss_ms)
-            self.keys[name] = (Key(), Key())
-            self.panels[name] = Station(
-                config, name, Radio(mac), Paper(), fb, buf,
-                SliderReader(nfc, read_ndef_text), Plan(config),
-                Buttons(self.keys[name], NeoPixel(None, 2)),
-                Speaker(self.amp) if name == "out" else None)
+        for name in ("in", "out"):
+            self.power(name)
         self.radio = Radio(self.WAND)
         self.leds = Leds()
         self.nfc = Nfc(lambda: body.tag, nfc_miss_ms)
         self.i2c = I2C()
         self.game = None
+
+    def power(self, name):
+        """Switch one screen on, or off and on again."""
+        import framebuf
+        import config
+        from epaper import Plan, W, H
+        from nfc_reader import read_ndef_text
+        from readers import SliderReader
+        from station import Station
+        from buttons import Buttons
+        from speaker import Speaker
+        mac = self.IN if name == "in" else self.OUT
+        buf = bytearray(W * H // 8)
+        fb = framebuf.FrameBuffer(buf, W, H, framebuf.MONO_HLSB)
+        nfc = Nfc(lambda n=name: self.slide[n], self.slider_miss_ms)
+        self.keys[name] = (Key(), Key())
+        self.panels[name] = Station(
+            config, name, Radio(mac), Paper(), fb, buf,
+            SliderReader(nfc, read_ndef_text), Plan(config),
+            Buttons(self.keys[name], NeoPixel(None, 2)),
+            Speaker(self.amp) if name == "out" else None)
 
     def launch(self):
         """The wand has the game file and starts it."""

@@ -42,10 +42,6 @@ def main():
                       NeoPixel(Pin(cfg.BTN_LIGHTS), 2))
     i2c = machine.SoftI2C(sda=Pin(cfg.I2C_SDA), scl=Pin(cfg.I2C_SCL), freq=cfg.I2C_HZ)
     nfc = PN532Bus(i2c, cfg.NFC_ADDR)
-    try:
-        nfc.start()
-    except Exception as e:
-        print(f"slider reader: {e}")
     sender = None
     if cfg.PANEL == "in":
         install_game("/ruleboard_wand.py", GAMES_DIR, cfg.WAND)
@@ -56,7 +52,7 @@ def main():
                                       sd=Pin(cfg.AMP_DIN), mode=machine.I2S.TX, bits=16,
                                       format=machine.I2S.MONO, rate=RATE, ibuf=4096))
     station = Station(cfg, cfg.PANEL, mgr, epaper, fb, buf,
-                      SliderReader(nfc, read_ndef_text), Plan(cfg), buttons, speaker)
+                      SliderReader(nfc, read_ndef_text, cfg.COINS), Plan(cfg), buttons, speaker)
     gc.collect()
     while True:
         while True:

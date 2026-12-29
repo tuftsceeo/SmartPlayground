@@ -308,6 +308,63 @@ def test_speaker():
     assert w.sounds() == []
 
 
+def test_one_screen_restarts():
+    for name in ("in", "out"):
+        w = fresh("pitch", "count", launch=False)
+        w.keys["out"][0].press()                  # 5 lights at the left end
+        w.run(1500)
+        w.launch()
+        w.run(1500)
+        assert (w.game.rules["count"].a, w.game.rules["count"].b) == (5, 25)
+        w.sounds()
+        slide(w, "roll", "count")
+        w.run(1500)
+        w.sounds()
+        w.power(name)
+        w.run(3000)
+        assert w.sounds() == [], name             # coming back is quiet
+        assert w.panels["in"].linked() and w.panels["out"].linked()
+        # A screen forgets its own ends when it loses power, and only its own.
+        y = [5, 25] if name == "in" else [0, 25]
+        for p in w.panels.values():
+            assert p.rules.rule() == {"i": "roll", "x": [0, 10], "o": "count", "y": y}, (name, p.rules.rule())
+        tap(w)
+        assert w.game.rules["count"].i == "roll" and w.sounds() == ["chime"], name
+        w.run(8000)
+        assert w.panels[name].plan.shown[1] == ("roll" if name == "in" else "count")
+
+
+def test_a_slider_reader_that_fails_comes_back():
+    w = fresh("pitch", "count", launch=False)
+    r = w.panels["in"].reader
+    assert r.ok and r.nfc.starts == 1
+    r.nfc.dead = True
+    w.run(4000)
+    assert not r.ok
+    w.slide["in"] = "rbi:light"
+    w.keys["in"][1].press()                       # the buttons work meanwhile
+    w.run(4000)
+    assert w.panels["in"].rules.ends("in") == [0, 5]
+    r.nfc.dead = False
+    w.run(6000)
+    assert r.ok and w.panels["in"].rules.on["in"] == "light"
+    n = r.nfc.starts                              # resting between stops
+    w.slide["in"] = None
+    w.run(16000)
+    assert r.nfc.starts == n + 1 and w.panels["in"].rules.on["in"] == "light"
+
+
+def test_blank_coins():
+    from readers import SliderReader
+    r = SliderReader(world.Nfc(lambda: "x"), lambda *a, **k: (None, None))
+    r.poll()
+    assert r.poll() is None
+    uid = r.uid
+    r = SliderReader(world.Nfc(lambda: "x"), lambda *a, **k: (None, None), {uid: "rbo:tone"})
+    r.poll()
+    assert r.poll() == ("tone", "out")
+
+
 def test_a_chime_waits_for_a_click():
     from speaker import Speaker, tones, CHIME, CHIME_LEVEL
     amp = world.I2S()

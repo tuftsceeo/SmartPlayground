@@ -1,4 +1,4 @@
-"""What the wand game costs, in native MicroPython: python3 tests/memory.py
+"""What the wand game and one screen cost, in native MicroPython: python3 tests/memory.py
 
 Needs `micropython` on the path (Ubuntu: apt-get install micropython).
 
@@ -63,6 +63,28 @@ for d in ("board", "fakes", "wand"):
         if n.endswith(".py") and n != "main.py":
             shutil.copy(os.path.join(ROOT, d, n), tmp)
 r = mpy(RUN, tmp)
+print(r.stdout + r.stderr, end="")
+
+BOARD = """
+import sys, gc
+sys.path.insert(0, ".")
+import world, pn532, nfc_reader
+def used():
+    for _ in range(3): gc.collect()
+    return gc.mem_alloc()
+class One(world.World):
+    def __init__(self): pass
+w = One()
+w.slide, w.panels, w.keys, w.amp, w.slider_miss_ms, w.game = {"in": "rbi:pitch", "out": "rbo:count"}, {}, {}, world.I2S(), 0, None
+a = used()
+import config, rules, pictures, epaper, readers, buttons, speaker, station
+b = used()
+w.power("out"); w.run(3000)
+c = used()
+print("one screen: code     %6d bytes" % (b - a))
+print("one screen: running  %6d bytes (picture 26928, sounds about 10300)" % (c - b))
+"""
+r = mpy(BOARD, tmp)
 print(r.stdout + r.stderr, end="")
 
 
