@@ -169,6 +169,46 @@ def failure():
           [(n, "%.1f s" % (ms / 1000), raw) for n, ms, raw in zip(names, times, raws)], 3)
 
 
+def games():
+    """One picture for each step of the sample games, run for real."""
+    import random
+    from tlsim import wandsim
+    sys.path.insert(0, os.path.join(os.path.dirname(HERE), "games"))
+    import freezelights
+    import redgreen
+
+    class Quiet:
+        def poll(self):
+            return ("stop", None, None) if time.ticks_ms() >= self.end else (None, None, None)
+
+    def run(game, times):
+        random.seed(3)
+        sim, _bus = tlsim.fresh()
+        radio = Quiet()
+        radio.end = times[-1] + 50
+        sim.spawn("game", lambda: game.play(None, L.Lights(), None, None, None, radio))
+        sim.run(times[-1] + 100)
+        return [[raw for ms, raw in Chain.log if ms <= t][-1] for t in times]
+
+    def when(game, wanted):
+        """Times at which each wanted pattern has been up for a second."""
+        run(game, [60000])
+        out, t = [], 0
+        for w in wanted:
+            t = next(ms for ms, raw in Chain.log if ms > t and tlsim.lit(raw)[2:5] == w)
+            out.append(t + 1000)
+            t += 1000
+        return out
+    a = run(redgreen, when(redgreen, ["100", "001", "010"]))
+    t = when(freezelights, ["011", "100"])
+    b = run(freezelights, [t[0], t[0] + 2700, t[1]])
+    names = [("Red light", "stand still, 3 to 5 s"), ("Green light", "move, 3 to 7 s"), ("Yellow light", "slow down, 1.2 s"),
+             ("Dance", "bottom two drift through colors"), ("Still dancing", "the sides mirror each other"), ("Freeze", "only the top, steady ice blue")]
+    sheet("sample_games.png", "Two sample games", "Top row: Red Light, Green Light. Bottom row: Freeze Dance. Drawn from the simulated lights.",
+          [(n, m, raw) for (n, m), raw in zip(names, a + b)], 3)
+
+
 if __name__ == "__main__":
     states()
+    games()
     failure()

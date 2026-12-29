@@ -4,6 +4,7 @@ traffic.py -- what the station shows when no game runs, and its feedback.
 TrafficLight: one light on, chosen by its button, the same on both sides. It
 starts on red, the last press wins, and it never goes dark by accident. Left
 alone for 10 minutes it dims; any button or card wakes it.
+Another device can set the lights for a minute with a "light" message (hold).
 
 The other functions are the short signals every state uses. All of them put
 back what was showing, except loading(), worked() and find().
@@ -24,11 +25,14 @@ class TrafficLight:
         self.light = cfg.FIRST_LIGHT
         self.dim = False
         self._used = time.ticks_ms()
+        self.held = None             # {side: [top, middle, bottom]} from "light"
+        self._held_at = 0
 
     def press(self, name):
-        """A button turns on its own light. The same one again changes nothing."""
+        """A button turns on its own light. The same one again changes nothing.
+        While another device holds the lights, buttons leave them alone."""
         self.touch()
-        if name in _SHOWS:
+        if name in _SHOWS and self.held is None:
             self.light = name
             self.draw(cfg.LIGHT_FADE_MS)
 
@@ -39,11 +43,28 @@ class TrafficLight:
             self.dim = False
             self.leds.level(1.0)
 
+    def hold(self, sides):
+        """Show another device's colors: {"a": [top, middle, bottom], ...}."""
+        self.touch()
+        self.held = dict(self.held or {})
+        self.held.update(sides)
+        self._held_at = time.ticks_ms()
+        self.draw()
+
+    def release(self):
+        self.held = None
+
     def draw(self, ms=0):
         place, c = _SHOWS[self.light]
-        self.leds.set_side("both", [c if p == place else "OFF" for p in PLACES], ms)
+        own = [c if p == place else "OFF" for p in PLACES]
+        held = self.held or {}
+        self.leds.set_sides(held.get("a", own), held.get("b", own), ms)
 
     def tick(self):
+        if self.held is not None and \
+                time.ticks_diff(time.ticks_ms(), self._held_at) >= cfg.LIGHT_HOLD_MS:
+            self.release()
+            self.draw()
         if not self.dim and \
                 time.ticks_diff(time.ticks_ms(), self._used) >= cfg.LEFT_ALONE_MS:
             self.dim = True

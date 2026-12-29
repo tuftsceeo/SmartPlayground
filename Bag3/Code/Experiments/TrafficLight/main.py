@@ -11,7 +11,8 @@ same boot order, function names and game contract. It differs in the hardware:
 six lights and three buttons instead of a panel, and no USB editor.
 
 Cards:    getcode:<game>[@<controller>], <game>, stop, claim@<controller>
-Messages: stop, start_game, code_push, status_poll, find_device, set_config
+Messages: stop, start_game, code_push, status_poll, find_device, set_config, light
+Sends:    status_report, light_btn (lib/light_msg.py)
 """
 
 # Radio first, before any other import (AGENTS.md: nothing may allocate before
@@ -137,6 +138,7 @@ def _run_games(name, nfc, enow):
     restarts the game it interrupted."""
     global _RUNNING
     light.touch()
+    light.release()
     while is_game(name):
         radio = _GameRadio(enow)
         play_func = None
@@ -221,6 +223,9 @@ def check_messages(enow):
         _queue_push(data)
     elif mt == "set_config":
         _set_config(enow, data, mac)
+    elif mt == "raw" and isinstance(data, dict) and data.get("type") == "light":
+        import light_msg
+        light_msg.on_message(enow, light, data)
     return None
 
 
@@ -260,6 +265,7 @@ def _load_game(enow, slug, host_id, replace=""):
     success the board restarts, which gives the game a clean heap, and main()
     starts it. Otherwise "didn't work", then back to the traffic light."""
     light.touch()
+    light.release()
     ok = False
     if enow.is_active:
         import espnow_code
@@ -287,10 +293,11 @@ def _load_game(enow, slug, host_id, replace=""):
 
 
 # ---- Start up --------------------------------------------------------------
-def _buttons_during_card_check(nfc):
+def _stay_awake_in_card_checks(nfc, enow):
     """The PN532 driver waits in _wait_ready(). Give it the same wait, but
     answer the buttons in between, so a press shows at once while the station
-    looks for a card. In a game the presses are left for the game."""
+    looks for a card, and keep fades moving. In a game the presses are left for
+    the game."""
     addr = nfc.addr
     bus = nfc.i2c
 
@@ -305,12 +312,13 @@ def _buttons_during_card_check(nfc):
             if time.ticks_diff(time.ticks_ms(), start) > timeout:
                 return False
             if _reading_idle:
-                _answer_buttons()
+                _answer_buttons(enow)
+            leds.tick()
             time.sleep_ms(10)
     nfc._wait_ready = wait_ready
 
 
-def _find_reader():
+def _find_reader(enow):
     """The PN532, or None. A missing reader costs only the cards."""
     global i2c
     try:
@@ -327,7 +335,7 @@ def _find_reader():
         return None
     print("  Card reader: %s %s" % (kind, info))
     if kind == "pn532":
-        _buttons_during_card_check(nfc)
+        _stay_awake_in_card_checks(nfc, enow)
     return nfc
 
 
@@ -356,15 +364,17 @@ def _boot(quick):
     light = traffic.TrafficLight(leds)
     if not quick:
         traffic.power_on(leds)
-    nfc = _find_reader()
+    nfc = _find_reader(enow)
     traffic.warn(leds, enow.is_active, nfc is not None)
     return enow, nfc
 
 
 # ---- No game running -------------------------------------------------------
-def _answer_buttons():
+def _answer_buttons(enow):
     for name in leds.presses():
         light.press(name)
+        import light_msg
+        light_msg.send_press(enow, name)
 
 
 def _read_card(reader):
@@ -382,6 +392,7 @@ def _card(cmd, nfc, enow):
     traffic.card_read(leds)
     head, slug, host = split_prefixed(cmd or "")
     if cmd == "stop":
+        light.release()
         light.draw()
     elif head == "getcode":
         _load_game(enow, slug, host)
@@ -427,6 +438,7 @@ def main():
             result = check_messages(enow)
             if result == "stop":
                 light.touch()
+                light.release()
                 light.draw()
             elif result:
                 name = result[1]
@@ -438,7 +450,7 @@ def main():
                 else:
                     light.draw()
 
-            _answer_buttons()
+            _answer_buttons(enow)
             light.tick()
             leds.tick()
 

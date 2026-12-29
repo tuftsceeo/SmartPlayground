@@ -12,6 +12,7 @@ A game gets this object and has no other way to the chain.
   leds.set("a", "top", "RED")          one light. Side: "a", "b" or "both"
   leds.set("both", "middle", (0, 60, 200))
   leds.set_side("a", ["RED", "OFF", "OFF"])      top, middle, bottom
+  leds.set_sides(["RED", "OFF", "OFF"], ["OFF", "OFF", "GREEN"])      a, b
   leds.set_all("GREEN")
   leds.clear()
   leds.set_all("BLUE", 300)            any of these can fade, in ms
@@ -174,8 +175,17 @@ def color(c):
         raise ValueError("not a color: %r" % (c,))
     try:
         return tuple([max(0, min(255, int(v))) for v in c])
-    except TypeError:
+    except (TypeError, OverflowError):
         raise ValueError("not a color: %r" % (c,))
+
+
+def _side(colors):
+    if len(colors) != 3:
+        raise ValueError("a side has 3 lights")
+    out = []
+    for c in colors:
+        out.extend(color(c))
+    return out
 
 
 class Lights:
@@ -248,15 +258,15 @@ class Lights:
 
     def set_side(self, side, colors, ms=0):
         """colors: top, middle, bottom."""
-        if len(colors) != 3:
-            raise ValueError("a side has 3 lights")
-        rgbs = [color(c) for c in colors]
         goal = list(self._goal)
         for s in (SIDES if side == "both" else (side,)):
             k = SIDES.index(s) * 9
-            for i in range(3):
-                goal[k + i * 3:k + i * 3 + 3] = rgbs[i]
+            goal[k:k + 9] = _side(colors)
         self._go(goal, ms)
+
+    def set_sides(self, a, b, ms=0):
+        """Both sides in one change, each top, middle, bottom."""
+        self._go(_side(a) + _side(b), ms)
 
     def set_all(self, c, ms=0):
         self._go(list(color(c)) * 6, ms)

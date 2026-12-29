@@ -83,5 +83,8 @@ CARD_EVERY_MS = 500            # between card checks with no game running
 CARD_WAIT_MS = 250             # how long one check waits for a card
 SAME_CARD_MS = 1500            # a card left on the reader counts once
 
+# ---- "light" messages from other devices ------------------------------------
+LIGHT_HOLD_MS = 60000          # then back to the traffic light
+
 # ---- Main loop -------------------------------------------------------------
 LOOP_MS = 10
