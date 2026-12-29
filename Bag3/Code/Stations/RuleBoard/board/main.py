@@ -22,7 +22,7 @@ from code_sender import CodeSender
 from epaper import Epaper, Plan, W, H
 from nfc_reader import read_ndef_text
 from pn532_bus import PN532Bus
-from readers import SliderReader, Twist
+from readers import SliderReader
 from station import Station
 
 GAMES_DIR = "/games"
@@ -41,13 +41,12 @@ def main():
         nfc.start()
     except Exception as e:
         print(f"slider reader: {e}")
-    twist = Twist(i2c, cfg.TWIST_ADDR) if cfg.PANEL == "out" and cfg.ENDS == "knob" else None
     sender = None
     if cfg.PANEL == "in":
-        install_game("/ruleboard_wand.py", GAMES_DIR, cfg.BOARD_ID)
+        install_game("/ruleboard_wand.py", GAMES_DIR, cfg.WAND)
         sender = CodeSender(mgr, games_dir=GAMES_DIR, host_id=cfg.BOARD_ID)
     station = Station(cfg, cfg.PANEL, mgr, epaper, fb, buf,
-                      SliderReader(nfc, read_ndef_text), Plan(cfg), twist)
+                      SliderReader(nfc, read_ndef_text), Plan(cfg))
     gc.collect()
     while True:
         while True:

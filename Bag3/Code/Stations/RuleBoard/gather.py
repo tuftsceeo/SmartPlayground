@@ -2,9 +2,9 @@
 """
 Gathers the files each Rule Board panel needs into two folders, ready to copy.
 
-    python3 gather.py OUT [--ends show|knob] [--id rule1]
+    python3 gather.py OUT [--id rule1]
 
-Makes OUT/in (input slider's panel) and OUT/out (output slider's panel). It
+Makes OUT/in (screen 1, input slider) and OUT/out (screen 2, output slider). It
 uploads nothing. Shared files are taken from where they live, not kept here.
 NOT TESTED ON HARDWARE.
 """
@@ -35,7 +35,7 @@ def imports(path):
             yield n.module
 
 
-def gather(out, ends, board_id):
+def gather(out, board_id):
     for panel in ("in", "out"):
         d = out / panel
         if d.exists() and any(d.iterdir()):
@@ -44,7 +44,7 @@ def gather(out, ends, board_id):
         for f in sorted((HERE / "board").glob("*.py")) + SHARED:
             shutil.copyfile(f, d / f.name)
         text = (d / "config.py").read_text()
-        for name, value in (("PANEL", panel), ("ENDS", ends), ("BOARD_ID", board_id)):
+        for name, value in (("PANEL", panel), ("BOARD_ID", board_id)):
             text, n = re.subn(rf'^{name} = ".*"$', f'{name} = "{value}"', text, flags=re.M)
             assert n == 1, name
         (d / "config.py").write_text(text)
@@ -61,9 +61,8 @@ def gather(out, ends, board_id):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("out", type=Path)
-    p.add_argument("--ends", choices=("show", "knob"), default="show")
     p.add_argument("--id", default="rule1")
     a = p.parse_args()
     if not re.fullmatch(r"[a-z0-9]{1,12}", a.id):
         sys.exit("--id: up to 12 small letters and digits")
-    gather(a.out, a.ends, a.id)
+    gather(a.out, a.id)

@@ -1,9 +1,10 @@
 """
-Slider reader and knob.
+Slider reader.
 
-Each slider place has an NTAG sticker holding "rbi:<input>" or "rbo:<output>".
-The text says what the place is, so the pictures and stickers can be moved
-together without a firmware change.
+Each slider stop has an NTAG coin holding "rbi:<input>" or "rbo:<output>".
+The text goes on the coin that is over the reader when the handle is at that
+stop's picture. The coins move and the reader does not, so their order is
+reversed; the text makes that no concern of the code.
 """
 
 IN_TAG = "rbi:"
@@ -43,42 +44,3 @@ class SliderReader:
         if text.startswith(OUT_TAG):
             return text[len(OUT_TAG):], "out"
         return None
-
-
-class Twist:
-    """SparkFun Qwiic Twist: steps turned, and one push per press however long."""
-
-    STATUS = 0x01             # bit 2: clicked, stays set until cleared
-    COLOR = 0x0D
-    JUMP = 24                 # more steps than this between reads: it restarted
-
-    def __init__(self, i2c, addr=0x3F):
-        self.i2c, self.addr = i2c, addr
-        self.count = None
-        self.shown = None
-
-    def poll(self):
-        """(steps, pushed)."""
-        try:
-            self.i2c.writeto(self.addr, bytes([self.STATUS]))
-            d = self.i2c.readfrom(self.addr, 6)
-            pushed = bool(d[0] & 4)
-            if pushed:
-                self.i2c.writeto(self.addr, bytes([self.STATUS, 0]))
-        except OSError:
-            self.count = self.shown = None
-            return 0, False
-        count = d[4] | d[5] << 8
-        last, self.count = self.count, count
-        if last is None:
-            return 0, False
-        steps = ((count - last + 0x8000) & 0xFFFF) - 0x8000
-        return (0 if abs(steps) > self.JUMP else steps), pushed
-
-    def light(self, rgb):
-        if rgb != self.shown:
-            try:
-                self.i2c.writeto(self.addr, bytes([self.COLOR]) + bytes(rgb))
-                self.shown = rgb
-            except OSError:
-                pass

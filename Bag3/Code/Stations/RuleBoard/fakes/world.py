@@ -1,6 +1,6 @@
 """
-Stand-ins for the hardware: one wand, two panels, a knob and the radio between
-them. The tests and the web page both run the real wand and board files on this.
+Stand-ins for the hardware: one wand, two screens and the radio between them.
+The tests run the real wand and board files on this.
 
 world.now is the clock (ms). Import this before any wand or board file: it puts
 its own `time`, `machine` and `neopixel` in sys.modules.
@@ -15,6 +15,20 @@ import sys
 class Clock:
     def __init__(self):
         self.now = 1000
+        self.later = []           # [(when, function)]: things a hand does meanwhile
+
+    def skip(self, ms):
+        """Time passes, and what was due in it happens at its moment."""
+        end = self.now + ms
+        while True:
+            due = [e for e in self.later if e[0] <= end]
+            if not due:
+                break
+            e = min(due, key=lambda e: e[0])
+            self.later.remove(e)
+            self.now = max(self.now, e[0])
+            e[1]()
+        self.now = max(self.now, end)
 
     def ticks_ms(self):
         return int(self.now)
@@ -29,7 +43,7 @@ class Clock:
         return a + b
 
     def sleep_ms(self, ms):
-        self.now += ms
+        self.skip(ms)
 
 
 clock = Clock()
@@ -46,7 +60,7 @@ class Body:
 
     def __init__(self):
         self.tilt = (0, 0, -1)    # gravity seen by the wand: flat, lights up
-        self.shake = 0            # g
+        self.shake = 0            # g, added on top
         self.noise = 0            # g
         self.spike = 0            # chance of one wild sample
         self.lux = 300
@@ -57,10 +71,12 @@ class Body:
         self.freq = 0
         self.duty = 0
 
-    def pose(self, pitch=0, roll=0):
-        """Tip up by pitch degrees, leaning right by roll degrees."""
-        p, r = math.radians(pitch), math.radians(roll)
-        self.tilt = (-math.sin(p), math.cos(p) * math.sin(r), -math.cos(p) * math.cos(r))
+    def turn(self, axis, f):
+        """Turn half way round about one axis: f 0 is -1 g on it, 1 is +1 g."""
+        a = math.pi * f
+        g = [0, 0, 0]
+        g[axis], g[(axis + 1) % 3] = -math.cos(a), math.sin(a)
+        self.tilt = tuple(g)
 
     def read(self):
         if self.spike and random.random() < self.spike:
@@ -139,30 +155,6 @@ class I2C:
         return bytes([v >> 8, v & 255])
 
 
-class TwistBus:
-    """The knob's bus: a Qwiic Twist's registers."""
-
-    def __init__(self):
-        self.count = 0
-        self.clicked = False
-        self.rgb = (0, 0, 0)
-        self.gone = False
-
-    def writeto(self, addr, b):
-        if self.gone:
-            raise OSError(19)
-        if len(b) == 2 and b[0] == 1:
-            self.clicked = False
-        elif len(b) == 4 and b[0] == 0x0D:
-            self.rgb = tuple(b[1:])
-
-    def readfrom(self, addr, n):
-        if self.gone:
-            raise OSError(19)
-        c = self.count & 0xFFFF
-        return bytes([4 if self.clicked else 0, 0, 0, 0, c & 255, c >> 8])
-
-
 class Nfc:
     """A PN532 with whatever tag get() says is in front of it (an NTAG)."""
 
@@ -173,7 +165,7 @@ class Nfc:
     def read_passive_target(self, timeout=500, baud=0):
         self.text = self.get()
         if not self.text:
-            clock.now += min(self.miss_ms, timeout)
+            clock.skip(min(self.miss_ms, timeout))
             return None
         t = self.text.encode()
         uid = bytes([sum(t) & 255, (sum(t) * 7 + len(t)) & 255, t[-1], t[0]])
@@ -310,23 +302,21 @@ _install()
 
 
 class World:
-    """The board, its two sliders, the knob, and one wand."""
+    """The board, its two sliders and one wand."""
 
     WAND, IN, OUT = "02:00:00:00:00:01", "02:00:00:00:00:02", "02:00:00:00:00:03"
 
-    def __init__(self, ends="show", nfc_miss_ms=0):
+    def __init__(self, nfc_miss_ms=0):
         import framebuf
         import config
         from epaper import Plan, W, H
         from nfc_reader import read_ndef_text
-        from readers import SliderReader, Twist
+        from readers import SliderReader
         from station import Station
         from leds import Leds
         self.clock, self.body, self.air = clock, body, air
-        config.ENDS = ends
         self.cfg = config
         self.slide = {"in": None, "out": None}   # the tag text under each reader
-        self.knob = TwistBus()
         self.panels = {}
         for name, mac in (("in", self.IN), ("out", self.OUT)):
             buf = bytearray(W * H // 8)
@@ -334,17 +324,12 @@ class World:
             nfc = Nfc(lambda n=name: self.slide[n])
             self.panels[name] = Station(
                 config, name, Radio(mac), Paper(), fb, buf,
-                SliderReader(nfc, read_ndef_text), Plan(config),
-                Twist(self.knob) if name == "out" else None)
+                SliderReader(nfc, read_ndef_text), Plan(config))
         self.radio = Radio(self.WAND)
         self.leds = Leds()
         self.nfc = Nfc(lambda: body.tag, nfc_miss_ms)
         self.i2c = I2C()
         self.game = None
-
-    def set_ends(self, ends):
-        for p in self.panels.values():
-            p.rules.ends = ends
 
     def launch(self):
         """The wand has the game file and starts it."""
@@ -372,4 +357,4 @@ class World:
         end = clock.now + ms
         while clock.now < end:
             self.step()
-            clock.now += 20
+            clock.skip(20)

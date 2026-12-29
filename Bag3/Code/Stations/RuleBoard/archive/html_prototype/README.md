@@ -3,8 +3,10 @@
 Archived 2026-12-26 at Jenn's request. The look and the child's steps have known problems and are being redesigned in another session. Kept for reference; not maintained.
 
 - `rule-board.html`: the page. `pictures/`: six screenshots of it.
-- `web/`: its source. `python3 web/build.py` rebuilds it from the current firmware files.
+- `web/`: its source. `web/build.py` built the page from the firmware files of that time.
 - `tests/page.mjs`: its test.
+- `first_drawings.py`: the first version's display drawings. The firmware now shows placeholders.
+- The firmware has moved on, so `web/build.py` and `tests/page.mjs` only fit commit `53b76393`. `rule-board.html` itself still opens and works.
 - **Still in use:** `web/vendor/` (MicroPython) runs the firmware tests in `../../tests/`.
 
 ## Open the page

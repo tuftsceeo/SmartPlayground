@@ -1,116 +1,79 @@
 """
-What the two sliders and the knob have picked, and the rule that makes.
+What the two sliders and the four buttons have picked, and the rule that makes.
 
-No hardware here. Both panels hold a Rules and tell each other their own half
-(rb_pick), so either can draw the whole rule.
+No hardware here. Both screens hold a Rules and tell each other their own half
+(rb_pick), so the one that answers wands has the whole rule.
 """
 
-INPUTS = ("light", "tilt", "pitch", "roll", "button", "shake", "open")
-OUTPUTS = ("number", "shape", "color", "bright", "note", "volume", "open")
+import config
 
-# The values the knob stops at, for each output.
+# Slider order, from the left. "splat" is not built: it makes no rule.
 STOPS = {
-    "number": (0, 1, 5, 10, 15, 20, 25),
-    "shape": (0, 1, 2, 3, 4),            # dot plus diamond star heart
-    "color": (0, 1, 2, 3, 4, 5),         # red orange yellow green blue purple
-    "bright": (0, 1, 3, 5, 8, 10),
-    "note": (0, 1, 2, 3, 4, 5, 6, 7, 8),  # 0 is no sound
-    "volume": (0, 2, 4, 6, 8, 10),
-}
-# The ends before anyone changes them, so every pair of picks does something.
-START = {
-    "go": {"number": (1, 25), "shape": (0, 4), "color": (4, 0), "bright": (1, 10),
-           "note": (1, 8), "volume": (2, 10)},
-    "if": {"number": (0, 25), "shape": (0, 4), "color": (4, 0), "bright": (1, 10),
-           "note": (0, 5), "volume": (0, 10)},
+    "in": ("pitch", "yaw", "roll", "light", "side", "button", "splat"),
+    "out": ("volume", "tone", "color", "bright", "count", "number", "splat"),
 }
 PEER_LOST_MS = 5000
 
 
-def kind_of(i):
-    """A button is on or off; every other input has an in-between."""
-    return "if" if i == "button" else "go"
-
-
 class Rules:
-    def __init__(self, ends="show"):
-        self.i = "open"
-        self.o = "open"
-        self.ends = ends          # "show" or "knob"
-        self.side = 0             # the end the knob changes
-        self.set = {}             # (output, kind) -> [first, second]
+    def __init__(self):
+        self.on = {"in": None, "out": None}      # None until a coin is read
+        self.set = {}             # stop -> [left end, right end], once changed
 
     def pick(self, name, which):
-        """A slider reached a place. True when that changed the pick."""
-        if which == "in" and name in INPUTS and name != self.i:
-            self.i = name
-            return True
-        if which == "out" and name in OUTPUTS and name != self.o:
-            self.o = name
-            self.side = 0
+        """A slider reached a stop. True when that changed the pick."""
+        if name in STOPS[which] and name != self.on[which]:
+            self.on[which] = name
             return True
         return False
 
-    def values(self):
-        """[first end, second end] of the output now picked."""
-        k = kind_of(self.i)
-        if self.ends == "show":
-            return list(START[k][self.o])
-        return self.set.get((self.o, k)) or list(START[k][self.o])
+    def ends(self, which):
+        """[left end, right end] of the stop now picked, or None."""
+        name = self.on[which]
+        if name not in config.START:
+            return None
+        return list(self.set.get(name) or config.START[name])
 
-    def turn(self, steps):
-        if self.ends != "knob" or self.o == "open" or not steps:
+    def press(self, which, end):
+        """One press of the button at one end (0 left, 1 right): the next choice.
+        With only two choices a press swaps the ends."""
+        ab = self.ends(which)
+        if ab is None:
             return False
-        ab = self.values()
-        stops = STOPS[self.o]
-        at = stops.index(ab[self.side]) + steps
-        ab[self.side] = stops[min(len(stops) - 1, max(0, at))]
-        self.set[(self.o, kind_of(self.i))] = ab
-        return True
-
-    def push(self):
-        """The knob moves to the other end."""
-        if self.ends != "knob" or self.o == "open":
-            return False
-        self.side = 1 - self.side
+        name = self.on[which]
+        c = config.CHOICES[name]
+        if len(c) == 2 and not config.EQUAL_ENDS:
+            ab.reverse()
+        else:
+            k = (c.index(ab[end]) + 1) % len(c)
+            if c[k] == ab[1 - end] and not config.EQUAL_ENDS:
+                k = (k + 1) % len(c)
+            ab[end] = c[k]
+        self.set[name] = ab
         return True
 
     def rule(self):
-        """The rule a wand gets, or None while a slider is on its open place."""
-        if self.i == "open" or self.o == "open":
+        """The rule a wand gets, or None while a slider has nothing to give."""
+        x, y = self.ends("in"), self.ends("out")
+        if x is None or y is None:
             return None
-        a, b = self.values()
-        r = {"i": self.i, "o": self.o, "k": kind_of(self.i), "a": a, "b": b}
-        if self.ends == "show" and self.i != "button":
-            r["t"] = 1
-        return r
+        return {"i": self.on["in"], "x": x, "o": self.on["out"], "y": y}
 
-    def view(self, panel, linked=True):
-        """All that a panel's picture depends on, as a tuple."""
-        k = kind_of(self.i)
-        if panel == "in":
-            return ("in", self.i, k, linked)
-        if self.o == "open":
-            return ("out", "open", k, 0, 0, None, linked)
-        a, b = self.values()
-        return ("out", self.o, k, a, b, self.side if self.ends == "knob" else None, linked)
+    def view(self, which, linked=True):
+        """All that a screen's picture depends on, as a tuple."""
+        a, b = self.ends(which) or (None, None)
+        return (which, self.on[which], a, b, linked)
 
-    # ── the other panel's half ──
+    # ── the other screen's half ──
 
-    def half(self, panel):
-        if panel == "in":
-            return {"p": "in", "v": self.i}
-        d = {"p": "out", "v": self.o}
-        if self.o != "open":
-            d["e"] = self.values()
-            d["s"] = self.side
-        return d
+    def half(self, which):
+        return {"p": which, "v": self.on[which], "e": self.ends(which)}
 
     def take_half(self, d):
-        p, v = d.get("p"), d.get("v")
-        self.pick(v, p)
-        e = d.get("e")
-        if (p == "out" and v in STOPS and v == self.o and isinstance(e, list)
-                and len(e) == 2 and all([x in STOPS[v] for x in e])):
-            self.set[(v, kind_of(self.i))] = e
-            self.side = 1 if d.get("s") else 0
+        which, name, e = d.get("p"), d.get("v"), d.get("e")
+        if which not in STOPS or name not in STOPS[which]:
+            return
+        self.pick(name, which)
+        if (name in config.CHOICES and isinstance(e, list) and len(e) == 2
+                and all([v in config.CHOICES[name] for v in e])):
+            self.set[name] = e

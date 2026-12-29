@@ -8,23 +8,30 @@ import sys
 
 import world
 import brightness
-from rules import INPUTS, OUTPUTS, START, STOPS, kind_of
+from rules import Rules, STOPS
 
 BOARD = "getcode:ruleboard@rule1"
 brightness.MULTIPLIER = 0.06      # indoors, as main.py calibrates it
 body, air = world.body, world.air
 
 
-def fresh(ends="show", i=None, o=None, launch=True, **k):
+def fresh(i=None, o=None, launch=True, x=None, y=None, **k):
+    """x, y: ends other than the usual ones."""
     random.seed(1)
     body.__init__()
+    world.clock.later.clear()
     air.inbox.clear()
     air.lose = air.loss = 0
     air.off = False
-    w = world.World(ends, **k)
+    w = world.World(**k)
+    if x:
+        w.panels["in"].rules.set[i] = list(x)
+    if y:
+        w.panels["out"].rules.set[o] = list(y)
     if i:
         slide(w, i, o)
     if launch:
+        w.run(1000)
         w.launch()
         w.run(1200)
     return w
@@ -42,39 +49,30 @@ def tap(w):
     w.run(1200)
 
 
-def press(w, ms=120):
-    body.button = True
-    w.run(ms)
-    body.button = False
-    w.run(900)
+FACE = ((0, 0, -1), (-1, 0, 0), (0, -1, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1))   # config.WAND
 
 
 def put(w, i, f):
-    """Move input i to fraction f of its usual range."""
+    """Move input i to fraction f of its whole range."""
     body.shake = 0
     if i == "light":
         body.lux = 300 / 16 * 16 ** f
-    elif i == "tilt":
-        body.pose(90 * f)
-    elif i == "pitch":
-        body.pose(-60 + 120 * f)
-    elif i == "roll":
-        body.pose(0, -60 + 120 * f)
+    elif i == "side":
+        body.tilt = FACE[int(f * 5 + 0.5)]
     elif i == "button":
-        body.button = f > 0.5
-    elif i == "shake":
-        body.shake = 3 * f
-    w.run(2500 if i in ("shake", "light") else 900)
+        body.button = f < 0.5     # its left end is "pressed"
+    else:
+        body.turn({"roll": 0, "yaw": 1, "pitch": 2}[i], f)
+    w.run(2500 if i == "light" else 900)
 
 
 def level(out):
     """One number for what the wand is doing, larger toward the top value."""
-    lit = [c for c in body.raw if any(c)]
-    if out == "number":
-        return len(lit)
+    if out == "count":
+        return len([c for c in body.raw if any(c)])
     if out == "bright":
         return max([max(c) for c in body.raw])
-    if out == "note":
+    if out == "tone":
         return body.freq if body.duty else 0
     if out == "volume":
         return body.duty
@@ -83,18 +81,25 @@ def level(out):
     return tuple([p for p in range(25) if any(body.raw[p])])
 
 
+def digit(n):
+    import leds
+    return tuple(getattr(leds, "SHAPE_%d" % n))
+
+
 # ── tests ──
 
+REAL_IN, REAL_OUT = STOPS["in"][:-1], STOPS["out"][:-1]
+
+
 def test_every_input_with_every_output():
-    for i in INPUTS:
-        for o in OUTPUTS:
-            w = fresh("knob", i, o)
-            if i == "open" or o == "open":
-                assert not w.game.rules, (i, o)
+    for i in STOPS["in"]:
+        for o in STOPS["out"]:
+            w = fresh(i, o)
+            if "splat" in (i, o):
+                assert not w.game.rules and not w.game.asking, (i, o)
                 w.end()
                 continue
             assert list(w.game.rules) == [o], (i, o, w.game.rules)
-            a, b = START[kind_of(i)][o]
             put(w, i, 1)          # light needs to have seen the bright end
             top = level(o)
             put(w, i, 0)
@@ -104,137 +109,177 @@ def test_every_input_with_every_output():
             assert r.at == 0, (i, o, "first end not reached", r.at)
             put(w, i, 1)
             assert r.at == r.steps and level(o) == top, (i, o, r.at, r.steps)
-            if o in ("number", "bright", "note", "volume"):
+            if o in ("count", "bright", "tone", "volume"):
                 assert low < top, (i, o, low, top)
+            if o == "number":
+                assert (low, top) == (digit(0), digit(9)), (i, low, top)
             w.end()
 
 
+def test_ends_reversed_for_every_pair():
+    """Turning either pair of ends round turns the rule round; both, not at all."""
+    from config import START
+    for i in REAL_IN:
+        for o in REAL_OUT:
+            seen = []
+            for turn_x, turn_y in ((0, 0), (1, 0), (0, 1), (1, 1)):
+                x, y = START[i], START[o]
+                w = fresh(i, o, x=(x[1], x[0]) if turn_x else x,
+                          y=(y[1], y[0]) if turn_y else y)
+                put(w, i, 1)
+                b = level(o)
+                put(w, i, 0)
+                seen.append((level(o), b))
+                w.end()
+            assert seen[0] == seen[3] and seen[1] == seen[2] == (seen[0][1], seen[0][0]), (i, o, seen)
+
+
 def test_in_between_moves_in_order():
-    for i in ("light", "tilt", "pitch", "roll"):
-        w = fresh("knob", i, "number")
+    for i in ("light", "pitch", "yaw", "roll", "side"):
+        w = fresh(i, "count")
         put(w, i, 1)
         seen = []
         for k in range(6):
             put(w, i, k / 5)
-            seen.append(level("number"))
+            seen.append(level("count"))
         assert seen == sorted(seen) and len(set(seen)) >= 5, (i, seen)
 
 
-def test_knob_turns_ends_round():
-    w = fresh("knob", "tilt", "color", launch=False)
-    p = w.panels["out"]
-    w.knob.count += -9            # past the end of the list stops at red
-    w.run(100)
-    w.knob.clicked = True         # a push goes to the other end
-    w.run(100)
-    w.knob.count += 4             # red to blue
-    w.run(200)
-    assert p.rules.values() == [0, 4], p.rules.values()
-    assert w.knob.rgb == (0, 0, 255), w.knob.rgb
-    w.launch()
-    w.run(1500)
-    put(w, "tilt", 0)
-    c = level("color")
-    assert c[0] > 0 and c[2] == 0, c
-    put(w, "tilt", 1)
-    c = level("color")
-    assert c[2] > 0 and c[0] == 0, c
+def test_half_a_range():
+    """An end in the middle: the rule is over by then and stays there."""
+    w = fresh("roll", "count", x=(0, 5))
+    seen = []
+    for f in (0, 0.25, 0.5, 0.75, 1):
+        put(w, "roll", f)
+        seen.append(level("count"))
+    assert seen[0] == 1 and 1 < seen[1] < 25 and seen[2:] == [25, 25, 25], seen
 
 
-def test_ends_reversed_for_every_input():
-    for i in INPUTS[:-1]:
-        w = fresh("knob", launch=False)
-        slide(w, i, "number")
-        w.panels["out"].rules.set[("number", kind_of(i))] = [25, 0]
-        w.run(1500)
-        w.launch()
-        w.run(1500)
-        put(w, i, 1)
-        hi = level("number")
-        put(w, i, 0)
-        assert level("number") == 25 and hi == 1, (i, hi, level("number"))   # 1: awake light
+def test_each_motion_follows_its_own_axis():
+    for i, axis in (("pitch", 2), ("yaw", 1), ("roll", 0)):
+        w = fresh(i, "count")
+        g = [0, 0, 0]
+        for sign, want in ((-1, 1), (1, 25)):
+            g[axis] = sign
+            body.tilt = tuple(g)
+            w.run(900)
+            assert level("count") == want, (i, sign, level("count"))
+        g[axis], g[(axis + 1) % 3] = 0, 1         # square to it: half way
+        body.tilt = tuple(g)
+        w.run(900)
+        assert 10 <= level("count") <= 15, (i, level("count"))
 
 
-def test_showing_the_ends_backwards():
-    w = fresh("show", "tilt", "color")
-    assert w.game.teach and not w.game.rules
-    put(w, "tilt", 1)
-    press(w)
-    put(w, "tilt", 0)
-    press(w)
-    assert w.game.teach is None and "color" in w.game.rules
-    c = level("color")
-    assert c[0] > 0 and c[2] == 0, c      # flat is now red
-    put(w, "tilt", 1)
-    c = level("color")
-    assert c[2] > 0 and c[0] == 0, c      # upright is now blue
+def test_side_up():
+    w = fresh("side", "number", y=(0, 5))
+    for k in range(6):
+        put(w, "side", k / 5)
+        assert level("number") == digit(k), (k, level("number"))
+    body.tilt = (0, 0.70, 0.71)                   # on an edge: it does not flutter
+    body.noise = 0.05
+    w.run(900)
+    r, last, changes = w.game.rules["number"], None, -1
+    for _ in range(250):
+        w.run(20)
+        if r.at != last:
+            last, changes = r.at, changes + 1
+    assert changes == 0, changes
 
 
-def test_showing_works_for_every_input_but_button():
-    for i in INPUTS[:-2] + ("shake",):
-        w = fresh("show", i, "number")
-        if i == "button":
-            assert w.game.teach is None and "number" in w.game.rules
-            continue
-        put(w, i, 0.1)
-        press(w)
-        put(w, i, 0.9)
-        press(w)
-        assert "number" in w.game.rules, i
-        put(w, i, 0)
-        low = level("number")
-        put(w, i, 1)
-        assert low == 1 and level("number") == 25, (i, low, level("number"))
+def test_buttons_step_through_the_choices():
+    from config import CHOICES, START
+    for which in STOPS:
+        for name in STOPS[which][:-1]:
+            for end in (0, 1):
+                r = Rules()
+                r.pick(name, which)
+                seen = [tuple(r.ends(which))]
+                for _ in range(len(CHOICES[name]) - 1):
+                    assert r.press(which, end)
+                    a, b = r.ends(which)
+                    assert a != b, (name, a, b)
+                    seen.append((a, b))
+                if name == "button":
+                    assert seen == [(1, 0), (0, 1)], seen
+                else:             # every choice but the other end's, then round again
+                    assert len(set(seen[:-1])) == len(CHOICES[name]) - 1, (name, seen)
+                    assert seen[-1] == seen[0] == START[name], (name, seen)
+                    assert all([s[1 - end] == START[name][1 - end] for s in seen]), seen
+    r = Rules()
+    assert not r.press("in", 0)                   # nothing picked yet
+    r.pick("splat", "in")
+    assert not r.press("in", 0) and r.ends("in") is None
 
 
-def test_showing_the_same_end_twice_asks_again():
-    w = fresh("show", "tilt", "color")
-    put(w, "tilt", 0)
-    press(w)
-    press(w)
-    assert w.game.teach and w.game.first is not None and not w.game.rules
-    put(w, "tilt", 1)
-    press(w)
-    assert "color" in w.game.rules
+def test_ends_are_kept_for_each_stop():
+    w = fresh("pitch", "color", launch=False)
+    w.panels["out"].rules.press("out", 0)
+    slide(w, "pitch", "count")
+    slide(w, "pitch", "color")
+    w.run(1200)
+    assert w.panels["in"].rules.rule() == {"i": "pitch", "x": [0, 10], "o": "color", "y": [1, 6]}
 
 
-def test_press_length_does_not_matter():
-    for ms in (40, 100, 5000):
-        w = fresh("show", "tilt", "color")
-        put(w, "tilt", 0)
-        press(w, ms)
-        assert w.game.first is not None and w.game.teach, ms
-        put(w, "tilt", 1)
-        press(w, ms)
-        assert "color" in w.game.rules, ms
-
-
-def test_equal_output_ends_stay_still():
-    for o in OUTPUTS[:-1]:
-        w = fresh("knob", launch=False)
-        slide(w, "tilt", o)
-        v = STOPS[o][-1]
-        w.panels["out"].rules.set[(o, "go")] = [v, v]
-        w.run(1500)
-        w.launch()
-        w.run(1500)
-        put(w, "tilt", 0)
-        first = level(o)
-        put(w, "tilt", 1)
-        assert level(o) == first, (o, first, level(o))
-
-
-def test_equal_input_ends_do_not_divide_by_zero():
+def test_unset_values():
     import ruleboard
-    r = ruleboard.Rule({"i": "tilt", "o": "number", "k": "go", "a": 1, "b": 25})
-    r.lo = r.hi = 45
-    assert r.value(45, None) == 1 and r.value(90, None) == 1
+    from leds import WHITE
+    full = ruleboard.dim(WHITE, 10)
+    for o, y in (("count", (0, 25)), ("number", (0, 9))):
+        w = fresh("roll", o)
+        put(w, "roll", 1)
+        assert max(body.raw) == tuple([int(c * brightness.MULTIPLIER) for c in full]), (o, max(body.raw))
+        assert body.duty == 0
+    w = fresh("roll", "color")
+    put(w, "roll", 0)
+    c = body.raw[0]
+    assert body.raw == [c] * 25 and c[0] > 0 and c[1] == c[2] == 0, c
+    w = fresh("roll", "tone")
+    put(w, "roll", 1)
+    assert body.duty == 32768 and body.freq == 1319
+    w = fresh("roll", "volume")
+    put(w, "roll", 1)
+    assert body.duty == 32768 and body.freq == ruleboard.NOTES[ruleboard.PLAIN_NOTE]
+    put(w, "roll", 0)
+    assert body.duty == 0
+
+
+def test_rainbow_goes_through_green():
+    w = fresh("roll", "color")
+    put(w, "roll", 0.5)
+    c = body.raw[0]
+    assert c[1] > c[0] and c[1] > c[2], c
+
+
+def test_count_and_number_newest_shows():
+    import ruleboard
+    w = fresh("roll", "count")
+    slide(w, "roll", "number")
+    w.run(1200)
+    tap(w)
+    put(w, "roll", 1)
+    assert level("number") == digit(9) and len(w.game.rules) == 2
+    slide(w, "roll", "count")
+    w.run(1200)
+    tap(w)
+    assert level("count") == 25
+    ruleboard.COUNT_OR_NUMBER = "number"          # the setting Jenn may change
+    w.game.look = None
+    w.run(100)
+    ruleboard.COUNT_OR_NUMBER = "newest"
+    assert level("number") == digit(9)
+
+
+def test_equal_ends_stay_still():
+    import ruleboard
+    for x, y in (((0, 10), (4, 4)), ((5, 5), (0, 10))):
+        r = ruleboard.Rule({"i": "pitch", "x": x, "o": "volume", "y": y})
+        assert r.value(0) == r.value(10) == y[0], (x, y)
 
 
 def test_noise_does_not_flicker():
-    for i in ("tilt", "pitch", "roll", "light"):
-        for o in ("number", "color", "shape", "note"):
-            w = fresh("knob", i, o)
+    for i in ("pitch", "yaw", "roll", "light", "side"):
+        for o in ("count", "color", "number", "tone"):
+            w = fresh(i, o)
             put(w, i, 1)
             body.noise, body.spike, body.lux_noise = 0.04, 0.02, 0.05
             for f in (0.1, 0.37, 0.5, 0.81):
@@ -249,84 +294,77 @@ def test_noise_does_not_flicker():
                 assert changes <= 2, (i, o, f, changes)
 
 
-def test_noise_alone_is_not_shaking():
-    w = fresh("knob", "shake", "number")
-    body.noise = 0.04
-    w.run(3000)
-    assert level("number") == 1, level("number")
-
-
-def test_shaking_does_not_throw_the_tilt():
-    w = fresh("knob", "tilt", "number")
-    put(w, "tilt", 0)
+def test_shaking_does_not_throw_the_pitch():
+    w = fresh("pitch", "count")
+    put(w, "pitch", 0)
     body.shake = 2.5
     w.run(1500)
-    assert level("number") <= 8, level("number")
+    assert level("count") <= 8, level("count")
 
 
 def test_three_rules_at_once():
-    w = fresh("knob", "tilt", "color")
-    for i, o in (("shake", "number"), ("button", "note")):
+    w = fresh("pitch", "color")
+    for i, o in (("roll", "count"), ("button", "tone")):
         slide(w, i, o)
         w.run(1200)
         tap(w)
-    assert sorted(w.game.rules) == ["color", "note", "number"], w.game.rules
-    put(w, "tilt", 1)
-    assert level("number") == 1 and body.duty == 0, (level("number"), body.duty)
-    assert [c for c in body.raw if any(c)][0][0] > 0       # red
-    body.shake = 3
-    body.button = True
-    w.run(1500)
-    assert level("number") == 25 and body.duty > 0
+    assert sorted(w.game.rules) == ["color", "count", "tone"], w.game.rules
+    body.tilt = (-1, 0, 0)        # upright: only the small light; button up: loud
+    w.run(900)
+    assert level("count") == 1 and body.freq == 1319 and body.duty
+    body.tilt = (0.7, 0, -0.7)    # toward upside down, and face up: many, reddish
+    body.button = True            # pressed is the "off" end
+    w.run(900)
+    c = [c for c in body.raw if any(c)]
+    assert len(c) >= 18 and c[0][0] > c[0][2] and body.duty == 0, (len(c), c[0], body.duty)
 
 
 def test_same_output_replaces():
-    w = fresh("knob", "tilt", "number")
-    slide(w, "button", "number")
+    w = fresh("pitch", "count")
+    slide(w, "button", "count")
     w.run(1200)
     tap(w)
-    assert len(w.game.rules) == 1 and w.game.rules["number"].i == "button"
+    assert len(w.game.rules) == 1 and w.game.rules["count"].i == "button"
 
 
 def test_pull_while_a_rule_runs():
-    w = fresh("knob", "button", "note")
-    body.button = True
+    w = fresh("button", "tone")
     w.run(300)
-    slide(w, "tilt", "color")
+    slide(w, "pitch", "color")
     w.run(1200)
     body.tag = BOARD
     w.run(150)
     body.tag = None
     air.lose = 2
     w.run(1500)
-    assert sorted(w.game.rules) == ["color", "note"]
+    assert sorted(w.game.rules) == ["color", "tone"]
     assert body.duty > 0          # the first rule never stopped
 
 
 def test_lost_messages():
-    w = fresh("knob", "tilt", "number")
-    slide(w, "shake", "color")
+    w = fresh("pitch", "count")
+    slide(w, "yaw", "color")
     w.run(1200)
     air.lose = 3                  # mends itself
     tap(w)
     assert "color" in w.game.rules
-    slide(w, "roll", "shape")
+    slide(w, "roll", "volume")
     w.run(1200)
     air.lose = 99                 # does not
     tap(w)
     w.run(1500)
-    assert sorted(w.game.rules) == ["color", "number"] and not w.game.asking
-    put(w, "tilt", 1)
-    assert level("number") == 25  # the old rules carry on
+    assert sorted(w.game.rules) == ["color", "count"] and not w.game.asking
+    put(w, "pitch", 1)
+    assert level("count") == 25  # the old rules carry on
     air.lose = 0
     tap(w)                        # and tapping again is the cure
-    assert "shape" in w.game.rules
+    assert "volume" in w.game.rules
 
 
 def test_half_the_messages_lost():
     got = 0
     for k in range(20):
-        w = fresh("knob", "tilt", "color", launch=False)
+        w = fresh("pitch", "color", launch=False)
         w.run(1500)
         random.seed(k)
         air.loss = 0.5
@@ -337,40 +375,43 @@ def test_half_the_messages_lost():
 
 
 def test_bad_replies_are_ignored():
-    w = fresh("knob", "tilt", "number")
+    w = fresh("pitch", "number")
     g = w.game
-    for r in ({"i": "tilt"}, {"i": "moon", "o": "number", "k": "go", "a": 1, "b": 2},
-              {"i": "tilt", "o": "number", "k": "go", "a": 1, "b": 99}, [], 5,
-              {"i": "tilt", "o": "number", "k": "go", "a": None, "b": 2}):
+    for r in ({"i": "pitch"}, {"i": "moon", "x": [0, 10], "o": "number", "y": [1, 2]},
+              {"i": "pitch", "x": [0, 10], "o": "number", "y": [1, 99]}, [], 5,
+              {"i": "side", "x": [0, 6], "o": "number", "y": [1, 2]},
+              {"i": "pitch", "x": [0, 10], "o": "number", "y": [1]},
+              {"i": "pitch", "x": [0, 10], "o": "number", "y": [None, 2]},
+              {"i": "pitch", "x": [0, 10], "o": "splat", "y": [0, 1]}):
         g.ask()
         g.heard({"type": "rb_rule", "h": "rule1", "n": g.nonce, "r": r})
         assert g.asking, r
-    good = {"i": "roll", "o": "color", "k": "go", "a": 1, "b": 2}
+    good = {"i": "roll", "x": [0, 10], "o": "color", "y": [1, 2]}
     g.heard({"type": "rb_rule", "h": "rule1", "n": g.nonce - 1, "r": good})
     g.heard({"type": "rb_rule", "h": "other", "n": g.nonce, "r": good})
     assert list(g.rules) == ["number"]
 
 
-def test_open_place_changes_nothing():
-    w = fresh("knob", "tilt", "number")
-    slide(w, "open", "color")
+def test_splat_stop_changes_nothing():
+    w = fresh("pitch", "number")
+    slide(w, "splat", "color")
     w.run(1200)
     tap(w)
     assert list(w.game.rules) == ["number"] and not w.game.asking
 
 
 def test_other_panel_gone():
-    w = fresh("knob", "tilt", "number")
+    w = fresh("pitch", "number")
     del w.panels["out"]
     w.run(6000)
     assert not w.panels["in"].linked()
     slide(w, "roll", "color")
     tap(w)
-    assert w.game.rules["number"].i == "tilt" and len(w.game.rules) == 1
+    assert w.game.rules["number"].i == "pitch" and len(w.game.rules) == 1
 
 
 def test_holding_the_wand_on_the_board_asks_once():
-    w = fresh("show", "tilt", "color")
+    w = fresh("pitch", "color")
     body.tag = BOARD
     w.run(800)
     n = w.game.nonce
@@ -380,8 +421,7 @@ def test_holding_the_wand_on_the_board_asks_once():
 
 def test_stop_card_and_other_game_cards_end_it():
     for t in ("stop", "jump"):
-        w = fresh("knob", "button", "note")
-        body.button = True
+        w = fresh("button", "tone")
         w.run(200)
         assert body.duty
         body.tag = t
@@ -391,21 +431,21 @@ def test_stop_card_and_other_game_cards_end_it():
 
 def test_fast_sliding_and_the_refresh_limit():
     """Fast sliding draws once, at the end, and never breaks the refresh limit."""
-    w = fresh("knob", launch=False)
+    w = fresh(launch=False)
     w.run(7000)
     paper = w.panels["in"].epaper
     before = paper.changes
     for n in range(3):
-        for i in INPUTS:
+        for i in STOPS["in"]:
             w.slide["in"] = "rbi:" + i
             w.run(160)
             w.slide["in"] = None
             w.run(60)
-    w.slide["in"] = "rbi:shake"
+    w.slide["in"] = "rbi:button"
     w.run(1500)
     assert paper.changes - before <= 2, paper.changes - before
     for n in range(40):
-        w.slide["in"] = "rbi:" + INPUTS[n % 7]
+        w.slide["in"] = "rbi:" + STOPS["in"][n % 7]
         w.run(1000)
     assert paper.most_partials <= 5, paper.most_partials
     w.run(30000)
@@ -416,10 +456,10 @@ def test_fast_sliding_and_the_refresh_limit():
 
 
 def test_the_pick_counts_while_the_screen_is_busy():
-    w = fresh("knob", launch=False)
-    slide(w, "shake", "color")
+    w = fresh(launch=False)
+    slide(w, "side", "color")
     w.run(400)
-    slide(w, "tilt", "number")
+    slide(w, "pitch", "number")
     assert w.panels["in"].epaper.busy()       # still in its first full refresh
     w.run(1100)
     w.launch()
@@ -429,14 +469,14 @@ def test_the_pick_counts_while_the_screen_is_busy():
 
 def test_first_picture_is_the_pick():
     """The slow first refresh is not spent on an empty frame."""
-    w = fresh("knob", launch=False)
-    slide(w, "tilt", "number")
+    w = fresh(launch=False)
+    slide(w, "pitch", "number")
     w.run(7000)
-    assert w.panels["in"].epaper.changes == 1 and w.panels["in"].plan.shown[1] == "tilt"
+    assert w.panels["in"].epaper.changes == 1 and w.panels["in"].plan.shown[1] == "pitch"
 
 
 def test_stuck_screen_starts_again():
-    w = fresh("knob", launch=False)
+    w = fresh(launch=False)
     w.run(7000)
     p = w.panels["in"]
     p.epaper.jam = True
@@ -445,16 +485,6 @@ def test_stuck_screen_starts_again():
     p.epaper.jam = False
     w.run(8000)
     assert p.plan.shown[1] == "roll" and not p.drawing, p.plan.shown
-
-
-def test_knob_unplugged_and_restarted():
-    w = fresh("knob", "tilt", "number", launch=False)
-    w.knob.gone = True
-    w.run(300)
-    w.knob.gone = False
-    w.knob.count = 900
-    w.run(300)
-    assert w.panels["out"].rules.values() == [1, 25]
 
 
 def test_brightness_can_be_seen_and_is_capped():
@@ -472,15 +502,16 @@ def test_brightness_can_be_seen_and_is_capped():
 
 def test_tables_agree():
     import ruleboard
-    assert set(ruleboard.TOP) == set(OUTPUTS) - {"open"} == set(STOPS)
-    assert set(ruleboard.ENDS) == set(INPUTS) - {"open"}
-    for o in STOPS:
-        assert STOPS[o][-1] == ruleboard.TOP[o], o
-        for k in ("go", "if"):
-            assert all([v in STOPS[o] for v in START[k][o]]), (k, o)
-    import pictures
-    assert set(pictures._INPUT) == set(INPUTS) - {"open"}
-    assert [tuple(s) for s in ruleboard.SHAPES] == [tuple(s) for s in pictures.SHAPES]
+    from config import CHOICES, START, WAND
+    assert set(CHOICES) == set(START) == set(REAL_IN) | set(REAL_OUT)
+    assert set(ruleboard.RANGE) == set(REAL_IN) and set(ruleboard.TOP) == set(REAL_OUT)
+    for name in CHOICES:
+        least, most = ruleboard.RANGE.get(name) or (0, ruleboard.TOP.get(name))
+        c = CHOICES[name]
+        assert min(c) == least and max(c) == most and len(set(c)) == len(c), name
+        assert all([v in c for v in START[name]]), name
+    assert WAND["FACES"] == ruleboard.FACES and set(ruleboard.UP) == set(ruleboard.FACES)
+    assert WAND["COUNT_OR_NUMBER"] == ruleboard.COUNT_OR_NUMBER
 
 
 bad = 0

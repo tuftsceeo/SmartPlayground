@@ -41,8 +41,10 @@ assert "Wand Module" in espnow_code.__file__ and "BDialFirmware" in code_sender.
 tmp = tempfile.mkdtemp()
 games = os.path.join(tmp, "board")
 game_store.GAMES_DIR = os.path.join(tmp, "wand")
-install_game(r'%(game)s', games, "rule1")
-install_game(r'%(game)s', games, "rule1")
+import config
+config.WAND["COUNT_OR_NUMBER"] = "count"
+for _ in range(2):
+    install_game(r'%(game)s', games, config.WAND)
 air = T.Air()
 air.loss, air.dup, air.reorder = 0.2, 0.05, 0.05
 sender = code_sender.CodeSender(T.FakeMgr(air, T.HOST), games_dir=games, verbose=False, host_id="rule1")
@@ -54,7 +56,9 @@ assert espnow_code.receive(wand, slug, "wand", verbose=False, host_id=host) is T
 got = open(os.path.join(tmp, "wand", "ruleboard.py")).read()
 was = open(r'%(game)s').read().split("\n")
 diff = [(a, b) for a, b in zip(was, got.split("\n")) if a != b]
-assert len(diff) == 1 and diff[0][1] == 'HOST = "rule1"', diff
+assert [d[1] for d in diff][:2] == ["HOST = 'rule1'", "COUNT_OR_NUMBER = 'count'"], diff
+assert len(diff) == 3 and diff[2][1].startswith("FACES = ('face up', "), diff
+compile(got, "ruleboard.py", "exec")
 assert espnow_code.receive(wand, slug, "wand", verbose=False, host_id="other") is not True
 loop.stop = True
 print("pulled")
@@ -69,10 +73,10 @@ def test_wand_receiver_pulls_the_game_from_the_dial_sender():
 
 
 def test_messages_fit_the_radio():
-    ends = {"i": "button", "o": "number", "k": "go", "a": 25, "b": 25, "t": 1}
+    ends = {"i": "button", "x": [10, 10], "o": "number", "y": [25, 25]}
     for m in ({"type": "rb_rule", "h": "rule1", "n": 65535, "r": ends},
               {"type": "rb_ask", "h": "rule1", "n": 65535},
-              {"type": "rb_pick", "h": "rule1", "p": "out", "v": "number", "e": [25, 25], "s": 1}):
+              {"type": "rb_pick", "h": "rule1", "p": "out", "v": "number", "e": [25, 25], "n": 1023}):
         assert len(json.dumps(m)) <= 240, m
 
 
@@ -90,7 +94,7 @@ async def test_runs_in_the_simulator(runtime):
     sent = []
     rt.load_game(open(GAME).read().replace('HOST = ""', 'HOST = "rule1"', 1))
     st._enow_sent_cb = lambda *a: sent.append(a)
-    st.set_accel(0, 0, -1)
+    st.set_accel(1, 0, 0)
     await rt.start()
 
     def asked():
@@ -100,7 +104,7 @@ async def test_runs_in_the_simulator(runtime):
     assert await until(rt, asked), sent
     text = str(asked())
     n = int(text.split('"n":')[1].split("}")[0].split(",")[0])
-    rule = {"i": "tilt", "o": "number", "k": "go", "a": 1, "b": 25}
+    rule = {"i": "roll", "x": [10, 0], "o": "count", "y": [1, 25]}
     st.enqueue_enow("raw", json.dumps({"type": "rb_rule", "h": "rule1", "n": n, "r": rule}))
 
     def lit():
@@ -115,11 +119,11 @@ async def test_runs_in_the_simulator(runtime):
 
 
 def test_gather_makes_a_complete_folder_for_each_panel(tmp_path):
-    cmd = [sys.executable, os.path.join(ROOT, "gather.py"), str(tmp_path), "--ends", "knob"]
+    cmd = [sys.executable, os.path.join(ROOT, "gather.py"), str(tmp_path), "--id", "rule2"]
     subprocess.run(cmd, check=True, capture_output=True)
     for panel in ("in", "out"):
         names = os.listdir(tmp_path / panel)
         assert "main.py" in names and ("ruleboard_wand.py" in names) == (panel == "in")
         text = (tmp_path / panel / "config.py").read_text()
-        assert f'\nPANEL = "{panel}"\n' in text and '\nENDS = "knob"\n' in text
+        assert f'\nPANEL = "{panel}"\n' in text and '\nBOARD_ID = "rule2"\n' in text
     assert subprocess.run(cmd, capture_output=True).returncode     # never overwrites

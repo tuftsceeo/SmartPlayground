@@ -6,15 +6,18 @@ import time
 from machine import Pin, PWM
 
 import brightness
+import leds as led_art
 from hubtype import HUB_CONFIG
 from nfc_reader import read_ndef_text, split_prefixed
 from game_tags import exit_tags_excluding
-from leds import (RED, ORANGE, YELLOW, GREEN, BLUE, PURPLE, WHITE, CYAN, AMBER,
-                  SHAPE_CENTER, SHAPE_PLUS, SHAPE_DIAMOND, SHAPE_STAR,
-                  SHAPE_HEART, SHAPE_CHECK, SHAPE_QUESTION, SHAPE_WIFI)
+from leds import (RED, ORANGE, YELLOW, GREEN, BLUE, WHITE, CYAN, AMBER,
+                  SHAPE_CHECK, SHAPE_QUESTION, SHAPE_WIFI)
 
 SLUG = "ruleboard"
-HOST = ""                 # the board writes its id here when it installs this file
+# The board writes its own settings over these three when it installs this file.
+HOST = ""
+COUNT_OR_NUMBER = "newest"
+FACES = ("face up", "upright", "right side up", "upside down", "left side up", "face down")
 
 LOOP_MS = 20
 NFC_EVERY = 10
@@ -22,66 +25,68 @@ ASK_EVERY_MS = 250
 ASK_TRIES = 6
 ACCEL_ALPHA = 0.15        # smoothing per 20 ms pass
 LIGHT_ALPHA = 0.4         # per light reading (100 ms)
+STEPS = 10
 HOLD = 0.8                # a step changes this far past the last one (0.5 = no hold)
-COLOR_STEPS = 12
 EDGE = 0.07               # this close to an end counts as the end
+FACE_HOLD = 0.25          # g: a new side must win by this much
 
-# Input -> (value at the first end, at the second end, least gap when shown).
-# Light has no fixed ends: see Sensors.light_ends().
-ENDS = {
-    "light": (None, None, 1.0),      # doublings of lux
-    "tilt": (0, 90, 15),             # degrees away from lying flat, lights up
-    "pitch": (-60, 60, 15),          # degrees, tip down to tip up
-    "roll": (-60, 60, 15),           # degrees, leaning left to leaning right
-    "button": (0, 1, 1),
-    "shake": (0, 100, 15),
-}
-# Output -> largest value. The board holds the same table (board/rules.py).
-TOP = {"number": 25, "shape": 4, "color": 5, "bright": 10, "note": 8, "volume": 10}
+# Input -> (least, largest) value an end can have. Motion inputs follow one
+# axis each: 0 is -1 g and 10 is +1 g. Light: 0 dark to 10 bright, for this room.
+RANGE = {"pitch": (0, 10), "yaw": (0, 10), "roll": (0, 10), "light": (0, 10),
+         "side": (1, 6), "button": (0, 1)}
+AXIS = {"roll": 0, "yaw": 1, "pitch": 2}
+# Side up -> (axis, sign of that axis then)
+UP = {"face up": (2, -1), "face down": (2, 1), "right side up": (1, -1),
+      "left side up": (1, 1), "upright": (0, -1), "upside down": (0, 1)}
+# Output -> largest value. The board's choices (board/config.py) stay within it.
+TOP = {"volume": 10, "tone": 10, "color": 6, "bright": 10, "count": 25, "number": 9}
 
-SHAPES = (SHAPE_CENTER, SHAPE_PLUS, SHAPE_DIAMOND, SHAPE_STAR, SHAPE_HEART)
-COLORS = (RED, ORANGE, YELLOW, GREEN, BLUE, PURPLE)
-NOTES = (0, 523, 587, 659, 698, 784, 880, 988, 1047)
-OPEN_SHAPE = SHAPE_QUESTION
+COLORS = (RED, ORANGE, YELLOW, GREEN, CYAN, BLUE, (100, 0, 200))
+NOTES = (0, 523, 587, 659, 698, 784, 880, 988, 1047, 1175, 1319)
+PLAIN_NOTE = 5            # for a volume with no tone
 
 
 class Rule:
-    """One output driven by one input. a and b are the output at the two ends."""
+    """One output driven by one input. x: the input's two ends; y: the output's."""
 
     def __init__(self, r):
         self.i, self.o = r["i"], r["o"]
-        self.a, self.b = int(r["a"]), int(r["b"])
-        top = TOP[self.o]
-        if not (0 <= self.a <= top and 0 <= self.b <= top) or r["k"] not in ("go", "if"):
+        self.lo, self.hi = [int(v) for v in r["x"]]
+        self.a, self.b = [int(v) for v in r["y"]]
+        least, most = RANGE[self.i]
+        if not (least <= min(self.lo, self.hi) and max(self.lo, self.hi) <= most
+                and 0 <= min(self.a, self.b) and max(self.a, self.b) <= TOP[self.o]):
             raise ValueError("rule")
-        self.lo, self.hi, self.gap = ENDS[self.i]
-        if r["k"] == "if":
-            self.steps = 1
-        elif self.o == "color":
-            self.steps = COLOR_STEPS
-        else:
-            self.steps = abs(self.b - self.a)
-        if self.a == self.b:
+        self.exact = self.i in ("side", "button")     # whole values, no jitter
+        if self.a == self.b or self.lo == self.hi:
             self.steps = 0
+        elif self.i == "button":
+            self.steps = 1
+        else:
+            self.steps = STEPS if self.o == "color" else min(STEPS, abs(self.b - self.a))
         self.at = None
 
-    def value(self, v, ends):
+    def value(self, v):
         """The output for input v. Holds its step until v is clearly past it."""
-        lo, hi = (self.lo, self.hi) if self.lo is not None else ends
         n = self.steps
         if n and v is not None:
-            f = (v - lo) / (hi - lo) if hi != lo else 0
-            p = n * min(1, max(0, (f - EDGE) / (1 - 2 * EDGE)))
-            if self.at is None or abs(p - self.at) > HOLD:
-                self.at = int(p + 0.5)
+            f = min(1, max(0, (v - self.lo) / (self.hi - self.lo)))
+            if self.exact:
+                self.at = int(n * f + 0.5)
+            else:
+                p = n * min(1, max(0, (f - EDGE) / (1 - 2 * EDGE)))
+                if self.at is None or abs(p - self.at) > HOLD:
+                    self.at = int(p + 0.5)
         return self.end(self.at / n if n and self.at else 0)
 
     def end(self, f):
         """The output at fraction f of the way from the first end to the second."""
-        if self.o == "color":
-            c, d = COLORS[self.a], COLORS[self.b]
-            return tuple([int(c[k] + (d[k] - c[k]) * f) for k in range(3)])
-        return int(self.a + (self.b - self.a) * f + 0.5)
+        v = self.a + (self.b - self.a) * f
+        if self.o != "color":
+            return int(v + 0.5)
+        k = min(int(v), len(COLORS) - 2)          # along the rainbow, not across it
+        c, d = COLORS[k], COLORS[k + 1]
+        return tuple([int(c[n] + (d[n] - c[n]) * (v - k)) for n in range(3)])
 
 
 class Sensors:
@@ -89,9 +94,7 @@ class Sensors:
         self.accel, self.i2c, self.btn = accel, i2c, btn
         self.g = None             # smoothed (x, y, z)
         self.last = []            # last three samples
-        self.shake = 0
-        self.down = btn.value() == 0
-        self.pressed = False      # True for the one pass a press starts
+        self.face = None
         self.als = None
         self.lux = None           # smoothed, in doublings
         self.most = None          # brightest seen lately
@@ -99,9 +102,6 @@ class Sensors:
 
     def read(self, light):
         self.pass_no += 1
-        down = self.btn.value() == 0
-        self.pressed = down and not self.down
-        self.down = down
         try:
             self._motion(self.accel.read())
         except Exception:
@@ -116,8 +116,6 @@ class Sensors:
         # The middle of three samples drops a single bad one.
         m = [sorted([q[k] for q in self.last])[len(self.last) // 2] for k in range(3)]
         size = math.sqrt(m[0] * m[0] + m[1] * m[1] + m[2] * m[2])
-        push = min(100, max(0, (abs(size - 1) - 0.15) * 70))
-        self.shake += (push - self.shake) * (0.3 if push > self.shake else 0.05)
         if self.g is None:
             self.g = m
         elif 0.6 < size < 1.4:    # a wand being shaken does not know which way is down
@@ -139,25 +137,25 @@ class Sensors:
         else:
             self.most -= 0.002    # a darker room becomes the new "bright" in time
 
-    def light_ends(self):
-        """Dark to bright for this room: four doublings below the brightest seen."""
-        top = max(4, self.most or 0)
-        return top - 4, top
+    def _side(self):
+        """1 to 6. Stays until another side is clearly more up."""
+        def up(name):
+            axis, sign = UP[name]
+            return self.g[axis] * sign
+        best = max(FACES, key=up)
+        if self.face is None or up(best) > up(self.face) + FACE_HOLD:
+            self.face = best
+        return FACES.index(self.face) + 1
 
     def get(self, name):
-        if name == "light":
-            return self.lux
+        """The input now, on the scale of RANGE. None: not known yet."""
         if name == "button":
-            return 1 if self.down else 0
-        if name == "shake":
-            return self.shake
+            return 1 if self.btn.value() == 0 else 0
+        if name == "light":       # dark is four doublings below the brightest seen
+            return None if self.lux is None else (self.lux - max(4, self.most) + 4) * 2.5
         if self.g is None:
             return None
-        x, y, z = self.g
-        size = math.sqrt(x * x + y * y + z * z) or 1
-        s = {"tilt": -z, "pitch": -x, "roll": y}[name] / size
-        s = min(1, max(-1, s))
-        return math.degrees(math.acos(s) if name == "tilt" else math.asin(s))
+        return self._side() if name == "side" else (self.g[AXIS[name]] + 1) * 5
 
     def close(self):
         if self.als is not None:
@@ -176,8 +174,7 @@ class Engine:
         self.tone = (0, 0)
         self.exits = exit_tags_excluding(SLUG)
         self.rules = {}           # output -> Rule
-        self.teach = None         # Rule whose ends are being shown
-        self.first = None         # the first shown end, once pressed
+        self.newest = None        # "count" or "number", whichever came last
         self.host = HOST
         self.present = True       # the board's tag is still under the wand at launch
         self.misses = 0
@@ -215,21 +212,19 @@ class Engine:
                 or d.get("n") != self.nonce or d.get("h") != self.host):
             return
         r = d.get("r")
-        if r is None:             # a slider is on its open place
+        if r is None:             # a slider is on a stop with no rule
             self.asking = False
-            self.say(OPEN_SHAPE, AMBER, 900, ((440, 100), (440, 100)))
+            self.say(SHAPE_QUESTION, AMBER, 900, ((440, 100), (440, 100)))
             return
         try:
             rule = Rule(r)
         except (KeyError, ValueError, TypeError):
             return                # not a rule: the next ask gets another copy
         self.asking = False
-        self.teach = None
+        self.rules[rule.o] = rule
+        if rule.o in ("count", "number"):
+            self.newest = rule.o
         self.say(SHAPE_CHECK, GREEN, 500, ((784, 80), (1047, 120)))
-        if r.get("t") and rule.i != "button":
-            self.teach, self.first = rule, None
-        else:
-            self.rules[rule.o] = rule
 
     def tag(self, text, uid):
         """True when this tag ends the game."""
@@ -249,24 +244,6 @@ class Engine:
                 self.ask()
         return False
 
-    # ── showing the ends ──
-
-    def show_press(self):
-        r = self.teach
-        v = self.sense.get(r.i)
-        if v is None:
-            return
-        if self.first is None:
-            self.first = v
-            self.say(SHAPE_CHECK, GREEN, 350, ((784, 80),))
-        elif abs(v - self.first) < r.gap:
-            self.say(OPEN_SHAPE, AMBER, 700, ((440, 100), (440, 100)))   # same place twice
-        else:
-            r.lo, r.hi = self.first, v
-            self.rules[r.o] = r
-            self.teach = None
-            self.say(SHAPE_CHECK, GREEN, 500, ((784, 80), (1047, 120)))
-
     # ── lights and sound ──
 
     def say(self, shape, color, ms, jingle):
@@ -275,62 +252,57 @@ class Engine:
         self.jingle_at = time.ticks_ms()
 
     def pixels(self, out):
-        """25 colors for the outputs in `out`. Rules for number, shape, color
-        and brightness share one picture."""
-        n, shape = out.get("number"), out.get("shape")
-        lit = SHAPES[shape] if shape is not None else range(25)
-        color = out.get("color", WHITE)
+        """25 colors for the outputs in `out`. Count, number, color and
+        brightness share one picture. What no rule sets is white, all lights,
+        full brightness."""
+        lead = self.newest if COUNT_OR_NUMBER == "newest" else COUNT_OR_NUMBER
+        if "number" in out and (lead == "number" or "count" not in out):
+            lit = getattr(led_art, "SHAPE_%d" % out["number"])
+        elif "count" in out:      # filled from the bottom row up
+            lit = [(4 - k // 5) * 5 + k % 5 for k in range(out["count"])]
+        elif "color" in out or "bright" in out:
+            lit = range(25)
+        else:
+            lit = ()              # sound only
+        color = dim(out.get("color", WHITE), out.get("bright", 10))
         frame = [(0, 0, 0)] * 25
-        if not ("number" in out or "shape" in out or "color" in out or "bright" in out):
-            n = 0                 # sound only: one small light says the wand is awake
-        if n is not None:         # filled from the bottom row up
-            lit = sorted(lit, key=lambda p: (4 - p // 5) * 5 + p % 5)
-            lit = lit[:(n * len(lit) + 24) // 25]
-        if "bright" in out:
-            color = dim(color, out["bright"])
         for p in lit:
             frame[p] = color
         if frame == [(0, 0, 0)] * 25:
-            frame[12] = dim(WHITE, 1)
+            frame[12] = dim(WHITE, 1)     # one small light: the wand is awake
         return frame
 
     def draw(self, now):
-        out, blink = {}, False
-        if self.teach is not None:
-            r = self.teach
-            out[r.o] = r.end(0 if self.first is None else 1)
-            blink = now % 900 > 700          # asks for a press
-        else:
-            for r in self.rules.values():
-                v = r.value(self.sense.get(r.i), self.sense.light_ends())
-                out[r.o] = v
+        out = {}
+        for r in self.rules.values():
+            out[r.o] = r.value(self.sense.get(r.i))
         if self.over is not None and time.ticks_diff(self.over[2], now) <= 0:
             self.over = None
-        look = (out, blink, self.over, brightness.MULTIPLIER)
+        look = (out, self.newest, self.over, brightness.MULTIPLIER)
         if look != self.look:     # build a picture only when it changes
             self.look = look
-            if self.over is None and not blink:
+            if self.over is None:
                 frame = self.pixels(out)
             else:
                 frame = [(0, 0, 0)] * 25
-                for p in self.over[0] if self.over else ():
+                for p in self.over[0]:
                     frame[p] = self.over[1]
             for p in range(25):
                 self.leds.np[p] = frame[p]
             self.leds.np.write()
-        self.sound(out, blink, now)
+        self.sound(out, now)
 
-    def sound(self, out, blink, now):
+    def sound(self, out, now):
         while self.jingle and time.ticks_diff(now, self.jingle_at) >= self.jingle[0][1]:
             self.jingle_at = now
             self.jingle.pop(0)
         if self.jingle:
             tone = (self.jingle[0][0], 32768)
-        elif blink or self.over is not None or not ("note" in out or "volume" in out):
+        elif self.over is not None or not ("tone" in out or "volume" in out):
             tone = (0, 0)
         else:
-            level = out.get("volume", 10)
-            hz = NOTES[out.get("note", 5)]
+            level = out.get("volume", 10)      # a tone alone is loud
+            hz = NOTES[out.get("tone", PLAIN_NOTE)]
             tone = (hz, 32768 * level * level // 100) if hz and level else (0, 0)
         if tone != self.tone:
             if tone[0]:
@@ -350,12 +322,7 @@ class Engine:
             self.heard(data)
         if self.asking:
             self._ask_again(now)
-        used = [r.i for r in self.rules.values()]
-        if self.teach is not None:
-            used.append(self.teach.i)
-        self.sense.read("light" in used)
-        if self.teach is not None and self.sense.pressed and not self.asking:
-            self.show_press()
+        self.sense.read("light" in [r.i for r in self.rules.values()])
         self.draw(now)
         self.pass_no += 1
         if self.pass_no % NFC_EVERY == 0:

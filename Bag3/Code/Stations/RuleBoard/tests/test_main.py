@@ -84,8 +84,6 @@ def run(panel, ms, slide):
 
     m = sys.modules["machine"]
     m.Pin, m.SPI = DPin, lambda *a, **k: glass
-    knob = world.TwistBus()
-    m.SoftI2C = lambda *a, **k: knob
     for name, attr, thing in (("code_link", "NativeManager", Mgr), ("pn532_bus", "PN532Bus", Bus)):
         sys.modules[name] = type(name, (), {attr: thing})
     import config
@@ -99,8 +97,8 @@ def run(panel, ms, slide):
         step(t)
         if clock.now - sent > 1000:
             sent = clock.now
-            half = ({"p": "out", "v": "number", "e": [1, 25], "s": 0} if panel == "in"
-                    else {"p": "in", "v": "tilt"})
+            half = ({"p": "out", "v": "number", "e": [0, 9]} if panel == "in"
+                    else {"p": "in", "v": "pitch", "e": [0, 10]})
             half.update({"type": "rb_pick", "h": config.BOARD_ID})
             friend.broadcast(half)
     sys.modules["time"].sleep_ms = beat
@@ -113,11 +111,11 @@ def run(panel, ms, slide):
     return glass, friend
 
 
-glass, friend = run("in", 9000, ("rbi:tilt", "rbi:roll"))
+glass, friend = run("in", 9000, ("rbi:pitch", "rbi:roll"))
 assert glass.log[0] == 0xF7 and 0xFF in glass.log, glass.log
 for reg in (0x24, 0xA4, 0x26, 0xA6):
     assert len(glass.ram[reg]) == 50 * 272, (reg, len(glass.ram[reg]))
-assert 'HOST = "rule1"' in open("/games/ruleboard.py").read()
+assert "HOST = 'rule1'" in open("/games/ruleboard.py").read()
 print("ok   main.py as the input panel: radio first, game installed, both halves drawn")
 
 

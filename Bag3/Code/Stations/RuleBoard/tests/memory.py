@@ -25,8 +25,8 @@ import brightness, hubtype, nfc_reader, pn532, game_tags, leds, opt3002
 def used():
     for _ in range(3): gc.collect()
     return gc.mem_alloc()
-w = world.World("knob")
-w.slide["in"], w.slide["out"] = "rbi:tilt", "rbo:number"
+w = world.World()
+w.slide["in"], w.slide["out"] = "rbi:pitch", "rbo:count"
 w.run(3000)
 a = used()
 import ruleboard
@@ -34,8 +34,8 @@ b = used()
 w.launch(); w.run(1000)
 c = used()
 g = w.game
-for i, o in (("light","number"),("tilt","color"),("pitch","shape"),("roll","bright"),("shake","note"),("button","volume")):
-    g.rules[o] = ruleboard.Rule({"i":i,"o":o,"k":"go","a":0,"b":4})
+for i, o in (("light","count"),("side","color"),("pitch","number"),("roll","bright"),("yaw","tone"),("button","volume")):
+    g.rules[o] = ruleboard.Rule({"i":i,"x":(0,1) if i=="button" else (1,6),"o":o,"y":(0,4)})
 world.body.noise = 0.02
 w.run(2000)
 d = used()
