@@ -98,5 +98,6 @@ MENU_START = "move"     # shown first; a stray press here frees nothing
 CARD_AGAIN_MS = 1500    # the same card counts again after this long away
 CARD_LOOK_MS = 200      # pause between looks while a card lies on the reader
 CARD_TRIES = 3          # reads of a card that gives no command, before it counts as unknown
+CARD_LOST_MS = 500      # a card gone this long before it was read counts as unreadable
 READER_REFRESH_MS = 10_000   # restart a search that has found nothing
 READER_RETRY_MS = 5000  # between attempts to wake a reader that failed twice

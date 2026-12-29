@@ -11,7 +11,9 @@ class Bar:
         self.tw = FakeTwist()
         bus = Bus(self.pn, self.tw)
         self.knob = Knob(Twist(bus))
-        self.cards = CardReader(BarPN532(bus), {"jumpin", "stop"}, {"getcode"}, self.between, self.tap)
+        self.cards = CardReader(BarPN532(bus), {"jumpin", "stop"}, {"getcode"}, self.between, self.tap,
+                                lambda: self.bad.append(clock.ticks_ms()))
+        self.bad = []            # when a card was refused
         self.taps = []           # pages read when each tap was seen
         self.got = []
         self.events = []
@@ -58,7 +60,7 @@ check(b.got == ["jumpin"], "a card is read once")
 check(b.taps == [0], "the tap is announced before the first page is read")
 check(b.gap <= 60, f"knob and lights keep running during the read (longest wait {b.gap} ms)")
 b.run(5000)
-check(b.got == ["jumpin"] and len(b.taps) == 1 and b.pn.pages <= 17, "a card left lying is not read again")
+check(b.got == ["jumpin"] and len(b.taps) == 1 and not b.bad and b.pn.pages <= 17, "a card left lying is not read again")
 b.pn.lift()
 b.run(2000)
 b.pn.put("jumpin")
@@ -67,14 +69,22 @@ check(b.got == ["jumpin"] * 2, "the same card counts again after it was lifted")
 b.pn.put("stop", b"\x04\x55\x66\x77")
 b.run(700)
 check(b.got[-1] == "stop" and len(b.got) == 3, "another card counts at once")
+check(not b.bad, "no known card is called bad")
 
 for text, want in (("splat-AB4200007EB6", "splat-ab4200007eb6"), ("getcode:jumpin@7a3f",) * 2, ("hello", None)):
     b.pn.lift()
     b.run(2000)
     b.pn.put(text)
     n = len(b.taps)
-    b.run(1000)           # an unknown card is read three times
+    b.bad = []
+    at = clock.ticks_ms()
+    b.run(1500)           # an unknown card is read three times
     check(len(b.taps) == n + 1, "one announcement per tap")
+    check(len(b.bad) == (want is None), "called bad once" if want is None else "not called bad")
+    if want is None:
+        late = b.bad[0] - at
+        b.run(5000)
+        check(len(b.bad) == 1 and b.got.count(None) == 1, f"left lying: not again (bad after {late} ms)")
     check(b.got[-1] == want, f"card {text} gives {want}")
 
 b.pn.lift()
@@ -101,7 +111,23 @@ b.run(2000)
 b.mid = (b.pn.pages + 2, b.pn.lift)
 b.pn.put("jumpin")
 b.run(3000)
-check(b.cards.ok and b.got[n:] == [], "a card pulled away mid-read gives nothing")
+check(b.cards.ok and b.got[n:] == [None] and len(b.bad) == 2, "a card pulled away mid-read is called bad, once")
+b.mid = (b.pn.pages + 2, b.pn.lift)
+b.pn.put("jumpin")
+b.run(200)
+b.pn.put("jumpin")
+b.run(1500)
+check(b.got[n + 1:] == ["jumpin"] and len(b.bad) == 2, "back within half a second: read, not called bad")
+b.pn.lift()
+b.run(2000)
+b.mid = (b.pn.pages + 2, b.pn.lift)
+b.pn.put("jumpin")
+b.run(900)
+b.pn.put("jumpin")
+b.run(600)
+check(b.got[n + 2:] == [None, "jumpin"] and len(b.bad) == 3, "called bad, then tapped again soon: read")
+b.pn.lift()
+b.run(2000)
 b.pn.put("stop")
 b.run(600)
 check(b.got[-1] == "stop", "and the next card reads")

@@ -9,7 +9,7 @@
 - Part 1: up to 4 Splats on one C6 with stock firmware (`lib/bar_splats.py`). Simulated only: Splats asleep at the start, dropping out in play, and returning to their own spots.
 - **12 connections on one C6, the risk to settle first:** firmware built, and a bench that finds the limit with real or pretend Splats: `bench/LINK_LIMIT.md`. Simulated only, nothing flashed.
 - `SPEC.md` and `CHANGES_NEEDED.md` corrected: the bar is a broker, no Splat tags, icon displays may ask too.
-- **Colors follow the icon display** (user, 2026-12-29): purple = reading a card, a lost Splat double-blinks yellow, a crashed game and a bar fault are red. Simulated only. The main program, not built yet, must connect `Lights.card` to the card reader and call `Lights.failed` after a crash.
+- **Colors follow the icon display** (user, 2026-12-29): purple = reading a card, a lost Splat double-blinks yellow, a crashed game, a card it can't read or doesn't know, and a bar fault are red. Simulated only. The main program, not built yet, must connect `Lights.card` and `Lights.failed` to the card reader (`on_card`, `on_bad`) and call `Lights.failed` after a crash.
 - **Wand relay, both ends** (2026-12-25): `lib/bar_relay.py` and a draft wand library, `wand/splat_bar.py`. Simulated only: lost, repeated and late messages, two bars, 25 wands, restarts of either side, and the knob's "move" and "free". Fields and results: `SPEC.md` section 3. **No wand file was changed.**
 - **Bench script for card reader and knob on the same wires:** `bench/WIRES.md`. Simulated only.
 - Bench script for real Splats: `bench/README.md`. Not run yet.

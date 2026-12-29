@@ -50,14 +50,17 @@ class BarPN532(PN532):
 class CardReader:
     """on_progress() runs between pages of a card: draw, feed the watchdog,
     poll the knob and the link there, but never this reader. on_card() runs once
-    per tap, before the card is read: Lights.card."""
+    per tap, before the card is read: Lights.card. on_bad() runs once when that
+    card can't be read or is not known: Lights.failed."""
 
-    def __init__(self, nfc, commands, prefixes=(), on_progress=None, on_card=None):
+    def __init__(self, nfc, commands, prefixes=(), on_progress=None, on_card=None,
+                 on_bad=None):
         self.nfc = nfc
         self.reader = NfcReader(nfc, commands, prefixes)
         self.ok = False
         self._progress = (lambda frame: on_progress()) if on_progress else None
         self._on_card = on_card
+        self._on_bad = on_bad
         self._step = "off"       # off, pause, ack, search
         self._at = None
         self._uid = None
@@ -71,8 +74,11 @@ class CardReader:
 
     def poll(self):
         """(text, uid) once per tap, else None. text is None for a card with no
-        known command. Call every loop pass."""
+        known command, or one taken away too soon. Call every loop pass."""
         now = time.ticks_ms()
+        if self._tries and time.ticks_diff(now, self._seen_at) >= cfg.CARD_LOST_MS:
+            uid, self._uid, self._tries = self._uid, None, 0   # its next tap counts at once
+            return self._bad(uid)
         waited = 0 if self._at is None else time.ticks_diff(now, self._at)
         try:
             return self._poll(now, waited)
@@ -83,6 +89,11 @@ class CardReader:
             self._fails += 1
             self._go("off")
             return None
+
+    def _bad(self, uid):
+        if self._on_bad:
+            self._on_bad()
+        return None, uid
 
     def _poll(self, now, waited):
         nfc = self.nfc
@@ -135,4 +146,6 @@ class CardReader:
         self._go("pause")
         # A card still moving often fails its first read.
         self._tries = 0 if text else self._tries - 1
-        return None if self._tries else (text, uid)
+        if self._tries:
+            return None
+        return (text, uid) if text else self._bad(uid)

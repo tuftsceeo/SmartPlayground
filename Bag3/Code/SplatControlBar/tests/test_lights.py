@@ -154,6 +154,15 @@ check(peaks(blue) == 1 and len(set(blue)) > 20, "one soft pulse")
 check(all(a == {W, OFF} for a, d in f), "the arms go on showing the Splats")
 check(set(over(li, px, 1200, 0)) == {(0, 63, 0)} and W in over(li, px, 1200, 4), "then the dots are back")
 li.pointer = None
+li.error[5] = False
+li.card()
+frames(li, px, 200)
+li.failed()
+f = frames(li, px, 1700)
+purple = [i for i, (a, d) in enumerate(f) if d[1][2]]
+red = [i for i, (a, d) in enumerate(f) if a != {W, OFF}]
+check(purple and red and purple[-1] < red[0], "an unknown card: the purple pulse first, then red")
+check(peaks([max(a)[0] for a, d in f][red[0]:red[-1] + 1]) == 2, "two red pulses")
 
 li.error = [True] * 12
 apart = False

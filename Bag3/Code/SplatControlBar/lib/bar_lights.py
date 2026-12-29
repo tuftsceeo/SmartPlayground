@@ -72,9 +72,15 @@ class Lights:
         self._card_at = time.ticks_ms()
 
     def failed(self):
-        """"Didn't work", such as a game that crashed: the arms pulse red twice,
-        then show the Splats again. The dots go on as they were."""
-        self._failed_at = time.ticks_ms()
+        """"Didn't work", such as a crashed game or an unknown card: the arms pulse
+        red twice, after a card pulse if one is running, then show the Splats
+        again. The dots go on as they were."""
+        now = time.ticks_ms()
+        if self._card_at is not None:
+            end = time.ticks_add(self._card_at, cfg.CARD_PULSE_MS)
+            if time.ticks_diff(end, now) > 0:
+                now = end
+        self._failed_at = now
 
     def _signal(self, now):
         """The color that covers all arms now, or None."""
@@ -82,6 +88,8 @@ class Lights:
             return cfg.RED if double_blink_on(now) else cfg.OFF
         if self._failed_at is not None:
             t = time.ticks_diff(now, self._failed_at)
+            if t < 0:
+                return None                  # the card pulse comes first
             if t < cfg.FAILED_PULSES * cfg.FAILED_PULSE_MS:
                 return pulse(cfg.RED, t % cfg.FAILED_PULSE_MS, cfg.FAILED_PULSE_MS)
             self._failed_at = None

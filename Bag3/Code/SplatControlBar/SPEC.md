@@ -24,7 +24,7 @@
 - **Colors mean the same as on the icon display** (user, 2026-12-29; this replaces purple for errors): purple = reading a card, yellow = a part is missing, red = failed. **Bar fault in red is not decided by the user:** a device firmware session chose it, because purple now means a card.
 - **Reading a card:** one soft purple pulse of all 12 dots, once per tap.
 - **Splat error:** its dot double-blinks yellow, after 5 failed tries. A low battery is steady yellow.
-- **Didn't work,** such as a game that crashed: all arms pulse red twice (1.2 s). The dots go on as they were.
+- **Didn't work:** a game crashed, or a card can't be read, isn't known or was taken away too soon (user, 2026-12-29). All arms pulse red twice (1.2 s), after the card's purple pulse. The dots go on as they were.
 - **Dot priority:** card, pointer, error, pairing, battery.
 - **Move needs no card:** pick Splats, turn to the wand or group, press. **Free** takes a Splat from its wand but keeps the pairing. The knob shows only wands that have Splats: a refused one can't be chosen.
 - **Pairing** is open when no bar game runs and a spot is free; it may take a nearby companion's Splat. **Battery** dots stay off until a real reading exists.
