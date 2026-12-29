@@ -32,6 +32,11 @@ BTN_LEFT = 9
 BTN_RIGHT = 14
 BTN_LIGHTS = 8            # left first, then right
 
+# UNCONFIRMED: speaker amplifier (MAX98357), on screen 2 only
+AMP_BCLK = 21
+AMP_LRCLK = 38
+AMP_DIN = 3
+
 # Display refresh. Slowest published figures win:
 # Good Display (panel maker): full 3 s, partial 0.3 s, at 25 C; a full refresh
 # after every 5 partial ones; at least one refresh every 24 hours.
@@ -62,6 +67,7 @@ START = {
     "volume": (0, 10), "tone": (0, 10), "color": (0, 6), "bright": (0, 10),
     "count": (0, 25), "number": (0, 9),
 }
+SOUNDS = True             # a click at each new stop, a chime when a wand gets a rule
 EQUAL_ENDS = False        # may both ends be the same?
 
 # Button lights, steady: white, or the color that end is set to.

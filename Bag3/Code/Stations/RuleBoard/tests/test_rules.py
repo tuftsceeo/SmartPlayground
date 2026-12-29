@@ -279,6 +279,53 @@ def test_button_lights():
     assert not writes
 
 
+def test_speaker():
+    w = fresh("pitch", "color", launch=False)
+    w.run(2000)
+    assert w.sounds() == []                       # power-on is quiet
+    slide(w, "roll", "color")
+    slide(w, "roll", "count")
+    w.run(1500)
+    assert w.sounds() == ["click", "click"]       # one a slider
+    w.keys["out"][0].press()
+    w.run(1500)
+    assert w.sounds() == []
+    air.lose = 3                                  # asks again: still one chime
+    w.launch()
+    w.run(2000)
+    assert "count" in w.game.rules and w.sounds() == ["chime"]
+    tap(w)
+    assert w.sounds() == ["chime"]
+    slide(w, "splat", "count")
+    w.run(1500)
+    w.sounds()
+    tap(w)
+    assert w.sounds() == []                       # no rule given, no chime
+    w.cfg.SOUNDS = False
+    slide(w, "pitch", "color")
+    tap(w)
+    w.cfg.SOUNDS = True
+    assert w.sounds() == []
+
+
+def test_a_chime_waits_for_a_click():
+    from speaker import Speaker, tones, CHIME, CHIME_LEVEL
+    amp = world.I2S()
+    s = Speaker(amp)
+    now = world.clock.now
+    for name in ("click", "click", "chime"):
+        s.play(name)
+        s.poll()
+    assert len(amp.played) == 1 and world.clock.now == now     # nothing waited
+    world.clock.skip(20)
+    s.poll()
+    assert len(amp.played) == 2 and amp.played[1][1] == 16000 * 310 // 1000
+    t = tones(CHIME, CHIME_LEVEL)
+    assert 12000 < max(t) <= 32767 * CHIME_LEVEL and t[0] == 0 and abs(t[-1]) < 100
+    ups = sum([1 for k in range(1, 1440) if t[k - 1] < 0 <= t[k]])
+    assert abs(ups - 784 * 0.09) <= 2, ups                     # the right note
+
+
 def test_ends_are_kept_for_each_stop():
     w = fresh("pitch", "color", launch=False)
     w.panels["out"].rules.press("out", 0)

@@ -91,6 +91,8 @@ def run(panel, ms, slide):
 
     m = sys.modules["machine"]
     m.Pin, m.SPI = DPin, lambda *a, **k: glass
+    amps = []
+    m.I2S = type("I2S", (world.I2S,), {"__init__": lambda s, *a, **k: (world.I2S.__init__(s, *a, **k), amps.append(s))[0]})
     for name, attr, thing in (("code_link", "NativeManager", Mgr), ("pn532_bus", "PN532Bus", Bus)):
         sys.modules[name] = type(name, (), {attr: thing})
     import config
@@ -121,18 +123,20 @@ def run(panel, ms, slide):
         pass
     sys.modules["time"].sleep_ms = step
     assert order[0] == "radio", order
-    return glass, friend
+    return glass, amps
 
 
-glass, friend = run("in", 9000, ("rbi:pitch", "rbi:roll"))
+glass, amps = run("in", 9000, ("rbi:pitch", "rbi:roll"))
 assert glass.log[0] == 0xF7 and 0xFF in glass.log, glass.log
 for reg in (0x24, 0xA4, 0x26, 0xA6):
     assert len(glass.ram[reg]) == 50 * 272, (reg, len(glass.ram[reg]))
 assert "HOST = 'rule1'" in open("/games/ruleboard.py").read()
+assert not amps
 print("ok   main.py as the input panel: radio first, game installed, both halves drawn")
 
 
-glass, friend = run("out", 9000, ("rbo:color", "rbo:number"))
+glass, amps = run("out", 9000, ("rbo:color", "rbo:number"))
 picks = [d for _t, src, _dst, d in air.log if src == world.World.OUT]
+assert len(amps) == 1 and len(amps[0].played) == 1, amps       # one click
 assert picks[-1]["v"] == "number" and picks[-1]["e"] == [0, 1], picks[-1]
 print("ok   main.py as the output panel: reads its slider and buttons, and tells the other panel")

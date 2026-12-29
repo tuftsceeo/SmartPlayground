@@ -25,6 +25,7 @@ from epaper import Epaper, Plan, W, H
 from nfc_reader import read_ndef_text
 from pn532_bus import PN532Bus
 from readers import SliderReader
+from speaker import Speaker, RATE
 from station import Station
 
 GAMES_DIR = "/games"
@@ -49,8 +50,13 @@ def main():
     if cfg.PANEL == "in":
         install_game("/ruleboard_wand.py", GAMES_DIR, cfg.WAND)
         sender = CodeSender(mgr, games_dir=GAMES_DIR, host_id=cfg.BOARD_ID)
+    speaker = None
+    if cfg.PANEL == "out":
+        speaker = Speaker(machine.I2S(0, sck=Pin(cfg.AMP_BCLK), ws=Pin(cfg.AMP_LRCLK),
+                                      sd=Pin(cfg.AMP_DIN), mode=machine.I2S.TX, bits=16,
+                                      format=machine.I2S.MONO, rate=RATE, ibuf=4096))
     station = Station(cfg, cfg.PANEL, mgr, epaper, fb, buf,
-                      SliderReader(nfc, read_ndef_text), Plan(cfg), buttons)
+                      SliderReader(nfc, read_ndef_text), Plan(cfg), buttons, speaker)
     gc.collect()
     while True:
         while True:

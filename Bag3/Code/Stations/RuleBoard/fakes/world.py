@@ -204,6 +204,27 @@ class Key:
             clock.later.append((clock.now + after + ms + t, lambda v=1 - k % 2: self._go(v)))
 
 
+class I2S:
+    """The amplifier. Takes a sound at once and is busy for as long as it lasts."""
+
+    TX, MONO = 1, 0
+
+    def __init__(self, *a, **k):
+        self.setup = k
+        self.played = []          # (when, samples)
+        self.until = 0
+
+    def irq(self, handler):
+        self.handler = handler
+
+    def write(self, buf):
+        assert clock.now >= self.until, "written to while playing"
+        self.played.append((clock.ticks_ms(), len(buf)))
+        self.until = clock.now + len(buf) // 16
+        clock.later.append((self.until, lambda: self.handler(self)))
+        return len(buf) * 2
+
+
 # ── the radio ──
 
 class Air:
@@ -341,10 +362,12 @@ class World:
         from station import Station
         from leds import Leds
         from buttons import Buttons
+        from speaker import Speaker
         self.clock, self.body, self.air = clock, body, air
         self.cfg = config
         self.slide = {"in": None, "out": None}   # the tag text under each reader
         self.panels = {}
+        self.amp = I2S()
         self.keys = {}            # screen -> (left, right)
         for name, mac in (("in", self.IN), ("out", self.OUT)):
             buf = bytearray(W * H // 8)
@@ -354,7 +377,8 @@ class World:
             self.panels[name] = Station(
                 config, name, Radio(mac), Paper(), fb, buf,
                 SliderReader(nfc, read_ndef_text), Plan(config),
-                Buttons(self.keys[name], NeoPixel(None, 2)))
+                Buttons(self.keys[name], NeoPixel(None, 2)),
+                Speaker(self.amp) if name == "out" else None)
         self.radio = Radio(self.WAND)
         self.leds = Leds()
         self.nfc = Nfc(lambda: body.tag, nfc_miss_ms)
@@ -370,6 +394,12 @@ class World:
     def end(self):
         self.game.close()
         self.game = None
+
+    def sounds(self):
+        """What the speaker played since the last call."""
+        got = ["chime" if n > 2000 else "click" for _t, n in self.amp.played]
+        self.amp.played.clear()
+        return got
 
     def step(self):
         for p in self.panels.values():

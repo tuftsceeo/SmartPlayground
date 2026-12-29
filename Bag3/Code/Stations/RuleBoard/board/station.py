@@ -14,10 +14,14 @@ READ_EVERY_MS = 60
 
 
 class Station:
-    def __init__(self, cfg, panel, mgr, epaper, fb, buf, reader, plan, buttons):
+    def __init__(self, cfg, panel, mgr, epaper, fb, buf, reader, plan, buttons, speaker=None):
         self.cfg, self.panel, self.mgr = cfg, panel, mgr
         self.epaper, self.fb, self.buf = epaper, fb, buf
         self.reader, self.plan, self.buttons = reader, plan, buttons
+        self.speaker = speaker    # screen 2 only
+        self.given = 0            # rules given to wands; screen 1 counts, screen 2 chimes
+        self.last_ask = None
+        self.peer_on = None
         self.rules = Rules()
         self.peer_at = None
         self.boot_at = time.ticks_ms()
@@ -31,6 +35,8 @@ class Station:
     def send_pick(self):
         d = {"type": "rb_pick", "h": self.cfg.BOARD_ID}
         d.update(self.rules.half(self.panel))
+        if self.panel == "in":
+            d["n"] = self.given
         self.mgr.broadcast(d)
         self.pick_at = time.ticks_ms()
 
@@ -40,12 +46,33 @@ class Station:
         if d.get("type") == "rb_pick" and d.get("p") != self.panel:
             self.peer_at = time.ticks_ms()
             self.rules.take_half(d)
+            if self.panel == "out":
+                self.listen(d)
         elif d.get("type") == "rb_ask" and self.panel == "in":
             r = self.rules.rule() if self.linked() else None
             self.mgr.add_peer(mac)
             self.mgr.send_to(mac, {"type": "rb_rule", "h": self.cfg.BOARD_ID,
                                    "n": d.get("n"), "r": r})
             self.mgr.remove_peer(mac)
+            ask = (bytes(mac) if isinstance(mac, bytearray) else mac, d.get("n"))
+            if r and ask != self.last_ask:       # a repeated ask is the same tap
+                self.last_ask = ask
+                self.given = (self.given + 1) & 0x3FF
+                self.send_pick()
+
+    def listen(self, d):
+        """Screen 2 hears what screen 1 has to play sounds for."""
+        n, on = d.get("n"), d.get("v")
+        if self.peer_on is not None:             # not for what was there at power-on
+            if n != self.given:
+                self.sound("chime")
+            elif on != self.peer_on:
+                self.sound("click")
+        self.given, self.peer_on = n, on or ""
+
+    def sound(self, name):
+        if self.speaker is not None and self.cfg.SOUNDS:
+            self.speaker.play(name)
 
     def linked(self):
         return (self.peer_at is not None
@@ -61,7 +88,10 @@ class Station:
             self.read_at = now
             got = self.reader.poll()
             if got and got[1] == self.panel:
+                first = self.rules.on[self.panel] is None
                 changed = self.rules.pick(got[0], self.panel)
+                if changed and not first:
+                    self.sound("click")
         presses = self.buttons.poll()
         for end in (0, 1):
             for _ in range(presses[end]):
@@ -69,6 +99,8 @@ class Station:
         self.buttons.light(*self.lights())
         if changed or time.ticks_diff(now, self.pick_at) >= PICK_EVERY_MS:
             self.send_pick()
+        if self.speaker is not None:
+            self.speaker.poll()
         if not busy_radio:
             self.show(now)
 
