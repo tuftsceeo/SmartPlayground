@@ -51,3 +51,26 @@ FRAME_MS = 20                  # step while a fade or pulse runs
 # (name, GPIO), top to bottom. Pull-up inputs: pressed reads 0.
 BUTTONS = (("red", 1), ("yellow", 2), ("green", 18))
 DEBOUNCE_MS = 30               # BENCH test 3: raise it if a press counts twice
+
+# ---- Traffic light mode (no game running) ----------------------------------
+FIRST_LIGHT = "red"
+LIGHT_FADE_MS = 0              # a pressed light comes on at once
+LEFT_ALONE_MS = 600000         # dim after 10 minutes with no button or card
+DIM_LEVEL = 0.25               # never fully off
+
+# ---- Feedback --------------------------------------------------------------
+POWER_ON_MS = 1000             # fill from the bottom
+POWER_ON_COLOR = "WHITE"
+POWER_ON_LEVEL = 0.3
+WARN_COLOR = "AMBER"           # bottom = no radio, middle = no card reader
+WARN_MS = 2000
+CARD_COLOR = "WHITE"           # one soft pulse
+CARD_MS = 300
+LOAD_COLOR = "SKY"             # fills upward
+LOAD_START_LEVEL = 0.15        # the light being filled starts this bright
+WORKED_COLOR = "GREEN"         # all six
+WORKED_MS = 700
+FAILED_COLOR = "RED"           # all six, then back to where it was
+FAILED_MS = 600                # each pulse
+FAILED_PULSES = 2
+FIND_MS = 5000

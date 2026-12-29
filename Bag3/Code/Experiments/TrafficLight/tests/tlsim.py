@@ -78,7 +78,9 @@ def fresh():
     Pin.reset()
     Chain.log = []
     Chain.made = 0
-    return wandsim.new_sim()
+    sim, bus = wandsim.new_sim()
+    sim.max_ms = 10 ** 9
+    return sim, bus
 
 
 def lights(raw=None):
