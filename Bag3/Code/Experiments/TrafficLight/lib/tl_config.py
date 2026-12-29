@@ -1,0 +1,48 @@
+"""
+tl_config.py -- every number and default of the traffic light station.
+
+Hardware r22. Nothing here has been checked on real parts. The lines marked
+BENCH are guesses that only the bring-up tests (bench/) can settle.
+Imported after the radio is up (AGENTS.md radio-first rule).
+"""
+
+VERSION = "0.2.0"              # status_report "v"
+
+# ---- Power ----------------------------------------------------------------
+# The one power setting: the highest value any color may reach, 0-255.
+# 24 is the USB level. The station cannot tell USB from battery, so raise this
+# only after bench tests 8 and 9, and never with USB plugged in.
+POWER = 24                     # BENCH
+# 0.2 A per color at 255 and 2.4 A in total: the 18 values may sum to 3060.
+# lib/lights.py holds the same number as a ceiling, so this can only lower it.
+MAX_SUM = 3060
+
+# ---- Lights ---------------------------------------------------------------
+LED_PIN = 0
+LED_COUNT = 6
+# Where red, green and blue go in each light's three bytes.
+ORDERS = {"RGB": (0, 1, 2), "GRB": (1, 0, 2)}
+LED_ORDER = "RGB"              # BENCH test 1: the other choice is "GRB"
+# Place in the chain of each side's (top, middle, bottom) light.
+CHAIN = {"a": (2, 1, 0), "b": (3, 4, 5)}      # BENCH test 2
+
+# Red, green, blue at full brightness. BENCH test 10: tune through the windows.
+COLORS = {
+    "OFF": (0, 0, 0),
+    "RED": (255, 0, 0),
+    "ORANGE": (255, 40, 0),
+    "AMBER": (255, 70, 0),
+    "YELLOW": (255, 110, 0),
+    "LIME": (110, 200, 0),
+    "GREEN": (0, 200, 0),
+    "TEAL": (0, 200, 90),
+    "CYAN": (0, 180, 220),
+    "SKY": (0, 60, 200),
+    "BLUE": (0, 0, 255),
+    "PURPLE": (120, 0, 255),
+    "MAGENTA": (255, 0, 160),
+    "PINK": (255, 90, 110),
+    "WHITE": (255, 130, 130),
+}
+FADE_MS = 150                  # default fade for state changes that fade
+FRAME_MS = 20                  # step while a fade or pulse runs
