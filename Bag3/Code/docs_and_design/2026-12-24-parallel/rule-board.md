@@ -13,11 +13,11 @@ This session is **firmware only**. The design (r24) and the icons come from anot
 - **Speaker** on screen 2: a click at each new stop, a chime when a wand is given a rule.
 - **Recovery:** lost messages, one screen restarting, a slider reader that fails.
 - **Getting the rule:** today's `getcode` tag and pull path. No wand change needed.
-- **Tests:** 39 rule and board, 2 start-up, 2 screens, 4 against the repo's own code. Simulator tests unchanged: 99 + 16 pass.
+- **Display driver** checked against Elecrow's code (commit `4a33ac0`) and the chip's datasheet, and fixed: the right half was mirrored, black and white were swapped, the picture was flipped top to bottom. Not run on a panel.
+- **Tests:** 39 rule and board, 5 display, 2 start-up, 2 screens, 4 against the repo's own code. Simulator tests unchanged: 99 + 16 pass.
 
 ## Not done
 
-- **Display driver is unchecked** against Elecrow's code (on hold until Jenn says yes).
 - **Splat** as input or output: a named stop with no rule.
 - **Icons:** none yet.
 - Everything under "Only a real wand or board can confirm" in the `README.md`, axis directions first.
@@ -25,8 +25,7 @@ This session is **firmware only**. The design (r24) and the icons come from anot
 ## Next
 
 1. Put the icons in when they arrive.
-2. Check the display driver, once allowed.
-3. Try one CrowPanel, only when Jenn asks.
+2. Try one CrowPanel, only when Jenn asks: "First test on one display" in the `README.md`.
 
 ## Questions for Jenn (work goes on with the default)
 

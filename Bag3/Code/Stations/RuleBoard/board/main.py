@@ -37,7 +37,7 @@ def main():
     spi = machine.SPI(1, baudrate=4000000, sck=Pin(cfg.EPD_SCK), mosi=Pin(cfg.EPD_MOSI))
     epaper = Epaper(spi, Pin(cfg.EPD_CS, Pin.OUT, value=1), Pin(cfg.EPD_DC, Pin.OUT),
                     Pin(cfg.EPD_RST, Pin.OUT, value=1), Pin(cfg.EPD_BUSY, Pin.IN),
-                    Pin(cfg.EPD_POWER, Pin.OUT))
+                    Pin(cfg.EPD_POWER, Pin.OUT), cfg.UPSIDE_DOWN)
     buttons = Buttons([Pin(n, Pin.IN, Pin.PULL_UP) for n in (cfg.BTN_LEFT, cfg.BTN_RIGHT)],
                       NeoPixel(Pin(cfg.BTN_LIGHTS), 2))
     i2c = machine.SoftI2C(sda=Pin(cfg.I2C_SDA), scl=Pin(cfg.I2C_SCL), freq=cfg.I2C_HZ)

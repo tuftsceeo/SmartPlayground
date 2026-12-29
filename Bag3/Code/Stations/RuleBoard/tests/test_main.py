@@ -6,6 +6,7 @@ Fake: pins, SPI, I2C, the radio, the readers.
 
 import sys
 import world
+from glass import Glass
 
 clock, air = world.clock, world.air
 
@@ -14,35 +15,10 @@ class Stop(Exception):
     pass
 
 
-class Glass:
-    """Two SSD1683s: keeps what each was sent, and stays busy after a refresh."""
-
-    def __init__(self):
-        self.cs = self.dc = 0
-        self.reg = None
-        self.ram = {}
-        self.log = []
-        self.until = 0
-
-    def write(self, b):
-        assert self.cs == 0, "SPI write with the display not selected"
-        if self.dc == 0:
-            self.reg = b[0]
-            if self.reg in (0x24, 0x26, 0xA4, 0xA6):
-                assert clock.now >= self.until, "written to while busy"
-                self.ram[self.reg] = bytearray()
-            if self.reg == 0x20:
-                self.until = clock.now + (6000 if self.log[-1] == 0xF7 else 300)
-        elif self.reg in self.ram:
-            self.ram[self.reg].extend(b)
-        elif self.reg == 0x22:
-            self.log.append(b[0])
-
-
 def run(panel, ms, slide):
     """slide: the tag under the reader, then the one it moves to near the end.
     Boot main.py as one panel; the other panel is a voice on the radio."""
-    glass, mac = Glass(), {"in": world.World.IN, "out": world.World.OUT}
+    glass, mac = Glass(lambda: clock.now), {"in": world.World.IN, "out": world.World.OUT}
     air.inbox.clear()
     air.log.clear()
     friend = world.Radio(mac["out" if panel == "in" else "in"])
@@ -62,7 +38,7 @@ def run(panel, ms, slide):
             if self.n in (config.BTN_LEFT, config.BTN_RIGHT):
                 return 0 if self.n in pressed else 1
             if v is None:
-                return 1 if self.n == config.EPD_BUSY and clock.now < glass.until else 0
+                return 1 if self.n == config.EPD_BUSY and glass.busy() else 0
             if self.n == config.EPD_CS:
                 glass.cs = v
             elif self.n == config.EPD_DC:
@@ -128,8 +104,7 @@ def run(panel, ms, slide):
 
 glass, amps = run("in", 9000, ("rbi:pitch", "rbi:roll"))
 assert glass.log[0] == 0xF7 and 0xFF in glass.log, glass.log
-for reg in (0x24, 0xA4, 0x26, 0xA6):
-    assert len(glass.ram[reg]) == 50 * 272, (reg, len(glass.ram[reg]))
+assert glass.common[0x18] == b"\x80"
 assert "HOST = 'rule1'" in open("/games/ruleboard.py").read()
 assert not amps
 print("ok   main.py as the input panel: radio first, game installed, both halves drawn")

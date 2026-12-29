@@ -12,14 +12,16 @@ BOARD_ID = "rule1"
 # "out" on screen 2 (bottom, slider 2, speaker, tap spot).
 PANEL = "in"
 
-# UNCONFIRMED: e-paper, wired on the CrowPanel itself
+# E-paper, wired on the CrowPanel itself. Matches Elecrow's schematics (V1.0,
+# V1.2, V1.3) and example code; not tried on a board.
 EPD_SCK = 12
 EPD_MOSI = 11
 EPD_CS = 45
 EPD_DC = 46
 EPD_RST = 47
 EPD_BUSY = 48
-EPD_POWER = 7             # said to need high before the display answers
+EPD_POWER = 7             # high switches the display on
+UPSIDE_DOWN = False       # False: the display's ribbon cable is on the left
 
 # UNCONFIRMED: slider reader
 I2C_SDA = 15

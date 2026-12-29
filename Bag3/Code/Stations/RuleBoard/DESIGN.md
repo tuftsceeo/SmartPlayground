@@ -64,5 +64,5 @@ One short JSON message (ESP-NOW, under 240 bytes):
 
 - **Panel maker** ([Good Display GDEY0579T93](https://www.good-display.com/product/439.html)): full refresh 3 s, partial 0.3 s at 25 °C; full after every 5 partials; refresh at least daily.
 - **Elecrow** ([manual](https://www.elecrow.com/download/product/DIE01129S/User_Manual_for_ESP32_E-Paper_HMI_Display.pdf)): 6 s full refresh, 0 to 50 °C. **Below freezing it is out of range.**
-- Both were read through search results. That Elecrow uses this panel is an inference.
+- Both were read through search results. Elecrow's repository names the same chips (two SSD1683) and size, not the panel's maker.
 - **So:** wait until nothing has changed for 0.35 s, then one partial refresh. A flashing full refresh comes after 5 partials, or 15 s untouched. Presses during a refresh count, and show at the next one.

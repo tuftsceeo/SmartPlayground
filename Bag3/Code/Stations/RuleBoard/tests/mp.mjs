@@ -18,10 +18,12 @@ export const files = () => [
       "board_setup"]
     .map(n => [n + ".py", path.join(ROOT, "board", n + ".py")]),
   ["world.py", path.join(ROOT, "fakes/world.py")],
+  ["glass.py", path.join(ROOT, "fakes/glass.py")],
 ];
 
-// Only for tests/test_main.py: the web page does not need them.
+// Only for tests/test_main.py and test_epaper.py: the web page does not need them.
 const MAIN = [
+  ["app/one_panel.py", path.join(ROOT, "tests/one_panel.py")],
   ["app/main.py", path.join(ROOT, "board/main.py")],
   ["app/code_sender.py", path.join(ROOT, "../../TeacherTools/BroadcastDial/BDialFirmware/code_sender.py")],
   ["ruleboard_wand.py", path.join(ROOT, "wand/ruleboard.py")],

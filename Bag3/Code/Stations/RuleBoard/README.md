@@ -13,8 +13,11 @@
 6. **Memory** on the wand, and room for the game beside three others.
 
 **Board**
-1. **Display driver: UNCHECKED.** `Epaper` in `board/epaper.py` was not compared with Elecrow's code. Doubtful: start-up and refresh commands, the join between the two halves, and mirroring.
-2. **Every pin and address** in `board/config.py`, and the display power pin.
+1. **Display driver.** Checked against Elecrow's example code and the chip's datasheet, on a fake, not on a panel. Still open:
+   - which way up it is (assumed: ribbon cable on the left; else set `UPSIDE_DOWN` in `board/config.py`);
+   - the quick refresh: we send `0xFF` where Elecrow sends `0xDC`. Ours also reads the temperature and switches the high voltage off after;
+   - that the quick refresh compares with the last picture. Elecrow never states it; most of its examples set that memory to white after clearing.
+2. **Every pin and address** in `board/config.py`. The display pins match Elecrow's schematics; the rest are our choice, on pins that reach its 20-pin header.
 3. **Slider readers:** 34 mm coin spacing, both readers running at once, and what is read between stops.
 4. **Buttons:** bounce shorter than 30 ms, and color order and brightness of the lights.
 5. **Speaker:** loudness, and pops at the start or end of a sound.
@@ -36,6 +39,22 @@ This makes `OUT/in` (screen 1) and `OUT/out` (screen 2). It uploads nothing. `/r
 
 **Parts:** 2 CrowPanel ESP32 5.79" displays, 2 PN532 readers, 14 slider coins, 4 NeoKey buttons, 1 MAX98357 amplifier and speaker, 1 wand sticker with the text `getcode:ruleboard@rule1`.
 
+## First test on one display
+
+One CrowPanel on USB, nothing else wired. Copy `board/epaper.py` and `board/config.py` to it, then run `tests/one_panel.py`. Takes about a minute. Look for:
+
+1. A thin frame on all four edges, "TOP LEFT" readable at top left. Mirrored, upside down or white-on-black text is a driver mistake.
+2. "ACROSS THE JOIN" and the slanted line unbroken in the middle.
+3. A black square that appears, then goes, with no full flash.
+4. The printed times: about 3000 to 6000 ms for full, 300 ms for partial.
+
+## The display
+
+- **CrowPanel 5.79", 792 x 272, black and white, no touch.** Elecrow's schematics (V1.0, V1.2, V1.3) have no touch chip or touch connector. Its own inputs are two buttons (GPIO 2, 1) and a dial switch (GPIO 6, 4, 5).
+- **Source:** [Elecrow's repository](https://github.com/Elecrow-RD/CrowPanel-ESP32-5.79-E-paper-HMI-Display-with-272-792), commit `4a33ac0`. It has no license of its own, so none of its files are copied here.
+- **Refresh:** full flashes black and white; partial does not, but leaves faint ghosts. Elecrow also has a fast full refresh (`0xC7`), not used here.
+- **Sleep:** not used. Each refresh ends with the high voltage off, and waking from sleep needs a reset.
+
 ## Tests (from this folder)
 
 ```bash
@@ -46,6 +65,9 @@ node tests/mp.mjs tests/test_main.py
 ```
 ```bash
 node tests/mp.mjs tests/test_pictures.py
+```
+```bash
+node tests/mp.mjs tests/test_epaper.py
 ```
 ```bash
 python3 -m pytest -q -o asyncio_mode=strict tests/test_with_repo_code.py
