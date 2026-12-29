@@ -20,6 +20,7 @@ MAX_SUM = 3060
 # ---- Lights ---------------------------------------------------------------
 LED_PIN = 0
 LED_COUNT = 6
+LED_TIMING = 1                 # BENCH test 1: 1 = 800 kHz, 0 = the slower 400 kHz
 # Where red, green and blue go in each light's three bytes.
 ORDERS = {"RGB": (0, 1, 2), "GRB": (1, 0, 2)}
 LED_ORDER = "RGB"              # BENCH test 1: the other choice is "GRB"

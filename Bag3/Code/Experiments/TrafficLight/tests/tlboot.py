@@ -99,7 +99,7 @@ class Restarted(SystemExit):
 
 
 class Station:
-    def __init__(self, games=None, claimed=None, reader=True, radio=True, keep=False):
+    def __init__(self, games=None, claimed=None, reader=True, radio=True, keep=False, boot=True):
         for name, mod in list(sys.modules.items()):
             if (getattr(mod, "__file__", None) or "").startswith(TMP):
                 del sys.modules[name]
@@ -150,7 +150,8 @@ class Station:
                 main.main()
             except Restarted:
                 pass
-        self.thread = self.sim.spawn("station", go)
+        if boot:
+            self.sim.spawn("station", go)
 
     def controller(self, script, start_ms=0, mac=CTL):
         w = wandsim.FakeRadio(self.bus, wandsim.mac_bytes(mac))

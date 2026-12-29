@@ -142,7 +142,7 @@ def _chain_writer(power):
     can write to it without the limits."""
     from machine import Pin
     from neopixel import NeoPixel
-    np = NeoPixel(Pin(cfg.LED_PIN, Pin.OUT), cfg.LED_COUNT)
+    np = NeoPixel(Pin(cfg.LED_PIN, Pin.OUT), cfg.LED_COUNT, timing=cfg.LED_TIMING)
     order = cfg.ORDERS[cfg.LED_ORDER]
     chain = cfg.CHAIN["a"] + cfg.CHAIN["b"]
     flashes = _Flashes(power)

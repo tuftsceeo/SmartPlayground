@@ -60,7 +60,7 @@ class Chain(neopixel.NeoPixel):
     log = []
     made = 0
 
-    def __init__(self, pin, n):
+    def __init__(self, pin, n, timing=1):
         super().__init__(pin, n)
         Chain.made += 1
 
