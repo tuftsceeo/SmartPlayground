@@ -35,6 +35,7 @@ import { createControls, CONTROLS_STYLE } from "./js/controls.js";
 import { DEVICE_STYLE } from "./js/panels/minimize.js";
 import { icon } from "./js/icons.js";
 import { bootWand, wireCallbacks, loadPyodideNoJspi } from "./js/pyboot.js";
+import { mergeProfile } from "./js/tag_groups.js";
 
 const PYODIDE_VERSION = "0.27.0";
 const PYODIDE_CDN = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
@@ -291,7 +292,9 @@ class WandSim extends HTMLElement {
    * pose-and-move wall instead of just its note tags. A host that knows
    * what its own example needs supplies that here; the tag list and
    * battery flag still come from the loaded module itself.
-   * Shape: { button: "tap"|"hold"|"none", motion: [...], hint: "" } */
+   * Shape: { button: "tap"|"hold"|"none", motion: [...], hint: "",
+   *   tagGroups: [["caller", "player"], ["go"]], resetTag: "melody" } — the
+   *   last two: js/tag_groups.js. */
   get profile() { return this._profile; }
   set profile(v) {
     this._profile = v || null;
@@ -660,7 +663,7 @@ class WandSim extends HTMLElement {
     // `game` lets the panel pick the ESP-NOW vocabulary this game listens
     // for; source-loaded code has no vendored name to match on.
     const base = { ...this._caps, game: this._source ? null : this.game };
-    this._controls.setCapabilities(this._profile ? { ...base, ...this._profile } : base);
+    this._controls.setCapabilities(mergeProfile(base, this._profile));
   }
 
   async _loadAndMaybeStart() {

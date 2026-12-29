@@ -1068,7 +1068,7 @@ class App {
             const live = this.link.state === 'live';
             useBtn.disabled = !live;
             if (!live) {
-                useBtn.title = `Connect to the ${this.deviceShort()} first`;
+                useBtn.title = 'Connect to the teacher hub first';
             } else {
                 const name = this.currentExample?.name || 'this game';
                 useBtn.title = `Send ${name} to the ${this.deviceShort()}`;
@@ -1528,14 +1528,16 @@ class App {
         if (this.galleryMode === 'saved') {
             title.textContent = 'My games';
             chips.classList.add('hidden');
-            const saved = loadSavedGames().filter((g) => {
+            const all = loadSavedGames();
+            const saved = all.filter((g) => {
                 if (!q) return true;
                 return (g.name || '').toLowerCase().includes(q) || (g.desc || '').toLowerCase().includes(q);
             });
             if (saved.length === 0) {
                 const empty = document.createElement('p');
                 empty.className = 'gallery-empty';
-                empty.textContent = 'No saved games yet — open a workspace and tap Save.';
+                empty.textContent = all.length ? 'No games match your search.'
+                    : 'No saved games yet — open a workspace and tap Save.';
                 grid.appendChild(empty);
                 return;
             }
@@ -1829,8 +1831,8 @@ class App {
         document.getElementById('detail-desc').textContent = ex.description;
         document.getElementById('detail-devices').textContent = exampleDevices(ex);
         const note = document.getElementById('detail-tag-note');
-        if (ex.tagNote) {
-            note.textContent = `needs ${ex.tags.length} NFC tags — ${ex.tagNote.toLowerCase()}`;
+        if (ex.tagNote != null) {
+            note.textContent = `needs ${ex.tags.length} NFC tags${ex.tagNote && ` — ${ex.tagNote.toLowerCase()}`}`;
             note.classList.remove('hidden');
         } else {
             note.classList.add('hidden');
@@ -2569,7 +2571,10 @@ class App {
         // _TEACHER_TABLE can't match it and capabilities fall back to "show
         // everything". The example's own profile is what narrows that back
         // down; a game generated from scratch has none and shows the lot.
-        this._sim.profile = this.currentExample?.simProfile || null;
+        // The groups the chat gave for this version's tags go before the example's.
+        const tagGroups = settings?.tag_groups;
+        this._sim.profile = tagGroups ? { ...this.currentExample?.simProfile, tagGroups }
+            : this.currentExample?.simProfile || null;
         // Before the source: the room reads the wand and Splat counts
         // ahead of the game loading.
         this._sim.settings = settings;
@@ -3870,7 +3875,7 @@ class App {
                 this.declaredTags = nfcCards?.length ? nfcCards : (partial ? this.declaredTags : null);
                 dbg('chat', `declared tags from [NFC_CARDS]: [${(nfcCards || []).join(', ')}]`);
                 // The same for the simulator's settings: none means the defaults.
-                this.simSettings = simSettings || (partial ? this.simSettings : null);
+                this.simSettings = partial ? (simSettings ? { ...this.simSettings, ...simSettings } : this.simSettings) : simSettings;
                 // The start signature stays the same across versions; the
                 // model changes it only when the teacher asks.
                 if (gameIcon) {

@@ -115,6 +115,7 @@ _TEACHER_TABLE = {
     },
     "gestures": {
         "button": "hold",
+        "tag_groups": [["red", "green", "blue"], ["play"]],
         "motion": ["jump", "shake", "flip", "tip_up", "tip_down", "left_up", "right_up", "face_up", "face_down"],
     },
     "simpleicecream": {
@@ -124,10 +125,18 @@ _TEACHER_TABLE = {
     "melody": {
         "button": "tap",
         "motion": [],
+        "tag_groups": [
+            ["note_c", "note_d", "note_e", "note_f", "note_g", "note_a", "note_b", "note_c_high", "rest"],
+            ["double_length", "halve_length"],
+            ["backspace", "erase", "melody"],
+        ],
+        "reset_tag": "melody",
     },
     "cooking": {
         "button": "hold",
         "motion": [],
+        "tag_groups": [["tomato", "milk", "cheese", "flour", "egg", "butter", "sugar"], ["cooking"]],
+        "reset_tag": "cooking",
     },
     "multiicecream": {
         "button": "tap",
@@ -140,6 +149,7 @@ _TEACHER_TABLE = {
     "freeze_dance": {
         "button": "tap",
         "motion": ["shake"],
+        "tag_groups": [["caller", "player"], ["go", "freeze"], ["rejoin"]],
     },
 }
 
@@ -385,6 +395,29 @@ class Runtime:
             return []
         return sorted(cmds)
 
+    def _tag_order(self, tags):
+        """tags in the order the game's code first names them. A word the code
+        never spells out (built at run time) goes last, by name. The game's own
+        tag in exit_tags_excluding("...") does not count as naming it.
+        """
+        import ast
+        first = {}
+        try:
+            tree = ast.parse(self._game_src or "")
+        except SyntaxError:
+            return sorted(tags)
+        skip = set()
+        for node in ast.walk(tree):
+            if (isinstance(node, ast.Call)
+                    and getattr(node.func, "id", getattr(node.func, "attr", "")) == "exit_tags_excluding"):
+                skip.update(id(a) for a in node.args)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Constant) and isinstance(node.value, str) and id(node) not in skip:
+                at = (node.lineno, node.col_offset)
+                if at < first.get(node.value, (1 << 30, 0)):
+                    first[node.value] = at
+        return sorted(tags, key=lambda t: (first.get(t, (1 << 30, 0)), t))
+
     def _game_reads_battery(self):
         """True when the game's play() actually reads its batt parameter.
 
@@ -518,9 +551,14 @@ class Runtime:
         and motion come from _TEACHER_TABLE (see its comment for why). A game
         not in that table (every generated game) gets a tap button, and every
         motion control only if its code reads the accelerometer.
+
+        tagGroups (tags that belong together, or None) and resetTag (the
+        game's own tag, where touching it starts the game over) come from the
+        table too. ownTag is the game's own tag if its COMMANDS list it.
         """
         if not self._game_mod:
-            return {"button": "tap", "motion": list(_ALL_MOTION), "nfcTags": [], "battery": False,
+            return {"button": "tap", "motion": list(_ALL_MOTION), "nfcTags": [], "tagGroups": None,
+                    "resetTag": None, "ownTag": None, "battery": False,
                     "buzzer": True, "uses_display": False, "uses_radio": False,
                     "has_display_file": False}
 
@@ -546,7 +584,7 @@ class Runtime:
         game_specific = commands - game_tags.EXIT_TAGS
         if self._game_name in _TEACHER_TABLE:
             game_specific |= own_tag & commands
-        nfc_tags = sorted(game_specific)
+        nfc_tags = self._tag_order(game_specific)
 
         battery = self._game_reads_battery()
 
@@ -557,6 +595,9 @@ class Runtime:
             "button": table.get("button", "tap"),
             "motion": list(motion),
             "nfcTags": nfc_tags,
+            "tagGroups": table.get("tag_groups"),
+            "resetTag": table.get("reset_tag"),
+            "ownTag": next(iter(own_tag & commands), None),
             "battery": battery,
             "buzzer": True,  # every wand game plays sound; not derived
             **self._device_fields(),

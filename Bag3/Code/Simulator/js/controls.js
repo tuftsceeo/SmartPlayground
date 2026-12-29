@@ -23,6 +23,7 @@
 
 import { icon } from "./icons.js";
 import { labelMinButton } from "./panels/minimize.js";
+import { groupTags } from "./tag_groups.js";
 
 const POSE_LABELS = {
   tip_up: "Upright",
@@ -67,22 +68,6 @@ const TAG_COLORS = {
   red: "#ff3b3b", orange: "#ff8a3d", yellow: "#ffd23f", green: "#22c35a",
   blue: "#3b5bff", purple: "#c03bff", pink: "#ff9cc6", white: "#ffffff",
 };
-const ROLE_TAGS = /^(code(maker|breaker)|player\w*|team\w*|x|o)$/;
-
-/**
- * Sort tags into Roles, Tags (Controls and anything else) and Colors, in
- * that order.
- * @param {string[]} tags
- * @returns {{name: string, tags: string[]}[]}
- */
-export function groupTags(tags) {
-  const buckets = { Roles: [], Tags: [], Colors: [] };
-  for (const t of tags) {
-    const key = ROLE_TAGS.test(t) ? "Roles" : t in TAG_COLORS ? "Colors" : "Tags";
-    buckets[key].push(t);
-  }
-  return Object.entries(buckets).filter(([, v]) => v.length).map(([name, list]) => ({ name, tags: list }));
-}
 
 // Pad coordinates run -100..100 on both axes; ±45 is where the artboard
 // calls an orientation, matching the dashed circle it draws.
@@ -265,8 +250,8 @@ input[type=range] { height: 28px; margin: 0; accent-color: #1b7d6a; }
   .sim-pane-ctrl { flex: 1 1 100%; padding: 9px 14px 14px; }
 }
 
-/* NFC tags: one chip per tag the game reads, grouped Roles, Controls and
-   other tags, then Colors. Tapping one touches it to the wand. */
+/* NFC tags: one chip per tag the game reads, in the game's groups
+   (tag_groups.js). Tapping one touches it to the wand. */
 .tag-tray {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px;
   padding: 10px 14px; border-radius: 20px; background: #fff; border: 1.5px solid #c9dbea;
@@ -659,7 +644,9 @@ export function createControls(container, handlers = {}) {
   shakeRange.addEventListener("input", () => { el.shakeVal.textContent = shakeLabel(shakeRange.value); });
 
   // ── Tags ────────────────────────────────────────────────────────────
-  function renderTags(tags) {
+  /** groups: see tag_groups.js. resetTag is the game's own tag where touching
+   * it starts the game over: its chip says "reset", and still sends the tag. */
+  function renderTags(tags, groups, resetTag) {
     const tray = el.tagTray;
     tray.textContent = "";
     tray.hidden = tags.length === 0;
@@ -668,13 +655,13 @@ export function createControls(container, handlers = {}) {
     label.className = "tray-label";
     label.textContent = "NFC tags";
     tray.appendChild(label);
-    groupTags(tags).forEach((group, i) => {
+    groupTags(tags, groups).forEach((group, i) => {
       if (i > 0) {
         const sep = document.createElement("div");
         sep.className = "tray-sep";
         tray.appendChild(sep);
       }
-      for (const cmd of group.tags) {
+      for (const cmd of group) {
         const b = document.createElement("button");
         b.type = "button";
         b.className = "tag-tile";
@@ -683,7 +670,7 @@ export function createControls(container, handlers = {}) {
         b.innerHTML = color
           ? `<span class="swatch" style="background:${color}"></span>`
           : icon("tag", 16);
-        b.append(cmd);
+        b.append(cmd === resetTag ? "reset" : cmd);
         b.addEventListener("click", () => handlers.onNfc?.(cmd));
         tray.appendChild(b);
       }
@@ -794,7 +781,7 @@ export function createControls(container, handlers = {}) {
 
     turnBtn.hidden = faceBtn.hidden;
 
-    renderTags(tags);
+    renderTags(tags, caps?.tagGroups, caps?.resetTag);
 
     renderRadio(caps?.game);
 

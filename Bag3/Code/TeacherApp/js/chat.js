@@ -287,7 +287,8 @@ const SETTINGS_LIMITS = { splats: [0, 4], wands: [1, 4] };
  * `splats` is how many Splats, each with its own companion, the game is
  * for (0..4); `wands` is how many wands it is meant for (1..4). A field that is
  * missing, not a whole number or out of range is left out, and a marker
- * whose JSON does not parse gives null.
+ * whose JSON does not parse gives null. `tag_groups` lists the tags that
+ * belong together, [["caller", "player"], ["go"]], for the window's tag tray.
  */
 export function parseGameSettings(text) {
     const match = text.match(/\[GAME_SETTINGS:\s*(\{[\s\S]*?\})\s*\]/);
@@ -304,6 +305,10 @@ export function parseGameSettings(text) {
         const n = raw[key];
         if (Number.isInteger(n) && n >= lo && n <= hi) out[key] = n;
     }
+    const groups = (Array.isArray(raw.tag_groups) ? raw.tag_groups : [])
+        .map((g) => (Array.isArray(g) ? g.filter((t) => typeof t === "string" && t) : []))
+        .filter((g) => g.length);
+    if (groups.length) out.tag_groups = groups;
     return Object.keys(out).length ? out : null;
 }
 

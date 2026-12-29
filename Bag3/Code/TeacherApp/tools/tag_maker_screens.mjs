@@ -1,7 +1,7 @@
 /**
  * tag_maker_screens.mjs — the "Make tags" walkthrough (js/tagMaker.js) in
  * headless Chromium with a fake controller: pick a game, tick tags, step
- * through written / failed, and tags.cancel on Done and on the close X.
+ * through written / failed to the closing page, and tags.cancel on Done and on the close X.
  * Also checks the controller menu tiles are in index.html. No hardware.
  *
  * From TeacherApp/:  node tools/tag_maker_screens.mjs [--screenshot DIR]
@@ -134,12 +134,12 @@ try {
     assert.deepEqual(await foot(), ["Next", "Again", "Done"]);
   });
   await shot("3-written");
-  await step("Next: Play; failed shows Try again", async () => {
+  await step("Next: Play; failed shows Try again and Next", async () => {
     await page.locator('#tm-foot [data-act="next"]').click();
     assert.equal(await page.locator(".tm-label").innerText(), "Play");
     await page.evaluate(() => window.device.emit({ type: "tag_write", label: "Play", state: "failed", why: "verify" }));
     assert.equal(await page.locator(".tm-line").innerText(), "Didn't work.");
-    assert.deepEqual(await foot(), ["Try again", "Done"]);
+    assert.deepEqual(await foot(), ["Try again", "Next", "Done"]);
   });
   await shot("4-failed");
   await step("Done sends tags.cancel and closes", async () => {
@@ -153,8 +153,12 @@ try {
     await page.locator('#tm-foot [data-act="start"]').click();
     await page.evaluate(() => window.device.emit({ type: "tag_write", label: "Claim", state: "showing" }));
     assert.equal(await page.locator(".tm-line").innerText(), "Tap wand on teacher hub");
-    assert.deepEqual(await foot(), ["Done"]);          // one tag: last step
+    assert.deepEqual(await foot(), ["Next", "Done"]);
     await shot("5-emulate");
+    await page.locator('#tm-foot [data-act="next"]').click();
+    assert.equal(await page.locator("#tm-title").innerText(), "All tags done");
+    assert.deepEqual(await foot(), ["Show more", "Done"]);
+    await shot("6-all-done");
     await page.locator("#btn-tm-close-x").click();
     assert.deepEqual(await sent(), ["tags.games", "tags.write", "tags.cancel"]);
   });

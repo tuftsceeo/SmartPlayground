@@ -5,7 +5,7 @@
  * Run from TeacherApp/:  node tools/tag_maker_test.mjs
  */
 import assert from "node:assert/strict";
-import { TagMaker, stepText, stepButtons } from "../js/tagMaker.js";
+import { TagMaker, stepText, stepButtons, doneText } from "../js/tagMaker.js";
 
 let failed = 0;
 async function t(name, fn) {
@@ -83,7 +83,7 @@ await t("the hub goes away: a waiting tag fails, a written one stays written", a
   assert.equal(tm.step, "written");
 });
 
-await t("writer: waiting → written → Next / Again / Done; last tag has no Next", async () => {
+await t("writer: waiting → written → Next / Again / Done, on the last tag too", async () => {
   const d = fakeController();
   const tm = new TagMaker(d);
   await tm.load();
@@ -105,7 +105,10 @@ await t("writer: waiting → written → Next / Again / Done; last tag has no Ne
   await tm.next();
   assert.deepEqual(d.sent.at(-1), { cmd: "tags.write", label: "Play", text: "freeze" });
   d.emit({ type: "tag_write", label: "Play", state: "written" });
-  assert.deepEqual(stepButtons(tm).map((b) => b.act), ["again", "done"]);
+  assert.deepEqual(stepButtons(tm).map((b) => b.act), ["next", "again", "done"]);
+  await tm.next();
+  assert.equal(tm.stage, "done");
+  assert.deepEqual(doneText(tm), { title: "All tags done", line: "", more: "Write more" });
   await tm.finish();
   assert.deepEqual(cmds(d), ["tags.games", "tags.write", "tags.write", "tags.write", "tags.cancel"]);
   assert.equal(d.listeners("tag_write"), 0);
@@ -120,9 +123,96 @@ await t("writer: failed → Try again re-sends the same tag", async () => {
   d.emit({ type: "tag_write", label: "Claim", state: "failed", why: "verify" });
   assert.equal(stepText(tm).line, "Didn't work.");
   assert.equal(tm.why, "verify");
-  assert.deepEqual(stepButtons(tm).map((b) => [b.act, b.text]), [["again", "Try again"], ["done", "Done"]]);
+  assert.deepEqual(stepButtons(tm).map((b) => [b.act, b.text]), [["again", "Try again"], ["next", "Next"], ["done", "Done"]]);
   await tm.again();
   assert.deepEqual(d.sent.at(-1), { cmd: "tags.write", label: "Claim", text: "claim" });
+  d.emit({ type: "tag_write", label: "Claim", state: "failed" });
+  await tm.next();
+  assert.deepEqual([tm.stage, doneText(tm).title], ["done", "0 of 1 tags written"]);
+});
+
+await t("closing page: the count and what is missing; Write more ticks those, then All tags done", async () => {
+  const d = fakeController();
+  const tm = new TagMaker(d);
+  await tm.load("freeze");
+  await tm.begin();
+  for (const [label, state] of [["Pickup", "written"], ["Play", "failed"], ["Red", "written"]]) {
+    d.emit({ type: "tag_write", label, state });
+    await tm.next();
+  }
+  assert.deepEqual(doneText(tm), { title: "2 of 3 tags written", line: "Not written: Play", more: "Write more" });
+  // The hub was still waiting for Play or a new tag: stopped before the page shows.
+  assert.deepEqual(cmds(d).slice(-2), ["tags.write", "tags.cancel"]);
+  d.emit({ type: "tag_write", label: "Red", state: "failed" });          // late: the page is closed for events
+  assert.equal(doneText(tm).title, "2 of 3 tags written");
+  tm.more();
+  assert.deepEqual([tm.stage, [...tm.chosen]], ["more", ["Play"]]);
+  tm.back();
+  assert.equal(tm.stage, "done");
+  tm.more();
+  await tm.begin();
+  assert.deepEqual([tm.stage, tm.steps.length, tm.step], ["step", 1, "waiting"]);
+  assert.deepEqual(d.sent.at(-1), { cmd: "tags.write", label: "Play", text: "freeze" });
+  d.emit({ type: "tag_write", label: "Play", state: "written" });
+  await tm.next();
+  assert.deepEqual(doneText(tm), { title: "All tags done", line: "", more: "Write more" });
+  assert.equal(cmds(d).at(-1), "tags.cancel");
+  const n = d.sent.length;
+  await tm.finish();                                                     // nothing is waiting: not sent again
+  assert.equal(d.sent.length, n);
+});
+
+await t("Write more after all worked: nothing ticked; any of the game's tags; the latest try counts", async () => {
+  const d = fakeController();
+  const tm = new TagMaker(d);
+  await tm.load("freeze");
+  tm.toggleTag("Red", false);
+  await tm.begin();
+  for (const label of ["Pickup", "Play"]) {
+    d.emit({ type: "tag_write", label, state: "written" });
+    await tm.next();
+  }
+  tm.more();
+  assert.equal(tm.chosen.size, 0);
+  await tm.begin();                                                      // nothing ticked: stays
+  assert.equal(tm.stage, "more");
+  tm.toggleTag("Red", true);
+  tm.toggleTag("Pickup", true);
+  await tm.begin();
+  assert.deepEqual(tm.steps.map((s) => s.label), ["Pickup", "Red"]);
+  d.emit({ type: "tag_write", label: "Pickup", state: "failed" });
+  await tm.next();
+  d.emit({ type: "tag_write", label: "Red", state: "written" });
+  await tm.next();
+  assert.deepEqual([doneText(tm).title, doneText(tm).line], ["2 of 3 tags written", "Not written: Pickup"]);
+});
+
+await t("tags.cancel fails before the closing page: Done sends it again", async () => {
+  const fail = { "tags.cancel": "timeout" };
+  const d = fakeController({ fail });
+  const tm = new TagMaker(d);
+  await tm.load("utilities");
+  await tm.begin();
+  await tm.next();
+  assert.equal(tm.stage, "done");
+  delete fail["tags.cancel"];
+  await tm.finish();
+  assert.equal(cmds(d).filter((c) => c === "tags.cancel").length, 2);
+});
+
+await t("a refusal that comes back late does not fail the next tag", async () => {
+  const d = fakeController({ mode: "emulate" });
+  const tm = new TagMaker(d);
+  await tm.load("freeze");
+  let refuse;
+  const send = d.sendCmd;
+  d.sendCmd = () => new Promise((_, no) => { refuse = no; });
+  const first = tm.begin();
+  d.sendCmd = send;
+  await tm.next();
+  refuse(new Error("timeout"));
+  await first;
+  assert.deepEqual([tm.current.label, tm.step], ["Play", "waiting"]);
 });
 
 await t("tags.write refused by the controller shows failed", async () => {
@@ -135,7 +225,7 @@ await t("tags.write refused by the controller shows failed", async () => {
   assert.match(tm.why, /busy/);
 });
 
-await t("emulate: 'Tap wand on teacher hub' with Next; last Next is Done", async () => {
+await t("emulate: 'Tap wand on teacher hub' with Next, on the last tag too, then what was shown", async () => {
   const d = fakeController({ mode: "emulate" });
   const tm = new TagMaker(d);
   await tm.load();
@@ -148,9 +238,16 @@ await t("emulate: 'Tap wand on teacher hub' with Next; last Next is Done", async
   assert.deepEqual(stepButtons(tm).map((b) => b.act), ["next", "done"]);
   await tm.next();
   assert.deepEqual(d.sent.at(-1), { cmd: "tags.write", label: "Play", text: "freeze" });
-  assert.deepEqual(stepButtons(tm).map((b) => b.act), ["done"]);
-  await tm.next();
+  assert.deepEqual(stepButtons(tm).map((b) => b.act), ["next", "done"]);
+  await tm.next();                                                       // before the hub showed it
   assert.equal(tm.stage, "done");
+  assert.equal(cmds(d).at(-1), "tags.cancel");                           // the hub stops showing it
+  assert.deepEqual(doneText(tm), { title: "1 of 2 tags shown", line: "Not shown: Play", more: "Show more" });
+  tm.more();
+  await tm.begin();
+  d.emit({ type: "tag_write", label: "Play", state: "showing" });
+  await tm.next();
+  assert.equal(doneText(tm).title, "All tags done");
 });
 
 await t("tags.games failing: error shown, close still sends tags.cancel", async () => {

@@ -41,3 +41,7 @@ in the tray.
 ## 2026-11-19: outcome
 
 Fixed in ChatBroadcast on 2026-11-16 (stress-test plan S10, commits `27d1f716` and `1077fd13`) and deployed with the hosted app on 2026-11-18. No person-checked result is recorded.
+
+## 2026-12-26: Cooking and Melody keep theirs (user)
+
+Both games use their own tag in play to start over (Cooking clears the recipe, Melody clears the tune), so it stays in the tray. Its chip says "reset"; it still sends the game's own tag text. Every other game's own tag stays out.

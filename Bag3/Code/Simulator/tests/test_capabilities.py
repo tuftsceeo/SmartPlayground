@@ -124,3 +124,56 @@ def test_capabilities_accel_reached_other_ways(runtime, body):
     all count as reading the accelerometer."""
     runtime.load_game(body)
     assert runtime.get_capabilities()["motion"]
+
+
+# The tag tray's order: as the code first names each tag, not by the alphabet.
+@pytest.mark.parametrize("name,order", [
+    ("gestures", ["red", "green", "blue", "play"]),
+    ("freeze_dance", ["caller", "player", "go", "freeze", "rejoin"]),
+    ("cooking", ["tomato", "milk", "cheese", "flour", "egg", "butter", "sugar", "cooking"]),
+    ("melody", ["note_c", "note_d", "note_e", "note_f", "note_g", "note_a", "note_b", "note_c_high",
+                "erase", "melody", "backspace", "rest", "double_length", "halve_length"]),
+])
+def test_capabilities_tags_in_the_order_the_game_uses_them(runtime, name, order):
+    runtime.load_game(name)
+    assert runtime.get_capabilities()["nfcTags"] == order
+
+
+def test_capabilities_tag_order_of_a_generated_game(runtime):
+    """Colors and other words stay mixed as written; a word built at run time
+    goes last; the game's own tag is not named by exit_tags_excluding()."""
+    runtime.load_game(
+        "from game_tags import exit_tags_excluding\n"
+        '_EXIT_TAGS = exit_tags_excluding("jumpin")\n'
+        'STEPS = ["red", "wash", "blue"]\n'
+        'COMMANDS = _EXIT_TAGS | {"answer", "blue", "red", "wash", "a" + "bc"}\n'
+        "def play(nfc, leds, buz, accel, i2c, enow):\n"
+        "    pass\n"
+    )
+    assert runtime.get_capabilities()["nfcTags"] == ["red", "wash", "blue", "answer", "abc"]
+
+
+@pytest.mark.parametrize("name", [n for n, _, _ in _EXPECTED])
+def test_capabilities_tag_groups(runtime, name):
+    """A built-in game's groups hold each of its tags once; only Cooking and
+    Melody start over with their own tag."""
+    runtime.load_game(name)
+    caps = runtime.get_capabilities()
+    if caps["tagGroups"]:
+        assert sorted(t for g in caps["tagGroups"] for t in g) == sorted(caps["nfcTags"])
+    assert caps["resetTag"] == (name if name in ("cooking", "melody") else None)
+    if caps["resetTag"]:
+        assert caps["ownTag"] == caps["resetTag"]
+
+
+def test_capabilities_own_tag_of_a_generated_game(runtime):
+    """Not in nfcTags, but named, so a host that knows what it does can add it."""
+    runtime.load_game(
+        "from game_tags import exit_tags_excluding\n"
+        '_EXIT_TAGS = exit_tags_excluding("melody")\n'
+        'COMMANDS = _EXIT_TAGS | {"melody", "red"}\n'
+        "def play(nfc, leds, buz, accel, i2c, enow):\n"
+        "    pass\n"
+    )
+    caps = runtime.get_capabilities()
+    assert (caps["nfcTags"], caps["ownTag"], caps["resetTag"], caps["tagGroups"]) == (["red"], "melody", None, None)

@@ -1989,6 +1989,7 @@ button.dist-badge:hover { border-color: var(--orange-deep); }
 body.ui-advanced .advanced-only { display: revert !important; }
 body.ui-advanced .more-item.advanced-only { display: flex !important; }
 body.ui-advanced .plug-tile.advanced-only { display: flex !important; }
+body.ui-advanced .mybox-stats.advanced-only { display: flex !important; }
 .muted { color: var(--ink-soft); font-size: 13px; }
 
 /* ── Short messages, bottom middle ── */
@@ -2316,6 +2317,8 @@ body:not(.ui-advanced) .adv-only { display: none !important; }
 .tm-game svg { flex: none; color: var(--sky-ink); }
 .tm-game b { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .tm-game span { font: 800 14px/18px var(--font-body); color: var(--ink-soft); }
+.tm-missing { overflow-wrap: anywhere; }   /* closing page: the tags not made */
+#tm-body > .tm-glyph { flex: none; display: flex; justify-content: center; }
 .tm-tag {
     display: flex;
     align-items: center;
@@ -2344,6 +2347,8 @@ body:not(.ui-advanced) .adv-only { display: none !important; }
 .tm-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
 .tm-single .tm-foot { justify-content: center; }
 .tm-foot:empty { display: none; }
+/* Try again, Next and Done stay on one line on a phone. */
+@media (max-width: 420px) { .tm-single .tm-foot { gap: 8px; } .tm-single .tm-foot button { padding-inline: 16px; } }
 .tm-foot button.btn-primary, .tm-foot button.btn-secondary { width: auto; }
 @media (max-height: 640px) {
     #tm-pic { height: 56px; }
