@@ -2,6 +2,7 @@
 
 Paths start at `Bag3/Code/`. Update this note and `ChatBroadcast/knowledge/PENDING.md` in the same commit as a behavior change.
 
+- **Planned (Jenn, 2026-12-29):** the Splat control bar (12 Splats) replaces the Splat companion, both this one-Splat version and the older four-Splat `Stations/SplatCompanion/`, once the bar has been tested. Until then this is the current companion. The bar is on branch claude/splat-control-bar, not merged.
 - **Chatbot:** `ChatBroadcast/knowledge/devices/splat.md`, `ChatBroadcast/knowledge/game_patterns.md`, `ChatBroadcast/knowledge/game_types.md`
 - **Docs:** `SplatCompanions/README.md`, `DEVICE_VERSIONS.md`, `known_issues/README.md`
 - If you change `SplatCompanions/main.py`, `SplatCompanions/mini_splat.py`: check `ChatBroadcast/knowledge/devices/splat.md`, `ChatBroadcast/knowledge/troubleshooting.md`, `ChatBroadcast/js/roles.js`, `ChatBroadcast/js/splat/splatGameCheck.js`, `Simulator/py/companion_host.py`
