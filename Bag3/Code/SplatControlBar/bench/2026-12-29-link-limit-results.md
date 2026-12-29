@@ -1,16 +1,17 @@
-# Splat Bar bench results: how many Splats one C6 holds (2026-12-29)
+# Splat Bar bench results (2026-12-29): how many Splats one C6 holds, and a wand's Start near a busy bar
 
 - **10 pretend and 2 real Splats:** all 12 stayed connected for 60 s, in one run.
 - **12 pretend Splats:** all 12 connected in 10 of 10 runs. Splats dropped in 4 of the 10. There were 10 drops, all pretend Splats, and each was back within 5 s.
 - **10 and 11 pretend Splats:** none dropped in one run of 150 s each.
 - **5 and 8 pretend Splats:** none dropped in 3 of 3 runs of 60 s.
 - **Presses:** no press message from a pretend Splat was missing in any run. Real Splats do not number their messages, so the script cannot tell whether one is missing.
+- **A wand's Start near a busy bar:** with 7 messages a second, the wand's game started after about 14.5 s, against 0.7 s with none. Every game started.
 
 The pretend Splat program has not been checked against real Splats, so the pretend results may not carry over to them.
 
 This version replaces the earlier one from the same day, which gave the wrong boards for the drops in run 1.
 
-The steps and limits are in [LINK_LIMIT.md](LINK_LIMIT.md).
+The steps and limits are in [LINK_LIMIT.md](LINK_LIMIT.md) and [START_DELAY.md](START_DELAY.md).
 
 ## Setup
 
@@ -90,7 +91,24 @@ The limits were picked when the script was written. They are not a measure of wh
 - **5 and 8,** 60 s each in runs 1 to 3: every check passed.
 - **10 and 11,** 150 s each, in one separate run: no drops and no missing presses in 802 and 888 presses. The slowest loop was 67 and 70 ms, over the usual limit of 50 ms, which was raised for this run so that it would not stop the test.
 
+## A wand's Start near a busy bar (question D1)
+
+One spare C6 (port 3101) sent as many messages as a busy bar, and then the Start message that the Dial sends. The wand in port 1101 had its usual firmware from commit `415e776e`, with the buzzer turned down, and ran the Rainbow game. No real bar and no real Dial took part. The script was `start_delay.py`, unchanged, run twice.
+
+| Messages a second | Run | Tries | Never started | Typical start | Slowest start |
+|---|---|---|---|---|---|
+| 0 | 1 | 10 | 0 | 0.69 s | 1.03 s |
+| 0 | 2 | 5 | 0 | 0.67 s | 0.92 s |
+| 1 | 2 | 5 | 0 | 1.19 s | 1.24 s |
+| 2 | 2 | 5 | 0 | 1.19 s | 1.20 s |
+| 4 | 2 | 5 | 0 | 9.69 s | 9.71 s |
+| 7 | 1 | 10 | 0 | 14.49 s | 14.65 s |
+| 7 | 2 | 5 | 0 | 14.49 s | 14.52 s |
+
+The script's limits are no Start lost, the slowest under 5 s, and a typical Start at most 1 s slower than with no messages. 1 and 2 messages a second were within them; 4 and 7 were not. `START_DELAY.md` takes 7 messages a second as a bar with three busy groups.
+
 ## Not tested
 
 - Two real Splats for longer than 60 s, and more than two real Splats.
 - Range, and whether one Splat going out of range disturbs the others (`--carry`).
+- A wand's Start near a real bar, with a real Dial, or with more than one wand.
