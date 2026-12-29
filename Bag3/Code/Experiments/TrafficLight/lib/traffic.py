@@ -124,6 +124,12 @@ def failed(leds):
     leds.pulse(cfg.FAILED_COLOR, cfg.FAILED_MS, cfg.FAILED_PULSES)
 
 
+def busy(leds):
+    """The same two pulses in amber: the controller is busy or does not have
+    this game. Nothing is broken."""
+    leds.pulse(cfg.BUSY_COLOR, cfg.FAILED_MS, cfg.FAILED_PULSES)
+
+
 def find(leds, color_name):
     """All six in the station's ID color. The caller holds it for FIND_MS."""
     leds.set_all(color_name)

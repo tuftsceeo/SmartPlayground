@@ -13,6 +13,19 @@ Status, open questions and the changes other devices need: [status.md](../../doc
 - **Controller:** starts, stops, loads, finds and names the station.
 - **Other devices:** `light` sets the lights for a minute; each button press goes out as `light_btn` (`lib/light_msg.py`).
 
+## What the colors mean
+
+The same as on the icon display.
+
+| Color | Meaning |
+|---|---|
+| Pale purple, one pulse | A card was read |
+| Blue, filling upward | Getting a game |
+| Green, all six | It worked |
+| Red, all six, two pulses | It didn't work |
+| Amber, all six, two pulses | The controller is busy, or has no such game |
+| Amber, one place, at power on | Bottom: no radio. Middle: no card reader |
+
 ## Files
 
 | File | What it holds |

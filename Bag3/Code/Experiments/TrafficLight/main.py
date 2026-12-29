@@ -263,7 +263,8 @@ def _find(enow):
 def _load_game(enow, slug, host_id, replace=""):
     """Get a game from a controller over the radio (lib/espnow_code.py). On
     success the board restarts, which gives the game a clean heap, and main()
-    starts it. Otherwise "didn't work", then back to the traffic light."""
+    starts it. Otherwise two pulses, then back to the traffic light: amber when
+    the controller is busy or has no such game, red for everything else."""
     light.touch()
     light.release()
     ok = False
@@ -289,7 +290,10 @@ def _load_game(enow, slug, host_id, replace=""):
         machine.reset()
     print("  Loading did not work: %s" % ok)
     light.draw()
-    traffic.failed(leds)
+    if ok in ("norequest", "busy"):
+        traffic.busy(leds)
+    else:
+        traffic.failed(leds)
 
 
 # ---- Start up --------------------------------------------------------------

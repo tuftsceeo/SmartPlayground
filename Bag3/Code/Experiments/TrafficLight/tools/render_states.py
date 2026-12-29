@@ -142,19 +142,20 @@ def states():
     t.tick()
     out.append(("Left alone", "dims after 10 min", now()))
     leds, t = new()
-    out.append(("Card read", "one soft white pulse", brightest(T.card_read, leds)))
+    out.append(("Card read", "one soft purple pulse", brightest(T.card_read, leds)))
     T.loading(leds, 55, 100)
     out.append(("Loading a game", "fills upward, here half way", now()))
     T.worked(leds)
     out.append(("It worked", "all green, 0.7 s", now()))
     leds, t = new()
     out.append(("Didn't work", "all red, two pulses, then back", brightest(T.failed, leds)))
-    T.find(leds, "PURPLE")
+    out.append(("Controller busy", "or no such game, two pulses", brightest(T.busy, leds)))
+    T.find(leds, "TEAL")
     out.append(("Find Me", "all six in its ID color, 5 s", now()))
     out.append(("No radio", "at power on, 2 s", brightest(T.warn, leds, False, True)))
     out.append(("No card reader", "at power on, 2 s", brightest(T.warn, leds, True, False)))
     sheet("light_states.png", "Traffic light station: light states",
-          "Drawn from the simulated lights. Both sides match. Real colors need the bench: white is tinted here because its starting values are.", out, 3)
+          "Drawn from the simulated lights. Both sides match. Colors mean the same as on the icon display. Real colors need the bench.", out, 3)
 
 
 def failure():

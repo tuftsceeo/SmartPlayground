@@ -62,8 +62,9 @@ for light in ("red", "yellow", "green"):
     before = Chain.log[-1][1]
     ms = timed(T.card_read, leds)
     peak = max(Chain.log, key=lambda e: sum(e[1]))[1]
-    check("card read on %s: a soft white pulse, 0.3 s, back" % light,
-          ms <= 350 and lit(peak) == "a:111 b:111" and Chain.log[-1][1] == before, "%d ms" % ms)
+    r, g, b = lights(peak)["a"][0]
+    check("card read on %s: a soft pale purple pulse, 0.3 s, back" % light,
+          ms <= 350 and lit(peak) == "a:111 b:111" and b > r > g > 0 and Chain.log[-1][1] == before, "%d ms" % ms)
     time.sleep_ms(2000)
     ms = timed(T.failed, leds)
     allred = [e for e in Chain.log if all(lights(e[1])[s][k] == (24, 0, 0) for s in "ab" for k in range(3))]
@@ -71,6 +72,13 @@ for light in ("red", "yellow", "green"):
     check("didn't work on %s: every light red twice, then back" % light,
           groups == 2 and Chain.log[-1][1] == before, "%d pulses, %d ms" % (groups, ms))
     check("...within the flash limit", most_flashes() <= 3, str(most_flashes()))
+    time.sleep_ms(2000)
+    timed(T.busy, leds)
+    top = [e[0] for e in Chain.log if all(v == (24, 6, 0) for s in "ab" for v in lights(e[1])[s])]
+    check("controller busy on %s: every light amber twice, then back" % light,
+          1 + sum(1 for a, b in zip(top, top[1:]) if b - a > 200) == 2 and top and Chain.log[-1][1] == before
+          and most_flashes() <= 3, str(len(top)))
+    time.sleep_ms(2000)
     # the worst real case: a card pulse straight into a failure, twice
     Chain.log = Chain.log[-1:]
     for _ in range(2):

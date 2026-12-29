@@ -16,6 +16,8 @@ Code: `Bag3/Code/Experiments/TrafficLight/`.
 | 5 | `light`, `light_btn`, two sample games | `tests/test_messages.py`, `tests/test_games.py` |
 | 6 | Bench tests 1 to 14 | `tests/test_bench.py` |
 
+A later change matched the color meanings to the icon display.
+
 All pass. The eight cases asked for are covered: full white, a press during a card read, several buttons at once, a held button, a lost message, no reader, no radio, a stop during a game.
 
 **Existing repo tests:** no new failures. The same 11 files failed before this work began, and one timed out at 60 s both times:
@@ -36,7 +38,7 @@ All pass. The eight cases asked for are covered: full white, a press during a ca
 - USB and battery connected together.
 - Heat in the closed case. Nobody has measured it.
 - Card range through 4 to 5 mm of plastic.
-- Colors in sunlight. White will probably look pinkish with the starting values.
+- Colors in sunlight. White will probably look pinkish with the starting values, and pale purple may look close to it.
 - Current: the limit rests on 0.2 A per color at 255, which is not measured.
 - WS2811 speed: if nothing lights, try the slower 400 kHz (`LED_TIMING`).
 - Whether a real board starts the radio and holds the games in memory.
@@ -96,6 +98,7 @@ The new messages:
 
 - **Branch:** the hand-off names `September_2026`; this used `december-staging`.
 - **Game files:** `_traffic`, not `_light`.
-- **"Didn't work":** all red, two pulses, not amber.
+- **"Didn't work":** all red, two pulses, not amber. Amber pulses now mean the controller is busy or has no such game.
+- **Card read:** a pale purple pulse, not white. Both follow the icon display's color meanings (Jenn, 2026-12-29).
 - **Button response:** the hand-off asks for 50 ms. Simulated presses with no card on the reader stayed within it. A press during a card's signal, or beyond the flash limit, takes longer.
 - **Freeze dance** is named `freezelights`, because the wand already has `freezedance`.

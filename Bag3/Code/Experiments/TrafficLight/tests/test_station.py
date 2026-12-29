@@ -50,7 +50,16 @@ def running(s, slug):
     return s.main._RUNNING == slug
 
 
-def host(files, lose=lambda n: False):
+def pulses(start):
+    """Color of the last full-strength pulse since start: "red", "amber" ..."""
+    names = {(24, 0, 0): "red", (24, 6, 0): "amber"}
+    seen = [names.get(lights(raw)["a"][0]) for ms, raw in Chain.log
+            if ms >= start and len(set(lights(raw)["a"] + lights(raw)["b"])) == 1]
+    seen = [n for n in seen if n]
+    return seen[-1] if seen and len(set(seen)) == 1 else str(set(seen))
+
+
+def host(files, lose=lambda n: False, busy=False):
     """A controller that serves game files, as code_sender.py does."""
     def script(w):
         offer, n = None, 0
@@ -70,6 +79,8 @@ def host(files, lose=lambda n: False):
                 data = files.get(slug, "").encode()
                 offer = {"type": "code_offer", "id": d["id"], "name": slug + ".py", "size": len(data),
                          "sha": hashlib.sha256(data).hexdigest(), "chunks": -(-len(data) // 200), "chunk": 200}
+                if busy:
+                    offer = {"type": "code_offer", "id": d["id"], "size": 0, "why": "busy", "retry_ms": 2000}
                 script.reqs.append(d)
                 w.send(src, json.dumps(offer), False)
             elif d.get("type") == "code_get":
@@ -152,7 +163,7 @@ check("held for 20 s: its light stays on, nothing repeats", lit() == "a:100 b:10
 s = Station(games=GAMES)
 s.show_card(READY, "loopgame", ms=4000)
 s.run(READY + 1900)
-check("game card: a white pulse, then the game", running(s, "loopgame") and lights()["a"][0] == (0, 0, 24))
+check("game card: a purple pulse, then the game", running(s, "loopgame") and lights()["a"][0] == (0, 0, 24))
 s.press(READY + 2100, "red", 50)
 s.press(READY + 2300, "red", 50)
 s.press(READY + 2500, "green", 50)
@@ -181,7 +192,7 @@ s.run(16500)
 check("a start_game for a game not here (a wand game) shows nothing", s.frames(15000) == [])
 s.show_card(17000, "wandgame")
 s.run(20500)
-check("a card for a game not here: didn't work, then back", "111" in s.frames(17000) and lit() == "a:100 b:100")
+check("a card for a game not here: red, then back", pulses(17500) == "red" and lit() == "a:100 b:100")
 
 # ---- lost message ----
 s = Station(games=GAMES)
@@ -282,16 +293,20 @@ kept = [n for n in os.listdir(tlboot.GAMES) if n.endswith(".py")]
 check("at most 3 loaded games are kept; code_push names the one to drop", len(kept) == 3, str(kept))
 check("...and it was dropped", "short.py" not in os.listdir(tlboot.GAMES))
 
-for what, files in (("no controller answers", None), ("the controller lacks the game", {}),
-                    ("the file does not compile", {"newgame": "def play(:\n"})):
+for what, want, serve, ms in (
+        ("no controller answers", "red", None, 9000),
+        ("the controller lacks the game", "amber", host({}), 9000),
+        ("the controller stays busy", "amber", host({"newgame": NEW}, busy=True), 140000),
+        ("the transfer breaks off", "red", host({"newgame": NEW}, lose=lambda n: n > 6), 30000),
+        ("the file does not compile", "red", host({"newgame": "def play(:\n"}), 9000)):
     s = Station(games=GAMES)
-    if files is not None:
-        s.controller(host(files), start_ms=READY - 100)
+    if serve:
+        s.controller(serve, start_ms=READY - 100)
     s.press(READY - 500, "yellow")
     s.show_card(READY, "getcode:newgame")
-    s.run(READY + 9000)
-    check("load fails, %s: didn't work, back to yellow" % what,
-          not s.restarted and lit() == "a:010 b:010" and "newgame.py" not in os.listdir(tlboot.GAMES), str(s.frames(READY)))
+    s.run(READY + ms)
+    check("load fails, %s: %s, back to yellow" % (what, want),
+          pulses(READY + 500) == want and not s.restarted and lit() == "a:010 b:010" and "newgame.py" not in os.listdir(tlboot.GAMES), pulses(READY + 500))
 
 # ---- left alone ----
 s = Station()

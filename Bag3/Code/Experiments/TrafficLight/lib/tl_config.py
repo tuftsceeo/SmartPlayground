@@ -41,6 +41,7 @@ COLORS = {
     "SKY": (0, 60, 200),
     "BLUE": (0, 0, 255),
     "PURPLE": (120, 0, 255),
+    "PALE_PURPLE": (190, 127, 255),     # reading a card, as on the icon display
     "MAGENTA": (255, 0, 160),
     "PINK": (255, 90, 110),
     "WHITE": (255, 130, 130),
@@ -60,18 +61,22 @@ LEFT_ALONE_MS = 600000         # dim after 10 minutes with no button or card
 DIM_LEVEL = 0.25               # never fully off
 
 # ---- Feedback --------------------------------------------------------------
+# The colors mean the same as on the icon display: purple = reading a card,
+# blue = getting a game, green = worked, red = did not work, amber = the
+# controller is busy or has no such game (and a missing part at power on).
 POWER_ON_MS = 1000             # fill from the bottom
 POWER_ON_COLOR = "WHITE"
 POWER_ON_LEVEL = 0.3
 WARN_COLOR = "AMBER"           # bottom = no radio, middle = no card reader
 WARN_MS = 2000
-CARD_COLOR = "WHITE"           # one soft pulse
+CARD_COLOR = "PALE_PURPLE"     # one soft pulse
 CARD_MS = 300
 LOAD_COLOR = "SKY"             # fills upward
 LOAD_START_LEVEL = 0.15        # the light being filled starts this bright
 WORKED_COLOR = "GREEN"         # all six
 WORKED_MS = 700
 FAILED_COLOR = "RED"           # all six, then back to where it was
+BUSY_COLOR = "AMBER"           # the same pulses: controller busy, or no such game
 FAILED_MS = 600                # each pulse
 FAILED_PULSES = 2
 FIND_MS = 5000
