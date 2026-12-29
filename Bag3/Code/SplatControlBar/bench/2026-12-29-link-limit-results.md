@@ -1,70 +1,96 @@
 # Splat Bar bench results: how many Splats one C6 holds (2026-12-29)
 
-**Interim report.** The runs with 12 pretend Splats are done, including two 10-minute holds. No real Splat has been tried yet.
+- **10 pretend and 2 real Splats:** all 12 stayed connected for 60 s, in one run.
+- **12 pretend Splats:** all 12 connected in 10 of 10 runs. Splats dropped in 4 of the 10. There were 10 drops, all pretend Splats, and each was back within 5 s.
+- **10 and 11 pretend Splats:** none dropped in one run of 150 s each.
+- **5 and 8 pretend Splats:** none dropped in 3 of 3 runs of 60 s.
+- **Presses:** no press message from a pretend Splat was missing in any run. Real Splats do not number their messages, so the script cannot tell whether one is missing.
 
-**One C6 can connect 12 Splats at once, but does not keep all 12 reliably.** All 12 were pretend Splats.
+The pretend Splat program has not been checked against real Splats, so the pretend results may not carry over to them.
 
-- **5 and 8 Splats:** held for 60 s in 3 of 3 runs, and every check passed.
-- **12 Splats:** connections dropped in 3 of 5 runs. Each time the Splat was back within 5 s.
-- **A slower connection interval did not fix it.** At 75 ms, a 60 s run had no drops, but the 10-minute hold lost one connection.
-- **No press message was missing** in any run, among more than 7,700 presses in the 10-minute holds alone.
+This version replaces the earlier one from the same day, which gave the wrong boards for the drops in run 1.
 
-The steps, limits and fallbacks are in [LINK_LIMIT.md](LINK_LIMIT.md).
+The steps and limits are in [LINK_LIMIT.md](LINK_LIMIT.md).
 
 ## Setup
 
-- Three XIAO ESP32-C6 wands within about 1 m of each other, on their onboard antennas. One was the bar; the other two each acted as 6 Splats.
+- Three XIAO ESP32-C6 wands within about 1 m of each other, on their onboard antennas, named here by USB port: 3101, 101 and 1101. They were not moved between runs.
 - All three ran `firmware/splat_bar_bt_12link_v1.28.0.bin`. Its checksum was OK, and each board reported `Splat bar BT 12-link`.
-- Scripts from commit `6e80b0d8`, unchanged: `link_limit.py --each 6`, plus `--interval 75` for runs 2 and 5. For runs 4 and 5 a small wrapper set the hold to 600 s, for 12 Splats only.
-- A scan before the first run heard no real Splats, and all connections in all five runs were to pretend ones.
+- Scripts from commit `6e80b0d8`, unchanged. A small wrapper set the length of the 600 s and 150 s holds.
+- One wand was the bar. The other two each acted as 6 pretend Splats, or 5 each in the run with real ones.
+- The normal connection interval is 30 to 50 ms. Runs 2 and 5 used 75 ms.
+- All three wands were restarted just before each of runs 6 to 11.
 
-## 12 Splats held for 60 s
+## Runs with 12 Splats
 
-| | Limit | Run 1, normal | Run 2, 75 ms | Run 3, normal |
-|---|---|---|---|---|
-| Dropped out | 0 | **2** | 0 | 0 |
-| Press messages missing | 0 | 0 of 381 presses | 0 of 385 | 0 of 385 |
-| Slowest press message to game | 150 ms | 135 ms | 77 ms | 66 ms |
-| Commands given up | 0 | **44** | 0 | 0 |
-| Question to answer, median | 60 ms over the time with 4 | 92 ms | 116 ms | 88 ms |
-| Question to answer, slowest | 400 ms | **1324 ms** | **445 ms** | **540 ms** |
-| Slowest loop | 50 ms | **97 ms** | **71 ms** | **69 ms** |
-| Bluetooth memory free | 20,000 bytes | 180,492 | 180,144 | 180,396 |
+| Run | Bar | Splats | Interval | Hold | Drops | Commands given up | Presses |
+|---|---|---|---|---|---|---|---|
+| 1 | 3101 | 12 pretend | normal | 60 s | **2** | 44 | 381 |
+| 2 | 3101 | 12 pretend | 75 ms | 60 s | 0 | 0 | 385 |
+| 3 | 3101 | 12 pretend | normal | 60 s | 0 | 0 | 385 |
+| 4 | 3101 | 12 pretend | normal | 600 s | **2** | 35 | 3,873 |
+| 5 | 3101 | 12 pretend | 75 ms | 600 s | **1** | 30 | 3,877 |
+| 6 | 3101 | 12 pretend | normal | 600 s | 0 | 0 | 3,876 |
+| 7 | 3101 | 12 pretend | normal | 600 s | 0 | 0 | 3,879 |
+| 8 | 3101 | 12 pretend | normal | 600 s | 0 | 0 | 3,877 |
+| 9 | 101 | 12 pretend | normal | 600 s | **5** | 132 | 3,862 |
+| 10 | 101 | 12 pretend | normal | 600 s | 0 | 0 | 3,879 |
+| 11 | 3101 | 10 pretend, 2 real | normal | 60 s | 0 | 0 | 320 |
 
-Bold is over the limit. **The script marks all five runs, here and below, as FAIL.** Runs 2 and 3 pass on dropouts, missing presses and slowest press. They fail only on the slowest answer and the slowest loop. Those limits were chosen when the script was written, not measured needs.
+## Which Splats dropped
 
-With 8 Splats, the slowest loop was already 46 to 49 ms, close to the limit of 50.
+Splats are numbered in the order they joined. Times are after the 12th joined. The board was found by matching join times in the bar's log with the connection counts in each pretending board's log.
 
-## 12 Splats held for 10 minutes
+| Run | Splat | Kind | Board | Dropped at | Gone for |
+|---|---|---|---|---|---|
+| 1 | 7th | pretend | 101 | 33.5 s | 0.9 s |
+| 1 | 11th | pretend | 101 | 33.6 s | 2.0 s |
+| 4 | 3rd | pretend | 101 | 22.6 s | 3.9 s |
+| 4 | 10th | pretend | 101 | 22.6 s | 4.6 s |
+| 5 | 11th | pretend | 101 | 222.7 s | 1.8 s |
+| 9 | 9th | pretend | 3101 | 85.2 s | 3.1 s |
+| 9 | 10th | pretend | 3101 | 85.2 s | 3.9 s |
+| 9 | 9th, again | pretend | 3101 | 241.8 s | 2.8 s |
+| 9 | 1st | pretend | 3101 | 241.9 s | 1.3 s |
+| 9 | 8th | pretend | 1101 | 242.0 s | 2.1 s |
 
-| | Limit | Run 4, normal | Run 5, 75 ms |
-|---|---|---|---|
-| Dropped out | 0 | **2** | **1** |
-| When, after the 12th joined | | 23 s | 223 s |
-| Back after | | 4 to 5 s | 2 s |
-| Press messages missing | 0 | 0 of 3,873 presses | 0 of 3,877 |
-| Slowest press message to game | 150 ms | 131 ms | 122 ms |
-| Commands given up | 0 | **35** | **30** |
-| Question to answer, median | 60 ms over the time with 4 | 86 ms | 117 ms |
-| Question to answer, slowest | 400 ms | **1447 ms** | **2657 ms** |
-| Slowest loop | 50 ms | **89 ms** | **76 ms** |
-| Bluetooth memory free | 20,000 bytes | 177,252 | 180,088 |
+In the 5 s before each drop or group of drops:
 
-## What the drops look like
+- The bar's Bluetooth began refusing commands less than 2 s before. The bar gave up on commands only in the runs with drops.
+- No pretending board logged a fault.
+- On both pretending boards, the longest time between two color commands rose to between 1.5 and 3.0 s, from about 1.0 to 1.1 s. It is logged every 2 s, so it may include time just after the drop.
 
-- At the normal interval, connections dropped in runs 1 and 4: two at a time, less than 0.1 s apart, 23 to 34 s after the 12th joined. At 75 ms, one dropped alone after 223 s.
-- In run 1, one was on each pretending board. No pretending board logged a fault in any run. That points to the bar's side or to radio interference, not to a pretending board running out. **The cause is not known.**
-- Commands were given up only in the runs that had a drop.
-- Memory is not the limit: about 180 KB of Bluetooth memory stayed free.
+## Timings with 12 Splats
 
-## Not tested yet
+The limits were picked when the script was written. They are not a measure of what a child would notice. The script marks a run as FAIL when any limit is passed; it marked all 11 runs, because the slowest loop was over 50 ms in each.
 
-- Real Splats: two are planned next, with 10 pretend ones. Twelve real Splats have not been tried.
-- 9, 10 and 11 Splats for longer than 6 s. A run with 10 and 11 is in progress.
+| Run | Slowest press message to game (limit 150 ms) | Question to answer, median | Question to answer, slowest (limit 400 ms) | Slowest loop (limit 50 ms) | Bluetooth memory free |
+|---|---|---|---|---|---|
+| 1 | 135 ms | 92 ms | 1324 ms | 97 ms | 180,492 |
+| 2 | 77 ms | 116 ms | 445 ms | 71 ms | 180,144 |
+| 3 | 66 ms | 88 ms | 540 ms | 69 ms | 180,396 |
+| 4 | 131 ms | 86 ms | 1447 ms | 89 ms | 177,252 |
+| 5 | 122 ms | 117 ms | 2657 ms | 76 ms | 180,088 |
+| 6 | 106 ms | 88 ms | 643 ms | 82 ms | 180,232 |
+| 7 | 80 ms | 86 ms | 352 ms | 86 ms | 180,244 |
+| 8 | 91 ms | 84 ms | 338 ms | 82 ms | 177,128 |
+| 9 | 109 ms | 88 ms | 1637 ms | 80 ms | 176,872 |
+| 10 | 75 ms | 89 ms | 630 ms | 81 ms | 176,632 |
+| 11 | 58 ms | 82 ms | 201 ms | 74 ms | 180,220 |
+
+"Question to answer" was measured on the pretend Splats only.
+
+## The two real Splats
+
+- They joined 11th and 12th. The script waited 11.2 s for the first and 7.9 s for the second, including the time to switch on and tap them.
+- The bar logged one press from the first and two from the second.
+
+## Fewer than 12 pretend Splats
+
+- **5 and 8,** 60 s each in runs 1 to 3: every check passed.
+- **10 and 11,** 150 s each, in one separate run: no drops and no missing presses in 802 and 888 presses. The slowest loop was 67 and 70 ms, over the usual limit of 50 ms, which was raised for this run so that it would not stop the test.
+
+## Not tested
+
+- Two real Splats for longer than 60 s, and more than two real Splats.
 - Range, and whether one Splat going out of range disturbs the others (`--carry`).
-
-## What it means for the bar
-
-If a Splat leaving for 1 to 5 s during play is acceptable, one C6 may do. If it is not, 12 on one C6 is not proven, and the fallback in `LINK_LIMIT.md` is a second Bluetooth C6 with 6 Splats on each. 8 Splats on one C6 passed every check, for 60 s at a time.
-
-The slower interval is not worth its cost on this evidence: it still dropped a connection, and the median answer took about 30 ms longer.
