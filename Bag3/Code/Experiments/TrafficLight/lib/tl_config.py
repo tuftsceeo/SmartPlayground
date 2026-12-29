@@ -46,3 +46,8 @@ COLORS = {
 }
 FADE_MS = 150                  # default fade for state changes that fade
 FRAME_MS = 20                  # step while a fade or pulse runs
+
+# ---- Buttons ---------------------------------------------------------------
+# (name, GPIO), top to bottom. Pull-up inputs: pressed reads 0.
+BUTTONS = (("red", 1), ("yellow", 2), ("green", 18))
+DEBOUNCE_MS = 30               # BENCH test 3: raise it if a press counts twice

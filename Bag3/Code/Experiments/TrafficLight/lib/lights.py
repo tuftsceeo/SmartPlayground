@@ -18,6 +18,8 @@ A game gets this object and has no other way to the chain.
   leds.pulse("WHITE", 300)             soft pulse, then back. Waits until done
   leds.tick()                          moves a running fade on: call every loop
   leds.wait(ms)                        a sleep that keeps fades moving
+  leds.presses()                       buttons pressed since the last call,
+                                       oldest first: ["red", "green"]
 
 A color is a name from tl_config.COLORS or (red, green, blue), 0-255.
 """
@@ -177,8 +179,9 @@ def color(c):
 
 
 class Lights:
-    def __init__(self, power=None):
+    def __init__(self, buttons=None, power=None):
         """power: only bench scripts pass it. Everything else uses the config."""
+        self._buttons = buttons
         self._write = _chain_writer(cfg.POWER if power is None else power)
         self._level = 1.0
         self._now = [0] * 18        # what is shown, before the limits
@@ -187,6 +190,10 @@ class Lights:
         self._t0 = 0
         self._ms = 0
         self._show()
+
+    def presses(self):
+        self.tick()
+        return self._buttons.take() if self._buttons else []
 
     # ---- drawing ----
     def _show(self):
