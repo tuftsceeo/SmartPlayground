@@ -74,3 +74,14 @@ FAILED_COLOR = "RED"           # all six, then back to where it was
 FAILED_MS = 600                # each pulse
 FAILED_PULSES = 2
 FIND_MS = 5000
+
+# ---- Card reader (PN532, no interrupt or reset wire) -----------------------
+I2C_SDA = 22
+I2C_SCL = 23
+I2C_FREQ = 100000
+CARD_EVERY_MS = 500            # between card checks with no game running
+CARD_WAIT_MS = 250             # how long one check waits for a card
+SAME_CARD_MS = 1500            # a card left on the reader counts once
+
+# ---- Main loop -------------------------------------------------------------
+LOOP_MS = 10
