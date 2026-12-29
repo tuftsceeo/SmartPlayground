@@ -88,6 +88,7 @@ filenames). Search front matter with `grep -l '<term>' Bag3/Code/known_issues/*.
 | [2026-12-04-c6-unique-id-shared.md](2026-12-04-c6-unique-id-shared.md) | ESP32-C6 `machine.unique_id()` shared across boards; games' `src` clashed | fixed in code (`get_unique_id`); untested on hardware | — |
 | [2026-12-04-splat-pairing-and-sleep.md](2026-12-04-splat-pairing-and-sleep.md) | SplatCompanions: Splats pair first come, first served; Splats sleep without BLE traffic | pairing order by design; sleep open (wake Splats, then reset companions) | — |
 | [2026-12-04-wand-nfc-bad-ack-at-boot.md](2026-12-04-wand-nfc-bad-ack-at-boot.md) | Wand: PN532 "Bad ACK" at boot (1 in 50 quick resets per wand); wand resets itself and recovers | open (low) | — |
+| [2026-12-29-desktop-layout.md](2026-12-29-desktop-layout.md) | ChatBroadcast and Teacher App at desktop size: narrow Devices and Play pop-ups, tag row cut off or wrapping badly | open (not urgent) | — |
 
 ## Firmware comments
 
