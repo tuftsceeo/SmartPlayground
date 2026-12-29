@@ -43,6 +43,8 @@ def gather(out, board_id):
         d.mkdir(parents=True, exist_ok=True)
         for f in sorted((HERE / "board").glob("*.py")) + SHARED:
             shutil.copyfile(f, d / f.name)
+        if (HERE / "art").is_dir():       # icons, once there are any
+            shutil.copytree(HERE / "art", d / "art")
         text = (d / "config.py").read_text()
         for name, value in (("PANEL", panel), ("BOARD_ID", board_id)):
             text, n = re.subn(rf'^{name} = ".*"$', f'{name} = "{value}"', text, flags=re.M)

@@ -1,6 +1,6 @@
 // Runs a Python file in real MicroPython (WebAssembly) with the wand's own
 // libraries, the wand game, the board code and the fakes on its path.
-//   node tests/mp.mjs tests/test_rules.py
+//   node tests/mp.mjs tests/test_rules.py [folder for pictures]
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -45,4 +45,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.error(e.message);
     process.exit(1);
   }
+  // Pictures a test made, if a folder for them was named.
+  const made = mp.FS.readdir("/").filter(n => n.endsWith(".pbm"));
+  if (process.argv[3]) for (const n of made) fs.writeFileSync(path.join(process.argv[3], n), mp.FS.readFile("/" + n));
 }
