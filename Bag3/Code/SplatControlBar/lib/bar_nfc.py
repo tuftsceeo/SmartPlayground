@@ -49,13 +49,15 @@ class BarPN532(PN532):
 
 class CardReader:
     """on_progress() runs between pages of a card: draw, feed the watchdog,
-    poll the knob and the link there, but never this reader."""
+    poll the knob and the link there, but never this reader. on_card() runs once
+    per tap, before the card is read: Lights.card."""
 
-    def __init__(self, nfc, commands, prefixes=(), on_progress=None):
+    def __init__(self, nfc, commands, prefixes=(), on_progress=None, on_card=None):
         self.nfc = nfc
         self.reader = NfcReader(nfc, commands, prefixes)
         self.ok = False
         self._progress = (lambda frame: on_progress()) if on_progress else None
+        self._on_card = on_card
         self._step = "off"       # off, pause, ack, search
         self._at = None
         self._uid = None
@@ -122,6 +124,8 @@ class CardReader:
         self._seen_at = now
         if not same:
             self._tries = cfg.CARD_TRIES
+            if self._on_card:
+                self._on_card()
         if not self._tries:
             self._go("pause")
             return None

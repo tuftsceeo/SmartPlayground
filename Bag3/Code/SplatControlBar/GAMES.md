@@ -39,4 +39,4 @@ A game is one file, `<slug>_bar.py`, with `play(bar)`. It runs all 12 Splats. `b
 - **Stay under 20 commands a second per Splat.** Set colors when they change, not every loop.
 - **The bar decides** scores, turns and winners. Wands send what they did and show what `share()` says.
 - **Stay under 20 KB**, best under 10 KB.
-- **An error in the game** ends it: purple dots for 3 s, then the bar is idle and free. It does not restart.
+- **An error in the game** ends it: all arms pulse red twice, then the bar is idle and free. It does not restart.

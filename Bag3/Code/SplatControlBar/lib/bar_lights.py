@@ -14,13 +14,20 @@ import bar_config as cfg
 HARD_CAP = 0.4
 
 
-def double_blink_on(t, pattern=cfg.PURPLE_BLINK_MS):
+def double_blink_on(t, pattern=cfg.DOUBLE_BLINK_MS):
     t %= sum(pattern)
     for i, ms in enumerate(pattern):
         if t < ms:
             return i % 2 == 0
         t -= ms
     return False
+
+
+def pulse(rgb, t, ms):
+    """rgb faded up and down again over ms, t into it."""
+    x = 510 * t // ms
+    x = min(x, 510 - x)
+    return tuple([c * x // 255 for c in rgb])
 
 
 class Lights:
@@ -40,6 +47,8 @@ class Lights:
         self.pointer = None                  # spot, or None
         self.holder = False                  # the picked ones are a holder's, and blink
         self.fault = False
+        self._card_at = None                 # when the card pulse began, or None
+        self._failed_at = None
         self._next = bytearray(n * cfg.LEDS_PER_RING * 3)
         self._shown = None
         self._drew_at = 0
@@ -58,10 +67,36 @@ class Lights:
         at = spot * 21
         self._arms[at:at + 21] = bytes(21)
 
-    def dot(self, spot, now):
-        """Color of one status dot: fault, pointer/pick, error, pairing, battery."""
+    def card(self):
+        """A card is being read: one purple pulse of all dots."""
+        self._card_at = time.ticks_ms()
+
+    def failed(self):
+        """"Didn't work", such as a game that crashed: the arms pulse red twice,
+        then show the Splats again. The dots go on as they were."""
+        self._failed_at = time.ticks_ms()
+
+    def _signal(self, now):
+        """The color that covers all arms now, or None."""
         if self.fault:
-            return cfg.PURPLE if double_blink_on(now) else cfg.OFF
+            return cfg.RED if double_blink_on(now) else cfg.OFF
+        if self._failed_at is not None:
+            t = time.ticks_diff(now, self._failed_at)
+            if t < cfg.FAILED_PULSES * cfg.FAILED_PULSE_MS:
+                return pulse(cfg.RED, t % cfg.FAILED_PULSE_MS, cfg.FAILED_PULSE_MS)
+            self._failed_at = None
+        return None
+
+    def dot(self, spot, now):
+        """Color of one status dot: fault (off), card, pointer/pick, error,
+        pairing, battery."""
+        if self.fault:
+            return cfg.OFF
+        if self._card_at is not None:
+            t = time.ticks_diff(now, self._card_at)
+            if t < cfg.CARD_PULSE_MS:
+                return pulse(cfg.PURPLE, t, cfg.CARD_PULSE_MS)
+            self._card_at = None
         if spot == self.pointer:
             if self.picked[spot]:
                 on = now % (2 * cfg.POINTER_BLINK_MS) >= cfg.PICKED_GAP_MS
@@ -72,7 +107,7 @@ class Lights:
             on = not self.holder or (now // cfg.POINTER_BLINK_MS) % 2 == 0
             return cfg.WHITE if on else cfg.OFF
         if self.error[spot]:
-            return cfg.PURPLE if double_blink_on(now + spot * cfg.ERROR_STAGGER_MS) else cfg.OFF
+            return cfg.YELLOW if double_blink_on(now + spot * cfg.ERROR_STAGGER_MS) else cfg.OFF
         if self.pairing[spot]:
             return cfg.BLUE
         b = self.battery[spot]
@@ -99,12 +134,17 @@ class Lights:
             return False
         self._drew_at = now
         arms = self._arms
+        over = self._signal(now)
         for spot in range(cfg.SPOTS):
             ring, first, step = cfg.RING_MAP[spot]
             base = ring * cfg.LEDS_PER_RING
             for k in range(7):
                 at = (spot * 7 + k) * 3
-                self._put(base + (first + step * k) % 7, arms[at], arms[at + 1], arms[at + 2])
+                led = base + (first + step * k) % 7
+                if over is None:
+                    self._put(led, arms[at], arms[at + 1], arms[at + 2])
+                else:
+                    self._put(led, *over)
             self._put(base + 7, *self.dot(spot, now))
         if self._shown == self._next:
             return False

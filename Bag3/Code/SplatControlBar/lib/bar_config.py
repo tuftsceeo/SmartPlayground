@@ -64,7 +64,8 @@ RING_MAP = (
     (11, 0, 1), (10, 0, 1), (9, 0, 1), (8, 0, 1), (7, 0, 1), (6, 0, 1),
 )
 
-# Dot colors at full scale; the cap is applied on output.
+# Colors at full scale; the cap is applied on output. They mean the same as on the
+# icon display: purple = reading a card, yellow = a part is missing, red = failed.
 GREEN = (0, 255, 0)
 YELLOW = (255, 170, 0)
 RED = (255, 0, 0)
@@ -76,8 +77,11 @@ OFF = (0, 0, 0)
 POINTER_BLINK_MS = 300          # on, then off, for this long each
 PICKED_GAP_MS = 100             # pointer on a picked Splat: steady, with this short gap
 CRITICAL_BLINK_MS = 500
-PURPLE_BLINK_MS = (120, 120, 120, 840)   # on, off, on, off
-ERROR_STAGGER_MS = 100          # shift per spot, so 12 errors never look like a bar fault
+DOUBLE_BLINK_MS = (120, 120, 120, 840)   # on, off, on, off: Splat error and bar fault
+ERROR_STAGGER_MS = 100          # shift per spot, so 12 errors don't flash together
+CARD_PULSE_MS = 600             # one purple pulse of all dots
+FAILED_PULSE_MS = 600           # "didn't work": each red pulse of all arms
+FAILED_PULSES = 2
 
 # ─── Knob ─────────────────────────────────────
 KNOB_POLL_MS = 10

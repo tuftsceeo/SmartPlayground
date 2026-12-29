@@ -16,12 +16,16 @@
 | Knob mode | Pointer blinks white, picks steady white, real Splat blinks | Move pointer | Pick or unpick | Same |
 | Menu (two presses in 0.4 s) | Knob's own light shows the action | Choose move, free, cancel, disconnect or reset | Do it to the picks, or the pointer | Same |
 | Move (relay only) | One holder's Splats blink white | Next wand or group | Give it the picks | Same |
-| Bar fault | All dots double-blink purple | None | None | None |
+| Bar fault | All arms double-blink red, dots off | None | None | None |
 
 - **Presses:** a pick shows at once and counts after 0.4 s, or on the next turn. A second press or a hold takes it back first.
 - **Clear** stops lights and sound and keeps pairings. Only **disconnect** frees a spot. **Reset** reconnects to the same spot.
 - **Knob mode ends** after 10 s unused. All timings, colors and pins are in `lib/bar_config.py`.
-- **Dot priority:** pointer, error, pairing, battery. Purple comes after 5 failed tries, and 12 Splat errors blink out of step so they don't look like a bar fault.
+- **Colors mean the same as on the icon display** (user, 2026-12-29; this replaces purple for errors): purple = reading a card, yellow = a part is missing, red = failed. **Bar fault in red is not decided by the user:** a device firmware session chose it, because purple now means a card.
+- **Reading a card:** one soft purple pulse of all 12 dots, once per tap.
+- **Splat error:** its dot double-blinks yellow, after 5 failed tries. A low battery is steady yellow.
+- **Didn't work,** such as a game that crashed: all arms pulse red twice (1.2 s). The dots go on as they were.
+- **Dot priority:** card, pointer, error, pairing, battery.
 - **Move needs no card:** pick Splats, turn to the wand or group, press. **Free** takes a Splat from its wand but keeps the pairing. The knob shows only wands that have Splats: a refused one can't be chosen.
 - **Pairing** is open when no bar game runs and a spot is free; it may take a nearby companion's Splat. **Battery** dots stay off until a real reading exists.
 

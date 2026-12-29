@@ -70,7 +70,7 @@ draw(li)
 check(px.led(3 * 8 + 2) == (0, 63, 0) and px.led(3 * 8 + 3) == (0, 0, 63), "a ring can start anywhere and run backwards")
 cfg.RING_MAP = old
 
-W, P, OFF = (63, 63, 63), (40, 0, 63), (0, 0, 0)
+W, Y, OFF = (63, 63, 63), (63, 42, 0), (0, 0, 0)
 px, li = new()
 check(dots(px)[0] == OFF, "no battery reading: the dot stays off")
 li.battery[:4] = ["good", "low", "critical", None]
@@ -81,7 +81,8 @@ check(set(seen) == {(63, 0, 0), OFF} and len(seen) >= 4, "critical: red blinks")
 li.pairing[0] = True
 check(over(li, px, 1000) == [(0, 0, 63)], "pairing hides battery")
 li.error[0] = True
-check(set(over(li, px, 1200)) == {P, OFF}, "error hides pairing")
+seen = over(li, px, 2400)
+check(set(seen) == {Y, OFF} and len(seen) >= 7, "error hides pairing and blinks yellow, unlike a low battery")
 li.pointer = 0
 check(set(over(li, px, 1200)) == {W, OFF}, "the pointer hides error")
 dark = sum(li.dot(0, t) == cfg.OFF for t in range(6000)) / 6000
@@ -93,15 +94,67 @@ check(over(li, px, 1200) == [W], "a pick is steady white")
 li.holder = True
 check(set(over(li, px, 1200)) == {W, OFF}, "a holder's Splats blink while one is chosen")
 
+
+
+def arms(px):
+    return [px.led(i) for i in range(96) if i % 8 != 7]
+
+
+def frames(li, px, ms):
+    """(the arms' colors, the dots' colors) of each frame."""
+    out = []
+    end = clock.ticks_ms() + ms - 25     # a frame takes 20 to 23 ms
+    while clock.ticks_ms() < end:
+        draw(li)
+        out.append((set(arms(px)), dots(px)))
+    return out
+
+
+def peaks(levels):
+    """How often it went up and then down again."""
+    ways = [b > a for a, b in zip([0] + levels, levels + [0]) if a != b]
+    return sum(a and not b for a, b in zip(ways, ways[1:]))
+
+
+R = (63, 0, 0)
 px, li = new()
+li.mirror(2, WHITE14)
 li.pointer = 4
+li.battery[0] = "critical"
 li.fault = True
-together = True
-for _ in range(120):
-    draw(li)
-    together = together and len(set(dots(px))) == 1
-check(together and set(over(li, px, 1200)) == {P, OFF}, "a bar fault blinks all 12 purple in step")
-li.fault, li.pointer = False, None
+clock.sleep_ms(1200 - clock.ticks_ms() % 1200)
+f = frames(li, px, 1200)
+check(all(len(a) == 1 and max(a) in (R, OFF) for a, d in f), "a bar fault blinks all arms red in step")
+check(peaks([max(a)[0] for a, d in f]) == 2, "twice per cycle")
+check(all(set(d) == {OFF} for a, d in f), "with every dot off")
+li.card()
+li.failed()
+check(all(set(d) == {OFF} for a, d in frames(li, px, 600)), "a card doesn't light the dots in a fault")
+
+px, li = new()
+li.mirror(2, WHITE14)
+li.battery[0] = "good"
+li.failed()
+f = frames(li, px, 1200)
+reds = [max(a)[0] for a, d in f]
+check(all(len(a) == 1 and max(a)[1:] == (0, 0) for a, d in f), "didn't work: all arms red")
+check(peaks(reds) == 2 and max(reds) > 55 and len(set(reds)) > 20, "two soft pulses")
+check(all(d == [(0, 63, 0)] + [OFF] * 11 for a, d in f), "the dots go on as they were")
+f = frames(li, px, 1000)
+check(all(a == {W, OFF} for a, d in f), "then the arms show the Splats again, once only")
+
+li.pointer = 4
+li.error[5] = True
+li.card()
+f = frames(li, px, 600)
+blue = [d[0][2] for a, d in f]
+check(all(len(set(d)) == 1 for a, d in f), "a card: all 12 dots alike, over the pointer and errors")
+check(all(d[0][1] == 0 and d[0][0] <= d[0][2] for a, d in f) and max(blue) > 55, "purple")
+check(peaks(blue) == 1 and len(set(blue)) > 20, "one soft pulse")
+check(all(a == {W, OFF} for a, d in f), "the arms go on showing the Splats")
+check(set(over(li, px, 1200, 0)) == {(0, 63, 0)} and W in over(li, px, 1200, 4), "then the dots are back")
+li.pointer = None
+
 li.error = [True] * 12
 apart = False
 for _ in range(120):
@@ -109,5 +162,5 @@ for _ in range(120):
     apart = apart or len(set(dots(px))) == 2
 check(apart, "12 Splat errors do not blink in step")
 period = [li.dot(0, t) != cfg.OFF for t in range(1200)]
-check(sum(not a and b for a, b in zip([period[-1]] + period, period)) == 2, "purple blinks twice per cycle")
+check(sum(not a and b for a, b in zip([period[-1]] + period, period)) == 2, "an error blinks twice per cycle")
 done("lights")

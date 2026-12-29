@@ -11,13 +11,17 @@ class Bar:
         self.tw = FakeTwist()
         bus = Bus(self.pn, self.tw)
         self.knob = Knob(Twist(bus))
-        self.cards = CardReader(BarPN532(bus), {"jumpin", "stop"}, {"getcode"}, self.between)
+        self.cards = CardReader(BarPN532(bus), {"jumpin", "stop"}, {"getcode"}, self.between, self.tap)
+        self.taps = []           # pages read when each tap was seen
         self.got = []
         self.events = []
         self.passes = 0
         self.mid = None          # (page, call): something that happens mid-read
         self.gap = 0             # longest time the knob went unread, ms
         self._last = clock.ticks_ms()
+
+    def tap(self):
+        self.taps.append(self.pn.pages)
 
     def between(self):
         if self.mid and self.pn.pages >= self.mid[0]:
@@ -51,9 +55,10 @@ b.gap = 0
 b.passes = 0
 b.run(400)
 check(b.got == ["jumpin"], "a card is read once")
+check(b.taps == [0], "the tap is announced before the first page is read")
 check(b.gap <= 60, f"knob and lights keep running during the read (longest wait {b.gap} ms)")
 b.run(5000)
-check(b.got == ["jumpin"] and b.pn.pages <= 17, "a card left lying is not read again")
+check(b.got == ["jumpin"] and len(b.taps) == 1 and b.pn.pages <= 17, "a card left lying is not read again")
 b.pn.lift()
 b.run(2000)
 b.pn.put("jumpin")
@@ -67,7 +72,9 @@ for text, want in (("splat-AB4200007EB6", "splat-ab4200007eb6"), ("getcode:jumpi
     b.pn.lift()
     b.run(2000)
     b.pn.put(text)
+    n = len(b.taps)
     b.run(1000)           # an unknown card is read three times
+    check(len(b.taps) == n + 1, "one announcement per tap")
     check(b.got[-1] == want, f"card {text} gives {want}")
 
 b.pn.lift()
