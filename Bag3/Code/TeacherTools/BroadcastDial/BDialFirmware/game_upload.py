@@ -9,7 +9,74 @@
 # games.rescan {active} then drops the parts of that game this send left out.
 # Every reply is {"type":"ok"} or {"type":"error"} carrying the command's id.
 
+import gc
+import micropython
 import os
+import time
+
+# TEST ONLY, never merge: which step of an upload takes the radio's block, and
+# what keeps it from coming back. total() is Python's heap plus the largest
+# free block (mem_free() counts both): about 184,500 with the block whole and
+# 191,600 while Python has it, so TAKEN sits between. mem_info() prints straight to
+# the port and allocates nothing; the calls here take only a small frame each.
+TAKEN = 188000
+_total = 0
+_file = 0       # files begun since the restart
+_chunk = 0      # chunks of this file written
+
+
+def total():
+    return gc.mem_free() + gc.mem_alloc()
+
+
+def mark(step):
+    global _total
+    print("# UP", step, _file, _chunk, time.ticks_ms())
+    micropython.mem_info()
+    _total = total()
+
+
+def watch(step):
+    d = total() - _total
+    if d > 4096 or d < -4096:
+        print("# UPBLOCK moved", d)
+        mark(step)
+
+
+def before():
+    """Free memory as a chunk arrives, for as long as the block is whole."""
+    if _total < TAKEN:
+        print("# UPFREE", _file, _chunk + 1)
+        micropython.mem_info()
+
+
+def _at(name, o):
+    print("# AT", name, id(o))
+
+
+def held(step, sv):
+    """At the rescan: if Python still has the block, print the heap map and
+    the addresses of what outlives an upload, to see what sits in it."""
+    mark(step)
+    if _total < TAKEN:
+        return
+    micropython.mem_info(1)
+    up = sv._upload
+    _at("watch", watch)
+    _at("Upload", Upload)
+    _at("upload", up)
+    _at("done", up.done)
+    _at("path", up.path)
+    _at("sha", up.sha)
+    _at("hash", up.h)
+    _at("file", up.f)
+    _at("buf", sv.link.buf)
+    _at("index", sv._index)
+    _at("groups", sv._groups)
+    _at("slugs", sv._group_slugs)
+    _at("active", sv._active)
+    _at("pulls", sv._pulls)
+
 
 ROOT = "/flash/games/"
 MAX_BYTES = 96 * 1024
@@ -116,11 +183,15 @@ class Upload:
         size = cmd.get("size")
         if not isinstance(size, int) or size < 0 or size > MAX_BYTES:
             return {"code": "bad_size", "msg": "size 0..%d" % MAX_BYTES}
+        global _file, _chunk
+        _file += 1
+        _chunk = 0
         self._drop()
         if path in self.done:       # a new send, after one that never finished
             self.done = []
         _rm_icons(path)
         _mkdirs(path)
+        watch("dirs")
         try:
             self.f = open(path + ".part", "wb")
         except OSError as e:
@@ -132,6 +203,7 @@ class Upload:
         self.got = 0
         self.seq = 0
         self.sha = cmd.get("sha")
+        watch("opened")
         return None
 
     def chunk(self, cmd):
@@ -139,11 +211,15 @@ class Upload:
             return {"code": "no_upload", "msg": "file.begin first"}
         if cmd.get("seq") != self.seq:
             return {"code": "bad_seq", "msg": "expected %d" % self.seq, "seq": self.seq}
+        before()
         import binascii
         try:
             data = binascii.a2b_base64(cmd.get("data") or "")
         except Exception:
             return {"code": "bad_data", "msg": "not base64"}
+        global _chunk
+        _chunk += 1
+        watch("decoded")
         if self.got + len(data) > self.size:
             self._drop()
             return {"code": "too_long", "msg": "more data than size"}
@@ -153,6 +229,7 @@ class Upload:
             self._drop()
             return {"code": "write_failed", "msg": str(e)}
         self.h.update(data)
+        watch("written")
         self.got += len(data)
         self.seq += 1
         return None
@@ -179,6 +256,7 @@ class Upload:
         os.rename(part, self.path)
         self.done.append(self.path)
         self.path = None
+        mark("file_end")
         return None
 
     def abort(self, cmd):

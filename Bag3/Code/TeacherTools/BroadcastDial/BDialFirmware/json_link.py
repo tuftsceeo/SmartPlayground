@@ -35,6 +35,7 @@ class JsonLink:
         self.buf = ""
         self.overflow = False
         self.cut = 0            # TEST ONLY switch, never commit: 256 = job 2 change on
+        self.watch = None       # TEST ONLY: game_upload.watch, from the first file.*
         self.poll = select.poll()
         self.poll.register(sys.stdin, select.POLLIN)
 
@@ -54,6 +55,8 @@ class JsonLink:
         complete command lines processed."""
         if not self.poll.poll(idle_ms):
             return 0
+        if self.watch:
+            self.watch("idle")
         deadline = time.ticks_add(time.ticks_ms(), drain_ms)
         chars = []
         saw_nl = False
@@ -75,6 +78,8 @@ class JsonLink:
             self.poll.poll(2)  # brief wait for the next paced chunk
         if chars:
             self.buf += "".join(chars)
+        if self.watch:
+            self.watch("read")
         if len(self.buf) > MAX_LINE and self.buf.find("\n") < 0:
             self.buf = ""
             self.overflow = True  # drop the tail of the oversized line too
@@ -102,6 +107,8 @@ class JsonLink:
             except Exception:
                 self.send({"type": "error", "code": "bad_json"})
                 continue
+            if self.watch:
+                self.watch("parsed")
             try:
                 self.on_command(cmd)
             except Exception as e:

@@ -409,8 +409,10 @@ class BdialServer:
     # file.* -- write a game over the JSON link; game_upload.py has the steps.
     def do_file(self, cmd, rid):
         if self._upload is None:
-            from game_upload import Upload
+            from game_upload import Upload, mark, watch
             self._upload = Upload()
+            mark("loaded")              # TEST ONLY, never merge
+            self.link.watch = watch
         name = cmd.get("cmd")
         err = getattr(self._upload, name[5:])(cmd)
         if err:
@@ -515,6 +517,10 @@ class BdialServer:
                 want = want[:-len(suf) + 3]
         if want and self._upload is not None:
             self._upload.prune(want)
+        held = None
+        if self._upload is not None:    # TEST ONLY, never merge
+            from game_upload import held, mark
+            mark("pruned")
         if self._t_fix:             # change (a): free the old list before the new one is built
             self._index = {}        # _boot_scan_games reads it back from index.json
             if self.st is None or self.st.serving():
@@ -522,7 +528,11 @@ class BdialServer:
                 if self.st is not None:
                     self.st.groups = []
             gc.collect()
+            if held:
+                held("dropped", self)
         self._boot_scan_games(reload=False)
+        if held:
+            mark("scanned")
         if want and want in self._index:
             self._set_active(want)
             self.code.set_game(want)
@@ -535,7 +545,11 @@ class BdialServer:
         if self.st is None or self.st.serving():
             self._apply_rescan()
         if self._t_fix:
+            if held:
+                mark("menu")
             gc.collect()
+            if held:
+                held("collected", self)
         self._t_mem("after")
 
     def _apply_rescan(self):
