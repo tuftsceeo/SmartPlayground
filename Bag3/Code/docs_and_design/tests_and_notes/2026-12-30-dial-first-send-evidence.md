@@ -1,6 +1,6 @@
 # Dial first send: data points and where each one comes from (Dec 30 2026)
 
-Data only, no verdicts. The list came from Jenn. Each point was checked against its source, and the differences are marked **Corrected** or **Added**. The 12 rounds that started at about 16:35 on Dec 30 are not in here.
+Data only, no verdicts. The lists came from Jenn. Each point was checked against its source, and the differences are marked **Corrected** or **Added**. Rounds a to d, which began at 16:36 on Dec 30, have no results in here yet.
 
 - **Block:** the radio's roughly 25,000-byte memory block.
 - **Arrived:** both wands got the game, by the wands' own logs.
@@ -82,6 +82,39 @@ Not in REP yet. The source is the bench logs.
 | **Added:** round 5, 12 tags: did not arrive, 12 refusals, block gone after | LOG `fixed_rounds.log` 1762, 1763, 1797, 1825 | Largest free piece before the send 512. |
 | **Added:** round 6, normal plus 1,700-character command again: arrived, display too, no refusals, block whole after | LOG `fixed_rounds.log` 2035, 2036, 2056, 2068 | Largest free piece before the send 1,024. The command had used the block for a moment before the send. |
 | **Added:** new command space on, all rounds: arrived 1 of 6 | the rows above | The set was stopped after round 6. |
+
+## What could make the first send fail
+The table is Jenn's, numbers 1 to 17. Row 18 is added. "Settings a" = 512-byte chunks, fix 1, 256-character steps, upload code on demand, no new command space, sent to the two wands. Rounds a to d are the 12 rounds that began at 16:36 on Dec 30; none has a result here yet.
+
+| # | Hypothesis | Data | Source | Check | Test that could tell |
+|---|---|---|---|---|---|
+| 1 | Python needs a piece larger than its largest free one, and takes the block | Matched 45 of 45 command rounds | REP 249 | Matches. The rounds had 3, 22 and 27 games, and no send. For sends, the reading just before does not separate the results: 512 to 1,184 in the 5 failed new command space rounds, 1,024 in the one that arrived | Largest free piece before every send (in a to d) |
+| 2 | Compiling .py files at startup takes the block | .py 0 of 3; .mpy 3 of 3, then 20 of 20 | MEM 76-83, 171-175; MPY 105-109 | Matches. More .py sends in PRO 8, 117, 210-214 and DET 22; one arrived. The data compares file types; it does not show which step at startup takes the block | Done in December |
+| 3 | A rescan takes it, by building a second list | Rescan failed 6 of 8, no rescan 0 of 3. Fix 1 on 7 of 7, off 2 of 10 | ISS 28, 37-44; REP 324-327 | Matches. **Corrected:** 22 games is recorded for the 7 of 7 and 2 of 10 (REP 321), but not for most of the 8 starts. Fix 1 drops the old list and the old menus together | 3 games, with and without fix 1. Not planned |
+| 4 | An upload takes it | 22 games: used 6 of 6. 3 games, no changes: used 3 of 3, arrived 3 of 3 | REP 157-162; REP 163, 166, 167 | Matches. **Added:** used 6 of 6 in another set with 22 to 27 games and no send (REP 203-208). 3 games, settings a, normal game: used 1 of 13 before the rescan, the one with the upload code loaded at startup (REP 164, 165, 168, 55-64) | b, in part |
+| 5 | More games on the Dial leave less room | 22 games: 1 of 6 arrived. 3 games: 6 of 6 | REP 157-162; REP 163-168 | Matches, for a 3,720-byte game. At the start, about 375 bytes less free per game (REP 195). With 3 games and big parts, not all arrived (rows 11 to 13) | Done |
+| 6 | 1,024-byte chunks need more room than 512 | 22 games: both used the block. 3 games: 512 passed 3 of 3, but with other changes too | REP 157, 158, 160, 161; REP 163-168 | Matches | a against b |
+| 7 | A long command takes it | 1,700 characters: used 3 of 3, arrived 3 of 3. With the command space: used 1 of 1 | REP 65-67, 72; LOG `fixed_rounds.log` 944, 2035 | **Corrected:** with the command space it is now used 2 of 2, arrived 1 of 2. The 3 of 3 rounds are settings a plus the long command | Already run with settings a: REP 65-67 |
+| 8 | The new command space leaves too little room | Startup largest free piece 2,256 on, 4,688 off. 0 of 4 arrived, but 6 and 9 changed too | LOG `fixed_startup.log`, `fixed_rounds.log` | **Corrected:** final count 1 of 6 arrived. The 256-character steps were off too, and the build had extra test code | a against c. c also carries the extra test code |
+| 9 | The stand-in display adds load | In the 4 failed rounds, not in the 10 that arrived | LOG `fixed_rounds.log`; REP 55-64 | **Corrected:** it was in all 6 new command space rounds, including the one that arrived. It also got the game in two rounds without the command space that arrived (REP 136, 139) | a against d |
+| 10 | Something in the send itself takes it | 4 of 4: whole before, gone after | LOG `fixed_rounds.log` 180-1825 | **Corrected:** 5 of 6. In the sixth it was whole after as well. No reading was taken during a send | Reading at each step of the send. Not planned |
+| 11 | Many icons break up the memory | 16 icons: round 1 used it at icon 8, arrived. Round 2: no result here | REP 136, 137 | **Added:** round 2 used it at icon 14, 12 refusals, nobody got the game | Already run with settings a plus the display: REP 136, 137 |
+| 12 | Many tags do | No result here | REP 138, 139 | **Added:** used 1 of 2, at the Splat file; arrived 1 of 2. All three games on the Dial had 12 tags, and the largest free piece at the start was 2,912 to 3,472 against 5,712 to 6,400 without them (REP 144) | Already run with settings a plus the display: REP 138, 139 |
+| 13 | Big files do | Big files only: 2 of 2 passed. Everything big: used 5 of 5, arrived 1 of 5 | REP 134, 135; REP 89-93 | Matches. In "everything big" the block was first used during the wand file, before any icon was sent, and the three games had 12 tags each (REP 82, 95) | Already run with settings a plus the display, which did not answer: REP 134, 135 |
+| 14 | Reloading the menu or screen does | Never tested on its own | - | No source found either. The first send also draws a progress ring that has not been drawn since the restart (`station_ui.py` 774, `fleet.py` 126) | Not planned |
+| 15 | Radio, wands or room | Same setup, no rescan: 3 of 3 | REP 324; ISS 28 | Matches. Two separate sets of 3 | Done |
+| 16 | Old .py files override the .mpy files | None on the Dial | REP 350 | Matches, for `/flash` | Check at each install |
+| 17 | The memory readings do | Control rounds were clean | REP 238, 258, 263, 272, 297, 303, 304 | Matches, 6 of 6 with no command. **Added:** a menu check once used the block by itself, and that set was thrown away (REP 351) | Repeat if the readings change |
+| 18 | **Added:** rereading `stats.log` after each finished device takes it | No test. The code reads the whole file at once, up to 200 lines (`stats_log.py` 65-68) | `code_link.py` 287, `stats_log.py` 60 | Read in the code only. It runs after a device finishes, so it can't explain a failure before the first one does | Not planned |
+
+**Other changes tried**
+
+| Change | Data | Source | Check |
+|---|---|---|---|
+| Memory cleared before the send | 0 of 3 | MEM 91-107 | **Corrected:** 0 of 3 by the Dial's count, 1 of 3 by the wands' logs |
+| Quick retries | 0 of 3 | MEM 115-119 | Matches |
+| Commands read in 256-character steps, no other change | long commands failed 1 of 3 | REP 246, 251 | Matches. "Failed" = used the block; no send |
+| Upload code loaded at startup | rule met 4 of 5, on demand 5 of 5 | REP 55-64, 70 | Matches |
 
 ## What differs between the sets
 - **Chunk size, fix 1 and the 256-character steps:** given per row above. They were rarely changed one at a time.
