@@ -53,7 +53,8 @@ Status: **still running** (12 of 20 comparison rounds and 0 of 5 upload rounds a
 - Step 4, rescan, fix 1 on: **6 of 6 passed.**
 - Step 4, rescan: **1 of 6 passed.**
 
-- **The rescan takes the block the radio needs.** Read inside the rescan command: largest free block 25,600 when it starts, 7,680 when it ends, in every round without the fix. With fix 1 it stays at 25,600.
+- **The rescan shrinks the largest free block.** Read inside the rescan command: largest free block 25,600 when it starts, 7,680 when it ends, in every round without the fix. With fix 1 it stays at 25,600.
+- **A small block does not fail every time.** Round 4.12 had no fix and passed with 0 refusals, with the same readings as failed rounds (largest block 7,680, total free radio memory 8,376). So these readings do not fully predict a failure, and a pass without the fix can be luck. Entry 4's tests look at the cause.
 - **An upload may take the block too.** In five earlier rounds with an upload of a held game (620 bytes) and no fix, the block was already 7,680 *before* the rescan began. Two of them were read in full and failed with 12 refusals. The upload rounds (step 5) and entry 4's readings test this.
 - No `.py` sits beside an `.mpy` of the same name in `/flash`.
 - One set of step 3 rounds was thrown away and run again: my own menu check built a large string before the rescan and used up the block by itself.
@@ -83,7 +84,7 @@ Status: **still running** (12 of 20 comparison rounds and 0 of 5 upload rounds a
 ## Why the first send fails
 - It goes with `games.rescan`, which the app sends after every upload. With a rescan before the first send, 6 of 8 starts failed. Without one, 0 of 3 failed.
 - An upload is not needed: a restart plus a typed rescan failed, and the same steps without the rescan passed. Each was run **once**.
-- Reason, now measured in job 1 above: the rescan rebuilds the game list while the old one is still in memory and uses up the last large free block, which the radio needs for full-size packets.
+- Likely reason, partly measured in job 1 above: the rescan rebuilds the game list while the old one is still in memory and uses up the last large free block, which the radio needs for full-size packets.
 - One start with a rescan passed cleanly, and we don't know why.
 - Fix 1 is being tested in job 1 above.
 
