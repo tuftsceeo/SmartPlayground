@@ -1,22 +1,21 @@
 # Teacher App with the real Dial: test results (Dec 30 2026)
 
-**Status:** the unattended part is done. Visit 3 (the checks that need a person) is still to do, so nothing here says what the lights, sound or cards really did. "The log shows" is the strongest claim made.
+**Status:** the app test run is done; the first-send work below is under way. Visit 3 (the checks that need a person) is still to do, so nothing here says what the lights, sound or cards really did. "The log shows" is the strongest claim made.
 Questions for the planner are in [QUESTIONS.md](QUESTIONS.md).
 
 ## Status now
-- **Done:** every test that can run without a person.
-- **Waiting for:** the user, for visit 3 (5 to 10 minutes). Nothing else is running or planned until then.
-- **Questions 1 to 3:** open, no answers yet. None of them stops the run.
-- **Dial:** connected to the app; holds one test game, "Sun and glow", for the card test. Clear all removed the rest, as the user agreed.
-- **Wand 1, wand 2 and the stand-in display:** still on the test programs, volume turned down, no game started since the last stop.
-- **After visit 3:** final results table and problem list, `DEVICE_VERSIONS.md` rows (not committed), and the 12-connection Splat bar firmware back on the wand that is now the stand-in display. Then stop for sign-off.
+- **Running:** job 1 (first send), then entry 4's cause tests. After them the 60-round release test, if fix 1 holds, then jobs 2 and 3. Job 4 is done.
+- **Visit 3:** waits until the user is back at the desk.
+- **Questions:** none open.
+- **Dial:** test copy with fix 1 behind a switch and readings; the original files go back on before visit 3. It holds test games only.
+- **Wand 1, wand 2 and the stand-in display:** on their test programs, volume turned down.
 
 ## Set-up
 - App: `TeacherApp` at `415e776e`, driven by clicks in Chrome over Web Serial.
 - Dial: firmware at `03220ead`, volume turned down.
 - Wand 1 (real card reader) and wand 2 (pretend reader): wand program at `415e776e`, quiet buzzer.
 - **Stand-in display:** a wand running the IconDisplay program with two temporary edits. It covers sending, starting and stopping display games. It says nothing about the real display's picture, card reader, button or power.
-- No firmware or app code was changed apart from the volume and the stand-in edits, and none of that is committed.
+- For the app tests, no firmware or app code was changed apart from the volume and the stand-in edits. Job 1 changes `bdial_server.py` in the test copy only. None of it is committed.
 - The raw logs and screenshots are on the test laptop only.
 
 ## Results
@@ -30,7 +29,7 @@ Questions for the planner are in [QUESTIONS.md](QUESTIONS.md).
 | B3 second tab | Partly | a tab that remembered the port said "being used by another tab", and the first stayed live. The port was put there by script. A fresh second tab says nothing until Connect; that path is not tested |
 | B4 restart button | Pass | live again in 10 s. The button was revealed by script, because the hub was not stuck |
 | C1 pages, C2 simulator, C3 examples, C5 leaving unsaved work, C9 advanced mode | Pass | |
-| C4 save and rename | Partly | see question 1 |
+| C4 save and rename | Pass | a new name plus Save makes a copy, as intended (question 1); the tooltip is wrong |
 | C6 refresh with unsaved work | Not tested | needs a person to click Chrome's pop-up (visit 3) |
 | C7 code drawer | Partly | tabs, edit and versions pass; the downloaded file is not confirmed |
 | C8 icons | Partly | draw, undo and save pass. The running game shows the new icon only after it is reopened; the exported file is not confirmed |
@@ -46,12 +45,47 @@ Questions for the planner are in [QUESTIONS.md](QUESTIONS.md).
 | F6 Open Flasher | Pass | the button was revealed by script; nothing installed |
 | G window sizes | Pass with notes | 1280x720, 1440x900, and 1512x948 in place of 1920x1080, which does not fit the screen |
 
+## Job 1: the first send after a restart (typed commands, 22 games on the Dial)
+Status: **still running** (12 of 20 comparison rounds and 0 of 5 upload rounds are in, 12:36 PM). A round passes only if both wands' own logs show the game and the Dial logs no refusal.
+
+- Step 3, no rescan: **3 of 3 passed.**
+- Step 3, rescan: **0 of 3 passed.**
+- Step 4, rescan, fix 1 on: **6 of 6 passed.**
+- Step 4, rescan: **1 of 6 passed.**
+
+- **The rescan takes the block the radio needs.** Read inside the rescan command: largest free block 25,600 when it starts, 7,680 when it ends, in every round without the fix. With fix 1 it stays at 25,600.
+- **An upload may take the block too.** In five earlier rounds with an upload of a held game (620 bytes) and no fix, the block was already 7,680 *before* the rescan began. Two of them were read in full and failed with 12 refusals. The upload rounds (step 5) and entry 4's readings test this.
+- No `.py` sits beside an `.mpy` of the same name in `/flash`.
+- One set of step 3 rounds was thrown away and run again: my own menu check built a large string before the rescan and used up the block by itself.
+- `gc.mem_free()` on this board counts the largest free block as well, so "heap" below is total minus that block.
+
+| Round | What was done | Heap | Largest block before the send | Refusals | Wand 1 got it | Wand 2 got it | Seconds |
+|---|---|---|---|---|---|---|---|
+| 3.1 | no rescan | 158,912 | 25,600 | 0 | yes | yes | 4.7 |
+| 3.2 | rescan | 183,872 | 7,680 | 12 | no | no | 33.9 |
+| 3.3 | no rescan | 158,912 | 25,600 | 0 | yes | yes | 5.5 |
+| 3.4 | rescan | 183,872 | 7,680 | 12 | no | no | 32.6 |
+| 3.5 | no rescan | 158,912 | 25,600 | 0 | yes | yes | 4.6 |
+| 3.6 | rescan | 183,872 | 7,680 | 12 | no | no | 33.5 |
+| 4.1 | rescan, fix 1 on | 158,912 | 25,600 | 0 | yes | yes | 4.5 |
+| 4.2 | rescan | 183,872 | 7,680 | 12 | no | no | 33.7 |
+| 4.3 | rescan, fix 1 on | 158,912 | 25,600 | 0 | yes | yes | 4.5 |
+| 4.4 | rescan | 183,872 | 7,680 | 12 | no | no | 33.5 |
+| 4.5 | rescan, fix 1 on | 158,912 | 25,600 | 0 | yes | yes | 4.7 |
+| 4.6 | rescan | 183,872 | 7,680 | 12 | no | no | 33.8 |
+| 4.7 | rescan, fix 1 on | 158,976 | 25,600 | 0 | yes | yes | 5.3 |
+| 4.8 | rescan | 183,872 | 7,680 | 12 | no | no | 33.8 |
+| 4.9 | rescan, fix 1 on | 158,912 | 25,600 | 0 | yes | yes | 5.1 |
+| 4.10 | rescan | 183,872 | 7,680 | 12 | no | no | 34.6 |
+| 4.11 | rescan, fix 1 on | 158,912 | 25,600 | 0 | yes | yes | 4.6 |
+| 4.12 | rescan | 183,872 | 7,680 | 0 | yes | yes | 4.7 |
+
 ## Why the first send fails
 - It goes with `games.rescan`, which the app sends after every upload. With a rescan before the first send, 6 of 8 starts failed. Without one, 0 of 3 failed.
 - An upload is not needed: a restart plus a typed rescan failed, and the same steps without the rescan passed. Each was run **once**.
-- Likely reason, **not measured**: the rescan rebuilds the game list while the old one is still in memory and uses up the last large free block, which the radio needs for full-size packets.
+- Reason, now measured in job 1 above: the rescan rebuilds the game list while the old one is still in memory and uses up the last large free block, which the radio needs for full-size packets.
 - One start with a rescan passed cleanly, and we don't know why.
-- No fix has been tested. See question 2.
+- Fix 1 is being tested in job 1 above.
 
 ## Dial crash at 09:31:24, during an upload
 - `MemoryError` for 8,192 bytes at `json_link.py` line 62, in `pump()`.
@@ -66,7 +100,7 @@ Questions for the planner are in [QUESTIONS.md](QUESTIONS.md).
 5. After "Save game icon", the running simulator keeps the old picture.
 6. In the send window, Start and Stop skip ticked devices that aren't under "Mine", without saying so (question 3).
 7. The "Simulation paused" bar covers the music button and "View Multiple Device Simulation" at 1440x900.
-8. The Save tooltip says "no duplicate", but a new name plus Save makes a second copy (question 1).
+8. The Save tooltip says "no duplicate", but a new name plus Save makes a second copy, as intended. The tooltip needs changing.
 9. Small ones:
    - Raw `[CHOICES:` text and raw code show in chat while a reply is being written.
    - Rainbow says both "Shake for color" and "no player controls".
@@ -76,6 +110,10 @@ Questions for the planner are in [QUESTIONS.md](QUESTIONS.md).
    - Games rows show "0×" for games whose usage shows pulls.
    - At 1280x720 the third device in Devices is only a thin line until you scroll.
    - The "Icon display" label covers the display's ears.
+
+## Job 4: ready for the Splat class hour (nothing flashed)
+- `ESP32_GENERIC_C5-20260406-v1.28.0.bin` downloaded from micropython.org; the image's own checksum and hash are valid. SHA-256 starts `ab605cb138e2abc7`.
+- `splat_bar_bt_12link_v1.28.0.bin` still matches its `.sha256` file.
 
 ## Still to do in visit 3
 Find Me by eye, one wand game and one picture game by eye, pulling the Dial's cable, C6, the two downloads, up to five screenshots, and a real card if there is one to overwrite.
