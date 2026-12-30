@@ -78,6 +78,69 @@ Questions for the planner are in [QUESTIONS.md](QUESTIONS.md).
 - The plan expected no change at 450 characters. **It dropped every time,** so the test stopped there and the 256-character change was not tested.
 - The other three memory areas never changed.
 
+## Which command length drops the block
+Original `json_link.py`, one restart per round. The areas and `mem_info()` are read once before and once after, with nothing printed on purpose in between.
+
+| Command length | Drops with 3 games | with 22 games | with 27 games |
+|---|---|---|---|
+| no command | - | 0 of 3 | - |
+| no padding | 0 of 3 | 0 of 3 | - |
+| 100 | - | 0 of 3 | - |
+| 200 | - | 0 of 3 | - |
+| 300 | 0 of 3 | 0 of 3 | - |
+| 450 | 0 of 3 | 0 of 3 | - |
+| 500 | - | 0 of 3 | - |
+| 520 | 0 of 3 | 0 of 3 | - |
+| 1100 | - | 0 of 3 | - |
+
+- **There is no clear length limit with 22 games:** even 1,100 characters dropped nothing. So the 256-character change (step 2) was not run.
+- Step 1's own method was repeated at 450 characters with 22 games: 0 of 3 dropped. In step 1, with 27 games, it was 3 of 3. So the method was not the difference.
+- The three-game rounds started with a "max free sz" of 14,320 to 15,312 bytes, the 22-game rounds with 2,192 to 3,360.
+- "max free sz" does not show what a memory clean-up could free, and Python cleans up before it grows. That may be why 520 and 1,100 characters dropped nothing with 22 games. Not tested.
+- The test command sends no reply, so the log does not prove that each one was read whole.
+
+| Round | Games | Command length | "max free sz" at the start | Python free at the start | Big area before | after | Dropped |
+|---|---|---|---|---|---|---|---|
+| N1 | 22 | 200 | 3,360 | 8,240 | 25,992 | 25,992 | no |
+| N2 | 22 | no command | 2,528 | 8,336 | 25,992 | 25,992 | no |
+| N3 | 22 | 100 | 3,008 | 8,112 | 25,992 | 25,992 | no |
+| N4 | 22 | no padding | 2,832 | 8,144 | 25,992 | 25,992 | no |
+| N5 | 22 | 300 | 2,736 | 8,448 | 26,004 | 26,004 | no |
+| N6 | 22 | 450 | 2,576 | 8,288 | 26,004 | 26,004 | no |
+| N7 | 22 | no command | 2,688 | 8,208 | 26,004 | 26,004 | no |
+| N8 | 22 | 300 | 2,544 | 8,240 | 26,004 | 26,004 | no |
+| N9 | 22 | 100 | 2,544 | 8,080 | 26,004 | 26,004 | no |
+| N10 | 22 | 450 | 2,656 | 8,448 | 25,992 | 25,992 | no |
+| N11 | 22 | no padding | 2,544 | 8,464 | 25,992 | 25,992 | no |
+| N12 | 22 | 200 | 2,560 | 8,384 | 25,992 | 25,992 | no |
+| N13 | 22 | 100 | 2,192 | 8,144 | 26,004 | 26,004 | no |
+| N14 | 22 | 450 | 2,720 | 8,160 | 25,992 | 25,992 | no |
+| N15 | 22 | 200 | 2,832 | 8,384 | 25,992 | 25,992 | no |
+| N16 | 22 | no command | 2,896 | 8,080 | 26,004 | 26,004 | no |
+| N17 | 22 | 300 | 2,688 | 8,352 | 25,980 | 25,980 | no |
+| N18 | 22 | no padding | 2,432 | 8,304 | 25,992 | 25,992 | no |
+| N19 | 22 | 520 | 2,784 | 8,464 | 25,992 | 25,992 | no |
+| N20 | 22 | 500 | 2,704 | 8,288 | 25,992 | 25,992 | no |
+| N21 | 22 | 1100 | 2,384 | 8,080 | 25,992 | 25,992 | no |
+| N22 | 22 | 500 | 3,024 | 8,208 | 25,992 | 25,992 | no |
+| N23 | 22 | 1100 | 2,688 | 8,304 | 25,992 | 25,992 | no |
+| N24 | 22 | 520 | 2,656 | 8,400 | 25,992 | 25,992 | no |
+| N25 | 22 | 1100 | 2,688 | 8,528 | 25,992 | 25,992 | no |
+| N26 | 22 | 520 | 3,264 | 8,432 | 25,992 | 25,992 | no |
+| N27 | 22 | 500 | 2,784 | 8,176 | 25,980 | 25,980 | no |
+| N28 | 3 | 450 | 15,312 | 15,952 | 26,004 | 26,004 | no |
+| N29 | 3 | no padding | 14,320 | 16,144 | 26,004 | 26,004 | no |
+| N30 | 3 | 300 | 14,320 | 16,304 | 26,004 | 26,004 | no |
+| N31 | 3 | 520 | 15,296 | 15,920 | 26,004 | 26,004 | no |
+| N32 | 3 | 300 | 15,312 | 15,968 | 26,004 | 26,004 | no |
+| N33 | 3 | 450 | 15,312 | 16,112 | 26,004 | 26,004 | no |
+| N34 | 3 | 520 | 14,320 | 16,368 | 26,004 | 26,004 | no |
+| N35 | 3 | no padding | 15,312 | 16,032 | 26,004 | 26,004 | no |
+| N36 | 3 | 450 | 15,312 | 16,064 | 26,004 | 26,004 | no |
+| N37 | 3 | 520 | 15,312 | 15,984 | 26,004 | 26,004 | no |
+| N38 | 3 | no padding | 15,312 | 16,080 | 26,004 | 26,004 | no |
+| N39 | 3 | 300 | 15,312 | 16,288 | 26,004 | 26,004 | no |
+
 ## Job 1: the first send after a restart (typed commands, 22 games on the Dial)
 Status: comparison stopped early at 14 of 20 rounds, on the user's instruction; the upload rounds follow. A round passes only if both wands' own logs show the game and the Dial logs no refusal.
 
