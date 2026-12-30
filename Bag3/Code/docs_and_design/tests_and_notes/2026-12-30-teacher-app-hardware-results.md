@@ -4,7 +4,7 @@
 Questions for the planner are in [QUESTIONS.md](QUESTIONS.md).
 
 ## Status now
-- **Running:** job 1 (first send), then entry 4's cause tests. After them the 60-round release test, if fix 1 holds, then jobs 2 and 3. Job 4 is done.
+- **Running:** finding which command length drops the Dial's largest memory block, then the 256-character change, then the same with 3 games. Upload, class-size and control rounds wait. Job 4 is done.
 - **Visit 3:** waits until the user is back at the desk.
 - **Questions:** none open.
 - **Dial:** test copy with fix 1 behind a switch and readings; the original files go back on before visit 3. It holds test games only.
@@ -45,6 +45,39 @@ Questions for the planner are in [QUESTIONS.md](QUESTIONS.md).
 | F6 Open Flasher | Pass | the button was revealed by script; nothing installed |
 | G window sizes | Pass with notes | 1280x720, 1440x900, and 1512x948 in place of 1920x1080, which does not fit the screen |
 
+## What else uses up the block: uploads and long commands
+**An upload does it by itself.** Largest free block after each step, with no send:
+
+| Round | Game | Start | After `file.begin` | After the last `file.chunk` | After the rescan |
+|---|---|---|---|---|---|
+| U1 | small, fix 1 | 24,576 | 24,576 | 7,680 | 7,680 |
+| U2 | large, fix 1 | 25,600 | 25,600 | 7,680 | 7,680 |
+| U3 | small, control, no fix | 24,576 | 24,576 | 7,680 | 7,680 |
+| U4 | small, fix 1 | 25,600 | 25,600 | 7,680 | 7,680 |
+| U5 | large, fix 1 | 25,600 | 7,680 | 7,680 | 7,680 |
+| U6 | large, control, no fix | 25,600 | 7,680 | **the Dial crashed at the third chunk** | |
+
+- Small = 620 bytes, large = 4,620 bytes. Fix 1 can't prevent this: the block is gone before the rescan starts.
+- **Job 2's crash happened here, in U6, with the original way of reading commands.** The log shows `MemoryError: memory allocation failed, allocating 8192 bytes` in `json_link.py` line 63, `pump`. The Dial stopped at its prompt and was restarted by command.
+- These rounds were stopped for the test below. The test games stayed on the Dial between rounds, so it held 22 games in U1 and up to 27 in U6.
+
+**One long command does it too.** No upload, no rescan, no send. Restart, read, send one harmless command padded to a length, read again (the Dial held 27 games):
+
+| Round | Command length | Big area, free before | after | Largest block before | after |
+|---|---|---|---|---|---|
+| L1 | 600 | 25,992 | 388 | 25,600 | 7,680 |
+| L2 | 450 | 25,992 | 388 | 25,600 | 7,680 |
+| L3 | 1100 | 25,992 | 388 | 25,600 | 7,680 |
+| L4 | 1100 | 25,992 | 388 | 25,600 | 7,680 |
+| L5 | 600 | 25,992 | 388 | 25,600 | 7,680 |
+| L6 | 450 | 25,992 | 388 | 25,600 | 7,680 |
+| L7 | 450 | 25,992 | 388 | 25,600 | 7,680 |
+| L8 | 1100 | 25,992 | 388 | 25,600 | 7,680 |
+| L9 | 600 | 25,992 | 388 | 25,600 | 7,680 |
+
+- The plan expected no change at 450 characters. **It dropped every time,** so the test stopped there and the 256-character change was not tested.
+- The other three memory areas never changed.
+
 ## Job 1: the first send after a restart (typed commands, 22 games on the Dial)
 Status: comparison stopped early at 14 of 20 rounds, on the user's instruction; the upload rounds follow. A round passes only if both wands' own logs show the game and the Dial logs no refusal.
 
@@ -73,7 +106,7 @@ Status: comparison stopped early at 14 of 20 rounds, on the user's instruction; 
 | Laptop | no command of mine found at that time | writing this report (saved to Git 10 s after the send) | not recorded for every round |
 
 - **Not in the logs:** each memory area on its own (only the total and the largest were recorded; every reading from now on records each area), and other devices on the air. The wands and the Dial logged only each other. The stand-in display was on its charger, and it has no log.
-- **An upload may take the block too.** In five earlier rounds with an upload of a held game (620 bytes) and no fix, the block was already 7,680 *before* the rescan began. Two of them were read in full and failed with 12 refusals. The upload rounds (step 5) and entry 4's readings test this.
+- **An upload shrinks the block too, and so does one long command.** See the next section.
 - No `.py` sits beside an `.mpy` of the same name in `/flash`.
 - One set of step 3 rounds was thrown away and run again: my own menu check built a large string before the rescan and used up the block by itself.
 - `gc.mem_free()` on this board counts the largest free block as well, so "heap" below is total minus that block.
