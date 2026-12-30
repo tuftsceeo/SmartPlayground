@@ -75,71 +75,84 @@ Questions for the planner are in [QUESTIONS.md](QUESTIONS.md).
 | L8 | 1100 | 25,992 | 388 | 25,600 | 7,680 |
 | L9 | 600 | 25,992 | 388 | 25,600 | 7,680 |
 
-- The plan expected no change at 450 characters. **It dropped every time,** so the test stopped there and the 256-character change was not tested.
+- The plan expected no change at 450 characters, but it dropped every time. That was because of the 27 games; see the next section.
 - The other three memory areas never changed.
 
-## Which command length drops the block
-Original `json_link.py`, one restart per round. The areas and `mem_info()` are read once before and once after, with nothing printed on purpose in between.
+## Which command length uses up the block
+**Correction:** an earlier version of this section said that length made no difference with 22 games. That was wrong. The block was used and then given back before the second reading. The "least ever free" figure of the big area shows it.
 
-| Command length | Drops with 3 games | with 22 games | with 27 games |
+One restart per round. The areas and `mem_info()` are read once before and once after. A round counts as "used" when the least-ever-free figure fell during the command.
+
+| Command length | Used the block, 3 games | 22 games | 27 games |
 |---|---|---|---|
-| no command | - | 0 of 3 | - |
-| no padding | 0 of 3 | 0 of 3 | - |
+| no command | - | 0 of 3 | 0 of 3 |
+| no padding | 0 of 3 | 0 of 3 | 0 of 3 |
 | 100 | - | 0 of 3 | - |
 | 200 | - | 0 of 3 | - |
 | 300 | 0 of 3 | 0 of 3 | - |
-| 450 | 0 of 3 | 0 of 3 | - |
+| 450 | 0 of 3 | 0 of 3 | 3 of 3 |
 | 500 | - | 0 of 3 | - |
-| 520 | 0 of 3 | 0 of 3 | - |
-| 1100 | - | 0 of 3 | - |
+| 520 | 0 of 3 | 3 of 3 | - |
+| 1100 | - | 3 of 3 | 3 of 3 |
 
-- **There is no clear length limit with 22 games:** even 1,100 characters dropped nothing. So the 256-character change (step 2) was not run.
-- Step 1's own method was repeated at 450 characters with 22 games: 0 of 3 dropped. In step 1, with 27 games, it was 3 of 3. So the method was not the difference.
-- The three-game rounds started with a "max free sz" of 14,320 to 15,312 bytes, the 22-game rounds with 2,192 to 3,360.
-- "max free sz" does not show what a memory clean-up could free, and Python cleans up before it grows. That may be why 520 and 1,100 characters dropped nothing with 22 games. Not tested.
-- The test command sends no reply, so the log does not prove that each one was read whole.
+- **With 22 games the limit is between 500 and 520 characters,** as the plan expected (513).
+- **Which starting "max free sz" goes with a drop:** the list that holds the command doubles, and needs 2,048 bytes in one piece from 257 characters, 4,096 from 513 and 8,192 from 1,025. The block was used when that need was larger than "max free sz", and not otherwise. This fits 45 of 45 rounds that sent a command with the original file.
+- With 27 games the largest free piece is under 2,048 bytes, so 450 characters is already too long. With 3 games it is over 14,000, and 520 characters does no harm.
+- Python sometimes gives the block back and sometimes keeps it. It was kept in step 1's nine rounds and in all six upload rounds. Why is not tested.
 
-| Round | Games | Command length | "max free sz" at the start | Python free at the start | Big area before | after | Dropped |
-|---|---|---|---|---|---|---|---|
-| N1 | 22 | 200 | 3,360 | 8,240 | 25,992 | 25,992 | no |
-| N2 | 22 | no command | 2,528 | 8,336 | 25,992 | 25,992 | no |
-| N3 | 22 | 100 | 3,008 | 8,112 | 25,992 | 25,992 | no |
-| N4 | 22 | no padding | 2,832 | 8,144 | 25,992 | 25,992 | no |
-| N5 | 22 | 300 | 2,736 | 8,448 | 26,004 | 26,004 | no |
-| N6 | 22 | 450 | 2,576 | 8,288 | 26,004 | 26,004 | no |
-| N7 | 22 | no command | 2,688 | 8,208 | 26,004 | 26,004 | no |
-| N8 | 22 | 300 | 2,544 | 8,240 | 26,004 | 26,004 | no |
-| N9 | 22 | 100 | 2,544 | 8,080 | 26,004 | 26,004 | no |
-| N10 | 22 | 450 | 2,656 | 8,448 | 25,992 | 25,992 | no |
-| N11 | 22 | no padding | 2,544 | 8,464 | 25,992 | 25,992 | no |
-| N12 | 22 | 200 | 2,560 | 8,384 | 25,992 | 25,992 | no |
-| N13 | 22 | 100 | 2,192 | 8,144 | 26,004 | 26,004 | no |
-| N14 | 22 | 450 | 2,720 | 8,160 | 25,992 | 25,992 | no |
-| N15 | 22 | 200 | 2,832 | 8,384 | 25,992 | 25,992 | no |
-| N16 | 22 | no command | 2,896 | 8,080 | 26,004 | 26,004 | no |
-| N17 | 22 | 300 | 2,688 | 8,352 | 25,980 | 25,980 | no |
-| N18 | 22 | no padding | 2,432 | 8,304 | 25,992 | 25,992 | no |
-| N19 | 22 | 520 | 2,784 | 8,464 | 25,992 | 25,992 | no |
-| N20 | 22 | 500 | 2,704 | 8,288 | 25,992 | 25,992 | no |
-| N21 | 22 | 1100 | 2,384 | 8,080 | 25,992 | 25,992 | no |
-| N22 | 22 | 500 | 3,024 | 8,208 | 25,992 | 25,992 | no |
-| N23 | 22 | 1100 | 2,688 | 8,304 | 25,992 | 25,992 | no |
-| N24 | 22 | 520 | 2,656 | 8,400 | 25,992 | 25,992 | no |
-| N25 | 22 | 1100 | 2,688 | 8,528 | 25,992 | 25,992 | no |
-| N26 | 22 | 520 | 3,264 | 8,432 | 25,992 | 25,992 | no |
-| N27 | 22 | 500 | 2,784 | 8,176 | 25,980 | 25,980 | no |
-| N28 | 3 | 450 | 15,312 | 15,952 | 26,004 | 26,004 | no |
-| N29 | 3 | no padding | 14,320 | 16,144 | 26,004 | 26,004 | no |
-| N30 | 3 | 300 | 14,320 | 16,304 | 26,004 | 26,004 | no |
-| N31 | 3 | 520 | 15,296 | 15,920 | 26,004 | 26,004 | no |
-| N32 | 3 | 300 | 15,312 | 15,968 | 26,004 | 26,004 | no |
-| N33 | 3 | 450 | 15,312 | 16,112 | 26,004 | 26,004 | no |
-| N34 | 3 | 520 | 14,320 | 16,368 | 26,004 | 26,004 | no |
-| N35 | 3 | no padding | 15,312 | 16,032 | 26,004 | 26,004 | no |
-| N36 | 3 | 450 | 15,312 | 16,064 | 26,004 | 26,004 | no |
-| N37 | 3 | 520 | 15,312 | 15,984 | 26,004 | 26,004 | no |
-| N38 | 3 | no padding | 15,312 | 16,080 | 26,004 | 26,004 | no |
-| N39 | 3 | 300 | 15,312 | 16,288 | 26,004 | 26,004 | no |
+| Round | Games | Command length | One piece needed | "max free sz" at the start | Big area, least ever free, before | after | Used | Free 2 s later |
+|---|---|---|---|---|---|---|---|---|
+| N1 | 22 | 200 | 1,024 | 3,360 | 25,808 | 25,808 | no | 25,992 |
+| N2 | 22 | no command | - | 2,528 | 25,808 | 25,808 | no | 25,992 |
+| N3 | 22 | 100 | 512 | 3,008 | 25,808 | 25,808 | no | 25,992 |
+| N4 | 22 | no padding | 128 | 2,832 | 25,808 | 25,808 | no | 25,992 |
+| N5 | 22 | 300 | 2,048 | 2,736 | 25,820 | 25,820 | no | 26,004 |
+| N6 | 22 | 450 | 2,048 | 2,576 | 25,820 | 25,820 | no | 26,004 |
+| N7 | 22 | no command | - | 2,688 | 25,820 | 25,820 | no | 26,004 |
+| N8 | 22 | 300 | 2,048 | 2,544 | 25,820 | 25,820 | no | 26,004 |
+| N9 | 22 | 100 | 512 | 2,544 | 25,820 | 25,820 | no | 26,004 |
+| N10 | 22 | 450 | 2,048 | 2,656 | 25,808 | 25,808 | no | 25,992 |
+| N11 | 22 | no padding | 128 | 2,544 | 25,808 | 25,808 | no | 25,992 |
+| N12 | 22 | 200 | 1,024 | 2,560 | 25,808 | 25,808 | no | 25,992 |
+| N13 | 22 | 100 | 512 | 2,192 | 25,820 | 25,820 | no | 26,004 |
+| N14 | 22 | 450 | 2,048 | 2,720 | 25,808 | 25,808 | no | 25,992 |
+| N15 | 22 | 200 | 1,024 | 2,832 | 25,808 | 25,808 | no | 25,992 |
+| N16 | 22 | no command | - | 2,896 | 25,820 | 25,820 | no | 26,004 |
+| N17 | 22 | 300 | 2,048 | 2,688 | 25,796 | 25,796 | no | 25,980 |
+| N18 | 22 | no padding | 128 | 2,432 | 25,808 | 25,808 | no | 25,992 |
+| N19 | 22 | 520 | 4,096 | 2,784 | 25,808 | 388 | **yes** | 25,992 |
+| N20 | 22 | 500 | 2,048 | 2,704 | 25,808 | 25,808 | no | 25,992 |
+| N21 | 22 | 1100 | 8,192 | 2,384 | 25,808 | 388 | **yes** | 25,992 |
+| N22 | 22 | 500 | 2,048 | 3,024 | 25,808 | 25,808 | no | 25,992 |
+| N23 | 22 | 1100 | 8,192 | 2,688 | 25,808 | 388 | **yes** | 25,992 |
+| N24 | 22 | 520 | 4,096 | 2,656 | 25,808 | 388 | **yes** | 25,992 |
+| N25 | 22 | 1100 | 8,192 | 2,688 | 25,808 | 388 | **yes** | 25,992 |
+| N26 | 22 | 520 | 4,096 | 3,264 | 25,808 | 388 | **yes** | 25,992 |
+| N27 | 22 | 500 | 2,048 | 2,784 | 25,796 | 25,796 | no | 25,980 |
+| N28 | 3 | 450 | 2,048 | 15,312 | 25,820 | 25,820 | no | 26,004 |
+| N29 | 3 | no padding | 128 | 14,320 | 25,820 | 25,820 | no | 26,004 |
+| N30 | 3 | 300 | 2,048 | 14,320 | 25,820 | 25,820 | no | 26,004 |
+| N31 | 3 | 520 | 4,096 | 15,296 | 25,820 | 25,820 | no | 26,004 |
+| N32 | 3 | 300 | 2,048 | 15,312 | 25,820 | 25,820 | no | 26,004 |
+| N33 | 3 | 450 | 2,048 | 15,312 | 25,820 | 25,820 | no | 26,004 |
+| N34 | 3 | 520 | 4,096 | 14,320 | 25,820 | 25,820 | no | 26,004 |
+| N35 | 3 | no padding | 128 | 15,312 | 25,820 | 25,820 | no | 26,004 |
+| N36 | 3 | 450 | 2,048 | 15,312 | 25,820 | 25,820 | no | 26,004 |
+| N37 | 3 | 520 | 4,096 | 15,312 | 25,820 | 25,820 | no | 26,004 |
+| N38 | 3 | no padding | 128 | 15,312 | 25,820 | 25,820 | no | 26,004 |
+| N39 | 3 | 300 | 2,048 | 15,312 | 25,820 | 25,820 | no | 26,004 |
+| N40 | 27 | 450 | 2,048 | 1,504 | 1,024 | 388 | **yes** | 25,992 |
+| N41 | 27 | no command | - | 1,440 | 1,024 | 1,024 | no | 25,992 |
+| N42 | 27 | 1100 | 8,192 | 416 | 25,808 | 388 | **yes** | 25,992 |
+| N43 | 27 | no padding | 128 | 1,488 | 1,024 | 1,024 | no | 25,992 |
+| N44 | 27 | 1100 | 8,192 | 1,488 | 1,024 | 388 | **yes** | 25,992 |
+| N45 | 27 | 450 | 2,048 | 1,424 | 1,024 | 388 | **yes** | 25,992 |
+| N46 | 27 | no padding | 128 | 656 | 25,808 | 25,808 | no | 25,992 |
+| N47 | 27 | no command | - | 816 | 25,808 | 25,808 | no | 25,992 |
+| N48 | 27 | no command | - | 880 | 25,808 | 25,808 | no | 25,992 |
+| N49 | 27 | 1100 | 8,192 | 1,008 | 25,808 | 388 | **yes** | 25,992 |
+| N50 | 27 | 450 | 2,048 | 1,472 | 1,188 | 388 | **yes** | 25,992 |
+| N51 | 27 | no padding | 128 | 720 | 25,808 | 25,808 | no | 25,992 |
 
 ## Job 1: the first send after a restart (typed commands, 22 games on the Dial)
 Status: comparison stopped early at 14 of 20 rounds, on the user's instruction; the upload rounds follow. A round passes only if both wands' own logs show the game and the Dial logs no refusal.
