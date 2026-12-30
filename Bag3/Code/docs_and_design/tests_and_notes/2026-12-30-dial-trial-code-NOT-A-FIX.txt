@@ -1,0 +1,401 @@
+TRIAL CODE, NOT A FIX. The Dial test copy against 03220ead, exactly as tested on Dec 30 2026.
+It holds switches, memory readings and test commands. Compiled .mpy files are left out; they were built from these sources.
+dial_board.py: only the speaker volume, turned down for the tests.
+
+diff --git a/Bag3/Code/TeacherTools/BroadcastDial/BDialFirmware/bdial_server.py b/Bag3/Code/TeacherTools/BroadcastDial/BDialFirmware/bdial_server.py
+index 8b2ec02e..9ee608d4 100644
+--- a/Bag3/Code/TeacherTools/BroadcastDial/BDialFirmware/bdial_server.py
++++ b/Bag3/Code/TeacherTools/BroadcastDial/BDialFirmware/bdial_server.py
+@@ -168,6 +168,17 @@ def __init__(self, debug=False):
+             "tags.write": self.do_tags,
+             "tags.cancel": self.do_tags,
+         }
++        self.handlers["t.fix"] = self._t_set      # TEST ONLY, never commit
++        self.handlers["t.menu"] = self._t_menu
++        self.handlers["t.mem"] = self._t_say
++        self.handlers["t.eat"] = self._t_eat
++        self.handlers["t.screen"] = self._t_screen
++        self.handlers["t.read"] = self._t_read
++        self.handlers["t.early"] = self._t_set_early
++        self._t_early = False
++        self.handlers["t.nop"] = self._t_nop
++        self._t_keep = None
++        self._t_fix = False
+         self._tags = None       # tag_cmds.TagCmds, built on the first tags.* cmd
+         self._upload = None     # game_upload.Upload, built on the first file.* cmd
+ 
+@@ -423,7 +434,79 @@ def do_tags(self, cmd, rid):
+     # After file.*: rescan /flash/games as at boot, without a reset, so the
+     # radio stays up and pull counts survive. "active" picks the game just sent
+     # (a re-sent game is not new to the index, so the scan alone keeps the old one).
++    def _t_mem(self, at):       # TEST ONLY, never commit
++        import esp32
++        h = esp32.idf_heap_info(esp32.HEAP_DATA)
++        print("# TMEM %s free=%d heap=%d idf=%d big=%d" % (
++            at, gc.mem_free(), gc.mem_free() + gc.mem_alloc(), sum([r[1] for r in h]), max([r[2] for r in h])), end="")
++        for r in h:             # each area: total/free/largest/least free ever
++            print(" %d/%d/%d/%d" % tuple(r), end="")
++        print()
++
++    def _t_read(self, cmd, rid):    # mem_info first: it allocates nothing
++        import micropython, esp32
++        micropython.mem_info()
++        print("# AREAS", esp32.idf_heap_info(esp32.HEAP_DATA))
++
++    def _t_set_early(self, cmd, rid):   # takes effect at the next restart
++        if cmd.get("on"):
++            open("/flash/t_early.flag", "w").close()
++        else:
++            try:
++                os.remove("/flash/t_early.flag")
++            except OSError:
++                pass
++        self.link.send({"type": "ok", "id": rid, "cmd": "t.early", "on": bool(cmd.get("on"))})
++
++    def _t_nop(self, cmd, rid):
++        pass
++
++    def _t_set(self, cmd, rid):
++        self._t_fix = bool(cmd.get("on"))
++        self.link.cut = cmd.get("cut") or 0
++        self.link.send({"type": "ok", "id": rid, "cmd": "t.fix", "on": self._t_fix, "cut": self.link.cut, "early": self._t_early, "loaded": self._upload is not None})
++
++    def _t_say(self, cmd, rid):
++        self._t_mem(cmd.get("at"))
++        self.link.send({"type": "ok", "id": rid, "cmd": "t.mem"})
++
++    def _t_eat(self, cmd, rid):
++        """Take n bytes in 64-byte pieces, let them go; keep the last piece, or clear memory."""
++        n = cmd.get("n") // 64
++        got = [None] * n
++        i = 0
++        err = None
++        try:
++            while i < n:
++                got[i] = bytearray(64)
++                i += 1
++        except MemoryError as e:
++            err = str(e)
++        if cmd.get("keep"):
++            self._t_keep = got[i - 1]
++        got = None
++        if not cmd.get("keep"):
++            gc.collect()
++            gc.collect()
++        self.link.send({"type": "ok", "id": rid, "cmd": "t.eat", "took": i * 64, "err": err})
++
++    def _t_screen(self, cmd, rid):
++        if cmd.get("to") == "text":
++            self.st.go_text()
++        else:
++            self.st.go_home()
++        self.link.send({"type": "ok", "id": rid, "cmd": "t.screen", "mode": self.st.mode})
++
++    def _t_menu(self, cmd, rid):
++        import hashlib, binascii
++        g = self.st.groups
++        self.link.send({"type": "menu", "id": rid, "n": len(g), "same": g is self._groups,
++                        "rows": sum([len(x[1]) for x in g]), "slugs": len(self._group_slugs),
++                        "sha": binascii.hexlify(hashlib.sha256(repr(g).encode()).digest()).decode()[:16],
++                        "mode": self.st.mode, "active": self._active, "pulls": self._pulls})
++
+     def do_games_rescan(self, cmd, rid):
++        self._t_mem("before")
+         if self.code.sender is not None:
+             self.code.sender._digest = (None, None, None)
+         want = cmd.get("active")
+@@ -432,6 +515,13 @@ def do_games_rescan(self, cmd, rid):
+                 want = want[:-len(suf) + 3]
+         if want and self._upload is not None:
+             self._upload.prune(want)
++        if self._t_fix:             # change (a): free the old list before the new one is built
++            self._index = {}        # _boot_scan_games reads it back from index.json
++            if self.st is None or self.st.serving():
++                self._groups = []
++                if self.st is not None:
++                    self.st.groups = []
++            gc.collect()
+         self._boot_scan_games(reload=False)
+         if want and want in self._index:
+             self._set_active(want)
+@@ -444,6 +534,9 @@ def do_games_rescan(self, cmd, rid):
+         self._rescan_pending = True
+         if self.st is None or self.st.serving():
+             self._apply_rescan()
++        if self._t_fix:
++            gc.collect()
++        self._t_mem("after")
+ 
+     def _apply_rescan(self):
+         self._rescan_pending = False
+@@ -882,6 +975,7 @@ def do_fleet_distribute(self, cmd, rid):
+         replace = cmd.get("replace")
+         if not (isinstance(replace, (str, dict)) and replace):
+             replace = None      # str: one game for all; dict: {mac: game}
++        self._t_mem("send")
+         fl.distribute(self.code.mgr, slug, macs, replace)
+         self.link.send({"type": "ok", "id": rid, "cmd": "fleet.distribute",
+                         "slug": slug, "total": len(macs)})
+@@ -967,6 +1061,15 @@ def run(self):
+             prewarm()
+         except Exception as e:
+             print("# radio prewarm failed: %s" % str(e))
++        self.link.reserve()     # TEST ONLY, never commit: does nothing without /flash/t_buf.flag
++        try:                    # TEST ONLY switch, never commit: a file, so it survives a restart
++            os.stat("/flash/t_early.flag")
++            self._t_early = True
++        except OSError:
++            pass
++        if self._t_early:
++            from game_upload import Upload
++            self._upload = Upload()
+ 
+         import card_writer
+         from dial_input import DialInput
+diff --git a/Bag3/Code/TeacherTools/BroadcastDial/BDialFirmware/dial_board.py b/Bag3/Code/TeacherTools/BroadcastDial/BDialFirmware/dial_board.py
+index 871e26fc..6f1f04d7 100644
+--- a/Bag3/Code/TeacherTools/BroadcastDial/BDialFirmware/dial_board.py
++++ b/Bag3/Code/TeacherTools/BroadcastDial/BDialFirmware/dial_board.py
+@@ -54,7 +54,7 @@
+ # StickS3 stayed under ~190 to avoid brown-out on battery. Dial 2 has a
+ # larger enclosure and different power path; start moderate and check on
+ # battery in Phase 1.
+-SPEAKER_VOLUME = 180
++SPEAKER_VOLUME = 40
+ 
+ 
+ def make_reader():
+diff --git a/Bag3/Code/TeacherTools/BroadcastDial/BDialFirmware/game_upload.py b/Bag3/Code/TeacherTools/BroadcastDial/BDialFirmware/game_upload.py
+index 456c4f13..32327eca 100644
+--- a/Bag3/Code/TeacherTools/BroadcastDial/BDialFirmware/game_upload.py
++++ b/Bag3/Code/TeacherTools/BroadcastDial/BDialFirmware/game_upload.py
+@@ -81,6 +81,26 @@ def _rm_icons(path):
+         pass
+ 
+ 
++def _used():
++    import esp32
++    for a in esp32.idf_heap_info(esp32.HEAP_DATA):
++        if a[0] > 200000:
++            return a[3] < 20000     # least ever free; about 25,600 when untouched
++    return False
++
++
++def _in_place(v):
++    """Decode base64 inside json_link's fixed buffer, 64 letters at a time.
++    The decoded bytes are shorter, so they never catch up with the reading."""
++    import binascii
++    n = 0
++    for i in range(0, len(v), 64):
++        p = binascii.a2b_base64(v[i:i + 64])
++        v[n:n + len(p)] = p
++        n += len(p)
++    return v[:n]
++
++
+ class Upload:
+     def __init__(self):
+         self.f = None
+@@ -91,6 +111,13 @@ def __init__(self):
+         self.sha = None
+         self.h = None
+         self.done = []      # files of the current send, until games.rescan
++        self.n = 0          # TEST ONLY: files begun * 1000 + chunks of the last one,
++        self.hit = -1       # and its value when the radio's block had first been used
++        try:
++            os.stat("/flash/t_buf.flag")
++            self.watch = True
++        except OSError:
++            self.watch = False
+ 
+     def _drop(self):
+         if self.f is not None:
+@@ -132,6 +159,7 @@ def begin(self, cmd):
+         self.got = 0
+         self.seq = 0
+         self.sha = cmd.get("sha")
++        self.n = (self.n // 1000 + 1) * 1000
+         return None
+ 
+     def chunk(self, cmd):
+@@ -141,7 +169,11 @@ def chunk(self, cmd):
+             return {"code": "bad_seq", "msg": "expected %d" % self.seq, "seq": self.seq}
+         import binascii
+         try:
+-            data = binascii.a2b_base64(cmd.get("data") or "")
++            data = cmd.get("data") or ""
++            if isinstance(data, memoryview):    # TEST ONLY, never commit
++                data = _in_place(data)
++            else:
++                data = binascii.a2b_base64(data)
+         except Exception:
+             return {"code": "bad_data", "msg": "not base64"}
+         if self.got + len(data) > self.size:
+@@ -155,6 +187,10 @@ def chunk(self, cmd):
+         self.h.update(data)
+         self.got += len(data)
+         self.seq += 1
++        if self.watch:
++            self.n = self.n // 1000 * 1000 + self.seq
++            if self.hit < 0 and _used():
++                self.hit = self.n
+         return None
+ 
+     def end(self, cmd):
+@@ -191,6 +227,10 @@ def prune(self, slug):
+         a device could still pull a display or Splat part the teacher removed."""
+         done = self.done
+         self.done = []
++        if self.watch:
++            print("# BLOCK first used at %d, last %d" % (self.hit, self.n))
++        self.n = 0
++        self.hit = -1
+         parts = [ROOT + slug + suf + ext for suf in ("",) + STAGED
+                  for ext in (".py", ".tags.json")]
+         if not any(p in done for p in parts):
+diff --git a/Bag3/Code/TeacherTools/BroadcastDial/BDialFirmware/json_link.py b/Bag3/Code/TeacherTools/BroadcastDial/BDialFirmware/json_link.py
+index 559988a5..0e954ba3 100644
+--- a/Bag3/Code/TeacherTools/BroadcastDial/BDialFirmware/json_link.py
++++ b/Bag3/Code/TeacherTools/BroadcastDial/BDialFirmware/json_link.py
+@@ -26,6 +26,7 @@
+ import time
+ 
+ MAX_LINE = 4096
++FIXED = 2048
+ 
+ 
+ class JsonLink:
+@@ -34,9 +35,114 @@ def __init__(self, on_command, debug=False):
+         self.debug = debug
+         self.buf = ""
+         self.overflow = False
++        self.cut = 0            # TEST ONLY switch, never commit: 256 = job 2 change on
++        self.fixed = None       # TEST ONLY switch, never commit: reserve() turns it on
+         self.poll = select.poll()
+         self.poll.register(sys.stdin, select.POLLIN)
+ 
++    # TEST ONLY, never commit: commands are read into one buffer made once at
++    # startup, and parsed from it. On while /flash/t_buf.flag exists.
++    def reserve(self):
++        import os
++        try:
++            os.stat("/flash/t_buf.flag")
++        except OSError:
++            return
++        self.fixed = bytearray(FIXED)
++        self.view = memoryview(self.fixed)
++        self.small = bytearray(160)     # a file.chunk line without its data
++        self.one = bytearray(1)
++        self.fill = 0           # bytes held
++        self.skip = False       # inside a line that was too long
++        self._new_line()
++        print("# fixed command buffer: %d" % FIXED)
++
++    def _new_line(self):
++        self.quote = -1         # last quote in it
++        self.s = self.e = 0     # its longest quote-to-quote stretch
++        self.plain = True       # no backslash in it
++
++    def _pump_fixed(self, idle_ms, drain_ms):
++        """pump() on the fixed buffer: each line is handled as it completes."""
++        if not self.poll.poll(idle_ms):
++            return 0
++        deadline = time.ticks_add(time.ticks_ms(), drain_ms)
++        read = sys.stdin.buffer.readinto
++        one = self.one
++        n = 0
++        while True:
++            if read(one):
++                c = one[0]
++                if c == 10 or c == 13:
++                    if self.skip:
++                        self.skip = False
++                    else:
++                        n += self._line(self.fill)
++                    self.fill = 0
++                    self._new_line()
++                elif not self.skip:
++                    i = self.fill
++                    if i >= FIXED - 1:      # the newline counts too
++                        self.skip = True
++                        self.send({"type": "error", "code": "line_too_long", "max": FIXED})
++                    else:
++                        self.fixed[i] = c
++                        self.fill = i + 1
++                        if c == 34:
++                            if i - self.quote > self.e - self.s + 1 and self.quote >= 0:
++                                self.s = self.quote + 1
++                                self.e = i
++                            self.quote = i
++                        elif c == 92:
++                            self.plain = False
++            if self.poll.poll(0):
++                continue
++            if n:
++                break
++            if time.ticks_diff(deadline, time.ticks_ms()) <= 0:
++                break
++            self.poll.poll(2)
++        return n
++
++    def _parse(self, end):
++        """The command in fixed[0:end]. A file.chunk's data stays in the buffer."""
++        s = self.s
++        e = self.e
++        k = s + end - e         # length without the longest string
++        if self.plain and e - s > 64 and k <= len(self.small):
++            small = self.small
++            small[:s] = self.view[:s]
++            small[s:k] = self.view[e:end]
++            cmd = json.loads(memoryview(small)[:k])
++            if cmd.get("cmd") == "file.chunk" and cmd.get("data") == "":
++                cmd["data"] = self.view[s:e]
++                return cmd
++        return json.loads(self.view[:end])
++
++    def _line(self, end):
++        i = 0
++        while i < end and self.fixed[i] in (32, 9):
++            i += 1
++        if i == end or self.fixed[i] != 123:
++            return 0            # REPL echo / boot banner / debug line -- ignore
++        try:
++            cmd = self._parse(end)
++        except Exception:
++            self.send({"type": "error", "code": "bad_json"})
++            return 1
++        self._run(cmd)
++        return 1
++
++    def _run(self, cmd):
++        try:
++            self.on_command(cmd)
++        except Exception as e:
++            self.send({
++                "type": "error", "code": "cmd_failed",
++                "cmd": cmd.get("cmd"), "id": cmd.get("id"),
++                "msg": "%s: %s" % (type(e).__name__, e),
++            })
++
+     def send(self, obj):
+         try:
+             print(json.dumps(obj))
+@@ -51,6 +157,8 @@ def pump(self, idle_ms=20, drain_ms=40):
+         """Idle-wait on poll (zero CPU, returns the instant a byte lands),
+         then drain everything available in one pass. Returns the number of
+         complete command lines processed."""
++        if self.fixed is not None:
++            return self._pump_fixed(idle_ms, drain_ms)
+         if not self.poll.poll(idle_ms):
+             return 0
+         deadline = time.ticks_add(time.ticks_ms(), drain_ms)
+@@ -62,6 +170,9 @@ def pump(self, idle_ms=20, drain_ms=40):
+                 chars.append(c)
+                 if c == "\n":
+                     saw_nl = True
++                if self.cut and len(chars) >= self.cut:   # a long list needs 8 KB in one piece
++                    self.buf += "".join(chars)
++                    chars = []
+             if self.poll.poll(0):
+                 continue  # more bytes already queued -- keep draining
+             if saw_nl:

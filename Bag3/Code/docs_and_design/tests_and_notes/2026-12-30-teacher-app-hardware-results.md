@@ -4,7 +4,7 @@
 Questions for the planner are in [QUESTIONS.md](QUESTIONS.md).
 
 ## Status now
-- **Running:** the Dial test copy with one fixed 2,048-byte command buffer (behind a switch, not committed): checks on the Dial, the radio's block at startup with the switch on and off, then 15 rounds. The release test and job 3 wait. Job 4 is done.
+- **Running:** 6 normal rounds with memory readings at each step of the send (test-only commit `bc84aabe`, 2 files, allowed by the user). Then the usual 3 games and the Dial's original files go back. The release test and job 3 wait. Job 4 is done.
 - **Visit 3:** waits until the user is back at the desk.
 - **Questions:** none open.
 - **Dial:** test copy with fix 1 behind a switch and readings; the original files go back on before visit 3. It holds test games only.
@@ -44,6 +44,79 @@ Questions for the planner are in [QUESTIONS.md](QUESTIONS.md).
 | F5 Make tags | Partly | opens, waits for a card and cancels; no card used |
 | F6 Open Flasher | Pass | the button was revealed by script; nothing installed |
 | G window sizes | Pass with notes | 1280x720, 1440x900, and 1512x948 in place of 1920x1080, which does not fit the screen |
+
+## The fixed command space, and which change stops the first send
+**Trial code, not a fix.** The exact code is in [2026-12-30-dial-trial-code-NOT-A-FIX.txt](2026-12-30-dial-trial-code-NOT-A-FIX.txt), as a diff against `03220ead`. Commands are read into one 2,048-byte buffer made once at startup, after the radio has its memory, and file chunks are decoded inside it.
+
+**Result: with the command space on, 2 of 3 normal first sends reached no wand. In the 9 matching rounds without it, every device got the game.**
+
+### 12 normal rounds, one change at a time (final)
+3 of each, mixed order, the usual 3 games.
+- **a:** the settings and the build of the 10 rounds that delivered: 512-byte chunks, old list dropped before the rescan, 256-character change on, upload code loaded at the first upload, wands only.
+- **b:** a with 1,024-byte chunks, as the app sends them.
+- **c:** a with the fixed command space on. It exists only in the trial build, so c also carries that build's extra test code and a memory check after each chunk.
+- **d:** a with the stand-in display in the send.
+
+Different from the 10 earlier rounds in all four: leftover icons were removed and every device was checked as idle before each round. The Dial restarted after both.
+
+| Round | Type | "max free sz" at the start | Lowest | Just before the send | Block first used before the send | Largest block just before the send | After it | Got it | Refusals | Pass rule |
+|---|---|---|---|---|---|---|---|---|---|---|
+| N1 | **a** | 4,800 | 576 | 4,896 | never | 25,600 | 24,576 | yes / yes | 0 | pass |
+| N2 | **d** | 4,768 | 1,216 | 3,776 | never | 25,600 | 24,576 | yes / yes / yes | 0 | pass |
+| N3 | **b** | 4,432 | 576 | 3,056 | icon01 | 25,600 | 24,576 | yes / yes | 0 | **fail** |
+| N4 | **c** | 2,448 | 1,008 | 1,008 | never | 25,600 | 928 | no / no | 12 | **fail** |
+| N5 | **c** | 3,760 | 208 | 1,024 | never | 25,600 | 1,024 | yes / yes | 0 | pass |
+| N6 | **b** | 4,016 | 752 | 3,568 | chunks | 25,600 | 24,576 | yes / yes | 0 | **fail** |
+| N7 | **a** | 3,632 | 704 | 3,632 | never | 25,600 | 25,600 | yes / yes | 0 | pass |
+| N8 | **d** | 3,536 | 800 | 2,688 | never | 25,600 | 24,576 | yes / yes / yes | 0 | pass |
+| N9 | **d** | 3,248 | 976 | 2,944 | never | 25,600 | 24,576 | yes / yes / yes | 0 | pass |
+| N10 | **b** | 3,280 | 496 | 1,712 | chunks | 25,600 | 24,576 | yes / yes | 0 | **fail** |
+| N11 | **a** | 4,032 | 1,040 | 2,336 | never | 25,600 | 24,576 | yes / yes | 0 | pass |
+| N12 | **c** | 5,120 | 256 | 640 | never | 25,600 | 928 | no / no | 12 | **fail** |
+
+| Setting | Delivered to every device | Passed the pass rule |
+|---|---|---|
+| a | 3 of 3 | 3 of 3 |
+| b, 1,024-byte chunks | 3 of 3 | 0 of 3: the block was used during the upload |
+| c, command space | **1 of 3** | 1 of 3 |
+| d, display added | 3 of 3, with all 3 icons | 3 of 3 |
+
+- In the failed c rounds the block was whole just before the send, and Python held it afterwards. **So the block is lost during the send itself.** The step is not known yet; rounds with readings inside the send come next.
+- In a, b and d the block was also used at some point in or after the send, but was free again at the reading after it.
+- "max free sz" just before the send was 640 to 1,024 bytes in c and 1,712 to 4,896 in a, b and d. N5 delivered with 1,024 and N4 did not with 1,008, so that figure alone does not decide it.
+- c can't say whether the command space itself or the rest of the trial build does it.
+
+### The 15 planned rounds, stopped after 6 (partial)
+Trial build, command space on, old list dropped, 256-character change off, 1,024-byte chunks, both wands and the display in every send. Stopped on the user's order.
+
+| Round | Type | "max free sz" at the start | Lowest | Just before the send | Block first used before the send | Largest block just before the send | After it | Got it | Refusals | Pass rule |
+|---|---|---|---|---|---|---|---|---|---|---|
+| S1 | normal | 2,144 | 1,184 | 1,184 | never | 25,600 | 1,024 | no / no / no | 12 | **fail** |
+| S2 | 16 icons | 2,384 | 224 | 896 | never | 25,600 | 1,024 | no / no / no | 12 | **fail** |
+| S3 | normal + 1,700-character command | 1,856 | 608 | 992 | long | 25,600 | 1,024 | no / no / no | 12 | **fail** |
+| S4 | everything big | 2,352 | 96 | 608 | never | 25,600 | 1,024 | no / no / no | 12 | **fail** |
+| S5 | 12 tags | 2,368 | 288 | 512 | never | 25,600 | 1,024 | no / no / no | 12 | **fail** |
+| S6 | normal + 1,700-character command | 2,448 | 464 | 1,024 | long | 25,600 | 25,600 | yes / yes / yes | 0 | **fail** |
+
+- S1 to S5 reached no device. S6 reached all three and fails only the pass rule.
+- The upload never used the block in these 6 rounds. The 1,700-character command still did, 2 of 2, with the command space on.
+- The Dial kept the file and chunk of the first use during the upload: "never" in all 6. The planned take-out rounds were not run.
+
+### Checks of the command space on the Dial (final)
+- Partial lines, two commands in one read, noise, bad JSON, `line_too_long` at 2,048 bytes, files in 1 to 1,024-byte chunks, bad base64 and Ctrl-C in the middle of a line: all as before.
+- The radio's largest block at startup, 3 restarts each: 25,600 bytes with it on and with it off.
+- "max free sz" at startup: 2,224 to 2,256 with it on, 4,656 to 4,688 with it off, 5,872 to 5,904 with the build before it. Earlier the same day the same moment read about 11,800 in most rounds. That part is not explained.
+
+### Changes so far
+| Change | With it | Without it | What the tests support |
+|---|---|---|---|
+| Fixed command space | delivered 1 of 3 | delivered 9 of 9 (a, b, d) | remove |
+| 512-byte chunks in place of 1,024 | delivered 3 of 3, pass rule 3 of 3 | delivered 3 of 3, pass rule 0 of 3 | keeps the block unused during the upload; no difference in delivery with 3 games |
+| Old list dropped before the rescan | 22 games: passed 7 of 7 | 22 games: passed 2 of 10 | helps with 22 games; not taken out with 3 games |
+| 256-character change | on in every a, b and d round | not tested on its own with 3 games | not proven |
+| Upload code loaded at startup | passed 4 of 5 | passed 5 of 5 | remove |
+
+**Disproven, or not supported:** that only the number of games matters and not the length of a command; that smaller chunks are enough with 22 games (0 of 6); that loading the upload code at startup helps; that the fixed command space keeps the block free for the send; that adding the display breaks the send (3 of 3 delivered).
 
 ## Complete games with 3 games on the Dial, and the worst case
 The Dial is limited to 3 games from here on. Each round: restart, 3 games on the Dial, `games.delete` one, upload a complete new game (wand, tags, display, icons, Splat, in the app's order), `games.rescan`, first send to both wands. 512-byte chunks, fix 1 and the 256-character change on. Pass = both wands got it, no refusal, and the big area was never used before the send.
