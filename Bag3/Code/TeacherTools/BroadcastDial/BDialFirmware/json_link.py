@@ -55,6 +55,7 @@ class JsonLink:
             return 0
         deadline = time.ticks_add(time.ticks_ms(), drain_ms)
         chars = []
+        parts = []
         saw_nl = False
         while True:
             c = sys.stdin.read(1)
@@ -62,6 +63,9 @@ class JsonLink:
                 chars.append(c)
                 if c == "\n":
                     saw_nl = True
+                if len(chars) == 64:    # one list for a long line needs 1 KB or more in one piece
+                    parts.append("".join(chars))
+                    chars = []
             if self.poll.poll(0):
                 continue  # more bytes already queued -- keep draining
             if saw_nl:
@@ -69,8 +73,9 @@ class JsonLink:
             if time.ticks_diff(deadline, time.ticks_ms()) <= 0:
                 break  # bounded wait, so pump() always returns promptly
             self.poll.poll(2)  # brief wait for the next paced chunk
-        if chars:
-            self.buf += "".join(chars)
+        if chars or parts:
+            parts.append("".join(chars))
+            self.buf += "".join(parts)
         if len(self.buf) > MAX_LINE and self.buf.find("\n") < 0:
             self.buf = ""
             self.overflow = True  # drop the tail of the oversized line too
