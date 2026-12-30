@@ -4,7 +4,7 @@
 Questions for the planner are in [QUESTIONS.md](QUESTIONS.md).
 
 ## Status now
-- **Running:** nothing. Step 2 is done and did not fully hold; waiting for a decision on the next test. Upload, class-size and control rounds, the release test and job 3 wait. Job 4 is done.
+- **Running:** nothing. Chunk sizes and the cost of `file.begin` are measured; waiting for instructions. Upload fixes, class-size and control rounds, the release test and job 3 wait. Job 4 is done.
 - **Visit 3:** waits until the user is back at the desk.
 - **Questions:** none open.
 - **Dial:** test copy with fix 1 behind a switch and readings; the original files go back on before visit 3. It holds test games only.
@@ -44,6 +44,54 @@ Questions for the planner are in [QUESTIONS.md](QUESTIONS.md).
 | F5 Make tags | Partly | opens, waits for a card and cancels; no card used |
 | F6 Open Flasher | Pass | the button was revealed by script; nothing installed |
 | G window sizes | Pass with notes | 1280x720, 1440x900, and 1512x948 in place of 1920x1080, which does not fit the screen |
+
+## Smaller upload chunks, and what `file.begin` costs
+A new 3,720-byte game in each round, typed upload, one restart per round, sent to both wands. Pass = both wands got it, no refusal, and the big area was never used from `file.begin` to the send. The 22-game rounds were stopped after 6, on the user's instruction. The 27-game rounds and the 25-address send were not run.
+
+**With 22 games no chunk size passed. With 3 games, both changes and 512-byte chunks passed 3 of 3.**
+
+| Round | Games | Chunk bytes | Changes on | "max free sz" at the start | after `file.begin` | Big area, least ever free | Free at the send | Refusals | Wand 1 / 2 got it | Result |
+|---|---|---|---|---|---|---|---|---|---|---|
+| C22.1 | 22 | 512 | fix 1 + 256-character | 2,432 | 624 | 104 | 152 | 12 | no / no | fail |
+| C22.2 | 22 | 1024 | none | 2,528 | 784 | 104 | 152 | 12 | no / no | fail |
+| C22.3 | 22 | 256 | fix 1 + 256-character | 2,320 | 416 | 276 | 300 | 0 | yes / yes | fail |
+| C22.4 | 22 | 1024 | fix 1 + 256-character | 2,320 | 896 | 112 | 160 | 12 | no / no | fail |
+| C22.5 | 22 | 512 | fix 1 + 256-character | 2,480 | 320 | 112 | 160 | 12 | no / no | fail |
+| C22.6 | 22 | 256 | fix 1 + 256-character | 2,384 | 480 | 280 | 308 | 1 | no / yes | fail |
+| C3.1 | 3 | 1024 | none | 12,400 | 3,136 | 112 | 25,764 | 0 | yes / yes | fail |
+| C3.2 | 3 | 512 | fix 1 + 256-character | 12,336 | 3,616 | 25,624 | 25,764 | 0 | yes / yes | **pass** |
+| C3.3 | 3 | 512 | fix 1 + 256-character | 12,352 | 3,440 | 25,624 | 25,764 | 0 | yes / yes | **pass** |
+| C3.4 | 3 | 1024 | none | 12,208 | 3,808 | 108 | 25,764 | 0 | yes / yes | fail |
+| C3.5 | 3 | 1024 | none | 12,352 | 5,120 | 112 | 160 | 0 | yes / yes | fail |
+| C3.6 | 3 | 512 | fix 1 + 256-character | 12,352 | 3,488 | 25,624 | 25,764 | 0 | yes / yes | **pass** |
+
+- In every failed round the block was first used while the chunks came in, not in `file.begin` and not in the rescan.
+- With 22 games Python kept the block through the send every time. With 3 games and no changes it was used in all 3 rounds, but it was free again before the send in two of them, and all three sends arrived with no refusal.
+- 256-byte chunks with 22 games: one send arrived with no refusal. In the other, the radio refused the Dial's first message to wand 1, so wand 1 logged no pull at all.
+- 512-byte chunks without the changes were not tested, so the pass with 3 games can't be credited to one of them.
+
+**What `file.begin` costs.** Restart, read, `file.begin`, read, `file.abort`, read, `gc.collect`, read. No chunk is sent.
+
+| Games | How | Free: start | `file.begin` | `file.abort` | `gc.collect` | Largest piece: start | `file.begin` | `file.abort` | `gc.collect` |
+|---|---|---|---|---|---|---|---|---|---|
+| 22 | as asked | 8,944 | 560 | 3,536 | 5,328 | 3,648 | 544 | 1,296 | 1,024 |
+| 22 | as asked | 8,816 | 6,624 | 2,672 | 5,280 | 3,776 | 1,040 | 1,040 | 1,040 |
+| 22 | as asked | 7,840 | 2,464 | 4,880 | 5,328 | 3,760 | 336 | 1,600 | 768 |
+| 22 | memory cleared first | 8,992 | 2,336 | 4,816 | 5,168 | 3,744 | 992 | 1,696 | 1,600 |
+| 22 | memory cleared first | 9,008 | 2,368 | 4,832 | 5,296 | 3,568 | 1,008 | 1,696 | 1,712 |
+| 22 | memory cleared first | 8,992 | 2,432 | 4,976 | 5,248 | 3,536 | 992 | 1,712 | 1,776 |
+| 3 | as asked | 16,064 | 7,424 | 13,184 | 12,416 | 13,952 | 7,408 | 4,736 | 4,736 |
+| 3 | as asked | 15,952 | 6,736 | 13,072 | 12,384 | 13,936 | 6,720 | 4,032 | 4,048 |
+| 3 | as asked | 15,856 | 6,176 | 12,080 | 12,544 | 14,032 | 6,160 | 3,952 | 7,376 |
+| 3 | memory cleared first | 16,128 | 9,584 | 5,552 | 12,464 | 13,808 | 5,568 | 5,456 | 4,160 |
+| 3 | memory cleared first | 16,128 | 9,584 | 5,552 | 12,464 | 13,840 | 5,584 | 5,472 | 4,160 |
+| 3 | memory cleared first | 16,128 | 9,584 | 5,552 | 12,464 | 13,840 | 5,600 | 5,488 | 4,160 |
+
+- **With memory cleared first, the clean comparison, `file.begin` uses about 6,600 bytes and about 2,900 come back. About 3,700 stay in use,** with 22 games and with 3.
+- A second `file.begin` in the same restart leaves nothing more in use, so it is a one-time cost. It fits the upload code, which loads at the first `file.begin`.
+- **The largest free piece does not come back:** from 3,536 to 3,776 bytes at the start to 768 to 1,776 after `gc.collect` with 22 games; from about 13,900 to between 4,048 and 7,376 with 3 games.
+- At the start, with memory cleared, there are about 7,100 bytes less free with 22 games than with 3. That is about 375 bytes per game.
+- `file.begin` and `file.abort` never touched the big area.
 
 ## What else uses up the block: uploads and long commands
 **An upload does it by itself.** Largest free block after each step, with no send:
