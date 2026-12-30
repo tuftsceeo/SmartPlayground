@@ -46,15 +46,33 @@ Questions for the planner are in [QUESTIONS.md](QUESTIONS.md).
 | G window sizes | Pass with notes | 1280x720, 1440x900, and 1512x948 in place of 1920x1080, which does not fit the screen |
 
 ## Job 1: the first send after a restart (typed commands, 22 games on the Dial)
-Status: **still running** (12 of 20 comparison rounds and 0 of 5 upload rounds are in, 12:36 PM). A round passes only if both wands' own logs show the game and the Dial logs no refusal.
+Status: comparison stopped early at 14 of 20 rounds, on the user's instruction; the upload rounds follow. A round passes only if both wands' own logs show the game and the Dial logs no refusal.
 
 - Step 3, no rescan: **3 of 3 passed.**
 - Step 3, rescan: **0 of 3 passed.**
-- Step 4, rescan, fix 1 on: **6 of 6 passed.**
-- Step 4, rescan: **1 of 6 passed.**
+- Step 4, rescan, fix 1 on: **7 of 7 passed.**
+- Step 4, rescan: **2 of 7 passed.**
 
 - **The rescan shrinks the largest free block.** Read inside the rescan command: largest free block 25,600 when it starts, 7,680 when it ends, in every round without the fix. With fix 1 it stays at 25,600.
-- **A small block does not fail every time.** Round 4.12 had no fix and passed with 0 refusals, with the same readings as failed rounds (largest block 7,680, total free radio memory 8,376). So these readings do not fully predict a failure, and a pass without the fix can be luck. Entry 4's tests look at the cause.
+- **A small block does not fail every time.** The first 8 rounds with a rescan and no fix all failed; the last two (4.12 and 4.14) passed with the same largest block, 7,680. So passes with the fix after that point prove less.
+
+**What differed between rounds 4.10 (failed) and 4.12 (passed).** From the logs, no cause chosen:
+
+| | 4.10, failed | 4.12, passed | In the other rounds without the fix |
+|---|---|---|---|
+| Restart of the Dial | typed command, hard | the same | the same |
+| Restart to rescan / to send | 28 s / 37 s | 28 s / 35 s | failed at 34, 35, 35, 35 and 39, 39, 39 s; 4.14 passed at 36 s |
+| Rescan command took | 4 s | 2 s | failed at 2 s seven times; 4.14 passed at 3 s |
+| Wands since their last restart | 2.96 h | 3.00 h | 2.73 to 2.93 h failed; 4.14 passed at 3.02 h |
+| Wand 1's reader went to sleep before the send | 7 s | 5 s | 5 to 10 s failed; 4.14 passed at 6 s |
+| Game | same file, 620 bytes, 3 pieces | the same | the same |
+| Python's free memory: start, before, after, ready, send | 33,520 / 29,488 / 30,848 / 43,696 / 31,520 | 32,864 / 28,832 / 30,672 / 43,616 / 31,488 | 4.14 passed with 37,280 at the send, more than any failed round (30,976 to 34,048) |
+| Radio-side free memory at the send | 8,376 | 8,376 | 8,400 failed six times, 8,376 failed once; 4.14 passed with 9,416 |
+| Largest block at the send | 7,680 | 7,680 | 7,680 every time; 4.14 started with 24,576 instead of 25,600 |
+| My script, commands and log lines | same running program | the same | the same script in all of them |
+| Laptop | no command of mine found at that time | writing this report (saved to Git 10 s after the send) | not recorded for every round |
+
+- **Not in the logs:** each memory area on its own (only the total and the largest were recorded; every reading from now on records each area), and other devices on the air. The wands and the Dial logged only each other. The stand-in display was on its charger, and it has no log.
 - **An upload may take the block too.** In five earlier rounds with an upload of a held game (620 bytes) and no fix, the block was already 7,680 *before* the rescan began. Two of them were read in full and failed with 12 refusals. The upload rounds (step 5) and entry 4's readings test this.
 - No `.py` sits beside an `.mpy` of the same name in `/flash`.
 - One set of step 3 rounds was thrown away and run again: my own menu check built a large string before the rescan and used up the block by itself.
@@ -80,6 +98,8 @@ Status: **still running** (12 of 20 comparison rounds and 0 of 5 upload rounds a
 | 4.10 | rescan | 183,872 | 7,680 | 12 | no | no | 34.6 |
 | 4.11 | rescan, fix 1 on | 158,912 | 25,600 | 0 | yes | yes | 4.6 |
 | 4.12 | rescan | 183,872 | 7,680 | 0 | yes | yes | 4.7 |
+| 4.13 | rescan, fix 1 on | 158,912 | 25,600 | 0 | yes | yes | 5.4 |
+| 4.14 | rescan | 182,848 | 7,680 | 0 | yes | yes | 4.7 |
 
 ## Why the first send fails
 - It goes with `games.rescan`, which the app sends after every upload. With a rescan before the first send, 6 of 8 starts failed. Without one, 0 of 3 failed.
