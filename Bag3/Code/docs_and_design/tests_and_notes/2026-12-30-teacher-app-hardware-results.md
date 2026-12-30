@@ -4,7 +4,7 @@
 Questions for the planner are in [QUESTIONS.md](QUESTIONS.md).
 
 ## Status now
-- **Running:** finding which command length drops the Dial's largest memory block, then the 256-character change, then the same with 3 games. Upload, class-size and control rounds wait. Job 4 is done.
+- **Running:** nothing. Step 2 is done and did not fully hold; waiting for a decision on the next test. Upload, class-size and control rounds, the release test and job 3 wait. Job 4 is done.
 - **Visit 3:** waits until the user is back at the desk.
 - **Questions:** none open.
 - **Dial:** test copy with fix 1 behind a switch and readings; the original files go back on before visit 3. It holds test games only.
@@ -83,21 +83,23 @@ Questions for the planner are in [QUESTIONS.md](QUESTIONS.md).
 
 One restart per round. The areas and `mem_info()` are read once before and once after. A round counts as "used" when the least-ever-free figure fell during the command.
 
-| Command length | Used the block, 3 games | 22 games | 27 games |
-|---|---|---|---|
-| no command | - | 0 of 3 | 0 of 3 |
-| no padding | 0 of 3 | 0 of 3 | 0 of 3 |
-| 100 | - | 0 of 3 | - |
-| 200 | - | 0 of 3 | - |
-| 300 | 0 of 3 | 0 of 3 | - |
-| 450 | 0 of 3 | 0 of 3 | 3 of 3 |
-| 500 | - | 0 of 3 | - |
-| 520 | 0 of 3 | 3 of 3 | - |
-| 1100 | - | 3 of 3 | 3 of 3 |
+| Command length | Used the block, 3 games | 22 games | 27 games | 22 games, 256-character change |
+|---|---|---|---|---|
+| no command | - | 0 of 3 | 0 of 3 | - |
+| no padding | 0 of 3 | 0 of 3 | 0 of 3 | 0 of 3 |
+| 100 | - | 0 of 3 | - | - |
+| 200 | - | 0 of 3 | - | - |
+| 300 | 0 of 3 | 0 of 3 | - | - |
+| 450 | 0 of 3 | 0 of 3 | 3 of 3 | 0 of 3 |
+| 500 | - | 0 of 3 | - | - |
+| 520 | 0 of 3 | 3 of 3 | - | 0 of 3 |
+| 1100 | - | 3 of 3 | 3 of 3 | 1 of 3 |
 
 - **With 22 games the limit is between 500 and 520 characters,** as the plan expected (513).
 - **Which starting "max free sz" goes with a drop:** the list that holds the command doubles, and needs 2,048 bytes in one piece from 257 characters, 4,096 from 513 and 8,192 from 1,025. The block was used when that need was larger than "max free sz", and not otherwise. This fits 45 of 45 rounds that sent a command with the original file.
 - With 27 games the largest free piece is under 2,048 bytes, so 450 characters is already too long. With 3 games it is over 14,000, and 520 characters does no harm.
+- **Step 2, the 256-character change: better, not enough.** It fixed 520 characters (0 of 3, from 3 of 3), but 1,100 characters still used the block in 1 of 3 rounds. That round started with a "max free sz" of 3,280 bytes, more than the 1,024 the list now needs, so the list is not the only thing that needs room. The finished line is also copied several times while it is put together and read, each copy up to 1,100 bytes. That is a possible reason, not tested.
+- The plan expected no use at any length, so the upload, class-size and control rounds have not been started.
 - Python sometimes gives the block back and sometimes keeps it. It was kept in step 1's nine rounds and in all six upload rounds. Why is not tested.
 
 | Round | Games | Command length | One piece needed | "max free sz" at the start | Big area, least ever free, before | after | Used | Free 2 s later |
@@ -153,6 +155,18 @@ One restart per round. The areas and `mem_info()` are read once before and once 
 | N49 | 27 | 1100 | 8,192 | 1,008 | 25,808 | 388 | **yes** | 25,992 |
 | N50 | 27 | 450 | 2,048 | 1,472 | 1,188 | 388 | **yes** | 25,992 |
 | N51 | 27 | no padding | 128 | 720 | 25,808 | 25,808 | no | 25,992 |
+| N52 | 22, with the change | 520 | 1,024 | 2,688 | 25,808 | 25,808 | no | 25,992 |
+| N53 | 22, with the change | no padding | 128 | 2,688 | 25,808 | 25,808 | no | 25,992 |
+| N54 | 22, with the change | 1100 | 1,024 | 3,360 | 25,808 | 25,808 | no | 25,992 |
+| N55 | 22, with the change | 450 | 1,024 | 3,120 | 25,796 | 25,796 | no | 25,980 |
+| N56 | 22, with the change | no padding | 128 | 2,896 | 25,808 | 25,808 | no | 25,992 |
+| N57 | 22, with the change | 1100 | 1,024 | 3,280 | 25,808 | 388 | **yes** | 25,992 |
+| N58 | 22, with the change | 450 | 1,024 | 3,024 | 25,808 | 25,808 | no | 25,992 |
+| N59 | 22, with the change | 520 | 1,024 | 3,264 | 25,808 | 25,808 | no | 25,992 |
+| N60 | 22, with the change | 1100 | 1,024 | 2,768 | 25,808 | 25,808 | no | 25,992 |
+| N61 | 22, with the change | 520 | 1,024 | 2,688 | 25,808 | 25,808 | no | 25,992 |
+| N62 | 22, with the change | no padding | 128 | 3,344 | 25,808 | 25,808 | no | 25,992 |
+| N63 | 22, with the change | 450 | 1,024 | 3,152 | 25,808 | 25,808 | no | 25,992 |
 
 ## Job 1: the first send after a restart (typed commands, 22 games on the Dial)
 Status: comparison stopped early at 14 of 20 rounds, on the user's instruction; the upload rounds follow. A round passes only if both wands' own logs show the game and the Dial logs no refusal.
