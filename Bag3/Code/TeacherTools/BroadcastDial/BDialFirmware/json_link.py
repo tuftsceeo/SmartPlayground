@@ -34,6 +34,7 @@ class JsonLink:
         self.debug = debug
         self.buf = ""
         self.overflow = False
+        self.cut = 0            # TEST ONLY switch, never commit: 256 = job 2 change on
         self.poll = select.poll()
         self.poll.register(sys.stdin, select.POLLIN)
 
@@ -62,6 +63,9 @@ class JsonLink:
                 chars.append(c)
                 if c == "\n":
                     saw_nl = True
+                if self.cut and len(chars) >= self.cut:   # a long list needs 8 KB in one piece
+                    self.buf += "".join(chars)
+                    chars = []
             if self.poll.poll(0):
                 continue  # more bytes already queued -- keep draining
             if saw_nl:

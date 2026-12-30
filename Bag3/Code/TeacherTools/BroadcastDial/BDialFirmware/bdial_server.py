@@ -168,6 +168,17 @@ class BdialServer:
             "tags.write": self.do_tags,
             "tags.cancel": self.do_tags,
         }
+        self.handlers["t.fix"] = self._t_set      # TEST ONLY, never commit
+        self.handlers["t.menu"] = self._t_menu
+        self.handlers["t.mem"] = self._t_say
+        self.handlers["t.eat"] = self._t_eat
+        self.handlers["t.screen"] = self._t_screen
+        self.handlers["t.read"] = self._t_read
+        self.handlers["t.early"] = self._t_set_early
+        self._t_early = False
+        self.handlers["t.nop"] = self._t_nop
+        self._t_keep = None
+        self._t_fix = False
         self._tags = None       # tag_cmds.TagCmds, built on the first tags.* cmd
         self._upload = None     # game_upload.Upload, built on the first file.* cmd
 
@@ -423,7 +434,79 @@ class BdialServer:
     # After file.*: rescan /flash/games as at boot, without a reset, so the
     # radio stays up and pull counts survive. "active" picks the game just sent
     # (a re-sent game is not new to the index, so the scan alone keeps the old one).
+    def _t_mem(self, at):       # TEST ONLY, never commit
+        import esp32
+        h = esp32.idf_heap_info(esp32.HEAP_DATA)
+        print("# TMEM %s free=%d heap=%d idf=%d big=%d" % (
+            at, gc.mem_free(), gc.mem_free() + gc.mem_alloc(), sum([r[1] for r in h]), max([r[2] for r in h])), end="")
+        for r in h:             # each area: total/free/largest/least free ever
+            print(" %d/%d/%d/%d" % tuple(r), end="")
+        print()
+
+    def _t_read(self, cmd, rid):    # mem_info first: it allocates nothing
+        import micropython, esp32
+        micropython.mem_info()
+        print("# AREAS", esp32.idf_heap_info(esp32.HEAP_DATA))
+
+    def _t_set_early(self, cmd, rid):   # takes effect at the next restart
+        if cmd.get("on"):
+            open("/flash/t_early.flag", "w").close()
+        else:
+            try:
+                os.remove("/flash/t_early.flag")
+            except OSError:
+                pass
+        self.link.send({"type": "ok", "id": rid, "cmd": "t.early", "on": bool(cmd.get("on"))})
+
+    def _t_nop(self, cmd, rid):
+        pass
+
+    def _t_set(self, cmd, rid):
+        self._t_fix = bool(cmd.get("on"))
+        self.link.cut = cmd.get("cut") or 0
+        self.link.send({"type": "ok", "id": rid, "cmd": "t.fix", "on": self._t_fix, "cut": self.link.cut, "early": self._t_early, "loaded": self._upload is not None})
+
+    def _t_say(self, cmd, rid):
+        self._t_mem(cmd.get("at"))
+        self.link.send({"type": "ok", "id": rid, "cmd": "t.mem"})
+
+    def _t_eat(self, cmd, rid):
+        """Take n bytes in 64-byte pieces, let them go; keep the last piece, or clear memory."""
+        n = cmd.get("n") // 64
+        got = [None] * n
+        i = 0
+        err = None
+        try:
+            while i < n:
+                got[i] = bytearray(64)
+                i += 1
+        except MemoryError as e:
+            err = str(e)
+        if cmd.get("keep"):
+            self._t_keep = got[i - 1]
+        got = None
+        if not cmd.get("keep"):
+            gc.collect()
+            gc.collect()
+        self.link.send({"type": "ok", "id": rid, "cmd": "t.eat", "took": i * 64, "err": err})
+
+    def _t_screen(self, cmd, rid):
+        if cmd.get("to") == "text":
+            self.st.go_text()
+        else:
+            self.st.go_home()
+        self.link.send({"type": "ok", "id": rid, "cmd": "t.screen", "mode": self.st.mode})
+
+    def _t_menu(self, cmd, rid):
+        import hashlib, binascii
+        g = self.st.groups
+        self.link.send({"type": "menu", "id": rid, "n": len(g), "same": g is self._groups,
+                        "rows": sum([len(x[1]) for x in g]), "slugs": len(self._group_slugs),
+                        "sha": binascii.hexlify(hashlib.sha256(repr(g).encode()).digest()).decode()[:16],
+                        "mode": self.st.mode, "active": self._active, "pulls": self._pulls})
+
     def do_games_rescan(self, cmd, rid):
+        self._t_mem("before")
         if self.code.sender is not None:
             self.code.sender._digest = (None, None, None)
         want = cmd.get("active")
@@ -432,6 +515,13 @@ class BdialServer:
                 want = want[:-len(suf) + 3]
         if want and self._upload is not None:
             self._upload.prune(want)
+        if self._t_fix:             # change (a): free the old list before the new one is built
+            self._index = {}        # _boot_scan_games reads it back from index.json
+            if self.st is None or self.st.serving():
+                self._groups = []
+                if self.st is not None:
+                    self.st.groups = []
+            gc.collect()
         self._boot_scan_games(reload=False)
         if want and want in self._index:
             self._set_active(want)
@@ -444,6 +534,9 @@ class BdialServer:
         self._rescan_pending = True
         if self.st is None or self.st.serving():
             self._apply_rescan()
+        if self._t_fix:
+            gc.collect()
+        self._t_mem("after")
 
     def _apply_rescan(self):
         self._rescan_pending = False
@@ -882,6 +975,7 @@ class BdialServer:
         replace = cmd.get("replace")
         if not (isinstance(replace, (str, dict)) and replace):
             replace = None      # str: one game for all; dict: {mac: game}
+        self._t_mem("send")
         fl.distribute(self.code.mgr, slug, macs, replace)
         self.link.send({"type": "ok", "id": rid, "cmd": "fleet.distribute",
                         "slug": slug, "total": len(macs)})
@@ -967,6 +1061,14 @@ class BdialServer:
             prewarm()
         except Exception as e:
             print("# radio prewarm failed: %s" % str(e))
+        try:                    # TEST ONLY switch, never commit: a file, so it survives a restart
+            os.stat("/flash/t_early.flag")
+            self._t_early = True
+        except OSError:
+            pass
+        if self._t_early:
+            from game_upload import Upload
+            self._upload = Upload()
 
         import card_writer
         from dial_input import DialInput
