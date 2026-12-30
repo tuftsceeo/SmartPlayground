@@ -1,11 +1,12 @@
 # Splat Bar bench results (2026-12-29): how many Splats one C6 holds, and a wand's Start near a busy bar
 
-- **10 pretend and 2 real Splats:** all 12 stayed connected for 60 s, in one run.
+- **10 pretend and 2 real Splats:** all 12 stayed connected for one hour, in one run, and for 60 s in an earlier one. Neither real Splat dropped.
+- **10 pretend Splats, 5-minute holds:** 13 of 24 holds reached all 10, for 64 minutes in total. Splats dropped in 2 of those 13 (6 single drops). The other 11 stopped early because a Splat dropped while others were still joining.
 - **12 pretend Splats:** all 12 connected in 10 of 10 runs. Splats dropped in 4 of the 10. There were 10 drops, all pretend Splats, and each was back within 5 s.
-- **10 and 11 pretend Splats:** none dropped in one run of 150 s each.
+- **10 and 11 pretend Splats, earlier run:** none dropped in 150 s each.
 - **5 and 8 pretend Splats:** none dropped in 3 of 3 runs of 60 s.
 - **Presses:** no press message from a pretend Splat was missing in any run. Real Splats do not number their messages, so the script cannot tell whether one is missing.
-- **A wand's Start near a busy bar:** with 7 messages a second, the wand's game started after about 14.5 s, against 0.7 s with none. Every game started.
+- **A wand's Start near a busy bar:** with 7 messages a second, the wand's game started after about 14.5 s, against 0.7 s with none. Every game started in these two runs.
 
 The pretend Splat program has not been checked against real Splats, so the pretend results may not carry over to them.
 
@@ -107,8 +108,82 @@ One spare C6 (port 3101) sent as many messages as a busy bar, and then the Start
 
 The script's limits are no Start lost, the slowest under 5 s, and a typical Start at most 1 s slower than with no messages. 1 and 2 messages a second were within them; 4 and 7 were not. `START_DELAY.md` takes 7 messages a second as a bar with three busy groups.
 
+## Evening runs: one hour with real Splats, and 10 pretend Splats
+
+The bench script was `link_limit.py` from commit `6e80b0d8`, run through test scripts that are not in the repo. They add a line to the log for each connection that ends, with the time since each Splat was last heard. The wand from port 1101 was now in port 11201, on a USB hub. All three wands ran the 12-connection firmware.
+
+**The 0.5 s rule:** a Splat counts as quiet only if it had been silent at least 0.5 s longer than the bar's Bluetooth had been refusing commands.
+
+### 10 pretend and 2 real Splats for one hour
+
+The bar was 3101; 101 and 11201 each acted as 5 pretend Splats.
+
+| | Result |
+|---|---|
+| Hold with all 12 | 3,600 s |
+| Real Splats dropped | 0 of 2 |
+| Pretend Splats dropped | 0 of 10 |
+| Commands refused | 0 |
+| Longest silence from a real Splat | 0.4 s |
+| Slowest press message to game, pretend Splats | 89 ms |
+
+This was the third try. The first stopped when pretend Splats dropped while the 9th was joining. The second stopped because no real Splat was switched on. The laptop was moved about 27 minutes into the hour.
+
+### Known cause
+
+One pretending board was restarted on purpose. The log showed 6 ended connections, all on that board.
+
+### 10 pretend Splats in 5-minute holds
+
+90 minutes, with each wand taking a turn as the bar. Of the 13 holds that reached all 10, the bar was 3101 in 6, 11201 in 4 and 101 in 3.
+
+**Drops with all 10 joined:** 3 moments, 6 single drops, in 64 minutes. The bar was 3101 each time, and every Splat was a pretend one on 11201.
+
+| Hold | After last join | Splat (gone for) | Quiet by the 0.5 s rule |
+|---|---|---|---|
+| 13 | 2.7 s | 9 (2.7 s), 3 (1.8 s) | 11201: 3, 7, 9, 10; 101: 1, 2, 5, 8 |
+| 16 | 10.9 s | 10 (4.3 s), 9 (2.7 s) | 11201: 3, 8, 9, 10; 101: 2, 5, 6 |
+| 16 | 34.9 s | 3 (2.8 s), 10 (4.3 s) | 11201: 3, 7, 8, 10; 101: 1, 2, 4, 5, 6 |
+
+### Drops while Splats were still joining, counted apart
+
+12 moments with 22 single drops: 11 in the 5-minute holds and 1 in the first try with real Splats. All were pretend Splats. Two more connections, marked †, ended before the Splat had finished joining. "–" means not back before the hold stopped.
+
+| Hold | Bar | Port that dropped | After last join | Splat (gone for) | Quiet by the 0.5 s rule |
+|---|---|---|---|---|---|
+| Real, first try | 3101 | 101 | 6.6 s | 9 (–), 2 (–) | 101: 1, 2, 9; 11201: 3, 4, 7 |
+| 1 | 3101 | 11201 | 9.6 s | 8† (–), 1 (1.0 s) | 11201: 1 |
+| 2 | 101 | 3101 | 6.0 s | 4 (–), 7 (–) | 3101: 1, 4, 7 |
+| 4 | 3101 | 101 | 0.7 s | 7 (2.7 s), 5 (1.7 s) | 101: 2, 5, 7 |
+| 5 | 101 | 3101 | 5.7 s | 7 (–), 8 (–) | 3101: 3, 7, 8; 11201: 1, 4 |
+| 6 | 11201 | 3101 | 5.1 s | 7 (–), 1 (1.0 s) | 3101: 1, 7; 101: 2, 3, 5, 6 |
+| 9 | 11201 | 3101 | 3.7 s | 3 (1.7 s), 1 (0.9 s) | 3101: 1, 3; 101: 2 |
+| 11 | 101 | 3101 | 1.5 s | 3 (1.5 s), 4 (2.4 s) | 3101: 2, 3, 4, 6; 11201: 1, 7 |
+| 17 | 101 | 11201 | 5.2 s | 6 (–), 4 (0.9 s) | 11201: 4, 6, 7; 3101: 2, 3 |
+| 18 | 11201 | 101 | 6.5 s | 1 (1.6 s), 5 (2.4 s) | 101: 1, 5; 3101: 4 |
+| 21 | 11201 | 101 | 10.1 s | 8† (–), 6 (1.0 s) | 101: 6 |
+| 23 | 101 | 11201 | 4.4 s | 6 (–), 4 (1.6 s) | 11201: 2, 4, 6, 7 |
+
+In both tables, the quiet list combines the log lines of all connections that ended in that moment. Apart from the two marked †, every Splat that dropped had last been heard 2.5 to 2.8 s earlier.
+
+## Seconds since each Splat was last heard, runs 1 to 10
+
+Worked out from the logs of the 12-Splat runs above. A range means the log cannot narrow it further. Bold Splats dropped. All are pretend.
+
+| Run, time after the 12th joined | Port 101 (runs 1, 4, 5) or 3101 (run 9) | Port 1101 | Quiet by the 0.5 s rule |
+|---|---|---|---|
+| 1, 33.5 s | 2: 0.7; 5: 0.9–1.3; 6: 0.0; **7: 2.5–3.3**; 9: 1.0–1.2; **11: 2.5–3.3** | 1: 0.0; 3: 0.8; 4: 1.0; 8: 0.9–1.3; 10: 0.5; 12: 0.0 | 7, 11 |
+| 4, 22.6 s | **3: 2.5–3.3**; 6: 0.9–1.3; 9: 0.6; **10: 2.7–3.3**; 11: 0.7–1.3; 12: 0.7–0.9 | 1: 1.2–1.3; 2: 1.2–1.3; 4: 1.0–1.3; 5: 0.8–0.9; 7: 0.9–1.3; 8: 0.9 | 3, 10 |
+| 5, 222.7 s | 2: 0.9–1.0; 6: 0.9–1.0; 9: 0.8–1.0; 10: 2.6–3.0; **11: 2.6–3.0**; 12: 0.6–1.0 | 1: 0.9; 3: 0.9; 4: 0.4; 5: 0.9–1.0; 7: 0.9–1.0; 8: 0.4 | 10, 11 |
+| 9, 85.2 s | 1: 0.6; 6: 1.1–1.2; **9: 2.5–3.2**; **10: 2.6–2.8**; 11: 0.8; 12: 0.8–1.2 | 2: 1.1–1.2; 3: 0.8; 4: 1.1–1.2; 5: 1.1–1.2; 7: 0.7; 8: 1.1–1.2 | 9, 10 |
+| 9, 241.8 s | **1: 2.5**; 6: 1.1; **9: 2.5–2.8**; 10: 1.0; 11: 0.9; 12: 1.3 | 2: 0.9; 3: 1.3–1.4; 4: 0.9; 5: 1.4–1.8; 7: 1.4–1.8; **8: 2.4–2.8** | 1, 8, 9 |
+
+These logs record refusals once a second, so the rule used the longest time the refusals can have lasted. The refusals began 0 to 1.8 s before each drop.
+
+**Silences over 600 ms after the 12th joined:** around the drops, 10 to 19 in each run with drops. Away from the drops, run 4 had 163 (101: 100; 1101: 63), all after its drop; run 6 had 2 and run 10 had 3, all on 1101; the other runs had none. Each count is a Splat's longest silence in one second.
+
 ## Not tested
 
-- Two real Splats for longer than 60 s, and more than two real Splats.
+- More than two real Splats.
 - Range, and whether one Splat going out of range disturbs the others (`--carry`).
 - A wand's Start near a real bar, with a real Dial, or with more than one wand.
