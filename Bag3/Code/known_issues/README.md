@@ -89,6 +89,7 @@ filenames). Search front matter with `grep -l '<term>' Bag3/Code/known_issues/*.
 | [2026-12-04-splat-pairing-and-sleep.md](2026-12-04-splat-pairing-and-sleep.md) | SplatCompanions: Splats pair first come, first served; Splats sleep without BLE traffic | pairing order by design; sleep open (wake Splats, then reset companions) | — |
 | [2026-12-04-wand-nfc-bad-ack-at-boot.md](2026-12-04-wand-nfc-bad-ack-at-boot.md) | Wand: PN532 "Bad ACK" at boot (1 in 50 quick resets per wand); wand resets itself and recovers | open (low) | — |
 | [2026-12-29-desktop-layout.md](2026-12-29-desktop-layout.md) | ChatBroadcast and Teacher App at desktop size: narrow Devices and Play pop-ups, tag row cut off or wrapping badly | open (not urgent) | — |
+| [2026-12-30-dial-first-send-after-rescan.md](2026-12-30-dial-first-send-after-rescan.md) | Dial: first game send after a restart fails (`ESP_ERR_ESPNOW_NO_MEM`) once `games.rescan` has run; upload crash in `json_link.pump()` | open (trigger found, fix untested) | — |
 
 ## Firmware comments
 
