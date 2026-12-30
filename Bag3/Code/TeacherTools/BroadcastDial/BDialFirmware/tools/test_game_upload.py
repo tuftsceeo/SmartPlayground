@@ -44,6 +44,8 @@ class Upload(unittest.TestCase):
         self.n += 1
         c["id"] = self.n
         self.srv.dispatch(c)
+        if self.srv._rescan_asked:      # run() does it once the command is over
+            self.srv._rescan()
         r = self.srv.link.sent[-1] if c["cmd"] != "games.rescan" else [
             m for m in self.srv.link.sent if m.get("id") == self.n][0]
         self.assertEqual(r["id"], self.n)
@@ -196,6 +198,36 @@ class Upload(unittest.TestCase):
         # the check run() makes each pass
         if self.srv._rescan_pending and self.srv.st.serving():
             self.srv._apply_rescan()
+
+    def test_rescan_waits_for_the_main_loop(self):
+        self.send(GU.ROOT + "a.py", b"x = 1\n")
+        n = len(self.srv.link.sent)
+        self.srv.dispatch({"cmd": "games.rescan", "active": "a", "id": 99})
+        self.assertEqual(len(self.srv.link.sent), n)        # no answer yet
+        self.assertIsNone(self.srv._upload)                 # its leftovers are gone
+        self.srv._rescan()
+        self.assertEqual([m["active"] for m in self.srv.link.sent if m.get("id") == 99], ["a"])
+        self.assertFalse(self.srv._rescan_asked)
+
+    def test_rescan_for_a_missing_game_keeps_the_active_one(self):
+        for g in "ab":
+            self.send(GU.ROOT + g + ".py", b"x = 1\n")
+            self.cmd(cmd="games.rescan", active=g)
+        self.assertEqual(self.cmd(cmd="games.rescan", active="gone")["active"], "b")
+        self.assertEqual(self.cmd(cmd="games.rescan", active="a_icon")["active"], "a")
+
+    def test_rescan_in_the_middle_of_an_upload_keeps_it(self):
+        self.cmd(cmd="file.begin", path=GU.ROOT + "a.py", size=6)
+        self.cmd(cmd="games.rescan")
+        self.cmd(cmd="file.chunk", seq=0, data=base64.b64encode(b"x = 1\n").decode())
+        self.assertEqual(self.cmd(cmd="file.end")["type"], "ok")
+
+    def test_rescan_on_keyboard_keeps_the_old_menu(self):
+        self.srv.st.go_text()
+        old = list(self.srv.st.groups)
+        self.send(GU.ROOT + "a.py", b"x = 1\n")
+        self.cmd(cmd="games.rescan", active="a")
+        self.assertEqual(self.srv.st.groups, old)
 
     def test_rescan_on_menu_changes_mode(self):
         self.srv.st.go_games()

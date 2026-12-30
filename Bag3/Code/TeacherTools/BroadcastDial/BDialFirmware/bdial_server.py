@@ -112,6 +112,9 @@ class BdialServer:
         self.ui = None          # StationUI, built in run()
         self.st = None          # station.Station, built in run()
         self._rescan_pending = False
+        self._rescan_asked = False      # games.rescan came in: run() calls _rescan()
+        self._rescan_id = None
+        self._rescan_want = False
         self.link = JsonLink(self.dispatch, debug=debug)
         self.code = CodeLink()
         self.nfc = None
@@ -430,13 +433,38 @@ class BdialServer:
         for suf in STAGING_SUFFIXES:
             if want and want.endswith(suf[:-3]):
                 want = want[:-len(suf) + 3]
-        if want and self._upload is not None:
-            self._upload.prune(want)
+        if self._upload is not None:
+            if want:
+                self._upload.prune(want)
+            if self._upload.f is None:
+                self._upload = None     # a new one is built on the next file.*
+        # The rest waits for _rescan(), when this command's own memory is free
+        # again. The name goes through active.txt: kept here, it could hold
+        # the radio's block.
+        self._rescan_want = False
+        if want:
+            names = os.listdir(GAMES_DIR)
+            if any(want + s in names for s in ('.py',) + STAGING_SUFFIXES):
+                self._write_active(want)
+                self._rescan_want = True
+        self._rescan_id = rid
+        self._rescan_asked = True
+
+    # An upload makes Python take the radio's block. It gives it back only once
+    # nothing is left in it, so run() clears memory just before this, and the
+    # old menus go before the new ones are built.
+    def _rescan(self):
+        self._rescan_asked = False
+        self._index.clear()     # _boot_scan_games reads it back from index.json
+        if self.st is None or self.st.serving():
+            self._groups.clear()
+        gc.collect()
+        want = self._read_active() if self._rescan_want else None
         self._boot_scan_games(reload=False)
         if want and want in self._index:
             self._set_active(want)
             self.code.set_game(want)
-        self.link.send({"type": "ok", "id": rid, "cmd": "games.rescan",
+        self.link.send({"type": "ok", "id": self._rescan_id, "cmd": "games.rescan",
                         "active": self._active, "games": len(self._index)})
         # Only move the screens (and mode) from a menu screen; a teacher on
         # the keyboard or a held result is left alone until they get back
@@ -444,6 +472,7 @@ class BdialServer:
         self._rescan_pending = True
         if self.st is None or self.st.serving():
             self._apply_rescan()
+        gc.collect()
 
     def _apply_rescan(self):
         self._rescan_pending = False
@@ -1006,6 +1035,14 @@ class BdialServer:
         try:
             while self.running:
                 self.link.pump(idle_ms=20, drain_ms=40)
+                if self._rescan_asked:
+                    gc.collect()        # here, not in _rescan(): see there
+                    try:
+                        self._rescan()
+                    except Exception as e:
+                        self.link.send({"type": "error", "code": "cmd_failed",
+                                        "cmd": "games.rescan", "id": self._rescan_id,
+                                        "msg": "%s: %s" % (type(e).__name__, e)})
                 self.st.step()
                 if self._rescan_pending and self.st.serving():
                     self._apply_rescan()
