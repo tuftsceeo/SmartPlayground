@@ -45,6 +45,109 @@ Questions for the planner are in [QUESTIONS.md](QUESTIONS.md).
 | F6 Open Flasher | Pass | the button was revealed by script; nothing installed |
 | G window sizes | Pass with notes | 1280x720, 1440x900, and 1512x948 in place of 1920x1080, which does not fit the screen |
 
+## Where in the upload the block is lost: 7 rounds with readings (final)
+Test-only commit `244b18a2` (readings only), 512-byte chunks, 256-character change on, old list dropped, upload code loaded at the first upload. Startup check passed: largest block 25,600. The stand-in display was in every send except U0. The user's order: worst, 16 icons, 12 tags.
+
+**Result: only the 2 rounds with the block whole just before the send reached every device (U0, U3). In the other 5 it was taken, and at least one device got nothing.**
+
+| Round | Type | Wand 1 / wand 2 / display got it | Refusals | First taken at | "max free sz" just before that | First given back at | Largest block just before the send | Times taken / given back |
+|---|---|---|---|---|---|---|---|---|
+| U0 | normal | yes / yes | 0 | read, file 5 (icon 2), chunk 4 | 2,176 | idle, file 7 (Splat file), chunk 4 | whole (25,600) | 2 / 1 |
+| U1 | worst | no / no / no | 12 | parsed, file 1 (wand file), chunk 47 | 896 | read, file 1 (wand file), chunk 49 | **taken** (128) | 5 / 4 |
+| U2 | worst | no / no / no | 12 | read, file 1 (wand file), chunk 25 | 1,104 | never | **taken** (128) | 1 / 0 |
+| U3 | 16 icons | yes / yes / yes | 0 | parsed, file 5 (icon 2), chunk 2 | 1,168 | read, file 7 (icon 4), chunk 0 | whole (25,600) | 6 / 5 |
+| U4 | 16 icons | no / no / no | 12 | read, file 6 (icon 3), chunk 0 | 1,072 | read, file 6 (icon 3), chunk 3 | **taken** (108) | 5 / 4 |
+| U5 | 12 tags | no / yes / yes | 1 | read, file 4 (Splat file), chunk 0 | 1,424 | never | **taken** (272) | 1 / 0 |
+| U6 | 12 tags | no / yes / yes | 1 | scanned, file 4 (Splat file), chunk 1 | 2,128 | collected, file 4 (Splat file), chunk 1 | **taken** (272) | 2 / 1 |
+
+- The step names where the reading noticed it. "read" is after the bytes of a command came in, "parsed" is after JSON unpacking, "idle" is since the last command, "scanned" is after the new game list was built. The chunk is the number already written.
+- **Block taken, all 7 rounds: 13 at "read", 6 at "parsed", 2 at "idle", 1 at "scanned".** No loss was noticed at making the folders, opening the file, decoding the data or writing it ("dirs", "opened", "decoded", "written").
+- "max free sz" was 624 to 2,176 bytes in the reading before each loss during the upload.
+- U1, U2, U4 and U5: the rescan did not give the block back. In U1, U2 and U4 the radio refused 12 times and no device got the game.
+- U5 and U6: the first message to wand 1 was refused once (`no_ack`), and wand 1 got nothing. Wand 2 and the display got the game.
+- **U6: the rescan had given the block back. The Dial lost it again while reading the send command itself (276 characters).**
+- Heap maps were printed twice in U0, U1, U2, U4 and U5, once in U3 and not in U6: they are printed only while the block is taken at the rescan.
+- Both worst rounds failed, so the 2 comparison rounds without readings were not needed and not run. This afternoon 1 of 5 worst rounds delivered.
+- U0 fails the pass rule only: the block was used during the upload.
+- The first normal round was stopped before its send by an error in the test script, and is not counted. The Dial was running.
+- Not tested: the same rounds with 1,024-byte chunks.
+
+<details><summary>Every loss and return of the block</summary>
+
+**U0, normal**
+
+| Block | Step the reading names | max free sz just before | When |
+|---|---|---|---|
+| taken | read, file 5 (icon 2), chunk 4 | 2,176 | before the send command was answered |
+| back | idle, file 7 (Splat file), chunk 4 | 24,240 | before the send command was answered |
+| taken | idle, file 7 (Splat file), chunk 4 | 1,504 | after the send command |
+
+**U1, worst**
+
+| Block | Step the reading names | max free sz just before | When |
+|---|---|---|---|
+| taken | parsed, file 1 (wand file), chunk 47 | 896 | before the send command was answered |
+| back | read, file 1 (wand file), chunk 49 | 24,272 | before the send command was answered |
+| taken | read, file 2 (tags file), chunk 1 | 896 | before the send command was answered |
+| back | read, file 3 (display file), chunk 61 | 23,936 | before the send command was answered |
+| taken | parsed, file 5 (icon 2), chunk 1 | 880 | before the send command was answered |
+| back | read, file 6 (icon 3), chunk 2 | 20,976 | before the send command was answered |
+| taken | read, file 6 (icon 3), chunk 3 | 944 | before the send command was answered |
+| back | read, file 10 (icon 7), chunk 3 | 20,480 | before the send command was answered |
+| taken | read, file 10 (icon 7), chunk 7 | 1,168 | before the send command was answered |
+
+**U2, worst**
+
+| Block | Step the reading names | max free sz just before | When |
+|---|---|---|---|
+| taken | read, file 1 (wand file), chunk 25 | 1,104 | before the send command was answered |
+
+**U3, 16 icons**
+
+| Block | Step the reading names | max free sz just before | When |
+|---|---|---|---|
+| taken | parsed, file 5 (icon 2), chunk 2 | 1,168 | before the send command was answered |
+| back | read, file 7 (icon 4), chunk 0 | 19,808 | before the send command was answered |
+| taken | read, file 8 (icon 5), chunk 4 | 1,168 | before the send command was answered |
+| back | read, file 10 (icon 7), chunk 1 | 19,616 | before the send command was answered |
+| taken | read, file 12 (icon 9), chunk 0 | 1,168 | before the send command was answered |
+| back | read, file 13 (icon 10), chunk 8 | 19,264 | before the send command was answered |
+| taken | parsed, file 14 (icon 11), chunk 0 | 1,392 | before the send command was answered |
+| back | read, file 17 (icon 14), chunk 3 | 19,072 | before the send command was answered |
+| taken | parsed, file 17 (icon 14), chunk 3 | 624 | before the send command was answered |
+| back | collected, file 20 (Splat file), chunk 1 | 24,096 | before the send command was answered |
+| taken | idle, file 20 (Splat file), chunk 1 | 2,000 | after the send command |
+
+**U4, 16 icons**
+
+| Block | Step the reading names | max free sz just before | When |
+|---|---|---|---|
+| taken | read, file 6 (icon 3), chunk 0 | 1,072 | before the send command was answered |
+| back | read, file 6 (icon 3), chunk 3 | 20,112 | before the send command was answered |
+| taken | parsed, file 6 (icon 3), chunk 6 | 752 | before the send command was answered |
+| back | read, file 10 (icon 7), chunk 3 | 20,960 | before the send command was answered |
+| taken | read, file 11 (icon 8), chunk 4 | 736 | before the send command was answered |
+| back | read, file 12 (icon 9), chunk 8 | 18,512 | before the send command was answered |
+| taken | read, file 13 (icon 10), chunk 0 | 784 | before the send command was answered |
+| back | read, file 15 (icon 12), chunk 3 | 19,728 | before the send command was answered |
+| taken | read, file 18 (icon 15), chunk 2 | 704 | before the send command was answered |
+
+**U5, 12 tags**
+
+| Block | Step the reading names | max free sz just before | When |
+|---|---|---|---|
+| taken | read, file 4 (Splat file), chunk 0 | 1,424 | before the send command was answered |
+
+**U6, 12 tags**
+
+| Block | Step the reading names | max free sz just before | When |
+|---|---|---|---|
+| taken | scanned, file 4 (Splat file), chunk 1 | 2,128 | before the send command was answered |
+| back | collected, file 4 (Splat file), chunk 1 | 23,984 | before the send command was answered |
+| taken | read, file 4 (Splat file), chunk 1 | 800 | before the send command was answered |
+
+</details>
+
 ## Where in the send the block is lost: 6 rounds with readings (final)
 Test-only commit `bc84aabe` (`fleet.mpy` and `code_sender.mpy`, readings only) on top of each round's build. Order a c c a c a, normal game, wands only. a and c are the settings from the 12 rounds.
 
