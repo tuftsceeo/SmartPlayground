@@ -3,6 +3,14 @@
 **Status:** the unattended part is done. Visit 3 (the checks that need a person) is still to do, so nothing here says what the lights, sound or cards really did. "The log shows" is the strongest claim made.
 Questions for the planner are in [QUESTIONS.md](QUESTIONS.md).
 
+## Status now
+- **Done:** every test that can run without a person.
+- **Waiting for:** the user, for visit 3 (5 to 10 minutes). Nothing else is running or planned until then.
+- **Questions 1 to 3:** open, no answers yet. None of them stops the run.
+- **Dial:** connected to the app; holds one test game, "Sun and glow", for the card test. Clear all removed the rest, as the user agreed.
+- **Wand 1, wand 2 and the stand-in display:** still on the test programs, volume turned down, no game started since the last stop.
+- **After visit 3:** final results table and problem list, `DEVICE_VERSIONS.md` rows (not committed), and the 12-connection Splat bar firmware back on the wand that is now the stand-in display. Then stop for sign-off.
+
 ## Set-up
 - App: `TeacherApp` at `415e776e`, driven by clicks in Chrome over Web Serial.
 - Dial: firmware at `03220ead`, volume turned down.
