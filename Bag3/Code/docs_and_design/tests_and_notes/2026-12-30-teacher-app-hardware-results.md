@@ -4,7 +4,7 @@
 Questions for the planner are in [QUESTIONS.md](QUESTIONS.md).
 
 ## Status now
-- **Running:** nothing. Chunk sizes and the cost of `file.begin` are measured; waiting for instructions. Upload fixes, class-size and control rounds, the release test and job 3 wait. Job 4 is done.
+- **Running:** the Dial test copy with one fixed 2,048-byte command buffer (behind a switch, not committed): checks on the Dial, the radio's block at startup with the switch on and off, then 15 rounds. The release test and job 3 wait. Job 4 is done.
 - **Visit 3:** waits until the user is back at the desk.
 - **Questions:** none open.
 - **Dial:** test copy with fix 1 behind a switch and readings; the original files go back on before visit 3. It holds test games only.
@@ -44,6 +44,108 @@ Questions for the planner are in [QUESTIONS.md](QUESTIONS.md).
 | F5 Make tags | Partly | opens, waits for a card and cancels; no card used |
 | F6 Open Flasher | Pass | the button was revealed by script; nothing installed |
 | G window sizes | Pass with notes | 1280x720, 1440x900, and 1512x948 in place of 1920x1080, which does not fit the screen |
+
+## Complete games with 3 games on the Dial, and the worst case
+The Dial is limited to 3 games from here on. Each round: restart, 3 games on the Dial, `games.delete` one, upload a complete new game (wand, tags, display, icons, Splat, in the app's order), `games.rescan`, first send to both wands. 512-byte chunks, fix 1 and the 256-character change on. Pass = both wands got it, no refusal, and the big area was never used before the send.
+
+**Typed commands, not the app. All first sends in this section reached both wands unless a table says otherwise.**
+
+| Round | Upload code loaded | 1,700-character command after the rescan | Free storage at the start | "max free sz" at the start | Lowest "max free sz" | Big area, least ever free | Big area first used | Wand 1 / 2 got it | Refusals | Result |
+|---|---|---|---|---|---|---|---|---|---|---|
+| F1 | at startup | no | - | 8,176 | 1,056 at icons | 136 | icons | yes / yes | 0 | **fail** |
+| F2 | at the first upload | no | - | 11,808 | 32 at splat | 25,612 | never | yes / yes | 0 | pass |
+| F3 | at the first upload | no | - | 11,680 | 2,096 at chunks | 25,624 | never | yes / yes | 0 | pass |
+| F4 | at startup | no | - | 8,448 | 1,360 at icons | 25,628 | never | yes / yes | 0 | pass |
+| F5 | at the first upload | no | - | 11,808 | 752 at tags | 25,628 | never | yes / yes | 0 | pass |
+| F6 | at startup | no | - | 8,752 | 1,248 at display | 25,628 | never | yes / yes | 0 | pass |
+| F7 | at startup | no | - | 8,448 | 2,192 at splat | 25,616 | never | yes / yes | 0 | pass |
+| F8 | at the first upload | no | - | 11,952 | 784 at tags | 25,616 | never | yes / yes | 0 | pass |
+| F9 | at startup | no | - | 8,400 | 528 at splat | 25,600 | never | yes / yes | 0 | pass |
+| F10 | at the first upload | no | - | 11,888 | 1,856 at icons | 25,600 | never | yes / yes | 0 | pass |
+| F11 | at the first upload | yes | 268 KB | 11,888 | 832 at splat | 136 | long | yes / yes | 0 | **fail** |
+| F12 | at the first upload | yes | 268 KB | 11,808 | 800 at splat | 164 | long | yes / yes | 0 | **fail** |
+| F13 | at the first upload | yes | 268 KB | 8,496 | 1,184 at icons | 164 | long | yes / yes | 0 | **fail** |
+
+- The complete game is 18,425 bytes in 7 files, with 3 icons. The menu, the active game and the 3 games were right after every round.
+- **Loading the upload code at startup: 4 of 5. Loading it at the first upload, as now: 5 of 5.** One round is a small difference. In F1 the block was used while the icons came in and was free again before the send.
+- "Lowest max free sz" got down to 32 bytes in a round that passed, so there is little to spare.
+- **A 1,700-character command used the block in 3 of 3 rounds,** even with both changes on. It is about the size of a full-class send in which each wand drops a game. Both wands still got the game each time.
+- The first 10 rounds have no storage figure; it was added after them.
+
+### Deleted games leave their icons on the Dial
+- `games.delete` removes a game's code and tag files but not its `<slug>_icons/` folder. `games.clear` has the same gap: with 3 games on the Dial, it left the 3 icon files of the one game that had icons. Nothing else was left behind, and the menu was right.
+- After 9 deleted games with 3 icons each, free storage was down to 16 KB; removing the 9 folders brought it to 268 KB. **A Dial whose games are often replaced can fill up this way.** Not fixed, only reported. For the tests, the leftover folders were removed between rounds.
+
+### Three worst-case games do not fit on the Dial
+- One worst-case game is 136,037 bytes in 20 files: a 31,900-byte wand file, a 31,900-byte display file, an 8,000-byte Splat file, 12 tags and 16 icons of 4,000 bytes. The names have 16 letters.
+- With no games on it the Dial had 332 KB free of 768 KB. Two such games fit. The third upload stopped with `write_failed` (error 28, storage full). The Dial kept running.
+- So each worst-case round uploads and sends **one** full-size game. The other two have the same kind of names, 12 tags and every file type, but small files and no icons. The icons of the game being replaced are removed before the round, or the new game would not fit.
+
+### The worst case: 0 of 5 pass
+Upload code loaded at the first upload. Every device was stopped and answered as idle before each round. A game "arrived" by the wand's own log.
+
+| Round | Free storage at the start | "max free sz" at the start | Lowest "max free sz" | Big area, least ever free | Big area first used | Wand 1 / wand 2 / stand-in display got it | Icons on the display | Only its own files | Refusals | Result |
+|---|---|---|---|---|---|---|---|---|---|---|
+| W1 | 220 KB | 3,328 | 1,440 at icon02 | 124 | wand | no / no / did not answer | - | no | 12 | **fail** |
+| W2 | 220 KB | 3,072 | 400 at delete | 112 | wand | no / no / did not answer | - | no | 12 | **fail** |
+| W3 | 220 KB | 3,024 | 784 at icon02 | 112 | wand | no / no / did not answer | - | no | 12 | **fail** |
+| W4 | 220 KB | 2,912 | 928 at icon11 | 112 | wand | no / no / did not answer | - | no | 12 | **fail** |
+| W5 | 220 KB | 2,912 | 432 at tags | 136 | wand | yes / yes / did not answer | - | yes | 0 | **fail** |
+
+- **In all 5 rounds the block was first used while the wand file came in.** In 4 of them the radio then refused 12 times and neither wand got the game.
+- In W5 both wands got the game and reported it running, so a 31,900-byte game is not too big for a wand. The 16,000-byte rounds were not needed.
+- The stand-in display did not answer in these 5 rounds, so sending it a worst-case game is **not tested**. It answered again later.
+- The menu showed all 12 tags and the active game was right in every round.
+
+"max free sz" after each file. It does not shrink file by file: it falls until Python takes the radio's block, and then jumps to about 20,000.
+
+| After | W1 | W2 | W3 | W4 | W5 |
+|---|---|---|---|---|---|
+| start | 3,328 | 3,072 | 3,024 | 2,912 | 2,912 |
+| delete | 1,904 | 400 | 1,472 | 1,424 | 1,456 |
+| begin | 1,920 | 1,152 | 1,232 | 1,072 | 1,504 |
+| wand | 21,088 | 21,216 | 18,784 | 21,808 | 1,680 |
+| tags | 3,088 | 1,392 | 1,232 | 21,600 | 432 |
+| display | 21,568 | 1,856 | 1,072 | 20,288 | 21,744 |
+| icon01 | 3,088 | 22,704 | 896 | 1,424 | 1,280 |
+| icon02 | 1,440 | 22,064 | 784 | 1,296 | 21,424 |
+| icon03 | 20,112 | 22,064 | 784 | 22,784 | 22,560 |
+| icon04 | 22,000 | 19,936 | 20,256 | 24,704 | 18,720 |
+| icon05 | 19,664 | 20,240 | 22,896 | 24,960 | 21,696 |
+| icon06 | 3,088 | 21,504 | 24,240 | 22,896 | 22,528 |
+| icon07 | 20,000 | 21,504 | 22,336 | 22,928 | 19,360 |
+| icon08 | 18,336 | 21,504 | 24,080 | 19,888 | 22,528 |
+| icon09 | 3,088 | 19,376 | 19,760 | 22,032 | 20,800 |
+| icon10 | 20,960 | 20,064 | 24,272 | 18,944 | 22,528 |
+| icon11 | 2,720 | 21,504 | 19,600 | 928 | 19,200 |
+| icon12 | 22,928 | 18,448 | 20,480 | 20,272 | 20,080 |
+| icon13 | 20,688 | 19,936 | 19,536 | 22,640 | 22,528 |
+| icon14 | 19,296 | 21,440 | 17,136 | 20,544 | 18,320 |
+| icon15 | 21,936 | 18,336 | 20,912 | 17,760 | 19,680 |
+| icon16 | 21,696 | 20,320 | 22,640 | 20,544 | 22,464 |
+| splat | 19,056 | 19,760 | 19,088 | 19,776 | 18,992 |
+| rescan | 21,712 | 22,368 | 21,984 | 21,632 | 992 |
+
+### Which part does it: icons or tags, not big files
+All three games on the Dial are of the same kind in these rounds. **W rounds differ in this:** there, two of the three games are small.
+
+| Round | Free storage at the start | "max free sz" at the start | Lowest "max free sz" | Big area, least ever free | Big area first used | Wand 1 / wand 2 / stand-in display got it | Icons on the display | Only its own files | Refusals | Result |
+|---|---|---|---|---|---|---|---|---|---|---|
+| B1 | 112 KB | 6,400 | 1,648 at wand | 25,624 | never | yes / yes / did not answer | - | yes | 0 | pass |
+| B2 | 112 KB | 5,968 | 624 at wand | 25,624 | never | yes / yes / did not answer | - | yes | 0 | pass |
+| I1 | 52 KB | 6,144 | 112 at icon14 | 136 | icon08 | yes / yes / yes | 16 of 16 | yes | 0 | **fail** |
+| I2 | 52 KB | 5,712 | 192 at icon13 | 136 | icon14 | no / no / no | 0 of 16 | no | 12 | **fail** |
+| T1 | 280 KB | 3,472 | 96 at display | 284 | splat | no / yes / yes | 0 of 0 | no | 1 | **fail** |
+| T2 | 280 KB | 3,152 | 176 at tags | 25,816 | never | yes / yes / yes | 0 of 0 | yes | 0 | pass |
+
+- **B, big files only: 2 of 2 pass,** with the same 31,900-byte wand file as the worst case.
+- **I, 16 icons only: 0 of 2.** The block was first used while icon 8 and icon 14 came in. In I2 no device got the game.
+- **T, 12 tags only: 1 of 2.** In T1 the radio refused once, and wand 1 logged no pull.
+- With 12 tags on all three games, "max free sz" at the start was 2,912 to 3,472 bytes; without them, 5,712 to 6,400.
+- The display got every icon in I1, 16 of 16, and only its own files.
+
+### At which chunk is the block first used?
+The logs can't say. The W rounds have readings before the first chunk and after the last of the wand file's 63 chunks, and none between. In the I rounds it was icon 8 and icon 14, so not the same place each time. The next rounds record the file and chunk on the Dial.
 
 ## Smaller upload chunks, and what `file.begin` costs
 A new 3,720-byte game in each round, typed upload, one restart per round, sent to both wands. Pass = both wands got it, no refusal, and the big area was never used from `file.begin` to the send. The 22-game rounds were stopped after 6, on the user's instruction. The 27-game rounds and the 25-address send were not run.
