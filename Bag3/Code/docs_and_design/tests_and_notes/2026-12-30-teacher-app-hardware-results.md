@@ -4,7 +4,7 @@
 Questions for the planner are in [QUESTIONS.md](QUESTIONS.md).
 
 ## Status now
-- **Running:** 6 normal rounds with memory readings at each step of the send (test-only commit `bc84aabe`, 2 files, allowed by the user). Then the usual 3 games and the Dial's original files go back. The release test and job 3 wait. Job 4 is done.
+- **Running:** nothing. The Dial's original files are back. Next: only a commit that the user names. The release test, the Splat sitting and job 3 wait. Job 4 is done.
 - **Visit 3:** waits until the user is back at the desk.
 - **Questions:** none open.
 - **Dial:** test copy with fix 1 behind a switch and readings; the original files go back on before visit 3. It holds test games only.
@@ -45,6 +45,190 @@ Questions for the planner are in [QUESTIONS.md](QUESTIONS.md).
 | F6 Open Flasher | Pass | the button was revealed by script; nothing installed |
 | G window sizes | Pass with notes | 1280x720, 1440x900, and 1512x948 in place of 1920x1080, which does not fit the screen |
 
+## Where in the send the block is lost: 6 rounds with readings (final)
+Test-only commit `bc84aabe` (`fleet.mpy` and `code_sender.mpy`, readings only) on top of each round's build. Order a c c a c a, normal game, wands only. a and c are the settings from the 12 rounds.
+
+**Result: in all 3 failed rounds (c) Python took the block between "asked" and "opened" for wand 1, before the first frame, and did not give it back before the last reading. In all 3 a rounds the block was free at that step, and both wands got the game.**
+
+| Round | Setting | Wand 1 / wand 2 got it | Refusals | "max free sz" before the send | Block before the send | Least ever free after it | First step with the block taken | First step with it back | At "opened", wand 1 | Pass rule |
+|---|---|---|---|---|---|---|---|---|---|---|
+| R1 | a | yes / yes | 0 | 2,320 | 25,600 | 136 | ring_drawn | main loop | free | **fail** |
+| R2 | c | no / no | 12 | 544 | 25,600 | 164 | pushed | main loop | taken | **fail** |
+| R3 | c | no / no | 12 | 800 | 25,600 | 160 | ring_drawn | main loop | taken | **fail** |
+| R4 | a | yes / yes | 0 | 1,824 | 25,600 | 156 | ring_drawn | main loop | free | pass |
+| R5 | c | no / no | 12 | 544 | 25,600 | 160 | pushed | main loop | taken | **fail** |
+| R6 | a | yes / yes | 0 | 3,264 | 25,600 | 128 | finished | main loop | free | pass |
+
+- "max free sz" at "asked" for wand 1: 240, 336 and 96 bytes in c; 1,264, 1,440 and 2,208 in a.
+- "asked" to "opened" took 42 to 63 ms. The first refusal came about 2 s after "first_get".
+- In 5 of 6 rounds the block also went by "pushed" and came back in the main loop before "asked". In R6 it did not.
+- In every a round the block was taken by "finished" for wand 1. In R4 it was still taken for the whole of wand 2's transfer, and wand 2 got the game with no refusal. So a taken block does not always stop a send; in these rounds it did when it was taken before wand 1's first frame.
+- R1 fails the pass rule: the upload used the block at the third icon file (`icon02`).
+- With the 12 rounds: c delivered in 1 of 6, a in 6 of 6.
+- Not tested: whether the readings themselves change the result, and the display with readings on.
+- The run stopped once, after R3: the test script could not open the Dial's prompt while changing builds. The Dial was running. The script got one retry and the last 3 rounds followed.
+
+<details><summary>Every step of the 6 rounds</summary>
+
+**R1, a**
+
+| Step | ms after the command | max free sz | max new split | total |
+|---|---|---|---|---|
+| command | 0 | 608 | 25,600 | 158,912 |
+| ring_set | 11 | 608 | 25,600 | 158,912 |
+| ring_drawn | 288 | 24,960 | 7,680 | 183,872 |
+| pushed | 303 | 24,960 | 7,680 | 183,872 |
+| *BLOCK moved -7,040* | | | | |
+| loop | 896 | 1,264 | 25,600 | 158,912 |
+| asked | 1,600 | 1,264 | 25,600 | 158,912 |
+| opened | 1,653 | 752 | 25,600 | 158,912 |
+| offered | 1,667 | 752 | 25,600 | 158,912 |
+| first_get | 1,758 | 752 | 25,600 | 158,912 |
+| finished | 2,267 | 20,240 | 7,680 | 183,872 |
+| *BLOCK moved -7,040* | | | | |
+| loop | 2,825 | 1,136 | 25,600 | 158,912 |
+| pushed | 2,839 | 1,136 | 25,600 | 158,912 |
+| asked | 4,305 | 1,136 | 25,600 | 158,912 |
+| opened | 4,344 | 1,136 | 25,600 | 158,912 |
+| offered | 4,357 | 1,136 | 25,600 | 158,912 |
+| first_get | 4,448 | 1,136 | 25,600 | 158,912 |
+| finished | 4,992 | 20,208 | 7,680 | 183,872 |
+
+**R2, c**
+
+| Step | ms after the command | max free sz | max new split | total |
+|---|---|---|---|---|
+| command | 0 | 432 | 25,600 | 158,912 |
+| ring_set | 11 | 432 | 25,600 | 158,912 |
+| ring_drawn | 21 | 432 | 25,600 | 158,912 |
+| pushed | 310 | 24,960 | 7,680 | 183,872 |
+| *BLOCK moved -7,040* | | | | |
+| loop | 795 | 432 | 25,600 | 158,912 |
+| asked | 1,782 | 240 | 25,600 | 158,912 |
+| opened | 1,831 | 24,448 | 7,680 | 183,872 |
+| offered | 1,845 | 24,272 | 7,680 | 183,872 |
+| first_get | 1,941 | 24,272 | 7,680 | 183,872 |
+| first_refusal | 3,953 | 23,744 | 7,680 | 183,872 |
+| pushed | 3,978 | 23,248 | 7,680 | 183,872 |
+| asked | 20,350 | 16,016 | 7,680 | 183,872 |
+| opened | 20,377 | 15,152 | 7,680 | 183,872 |
+| offered | 20,391 | 14,752 | 7,680 | 183,872 |
+| asked | 26,570 | 15,152 | 7,680 | 183,872 |
+| opened | 26,599 | 15,152 | 7,680 | 183,872 |
+| offered | 26,614 | 15,152 | 7,680 | 183,872 |
+| finished | 26,747 | 11,392 | 7,680 | 183,872 |
+| asked | 27,041 | 16,224 | 7,680 | 183,872 |
+| opened | 27,069 | 16,224 | 7,680 | 183,872 |
+| offered | 27,083 | 16,224 | 7,680 | 183,872 |
+| finished | 33,974 | 16,224 | 7,680 | 183,872 |
+
+**R3, c**
+
+| Step | ms after the command | max free sz | max new split | total |
+|---|---|---|---|---|
+| command | 0 | 320 | 25,600 | 158,912 |
+| ring_set | 11 | 288 | 25,600 | 158,912 |
+| ring_drawn | 302 | 24,960 | 7,680 | 183,872 |
+| pushed | 317 | 24,960 | 7,680 | 183,872 |
+| *BLOCK moved -7,040* | | | | |
+| loop | 778 | 432 | 25,600 | 158,912 |
+| asked | 1,762 | 336 | 25,600 | 158,912 |
+| opened | 1,804 | 23,936 | 7,680 | 183,872 |
+| offered | 1,819 | 23,936 | 7,680 | 183,872 |
+| first_get | 1,912 | 23,936 | 7,680 | 183,872 |
+| first_refusal | 3,924 | 23,680 | 7,680 | 183,872 |
+| pushed | 3,947 | 23,280 | 7,680 | 183,872 |
+| asked | 20,313 | 16,128 | 7,680 | 183,872 |
+| opened | 20,337 | 15,264 | 7,680 | 183,872 |
+| offered | 20,351 | 14,864 | 7,680 | 183,872 |
+| asked | 24,489 | 15,264 | 7,680 | 183,872 |
+| opened | 24,512 | 15,264 | 7,680 | 183,872 |
+| offered | 24,526 | 15,264 | 7,680 | 183,872 |
+| finished | 26,695 | 11,200 | 7,680 | 183,872 |
+| asked | 26,978 | 16,336 | 7,680 | 183,872 |
+| opened | 27,001 | 16,336 | 7,680 | 183,872 |
+| offered | 27,015 | 16,336 | 7,680 | 183,872 |
+| finished | 33,945 | 16,336 | 7,680 | 183,872 |
+
+**R4, a**
+
+| Step | ms after the command | max free sz | max new split | total |
+|---|---|---|---|---|
+| command | 0 | 1,072 | 25,600 | 158,912 |
+| ring_set | 11 | 1,072 | 25,600 | 158,912 |
+| ring_drawn | 293 | 24,960 | 7,680 | 183,872 |
+| pushed | 308 | 24,960 | 7,680 | 183,872 |
+| *BLOCK moved -7,040* | | | | |
+| loop | 930 | 1,440 | 25,600 | 158,912 |
+| asked | 1,682 | 1,440 | 25,600 | 158,912 |
+| opened | 1,724 | 1,440 | 25,600 | 158,912 |
+| offered | 1,739 | 1,440 | 25,600 | 158,912 |
+| first_get | 1,829 | 1,440 | 25,600 | 158,912 |
+| finished | 2,383 | 20,128 | 7,680 | 183,872 |
+| pushed | 2,811 | 19,984 | 7,680 | 183,872 |
+| asked | 4,267 | 19,984 | 7,680 | 183,872 |
+| opened | 4,300 | 19,984 | 7,680 | 183,872 |
+| offered | 4,315 | 19,984 | 7,680 | 183,872 |
+| first_get | 4,408 | 19,984 | 7,680 | 183,872 |
+| finished | 4,929 | 17,696 | 7,680 | 183,872 |
+
+**R5, c**
+
+| Step | ms after the command | max free sz | max new split | total |
+|---|---|---|---|---|
+| command | 0 | 512 | 25,600 | 158,912 |
+| ring_set | 11 | 512 | 25,600 | 158,912 |
+| ring_drawn | 21 | 512 | 25,600 | 158,912 |
+| pushed | 314 | 24,960 | 7,680 | 183,872 |
+| *BLOCK moved -7,040* | | | | |
+| loop | 801 | 512 | 25,600 | 158,912 |
+| asked | 1,817 | 96 | 25,600 | 158,912 |
+| opened | 1,880 | 24,192 | 7,680 | 183,872 |
+| offered | 1,895 | 24,016 | 7,680 | 183,872 |
+| first_get | 1,989 | 24,016 | 7,680 | 183,872 |
+| first_refusal | 4,001 | 23,600 | 7,680 | 183,872 |
+| pushed | 4,026 | 23,184 | 7,680 | 183,872 |
+| asked | 20,394 | 16,000 | 7,680 | 183,872 |
+| opened | 20,425 | 15,136 | 7,680 | 183,872 |
+| offered | 20,440 | 14,720 | 7,680 | 183,872 |
+| asked | 24,585 | 15,136 | 7,680 | 183,872 |
+| opened | 24,616 | 15,136 | 7,680 | 183,872 |
+| offered | 24,631 | 15,136 | 7,680 | 183,872 |
+| finished | 26,802 | 11,040 | 7,680 | 183,872 |
+| asked | 27,102 | 16,208 | 7,680 | 183,872 |
+| opened | 27,133 | 16,208 | 7,680 | 183,872 |
+| offered | 27,148 | 16,208 | 7,680 | 183,872 |
+| finished | 34,032 | 16,208 | 7,680 | 183,872 |
+
+**R6, a**
+
+| Step | ms after the command | max free sz | max new split | total |
+|---|---|---|---|---|
+| command | 0 | 592 | 25,600 | 158,912 |
+| ring_set | 11 | 592 | 25,600 | 158,912 |
+| ring_drawn | 21 | 592 | 25,600 | 158,912 |
+| pushed | 309 | 2,208 | 25,600 | 158,912 |
+| asked | 1,388 | 2,208 | 25,600 | 158,912 |
+| opened | 1,437 | 1,440 | 25,600 | 158,912 |
+| offered | 1,452 | 1,264 | 25,600 | 158,912 |
+| first_get | 1,554 | 1,440 | 25,600 | 158,912 |
+| finished | 2,172 | 19,904 | 7,680 | 183,872 |
+| pushed | 2,543 | 24,960 | 7,680 | 183,872 |
+| *BLOCK moved -7,040* | | | | |
+| loop | 2,732 | 2,208 | 25,600 | 158,912 |
+| asked | 3,908 | 2,208 | 25,600 | 158,912 |
+| opened | 3,944 | 1,952 | 25,600 | 158,912 |
+| offered | 3,957 | 1,776 | 25,600 | 158,912 |
+| first_get | 4,034 | 1,952 | 25,600 | 158,912 |
+| finished | 4,621 | 19,824 | 7,680 | 183,872 |
+
+</details>
+
+### What the Dial runs now
+- The original `bdial_server`, `json_link`, `game_upload`, `fleet` and `code_sender` are back, checked by sha256 against `03220ead`. Both test switches are removed.
+- `dial_board` still has the speaker turned down for the tests, as the user asked.
+- The usual 3 games are on it, and it answers.
+
 ## The fixed command space, and which change stops the first send
 **Trial code, not a fix.** The exact code is in [2026-12-30-dial-trial-code-NOT-A-FIX.txt](2026-12-30-dial-trial-code-NOT-A-FIX.txt), as a diff against `03220ead`. Commands are read into one 2,048-byte buffer made once at startup, after the radio has its memory, and file chunks are decoded inside it.
 
@@ -81,7 +265,7 @@ Different from the 10 earlier rounds in all four: leftover icons were removed an
 | c, command space | **1 of 3** | 1 of 3 |
 | d, display added | 3 of 3, with all 3 icons | 3 of 3 |
 
-- In the failed c rounds the block was whole just before the send, and Python held it afterwards. **So the block is lost during the send itself.** The step is not known yet; rounds with readings inside the send come next.
+- In the failed c rounds the block was whole just before the send, and Python held it afterwards. **So the block is lost during the send itself.** The step is in the section above.
 - In a, b and d the block was also used at some point in or after the send, but was free again at the reading after it.
 - "max free sz" just before the send was 640 to 1,024 bytes in c and 1,712 to 4,896 in a, b and d. N5 delivered with 1,024 and N4 did not with 1,008, so that figure alone does not decide it.
 - c can't say whether the command space itself or the rest of the trial build does it.
