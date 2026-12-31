@@ -1,10 +1,11 @@
 # Dial first send: data points and where each one comes from (Dec 30 2026)
 
-Data only, no verdicts. The lists came from Jenn. Each point was checked against its source, and the differences are marked **Corrected** or **Added**. The upload readings (`244b18a2`) are running and are not in here yet.
+Data only, no verdicts. The lists came from Jenn. Each point was checked against its source, and the differences are marked **Corrected** or **Added**.
 
 - **Block:** the radio's roughly 25,000-byte memory block.
 - **Arrived:** both wands got the game, by the wands' own logs.
-- **Pass:** arrived, no radio refusals, and the block not used before the send. The upload rounds use this rule.
+- **Pass, old rule:** arrived, no radio refusals, and the block not used before the send. "Pass" in the tables below means this one.
+- **Pass, new rule (Jenn, Dec 30, for new rounds):** the block is free at the send (largest piece in its area 24,576 or more), every device gets the game, and no radio refusals. Use of the block during the upload is still recorded. Old rounds that are rescored show both.
 - **Fix 1:** the old game list is dropped before the rescan.
 
 ## Sources
@@ -18,6 +19,7 @@ Line numbers are for the commit given.
 | PRO | same folder, `PROGRESS.md` | `47df5209` |
 | REP | `Bag3/Code/docs_and_design/tests_and_notes/2026-12-30-teacher-app-hardware-results.md` | `8291c770` |
 | REP2 | the same file, later commit | `a872aa91` |
+| REP3 | the same file, later commit | `e8113f9d` |
 | ISS | `Bag3/Code/known_issues/2026-12-30-dial-first-send-after-rescan.md` | `1e960ab8` |
 | LOG | `hw-run-2026-12-29/logs/jobs/` on the bench laptop | not in the repo |
 
@@ -97,8 +99,60 @@ Normal game, 3 games on the Dial. b = a with 1,024-byte chunks; c = a with the n
 | Largest free piece at "asked" for wand 1: c 240, 336, 96; a 1,264, 1,440, 2,208. That step allocates 512 bytes in one piece (`code_sender.py` 81) and opens the file twice | REP2 62 |
 | The block was also taken by "pushed" in 5 of 6 rounds, and was back before "asked" | REP2 64 |
 | It was taken by "finished" for wand 1 in every a round. In R4 it stayed taken through wand 2's transfer, and wand 2 got the game with no refusal | REP2 65 |
-| 3 games, no new command space, block whole just before the send: every device got the game, 34 of 34, these rounds included | LOG, "TMEM send" lines |
-| 3 games, settings a, block already taken just before the send: 6 failed (4 everything big, 1 with 16 icons, 1 with 12 tags), 1 arrived (everything big) | LOG `worst_worst.log`, `worst_icons16.log`, `worst_tags12.log`, "TMEM send" lines |
+| 3 games, no new command space, block whole just before the send: every device the game was sent to got it, 36 of 36, the upload rounds below included | LOG, "TMEM send" lines |
+| 3 games, no new command space, block already taken just before the send: 2 of 13 arrived. One was everything big; the other was a small game with none of the changes on (1,024-byte chunks, 14:26). Failed: 6 everything big, 2 with 16 icons, 3 with 12 tags | LOG `worst_*.log`, `up.log`, `chunks_3.log`, "TMEM send" lines |
+| "Whole" includes two rounds that read 24,576 instead of 25,600. Both arrived. When taken, the largest piece in that area was 108 to 272 | LOG `full_ten.log` 14:49 and 14:50 |
+
+## Dec 30: readings inside the upload (`244b18a2`)
+Settings a, 3 games on the Dial. The display was in every send except the normal round.
+
+| Data point | Source |
+|---|---|
+| Every device got the game: normal 1 of 1, everything big 0 of 2, 16 icons 1 of 2, 12 tags 0 of 2 | REP3 55-61 |
+| The two that arrived had the block whole just before the send. The other five had 108 to 272 bytes as the largest piece there | REP3 55-61 |
+| The block was taken 22 times: 13 at "read", 6 at "parsed", 2 at "idle", 1 at "scanned" | REP3 64 |
+| It often came back during the upload, by itself | REP3, the table of every loss and return |
+| 16 icons, second round: at the rescan, the only thing found in the block's area was the text of the last file's checksum | LOG `up.log`, heap maps after "dropped" and "collected"; my reading of the map |
+| 12 tags, first round: the upload's list of finished files and the active game's name were in it | the same |
+| Everything big, first round: about five 16-byte pieces I could not identify | the same |
+| 12 tags, second round: the block was back after the rescan, then taken while the 276-character send command was read | REP3 68 |
+
+## Rounds rescored with the new rule
+Three games on the Dial, no new command space unless it says so. Both results are shown. "Sent to" matters: the new rule counts only devices the game was sent to.
+
+| Rounds | Old rule | New rule | Sent to | Source |
+|---|---|---|---|---|
+| Small game, 1,024-byte chunks, no changes | 0 of 3 | **2 of 3**; the third arrived with the block taken | wands | LOG `chunks_3.json` |
+| Small game, 512-byte chunks, settings a | 3 of 3 | 3 of 3 | wands | same |
+| Normal, upload code at startup or on demand | 9 of 10 | **10 of 10** | wands | LOG `full_ten.json` |
+| Normal, plus a dummy 1,700-character command before the send | 0 of 3 | **3 of 3** | wands | LOG `full_long.json` |
+| a, normal | 3 of 3 | 3 of 3 | wands | LOG `twelve.json` |
+| b, normal, 1,024-byte chunks | 0 of 3 | **3 of 3** | wands | same |
+| c, normal, new command space | 1 of 3 | 1 of 3 | wands | same |
+| d, normal | 3 of 3 | 3 of 3 | wands and display | same |
+| a with send readings | 2 of 3 | **3 of 3** | wands | LOG `six.json` |
+| c with send readings | 0 of 3 | 0 of 3 | wands | same |
+| Normal with upload readings | 0 of 1 | **1 of 1** | wands | LOG `up.json` |
+| Big files only | 2 of 2 | 2 of 2 | wands; the display did not answer | LOG `worst_bigfiles.json` |
+| 16 icons, afternoon | 0 of 2 | **1 of 2** | wands and display | LOG `worst_icons16.json` |
+| 16 icons with upload readings | 0 of 2 | **1 of 2** | wands and display | LOG `up.json` |
+| 12 tags, afternoon | 1 of 2 | 1 of 2 | wands and display | LOG `worst_tags12.json` |
+| 12 tags with upload readings | 0 of 2 | 0 of 2 | wands and display | LOG `up.json` |
+| Everything big, afternoon | 0 of 5 | 0 of 5 | wands; the display did not answer. One round arrived with the block taken | LOG `worst_worst.json` |
+| Everything big with upload readings | 0 of 2 | 0 of 2 | wands and display | LOG `up.json` |
+
+## Can the app get "done" before the new list is ready?
+Read in the code and checked by an off-device test. Not tested on a Dial.
+
+- **No.** The Dial sends its one "ok" for `games.rescan` after the new list and menus are built and the new game is active (`bdial_server.py`, `_rescan`). `test_ok_only_once_the_new_game_can_be_sent` checks this.
+- The app matches the answer by its number and waits for it before it shows "Sent!" (`TeacherApp/js/device/jsonGameUpload.js` 75, `bboxLink.js` `send`, at `415e776e`).
+- **If the rescan fails,** the app gets an error, not "ok". If no answer comes in 8 seconds, it gives up on this route. Either way it then uses the slower upload route, as before.
+- In 48 rescans in today's logs, all before the fix, the answer took 2 seconds or less.
+- As before the fix, the Dial's own screen may change a little later, if someone is on its keyboard or a result is showing.
+
+## Not tested yet
+- The fix itself on a Dial.
+- A real send command for a full class. The 1,700-character rounds used a dummy command and then a short real one.
 
 ## What could make the first send fail
 The table is Jenn's, numbers 1 to 17. Row 18 is added. "Settings a" = 512-byte chunks, fix 1, 256-character steps, upload code on demand, no new command space, sent to the two wands. Rounds a to d are the 12 rounds that began at 16:36 on Dec 30, 3 of each; their results are in the section above and marked **Result** here.
@@ -108,7 +162,7 @@ The table is Jenn's, numbers 1 to 17. Row 18 is added. "Settings a" = 512-byte c
 | 1 | Python needs a piece larger than its largest free one, and takes the block | Matched 45 of 45 command rounds | REP 249 | Matches. The rounds had 3, 22 and 27 games, and no send. For sends, the reading just before does not separate the results: 512 to 1,184 in the 5 failed new command space rounds, 1,024 in the one that arrived | Largest free piece before every send (in a to d) |
 | 2 | Compiling .py files at startup takes the block | .py 0 of 3; .mpy 3 of 3, then 20 of 20 | MEM 76-83, 171-175; MPY 105-109 | Matches. More .py sends in PRO 8, 117, 210-214 and DET 22; one arrived. The data compares file types; it does not show which step at startup takes the block | Done in December |
 | 3 | A rescan takes it, by building a second list | Rescan failed 6 of 8, no rescan 0 of 3. Fix 1 on 7 of 7, off 2 of 10 | ISS 28, 37-44; REP 324-327 | Matches. **Corrected:** 22 games is recorded for the 7 of 7 and 2 of 10 (REP 321), but not for most of the 8 starts. Fix 1 drops the old list and the old menus together | 3 games, with and without fix 1. Not planned |
-| 4 | An upload takes it | 22 games: used 6 of 6. 3 games, no changes: used 3 of 3, arrived 3 of 3 | REP 157-162; REP 163, 166, 167 | Matches. **Added:** used 6 of 6 in another set with 22 to 27 games and no send (REP 203-208). 3 games, settings a, normal game: used 1 of 13 before the rescan, the one with the upload code loaded at startup (REP 164, 165, 168, 55-64) **Result:** b used it 3 of 3 in the upload, and it was whole again at the send (REP2 250, 253, 257). | Readings at each step of the upload, `244b18a2`. Running |
+| 4 | An upload takes it | 22 games: used 6 of 6. 3 games, no changes: used 3 of 3, arrived 3 of 3 | REP 157-162; REP 163, 166, 167 | Matches. **Added:** used 6 of 6 in another set with 22 to 27 games and no send (REP 203-208). 3 games, settings a, normal game: used 1 of 13 before the rescan, the one with the upload code loaded at startup (REP 164, 165, 168, 55-64) **Result:** b used it 3 of 3 in the upload, and it was whole again at the send (REP2 250, 253, 257). | Done: `244b18a2`. **Result:** taken during the upload in 7 of 7 rounds, mostly while reading or unpacking a command (REP3 64). |
 | 5 | More games on the Dial leave less room | 22 games: 1 of 6 arrived. 3 games: 6 of 6 | REP 157-162; REP 163-168 | Matches, for a 3,720-byte game. At the start, about 375 bytes less free per game (REP 195). With 3 games and big parts, not all arrived (rows 11 to 13) | Done |
 | 6 | 1,024-byte chunks need more room than 512 | 22 games: both used the block. 3 games: 512 passed 3 of 3, but with other changes too | REP 157, 158, 160, 161; REP 163-168 | Matches **Result:** a used it 0 of 3 before the send, b 3 of 3. Both arrived 3 of 3 (REP2 263, 264). | Done for the normal game |
 | 7 | A long command takes it | 1,700 characters: used 3 of 3, arrived 3 of 3. With the command space: used 1 of 1 | REP 65-67, 72; LOG `fixed_rounds.log` 944, 2035 | **Corrected:** with the command space it is now used 2 of 2, arrived 1 of 2. The 3 of 3 rounds are settings a plus the long command | Already run with settings a: REP 65-67 |
