@@ -209,6 +209,22 @@ class Upload(unittest.TestCase):
         self.assertEqual([m["active"] for m in self.srv.link.sent if m.get("id") == 99], ["a"])
         self.assertFalse(self.srv._rescan_asked)
 
+    def test_ok_only_once_the_new_game_can_be_sent(self):
+        srv, at_ok = self.srv, []
+        self.send(GU.ROOT + "a.py", b"x = 1\n")
+        real = srv.link.send
+
+        def send(m):
+            if m.get("id") == 99:
+                at_ok.append((m["type"], "a" in srv._index, srv._active,
+                              any(("Play", "a") in rows for _, rows, _ in srv._groups)))
+            real(m)
+        srv.link.send = send
+        srv.dispatch({"cmd": "games.rescan", "active": "a", "id": 99})
+        self.assertEqual(at_ok, [])
+        srv._rescan()
+        self.assertEqual(at_ok, [("ok", True, "a", True)])
+
     def test_rescan_for_a_missing_game_keeps_the_active_one(self):
         for g in "ab":
             self.send(GU.ROOT + g + ".py", b"x = 1\n")
