@@ -29,6 +29,8 @@ MAX_LINE = 4096
 
 
 class JsonLink:
+    t_pieces = True     # TEST ONLY, never merge: False = 03220ead's reading
+
     def __init__(self, on_command, debug=False):
         self.on_command = on_command
         self.debug = debug
@@ -63,7 +65,7 @@ class JsonLink:
                 chars.append(c)
                 if c == "\n":
                     saw_nl = True
-                if len(chars) == 64:    # one list for a long line needs 1 KB or more in one piece
+                if self.t_pieces and len(chars) == 64:    # one list for a long line needs 1 KB or more in one piece
                     parts.append("".join(chars))
                     chars = []
             if self.poll.poll(0):
@@ -73,7 +75,10 @@ class JsonLink:
             if time.ticks_diff(deadline, time.ticks_ms()) <= 0:
                 break  # bounded wait, so pump() always returns promptly
             self.poll.poll(2)  # brief wait for the next paced chunk
-        if chars or parts:
+        if not self.t_pieces:           # TEST ONLY
+            if chars:
+                self.buf += "".join(chars)
+        elif chars or parts:
             parts.append("".join(chars))
             self.buf += "".join(parts)
         if len(self.buf) > MAX_LINE and self.buf.find("\n") < 0:

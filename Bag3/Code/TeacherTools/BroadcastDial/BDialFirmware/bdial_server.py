@@ -171,6 +171,11 @@ class BdialServer:
             "tags.write": self.do_tags,
             "tags.cancel": self.do_tags,
         }
+        self._t_late = True     # TEST ONLY, never merge: the later rescan is on
+        self.handlers["t.fix"] = self._t_fix
+        self.handlers["t.early"] = self._t_early
+        self.handlers["t.read"] = self._t_read
+        self.handlers["t.menu"] = self._t_menu
         self._tags = None       # tag_cmds.TagCmds, built on the first tags.* cmd
         self._upload = None     # game_upload.Upload, built on the first file.* cmd
 
@@ -426,7 +431,87 @@ class BdialServer:
     # After file.*: rescan /flash/games as at boot, without a reset, so the
     # radio stays up and pull counts survive. "active" picks the game just sent
     # (a re-sent game is not new to the index, so the scan alone keeps the old one).
+    # TEST ONLY, never merge: readings on top of the fix, and a switch for each
+    # half of it. t.fix {"on", "cut"} is what the bench scripts send already:
+    # on = the later rescan (ccdf0d34), cut = the 64-character reads (d50dc8b6;
+    # any number but 0). Both are on after every restart; off is 03220ead's code.
+    def _t_fix(self, cmd, rid):
+        self._t_late = bool(cmd.get("on"))
+        self.link.t_pieces = bool(cmd.get("cut"))
+        self.link.send({"type": "ok", "id": rid, "cmd": "t.fix", "on": self._t_late,
+                        "cut": cmd.get("cut") or 0, "early": False,
+                        "loaded": self._upload is not None,
+                        "late_rescan": self._t_late, "pieces_64": self.link.t_pieces})
+
+    def _t_early(self, cmd, rid):
+        self.link.send({"type": "ok", "id": rid, "cmd": "t.early", "on": False})
+
+    def _t_read(self, cmd, rid):    # mem_info first: it allocates nothing
+        import micropython, esp32
+        micropython.mem_info()
+        print("# AREAS", esp32.idf_heap_info(esp32.HEAP_DATA))
+
+    def _t_menu(self, cmd, rid):
+        self.link.send({"type": "menu", "id": rid, "n": len(self.st.groups),
+                        "same": self.st.groups is self._groups, "mode": self.st.mode,
+                        "active": self._active})
+
+    def _t_at(self, step):
+        """Python's heap plus the largest free block: about 184,500 with the
+        radio's block whole, 191,600 while Python has it. If it has it, print
+        the heap map and where the lasting objects are."""
+        import micropython
+        print("# RESCAN", step, time.ticks_ms())
+        micropython.mem_info()
+        if gc.mem_free() + gc.mem_alloc() < 188000:
+            return
+        print("# TAKEN", step)
+        micropython.mem_info(1)
+        print("# AT upload", id(self._upload))
+        print("# AT buf", id(self.link.buf))
+        print("# AT index", id(self._index))
+        print("# AT groups", id(self._groups))
+        print("# AT slugs", id(self._group_slugs))
+        print("# AT active", id(self._active))
+        print("# AT pulls", id(self._pulls))
+        print("# AT written", id(self._written))
+
+    def _t_mem(self, at):
+        import esp32
+        h = esp32.idf_heap_info(esp32.HEAP_DATA)
+        print("# TMEM %s free=%d heap=%d idf=%d big=%d" % (
+            at, gc.mem_free(), gc.mem_free() + gc.mem_alloc(), sum([r[1] for r in h]), max([r[2] for r in h])), end="")
+        for r in h:             # each area: total/free/largest/least free ever
+            print(" %d/%d/%d/%d" % tuple(r), end="")
+        print()
+
+    def _t_old_rescan(self, cmd, rid):      # do_games_rescan as in 03220ead
+        self._t_at("before")
+        if self.code.sender is not None:
+            self.code.sender._digest = (None, None, None)
+        want = cmd.get("active")
+        for suf in STAGING_SUFFIXES:
+            if want and want.endswith(suf[:-3]):
+                want = want[:-len(suf) + 3]
+        if want and self._upload is not None:
+            self._upload.prune(want)
+        self._boot_scan_games(reload=False)
+        if want and want in self._index:
+            self._set_active(want)
+            self.code.set_game(want)
+        self.link.send({"type": "ok", "id": rid, "cmd": "games.rescan",
+                        "active": self._active, "games": len(self._index)})
+        # Only move the screens (and mode) from a menu screen; a teacher on
+        # the keyboard or a held result is left alone until they get back
+        # to one (_apply_rescan from the main loop).
+        self._rescan_pending = True
+        if self.st is None or self.st.serving():
+            self._apply_rescan()
+        self._t_at("after")
+
     def do_games_rescan(self, cmd, rid):
+        if not self._t_late:            # TEST ONLY
+            return self._t_old_rescan(cmd, rid)
         if self.code.sender is not None:
             self.code.sender._digest = (None, None, None)
         want = cmd.get("active")
@@ -473,6 +558,7 @@ class BdialServer:
         if self.st is None or self.st.serving():
             self._apply_rescan()
         gc.collect()
+        self._t_at("after")     # TEST ONLY
 
     def _apply_rescan(self):
         self._rescan_pending = False
@@ -911,6 +997,7 @@ class BdialServer:
         replace = cmd.get("replace")
         if not (isinstance(replace, (str, dict)) and replace):
             replace = None      # str: one game for all; dict: {mac: game}
+        self._t_mem("send")     # TEST ONLY
         fl.distribute(self.code.mgr, slug, macs, replace)
         self.link.send({"type": "ok", "id": rid, "cmd": "fleet.distribute",
                         "slug": slug, "total": len(macs)})
@@ -1037,6 +1124,7 @@ class BdialServer:
                 self.link.pump(idle_ms=20, drain_ms=40)
                 if self._rescan_asked:
                     gc.collect()        # here, not in _rescan(): see there
+                    self._t_at("before")    # TEST ONLY
                     try:
                         self._rescan()
                     except Exception as e:
