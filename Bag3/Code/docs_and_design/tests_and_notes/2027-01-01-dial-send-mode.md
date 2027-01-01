@@ -112,11 +112,11 @@ In rounds 4, 17 and 20 the display's last fetch got exactly icons 01 to 03 and t
 What the Dial's logs show in all three rounds:
 - All 3 icons arrived whole. No refusal, no failed icon, no dropped transfer.
 - The display then reported that it was running the new game, which it only does after the fetch has ended normally. So it did not crash partway.
-- Asking for 13 lost icons 3 times each would have taken 31 s or more, plus the restart. The display reported the new game 33 to 35 s after the last icon, so there was no room for that.
+- Any icon request that reached the Dial would have logged an `offer` line, and none follows icon 03. Without a lost list, about 39 requests in a row would have to be lost, against one lost question or answer.
 
 So the lost list explains all three. It is an inference: the Dial does not log list requests and there is no display log, so the logs can't show whether the question or the answer was lost. In round 20 the display had fetched icons 02 to 16 in an earlier fetch, so it may have all 16.
 
-**Fix (`c73f798c`, off-device tests only, not run on a display yet):** the display asks up to 3 times for each page of names, then goes over what is still missing up to 2 more times. It stops once 10 s pass with no new icon, and prints `icons missing: ...`. The messages are the same as before, so it works with a Dial on the old files. Test: `Stations/IconDisplay/tests/test_icon_retry.py`, 13 cases, each against the new and the old Dial sender. The wand and the other copies of `espnow_code.py` are unchanged.
+**Fix (`c73f798c`, with the 10 s stop corrected in the next commit to that file; off-device tests only, not run on a display yet):** the display asks up to 3 times for each page of names, then goes over what is still missing up to 2 more times. It stops once 10 s pass with no answer from the Dial (the longest pause it recovered from in these rounds was 5.4 s), and prints `icons missing: ...`. The messages are the same as before, so it works with a Dial on the old files. Test: `Stations/IconDisplay/tests/test_icon_retry.py`, 15 cases, each against the new and the old Dial sender. The wand and the other copies of `espnow_code.py` are unchanged.
 
 Twice the Dial's screen library printed `RuntimeError: schedule queue full`. The Dial went on. Not seen in the restarts on the old files.
 

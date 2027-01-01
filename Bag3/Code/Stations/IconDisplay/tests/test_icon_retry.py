@@ -180,6 +180,33 @@ class Retry(unittest.TestCase):
         self.assertLess(self.secs, 6)
         self.assertIn("icons missing: %d of %d" % (N, N), self.out)
 
+    def test_dial_gone_after_the_list(self):
+        # All names are known, so there is a lot to ask for: the quiet limit has to end the first pass.
+        gone = []
+
+        def lose(src, d):
+            if d.get("file") == T.ICON_NAMES[-1] + ".py" and not gone:
+                gone.append(1)
+            return bool(gone)
+        names = T.ICON_NAMES
+        try:
+            T.ICON_NAMES = names[:6]            # silent from the 6th icon on
+            self.lose = lose
+            st = self.pull()
+        finally:
+            T.ICON_NAMES = names
+        self.assertEqual((st["icons"], st["icons_missing"]), (5, N - 5))
+        self.assertLess(self.secs, ec.ICON_QUIET_MS / 1000 + 1.5)
+        self.assertLess(len([d for d in self.asked if "file" in d]), 5 + ec.REQ_TRIES * (N - 5))
+        self.assertIn("icons missing: %d of %d" % (N - 5, N), self.out)
+
+    def test_retries_are_counted(self):
+        name = T.ICON_NAMES[5] + ".py"
+        self.first(2, lambda d: d.get("file") == name)
+        st = self.pull()
+        self.whole(st, 0)
+        self.assertEqual(st["icon_retries"], 2)
+
     def test_dial_restarts_in_the_middle(self):
         # Silent for longer than one icon's tries, then back.
         seen = []

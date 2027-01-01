@@ -18,7 +18,7 @@ This display's `lib/espnow_manager.py` does not set `ESPNOW_RXBUF`, so the
 ESP-NOW driver keeps its default receive buffer (526 B, about 2 frames).
 `lib/espnow_code.py` is a hand-kept copy of `MockWand/lib/espnow_code.py`, but only this copy asks again
 for lost icon names and icons (3 tries for each page of names, then up to 2 more passes). It stops once
-10 s pass with no new icon, and prints `icons missing: ...` with their names. Test: `tests/test_icon_retry.py`.
+10 s pass with no answer from the sender, and prints `icons missing: ...` with their names. Test: `tests/test_icon_retry.py`.
 
 It also answers the icon editor web app over USB while idle, so icons can be
 drawn and saved straight to it. That link is live whenever the device is not

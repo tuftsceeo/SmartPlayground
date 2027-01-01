@@ -70,8 +70,8 @@ MAX_STALLS = 12              # consecutive windows with no progress
 MAX_ICONS = 64               # same cap as the sender
 LIST_TRIES = 3               # asks for one page of icon names, per pass
 ICON_PASSES = 3              # the first pass, then again for what is missing
-# No new pass this long after the last icon: the sender is gone. Under the
-# Dial's own 12 s (fleet.ICON_WAIT_MS).
+# Stop this long after the sender last answered: it is gone. Under the Dial's
+# own 12 s (fleet.ICON_WAIT_MS).
 ICON_QUIET_MS = 10000
 
 # Timing and counters of the most recent receive(), for the caller to log.
@@ -218,6 +218,7 @@ def _request(enow, req, stats, verbose, to=None):
         offer = None
         tries = 0
     stats["busy_waits"] = busy_waits
+    stats["req_tries"] = tries
     if offer is None:
         return None, 'nohost'
     return offer, sender
@@ -421,10 +422,11 @@ def _receive_icons(enow, sender, offer, slug, hubtype, icon_dir, verbose, stats)
     total = offer.get("icons_n", len(names))
     total = min(total, MAX_ICONS) if isinstance(total, int) else len(names)
     names = names[:total]
-    stats["icon_reasks"] = 0
+    stats["icon_reasks"] = 0        # list pages asked again, and new passes
+    stats["icon_retries"] = 0       # an icon's second and third request in a pass
     done = []
     never = []                      # refused, by us or the sender: asking again won't help
-    last = time.ticks_ms()          # when something last arrived
+    last = time.ticks_ms()          # when the sender last answered
     for n_pass in range(ICON_PASSES):
         if n_pass:
             if (len(done) + len(never) >= total
@@ -438,7 +440,7 @@ def _receive_icons(enow, sender, offer, slug, hubtype, icon_dir, verbose, stats)
         for name in names:
             if name in done or name in never:
                 continue
-            if n_pass and time.ticks_diff(time.ticks_ms(), last) > ICON_QUIET_MS:
+            if time.ticks_diff(time.ticks_ms(), last) > ICON_QUIET_MS:
                 break
             if not _valid_icon_name(name):
                 print("[ENX] icon: refusing name %r" % (name,))
@@ -449,6 +451,9 @@ def _receive_icons(enow, sender, offer, slug, hubtype, icon_dir, verbose, stats)
             ioffer, isender = _request(enow, {"type": "code_req", "id": rid,
                                               "slug": slug, "hub": hubtype,
                                               "file": name}, st, False, to=sender)
+            stats["icon_retries"] += max(0, st.get("req_tries", 1) - 1)
+            if ioffer is not None:
+                last = time.ticks_ms()
             if ioffer is None or not ioffer.get("size", 0):
                 print("[ENX] icon %s: not served (%s)"
                       % (name, isender if ioffer is None else ioffer.get("why")))
@@ -474,8 +479,8 @@ def _receive_icons(enow, sender, offer, slug, hubtype, icon_dir, verbose, stats)
                  ", ".join([n for n in names if n not in done]),
                  "; %d names never came" % (total - len(names)) if len(names) < total else ""))
     if verbose and names:
-        print("[ENX] %d/%d icon(s) promoted, asked again %d time(s)"
-              % (len(done), total, stats["icon_reasks"]))
+        print("[ENX] %d/%d icon(s) promoted, asked again %d time(s), %d icon retries"
+              % (len(done), total, stats["icon_reasks"], stats["icon_retries"]))
     return len(done), False
 
 
