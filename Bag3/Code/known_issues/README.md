@@ -75,7 +75,7 @@ filenames). Search front matter with `grep -l '<term>' Bag3/Code/known_issues/*.
 
 | Device | Files |
 |---|---|
-| BroadcastBox | 2026-09-01, 2026-09-29, 2026-09-30, 2026-11-02 |
+| BroadcastBox | 2026-09-01, 2026-09-29, 2026-09-30, 2026-11-02, 2027-01-01 (box-crowpanel-send-untested) |
 | BroadcastDial | 2026-09-29, 2026-09-30, 2026-10-23, 2026-11-02 |
 | Wands / MockWand (XIAO ESP32-C6) | 2026-11-11 (simple-mode-large-changes), 2026-09-04, 2026-09-29, 2026-09-30, 2026-10-23, 2026-10-28 (mockwand-idle-power), 2026-11-17 (wand-ctrlc-boot-crash, wand-ctrlc-stdin-full), 2026-12-04 (wand-nfc-bad-ack-at-boot) |
 | IconDisplay | 2026-09-30, 2026-10-23 |
@@ -89,6 +89,7 @@ filenames). Search front matter with `grep -l '<term>' Bag3/Code/known_issues/*.
 | [2026-12-04-splat-pairing-and-sleep.md](2026-12-04-splat-pairing-and-sleep.md) | SplatCompanions: Splats pair first come, first served; Splats sleep without BLE traffic | pairing order by design; sleep open (wake Splats, then reset companions) | — |
 | [2026-12-04-wand-nfc-bad-ack-at-boot.md](2026-12-04-wand-nfc-bad-ack-at-boot.md) | Wand: PN532 "Bad ACK" at boot (1 in 50 quick resets per wand); wand resets itself and recovers | open (low) | — |
 | [2026-12-29-desktop-layout.md](2026-12-29-desktop-layout.md) | ChatBroadcast and Teacher App at desktop size: narrow Devices and Play pop-ups, tag row cut off or wrapping badly | open (not urgent) | — |
+| [2027-01-01-box-crowpanel-send-untested.md](2027-01-01-box-crowpanel-send-untested.md) | Broadcast Box and CrowPanel: sends not tested on hardware since the 2027-01-01 merge; ChatBroadcast's installer leaves old `.py` files | open (no hardware on hand) | — |
 
 ## Firmware comments
 
