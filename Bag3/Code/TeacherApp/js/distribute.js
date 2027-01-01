@@ -113,6 +113,7 @@ export const CONTROLLER_GAMES_NOTE = 10;
 export const MODE_LABEL = { s: "solo", h: "host game", l: "lobby", o: "", x: "won't load" };
 
 const LIVE_WAIT_MS = 30000;
+const CHECK_WAIT_MS = 15000;   // longer than a scan
 const LIVE_POLL_MS = 500;
 
 /** "W-85F06C" style label: kind letter + last 6 hex digits of the MAC. */
@@ -379,6 +380,11 @@ export class DistributeState {
     this.running = false;
   }
 
+  /** Rows of this send with no result yet. */
+  unsettled() {
+    return this.rows.filter((r) => r.status === "queued" || r.status === "pulling");
+  }
+
   /** True once a run has started and every queued row is done or failed. */
   allFinished() {
     const sent = this.rows.filter((r) => r.status);
@@ -388,11 +394,9 @@ export class DistributeState {
 
   /** The Dial refused or the link failed: unfinished rows fail with why. */
   abort(why) {
-    for (const r of this.rows) {
-      if (r.status === "queued" || r.status === "pulling") {
-        r.status = "failed";
-        r.why = why;
-      }
+    for (const r of this.unsettled()) {
+      r.status = "failed";
+      r.why = why;
     }
     this.running = false;
   }
@@ -431,7 +435,15 @@ const WHY_TEXT = {
   timeout: "It did not answer in time.",
   radio_off: "The teacher hub's radio went off.",
   cancelled: "The send was canceled.",
+  not_seen: "It may not have the game. Send it again.",
+  icons_unknown: "It has the game, but some icons may be missing. Send it again to be sure.",
 };
+
+/** A sent device's label. Nobody saw how a not_seen or icons_unknown send ended, so it is not called Failed. */
+export function statusText(row) {
+  if (row.why === "needs_update") return "Needs update";
+  return row.why === "not_seen" || row.why === "icons_unknown" ? "Not sure" : STATUS_TEXT[row.status];
+}
 
 /** The public Flasher (README.md). It lists the versions and devices a person can pick. */
 export const FLASHER_URL = "https://tuftsceeo.github.io/SmartPlayground/Flasher/";
@@ -632,6 +644,8 @@ export class DistributeOverlay {
 
   /** The hub went away (up = false) or came back. A send in progress fails; an open Devices page looks again. */
   linkChanged(up) {
+    // Back from the restart on some other message: ask, or the send never ends here.
+    if (up && this._restarted && this.state.running) this.device.nudgeIdentify().catch(() => {});
     if (!up && this.state.running) {
       this.state.abort("Not connected. Check the cable.");
       this._setStatus("Not connected.");
@@ -686,6 +700,7 @@ export class DistributeOverlay {
       }),
       d.on("status_done", () => {
         this.state.endScan();
+        if (this._checked && this.state.running) return this._checked();
         const rows = this.state.rows;
         const { heard, total } = this.state.counts();
         const one = deviceNoun(rows).replace(/s$/, "");
@@ -704,17 +719,54 @@ export class DistributeOverlay {
       d.on("identity", (o) => {   // after a reconnect it can come later than the reports
         this.state.hostId = o.host_id ? String(o.host_id).toLowerCase() : null;
         this.render();
+        // Back from the restart and no longer sending: its results are gone with it.
+        if (this._restarted && this.state.running && !o.send_mode) this._checkSent();
       }),
       d.on("dist_progress", (o) => { this.state.applyProgress(o); this.render(); }),
       // The Dial restarts in the middle of a send and goes on with it (its send_mode.py).
-      d.on("dist_restart", () => this._setStatus("Still sending…")),
-      d.on("dist_done", (o) => {
-        this.state.finish(o);
-        this._setStatus(isSimple() ? ""
-          : `${this._sentRows().filter((r) => r.status === "done").length} of ${o?.total ?? this.state.total} ${deviceNoun(this._sentRows())} updated.`);
-        this.render();
-      }),
+      d.on("dist_restart", () => { this._restarted = true; this._setStatus("Still sending…"); }),
+      d.on("dist_done", (o) => this._sendDone(o)),
     ];
+  }
+
+  _sendDone(o) {
+    this.state.finish(o);
+    this._setStatus(isSimple() ? ""
+      : `${this._sentRows().filter((r) => r.status === "done").length} of ${o?.total ?? this.state.total} ${deviceNoun(this._sentRows())} updated.`);
+    this.render();
+  }
+
+  /**
+   * The send ended while this tab was hidden, so ask the devices which games
+   * they hold. One that held this game before the send cannot tell the new
+   * copy from the old one, and an icon display lists a game even when some
+   * of its icons did not arrive.
+   */
+  async _checkSent() {
+    this._restarted = false;
+    const s = this.state;
+    this._setStatus("Checking…");
+    for (const r of s.rows) r.heard = false;
+    const open = () => s.unsettled().some((r) => !r.heard && !this._had.has(r.mac));
+    for (let i = 0; i < 2 && open(); i++) {   // a scan can miss a device
+      const answered = new Promise((done) => {
+        this._checked = done;
+        setTimeout(done, CHECK_WAIT_MS);
+      });
+      try {
+        await scanLeavingCardScreen((cmd) => this.device.sendCmd(cmd));
+        await answered;
+      } catch { /* a device nobody heard ends as not_seen */ }
+      this._checked = null;
+      if (!s.running || s !== this.state) return;   // the link went away, or the page was opened again
+      for (const r of s.unsettled()) {
+        if (!r.heard || this._had.has(r.mac) || !r.games?.some((e) => e[0] === this.slug)) continue;
+        r.status = r.kind === "icon_display" ? "failed" : "done";
+        if (r.kind === "icon_display") r.why = "icons_unknown";
+      }
+    }
+    s.abort("not_seen");
+    this._sendDone();
   }
 
   async scan() {
@@ -753,6 +805,8 @@ export class DistributeOverlay {
     const replace = slot === undefined ? null : this.state.replaceFor(this.slug, slot);
     const macs = this.state.startDistribute();
     if (!macs.length) return;
+    this._restarted = false;
+    this._had = new Set(this.state.rows.filter((r) => r.games?.some((e) => e[0] === this.slug)).map((r) => r.mac));
     this._setStatus(isSimple() ? "" : "Sending code…");
     this.render();
     const cmd = { cmd: "fleet.distribute", slug: this.slug, macs };
@@ -1046,7 +1100,7 @@ export class DistributeOverlay {
     if (r.status) {
       tail = `<span class="dstatus dstatus-${r.status}" title="${esc(r.why || "")}">`
         + `${iconSvg(STATUS_GLYPH[r.status], { size: 20 })}`
-        + `${r.why === "needs_update" ? "Needs update" : STATUS_TEXT[r.status]}</span>`;
+        + `${statusText(r)}</span>`;
     } else {
       const batt = r.battery == null ? "" : `<span class="dbatt" title="Battery">${r.battery}%</span>`;
       tail = batt + (other ? "" : `<button type="button" class="dist-find" title="Find Me" aria-label="Find Me ${esc(name)}">`

@@ -397,7 +397,9 @@ export class HubConnection {
         // A hidden tab never reopens the port (see tryAutoReconnect());
         // it tries once it is shown again.
         document.addEventListener('visibilitychange', () => {
-            if (!document.hidden) this.tryAutoReconnect();
+            if (document.hidden) return;
+            if (this.link.state === 'rebooting') this._armRebootTimer();   // the full wait starts now
+            this.tryAutoReconnect();
         });
         // Tell another tab whose open() failed that this tab holds the port.
         answerPortQuestions(() => {
@@ -584,6 +586,10 @@ export class HubConnection {
     /** The hub is restarting: wait quietly, but not for ever. */
     _rebooting() {
         this.setLinkState('rebooting');
+        this._armRebootTimer();
+    }
+
+    _armRebootTimer() {
         this._clearRebootTimer();
         this._rebootTimer = setTimeout(() => {
             if (this.link.state !== 'rebooting') return;
@@ -594,6 +600,8 @@ export class HubConnection {
                 this._noAnswer();
                 return;
             }
+            // A hidden tab has not tried to reopen the port, so it cannot say the hub is gone.
+            if (document.hidden) return this._armRebootTimer();
             dbgWarn('device', 'reboot timer expired → lost');
             const name = this.hubShort();
             this.setLinkState('lost');

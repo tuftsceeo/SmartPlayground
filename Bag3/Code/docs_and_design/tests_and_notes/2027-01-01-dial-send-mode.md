@@ -178,13 +178,23 @@ Correction: an earlier version of this page said the rows would show "Not connec
 | 3 | normal | 11.3 | 3 of 3 |
 | 4 | everything big | 29.6 | 16 of 16 |
 
-Logs of the display and one wand: [app_test](2027-01-01-dial-send-mode-logs/app_test/). The hidden tab was not tried with the real Dial.
+Logs of the display and one wand: [app_test](2027-01-01-dial-send-mode-logs/app_test/). The hidden tab was tried later, see below.
 
-**If the app's tab is hidden during the restart** (from the code and the same test):
-- The app does not reconnect until the teacher opens the tab again.
-- Opened within 20 s: "Still sending…", then the results.
-- Opened later: unfinished rows say "Failed", "Not connected. Check the cable.", even if the game arrived. If the Dial is still in send mode (up to 30 s after the send ends) the real results then replace that.
-- If the Dial is already back to normal, the wrong "Failed" stays until the teacher presses Refresh. Refresh shows the list again, not the result of the send. Not fixed.
+**If the app's tab is hidden during the restart** (fixed on `claude/teacher-app-hidden-tab`; from the code, `still_sending_test.mjs` and the real Dial):
+- A hidden tab keeps "Still sending…" for as long as it is hidden. Before, it said "Failed – Not connected. Check the cable." after 20 s.
+- Shown while the Dial is still in send mode: the Dial repeats the real results.
+- Shown after the Dial is back to normal: the app asks the devices which games they hold. Ready if a wand has the game now and did not before. Otherwise "Not sure", "It may not have the game. Send it again." This includes a wand that already held an older copy, because it cannot tell the two apart. An icon display lists a game even with icons missing, so it is "Not sure" too.
+- The cable really out: the cable error, 20 s after the tab is shown.
+
+Real Dial, real page in Chrome, Jan 1. The tab was hidden before each send started. No Failed and no cable message in any of them:
+
+| Send | Hidden for | The Dial when the tab was shown | Result on the page |
+|---|---|---|---|
+| normal | 59 s | back to normal | "Checking…" for 6 s, then both wands Ready, the display Not sure (the log shows 3 of 3 icons) |
+| everything big | 6 s | still sending | the Dial's results: 3 Ready |
+| everything big | 8 s | still sending | the Dial's results: 3 Ready |
+
+Both big sends were meant to be hidden for 30 s; the test itself brought the tab back early. So hidden for over 20 s with the Dial still in send mode is only tested in node. Logs: [hidden_tab_test](2027-01-01-dial-send-mode-logs/hidden_tab_test/).
 
 ## Worth knowing
 - An icon display now counts as done only with all its icons. If it stops asking for 12 seconds it is reported as `icons missing`. That does not start the backup, which is only for memory and refusals.
@@ -197,5 +207,5 @@ Logs of the display and one wand: [app_test](2027-01-01-dial-send-mode-logs/app_
 
 ## On the devices now
 - **Dial:** send mode is installed (the normal build of `4a263959`). Its own 3 games, `tiny_one` active.
-- **Display:** the icon fix is installed (`lib/espnow_code.py` of `4a263959`), `drafts/` deleted, about 248 KB free. Test games `sm_test_1` and `sm_test_4`.
+- **Display:** the icon fix is installed (`lib/espnow_code.py` of `4a263959`), `drafts/`, `tbiggametestrocx` and its 16 pictures deleted, 344 KB free before the hidden-tab sends. Test games `sm_test_1`, `sm_test_2` and `sm_test_4`.
 - **Wands:** no code changed. One test game each, `sm_test_4`. Their own games are untouched.
