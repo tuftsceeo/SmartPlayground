@@ -108,6 +108,7 @@ afterwards includes `colorpals`, `color_pals`, `tilt_and_vote`, `tilt_and_vote2`
 the files from before put back (`03220ead` with its own `dial_board.mpy`), all 61 checked by hash.
 2027-01-01, same Dial (MAC not read): the normal build of `claude/dial-send-mode` (`4a263959`) for 20 rounds, then the files from
 before, checked by hash.
+2027-01-01, same Dial: the normal build of `claude/dial-send-mode` (`4a263959`) installed again and left on.
 
 ## Splat companions
 
@@ -142,3 +143,4 @@ Files sit at `/` and `/lib`.
 
 2027-01-01, stand-in display (MAC not read): `lib/espnow_code.py` from `claude/dial-send-mode` (`4a263959`) for 20 rounds, then the
 files from before, checked by hash. Its storage was full; later that day `drafts/` and bench files were deleted (324 KB free).
+2027-01-01, same display: `lib/espnow_code.py` of `4a263959` installed again and left on.

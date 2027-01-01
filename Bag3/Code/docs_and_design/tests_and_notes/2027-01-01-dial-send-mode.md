@@ -169,6 +169,17 @@ Correction: an earlier version of this page said the rows would show "Not connec
 
 **"Still sending" is made, not live:** branch `claude/teacher-app-still-sending`, 3 lines in `js/device/bboxDeviceLink.js` and `js/distribute.js`. Checked against a pretend Dial only: `tools/still_sending_test.mjs`, and once on the real page in Chrome, which showed "Still sending…" and no error while the Dial was away. The app's Playwright tests were not run; they are for cloud sessions.
 
+**Real Dial, real page in Chrome, Jan 1: 4 of 4 sends passed.** Each was the first send after an upload, and the Dial restarted in each. The page was sampled every 50 ms: "Still sending…" each time, then Ready for all three devices. No cable message, no Refresh and no second Connect. The later restart back to normal also reconnected by itself.
+
+| Send | Game | Seconds from Send to the last device | Icons, from the display's log |
+|---|---|---|---|
+| 1 | normal | 9.9 | 3 of 3 |
+| 2 | normal | 11.0 | 3 of 3 |
+| 3 | normal | 11.3 | 3 of 3 |
+| 4 | everything big | 29.6 | 16 of 16 |
+
+Logs of the display and one wand: [app_test](2027-01-01-dial-send-mode-logs/app_test/). The hidden tab was not tried with the real Dial.
+
 **If the app's tab is hidden during the restart** (from the code and the same test):
 - The app does not reconnect until the teacher opens the tab again.
 - Opened within 20 s: "Still sending…", then the results.
@@ -184,7 +195,7 @@ Correction: an earlier version of this page said the rows would show "Not connec
 - The existing Dial tests pass, except `tools/devtests/test_dial_code_link.py`. It already failed before this work, because it uses `CodeLink.arm`, removed in November.
 - `tools/send_mode_bench.py`, the script for the Dial tests, drove all the rounds. Its test build is this code plus a memory reading just before the check and two commands, `t.force` and `t.nolimit`.
 
-## Left on the devices
-- **Dial:** the files and games from before, checked by hash (61 files). `tiny_one` is active.
-- **Display:** the files and games from before the second test, checked by hash (404 files). It has the **old** code again, without the fix. Later that day `drafts/` and this test's leftovers were deleted with the user's OK: 324 KB free.
-- **Wands:** no code changed. Each holds one test game, `t_sm_25146`, in place of `t_sm_21115`. Their own games are untouched.
+## On the devices now
+- **Dial:** send mode is installed (the normal build of `4a263959`). Its own 3 games, `tiny_one` active.
+- **Display:** the icon fix is installed (`lib/espnow_code.py` of `4a263959`), `drafts/` deleted, about 248 KB free. Test games `sm_test_1` and `sm_test_4`.
+- **Wands:** no code changed. One test game each, `sm_test_4`. Their own games are untouched.
