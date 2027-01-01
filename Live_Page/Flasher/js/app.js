@@ -1,4 +1,4 @@
-import { VERSIONS, REPO, DEVICES, getDeviceByHubType } from "./devices.js";
+import { VERSIONS, REPO, DEVICES, getDeviceById, getDeviceByHubType } from "./devices.js";
 import { fetchManifestFiles, fetchListManifestFiles, fetchJsManifestFiles, listBranchesAndTags } from "./github.js";
 import { loadManifest } from "./manifest.js";
 import { SerialEngine } from "./serial.js";
@@ -421,8 +421,15 @@ function init() {
     document.getElementById("btn-connect").disabled = true;
   }
 
+  // ?version=<ref>&device=<id> preselects; values not on the page's own lists are ignored.
+  const link = new URLSearchParams(location.search);
+  const linkVersion = VERSIONS.find((v) => v.ref === link.get("version"));
+  const linkDevice = getDeviceById(link.get("device"));
+  if (linkVersion) selectedRef = linkVersion.ref;
+
   renderVersions();
   renderDevices();
+  if (linkDevice) selectDevice(linkDevice.id, true);
 
   document.getElementById("toggle-advanced-version").addEventListener("click", () => {
     const panel = document.getElementById("advanced-version-panel");

@@ -27,6 +27,13 @@ Open [http://localhost:8000/Flasher/](http://localhost:8000/Flasher/) in Chrome.
 3. **Connect** via USB — reads `hubType.txt` when present; hub devices detect board type for antenna/display config.
 4. **Upload** — fetches manifest files from GitHub, overwrites each file on-device (`open(path,'w')`), reboots.
 
+## Opening with settings chosen
+
+`Flasher/?version=September_2026&device=wand3` opens with that version and device selected.
+`version` is a `ref` from `VERSIONS` and `device` is an `id` from `DEVICES` (`js/devices.js`);
+anything else is ignored, each on its own. The link never connects or uploads, and people can
+change the choices. ChatBroadcast's "needs a firmware update" pop-up sends this link.
+
 ## Device manifests (`manifests/*.yml`)
 
 **This is the maintainer-facing file list.** Each device points to a manifest in `js/devices.js` via the `manifest` field.
