@@ -31,7 +31,7 @@ Picking the config from how a wand is described:
 | MAC | Commit | Config | Flashed | Boot log | Rainbow | Notes |
 |---|---|---|---|---|---|---|
 | `B4:3A:45:80:A1:C4` | `de3404fe` | old | 2026-12-03 | all OK | shown | Backed up before flashing: `wand_backups/2026-12-03_old_wand_B43A4580A1C4/` |
-| `B4:3A:45:8A:96:94` | `de3404fe` | old | 2026-12-03 | all OK | not confirmed after config change | Flashed first with repo config, then switched to old |
+| `B4:3A:45:8A:96:94` | `de3404fe` | old | 2026-12-03 | all OK | not confirmed after config change | Flashed first with repo config, then switched to old **Re-flashed 2027-01-01, see 12 Splat Test boards** |
 | `B4:3A:45:80:A7:CC` | `de3404fe` | old | 2026-12-03 | all OK | not confirmed after config change | Flashed first with repo config, then switched to old |
 | `B4:3A:45:8A:95:AC` | `de3404fe` | old | 2026-12-03 | all OK | not confirmed after config change | Flashed first with repo config, then switched to old ; 2026-12-04: `cooking.py` (was = `de3404fe`) and new `lib/narrator_link.py` from `a67a5c17` (narrator 14:C1:9F:D4:CD:64), SHA-256 match; boot log ESP-NOW active, boot complete |
 | `B4:3A:45:8A:B2:24` | `de3404fe` | old | 2026-12-03 | all OK | shown |  |
@@ -43,7 +43,7 @@ Picking the config from how a wand is described:
 | `A0:85:E3:DF:C3:4C` | `de3404fe` | old | 2026-12-03 | all OK | shown | Old/new type not confirmed by the team |
 | `B4:3A:45:8A:36:F4` | `4b05c006` (`September_2026`) | old (kept on the wand) | 2026-12-08 | NFC `ENODEV`, traceback | not checked | "Middle" model (new shape, no power LED). 4 files copied; all manifest files except `lib/hubtype.py` match. NFC also failed on 2026-12-03. **Check NFC** |
 | `A0:85:E3:DF:ED:84` | `de3404fe` | old | 2026-12-03 | light sensor `ENODEV` (brightness x1.00); NFC ready | shown | **Check light sensor** |
-| `B4:3A:45:8A:9F:84` | `de3404fe` | old | 2026-12-03 | light sensor and NFC both `ENODEV` | not started (NFC init failed) | **Check I2C wiring/power** |
+| `B4:3A:45:8A:9F:84` | `de3404fe` | old | 2026-12-03 | light sensor and NFC both `ENODEV` | not started (NFC init failed) | **Check I2C wiring/power** **Re-flashed 2027-01-01, see 12 Splat Test boards** |
 | `A0:F2:62:86:DF:E4` | `de3404fe` | new | 2026-12-03 | all OK | shown | Later described as an old wand on that port; **confirm whether it has a power LED** |
 | `A0:F2:62:86:2E:A8` | `de3404fe` | new | 2026-12-03 | all OK | shown |  |
 | `A0:F2:62:85:81:D8` | `de3404fe` | new | 2026-12-03 | all OK | shown |  |
@@ -58,7 +58,7 @@ Picking the config from how a wand is described:
 | `A0:F2:62:86:BE:74` | `4b05c006` (`September_2026`) | repo (as found on the wand) | 2026-12-08 | all OK | not checked | 18 files copied; all 44 manifest files match. Raw REPL only answered after an unplug/replug |
 | `A0:F2:62:87:AF:74` | `4b05c006` (`September_2026`) | repo (as found on the wand) | 2026-12-08 | all OK | shown | 18 files copied; all 44 manifest files match. First rainbow start hit NFC `Bad ACK`; second start worked |
 | `A0:F2:62:87:B4:30` | `4b05c006` (`September_2026`) | repo (as found on the wand) | 2026-12-08 | all OK | shown | 9 files copied; all 44 manifest files match. Thonny was used on it before flashing |
-| `A0:F2:62:87:92:CC` | `4b05c006` (`September_2026`) | repo (as found on the wand) | 2026-12-08 | all OK | shown | 9 files copied; all 44 manifest files match.  |
+| `A0:F2:62:87:92:CC` | `4b05c006` (`September_2026`) | repo (as found on the wand) | 2026-12-08 | all OK | shown | 9 files copied; all 44 manifest files match. **Re-flashed 2027-01-01, see 12 Splat Test boards** |
 
 ## E-ink remotes
 
@@ -78,7 +78,7 @@ list in its `manifest.js`, copied to `/flash`.
 | MAC | Commit | Flashed | Files changed | Boot log | Notes |
 |---|---|---|---|---|---|
 | `14:C1:9F:D5:51:C0` | `de3404fe` | 2026-12-03 | 2: `fleet.py` `bbox_server.py` | Identity, heartbeats after reset | All 12 custom games removed 2026-12-03 |
-| `14:C1:9F:D4:CD:64` | `de3404fe` | 2026-12-03 | 2: `fleet.py` `bbox_server.py` | Heartbeats for 25 s | All custom games removed 2026-12-03 (10 files) ; **no longer a Box: re-flashed as a StickS3 Narrator 2026-12-04, see below** |
+| `14:C1:9F:D4:CD:64` | `de3404fe` | 2026-12-03 | 2: `fleet.py` `bbox_server.py` | Heartbeats for 25 s | All custom games removed 2026-12-03 (10 files) ; **no longer a Box: re-flashed as a StickS3 Narrator 2026-12-04, see below** **Re-flashed 2027-01-01, see 12 Splat Test boards** |
 
 ## StickS3 Narrators
 
@@ -88,8 +88,8 @@ StickS3 (UIFlow2, MicroPython 1.27.0). Source: `TeacherTools/StickS3Narrator/` o
 
 | MAC | Commit | Flashed | Files changed | Boot log | Notes |
 |---|---|---|---|---|---|
-| `14:C1:9F:D4:CD:64` | `f675c6d1` | 2026-12-04 | 26 (6 `.py` + 20 `.wav`), all SHA-256 match after copy | **Crash ~1.4 s after the countdown:** `phrases.py` line 139 `tag_for_raw_bytes`: `TypeError: can't convert str to int`, then REPL. No ESP-NOW-up line before it. User saw the same TypeError on the screen | Was Broadcast Box `de3404fe`; old Box files (`bbox_server.py` etc.) left on `/flash`. Not usable until fixed |
-| `14:C1:9F:D4:CD:64` | `a67a5c17` | 2026-12-04 | 16: `main.py` `phrases.py` + 14 `ing_*`/`recipe_*` `.wav`, all SHA-256 match | Countdown, `[WARN] no spoken label for tags: goalrace, splatecho`, no traceback in 330 s; USB dropped at 340 s | Paired by `narrator_link.py` on wand `B4:3A:45:8A:95:AC`. Cooking tests T1–T5 not yet reported |
+| `14:C1:9F:D4:CD:64` | `f675c6d1` | 2026-12-04 | 26 (6 `.py` + 20 `.wav`), all SHA-256 match after copy | **Crash ~1.4 s after the countdown:** `phrases.py` line 139 `tag_for_raw_bytes`: `TypeError: can't convert str to int`, then REPL. No ESP-NOW-up line before it. User saw the same TypeError on the screen | Was Broadcast Box `de3404fe`; old Box files (`bbox_server.py` etc.) left on `/flash`. Not usable until fixed **Re-flashed 2027-01-01, see 12 Splat Test boards** |
+| `14:C1:9F:D4:CD:64` | `a67a5c17` | 2026-12-04 | 16: `main.py` `phrases.py` + 14 `ing_*`/`recipe_*` `.wav`, all SHA-256 match | Countdown, `[WARN] no spoken label for tags: goalrace, splatecho`, no traceback in 330 s; USB dropped at 340 s | Paired by `narrator_link.py` on wand `B4:3A:45:8A:95:AC`. Cooking tests T1–T5 not yet reported **Re-flashed 2027-01-01, see 12 Splat Test boards** |
 
 ## Broadcast Dials
 
@@ -131,11 +131,12 @@ Files sit at `/` and `/lib`.
 
 Source: `SplatControlBar/bench/twelve/` on `claude/splat-12-devices`. Each stand-in's `main.py` and `boot.py` were
 replaced, so **these boards no longer run their earlier program**, whatever an older row in this file says.
-Other files were left. The bar was erased. Kind is the one given to `setup_board.py`.
+Other files were left. The bar was erased. **Each stand-in starts by itself and advertises as "Splat":** keep it
+switched off near companions, which take the first Splat they find, until it is flashed again. Kind is the one given to `setup_board.py`.
 
 | MAC | Number | Kind | Commit | Flashed | Notes |
 |---|---|---|---|---|---|
-| `A0:F2:62:87:92:CC` | bar | XIAO C6 | `0ad60fa1` | 2027-01-01 | Erased; `splat_bar_bt_12link_v1.28.0.bin`; programs in `/barbench`, started from the laptop. Was a wand |
+| `A0:F2:62:87:92:CC` | bar | XIAO C6 | `4d653297` | 2027-01-01 | Erased; `splat_bar_bt_12link_v1.28.0.bin`; programs in `/barbench`, started from the laptop. Was a wand |
 | `48:27:E2:E3:AC:78` | 1 | capsule | `0ad60fa1` | 2027-01-01 | UIFlow kept (1.27.0, 2026-11-18) |
 | `48:27:E2:E3:AB:0C` | 2 | capsule | `0ad60fa1` | 2027-01-01 | UIFlow kept (1.27.0) |
 | `48:27:E2:E3:B8:04` | 3 | capsule | `7bae769e` | 2027-01-01 | UIFlow kept (1.27.0, 2026-05-15, no `neopixel` module) |
