@@ -43,7 +43,7 @@ What the teacher waits, send command to last device, and with the upload before 
 |---|---|---|---|---|
 | Normal | backup, limit on | 11.0 / 12.6 | 18.5 / 20.2 | 3 |
 | Normal, 1,716-character command | backup, limit on | 12.4 / 15.9 | 19.7 / 23.1 | 3 |
-| Biggest | backup, limit on | 29.5 / 38.7 | 62.2 / 68.9 | 3 |
+| Biggest | backup, limit on | 34.1 / 38.7 | 65.6 / 68.9 | 2 (round 4 left out: icons missing) |
 | Normal | fast, limit off | 11.1 | 19.1 | 1 |
 | Biggest | fast, limit off | 33.7 | 68.5 | 1 |
 | Normal | backup after a refusal, limit off | 20.8 / 26.8 | 28.4 / 34.7 | 2 |
@@ -52,6 +52,16 @@ What the teacher waits, send command to last device, and with the upload before 
 | Biggest | forced backup | 63.3 / 69.6 | 93.8 / 101.1 | 3 |
 
 After a backup send the Dial needs another 8.5 s (middle; 7.9 to 9.5) until it is back to normal. Sending, Start, Stop and Find work until that restart begins; cards, tags and the menus don't until it is over.
+
+Correction: the "backup, limit on" row for the biggest game first said 29.5 / 38.7 from 3 rounds. That counted round 4, where the display did not get every icon. The other rows for the biggest game still count rounds 17 and 20, which also failed.
+
+**Every round where all devices got the whole game, all ways together:**
+
+| Game | Middle | Slowest | Rounds |
+|---|---|---|---|
+| Normal, short command | 11.9 | 26.8 | 6 |
+| Normal, 1,716-character command | 14.6 | 18.2 | 6 |
+| Biggest | 38.8 | 63.3 | 6 |
 
 A backup that starts at once took about as long as the fast way. Waiting for a refusal first was slower. The fast way has only one round of each kind, so this is a hint, not proof. The upload time is the test script's; the app's may differ.
 
@@ -97,7 +107,16 @@ A block of 7,680 means the radio's block is used: that number is the largest pie
 - The upload still leaves the block used in most rounds, although `ccdf0d34` was made to give it back. These rounds had 4 games on the Dial, not the 3 in the earlier test, because I did not delete yours. In the earlier rounds with the biggest game the block was whole after the command in 6 of 6; here it was used in 7 of 9. Two causes are not separated: the fourth game, and **this build itself**, which loads more code in normal mode (`fleet.mpy` 3,005 to 4,290 bytes, `bdial_server.mpy` 13,541 to 14,165, and the test readings). So "21 of 21" may partly come from this change.
 
 ## Display: icons missing
-In rounds 4, 17 and 20 the display fetched 3 icons and stopped. The game's first message has room for 3 names; the display asks for the rest only once (`Stations/IconDisplay/lib/espnow_code.py`, `_icon_names`), so one lost message ends it. It matches E1.3 in the earlier report, on the original files. Not changed: the display was off limits. In round 20 it had fetched the other 15 before that, so it may have all 16 although the Dial says "icons missing".
+In rounds 4, 17 and 20 the display's last fetch got exactly icons 01 to 03 and then asked for nothing more. The game's first message has room for exactly those 3 names. The display asked for the other 13 only once, and waited 0.8 s.
+
+What the Dial's logs show in all three rounds:
+- All 3 icons arrived whole. No refusal, no failed icon, no dropped transfer.
+- The display then reported that it was running the new game, which it only does after the fetch has ended normally. So it did not crash partway.
+- Asking for 13 lost icons 3 times each would have taken 31 s or more, plus the restart. The display reported the new game 33 to 35 s after the last icon, so there was no room for that.
+
+So the lost list explains all three. It is an inference: the Dial does not log list requests and there is no display log, so the logs can't show whether the question or the answer was lost. In round 20 the display had fetched icons 02 to 16 in an earlier fetch, so it may have all 16.
+
+**Fix (`c73f798c`, off-device tests only, not run on a display yet):** the display asks up to 3 times for each page of names, then goes over what is still missing up to 2 more times. It stops once 10 s pass with no new icon, and prints `icons missing: ...`. The messages are the same as before, so it works with a Dial on the old files. Test: `Stations/IconDisplay/tests/test_icon_retry.py`, 13 cases, each against the new and the old Dial sender. The wand and the other copies of `espnow_code.py` are unchanged.
 
 Twice the Dial's screen library printed `RuntimeError: schedule queue full`. The Dial went on. Not seen in the restarts on the old files.
 
@@ -106,11 +125,13 @@ Twice the Dial's screen library printed `RuntimeError: schedule queue full`. The
 
 Correction: an earlier version of this page said the rows would show "Not connected. Check the cable." That only happens if the link is given up as lost, not during a restart. The rows stay at "Getting it".
 
-Smallest change for "Still sending" (not made):
-1. `js/device/bboxDeviceLink.js`: add `dist_restart` to `FORWARDED_EVENTS`.
-2. `js/distribute.js`, `_listen()`: on `dist_restart`, `_setStatus("Still sending…")`. `dist_done` already replaces it.
+**"Still sending" is made, not live:** branch `claude/teacher-app-still-sending`, 3 lines in `js/device/bboxDeviceLink.js` and `js/distribute.js`. Checked against a pretend Dial only: `tools/still_sending_test.mjs`, and once on the real page in Chrome, which showed "Still sending…" and no error while the Dial was away. The app's Playwright tests were not run; they are for cloud sessions.
 
-Possible gap: if the tab stays hidden for more than 30 s after the send ends, the Dial goes back to normal and the results are not repeated. The rows would then stay at "Getting it".
+**If the app's tab is hidden during the restart** (from the code and the same test):
+- The app does not reconnect until the teacher opens the tab again.
+- Opened within 20 s: "Still sending…", then the results.
+- Opened later: unfinished rows say "Failed", "Not connected. Check the cable.", even if the game arrived. If the Dial is still in send mode (up to 30 s after the send ends) the real results then replace that.
+- If the Dial is already back to normal, the wrong "Failed" stays until the teacher presses Refresh. Refresh shows the list again, not the result of the send. Not fixed.
 
 ## Worth knowing
 - An icon display now counts as done only with all its icons. If it stops asking for 12 seconds it is reported as `icons missing`. That does not start the backup, which is only for memory and refusals.
