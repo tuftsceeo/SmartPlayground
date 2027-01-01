@@ -91,7 +91,7 @@ h2 { font: 600 22px/26px var(--display); }
 .device-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .device-name { font: 800 15px/18px var(--body); }
 .device-blurb { font: 400 13px/17px var(--body); color: var(--ink-soft); }
-.detected-badge { position: absolute; top: 12px; right: 12px; }
+.detected-badge { position: absolute; top: 8px; right: 12px; } /* clears a full-width blurb */
 .tag {
   display: inline-flex; align-items: center; align-self: flex-start; height: 26px; padding: 0 12px; border-radius: 999px;
   background: var(--sky-wash); color: var(--sky-ink);
