@@ -136,6 +136,7 @@ class BdialServer:
         self._pulls = {}
         self._share_retry_at = 0
         self.fleet = None       # fleet.Fleet, built on the first fleet.* cmd
+        self._room_due = False  # a distribute came in: look at the memory first
         self._index = {}  # slug -> {name, added}
         self._active = None
 
@@ -813,7 +814,7 @@ class BdialServer:
                 self.code.sender.last_refused = None
                 if self.fleet is not None:
                     self.fleet.on_refused(*ref)
-            if self.fleet is not None:
+            if self.fleet is not None and not self._backup_due():
                 self.fleet.step()
             return
         if (self.st._field
@@ -824,6 +825,46 @@ class BdialServer:
         if not self.code.radio_on():
             print("# share: CodeLink.radio_on() failed")
             self._share_retry_at = time.ticks_add(time.ticks_ms(), SHARE_RETRY_MS)
+
+    def _backup_due(self):
+        """True while a send must not go on here: too little memory just before
+        it, or the radio refused during it. Restarts into send_mode.py. Runs in
+        the main loop, when the command's own memory is free again."""
+        fl = self.fleet
+        if not fl.sending or not fl.backup:
+            return False
+        if self._room_due:
+            if self.code.serving_count:
+                return True     # a wand is pulling a game: let it finish first
+            self._room_due = False
+            return not fl.room() and self._send_mode("memory")
+        if self.code.mgr.refused:
+            self.code.mgr.refused = 0
+            return self._send_mode("refused")
+        return False
+
+    def _send_mode(self, why):
+        if self._upload is not None and self._upload.f is not None:
+            return False
+        fl = self.fleet
+        gc.collect()
+        try:
+            fl.save(self._identity_payload())
+        except Exception as e:
+            print("# send mode: could not save the send: %s" % str(e))
+            try:
+                os.remove("/flash/send.flag")
+            except OSError:
+                pass
+            fl.backup = False   # go on here, as before
+            return False
+        print("# send mode: %s" % why)
+        self.link.send({"type": "dist_restart", "done": fl._done, "total": fl._total,
+                        "why": why})
+        self.link.send({"type": "bye", "id": None, "reboot": "hard"})
+        time.sleep_ms(200)      # let USB send it
+        machine.reset()
+        return True
 
     def _on_share_event(self, event):
         if event in ('ok', 'fail'):
@@ -911,6 +952,9 @@ class BdialServer:
         replace = cmd.get("replace")
         if not (isinstance(replace, (str, dict)) and replace):
             replace = None      # str: one game for all; dict: {mac: game}
+        fl.sender = self.code.sender
+        self.code.mgr.refused = 0
+        self._room_due = fl.backup = True
         fl.distribute(self.code.mgr, slug, macs, replace)
         self.link.send({"type": "ok", "id": rid, "cmd": "fleet.distribute",
                         "slug": slug, "total": len(macs)})

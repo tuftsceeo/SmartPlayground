@@ -155,6 +155,7 @@ text; Classic writes never touch sector trailers; NTAG writes start at page
 | `dial_board.py` | Screen size, speaker volume, I2C pins, `make_reader()` |
 | `code_link.py` | `CodeLink`, `NativeManager`, `prewarm()`, `HOST_ID`; see "Serving over ESP-NOW" |
 | `fleet.py` | Status scan, find-device and staggered `code_push` distribution; imported on the first `fleet.*` command |
+| `send_mode.py` | Backup send after a restart; see "Backup send" |
 | `code_sender.py` | ESP-NOW sender — **PEER of `EspnowModem/host/code_sender.py`** (defines `mac_str_to_bytes()` itself) |
 | `card_writer.py` | NDEF text read/write — **PEER of Box** |
 | `ws1850s.py` | WS1850S driver — **PEER of Box** (H2 PASS: 0x28, VersionReg 0x15) |
@@ -221,6 +222,24 @@ written, else `error` `not_serving`):
   else its oldest, after the new game arrives.
 - `fleet.cancel`: fails every unfinished device with `why` `"cancelled"`.
   Leaving the menus (scan, write, Read, keyboard) cancels with `"radio_off"`.
+
+### Backup send (`send_mode.py`)
+
+A send normally runs in the normal program, with no restart. The Dial restarts into send mode only
+when `Fleet.room()` finds too little memory just before a send, or the radio refuses
+(`ESP_ERR_ESPNOW_NO_MEM`) during one.
+
+- **Before the restart:** the Dial writes what is left to `/flash/send.job`, then `/flash/send.flag`,
+  and sends `{"type":"dist_restart","done","total","why"}` and `bye`. `main.py` removes the flag
+  before anything else and ignores it after a power-on, so a crash or a pulled cable leads back to normal.
+- **In send mode:** the radio comes up first. Only devices that lack part of the game are sent to. Each gets one
+  try, then the usual `dist_progress` and `dist_done`. The first `identify` after the restart is answered
+  with `"send_mode": 1` added, then with every result so far. `fleet.scan`, `find`, `start`, `stop`,
+  `distribute`, `cancel`, `file.*` and `games.rescan` work; other commands get the error `sending`.
+- **Back to normal:** 3 s after the last result (30 s if no app has asked `identify`), or after 3 minutes
+  without a command if the app started something else there. Never during a send.
+- In both modes an icon display counts as done only when it has all its icons. If it stops asking for 12 s,
+  `why` is `"icons missing"`.
 
 **Liveness is `heartbeat`, nothing else.** Never gate the link on `identity`.
 

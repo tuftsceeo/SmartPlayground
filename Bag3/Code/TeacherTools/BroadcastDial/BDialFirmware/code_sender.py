@@ -142,6 +142,8 @@ class CodeSender:
         # (mac, slug) of the last code_req refused for having no file for
         # its hub; fleet fails that push at once instead of timing out.
         self.last_refused = None
+        # mac -> icons its game still lacks; set by the game's offer.
+        self.icons_left = {}
 
     # ─── LOOKUP ──────────────────────────────
 
@@ -284,6 +286,7 @@ class CodeSender:
             names = self._icon_names(slug)
             offer["icons_n"] = len(names)
             self._fill_names(offer, names, 0)
+            self.icons_left[mac_str] = len(names)
         self.mgr.send_to(mac_str, offer)
 
     def _on_list(self, data, mac_str, rid, slug, hub):
@@ -335,6 +338,7 @@ class CodeSender:
         if s.icon:
             if ok:
                 self.icons_served += 1
+                self.icons_left[mac_str] = self.icons_left.get(mac_str, 1) - 1
             else:
                 self.icons_failed += 1
             if self.verbose:

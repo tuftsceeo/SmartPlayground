@@ -18,6 +18,7 @@ export const DIAL_FILES = [
     { path: 'mpy/code_link.mpy', remotePath: '/flash/code_link.mpy' },
     { path: 'mpy/code_sender.mpy', remotePath: '/flash/code_sender.mpy' },
     { path: 'mpy/fleet.mpy', remotePath: '/flash/fleet.mpy' },
+    { path: 'mpy/send_mode.mpy', remotePath: '/flash/send_mode.mpy' },
     { path: 'mpy/tag_cmds.mpy', remotePath: '/flash/tag_cmds.mpy' },
     { path: 'mpy/builtin_games.mpy', remotePath: '/flash/builtin_games.mpy' },
     { path: 'mpy/game_upload.mpy', remotePath: '/flash/game_upload.mpy' },
