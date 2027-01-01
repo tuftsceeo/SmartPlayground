@@ -1,5 +1,7 @@
 # 12 Splat Test
 
+**Result, 2027-01-01: pass, no drops.** [2027-01-01-report.md](2027-01-01-report.md)
+
 **Question:** does one XIAO ESP32-C6 hold 12 separate Splats for a one-hour class? Ten boards each act as one Splat, and two Splats are real. Earlier runs had two boards acting as several each: [../2026-12-29-link-limit-results.md](../2026-12-29-link-limit-results.md).
 
 **Pass:** all 12 connected for 60 minutes in total, at most 1 drop, and that one playing again within 10 s of when it was last heard. A stand-in that restarts or loses power is counted apart, and the time without it does not count. A bar restart fails the run. With fewer than 12 devices the question stays open.
@@ -21,6 +23,8 @@
 
 4. **The hour:** the same with `--minutes 60 --label hour`.
 5. **A stand-in that never came back:** read `stand_in.txt` on it over USB, then `python3 judge.py runs/<folder>/raw.txt --count NUMBER=STARTS`.
+
+6. **Optional:** `python3 drop_alarm.py HOUR_OUTPUT PID` makes the laptop chime and name a device that drops.
 
 ## Files
 

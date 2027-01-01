@@ -126,3 +126,24 @@ Files sit at `/` and `/lib`.
 |---|---|---|---|---|---|
 | `A0:F2:62:FF:FE:86` | `5cff0e31` | 2026-12-04 | main.py, lib/idle_fx.py (new) | No Traceback in ~13 s; pn532 ready, "Boot complete -- all systems OK (4639 ms)", idle, 2 built-in / 8 pulled | boot.py, icon_store.py, lib nfc_detect/nfc_reader/pn532/shapes/chart16/draw16 and lib/hubtype.py already matched. ESP-NOW MAC in log: A0:F2:62:86:87:48. Old main.py in tools/devtests/hw_bench/logs/backup_icondisplay_a0f262fffe86/ |
 | `8C:BF:EA:CB:BA:98` | `4b05c006` | 2026-12-16 | full deploy (`deploy.py --type icon`) | After an RTS reset: one Guru Meditation (Load access fault), then reboot to "NFC reader ready: pn532 ... sda=22 scl=23", "Boot complete -- all systems OK (2901 ms)" | ESP-NOW MAC = USB MAC. Crash seen once on the reset I sent; not investigated |
+
+## 12 Splat Test boards
+
+Source: `SplatControlBar/bench/twelve/` on `claude/splat-12-devices`. Each stand-in's `main.py` and `boot.py` were
+replaced, so **these boards no longer run their earlier program**, whatever an older row in this file says.
+Other files were left. The bar was erased. Kind is the one given to `setup_board.py`.
+
+| MAC | Number | Kind | Commit | Flashed | Notes |
+|---|---|---|---|---|---|
+| `A0:F2:62:87:92:CC` | bar | XIAO C6 | `0ad60fa1` | 2027-01-01 | Erased; `splat_bar_bt_12link_v1.28.0.bin`; programs in `/barbench`, started from the laptop. Was a wand |
+| `48:27:E2:E3:AC:78` | 1 | capsule | `0ad60fa1` | 2027-01-01 | UIFlow kept (1.27.0, 2026-11-18) |
+| `48:27:E2:E3:AB:0C` | 2 | capsule | `0ad60fa1` | 2027-01-01 | UIFlow kept (1.27.0) |
+| `48:27:E2:E3:B8:04` | 3 | capsule | `7bae769e` | 2027-01-01 | UIFlow kept (1.27.0, 2026-05-15, no `neopixel` module) |
+| `B4:3A:45:8A:9F:84` | 4 | wand | `7bae769e` | 2027-01-01 | Has a "4" sticker |
+| `B4:3A:45:8A:96:94` | 5 | wand | `7bae769e` | 2027-01-01 | |
+| `14:C1:9F:D5:52:50` | 6 | stick | `7bae769e` | 2027-01-01 | UIFlow kept (1.27.0) |
+| `14:C1:9F:D4:CD:64` | 7 | stick | `7bae769e` | 2027-01-01 | UIFlow kept (1.27.0). Was a StickS3 Narrator |
+| `1C:DB:D4:EC:8D:84` | 8 | c3 | `4d653297` | 2027-01-01 | Smart Motor board; its own `main.py` is gone. Spare |
+| `AC:A7:04:03:4C:E0` | 9 | stamp | `4d653297` | 2027-01-01 | Light does not show colors |
+| `B4:3A:45:80:AF:24` | 10 | proto | `d7a893a7` | 2027-01-01 | Wand prototype board; pin 21 low runs its motor. Spare |
+| `9C:CC:01:18:63:AC` | 11 | proto | `d7a893a7` | 2027-01-01 | Wand prototype board, MicroPython v1.29.0 |

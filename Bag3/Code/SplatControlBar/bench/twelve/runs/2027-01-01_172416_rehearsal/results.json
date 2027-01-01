@@ -1,0 +1,215 @@
+{
+ "verdict": "FAIL",
+ "why": [
+  "1 of the drops not back within 10 s",
+  "stopped"
+ ],
+ "devices": 12,
+ "real": 4,
+ "up": 11,
+ "up_spots": [
+  0,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11
+ ],
+ "full_at": 14392,
+ "full_ms": 194513,
+ "end": 211325,
+ "losses": [
+  {
+   "t": 122891,
+   "spot": 11,
+   "addr": "B43A458A9F86",
+   "number": 4,
+   "starts": 5,
+   "silent": 2710,
+   "others": {
+    "0": 218,
+    "1": 136,
+    "2": 59,
+    "3": 110,
+    "4": 19,
+    "5": 236,
+    "6": -4,
+    "7": 164,
+    "8": 162,
+    "9": 15,
+    "10": 46
+   },
+   "joining": false,
+   "back": 125311,
+   "kind": "restart",
+   "gone": 5130
+  },
+  {
+   "t": 211325,
+   "spot": 1,
+   "addr": "AB420000B216",
+   "number": 0,
+   "starts": 0,
+   "silent": 2617,
+   "others": {
+    "0": 3,
+    "2": 193,
+    "3": 153,
+    "4": 104,
+    "5": 170,
+    "6": 130,
+    "7": 148,
+    "8": 47,
+    "9": 199,
+    "10": 180,
+    "11": 172
+   },
+   "joining": false,
+   "back": null,
+   "kind": "unexplained",
+   "gone": null
+  }
+ ],
+ "drops": 1,
+ "restarts": 1,
+ "joining": 0,
+ "bar_restart": false,
+ "worst_loop": 68,
+ "refused": 0,
+ "given_up": 0,
+ "missed": 0,
+ "errors": 0,
+ "state": {
+  "6": [
+   3,
+   736,
+   1,
+   436,
+   1,
+   0
+  ],
+  "7": [
+   3,
+   737,
+   1,
+   440,
+   1,
+   0
+  ],
+  "2": [
+   2,
+   353,
+   0,
+   394,
+   1,
+   0
+  ],
+  "5": [
+   7,
+   378,
+   0,
+   393,
+   1,
+   0
+  ],
+  "11": [
+   4,
+   450,
+   1,
+   360,
+   2,
+   0
+  ],
+  "3": [
+   5,
+   333,
+   0,
+   358,
+   1,
+   0
+  ],
+  "1": [
+   4,
+   324,
+   0,
+   357,
+   1,
+   0
+  ],
+  "4": [
+   6,
+   83,
+   0,
+   160,
+   1,
+   0
+  ]
+ },
+ "who": {
+  "0": {
+   "addr": "14C19FD55252",
+   "number": 6,
+   "starts": 3
+  },
+  "1": {
+   "addr": "AB420000B216",
+   "number": 0,
+   "starts": 0
+  },
+  "2": {
+   "addr": "14C19FD4CD66",
+   "number": 7,
+   "starts": 3
+  },
+  "3": {
+   "addr": "AB420000643F",
+   "number": 0,
+   "starts": 0
+  },
+  "4": {
+   "addr": "AB42000080B4",
+   "number": 0,
+   "starts": 0
+  },
+  "5": {
+   "addr": "4827E2E3AB0E",
+   "number": 2,
+   "starts": 2
+  },
+  "6": {
+   "addr": "B43A458A9696",
+   "number": 5,
+   "starts": 7
+  },
+  "7": {
+   "addr": "AB420000622F",
+   "number": 0,
+   "starts": 0
+  },
+  "8": {
+   "addr": "9CCC011863AE",
+   "number": 11,
+   "starts": 4
+  },
+  "9": {
+   "addr": "4827E2E3B806",
+   "number": 3,
+   "starts": 5
+  },
+  "10": {
+   "addr": "4827E2E3AC7A",
+   "number": 1,
+   "starts": 4
+  },
+  "11": {
+   "addr": "B43A458A9F86",
+   "number": 4,
+   "starts": 6
+  }
+ }
+}
