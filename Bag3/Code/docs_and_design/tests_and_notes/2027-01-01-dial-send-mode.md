@@ -51,6 +51,8 @@ What the teacher waits, send command to last device, and with the upload before 
 | Biggest | backup after a refusal, limit off | 35.9 / 38.9 | 69.0 / 71.1 | 2 |
 | Biggest | forced backup | 63.3 / 69.6 | 93.8 / 101.1 | 3 |
 
+After a backup send the Dial needs another 8.5 s (middle; 7.9 to 9.5) until it is back to normal. Sending, Start, Stop and Find work until that restart begins; cards, tags and the menus don't until it is over.
+
 A backup that starts at once took about as long as the fast way. Waiting for a refusal first was slower. The fast way has only one round of each kind, so this is a hint, not proof. The upload time is the test script's; the app's may differ.
 
 ## Every round
@@ -79,6 +81,8 @@ A backup that starts at once took about as long as the fast way. Waiting for a r
 | 20 | big | off, forced | 17,568 | 7,680 | block | backup | 0 | yes 7.3 | yes 19.3 | **icons missing** 69.6 | 31.5 | 69.6 | 101.1 | **no** |
 | 21 | big | off, forced | 736 | 25,600 | piece | backup | 1 | yes 16.7 | yes 18.8 | yes 63.3 | 30.5 | 63.3 | 93.8 | yes |
 
+A block of 7,680 means the radio's block is used: that number is the largest piece of another, small memory area. Whole, it reads 25,600.
+
 "Limit off": the check still ran and was logged, but the send went on. Device columns: got the whole game, and seconds after the send command. The block is read just before the check.
 
 - Round 20 is the one that restarted partway: wand 1 was done, wand 2 and the display were partway. In rounds 19 and 21 the radio really refused before my forced stop, so they restarted for that.
@@ -90,7 +94,7 @@ A backup that starts at once took about as long as the fast way. Waiting for a r
 - **The radio's block already used** was the reason in the other 16, with 17,568 bytes or more free in one piece. The 1,536-byte limit alone would have missed all of them. Ten of these had the limit off: 7 were refused, 2 went through, and one was stopped by me before any refusal.
 - **So:** 9 of 12 triggers were needed, 2 were not, 1 is unknown.
 - No first send after an upload was ever judged safe, so these rounds can't show whether the limit misses bad ones. The 5 sends without an upload had 3,568 bytes or more free and were judged safe; they were forced to restart right away, so they don't show it either.
-- The upload still leaves the block used in most rounds, although `ccdf0d34` was made to give it back. These rounds had 4 games on the Dial, not the 3 in the earlier test, because I did not delete yours. I don't know yet if that is the reason.
+- The upload still leaves the block used in most rounds, although `ccdf0d34` was made to give it back. These rounds had 4 games on the Dial, not the 3 in the earlier test, because I did not delete yours. In the earlier rounds with the biggest game the block was whole after the command in 6 of 6; here it was used in 7 of 9. Two causes are not separated: the fourth game, and **this build itself**, which loads more code in normal mode (`fleet.mpy` 3,005 to 4,290 bytes, `bdial_server.mpy` 13,541 to 14,165, and the test readings). So "21 of 21" may partly come from this change.
 
 ## Display: icons missing
 In rounds 4, 17 and 20 the display fetched 3 icons and stopped. The game's first message has room for 3 names; the display asks for the rest only once (`Stations/IconDisplay/lib/espnow_code.py`, `_icon_names`), so one lost message ends it. It matches E1.3 in the earlier report, on the original files. Not changed: the display was off limits. In round 20 it had fetched the other 15 before that, so it may have all 16 although the Dial says "icons missing".
@@ -98,7 +102,7 @@ In rounds 4, 17 and 20 the display fetched 3 icons and stopped. The game's first
 Twice the Dial's screen library printed `RuntimeError: schedule queue full`. The Dial went on. Not seen in the restarts on the old files.
 
 ## The Teacher App
-**It reconnects by itself, by reading the code. Not tried.** `bye` sets the link to `rebooting`, and the browser's "port is back" event opens the port again (`hubConnection.js`, `tryAutoReconnect`). Only a visible tab does this; a hidden one waits until it is shown. The Dial then repeats every result.
+**It reconnects by itself, by reading the code. Not tried.** `bye` sets the link to `rebooting`, and the browser's "port is back" event opens the port again (`hubConnection.js`, `tryAutoReconnect`). Only a visible tab does this; a hidden one waits until it is shown. `reconnect()` sends `identify` at once, and the app's listeners stay attached. The Dial answers and repeats every result. In 16 of 16 backup rounds (the forced ones left out) the Dial answered the first `identify` sent after USB came back. If that one is ever lost, a heartbeat can set the app to live without asking again, and the rows would stay at "Getting it".
 
 Correction: an earlier version of this page said the rows would show "Not connected. Check the cable." That only happens if the link is given up as lost, not during a restart. The rows stay at "Getting it".
 
