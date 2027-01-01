@@ -93,7 +93,7 @@ A backup that starts at once took about as long as the fast way. Waiting for a r
 - The upload still leaves the block used in most rounds, although `ccdf0d34` was made to give it back. These rounds had 4 games on the Dial, not the 3 in the earlier test, because I did not delete yours. I don't know yet if that is the reason.
 
 ## Display: icons missing
-In rounds 4, 11 and 20 the display fetched 3 icons and stopped. The game's first message has room for 3 names; the display asks for the rest only once (`Stations/IconDisplay/lib/espnow_code.py`, `_icon_names`), so one lost message ends it. It matches E1.3 in the earlier report, on the original files. Not changed: the display was off limits. In round 20 it had fetched the other 15 before that, so it may have all 16 although the Dial says "icons missing".
+In rounds 4, 17 and 20 the display fetched 3 icons and stopped. The game's first message has room for 3 names; the display asks for the rest only once (`Stations/IconDisplay/lib/espnow_code.py`, `_icon_names`), so one lost message ends it. It matches E1.3 in the earlier report, on the original files. Not changed: the display was off limits. In round 20 it had fetched the other 15 before that, so it may have all 16 although the Dial says "icons missing".
 
 Twice the Dial's screen library printed `RuntimeError: schedule queue full`. The Dial went on. Not seen in the restarts on the old files.
 
