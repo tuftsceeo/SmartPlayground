@@ -1,0 +1,7 @@
+{"number": 1, "kind": "capsule", "port": "/dev/cu.usbmodem101", "machine": "M5STACK Capsule with ESP32-S3-FN8", "release": "1.27.0", "mac": "4827e2e3ac7a", "when": "2027-01-01 16:56:45"}
+{"number": 2, "kind": "capsule", "port": "/dev/cu.usbmodem1101", "machine": "M5STACK Capsule with ESP32-S3-FN8", "release": "1.27.0", "mac": "4827e2e3ab0e", "when": "2027-01-01 16:57:02"}
+{"number": 3, "kind": "capsule", "port": "/dev/cu.usbmodem3101", "machine": "M5STACK Capsule with ESP32-S3-FN8", "release": "1.27.0", "mac": "4827e2e3b806", "when": "2027-01-01 16:57:02"}
+{"number": 1, "kind": "capsule", "port": "/dev/cu.usbmodem101", "when": "2027-01-01 16:57:53", "joined": true, "press": true, "colors": 78, "starts": 2, "back_after_restart_s": 3.0, "passed": true}
+{"number": 2, "kind": "capsule", "port": null, "when": "2027-01-01 16:57:53", "joined": true, "press": true, "colors": 81, "starts": 1, "back_after_restart_s": null, "passed": true}
+{"number": 3, "kind": "capsule", "port": "/dev/cu.usbmodem3101", "when": "2027-01-01 16:57:53", "joined": false, "press": false, "colors": 0, "starts": null, "back_after_restart_s": null, "passed": false}
+{"number": 3, "kind": "capsule", "port": "/dev/cu.usbmodem3101", "machine": "M5STACK Capsule with ESP32-S3-FN8", "release": "1.27.0", "mac": "4827e2e3b806", "when": "2027-01-01 16:59:37", "joined": true, "press": true, "colors": 42, "starts": 3, "back_after_restart_s": 3.1, "passed": true}

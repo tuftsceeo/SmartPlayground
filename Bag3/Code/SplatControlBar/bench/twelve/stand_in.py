@@ -146,6 +146,21 @@ def count_start(path):
     return n
 
 
+class Pixels:
+    """neopixel.NeoPixel, for UIFlow builds that leave it out."""
+
+    def __init__(self, pin, n):
+        import machine
+        pin.init(machine.Pin.OUT)
+        self.pin, self.buf, self.send = pin, bytearray(n * 3), machine.bitstream
+
+    def __setitem__(self, i, c):
+        self.buf[i * 3:i * 3 + 3] = bytes((c[1], c[0], c[2]))
+
+    def write(self):
+        self.send(self.pin, 0, (400, 850, 800, 450), self.buf)
+
+
 class Light:
     def __init__(self, kind):
         import machine
@@ -155,8 +170,11 @@ class Light:
         self.np = self.led = None
         self.was = 0
         if pin is not None:
-            import neopixel
-            self.np = neopixel.NeoPixel(machine.Pin(pin), pixels)
+            try:
+                from neopixel import NeoPixel
+            except ImportError:
+                NeoPixel = Pixels
+            self.np = NeoPixel(machine.Pin(pin), pixels)
             self.np.write()
         elif plain is not None:
             self.led = machine.Pin(plain, machine.Pin.OUT)

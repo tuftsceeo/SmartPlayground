@@ -3,6 +3,7 @@
 setup_board.py -- 12 Splat Test: make boards into stand-in Splats and check them
 ================================================================================
   python3 setup_board.py --bar BARPORT PORT:KIND:NUMBER [PORT:KIND:NUMBER]
+  python3 setup_board.py --bar BARPORT --check PORT:KIND:NUMBER battery:KIND:NUMBER
 KIND: wand, c6, capsule, stick, s3, c5. Replaces the board's main.py and boot.py, then the
 bar checks each one over Bluetooth: joins, takes colors, answers, presses, and comes back
 after a restart with its count one higher. --install-only leaves the bar out.
@@ -104,7 +105,7 @@ def check(bar, boards):
             b["press"] = str(s) in presses
             b["colors"] = r["state"].get(n, [0] * 5)[3]
             b["starts"] = r["who"][s]["starts"] if s is not None else None
-        up = [b for b in boards if b["joined"]]
+        up = [b for b in boards if b["joined"] and b["port"]]      # no port: on battery
         threads = [threading.Thread(target=again, args=(b,)) for b in up]
         for t in threads:
             t.start()
@@ -120,7 +121,7 @@ def check(bar, boards):
         for b in boards:
             x = [x for x in r["losses"] if x["number"] == b["number"] and x["kind"] == "restart" and x["back"]]
             b["back_after_restart_s"] = round(x[0]["gone"] / 1000, 1) if x else None
-            passed[b["number"]] = bool(b["joined"] and b["press"] and b["colors"] >= 3 and x)
+            passed[b["number"]] = bool(b["joined"] and b["press"] and b["colors"] >= 3 and (x or not b["port"]))
             b["passed"] = passed[b["number"]]
         ear.usb.send("quit")
         time.sleep(2)
@@ -141,6 +142,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--bar")
     p.add_argument("--install-only", action="store_true")
+    p.add_argument("--check", action="store_true", help="installed before: only the bar's check")
     p.add_argument("boards", nargs="+")
     a = p.parse_args()
     todo = []
@@ -153,13 +155,17 @@ def main():
         p.error("--bar is needed")
     done = []
 
+    if a.check:
+        done = [dict(number=n, kind=k, port=None if port == "battery" else port,
+                     when=time.strftime("%Y-%m-%d %H:%M:%S")) for port, k, n in todo]
+
     def one(t):
         try:
             done.append(install(*t))
             print(f"{t[0]}: installed as number {t[2]} on {done[-1]['machine']}, {done[-1]['release']}", flush=True)
         except BenchError as e:
             print(f"{t[0]}: FAILED: {e}", flush=True)
-    threads = [threading.Thread(target=one, args=(t,)) for t in todo]
+    threads = [threading.Thread(target=one, args=(t,)) for t in todo if not a.check]
     for t in threads:
         t.start()
     for t in threads:
