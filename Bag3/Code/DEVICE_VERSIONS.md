@@ -104,6 +104,9 @@ M5 Dial. Source: `TeacherTools/BroadcastDial/BDialFirmware/` on `origin/demo-12-
 `midDecember-additions` (base `b29bcf2f`) that list icon/splat-only games in the menu. `games.list`
 afterwards includes `colorpals`, `color_pals`, `tilt_and_vote`, `tilt_and_vote2` (0 bytes: no wand file).
 
+2027-01-01, Dial (MAC not read): a test build of `claude/dial-send-mode` (`5e122a34` plus readings) for 21 rounds, then
+the files from before put back (`03220ead` with its own `dial_board.mpy`), all 61 checked by hash.
+
 ## Splat companions
 
 XIAO ESP32-C6, hub type `splat_mini`. Source: `SplatCompanions/` on `origin/splat-piano-builtin`.

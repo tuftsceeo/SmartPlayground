@@ -2,12 +2,13 @@
 """Bench script for the Dial's backup send (send_mode.py). Drives the Dial over USB, without the app.
 
     python3 tools/send_mode_bench.py DIAL restarts 5 [ask]          step 1
-    python3 tools/send_mode_bench.py DIAL round KIND [force]        KIND: normal, big, long
+    python3 tools/send_mode_bench.py DIAL round KIND [force|nolimit]   KIND: normal, big, long
     python3 tools/send_mode_bench.py DIAL restarts-send 5           needs the test build
-    python3 tools/send_mode_bench.py DIAL testbuild DIR             write the test build's bdial_server.py to DIR
+    python3 tools/send_mode_bench.py DIAL testbuild DIR             write the test build's two files to DIR
 
 `force` and `restarts-send` need the test build: bdial_server with one more command, t.force, that makes
-the next loop act as if the radio had refused. --log DIR: raw logs (addresses replaced by names) and
+the next loop act as if the radio had refused, and fleet with mem_info() just before the memory check.
+`nolimit` too: the send goes on whatever that check says, so only a real refusal starts the backup. --log DIR: raw logs (addresses replaced by names) and
 results.json. --wands PORT,PORT: record these ports too, listening only.
 """
 import argparse
@@ -131,7 +132,10 @@ class Dial(Port):
 
 
 def crashed(port, mark):
-    return [ln for _, ln in port.lines[mark:] if '"fatal"' in ln or "Traceback" in ln or ln.startswith(">>>")]
+    """Lines that show a crash. Not the screen library's "schedule queue full": it goes on after that."""
+    lines = [ln for _, ln in port.lines[mark:]]
+    return [ln for i, ln in enumerate(lines) if '"fatal"' in ln or ln.startswith(">>>")
+            or ("Traceback" in ln and "schedule queue full" not in " ".join(lines[i:i + 4]))]
 
 
 def restart(d, ask):
@@ -315,6 +319,10 @@ def send(d, names, args, icons, force):
         time.sleep(0.05)
     out["refusals"] = sum(REFUSED in ln for _, ln in d.lines[mark:])
     out["room"] = [ln for _, ln in d.lines[mark:] if ln.startswith("# send room")]
+    out["free_piece"] = [int(x) * 16 for _, ln in d.lines[mark:]
+                         for x in re.findall(r"max free sz: (\d+)", ln)][:1]
+    out["block"] = [int(x) for _, ln in d.lines[mark:]
+                    for x in re.findall(r"max new split: (\d+)", ln)][:1]     # before the check
     out["all_ok"] = len(out["done_at"]) == len(args["macs"]) and all(v[0] for v in out["done_at"].values())
     if out["way"] == "backup":          # it must go back to normal by itself
         ids, t, end = [], None, time.time() + 90
@@ -331,14 +339,14 @@ def dial_games(d):
     return sorted(g["slug"] for g in d.ask("games.list")["list"])
 
 
-def run_round(d, names, kind, force):
+def run_round(d, names, kind, force, limit_off):
     for g in dial_games(d):             # only this script's own games
         if g.startswith("t_sm_"):       # file.begin clears the icons, which games.delete leaves
             d.ask("file.begin", path="/flash/games/%s.py" % g, size=0)
             d.ask("file.abort")
             d.ask("games.delete", slug=g)
     had = dial_games(d)
-    out = {"kind": kind, "forced": bool(force), "restart": restart(d, False)}
+    out = {"kind": kind, "limit_off": limit_off, "forced": bool(force), "restart": restart(d, False)}
     time.sleep(3)
     seen = scan(d)
     label(names, seen)
@@ -350,6 +358,9 @@ def run_round(d, names, kind, force):
     d.ask("games.rescan", secs=40, active=slug)
     out["upload_s"] = round(time.time() - t, 1)
     args = distribute_args(slug, seen, kind == "long")
+    if limit_off:
+        d.write("t.nolimit")
+        time.sleep(0.5)
     out.update(send(d, names, args, files, force))
     time.sleep(12)                      # devices restart into the game
     after = scan(d)
@@ -377,8 +388,18 @@ def main():
         src = open(os.path.join(FW, "bdial_server.py")).read()
         key = '            "fleet.cancel": self.do_fleet_cancel,\n'
         assert src.count(key) == 1
-        src = src.replace(key, key + '            "t.force": lambda cmd, rid: setattr(self.code.mgr, "refused", 1),\n')
+        src = src.replace(key, key + '            "t.force": lambda cmd, rid: setattr(self.code.mgr, "refused", 1),\n'
+                          '            "t.nolimit": lambda cmd, rid: setattr(self.fleet, "nolimit", True),\n')
         open(os.path.join(a.arg, "bdial_server.py"), "w").write(src)
+        src = open(os.path.join(FW, "fleet.py")).read()
+        key = "        gc.collect()\n        try:\n            piece"
+        assert src.count(key) == 1
+        src = src.replace(key, "        gc.collect()\n        import micropython\n        micropython.mem_info()\n"
+                          "        try:\n            piece")
+        assert src.count("        return ok\n") == 1 and src.count("    sender = None") == 1
+        src = src.replace("        return ok\n", "        return ok or self.nolimit\n")
+        src = src.replace("    sender = None", "    nolimit = False\n    sender = None")
+        open(os.path.join(a.arg, "fleet.py"), "w").write(src)
         return
     ports = [a.dial] + [p for p in a.wands.split(",") if p]
     held = subprocess.run(["lsof"] + ports, capture_output=True, text=True).stdout
@@ -409,7 +430,7 @@ def main():
                 time.sleep(12)
                 seen = scan(d)
         else:
-            result = run_round(d, names, a.arg, "partway" if a.mod == "force" else None)
+            result = run_round(d, names, a.arg, "partway" if a.mod == "force" else None, a.mod in ("nolimit", "force"))
         print(names.clean(json.dumps(result)))
     finally:
         stamp = time.strftime("%m%d-%H%M%S")
