@@ -1,0 +1,1538 @@
+# 2026-12-31 new run; wand 1 is on WAND-1-PORT now
+23:09:17 # port open
+23:09:19 {"up": 244451, "type": "heartbeat"}
+23:09:24 {"up": 249535, "type": "heartbeat"}
+23:09:29 {"up": 254575, "type": "heartbeat"}
+23:09:34 {"up": 259602, "type": "heartbeat"}
+23:09:39 {"up": 264701, "type": "heartbeat"}
+23:09:44 {"up": 269802, "type": "heartbeat"}
+23:09:49 {"up": 274903, "type": "heartbeat"}
+23:09:54 {"up": 279991, "type": "heartbeat"}
+23:09:59 {"up": 284991, "type": "heartbeat"}
+23:10:04 {"up": 289991, "type": "heartbeat"}
+23:10:09 {"up": 295079, "type": "heartbeat"}
+23:10:14 {"up": 300079, "type": "heartbeat"}
+23:10:19 {"up": 305180, "type": "heartbeat"}
+23:10:24 {"up": 310269, "type": "heartbeat"}
+23:10:29 {"up": 315270, "type": "heartbeat"}
+23:10:35 {"up": 320370, "type": "heartbeat"}
+23:10:40 {"up": 325459, "type": "heartbeat"}
+23:10:45 {"up": 330560, "type": "heartbeat"}
+23:10:50 {"up": 335661, "type": "heartbeat"}
+23:10:55 {"up": 340750, "type": "heartbeat"}
+23:11:00 {"up": 345750, "type": "heartbeat"}
+23:11:05 {"up": 350851, "type": "heartbeat"}
+23:11:10 {"up": 355940, "type": "heartbeat"}
+23:11:15 {"up": 361041, "type": "heartbeat"}
+23:11:20 {"up": 366142, "type": "heartbeat"}
+23:11:25 {"up": 371244, "type": "heartbeat"}
+23:11:31 {"up": 376333, "type": "heartbeat"}
+23:11:36 {"up": 381434, "type": "heartbeat"}
+23:11:41 {"up": 386434, "type": "heartbeat"}
+23:11:46 {"up": 391523, "type": "heartbeat"}
+23:11:51 {"up": 396623, "type": "heartbeat"}
+23:11:56 {"up": 401623, "type": "heartbeat"}
+23:12:01 {"up": 406711, "type": "heartbeat"}
+23:12:06 {"up": 411711, "type": "heartbeat"}
+23:12:11 {"up": 416812, "type": "heartbeat"}
+23:12:16 {"up": 421901, "type": "heartbeat"}
+23:12:21 {"up": 427002, "type": "heartbeat"}
+23:12:26 {"up": 432003, "type": "heartbeat"}
+23:12:31 {"up": 437091, "type": "heartbeat"}
+23:12:36 {"up": 442091, "type": "heartbeat"}
+23:12:41 {"up": 447192, "type": "heartbeat"}
+23:12:46 {"up": 452280, "type": "heartbeat"}
+23:12:51 {"up": 457280, "type": "heartbeat"}
+23:12:57 {"up": 462381, "type": "heartbeat"}
+23:13:02 {"up": 467469, "type": "heartbeat"}
+23:13:07 {"up": 472570, "type": "heartbeat"}
+23:13:12 {"up": 477671, "type": "heartbeat"}
+23:13:17 {"up": 482760, "type": "heartbeat"}
+23:13:22 {"up": 487861, "type": "heartbeat"}
+23:13:27 {"up": 492862, "type": "heartbeat"}
+23:13:32 {"up": 497950, "type": "heartbeat"}
+23:13:37 {"up": 502950, "type": "heartbeat"}
+23:13:42 {"up": 508051, "type": "heartbeat"}
+23:13:47 {"up": 513139, "type": "heartbeat"}
+23:13:52 {"up": 518139, "type": "heartbeat"}
+23:13:57 {"up": 523240, "type": "heartbeat"}
+23:14:03 {"up": 528329, "type": "heartbeat"}
+23:14:08 {"up": 533430, "type": "heartbeat"}
+23:14:13 {"up": 538531, "type": "heartbeat"}
+23:14:18 {"up": 543620, "type": "heartbeat"}
+23:14:23 {"up": 548721, "type": "heartbeat"}
+23:14:28 {"up": 553722, "type": "heartbeat"}
+23:14:33 {"up": 558811, "type": "heartbeat"}
+23:14:38 {"up": 563811, "type": "heartbeat"}
+23:14:43 {"up": 568912, "type": "heartbeat"}
+23:14:48 {"up": 574000, "type": "heartbeat"}
+23:14:53 {"up": 579000, "type": "heartbeat"}
+23:14:58 {"up": 584101, "type": "heartbeat"}
+23:15:03 {"up": 589189, "type": "heartbeat"}
+23:15:08 {"up": 594189, "type": "heartbeat"}
+23:15:13 {"up": 599290, "type": "heartbeat"}
+23:15:19 {"up": 604378, "type": "heartbeat"}
+23:15:24 {"up": 609378, "type": "heartbeat"}
+23:15:29 {"up": 614379, "type": "heartbeat"}
+23:15:34 {"up": 619467, "type": "heartbeat"}
+23:15:39 {"up": 624568, "type": "heartbeat"}
+23:15:44 {"up": 629669, "type": "heartbeat"}
+23:15:49 {"up": 634770, "type": "heartbeat"}
+23:15:54 {"up": 639859, "type": "heartbeat"}
+23:15:59 {"up": 644960, "type": "heartbeat"}
+23:16:04 {"up": 650061, "type": "heartbeat"}
+23:16:09 {"up": 655150, "type": "heartbeat"}
+23:16:14 {"up": 660251, "type": "heartbeat"}
+23:16:20 {"up": 665352, "type": "heartbeat"}
+23:16:25 {"up": 670441, "type": "heartbeat"}
+23:16:30 {"up": 675441, "type": "heartbeat"}
+23:16:35 {"up": 680441, "type": "heartbeat"}
+23:16:40 {"up": 685455, "type": "heartbeat"}
+23:16:45 {"up": 690465, "type": "heartbeat"}
+23:16:50 {"up": 695465, "type": "heartbeat"}
+23:16:55 {"up": 700553, "type": "heartbeat"}
+23:17:00 {"up": 705654, "type": "heartbeat"}
+23:17:05 {"up": 710755, "type": "heartbeat"}
+23:17:10 {"up": 715855, "type": "heartbeat"}
+23:17:15 {"up": 720944, "type": "heartbeat"}
+23:17:20 {"up": 726045, "type": "heartbeat"}
+23:17:25 {"up": 731148, "type": "heartbeat"}
+23:17:30 {"up": 736236, "type": "heartbeat"}
+23:17:35 {"up": 741236, "type": "heartbeat"}
+23:17:41 {"up": 746336, "type": "heartbeat"}
+23:17:46 {"up": 751425, "type": "heartbeat"}
+23:17:51 {"up": 756526, "type": "heartbeat"}
+23:17:56 {"up": 761627, "type": "heartbeat"}
+23:18:01 {"up": 766715, "type": "heartbeat"}
+23:18:06 {"up": 771715, "type": "heartbeat"}
+23:18:11 {"up": 776816, "type": "heartbeat"}
+23:18:16 {"up": 781904, "type": "heartbeat"}
+23:18:21 {"up": 787005, "type": "heartbeat"}
+23:18:26 {"up": 792006, "type": "heartbeat"}
+23:18:31 {"up": 797094, "type": "heartbeat"}
+23:18:36 {"up": 802195, "type": "heartbeat"}
+23:18:41 {"up": 807295, "type": "heartbeat"}
+23:18:47 {"up": 812383, "type": "heartbeat"}
+23:18:52 {"up": 817484, "type": "heartbeat"}
+23:18:57 {"up": 822585, "type": "heartbeat"}
+23:19:02 {"up": 827673, "type": "heartbeat"}
+23:19:05   Reset via broadcast
+23:19:07 {"up": 832836, "type": "heartbeat"}
+23:19:12 {"up": 838011, "type": "heartbeat"}
+23:19:17 {"up": 843087, "type": "heartbeat"}
+23:19:22 {"up": 848153, "type": "heartbeat"}
+23:19:27 {"up": 853211, "type": "heartbeat"}
+23:19:32 {"up": 858261, "type": "heartbeat"}
+23:19:35   NFC sleeping (30s idle) — move or press button to wake
+23:19:37 {"up": 863265, "type": "heartbeat"}
+23:19:43 {"up": 868354, "type": "heartbeat"}
+23:19:48 {"up": 873455, "type": "heartbeat"}
+23:19:53 {"up": 878555, "type": "heartbeat"}
+23:19:58 {"up": 883644, "type": "heartbeat"}
+23:20:03 {"up": 888745, "type": "heartbeat"}
+23:20:08 {"up": 893846, "type": "heartbeat"}
+23:20:13 {"up": 898934, "type": "heartbeat"}
+23:20:18 {"up": 904035, "type": "heartbeat"}
+23:20:23 {"up": 909135, "type": "heartbeat"}
+23:20:28 {"up": 914226, "type": "heartbeat"}
+23:20:34 {"up": 919326, "type": "heartbeat"}
+23:20:39 {"up": 924326, "type": "heartbeat"}
+23:20:44 {"up": 929414, "type": "heartbeat"}
+23:20:45   Reset via broadcast
+23:20:46 # getcode (slug='tbiggametestrobw' host='004c') via espnow
+23:20:47   ESPNow: added peer DIAL
+23:20:47 [ENX] receiving /games/tbiggametestrobw.py from DIAL: 31900 bytes, 131 chunks
+23:20:51 [ENX] pre-compile: 31900 B source, gc free 182336, idf largest 40960
+23:20:52 [ENX] OK tbiggametestrobw.py: 31900 B total 5579 ms (offer 250, body 4317, verify 978) 7.2 KB/s body, gets=18 frames=135 dup=4 min_gc_free=49552
+23:20:52 {"type": "pull", "result": "True", "slug": "tbiggametestrobw", "why": "", "host": "004c", "total_ms": 5579, "bytes": 31900}
+23:20:56 MEM tag=pre-import:tbiggametestrobw gct=296832 gcu=125168 gcf=171664 idf=52100 idfmax=40960
+23:20:57 MEMSPAN tag=import:tbiggametestrobw ms=713 dgcu=16576 gcf=154864 idf=52100
+23:20:57 {"slug": "tbiggametestrobw", "type": "game_start"}
+23:20:57   tbiggametestrobw does not take 8 arguments; trying 7
+23:21:34 {"slug": "tbiggametestrobw", "type": "game_end"}
+23:21:34 MEM tag=post-game:tbiggametestrobw gct=296832 gcu=173568 gcf=123264 idf=52100 idfmax=40960
+23:21:34 MEM tag=post-unload:tbiggametestrobw gct=296832 gcu=122640 gcf=174192 idf=52100 idfmax=40960
+23:21:34 {"up": 979389, "type": "heartbeat"}
+23:21:39 {"up": 984450, "type": "heartbeat"}
+23:21:44 {"up": 989477, "type": "heartbeat"}
+23:21:49 {"up": 994502, "type": "heartbeat"}
+23:21:54 {"up": 999531, "type": "heartbeat"}
+23:21:59 {"up": 1004555, "type": "heartbeat"}
+23:22:04   NFC sleeping (30s idle) — move or press button to wake
+23:22:04 {"up": 1009614, "type": "heartbeat"}
+23:22:09 {"up": 1014703, "type": "heartbeat"}
+23:22:14 {"up": 1019792, "type": "heartbeat"}
+23:22:18   Reset via broadcast
+23:22:19 {"up": 1024961, "type": "heartbeat"}
+23:22:24 {"up": 1030106, "type": "heartbeat"}
+23:22:29 {"up": 1035137, "type": "heartbeat"}
+23:22:34 {"up": 1040162, "type": "heartbeat"}
+23:22:39 {"up": 1045262, "type": "heartbeat"}
+23:22:45 {"up": 1050419, "type": "heartbeat"}
+23:22:48   NFC sleeping (30s idle) — move or press button to wake
+23:22:50 {"up": 1055504, "type": "heartbeat"}
+23:22:55 {"up": 1060592, "type": "heartbeat"}
+23:23:00 {"up": 1065681, "type": "heartbeat"}
+23:23:05 {"up": 1070768, "type": "heartbeat"}
+23:23:10 {"up": 1075857, "type": "heartbeat"}
+23:23:15 {"up": 1080861, "type": "heartbeat"}
+23:23:20 {"up": 1085949, "type": "heartbeat"}
+23:23:25 {"up": 1091038, "type": "heartbeat"}
+23:23:30 {"up": 1096126, "type": "heartbeat"}
+23:23:35 {"up": 1101217, "type": "heartbeat"}
+23:23:40 {"up": 1106305, "type": "heartbeat"}
+23:23:46 {"up": 1111394, "type": "heartbeat"}
+23:23:51 {"up": 1116398, "type": "heartbeat"}
+23:23:56 {"up": 1121487, "type": "heartbeat"}
+23:24:00   Reset via broadcast
+23:24:00 # getcode (slug='tbiggametestrobx' host='004c') via espnow
+23:24:04 [ENX] no sender answered code_req for 'tbiggametestrobx' (host '004c')
+23:24:04 {"type": "pull", "result": "nohost", "slug": "tbiggametestrobx", "why": null, "host": "004c", "total_ms": null, "bytes": null}
+23:24:05 {"up": 1130905, "type": "heartbeat"}
+23:24:10 {"up": 1136018, "type": "heartbeat"}
+23:24:15 {"up": 1141043, "type": "heartbeat"}
+23:24:20 {"up": 1146070, "type": "heartbeat"}
+23:24:25 {"up": 1151100, "type": "heartbeat"}
+23:24:30 {"up": 1156124, "type": "heartbeat"}
+23:24:35   NFC sleeping (30s idle) — move or press button to wake
+23:24:35 {"up": 1161185, "type": "heartbeat"}
+23:24:40 {"up": 1166274, "type": "heartbeat"}
+23:24:45 {"up": 1171362, "type": "heartbeat"}
+23:24:51 {"up": 1176451, "type": "heartbeat"}
+23:24:56 {"up": 1181539, "type": "heartbeat"}
+23:25:01 {"up": 1186627, "type": "heartbeat"}
+23:25:06 {"up": 1191716, "type": "heartbeat"}
+23:25:11 {"up": 1196719, "type": "heartbeat"}
+23:25:16 {"up": 1201808, "type": "heartbeat"}
+23:25:21 {"up": 1206897, "type": "heartbeat"}
+23:25:26 {"up": 1211985, "type": "heartbeat"}
+23:25:31 {"up": 1217073, "type": "heartbeat"}
+23:25:36 {"up": 1222163, "type": "heartbeat"}
+23:25:41 {"up": 1227252, "type": "heartbeat"}
+23:25:46 {"up": 1232340, "type": "heartbeat"}
+23:25:51 {"up": 1237344, "type": "heartbeat"}
+23:25:57 {"up": 1242432, "type": "heartbeat"}
+23:26:02 {"up": 1247521, "type": "heartbeat"}
+23:26:07 {"up": 1252609, "type": "heartbeat"}
+23:26:12 {"up": 1257625, "type": "heartbeat"}
+23:26:14   Reset via broadcast
+23:26:17 {"up": 1263025, "type": "heartbeat"}
+23:26:22 {"up": 1268049, "type": "heartbeat"}
+23:26:27 {"up": 1273124, "type": "heartbeat"}
+23:26:32 {"up": 1278221, "type": "heartbeat"}
+23:26:37 {"up": 1283244, "type": "heartbeat"}
+23:26:42 {"up": 1288268, "type": "heartbeat"}
+23:26:44   NFC sleeping (30s idle) — move or press button to wake
+23:26:47 {"up": 1293308, "type": "heartbeat"}
+23:26:53 {"up": 1298397, "type": "heartbeat"}
+23:26:58 {"up": 1303485, "type": "heartbeat"}
+23:27:03 {"up": 1308489, "type": "heartbeat"}
+23:27:08   Reset via broadcast
+23:27:08 {"up": 1313492, "type": "heartbeat"}
+23:27:13 {"up": 1318623, "type": "heartbeat"}
+23:27:18 {"up": 1323667, "type": "heartbeat"}
+23:27:23 {"up": 1328691, "type": "heartbeat"}
+23:27:28 {"up": 1333715, "type": "heartbeat"}
+23:27:33 {"up": 1338803, "type": "heartbeat"}
+23:27:38   NFC sleeping (30s idle) — move or press button to wake
+23:27:38 {"up": 1343836, "type": "heartbeat"}
+23:27:43 {"up": 1348925, "type": "heartbeat"}
+23:27:48 {"up": 1354014, "type": "heartbeat"}
+23:27:53 {"up": 1359102, "type": "heartbeat"}
+23:27:58 {"up": 1364190, "type": "heartbeat"}
+23:28:03 {"up": 1369279, "type": "heartbeat"}
+23:28:08 {"up": 1374283, "type": "heartbeat"}
+23:28:13 {"up": 1379371, "type": "heartbeat"}
+23:28:19 {"up": 1384459, "type": "heartbeat"}
+23:28:24 {"up": 1389547, "type": "heartbeat"}
+23:28:29 {"up": 1394636, "type": "heartbeat"}
+23:28:34 {"up": 1399724, "type": "heartbeat"}
+23:28:39 {"up": 1404814, "type": "heartbeat"}
+23:28:44 {"up": 1409902, "type": "heartbeat"}
+23:28:49 {"up": 1414910, "type": "heartbeat"}
+23:28:51   Reset via broadcast
+23:28:51 # getcode (slug='tbiggametestroby' host='004c') via espnow
+23:28:54 [ENX] no sender answered code_req for 'tbiggametestroby' (host '004c')
+23:28:54 {"type": "pull", "result": "nohost", "slug": "tbiggametestroby", "why": null, "host": "004c", "total_ms": null, "bytes": null}
+23:28:56 {"up": 1421491, "type": "heartbeat"}
+23:29:01 {"up": 1426601, "type": "heartbeat"}
+23:29:06 {"up": 1431626, "type": "heartbeat"}
+23:29:11 {"up": 1436653, "type": "heartbeat"}
+23:29:16 {"up": 1441684, "type": "heartbeat"}
+23:29:21 {"up": 1446708, "type": "heartbeat"}
+23:29:26   NFC sleeping (30s idle) — move or press button to wake
+23:29:26 {"up": 1451789, "type": "heartbeat"}
+23:29:31 {"up": 1456877, "type": "heartbeat"}
+23:29:36 {"up": 1461967, "type": "heartbeat"}
+23:29:41 {"up": 1467055, "type": "heartbeat"}
+23:29:46 {"up": 1472144, "type": "heartbeat"}
+23:29:51 {"up": 1477232, "type": "heartbeat"}
+23:29:56 {"up": 1482321, "type": "heartbeat"}
+23:30:02 {"up": 1487426, "type": "heartbeat"}
+23:30:07 {"up": 1492515, "type": "heartbeat"}
+23:30:12 {"up": 1497603, "type": "heartbeat"}
+23:30:17 {"up": 1502692, "type": "heartbeat"}
+23:30:22 {"up": 1507780, "type": "heartbeat"}
+23:30:27 {"up": 1512869, "type": "heartbeat"}
+23:30:32 {"up": 1517957, "type": "heartbeat"}
+23:30:37 {"up": 1523047, "type": "heartbeat"}
+23:30:42 {"up": 1528051, "type": "heartbeat"}
+23:30:47 {"up": 1533140, "type": "heartbeat"}
+23:30:52 {"up": 1538229, "type": "heartbeat"}
+23:30:57 {"up": 1543317, "type": "heartbeat"}
+23:31:02 {"up": 1548332, "type": "heartbeat"}
+23:31:05   Reset via broadcast
+23:31:08 {"up": 1553582, "type": "heartbeat"}
+23:31:13 {"up": 1558606, "type": "heartbeat"}
+23:31:18 {"up": 1563679, "type": "heartbeat"}
+23:31:23 {"up": 1568772, "type": "heartbeat"}
+23:31:28 {"up": 1573797, "type": "heartbeat"}
+23:31:33 {"up": 1578821, "type": "heartbeat"}
+23:31:35   NFC sleeping (30s idle) — move or press button to wake
+23:31:38 {"up": 1583910, "type": "heartbeat"}
+23:31:43 {"up": 1588998, "type": "heartbeat"}
+23:31:48 {"up": 1594087, "type": "heartbeat"}
+23:31:53 {"up": 1599091, "type": "heartbeat"}
+23:31:58 {"up": 1604179, "type": "heartbeat"}
+23:32:03 {"up": 1609267, "type": "heartbeat"}
+23:32:08 {"up": 1614356, "type": "heartbeat"}
+23:32:14 {"up": 1619444, "type": "heartbeat"}
+23:32:19 {"up": 1624532, "type": "heartbeat"}
+23:32:24 {"up": 1629621, "type": "heartbeat"}
+23:32:29 {"up": 1634625, "type": "heartbeat"}
+23:32:34 {"up": 1639713, "type": "heartbeat"}
+23:32:39 {"up": 1644803, "type": "heartbeat"}
+23:32:44 {"up": 1649891, "type": "heartbeat"}
+23:32:49 {"up": 1654980, "type": "heartbeat"}
+23:32:54 {"up": 1660068, "type": "heartbeat"}
+23:32:59 {"up": 1665157, "type": "heartbeat"}
+23:33:04 {"up": 1670245, "type": "heartbeat"}
+23:33:09 {"up": 1675249, "type": "heartbeat"}
+23:33:14 {"up": 1680337, "type": "heartbeat"}
+23:33:20 {"up": 1685426, "type": "heartbeat"}
+23:33:25 {"up": 1690514, "type": "heartbeat"}
+23:33:30 {"up": 1695603, "type": "heartbeat"}
+23:33:35 {"up": 1700691, "type": "heartbeat"}
+23:33:40   Reset via broadcast
+23:33:40 {"up": 1706050, "type": "heartbeat"}
+23:33:45 {"up": 1711205, "type": "heartbeat"}
+23:33:50 {"up": 1716313, "type": "heartbeat"}
+23:33:55 {"up": 1721339, "type": "heartbeat"}
+23:34:00 {"up": 1726364, "type": "heartbeat"}
+23:34:06 {"up": 1731395, "type": "heartbeat"}
+23:34:10   NFC sleeping (30s idle) — move or press button to wake
+23:34:11 {"up": 1736478, "type": "heartbeat"}
+23:34:16 {"up": 1741482, "type": "heartbeat"}
+23:34:21 {"up": 1746570, "type": "heartbeat"}
+23:34:26 {"up": 1751659, "type": "heartbeat"}
+23:34:31 {"up": 1756747, "type": "heartbeat"}
+23:34:36 {"up": 1761836, "type": "heartbeat"}
+23:34:38   Reset via broadcast
+23:34:39 # getcode (slug='t_fu_78060' host='004c') via espnow
+23:34:39   ESPNow: added peer DIAL
+23:34:39 [ENX] receiving /games/t_fu_78060.py from DIAL: 3683 bytes, 16 chunks
+23:34:39 [ENX] pre-compile: 3683 B source, gc free 173776, idf largest 40960
+23:34:40 [ENX] OK t_fu_78060.py: 3683 B total 653 ms (offer 203, body 220, verify 194) 16.3 KB/s body, gets=2 frames=16 dup=0 min_gc_free=147120
+23:34:40 {"type": "pull", "result": "True", "slug": "t_fu_78060", "why": "", "host": "004c", "total_ms": 653, "bytes": 3683}
+23:34:41 MEM tag=pre-import:t_fu_78060 gct=296832 gcu=123008 gcf=173824 idf=52100 idfmax=40960
+23:34:41 MEMSPAN tag=import:t_fu_78060 ms=215 dgcu=1792 gcf=171808 idf=52100
+23:34:41 {"slug": "t_fu_78060", "type": "game_start"}
+23:34:41   t_fu_78060 does not take 8 arguments; trying 7
+23:34:50 {"slug": "t_fu_78060", "type": "game_end"}
+23:34:50 MEM tag=post-game:t_fu_78060 gct=296832 gcu=192768 gcf=104064 idf=52100 idfmax=40960
+23:34:50 MEM tag=post-unload:t_fu_78060 gct=296832 gcu=120496 gcf=176336 idf=52100 idfmax=40960
+23:34:50 {"up": 1776295, "type": "heartbeat"}
+23:34:55 {"up": 1781344, "type": "heartbeat"}
+23:35:00 {"up": 1786371, "type": "heartbeat"}
+23:35:06 {"up": 1791396, "type": "heartbeat"}
+23:35:11 {"up": 1796424, "type": "heartbeat"}
+23:35:16 {"up": 1801448, "type": "heartbeat"}
+23:35:21 {"up": 1806472, "type": "heartbeat"}
+23:35:21   NFC sleeping (30s idle) — move or press button to wake
+23:35:26 {"up": 1811539, "type": "heartbeat"}
+23:35:31 {"up": 1816627, "type": "heartbeat"}
+23:35:33   Reset via broadcast
+23:35:36 {"up": 1821951, "type": "heartbeat"}
+23:35:41 {"up": 1827105, "type": "heartbeat"}
+23:35:46 {"up": 1832129, "type": "heartbeat"}
+23:35:51 {"up": 1837154, "type": "heartbeat"}
+23:35:56 {"up": 1842241, "type": "heartbeat"}
+23:36:01 {"up": 1847381, "type": "heartbeat"}
+23:36:04   NFC sleeping (30s idle) — move or press button to wake
+23:36:07 {"up": 1852418, "type": "heartbeat"}
+23:36:12 {"up": 1857506, "type": "heartbeat"}
+23:36:17 {"up": 1862595, "type": "heartbeat"}
+23:36:22 {"up": 1867683, "type": "heartbeat"}
+23:36:27 {"up": 1872771, "type": "heartbeat"}
+23:36:32 {"up": 1877779, "type": "heartbeat"}
+23:36:33   Reset via broadcast
+23:36:34 # getcode (slug='t_fu_78174' host='004c') via espnow
+23:36:37 [ENX] no sender answered code_req for 't_fu_78174' (host '004c')
+23:36:37 {"type": "pull", "result": "nohost", "slug": "t_fu_78174", "why": null, "host": "004c", "total_ms": null, "bytes": null}
+23:36:39 {"up": 1884602, "type": "heartbeat"}
+23:36:44 {"up": 1889718, "type": "heartbeat"}
+23:36:49 {"up": 1894743, "type": "heartbeat"}
+23:36:54 {"up": 1899773, "type": "heartbeat"}
+23:36:59 {"up": 1904800, "type": "heartbeat"}
+23:37:04 {"up": 1909824, "type": "heartbeat"}
+23:37:09   NFC sleeping (30s idle) — move or press button to wake
+23:37:09 {"up": 1914902, "type": "heartbeat"}
+23:37:14 {"up": 1919990, "type": "heartbeat"}
+23:37:19 {"up": 1925079, "type": "heartbeat"}
+23:37:24 {"up": 1930166, "type": "heartbeat"}
+23:37:29 {"up": 1935255, "type": "heartbeat"}
+23:37:34 {"up": 1940343, "type": "heartbeat"}
+23:37:40 {"up": 1945433, "type": "heartbeat"}
+23:37:45 {"up": 1950437, "type": "heartbeat"}
+23:37:50 {"up": 1955526, "type": "heartbeat"}
+23:37:55 {"up": 1960614, "type": "heartbeat"}
+23:38:00 {"up": 1965703, "type": "heartbeat"}
+23:38:05 {"up": 1970791, "type": "heartbeat"}
+23:38:10 {"up": 1975880, "type": "heartbeat"}
+23:38:15 {"up": 1980968, "type": "heartbeat"}
+23:38:20 {"up": 1986056, "type": "heartbeat"}
+23:38:25 {"up": 1991060, "type": "heartbeat"}
+23:38:30 {"up": 1996148, "type": "heartbeat"}
+23:38:35 {"up": 2001236, "type": "heartbeat"}
+23:38:40 {"up": 2006326, "type": "heartbeat"}
+23:38:41   Reset via broadcast
+23:38:46 {"up": 2011418, "type": "heartbeat"}
+23:38:51 {"up": 2016443, "type": "heartbeat"}
+23:38:56 {"up": 2021467, "type": "heartbeat"}
+23:39:01 {"up": 2026537, "type": "heartbeat"}
+23:39:06 {"up": 2031633, "type": "heartbeat"}
+23:39:11 {"up": 2036658, "type": "heartbeat"}
+23:39:11   NFC sleeping (30s idle) — move or press button to wake
+23:39:16 {"up": 2041700, "type": "heartbeat"}
+23:39:21 {"up": 2046789, "type": "heartbeat"}
+23:39:24   Reset via broadcast
+23:39:26 {"up": 2051886, "type": "heartbeat"}
+23:39:31 {"up": 2057061, "type": "heartbeat"}
+23:39:36 {"up": 2062128, "type": "heartbeat"}
+23:39:41 {"up": 2067152, "type": "heartbeat"}
+23:39:46 {"up": 2072176, "type": "heartbeat"}
+23:39:51 {"up": 2077206, "type": "heartbeat"}
+23:39:54   NFC sleeping (30s idle) — move or press button to wake
+23:39:56 {"up": 2082240, "type": "heartbeat"}
+23:40:01 {"up": 2087346, "type": "heartbeat"}
+23:40:07 {"up": 2092435, "type": "heartbeat"}
+23:40:12 {"up": 2097523, "type": "heartbeat"}
+23:40:17 {"up": 2102612, "type": "heartbeat"}
+23:40:22 {"up": 2107700, "type": "heartbeat"}
+23:40:25   Reset via broadcast
+23:40:25 # getcode (slug='t_fu_78405' host='004c') via espnow
+23:40:29 [ENX] no sender answered code_req for 't_fu_78405' (host '004c')
+23:40:29 {"type": "pull", "result": "nohost", "slug": "t_fu_78405", "why": null, "host": "004c", "total_ms": null, "bytes": null}
+23:40:30 {"up": 2115899, "type": "heartbeat"}
+23:40:35 {"up": 2121007, "type": "heartbeat"}
+23:40:40 {"up": 2126032, "type": "heartbeat"}
+23:40:45 {"up": 2131059, "type": "heartbeat"}
+23:40:50 {"up": 2136091, "type": "heartbeat"}
+23:40:55 {"up": 2141115, "type": "heartbeat"}
+23:41:00   NFC sleeping (30s idle) — move or press button to wake
+23:41:00 {"up": 2146191, "type": "heartbeat"}
+23:41:05 {"up": 2151280, "type": "heartbeat"}
+23:41:10 {"up": 2156368, "type": "heartbeat"}
+23:41:16 {"up": 2161456, "type": "heartbeat"}
+23:41:21 {"up": 2166544, "type": "heartbeat"}
+23:41:26 {"up": 2171633, "type": "heartbeat"}
+23:41:31 {"up": 2176721, "type": "heartbeat"}
+23:41:36 {"up": 2181826, "type": "heartbeat"}
+23:41:41 {"up": 2186918, "type": "heartbeat"}
+23:41:46 {"up": 2192006, "type": "heartbeat"}
+23:41:51 {"up": 2197095, "type": "heartbeat"}
+23:41:56 {"up": 2202183, "type": "heartbeat"}
+23:42:01 {"up": 2207271, "type": "heartbeat"}
+23:42:06 {"up": 2212359, "type": "heartbeat"}
+23:42:12 {"up": 2217448, "type": "heartbeat"}
+23:42:17 {"up": 2222452, "type": "heartbeat"}
+23:42:22 {"up": 2227540, "type": "heartbeat"}
+23:42:27 {"up": 2232628, "type": "heartbeat"}
+23:42:32 {"up": 2237717, "type": "heartbeat"}
+23:42:32   Reset via broadcast
+23:42:37 {"up": 2242910, "type": "heartbeat"}
+23:42:42 {"up": 2247933, "type": "heartbeat"}
+23:42:47 {"up": 2252957, "type": "heartbeat"}
+23:42:52 {"up": 2258028, "type": "heartbeat"}
+23:42:57 {"up": 2263126, "type": "heartbeat"}
+23:43:02 {"up": 2268151, "type": "heartbeat"}
+23:43:03   NFC sleeping (30s idle) — move or press button to wake
+23:43:07 {"up": 2273212, "type": "heartbeat"}
+23:43:12 {"up": 2278312, "type": "heartbeat"}
+23:43:17 {"up": 2283400, "type": "heartbeat"}
+23:43:23 {"up": 2288488, "type": "heartbeat"}
+23:43:28 {"up": 2293493, "type": "heartbeat"}
+23:43:33 {"up": 2298581, "type": "heartbeat"}
+23:43:38 {"up": 2303669, "type": "heartbeat"}
+23:43:43 {"up": 2308759, "type": "heartbeat"}
+23:43:48 {"up": 2313847, "type": "heartbeat"}
+23:43:53 {"up": 2318936, "type": "heartbeat"}
+23:43:58 {"up": 2324024, "type": "heartbeat"}
+23:44:03 {"up": 2329028, "type": "heartbeat"}
+23:44:08 {"up": 2334117, "type": "heartbeat"}
+23:44:13 {"up": 2339206, "type": "heartbeat"}
+23:44:18 {"up": 2344294, "type": "heartbeat"}
+23:44:23 {"up": 2349383, "type": "heartbeat"}
+23:44:29 {"up": 2354471, "type": "heartbeat"}
+23:44:34 {"up": 2359559, "type": "heartbeat"}
+23:44:39 {"up": 2364647, "type": "heartbeat"}
+23:44:44 {"up": 2369653, "type": "heartbeat"}
+23:44:49 {"up": 2374741, "type": "heartbeat"}
+23:44:54 {"up": 2379829, "type": "heartbeat"}
+23:44:59 {"up": 2384917, "type": "heartbeat"}
+23:45:04 {"up": 2390006, "type": "heartbeat"}
+23:45:09 {"up": 2395094, "type": "heartbeat"}
+23:45:14 {"up": 2400182, "type": "heartbeat"}
+23:45:19 {"up": 2405270, "type": "heartbeat"}
+23:45:24 {"up": 2410275, "type": "heartbeat"}
+23:45:29 {"up": 2415363, "type": "heartbeat"}
+23:45:35 {"up": 2420452, "type": "heartbeat"}
+23:45:40 {"up": 2425541, "type": "heartbeat"}
+23:45:45 {"up": 2430631, "type": "heartbeat"}
+23:45:50 {"up": 2435719, "type": "heartbeat"}
+23:45:51   Reset via broadcast
+23:45:55 {"up": 2441014, "type": "heartbeat"}
+23:46:00 {"up": 2446094, "type": "heartbeat"}
+23:46:05 {"up": 2451243, "type": "heartbeat"}
+23:46:10 {"up": 2456268, "type": "heartbeat"}
+23:46:15 {"up": 2461294, "type": "heartbeat"}
+23:46:20 {"up": 2466318, "type": "heartbeat"}
+23:46:22   NFC sleeping (30s idle) — move or press button to wake
+23:46:25 {"up": 2471357, "type": "heartbeat"}
+23:46:30 {"up": 2476361, "type": "heartbeat"}
+23:46:36 {"up": 2481449, "type": "heartbeat"}
+23:46:41 {"up": 2486540, "type": "heartbeat"}
+23:46:46 {"up": 2491628, "type": "heartbeat"}
+23:46:51 {"up": 2496717, "type": "heartbeat"}
+23:46:56 {"up": 2501805, "type": "heartbeat"}
+23:47:01 {"up": 2506894, "type": "heartbeat"}
+23:47:06 {"up": 2511982, "type": "heartbeat"}
+23:47:11 {"up": 2516987, "type": "heartbeat"}
+23:47:16 {"up": 2522075, "type": "heartbeat"}
+23:47:21 {"up": 2527164, "type": "heartbeat"}
+23:47:26 {"up": 2532252, "type": "heartbeat"}
+23:47:31 {"up": 2537340, "type": "heartbeat"}
+23:47:37 {"up": 2542429, "type": "heartbeat"}
+23:47:42 {"up": 2547519, "type": "heartbeat"}
+23:47:47 {"up": 2552523, "type": "heartbeat"}
+23:47:52 {"up": 2557611, "type": "heartbeat"}
+23:47:57 {"up": 2562700, "type": "heartbeat"}
+23:48:02 {"up": 2567788, "type": "heartbeat"}
+23:48:07 {"up": 2572877, "type": "heartbeat"}
+23:48:12 {"up": 2577965, "type": "heartbeat"}
+23:48:17 {"up": 2583054, "type": "heartbeat"}
+23:48:22 {"up": 2588142, "type": "heartbeat"}
+23:48:27 {"up": 2593146, "type": "heartbeat"}
+23:48:32 {"up": 2598234, "type": "heartbeat"}
+23:48:37 {"up": 2603323, "type": "heartbeat"}
+23:48:42 {"up": 2608413, "type": "heartbeat"}
+23:48:48 {"up": 2613502, "type": "heartbeat"}
+23:48:53 {"up": 2618590, "type": "heartbeat"}
+23:48:58 {"up": 2623681, "type": "heartbeat"}
+23:49:03 {"up": 2628713, "type": "heartbeat"}
+23:49:08 {"up": 2633802, "type": "heartbeat"}
+23:49:13 {"up": 2638891, "type": "heartbeat"}
+23:49:18 {"up": 2643979, "type": "heartbeat"}
+23:49:23 {"up": 2649067, "type": "heartbeat"}
+23:49:28 {"up": 2654156, "type": "heartbeat"}
+23:49:33 {"up": 2659244, "type": "heartbeat"}
+23:49:38 {"up": 2664333, "type": "heartbeat"}
+23:49:43 {"up": 2669338, "type": "heartbeat"}
+23:49:49 {"up": 2674427, "type": "heartbeat"}
+23:49:54 {"up": 2679516, "type": "heartbeat"}
+23:49:59 {"up": 2684604, "type": "heartbeat"}
+23:50:04 {"up": 2689692, "type": "heartbeat"}
+23:50:09 {"up": 2694781, "type": "heartbeat"}
+23:50:14 {"up": 2699869, "type": "heartbeat"}
+23:50:19 {"up": 2704957, "type": "heartbeat"}
+23:50:24 {"up": 2709961, "type": "heartbeat"}
+23:50:29 {"up": 2715050, "type": "heartbeat"}
+23:50:34 {"up": 2720138, "type": "heartbeat"}
+23:50:39 {"up": 2725227, "type": "heartbeat"}
+23:50:44 {"up": 2730317, "type": "heartbeat"}
+23:50:49 {"up": 2735334, "type": "heartbeat"}
+23:50:55 {"up": 2740422, "type": "heartbeat"}
+23:51:00 {"up": 2745426, "type": "heartbeat"}
+23:51:05 {"up": 2750515, "type": "heartbeat"}
+23:51:10 {"up": 2755603, "type": "heartbeat"}
+23:51:15 {"up": 2760692, "type": "heartbeat"}
+23:51:20 {"up": 2765780, "type": "heartbeat"}
+23:51:25 {"up": 2770868, "type": "heartbeat"}
+23:51:30 {"up": 2775957, "type": "heartbeat"}
+23:51:35 {"up": 2781045, "type": "heartbeat"}
+23:51:40 {"up": 2786049, "type": "heartbeat"}
+23:51:45 {"up": 2791139, "type": "heartbeat"}
+23:51:50 {"up": 2796228, "type": "heartbeat"}
+23:51:55 {"up": 2801316, "type": "heartbeat"}
+23:52:00 {"up": 2806405, "type": "heartbeat"}
+23:52:06 {"up": 2811493, "type": "heartbeat"}
+23:52:11 {"up": 2816582, "type": "heartbeat"}
+23:52:16 {"up": 2821670, "type": "heartbeat"}
+23:52:21 {"up": 2826674, "type": "heartbeat"}
+23:52:26 {"up": 2831763, "type": "heartbeat"}
+23:52:31 {"up": 2836851, "type": "heartbeat"}
+23:52:36 {"up": 2841940, "type": "heartbeat"}
+23:52:41 {"up": 2847030, "type": "heartbeat"}
+23:52:46 {"up": 2852118, "type": "heartbeat"}
+23:52:51 {"up": 2857207, "type": "heartbeat"}
+23:52:56 {"up": 2862211, "type": "heartbeat"}
+23:53:01 {"up": 2867300, "type": "heartbeat"}
+23:53:06 {"up": 2872388, "type": "heartbeat"}
+23:53:12 {"up": 2877476, "type": "heartbeat"}
+23:53:17 {"up": 2882564, "type": "heartbeat"}
+23:53:22 {"up": 2887653, "type": "heartbeat"}
+23:53:27 {"up": 2892741, "type": "heartbeat"}
+23:53:32 {"up": 2897829, "type": "heartbeat"}
+23:53:37 {"up": 2902833, "type": "heartbeat"}
+23:53:42 {"up": 2907923, "type": "heartbeat"}
+23:53:47 {"up": 2913011, "type": "heartbeat"}
+23:53:52 {"up": 2918099, "type": "heartbeat"}
+23:53:57 {"up": 2923187, "type": "heartbeat"}
+23:54:02 {"up": 2928275, "type": "heartbeat"}
+23:54:07 {"up": 2933364, "type": "heartbeat"}
+23:54:13 {"up": 2938452, "type": "heartbeat"}
+23:54:18 {"up": 2943456, "type": "heartbeat"}
+23:54:23 {"up": 2948545, "type": "heartbeat"}
+23:54:28 {"up": 2953633, "type": "heartbeat"}
+23:54:33 {"up": 2958722, "type": "heartbeat"}
+23:54:38 {"up": 2963810, "type": "heartbeat"}
+23:54:43 {"up": 2968900, "type": "heartbeat"}
+23:54:48 {"up": 2973988, "type": "heartbeat"}
+23:54:53 {"up": 2978992, "type": "heartbeat"}
+23:54:58 {"up": 2983998, "type": "heartbeat"}
+23:55:03 {"up": 2989097, "type": "heartbeat"}
+23:55:08 {"up": 2994185, "type": "heartbeat"}
+23:55:13 {"up": 2999274, "type": "heartbeat"}
+23:55:18 {"up": 3004362, "type": "heartbeat"}
+23:55:24 {"up": 3009450, "type": "heartbeat"}
+23:55:29 {"up": 3014539, "type": "heartbeat"}
+23:55:34 {"up": 3019542, "type": "heartbeat"}
+23:55:39 {"up": 3024631, "type": "heartbeat"}
+23:55:44 {"up": 3029720, "type": "heartbeat"}
+23:55:49 {"up": 3034809, "type": "heartbeat"}
+23:55:54 {"up": 3039898, "type": "heartbeat"}
+23:55:59 {"up": 3044986, "type": "heartbeat"}
+23:56:04 {"up": 3050074, "type": "heartbeat"}
+23:56:09 {"up": 3055162, "type": "heartbeat"}
+23:56:14 {"up": 3060166, "type": "heartbeat"}
+23:56:19 {"up": 3065255, "type": "heartbeat"}
+23:56:24 {"up": 3070343, "type": "heartbeat"}
+23:56:30 {"up": 3075431, "type": "heartbeat"}
+23:56:35 {"up": 3080519, "type": "heartbeat"}
+23:56:40 {"up": 3085608, "type": "heartbeat"}
+23:56:45 {"up": 3090698, "type": "heartbeat"}
+23:56:50 {"up": 3095702, "type": "heartbeat"}
+23:56:55 {"up": 3100790, "type": "heartbeat"}
+23:57:00 {"up": 3105878, "type": "heartbeat"}
+23:57:05 {"up": 3110966, "type": "heartbeat"}
+23:57:10 {"up": 3116055, "type": "heartbeat"}
+23:57:15 {"up": 3121143, "type": "heartbeat"}
+23:57:20 {"up": 3126231, "type": "heartbeat"}
+23:57:25 {"up": 3131320, "type": "heartbeat"}
+23:57:30 {"up": 3136324, "type": "heartbeat"}
+23:57:35 {"up": 3141412, "type": "heartbeat"}
+23:57:41 {"up": 3146502, "type": "heartbeat"}
+23:57:42   Reset via broadcast
+23:57:46 {"up": 3151541, "type": "heartbeat"}
+23:57:51 {"up": 3156595, "type": "heartbeat"}
+23:57:56 {"up": 3161619, "type": "heartbeat"}
+23:58:01 {"up": 3166667, "type": "heartbeat"}
+23:58:06 {"up": 3171719, "type": "heartbeat"}
+23:58:11 {"up": 3176747, "type": "heartbeat"}
+23:58:12   NFC sleeping (30s idle) — move or press button to wake
+23:58:16 {"up": 3181835, "type": "heartbeat"}
+23:58:21 {"up": 3186924, "type": "heartbeat"}
+23:58:26 {"up": 3192012, "type": "heartbeat"}
+23:58:31 {"up": 3197100, "type": "heartbeat"}
+23:58:36 {"up": 3202104, "type": "heartbeat"}
+23:58:41 {"up": 3207195, "type": "heartbeat"}
+23:58:46 {"up": 3212283, "type": "heartbeat"}
+23:58:51 {"up": 3217371, "type": "heartbeat"}
+23:58:57 {"up": 3222460, "type": "heartbeat"}
+23:59:02 {"up": 3227548, "type": "heartbeat"}
+23:59:07 {"up": 3232636, "type": "heartbeat"}
+23:59:12 {"up": 3237725, "type": "heartbeat"}
+23:59:17 {"up": 3242729, "type": "heartbeat"}
+23:59:22 {"up": 3247818, "type": "heartbeat"}
+23:59:27 {"up": 3252906, "type": "heartbeat"}
+23:59:32 {"up": 3257994, "type": "heartbeat"}
+23:59:37 {"up": 3263083, "type": "heartbeat"}
+23:59:41   Reset via broadcast
+23:59:41 # getcode (slug='tbiggametestrocj' host='004c') via espnow
+23:59:42   ESPNow: added peer DIAL
+23:59:42 [ENX] receiving /games/tbiggametestrocj.py from DIAL: 31900 bytes, 131 chunks
+23:59:45 [ENX] pre-compile: 31900 B source, gc free 173648, idf largest 40960
+23:59:46 [ENX] OK tbiggametestrocj.py: 31900 B total 4523 ms (offer 251, body 3438, verify 798) 9.1 KB/s body, gets=19 frames=147 dup=16 min_gc_free=51888
+23:59:46 {"type": "pull", "result": "True", "slug": "tbiggametestrocj", "why": "", "host": "004c", "total_ms": 4523, "bytes": 31900}
+23:59:49 MEM tag=pre-import:tbiggametestrocj gct=296832 gcu=123104 gcf=173728 idf=52100 idfmax=40960
+23:59:49 MEMSPAN tag=import:tbiggametestrocj ms=722 dgcu=16624 gcf=156880 idf=52100
+23:59:49 {"slug": "tbiggametestrocj", "type": "game_start"}
+23:59:49   tbiggametestrocj does not take 8 arguments; trying 7
+00:00:24 {"slug": "tbiggametestrocj", "type": "game_end"}
+00:00:24 MEM tag=post-game:tbiggametestrocj gct=296832 gcu=171776 gcf=125056 idf=52100 idfmax=40960
+00:00:24 MEM tag=post-unload:tbiggametestrocj gct=296832 gcu=120624 gcf=176208 idf=52100 idfmax=40960
+00:00:24 {"up": 3310221, "type": "heartbeat"}
+00:00:29 {"up": 3315272, "type": "heartbeat"}
+00:00:34 {"up": 3320300, "type": "heartbeat"}
+00:00:39 {"up": 3325324, "type": "heartbeat"}
+00:00:44 {"up": 3330352, "type": "heartbeat"}
+00:00:49 {"up": 3335376, "type": "heartbeat"}
+00:00:54 {"up": 3340401, "type": "heartbeat"}
+00:00:55   NFC sleeping (30s idle) — move or press button to wake
+00:01:00 {"up": 3345469, "type": "heartbeat"}
+00:01:05 {"up": 3350557, "type": "heartbeat"}
+00:01:09   Reset via broadcast
+00:01:10 {"up": 3355815, "type": "heartbeat"}
+00:01:15 {"up": 3360953, "type": "heartbeat"}
+00:01:20 {"up": 3365992, "type": "heartbeat"}
+00:01:25 {"up": 3371017, "type": "heartbeat"}
+00:01:30 {"up": 3376104, "type": "heartbeat"}
+00:01:35 {"up": 3381228, "type": "heartbeat"}
+00:01:40   NFC sleeping (30s idle) — move or press button to wake
+00:01:40 {"up": 3386312, "type": "heartbeat"}
+00:01:45 {"up": 3391400, "type": "heartbeat"}
+00:01:51 {"up": 3396489, "type": "heartbeat"}
+00:01:56 {"up": 3401577, "type": "heartbeat"}
+00:02:01 {"up": 3406665, "type": "heartbeat"}
+00:02:06 {"up": 3411669, "type": "heartbeat"}
+00:02:11 {"up": 3416758, "type": "heartbeat"}
+00:02:16 {"up": 3421846, "type": "heartbeat"}
+00:02:21 {"up": 3426934, "type": "heartbeat"}
+00:02:26 {"up": 3432025, "type": "heartbeat"}
+00:02:31 {"up": 3437114, "type": "heartbeat"}
+00:02:36 {"up": 3442202, "type": "heartbeat"}
+00:02:41 {"up": 3447206, "type": "heartbeat"}
+00:02:46 {"up": 3452295, "type": "heartbeat"}
+00:02:51 {"up": 3457384, "type": "heartbeat"}
+00:02:57 {"up": 3462472, "type": "heartbeat"}
+00:02:59   Reset via broadcast
+00:03:00 # getcode (slug='tbiggametestrock' host='004c') via espnow
+00:03:03 [ENX] no sender answered code_req for 'tbiggametestrock' (host '004c')
+00:03:03 {"type": "pull", "result": "nohost", "slug": "tbiggametestrock", "why": null, "host": "004c", "total_ms": null, "bytes": null}
+00:03:04 {"up": 3470133, "type": "heartbeat"}
+00:03:09 {"up": 3475247, "type": "heartbeat"}
+00:03:14 {"up": 3480271, "type": "heartbeat"}
+00:03:19 {"up": 3485297, "type": "heartbeat"}
+00:03:24 {"up": 3490329, "type": "heartbeat"}
+00:03:29 {"up": 3495353, "type": "heartbeat"}
+00:03:34   NFC sleeping (30s idle) — move or press button to wake
+00:03:34 {"up": 3500436, "type": "heartbeat"}
+00:03:40 {"up": 3505524, "type": "heartbeat"}
+00:03:45 {"up": 3510613, "type": "heartbeat"}
+00:03:50 {"up": 3515701, "type": "heartbeat"}
+00:03:55 {"up": 3520789, "type": "heartbeat"}
+00:04:00 {"up": 3525877, "type": "heartbeat"}
+00:04:05 {"up": 3530965, "type": "heartbeat"}
+00:04:10 {"up": 3535969, "type": "heartbeat"}
+00:04:15 {"up": 3541058, "type": "heartbeat"}
+00:04:20 {"up": 3546146, "type": "heartbeat"}
+00:04:25 {"up": 3551236, "type": "heartbeat"}
+00:04:30 {"up": 3556324, "type": "heartbeat"}
+00:04:35 {"up": 3561413, "type": "heartbeat"}
+00:04:41 {"up": 3566500, "type": "heartbeat"}
+00:04:46 {"up": 3571589, "type": "heartbeat"}
+00:04:51 {"up": 3576592, "type": "heartbeat"}
+00:04:56 {"up": 3581681, "type": "heartbeat"}
+00:05:01 {"up": 3586769, "type": "heartbeat"}
+00:05:06 {"up": 3591857, "type": "heartbeat"}
+00:05:11 {"up": 3596876, "type": "heartbeat"}
+00:05:14   Reset via broadcast
+00:05:16 {"up": 3602329, "type": "heartbeat"}
+00:05:21 {"up": 3607353, "type": "heartbeat"}
+00:05:26 {"up": 3612414, "type": "heartbeat"}
+00:05:32 {"up": 3617515, "type": "heartbeat"}
+00:05:37 {"up": 3622540, "type": "heartbeat"}
+00:05:42 {"up": 3627564, "type": "heartbeat"}
+00:05:44   NFC sleeping (30s idle) — move or press button to wake
+00:05:47 {"up": 3632654, "type": "heartbeat"}
+00:05:52 {"up": 3637743, "type": "heartbeat"}
+00:05:57 {"up": 3642747, "type": "heartbeat"}
+00:05:58   Reset via broadcast
+00:06:02 {"up": 3648153, "type": "heartbeat"}
+00:06:07 {"up": 3653204, "type": "heartbeat"}
+00:06:12 {"up": 3658228, "type": "heartbeat"}
+00:06:17 {"up": 3663258, "type": "heartbeat"}
+00:06:22 {"up": 3668283, "type": "heartbeat"}
+00:06:27 {"up": 3673335, "type": "heartbeat"}
+00:06:29   NFC sleeping (30s idle) — move or press button to wake
+00:06:33 {"up": 3678378, "type": "heartbeat"}
+00:06:38 {"up": 3683466, "type": "heartbeat"}
+00:06:43 {"up": 3688555, "type": "heartbeat"}
+00:06:48 {"up": 3693644, "type": "heartbeat"}
+00:06:53 {"up": 3698732, "type": "heartbeat"}
+00:06:58 {"up": 3703820, "type": "heartbeat"}
+00:07:03 {"up": 3708909, "type": "heartbeat"}
+00:07:08 {"up": 3713913, "type": "heartbeat"}
+00:07:13 {"up": 3719002, "type": "heartbeat"}
+00:07:18 {"up": 3724090, "type": "heartbeat"}
+00:07:23 {"up": 3729178, "type": "heartbeat"}
+00:07:28 {"up": 3734268, "type": "heartbeat"}
+00:07:34 {"up": 3739356, "type": "heartbeat"}
+00:07:39 {"up": 3744444, "type": "heartbeat"}
+00:07:44 {"up": 3749448, "type": "heartbeat"}
+00:07:47   Reset via broadcast
+00:07:47 # getcode (slug='tbiggametestrocl' host='004c') via espnow
+00:07:50 [ENX] no sender answered code_req for 'tbiggametestrocl' (host '004c')
+00:07:50 {"type": "pull", "result": "nohost", "slug": "tbiggametestrocl", "why": null, "host": "004c", "total_ms": null, "bytes": null}
+00:07:52 {"up": 3757600, "type": "heartbeat"}
+00:07:57 {"up": 3762712, "type": "heartbeat"}
+00:08:02 {"up": 3767737, "type": "heartbeat"}
+00:08:07 {"up": 3772763, "type": "heartbeat"}
+00:08:12 {"up": 3777794, "type": "heartbeat"}
+00:08:17 {"up": 3782818, "type": "heartbeat"}
+00:08:22   NFC sleeping (30s idle) — move or press button to wake
+00:08:22 {"up": 3787900, "type": "heartbeat"}
+00:08:27 {"up": 3792990, "type": "heartbeat"}
+00:08:32 {"up": 3798078, "type": "heartbeat"}
+00:08:37 {"up": 3803165, "type": "heartbeat"}
+00:08:42 {"up": 3808254, "type": "heartbeat"}
+00:08:47 {"up": 3813342, "type": "heartbeat"}
+00:08:53 {"up": 3818430, "type": "heartbeat"}
+00:08:58 {"up": 3823433, "type": "heartbeat"}
+00:09:03 {"up": 3828522, "type": "heartbeat"}
+00:09:08 {"up": 3833610, "type": "heartbeat"}
+00:09:13 {"up": 3838698, "type": "heartbeat"}
+00:09:18 {"up": 3843786, "type": "heartbeat"}
+00:09:23 {"up": 3848874, "type": "heartbeat"}
+00:09:28 {"up": 3853964, "type": "heartbeat"}
+00:09:33 {"up": 3859052, "type": "heartbeat"}
+00:09:38 {"up": 3864056, "type": "heartbeat"}
+00:09:43 {"up": 3869144, "type": "heartbeat"}
+00:09:48 {"up": 3874233, "type": "heartbeat"}
+00:09:53 {"up": 3879321, "type": "heartbeat"}
+00:09:58 {"up": 3884339, "type": "heartbeat"}
+00:10:01   Reset via broadcast
+00:10:04 {"up": 3889588, "type": "heartbeat"}
+00:10:09 {"up": 3894612, "type": "heartbeat"}
+00:10:14 {"up": 3899686, "type": "heartbeat"}
+00:10:19 {"up": 3904780, "type": "heartbeat"}
+00:10:24 {"up": 3909804, "type": "heartbeat"}
+00:10:29 {"up": 3914826, "type": "heartbeat"}
+00:10:32   NFC sleeping (30s idle) — move or press button to wake
+00:10:34 {"up": 3919919, "type": "heartbeat"}
+00:10:39 {"up": 3924934, "type": "heartbeat"}
+00:10:44 {"up": 3929938, "type": "heartbeat"}
+00:10:49 {"up": 3935027, "type": "heartbeat"}
+00:10:54 {"up": 3940115, "type": "heartbeat"}
+00:10:59 {"up": 3945204, "type": "heartbeat"}
+00:11:04 {"up": 3950293, "type": "heartbeat"}
+00:11:10 {"up": 3955381, "type": "heartbeat"}
+00:11:15 {"up": 3960469, "type": "heartbeat"}
+00:11:20 {"up": 3965558, "type": "heartbeat"}
+00:11:25 {"up": 3970561, "type": "heartbeat"}
+00:11:30 {"up": 3975652, "type": "heartbeat"}
+00:11:35 {"up": 3980740, "type": "heartbeat"}
+00:11:40 {"up": 3985828, "type": "heartbeat"}
+00:11:45 {"up": 3990917, "type": "heartbeat"}
+00:11:50 {"up": 3996005, "type": "heartbeat"}
+00:11:55 {"up": 4001093, "type": "heartbeat"}
+00:12:00 {"up": 4006182, "type": "heartbeat"}
+00:12:05 {"up": 4011185, "type": "heartbeat"}
+00:12:10 {"up": 4016273, "type": "heartbeat"}
+00:12:16 {"up": 4021362, "type": "heartbeat"}
+00:12:21 {"up": 4026450, "type": "heartbeat"}
+00:12:26 {"up": 4031538, "type": "heartbeat"}
+00:12:31 {"up": 4036628, "type": "heartbeat"}
+00:12:36 {"up": 4041716, "type": "heartbeat"}
+00:12:41 {"up": 4046720, "type": "heartbeat"}
+00:12:46 {"up": 4051808, "type": "heartbeat"}
+00:12:51 {"up": 4056897, "type": "heartbeat"}
+00:12:56 {"up": 4061985, "type": "heartbeat"}
+00:12:57   Reset via broadcast
+00:13:01 {"up": 4067077, "type": "heartbeat"}
+00:13:06 {"up": 4072129, "type": "heartbeat"}
+00:13:11 {"up": 4077153, "type": "heartbeat"}
+00:13:16 {"up": 4082238, "type": "heartbeat"}
+00:13:22 {"up": 4087357, "type": "heartbeat"}
+00:13:27 {"up": 4092382, "type": "heartbeat"}
+00:13:28   NFC sleeping (30s idle) — move or press button to wake
+00:13:32 {"up": 4097422, "type": "heartbeat"}
+00:13:37 {"up": 4102511, "type": "heartbeat"}
+00:13:42 {"up": 4107599, "type": "heartbeat"}
+00:13:47 {"up": 4112687, "type": "heartbeat"}
+00:13:52 {"up": 4117691, "type": "heartbeat"}
+00:13:57 {"up": 4122780, "type": "heartbeat"}
+00:14:02 {"up": 4127868, "type": "heartbeat"}
+00:14:07 {"up": 4132957, "type": "heartbeat"}
+00:14:12 {"up": 4138045, "type": "heartbeat"}
+00:14:17 {"up": 4143133, "type": "heartbeat"}
+00:14:22 {"up": 4148222, "type": "heartbeat"}
+00:14:27 {"up": 4153227, "type": "heartbeat"}
+00:14:32 {"up": 4158316, "type": "heartbeat"}
+00:14:38 {"up": 4163404, "type": "heartbeat"}
+00:14:43 {"up": 4168493, "type": "heartbeat"}
+00:14:48 {"up": 4173581, "type": "heartbeat"}
+00:14:53 {"up": 4178669, "type": "heartbeat"}
+00:14:58 {"up": 4183758, "type": "heartbeat"}
+00:15:03 {"up": 4188846, "type": "heartbeat"}
+00:15:04   Reset via broadcast
+00:15:05 # getcode (slug='tbiggametestrocp' host='004c') via espnow
+00:15:05   ESPNow: added peer DIAL
+00:15:05 [ENX] receiving /games/tbiggametestrocp.py from DIAL: 31900 bytes, 131 chunks
+00:15:09 [ENX] pre-compile: 31900 B source, gc free 173552, idf largest 40960
+00:15:09 [ENX] OK tbiggametestrocp.py: 31900 B total 4065 ms (offer 276, body 2954, verify 798) 10.5 KB/s body, gets=17 frames=131 dup=0 min_gc_free=42560
+00:15:09 {"type": "pull", "result": "True", "slug": "tbiggametestrocp", "why": "", "host": "004c", "total_ms": 4065, "bytes": 31900}
+00:15:12 MEM tag=pre-import:tbiggametestrocp gct=296832 gcu=123184 gcf=173648 idf=52100 idfmax=40960
+00:15:13 MEMSPAN tag=import:tbiggametestrocp ms=725 dgcu=16608 gcf=156816 idf=52100
+00:15:13 {"slug": "tbiggametestrocp", "type": "game_start"}
+00:15:13   tbiggametestrocp does not take 8 arguments; trying 7
+00:15:50 {"slug": "tbiggametestrocp", "type": "game_end"}
+00:15:50 MEM tag=post-game:tbiggametestrocp gct=296832 gcu=171680 gcf=125152 idf=52100 idfmax=40960
+00:15:50 MEM tag=post-unload:tbiggametestrocp gct=296832 gcu=120688 gcf=176144 idf=52100 idfmax=40960
+00:15:50 {"up": 4235509, "type": "heartbeat"}
+00:15:55 {"up": 4240570, "type": "heartbeat"}
+00:16:00 {"up": 4245598, "type": "heartbeat"}
+00:16:05 {"up": 4250622, "type": "heartbeat"}
+00:16:10 {"up": 4255651, "type": "heartbeat"}
+00:16:15 {"up": 4260676, "type": "heartbeat"}
+00:16:20   NFC sleeping (30s idle) — move or press button to wake
+00:16:20 {"up": 4265728, "type": "heartbeat"}
+00:16:25 {"up": 4270817, "type": "heartbeat"}
+00:16:30 {"up": 4275906, "type": "heartbeat"}
+00:16:33   Reset via broadcast
+00:16:35 {"up": 4280954, "type": "heartbeat"}
+00:16:40 {"up": 4286109, "type": "heartbeat"}
+00:16:45 {"up": 4291133, "type": "heartbeat"}
+00:16:50 {"up": 4296159, "type": "heartbeat"}
+00:16:55 {"up": 4301247, "type": "heartbeat"}
+00:17:01 {"up": 4306392, "type": "heartbeat"}
+00:17:03   NFC sleeping (30s idle) — move or press button to wake
+00:17:06 {"up": 4311478, "type": "heartbeat"}
+00:17:11 {"up": 4316566, "type": "heartbeat"}
+00:17:16 {"up": 4321655, "type": "heartbeat"}
+00:17:21 {"up": 4326743, "type": "heartbeat"}
+00:17:26 {"up": 4331831, "type": "heartbeat"}
+00:17:31 {"up": 4336835, "type": "heartbeat"}
+00:17:36 {"up": 4341924, "type": "heartbeat"}
+00:17:41 {"up": 4347012, "type": "heartbeat"}
+00:17:46 {"up": 4352100, "type": "heartbeat"}
+00:17:51 {"up": 4357190, "type": "heartbeat"}
+00:17:56 {"up": 4362279, "type": "heartbeat"}
+00:18:02 {"up": 4367367, "type": "heartbeat"}
+00:18:07 {"up": 4372372, "type": "heartbeat"}
+00:18:12 {"up": 4377461, "type": "heartbeat"}
+00:18:17 {"up": 4382549, "type": "heartbeat"}
+00:18:22 {"up": 4387638, "type": "heartbeat"}
+00:18:27 {"up": 4392727, "type": "heartbeat"}
+00:18:32 {"up": 4397815, "type": "heartbeat"}
+00:18:37 {"up": 4402904, "type": "heartbeat"}
+00:18:39   Reset via broadcast
+00:18:39 # getcode (slug='tbiggametestrocq' host='004c') via espnow
+00:18:40   ESPNow: added peer DIAL
+00:18:40 [ENX] receiving /games/tbiggametestrocq.py from DIAL: 31900 bytes, 131 chunks
+00:18:43 [ENX] pre-compile: 31900 B source, gc free 173488, idf largest 40960
+00:18:43 [ENX] OK tbiggametestrocq.py: 31900 B total 3578 ms (offer 334, body 2389, verify 818) 13.0 KB/s body, gets=17 frames=131 dup=0 min_gc_free=42496
+00:18:43 {"type": "pull", "result": "True", "slug": "tbiggametestrocq", "why": "", "host": "004c", "total_ms": 3578, "bytes": 31900}
+00:18:46 MEM tag=pre-import:tbiggametestrocq gct=296832 gcu=123248 gcf=173584 idf=52100 idfmax=40960
+00:18:47 MEMSPAN tag=import:tbiggametestrocq ms=729 dgcu=16624 gcf=156736 idf=52100
+00:18:47 {"slug": "tbiggametestrocq", "type": "game_start"}
+00:18:47   tbiggametestrocq does not take 8 arguments; trying 7
+00:19:22 {"slug": "tbiggametestrocq", "type": "game_end"}
+00:19:22 MEM tag=post-game:tbiggametestrocq gct=296832 gcu=170384 gcf=126448 idf=52100 idfmax=40960
+00:19:22 MEM tag=post-unload:tbiggametestrocq gct=296832 gcu=120768 gcf=176064 idf=52100 idfmax=40960
+00:19:22 {"up": 4447563, "type": "heartbeat"}
+00:19:27 {"up": 4452623, "type": "heartbeat"}
+00:19:32 {"up": 4457651, "type": "heartbeat"}
+00:19:37 {"up": 4462675, "type": "heartbeat"}
+00:19:42 {"up": 4467703, "type": "heartbeat"}
+00:19:47 {"up": 4472728, "type": "heartbeat"}
+00:19:52   NFC sleeping (30s idle) — move or press button to wake
+00:19:52 {"up": 4477782, "type": "heartbeat"}
+00:19:57 {"up": 4482870, "type": "heartbeat"}
+00:20:02 {"up": 4487958, "type": "heartbeat"}
+00:20:06   Reset via broadcast
+00:20:07 {"up": 4493010, "type": "heartbeat"}
+00:20:12 {"up": 4498162, "type": "heartbeat"}
+00:20:17 {"up": 4503192, "type": "heartbeat"}
+00:20:22 {"up": 4508217, "type": "heartbeat"}
+00:20:27 {"up": 4513310, "type": "heartbeat"}
+00:20:33 {"up": 4518449, "type": "heartbeat"}
+00:20:36   NFC sleeping (30s idle) — move or press button to wake
+00:20:38 {"up": 4523533, "type": "heartbeat"}
+00:20:43 {"up": 4528621, "type": "heartbeat"}
+00:20:48 {"up": 4533709, "type": "heartbeat"}
+00:20:53 {"up": 4538798, "type": "heartbeat"}
+00:20:58 {"up": 4543886, "type": "heartbeat"}
+00:21:03 {"up": 4548890, "type": "heartbeat"}
+00:21:08 {"up": 4553978, "type": "heartbeat"}
+00:21:13 {"up": 4559065, "type": "heartbeat"}
+00:21:18 {"up": 4564154, "type": "heartbeat"}
+00:21:23 {"up": 4569244, "type": "heartbeat"}
+00:21:28 {"up": 4574332, "type": "heartbeat"}
+00:21:34 {"up": 4579421, "type": "heartbeat"}
+00:21:39 {"up": 4584425, "type": "heartbeat"}
+00:21:44 {"up": 4589513, "type": "heartbeat"}
+00:21:49 {"up": 4594602, "type": "heartbeat"}
+00:21:54 {"up": 4599690, "type": "heartbeat"}
+00:21:59 {"up": 4604778, "type": "heartbeat"}
+00:22:04 {"up": 4609866, "type": "heartbeat"}
+00:22:09 {"up": 4614954, "type": "heartbeat"}
+00:22:14   Reset via broadcast
+00:22:14 # getcode (slug='tbiggametestrocr' host='004c') via espnow
+00:22:15   ESPNow: added peer DIAL
+00:22:15 [ENX] receiving /games/tbiggametestrocr.py from DIAL: 31900 bytes, 131 chunks
+00:22:18 [ENX] pre-compile: 31900 B source, gc free 173408, idf largest 40960
+00:22:19 [ENX] OK tbiggametestrocr.py: 31900 B total 4027 ms (offer 470, body 2659, verify 860) 11.7 KB/s body, gets=17 frames=131 dup=0 min_gc_free=42416
+00:22:19 {"type": "pull", "result": "True", "slug": "tbiggametestrocr", "why": "", "host": "004c", "total_ms": 4027, "bytes": 31900}
+00:22:21 MEM tag=pre-import:tbiggametestrocr gct=296832 gcu=123328 gcf=173504 idf=52100 idfmax=40960
+00:22:22 MEMSPAN tag=import:tbiggametestrocr ms=734 dgcu=16624 gcf=156656 idf=52100
+00:22:22 {"slug": "tbiggametestrocr", "type": "game_start"}
+00:22:22   tbiggametestrocr does not take 8 arguments; trying 7
+00:23:00 {"slug": "tbiggametestrocr", "type": "game_end"}
+00:23:00 MEM tag=post-game:tbiggametestrocr gct=296832 gcu=172320 gcf=124512 idf=52100 idfmax=40960
+00:23:00 MEM tag=post-unload:tbiggametestrocr gct=296832 gcu=120848 gcf=175984 idf=52100 idfmax=40960
+00:23:00 {"up": 4665892, "type": "heartbeat"}
+00:23:05 {"up": 4670953, "type": "heartbeat"}
+00:23:10 {"up": 4675980, "type": "heartbeat"}
+00:23:15 {"up": 4681005, "type": "heartbeat"}
+00:23:20 {"up": 4686033, "type": "heartbeat"}
+00:23:25 {"up": 4691057, "type": "heartbeat"}
+00:23:30   NFC sleeping (30s idle) — move or press button to wake
+00:23:30 {"up": 4696110, "type": "heartbeat"}
+00:23:35 {"up": 4701199, "type": "heartbeat"}
+00:23:40 {"up": 4706287, "type": "heartbeat"}
+00:23:46 {"up": 4711375, "type": "heartbeat"}
+00:23:51 {"up": 4716464, "type": "heartbeat"}
+00:23:56 {"up": 4721552, "type": "heartbeat"}
+00:24:01 {"up": 4726642, "type": "heartbeat"}
+00:24:06 {"up": 4731729, "type": "heartbeat"}
+00:24:11 {"up": 4736733, "type": "heartbeat"}
+00:24:16 {"up": 4741821, "type": "heartbeat"}
+00:24:21 {"up": 4746910, "type": "heartbeat"}
+00:24:26 {"up": 4751998, "type": "heartbeat"}
+00:24:31 {"up": 4757087, "type": "heartbeat"}
+00:24:36 {"up": 4762175, "type": "heartbeat"}
+00:24:41 {"up": 4767263, "type": "heartbeat"}
+00:24:46 {"up": 4772352, "type": "heartbeat"}
+00:24:52 {"up": 4777356, "type": "heartbeat"}
+00:24:57 {"up": 4782444, "type": "heartbeat"}
+00:25:02 {"up": 4787534, "type": "heartbeat"}
+00:25:07 {"up": 4792623, "type": "heartbeat"}
+00:25:12 {"up": 4797711, "type": "heartbeat"}
+00:25:17 {"up": 4802799, "type": "heartbeat"}
+00:25:22 {"up": 4807887, "type": "heartbeat"}
+00:25:27 {"up": 4812891, "type": "heartbeat"}
+00:25:32 {"up": 4817980, "type": "heartbeat"}
+00:25:34   Reset via broadcast
+00:25:37 {"up": 4823232, "type": "heartbeat"}
+00:25:42 {"up": 4828286, "type": "heartbeat"}
+00:25:47 {"up": 4833315, "type": "heartbeat"}
+00:25:52 {"up": 4838340, "type": "heartbeat"}
+00:25:58 {"up": 4843383, "type": "heartbeat"}
+00:26:03 {"up": 4848423, "type": "heartbeat"}
+00:26:04   NFC sleeping (30s idle) — move or press button to wake
+00:26:08 {"up": 4853512, "type": "heartbeat"}
+00:26:13 {"up": 4858601, "type": "heartbeat"}
+00:26:18 {"up": 4863689, "type": "heartbeat"}
+00:26:23 {"up": 4868778, "type": "heartbeat"}
+00:26:28 {"up": 4873866, "type": "heartbeat"}
+00:26:33 {"up": 4878954, "type": "heartbeat"}
+00:26:38 {"up": 4883959, "type": "heartbeat"}
+00:26:43 {"up": 4889048, "type": "heartbeat"}
+00:26:48 {"up": 4894136, "type": "heartbeat"}
+00:26:53 {"up": 4899225, "type": "heartbeat"}
+00:26:58 {"up": 4904314, "type": "heartbeat"}
+00:27:02   Reset via broadcast
+00:27:03 # getcode (slug='t_fu_81174' host='004c') via espnow
+00:27:03   ESPNow: added peer DIAL
+00:27:03 [ENX] receiving /games/t_fu_81174.py from DIAL: 3683 bytes, 16 chunks
+00:27:04 [ENX] pre-compile: 3683 B source, gc free 173408, idf largest 40960
+00:27:04 [ENX] OK t_fu_81174.py: 3683 B total 832 ms (offer 259, body 201, verify 336) 17.9 KB/s body, gets=2 frames=16 dup=0 min_gc_free=146752
+00:27:04 {"type": "pull", "result": "True", "slug": "t_fu_81174", "why": "", "host": "004c", "total_ms": 832, "bytes": 3683}
+00:27:06 MEM tag=pre-import:t_fu_81174 gct=296832 gcu=123376 gcf=173456 idf=52100 idfmax=40960
+00:27:06 MEMSPAN tag=import:t_fu_81174 ms=230 dgcu=1792 gcf=171440 idf=52100
+00:27:06 {"slug": "t_fu_81174", "type": "game_start"}
+00:27:06   t_fu_81174 does not take 8 arguments; trying 7
+00:27:15 {"slug": "t_fu_81174", "type": "game_end"}
+00:27:15 MEM tag=post-game:t_fu_81174 gct=296832 gcu=199472 gcf=97360 idf=52100 idfmax=40960
+00:27:15 MEM tag=post-unload:t_fu_81174 gct=296832 gcu=120864 gcf=175968 idf=52100 idfmax=40960
+00:27:15 {"up": 4921020, "type": "heartbeat"}
+00:27:20 {"up": 4926069, "type": "heartbeat"}
+00:27:25 {"up": 4931097, "type": "heartbeat"}
+00:27:30 {"up": 4936121, "type": "heartbeat"}
+00:27:35 {"up": 4941149, "type": "heartbeat"}
+00:27:40 {"up": 4946173, "type": "heartbeat"}
+00:27:45 {"up": 4951197, "type": "heartbeat"}
+00:27:46   NFC sleeping (30s idle) — move or press button to wake
+00:27:50 {"up": 4956265, "type": "heartbeat"}
+00:27:56 {"up": 4961354, "type": "heartbeat"}
+00:28:01 {"up": 4966442, "type": "heartbeat"}
+00:28:06 {"up": 4971532, "type": "heartbeat"}
+00:28:07   Reset via broadcast
+00:28:11 {"up": 4976586, "type": "heartbeat"}
+00:28:16 {"up": 4981640, "type": "heartbeat"}
+00:28:21 {"up": 4986705, "type": "heartbeat"}
+00:28:26 {"up": 4991782, "type": "heartbeat"}
+00:28:31 {"up": 4996810, "type": "heartbeat"}
+00:28:36 {"up": 5001834, "type": "heartbeat"}
+00:28:38   NFC sleeping (30s idle) — move or press button to wake
+00:28:41 {"up": 5006924, "type": "heartbeat"}
+00:28:46 {"up": 5012012, "type": "heartbeat"}
+00:28:51 {"up": 5017101, "type": "heartbeat"}
+00:28:56 {"up": 5022104, "type": "heartbeat"}
+00:29:01 {"up": 5027195, "type": "heartbeat"}
+00:29:06 {"up": 5032283, "type": "heartbeat"}
+00:29:12 {"up": 5037371, "type": "heartbeat"}
+00:29:17 {"up": 5042460, "type": "heartbeat"}
+00:29:22 {"up": 5047549, "type": "heartbeat"}
+00:29:27 {"up": 5052637, "type": "heartbeat"}
+00:29:32 {"up": 5057641, "type": "heartbeat"}
+00:29:36   Reset via broadcast
+00:29:36 # getcode (slug='t_fu_81327' host='004c') via espnow
+00:29:37   ESPNow: added peer DIAL
+00:29:37 [ENX] receiving /games/t_fu_81327.py from DIAL: 3683 bytes, 16 chunks
+00:29:38 [ENX] pre-compile: 3683 B source, gc free 173392, idf largest 40960
+00:29:38 [ENX] OK t_fu_81327.py: 3683 B total 939 ms (offer 301, body 236, verify 366) 15.2 KB/s body, gets=2 frames=16 dup=0 min_gc_free=146736
+00:29:38 {"type": "pull", "result": "True", "slug": "t_fu_81327", "why": "", "host": "004c", "total_ms": 939, "bytes": 3683}
+00:29:40 MEM tag=pre-import:t_fu_81327 gct=296832 gcu=123392 gcf=173440 idf=52100 idfmax=40960
+00:29:40 MEMSPAN tag=import:t_fu_81327 ms=233 dgcu=1792 gcf=171424 idf=52100
+00:29:40 {"slug": "t_fu_81327", "type": "game_start"}
+00:29:40   t_fu_81327 does not take 8 arguments; trying 7
+00:29:48 {"slug": "t_fu_81327", "type": "game_end"}
+00:29:48 MEM tag=post-game:t_fu_81327 gct=296832 gcu=176944 gcf=119888 idf=52100 idfmax=40960
+00:29:48 MEM tag=post-unload:t_fu_81327 gct=296832 gcu=120880 gcf=175952 idf=52100 idfmax=40960
+00:29:48 {"up": 5074314, "type": "heartbeat"}
+00:29:54 {"up": 5079363, "type": "heartbeat"}
+00:29:59 {"up": 5084390, "type": "heartbeat"}
+00:30:04 {"up": 5089412, "type": "heartbeat"}
+00:30:09 {"up": 5094440, "type": "heartbeat"}
+00:30:14 {"up": 5099465, "type": "heartbeat"}
+00:30:19 {"up": 5104489, "type": "heartbeat"}
+00:30:19   NFC sleeping (30s idle) — move or press button to wake
+00:30:24 {"up": 5109557, "type": "heartbeat"}
+00:30:29 {"up": 5114645, "type": "heartbeat"}
+00:30:31   Reset via broadcast
+00:30:34 {"up": 5119900, "type": "heartbeat"}
+00:30:39 {"up": 5124956, "type": "heartbeat"}
+00:30:44 {"up": 5129980, "type": "heartbeat"}
+00:30:49 {"up": 5135004, "type": "heartbeat"}
+00:30:54 {"up": 5140093, "type": "heartbeat"}
+00:30:59 {"up": 5145240, "type": "heartbeat"}
+00:31:01   NFC sleeping (30s idle) — move or press button to wake
+00:31:04 {"up": 5150330, "type": "heartbeat"}
+00:31:10 {"up": 5155418, "type": "heartbeat"}
+00:31:15 {"up": 5160506, "type": "heartbeat"}
+00:31:20 {"up": 5165594, "type": "heartbeat"}
+00:31:25 {"up": 5170682, "type": "heartbeat"}
+00:31:30 {"up": 5175686, "type": "heartbeat"}
+00:31:35 {"up": 5180774, "type": "heartbeat"}
+00:31:40 {"up": 5185862, "type": "heartbeat"}
+00:31:45 {"up": 5190950, "type": "heartbeat"}
+00:31:50 {"up": 5196038, "type": "heartbeat"}
+00:31:55   Reset via broadcast
+00:31:55 # getcode (slug='t_fu_81470' host='004c') via espnow
+00:31:56   ESPNow: added peer DIAL
+00:31:56 [ENX] receiving /games/t_fu_81470.py from DIAL: 3683 bytes, 16 chunks
+00:31:56 [ENX] pre-compile: 3683 B source, gc free 173312, idf largest 40960
+00:31:56 [ENX] OK t_fu_81470.py: 3683 B total 1152 ms (offer 453, body 267, verify 396) 13.5 KB/s body, gets=2 frames=16 dup=0 min_gc_free=146656
+00:31:56 {"type": "pull", "result": "True", "slug": "t_fu_81470", "why": "", "host": "004c", "total_ms": 1152, "bytes": 3683}
+00:31:58 MEM tag=pre-import:t_fu_81470 gct=296832 gcu=123488 gcf=173344 idf=52100 idfmax=40960
+00:31:58 MEMSPAN tag=import:t_fu_81470 ms=236 dgcu=1792 gcf=171328 idf=52100
+00:31:58 {"slug": "t_fu_81470", "type": "game_start"}
+00:31:58   t_fu_81470 does not take 8 arguments; trying 7
+00:32:07 {"slug": "t_fu_81470", "type": "game_end"}
+00:32:07 MEM tag=post-game:t_fu_81470 gct=296832 gcu=174320 gcf=122512 idf=52100 idfmax=40960
+00:32:07 MEM tag=post-unload:t_fu_81470 gct=296832 gcu=120976 gcf=175856 idf=52100 idfmax=40960
+00:32:07 {"up": 5212854, "type": "heartbeat"}
+00:32:12 {"up": 5217906, "type": "heartbeat"}
+00:32:17 {"up": 5222934, "type": "heartbeat"}
+00:32:22 {"up": 5227958, "type": "heartbeat"}
+00:32:27 {"up": 5232986, "type": "heartbeat"}
+00:32:32 {"up": 5238011, "type": "heartbeat"}
+00:32:37 {"up": 5243035, "type": "heartbeat"}
+00:32:37   NFC sleeping (30s idle) — move or press button to wake
+00:32:42 {"up": 5248104, "type": "heartbeat"}
+00:32:47 {"up": 5253193, "type": "heartbeat"}
+00:32:52 {"up": 5258281, "type": "heartbeat"}
+00:32:58 {"up": 5263369, "type": "heartbeat"}
+00:33:03 {"up": 5268458, "type": "heartbeat"}
+00:33:08 {"up": 5273548, "type": "heartbeat"}
+00:33:13 {"up": 5278636, "type": "heartbeat"}
+00:33:18 {"up": 5283641, "type": "heartbeat"}
+00:33:23 {"up": 5288729, "type": "heartbeat"}
+00:33:28 {"up": 5293817, "type": "heartbeat"}
+00:33:33 {"up": 5298906, "type": "heartbeat"}
+00:33:38 {"up": 5303994, "type": "heartbeat"}
+00:33:43 {"up": 5309083, "type": "heartbeat"}
+00:33:48 {"up": 5314171, "type": "heartbeat"}
+00:33:53 {"up": 5319260, "type": "heartbeat"}
+00:33:58 {"up": 5324264, "type": "heartbeat"}
+00:34:04 {"up": 5329352, "type": "heartbeat"}
+00:34:09 {"up": 5334442, "type": "heartbeat"}
+00:34:14 {"up": 5339530, "type": "heartbeat"}
+00:34:19 {"up": 5344618, "type": "heartbeat"}
+00:34:24 {"up": 5349718, "type": "heartbeat"}
+00:34:29 {"up": 5354731, "type": "heartbeat"}
+00:34:34 {"up": 5359735, "type": "heartbeat"}
+00:34:39 {"up": 5364823, "type": "heartbeat"}
+00:34:44 {"up": 5369911, "type": "heartbeat"}
+00:34:49 {"up": 5375000, "type": "heartbeat"}
+00:34:54 {"up": 5380088, "type": "heartbeat"}
+00:34:59 {"up": 5385176, "type": "heartbeat"}
+00:35:04 {"up": 5390264, "type": "heartbeat"}
+00:35:10 {"up": 5395354, "type": "heartbeat"}
+00:35:15 {"up": 5400358, "type": "heartbeat"}
+00:35:20 {"up": 5405446, "type": "heartbeat"}
+00:35:25 {"up": 5410535, "type": "heartbeat"}
+00:35:30 {"up": 5415623, "type": "heartbeat"}
+00:35:35 {"up": 5420711, "type": "heartbeat"}
+00:35:40 {"up": 5425800, "type": "heartbeat"}
+00:35:45 {"up": 5430888, "type": "heartbeat"}
+00:35:50 {"up": 5435892, "type": "heartbeat"}
+00:35:55 {"up": 5440980, "type": "heartbeat"}
+00:36:00 {"up": 5446068, "type": "heartbeat"}
+00:36:05 {"up": 5451157, "type": "heartbeat"}
+00:36:10 {"up": 5456247, "type": "heartbeat"}
+00:36:16 {"up": 5461335, "type": "heartbeat"}
+00:36:21 {"up": 5466423, "type": "heartbeat"}
+00:36:26 {"up": 5471512, "type": "heartbeat"}
+00:36:31 {"up": 5476516, "type": "heartbeat"}
+00:36:36 {"up": 5481604, "type": "heartbeat"}
+00:36:41 {"up": 5486693, "type": "heartbeat"}
+00:36:46 {"up": 5491781, "type": "heartbeat"}
+00:36:51   Reset via broadcast
+00:36:51 {"up": 5497039, "type": "heartbeat"}
+00:36:56 {"up": 5502189, "type": "heartbeat"}
+00:37:01 {"up": 5507228, "type": "heartbeat"}
+00:37:07 {"up": 5512321, "type": "heartbeat"}
+00:37:12 {"up": 5517469, "type": "heartbeat"}
+00:37:17 {"up": 5522494, "type": "heartbeat"}
+00:37:21   NFC sleeping (30s idle) — move or press button to wake
+00:37:22 {"up": 5527579, "type": "heartbeat"}
+00:37:27 {"up": 5532667, "type": "heartbeat"}
+00:37:32 {"up": 5537755, "type": "heartbeat"}
+00:37:37 {"up": 5542759, "type": "heartbeat"}
+00:37:42 {"up": 5547847, "type": "heartbeat"}
+00:37:47 {"up": 5552936, "type": "heartbeat"}
+00:37:52 {"up": 5558024, "type": "heartbeat"}
+00:37:57 {"up": 5563112, "type": "heartbeat"}
+00:38:02 {"up": 5568201, "type": "heartbeat"}
+00:38:07 {"up": 5573289, "type": "heartbeat"}
+00:38:13 {"up": 5578379, "type": "heartbeat"}
+00:38:18 {"up": 5583384, "type": "heartbeat"}
+00:38:23 {"up": 5588472, "type": "heartbeat"}
+00:38:28 {"up": 5593561, "type": "heartbeat"}
+00:38:33 {"up": 5598649, "type": "heartbeat"}
+00:38:38 {"up": 5603737, "type": "heartbeat"}
+00:38:43 {"up": 5608826, "type": "heartbeat"}
+00:38:48 {"up": 5613914, "type": "heartbeat"}
+00:38:53 {"up": 5619002, "type": "heartbeat"}
+00:38:55   Reset via broadcast
+00:38:56 # getcode (slug='tbiggametestrocv' host='004c') via espnow
+00:38:56   ESPNow: added peer DIAL
+00:38:56 [ENX] receiving /games/tbiggametestrocv.py from DIAL: 31900 bytes, 131 chunks
+00:38:58 [ENX] pre-compile: 31900 B source, gc free 173200, idf largest 40960
+00:38:59 [ENX] OK tbiggametestrocv.py: 31900 B total 3359 ms (offer 300, body 2032, verify 990) 15.3 KB/s body, gets=17 frames=131 dup=0 min_gc_free=42208
+00:38:59 {"type": "pull", "result": "True", "slug": "tbiggametestrocv", "why": "", "host": "004c", "total_ms": 3359, "bytes": 31900}
+00:39:02 MEM tag=pre-import:tbiggametestrocv gct=296832 gcu=123552 gcf=173280 idf=52100 idfmax=40960
+00:39:03 MEMSPAN tag=import:tbiggametestrocv ms=747 dgcu=16624 gcf=156432 idf=52100
+00:39:03 {"slug": "tbiggametestrocv", "type": "game_start"}
+00:39:03   tbiggametestrocv does not take 8 arguments; trying 7
+00:39:42 {"slug": "tbiggametestrocv", "type": "game_end"}
+00:39:42 MEM tag=post-game:tbiggametestrocv gct=296832 gcu=173856 gcf=122976 idf=52100 idfmax=40960
+00:39:42 MEM tag=post-unload:tbiggametestrocv gct=296832 gcu=121072 gcf=175760 idf=52100 idfmax=40960
+00:39:42 {"up": 5667855, "type": "heartbeat"}
+00:39:47 {"up": 5672917, "type": "heartbeat"}
+00:39:52 {"up": 5677944, "type": "heartbeat"}
+00:39:57 {"up": 5682969, "type": "heartbeat"}
+00:40:02 {"up": 5687997, "type": "heartbeat"}
+00:40:07 {"up": 5693022, "type": "heartbeat"}
+00:40:12   NFC sleeping (30s idle) — move or press button to wake
+00:40:12 {"up": 5698075, "type": "heartbeat"}
+00:40:17 {"up": 5703163, "type": "heartbeat"}
+00:40:22 {"up": 5708251, "type": "heartbeat"}
+00:40:25   Reset via broadcast
+00:40:28 {"up": 5713353, "type": "heartbeat"}
+00:40:33 {"up": 5718516, "type": "heartbeat"}
+00:40:38 {"up": 5723540, "type": "heartbeat"}
+00:40:43 {"up": 5728565, "type": "heartbeat"}
+00:40:48 {"up": 5733657, "type": "heartbeat"}
+00:40:53 {"up": 5738813, "type": "heartbeat"}
+00:40:55   NFC sleeping (30s idle) — move or press button to wake
+00:40:58 {"up": 5743850, "type": "heartbeat"}
+00:41:03 {"up": 5748938, "type": "heartbeat"}
+00:41:08 {"up": 5754027, "type": "heartbeat"}
+00:41:13 {"up": 5759115, "type": "heartbeat"}
+00:41:18 {"up": 5764203, "type": "heartbeat"}
+00:41:23 {"up": 5769207, "type": "heartbeat"}
+00:41:28 {"up": 5774296, "type": "heartbeat"}
+00:41:34 {"up": 5779384, "type": "heartbeat"}
+00:41:39 {"up": 5784473, "type": "heartbeat"}
+00:41:44 {"up": 5789563, "type": "heartbeat"}
+00:41:49 {"up": 5794651, "type": "heartbeat"}
+00:41:54 {"up": 5799740, "type": "heartbeat"}
+00:41:59 {"up": 5804744, "type": "heartbeat"}
+00:42:04 {"up": 5809833, "type": "heartbeat"}
+00:42:09 {"up": 5814921, "type": "heartbeat"}
+00:42:14 {"up": 5820010, "type": "heartbeat"}
+00:42:19 {"up": 5825098, "type": "heartbeat"}
+00:42:24 {"up": 5830186, "type": "heartbeat"}
+00:42:28   Reset via broadcast
+00:42:28 # getcode (slug='tbiggametestrocw' host='004c') via espnow
+00:42:29   ESPNow: added peer DIAL
+00:42:29 [ENX] receiving /games/tbiggametestrocw.py from DIAL: 31900 bytes, 131 chunks
+00:42:31 [ENX] pre-compile: 31900 B source, gc free 173072, idf largest 40960
+00:42:33 [ENX] OK tbiggametestrocw.py: 31900 B total 4214 ms (offer 273, body 1911, verify 1992) 16.3 KB/s body, gets=17 frames=131 dup=0 min_gc_free=42080
+00:42:33 {"type": "pull", "result": "True", "slug": "tbiggametestrocw", "why": "", "host": "004c", "total_ms": 4214, "bytes": 31900}
+00:42:36 MEM tag=pre-import:tbiggametestrocw gct=296832 gcu=123664 gcf=173168 idf=52100 idfmax=40960
+00:42:36 MEMSPAN tag=import:tbiggametestrocw ms=724 dgcu=16624 gcf=156320 idf=52100
+00:42:36 {"slug": "tbiggametestrocw", "type": "game_start"}
+00:42:36   tbiggametestrocw does not take 8 arguments; trying 7
+00:43:11 {"slug": "tbiggametestrocw", "type": "game_end"}
+00:43:11 MEM tag=post-game:tbiggametestrocw gct=296832 gcu=171440 gcf=125392 idf=52100 idfmax=40960
+00:43:11 MEM tag=post-unload:tbiggametestrocw gct=296832 gcu=121184 gcf=175648 idf=52100 idfmax=40960
+00:43:11 {"up": 5877268, "type": "heartbeat"}
+00:43:17 {"up": 5882328, "type": "heartbeat"}
+00:43:22 {"up": 5887355, "type": "heartbeat"}
+00:43:27 {"up": 5892380, "type": "heartbeat"}
+00:43:32 {"up": 5897408, "type": "heartbeat"}
+00:43:37 {"up": 5902433, "type": "heartbeat"}
+00:43:41   NFC sleeping (30s idle) — move or press button to wake
+00:43:42 {"up": 5907488, "type": "heartbeat"}
+00:43:47 {"up": 5912577, "type": "heartbeat"}
+00:43:52 {"up": 5917665, "type": "heartbeat"}
+00:43:56   Reset via broadcast
+00:43:57 {"up": 5922920, "type": "heartbeat"}
+00:44:02 {"up": 5928066, "type": "heartbeat"}
+00:44:07 {"up": 5933097, "type": "heartbeat"}
+00:44:12 {"up": 5938122, "type": "heartbeat"}
+00:44:17 {"up": 5943218, "type": "heartbeat"}
+00:44:23 {"up": 5948369, "type": "heartbeat"}
+00:44:26   NFC sleeping (30s idle) — move or press button to wake
+00:44:28 {"up": 5953454, "type": "heartbeat"}
+00:44:33 {"up": 5958542, "type": "heartbeat"}
+00:44:38 {"up": 5963631, "type": "heartbeat"}
+00:44:43 {"up": 5968719, "type": "heartbeat"}
+00:44:48 {"up": 5973807, "type": "heartbeat"}
+00:44:53 {"up": 5978811, "type": "heartbeat"}
+00:44:58 {"up": 5983900, "type": "heartbeat"}
+00:45:03 {"up": 5988988, "type": "heartbeat"}
+00:45:08 {"up": 5994077, "type": "heartbeat"}
+00:45:13 {"up": 5999166, "type": "heartbeat"}
+00:45:18 {"up": 6004255, "type": "heartbeat"}
+00:45:24 {"up": 6009343, "type": "heartbeat"}
+00:45:29 {"up": 6014347, "type": "heartbeat"}
+00:45:34 {"up": 6019435, "type": "heartbeat"}
+00:45:39 {"up": 6024523, "type": "heartbeat"}
+00:45:44 {"up": 6029611, "type": "heartbeat"}
+00:45:49 {"up": 6034700, "type": "heartbeat"}
+00:45:54 {"up": 6039788, "type": "heartbeat"}
+00:45:57   Reset via broadcast
+00:45:57 # getcode (slug='tbiggametestrocx' host='004c') via espnow
+00:45:58   ESPNow: added peer DIAL
+00:45:58 [ENX] receiving /games/tbiggametestrocx.py from DIAL: 31900 bytes, 131 chunks
+00:46:00 [ENX] pre-compile: 31900 B source, gc free 172992, idf largest 40960
+00:46:01 [ENX] OK tbiggametestrocx.py: 31900 B total 3404 ms (offer 358, body 2248, verify 761) 13.9 KB/s body, gets=18 frames=139 dup=8 min_gc_free=53408
+00:46:01 {"type": "pull", "result": "True", "slug": "tbiggametestrocx", "why": "", "host": "004c", "total_ms": 3404, "bytes": 31900}
+00:46:03 MEM tag=pre-import:tbiggametestrocx gct=296832 gcu=123744 gcf=173088 idf=52100 idfmax=40960
+00:46:04 MEMSPAN tag=import:tbiggametestrocx ms=730 dgcu=16608 gcf=156256 idf=52100
+00:46:04 {"slug": "tbiggametestrocx", "type": "game_start"}
+00:46:04   tbiggametestrocx does not take 8 arguments; trying 7
+00:47:47 {"slug": "tbiggametestrocx", "type": "game_end"}
+00:47:47 MEM tag=post-game:tbiggametestrocx gct=296832 gcu=215472 gcf=81360 idf=52100 idfmax=40960
+00:47:47 MEM tag=post-unload:tbiggametestrocx gct=296832 gcu=121248 gcf=175584 idf=52100 idfmax=40960
+00:47:47 {"up": 6152537, "type": "heartbeat"}
+00:47:52 {"up": 6157589, "type": "heartbeat"}
+00:47:57 {"up": 6162616, "type": "heartbeat"}
+00:48:02 {"up": 6167641, "type": "heartbeat"}
+00:48:07 {"up": 6172669, "type": "heartbeat"}
+00:48:12 {"up": 6177693, "type": "heartbeat"}
+00:48:17   NFC sleeping (30s idle) — move or press button to wake
+00:48:17 {"up": 6182744, "type": "heartbeat"}
+00:48:22 {"up": 6187833, "type": "heartbeat"}
+00:48:27 {"up": 6192922, "type": "heartbeat"}
+00:48:32 {"up": 6198010, "type": "heartbeat"}
+00:48:37 {"up": 6203099, "type": "heartbeat"}
+00:48:42 {"up": 6208187, "type": "heartbeat"}
+00:48:47 {"up": 6213277, "type": "heartbeat"}
+00:48:53 {"up": 6218365, "type": "heartbeat"}
+00:48:58 {"up": 6223370, "type": "heartbeat"}
+00:49:03 {"up": 6228458, "type": "heartbeat"}
+00:49:08 {"up": 6233547, "type": "heartbeat"}
+00:49:13 {"up": 6238635, "type": "heartbeat"}
+00:49:18 {"up": 6243724, "type": "heartbeat"}
+00:49:23 {"up": 6248813, "type": "heartbeat"}
+00:49:28 {"up": 6253901, "type": "heartbeat"}
+00:49:33 {"up": 6258989, "type": "heartbeat"}
+00:49:38 {"up": 6263994, "type": "heartbeat"}
+00:49:43 {"up": 6269083, "type": "heartbeat"}
+00:49:48 {"up": 6274173, "type": "heartbeat"}
+00:49:53 {"up": 6279261, "type": "heartbeat"}
+00:49:59 {"up": 6284349, "type": "heartbeat"}
+00:50:04 {"up": 6289438, "type": "heartbeat"}
+00:50:09 {"up": 6294527, "type": "heartbeat"}
+00:50:13   Reset via broadcast
+00:50:14 {"up": 6299652, "type": "heartbeat"}
+00:50:19 {"up": 6304811, "type": "heartbeat"}
+00:50:24 {"up": 6309847, "type": "heartbeat"}
+00:50:29 {"up": 6314871, "type": "heartbeat"}
+00:50:34 {"up": 6319903, "type": "heartbeat"}
+00:50:39 {"up": 6324928, "type": "heartbeat"}
+00:50:43   NFC sleeping (30s idle) — move or press button to wake
+00:50:44 {"up": 6329995, "type": "heartbeat"}
+00:50:49 {"up": 6335085, "type": "heartbeat"}
+00:50:54 {"up": 6340174, "type": "heartbeat"}
+00:50:59 {"up": 6345262, "type": "heartbeat"}
+00:51:05 {"up": 6350351, "type": "heartbeat"}
+00:51:10 {"up": 6355439, "type": "heartbeat"}
+00:51:15 {"up": 6360528, "type": "heartbeat"}
+00:51:20 {"up": 6365616, "type": "heartbeat"}
+00:51:25 {"up": 6370620, "type": "heartbeat"}
+00:51:30 {"up": 6375708, "type": "heartbeat"}
+00:51:35 {"up": 6380796, "type": "heartbeat"}
+00:51:40   Reset via broadcast
+00:51:40 # getcode (slug='t_fu_82652' host='004c') via espnow
+00:51:44 [ENX] no sender answered code_req for 't_fu_82652' (host '004c')
+00:51:44 {"type": "pull", "result": "nohost", "slug": "t_fu_82652", "why": null, "host": "004c", "total_ms": null, "bytes": null}
+00:51:45 {"up": 6390821, "type": "heartbeat"}
+00:51:50 {"up": 6395938, "type": "heartbeat"}
+00:51:55 {"up": 6400964, "type": "heartbeat"}
+00:52:00 {"up": 6405991, "type": "heartbeat"}
+00:52:05 {"up": 6411018, "type": "heartbeat"}
+00:52:10 {"up": 6416042, "type": "heartbeat"}
+00:52:15   NFC sleeping (30s idle) — move or press button to wake
+00:52:15 {"up": 6421121, "type": "heartbeat"}
+00:52:20 {"up": 6426210, "type": "heartbeat"}
+00:52:25 {"up": 6431298, "type": "heartbeat"}
+00:52:31 {"up": 6436386, "type": "heartbeat"}
+00:52:36 {"up": 6441475, "type": "heartbeat"}
+00:52:41 {"up": 6446563, "type": "heartbeat"}
+00:52:46 {"up": 6451651, "type": "heartbeat"}
+00:52:51 {"up": 6456657, "type": "heartbeat"}
+00:52:56 {"up": 6461745, "type": "heartbeat"}
+00:53:01 {"up": 6466834, "type": "heartbeat"}
+00:53:06 {"up": 6471922, "type": "heartbeat"}
+00:53:11 {"up": 6477010, "type": "heartbeat"}
+00:53:16 {"up": 6482099, "type": "heartbeat"}
+00:53:21 {"up": 6487187, "type": "heartbeat"}
+00:53:26 {"up": 6492275, "type": "heartbeat"}
+00:53:31 {"up": 6497279, "type": "heartbeat"}
+00:53:37 {"up": 6502367, "type": "heartbeat"}
+00:53:42 {"up": 6507455, "type": "heartbeat"}
+00:53:47 {"up": 6512543, "type": "heartbeat"}
+00:53:47   Reset via broadcast
+00:53:52 {"up": 6517993, "type": "heartbeat"}
+00:53:57 {"up": 6523017, "type": "heartbeat"}
+00:54:02 {"up": 6528041, "type": "heartbeat"}
+00:54:07 {"up": 6533124, "type": "heartbeat"}
+00:54:12 {"up": 6538250, "type": "heartbeat"}
+00:54:17   NFC sleeping (30s idle) — move or press button to wake
+00:54:17 {"up": 6543282, "type": "heartbeat"}
+00:54:23 {"up": 6548371, "type": "heartbeat"}
+00:54:28 {"up": 6553459, "type": "heartbeat"}
+00:54:28   Reset via broadcast
+00:54:33 {"up": 6558759, "type": "heartbeat"}
+00:54:38 {"up": 6563867, "type": "heartbeat"}
+00:54:43 {"up": 6568980, "type": "heartbeat"}
+00:54:48 {"up": 6574005, "type": "heartbeat"}
+00:54:53 {"up": 6579030, "type": "heartbeat"}
+00:54:58 {"up": 6584062, "type": "heartbeat"}
+00:54:59   NFC sleeping (30s idle) — move or press button to wake
+00:55:03 {"up": 6589103, "type": "heartbeat"}
+00:55:08 {"up": 6594107, "type": "heartbeat"}
+00:55:13 {"up": 6599196, "type": "heartbeat"}
+00:55:18 {"up": 6604284, "type": "heartbeat"}
+00:55:24 {"up": 6609372, "type": "heartbeat"}
+00:55:29 {"up": 6614461, "type": "heartbeat"}
+00:55:34 {"up": 6619549, "type": "heartbeat"}
+00:55:39 {"up": 6624637, "type": "heartbeat"}
+00:55:44 {"up": 6629725, "type": "heartbeat"}
+00:55:49 {"up": 6634731, "type": "heartbeat"}
+00:55:54 {"up": 6639823, "type": "heartbeat"}
+00:55:55   Reset via broadcast
+00:55:55 # getcode (slug='t_fu_82907' host='004c') via espnow
+00:55:56   ESPNow: added peer DIAL
+00:55:56 [ENX] receiving /games/t_fu_82907.py from DIAL: 3683 bytes, 16 chunks
+00:55:56 [ENX] pre-compile: 3683 B source, gc free 173008, idf largest 40960
+00:55:56 [ENX] OK t_fu_82907.py: 3683 B total 736 ms (offer 231, body 223, verify 246) 16.1 KB/s body, gets=2 frames=16 dup=0 min_gc_free=146352
+00:55:56 {"type": "pull", "result": "True", "slug": "t_fu_82907", "why": "", "host": "004c", "total_ms": 736, "bytes": 3683}
+00:55:58 MEM tag=pre-import:t_fu_82907 gct=296832 gcu=123776 gcf=173056 idf=52100 idfmax=40960
+00:55:58 MEMSPAN tag=import:t_fu_82907 ms=222 dgcu=1792 gcf=171040 idf=52100
+00:55:58 {"slug": "t_fu_82907", "type": "game_start"}
+00:55:58   t_fu_82907 does not take 8 arguments; trying 7
+00:56:08 {"slug": "t_fu_82907", "type": "game_end"}
+00:56:08 MEM tag=post-game:t_fu_82907 gct=296832 gcu=240416 gcf=56416 idf=52100 idfmax=40960
+00:56:08 MEM tag=post-unload:t_fu_82907 gct=296832 gcu=121264 gcf=175568 idf=52100 idfmax=40960
+00:56:08 {"up": 6654119, "type": "heartbeat"}
+00:56:13 {"up": 6659168, "type": "heartbeat"}
+00:56:18 {"up": 6664196, "type": "heartbeat"}
+00:56:23 {"up": 6669220, "type": "heartbeat"}
+00:56:28 {"up": 6674248, "type": "heartbeat"}
+00:56:33 {"up": 6679273, "type": "heartbeat"}
+00:56:39 {"up": 6684297, "type": "heartbeat"}
+00:56:39   NFC sleeping (30s idle) — move or press button to wake
+00:56:44 {"up": 6689367, "type": "heartbeat"}
+00:56:49 {"up": 6694457, "type": "heartbeat"}
+00:56:50   Reset via broadcast
+00:56:54 {"up": 6699713, "type": "heartbeat"}
+00:56:59 {"up": 6704762, "type": "heartbeat"}
+00:57:04 {"up": 6709787, "type": "heartbeat"}
+00:57:09 {"up": 6714811, "type": "heartbeat"}
+00:57:14 {"up": 6719911, "type": "heartbeat"}
+00:57:19 {"up": 6725070, "type": "heartbeat"}
+00:57:20   NFC sleeping (30s idle) — move or press button to wake
+00:57:24 {"up": 6730161, "type": "heartbeat"}
+00:57:29 {"up": 6735250, "type": "heartbeat"}
+00:57:35 {"up": 6740339, "type": "heartbeat"}
+00:57:40 {"up": 6745427, "type": "heartbeat"}
+00:57:45 {"up": 6750516, "type": "heartbeat"}
+00:57:50 {"up": 6755522, "type": "heartbeat"}
+00:57:55 {"up": 6760611, "type": "heartbeat"}
+00:58:00 {"up": 6765699, "type": "heartbeat"}
+00:58:05 {"up": 6770788, "type": "heartbeat"}
+00:58:10 {"up": 6775876, "type": "heartbeat"}
+00:58:15 {"up": 6780964, "type": "heartbeat"}
+00:58:16   Reset via broadcast
+00:58:17 # getcode (slug='t_fu_83049' host='004c') via espnow
+00:58:17   ESPNow: added peer DIAL
+00:58:17 [ENX] receiving /games/t_fu_83049.py from DIAL: 3683 bytes, 16 chunks
+00:58:18 [ENX] pre-compile: 3683 B source, gc free 172960, idf largest 40960
+00:58:18 [ENX] OK t_fu_83049.py: 3683 B total 813 ms (offer 304, body 207, verify 266) 17.4 KB/s body, gets=2 frames=16 dup=0 min_gc_free=146304
+00:58:18 {"type": "pull", "result": "True", "slug": "t_fu_83049", "why": "", "host": "004c", "total_ms": 813, "bytes": 3683}
+00:58:19 MEM tag=pre-import:t_fu_83049 gct=296832 gcu=123840 gcf=172992 idf=52100 idfmax=40960
+00:58:20 MEMSPAN tag=import:t_fu_83049 ms=225 dgcu=1792 gcf=170976 idf=52100
+00:58:20 {"slug": "t_fu_83049", "type": "game_start"}
+00:58:20   t_fu_83049 does not take 8 arguments; trying 7
+00:58:32 {"slug": "t_fu_83049", "type": "game_end"}
+00:58:32 MEM tag=post-game:t_fu_83049 gct=296832 gcu=189280 gcf=107552 idf=52100 idfmax=40960
+00:58:32 MEM tag=post-unload:t_fu_83049 gct=296832 gcu=121328 gcf=175504 idf=52100 idfmax=40960
+00:58:32 {"up": 6798021, "type": "heartbeat"}
+00:58:37 {"up": 6803070, "type": "heartbeat"}
+00:58:42 {"up": 6808098, "type": "heartbeat"}
+00:58:47 {"up": 6813123, "type": "heartbeat"}
+00:58:52 {"up": 6818150, "type": "heartbeat"}
+00:58:57 {"up": 6823175, "type": "heartbeat"}
+00:59:02   NFC sleeping (30s idle) — move or press button to wake
+00:59:02 {"up": 6828226, "type": "heartbeat"}
+00:59:08 {"up": 6833314, "type": "heartbeat"}
+00:59:13 {"up": 6838403, "type": "heartbeat"}
+00:59:18 {"up": 6843491, "type": "heartbeat"}
+00:59:23 {"up": 6848579, "type": "heartbeat"}
+00:59:28 {"up": 6853667, "type": "heartbeat"}
+00:59:33 {"up": 6858755, "type": "heartbeat"}
+00:59:38 {"up": 6863844, "type": "heartbeat"}
+00:59:43 {"up": 6868848, "type": "heartbeat"}
+00:59:48 {"up": 6873937, "type": "heartbeat"}
+00:59:53 {"up": 6879027, "type": "heartbeat"}
+00:59:58 {"up": 6884115, "type": "heartbeat"}
+01:00:03 {"up": 6889204, "type": "heartbeat"}
+01:00:09 {"up": 6894293, "type": "heartbeat"}
+01:00:14 {"up": 6899381, "type": "heartbeat"}
+01:00:19 {"up": 6904470, "type": "heartbeat"}
+01:00:24 {"up": 6909475, "type": "heartbeat"}
+01:00:29 {"up": 6914563, "type": "heartbeat"}
+01:00:34 {"up": 6919652, "type": "heartbeat"}
+01:00:39 {"up": 6924740, "type": "heartbeat"}
+01:00:44 {"up": 6929829, "type": "heartbeat"}
+01:00:49 {"up": 6934919, "type": "heartbeat"}
+01:00:54 {"up": 6940007, "type": "heartbeat"}
+01:00:59 {"up": 6945011, "type": "heartbeat"}
+01:01:04 {"up": 6950100, "type": "heartbeat"}
+01:01:09 {"up": 6955189, "type": "heartbeat"}
+01:01:14 {"up": 6960277, "type": "heartbeat"}
+01:01:20 {"up": 6965366, "type": "heartbeat"}
+01:01:25 {"up": 6970454, "type": "heartbeat"}
+01:01:30 {"up": 6975543, "type": "heartbeat"}
+01:01:35 {"up": 6980631, "type": "heartbeat"}
+01:01:39   Movement detected — waking NFC
+01:01:40 {"up": 6985845, "type": "heartbeat"}

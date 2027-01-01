@@ -1,0 +1,3 @@
+01:01:10 in  {"mem": 45520, "up": 24125, "type": "heartbeat"}
+01:01:10 out {"cmd":"games.list","id":901}
+01:01:11 in  {"id": 901, "type": "games", "active": "tiny_one", "list": [{"bytes": 3683, "slug": "t_fu_60563", "tags": ["getcode:t_fu_60563", "t_fu_60563"], "pulls": 0, "name": "T Fu 60563"}, {"bytes": 742, "slug": "sun_and_glow", "tags": ["getcode:sun_and_glow", "sun_and_glow"], "pulls": 0, "name": "Sun And Glow"}, {"bytes": 620, "slug": "tiny_one", "tags": ["getcode:tiny_one", "tiny_one"], "pulls": 0, "name": "Tiny One"}]}
