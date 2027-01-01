@@ -4,7 +4,7 @@ setup_board.py -- 12 Splat Test: make boards into stand-in Splats and check them
 ================================================================================
   python3 setup_board.py --bar BARPORT PORT:KIND:NUMBER [PORT:KIND:NUMBER]
   python3 setup_board.py --bar BARPORT --check PORT:KIND:NUMBER battery:KIND:NUMBER
-KIND: wand, c6, capsule, stick, s3, stamp, c3, c5. Replaces the board's main.py and boot.py, then the
+KIND: wand, proto (wand prototype board), c6, capsule, stick, s3, stamp, c3, c5. Replaces the board's main.py and boot.py, then the
 bar checks each one over Bluetooth: joins, takes colors, answers, presses, and comes back
 after a restart with its count one higher. --install-only leaves the bar out.
 Adds a line for each board to boards.jsonl.
@@ -26,7 +26,7 @@ from hour import START, Ear  # noqa: E402
 from judge import judge  # noqa: E402
 from stand_in import KINDS  # noqa: E402
 
-CHIP = {"wand": "C6", "c6": "C6", "capsule": "S3", "stick": "S3", "s3": "S3", "stamp": "S3", "c3": "C3",
+CHIP = {"wand": "C6", "proto": "C6", "c6": "C6", "capsule": "S3", "stick": "S3", "s3": "S3", "stamp": "S3", "c3": "C3",
         "c5": "C5"}
 LOOK = ("import os,ubluetooth;b=ubluetooth.BLE();b.active(True);"
         "print('SI|',os.uname().release,'|',os.uname().machine,'|','/flash' if 'flash' in os.listdir('/') else '',"

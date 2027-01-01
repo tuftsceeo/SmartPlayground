@@ -7,7 +7,7 @@
 ## Steps
 
 1. **Bar:** put `../../firmware/splat_bar_bt_12link_v1.28.0.bin` on a C6 ([../LINK_LIMIT.md](../LINK_LIMIT.md), step 2). It stays on the laptop.
-2. **Stand-ins,** one or two at a time. `KIND` is wand, c6, capsule, stick, s3 or c5; numbers from 1:
+2. **Stand-ins,** one or two at a time. `KIND` is wand, proto, c6, capsule, stick, s3, stamp, c3 or c5; numbers from 1. **Use `proto` for a wand prototype board:** with `wand`, pin 21 is held low, and on one prototype that ran the vibration motor at full speed (Jenn saw it, 2027-01-01).
 
    ```bash
    python3 setup_board.py --bar BARPORT PORT:KIND:NUMBER PORT:KIND:NUMBER

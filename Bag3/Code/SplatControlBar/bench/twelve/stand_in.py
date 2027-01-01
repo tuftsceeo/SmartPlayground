@@ -25,6 +25,7 @@ MUTES = (b"\x02\x00", b"\x04\x00")
 # kind: (NeoPixel pin, pixels to clear, plain LED pin, its "on" level, pins to hold low)
 KINDS = {
     "wand": (20, 25, None, 0, (19, 21)),      # buzzer and motor off
+    "proto": (20, 25, None, 0, ()),           # wand prototype board: low on 21 RUNS its motor
     "c6": (None, 0, 15, 0, ()),
     "capsule": (21, 1, None, 0, (2,)),        # buzzer off
     "stick": (None, 0, None, 0, (38,)),       # screen light off
@@ -196,7 +197,7 @@ class Light:
 def main(number, kind, root):
     import machine
     import ubluetooth
-    if kind in ("wand", "c6"):           # XIAO C6: RF switch on, onboard antenna
+    if kind in ("wand", "proto", "c6"):           # XIAO C6: RF switch on, onboard antenna
         machine.Pin(3, machine.Pin.OUT).value(0)
         machine.Pin(14, machine.Pin.OUT).value(0)
     cause = machine.reset_cause()
