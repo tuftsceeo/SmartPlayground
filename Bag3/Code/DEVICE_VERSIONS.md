@@ -106,6 +106,9 @@ afterwards includes `colorpals`, `color_pals`, `tilt_and_vote`, `tilt_and_vote2`
 
 2027-01-01, Dial (MAC not read): a test build of `claude/dial-send-mode` (`5e122a34` plus readings) for 21 rounds, then
 the files from before put back (`03220ead` with its own `dial_board.mpy`), all 61 checked by hash.
+2027-01-01, same Dial (MAC not read): the normal build of `claude/dial-send-mode` (`4a263959`) for 20 rounds, then the files from
+before, checked by hash.
+2027-01-01, same Dial: the normal build of `claude/dial-send-mode` (`4a263959`) installed again and left on.
 
 ## Splat companions
 
@@ -137,3 +140,7 @@ Files sit at `/` and `/lib`.
 |---|---|---|---|---|---|
 | `A0:F2:62:FF:FE:86` | `5cff0e31` | 2026-12-04 | main.py, lib/idle_fx.py (new) | No Traceback in ~13 s; pn532 ready, "Boot complete -- all systems OK (4639 ms)", idle, 2 built-in / 8 pulled | boot.py, icon_store.py, lib nfc_detect/nfc_reader/pn532/shapes/chart16/draw16 and lib/hubtype.py already matched. ESP-NOW MAC in log: A0:F2:62:86:87:48. Old main.py in tools/devtests/hw_bench/logs/backup_icondisplay_a0f262fffe86/ |
 | `8C:BF:EA:CB:BA:98` | `4b05c006` | 2026-12-16 | full deploy (`deploy.py --type icon`) | After an RTS reset: one Guru Meditation (Load access fault), then reboot to "NFC reader ready: pn532 ... sda=22 scl=23", "Boot complete -- all systems OK (2901 ms)" | ESP-NOW MAC = USB MAC. Crash seen once on the reset I sent; not investigated |
+
+2027-01-01, stand-in display (MAC not read): `lib/espnow_code.py` from `claude/dial-send-mode` (`4a263959`) for 20 rounds, then the
+files from before, checked by hash. Its storage was full; later that day `drafts/` and bench files were deleted (324 KB free).
+2027-01-01, same display: `lib/espnow_code.py` of `4a263959` installed again and left on.

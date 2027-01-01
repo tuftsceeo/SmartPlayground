@@ -23,8 +23,9 @@ the offer frame are listed with
     host -> wand       {"type":"code_icons","id":r,"from":k,"n":N,"icons":[...]}
 then each icon is one code_req with "file":<name>, sent to the sender that
 served the game, received the same way into <icon_dir>/<name> (size and
-sha256 checked, not compiled). A failed icon is logged and skipped; it does
-not change the game's result.
+sha256 checked, not compiled). A lost list page or icon is asked for again, a
+few times (LIST_TRIES, ICON_PASSES, ICON_QUIET_MS); what is still missing then
+is logged and skipped. It does not change the game's result.
 
 A window that is not complete within GET_WAIT_MS is requested again from
 its first missing chunk. The file lands as <dest>.part, is checked (size,
@@ -67,6 +68,11 @@ BUSY_WAIT_MAX_MS = 120000
 GET_WAIT_MS = 400
 MAX_STALLS = 12              # consecutive windows with no progress
 MAX_ICONS = 64               # same cap as the sender
+LIST_TRIES = 3               # asks for one page of icon names, per pass
+ICON_PASSES = 3              # the first pass, then again for what is missing
+# Stop this long after the sender last answered: it is gone. Under the Dial's
+# own 12 s (fleet.ICON_WAIT_MS).
+ICON_QUIET_MS = 10000
 
 # Timing and counters of the most recent receive(), for the caller to log.
 # (MicroPython functions do not take attributes, hence a module global.)
@@ -212,6 +218,7 @@ def _request(enow, req, stats, verbose, to=None):
         offer = None
         tries = 0
     stats["busy_waits"] = busy_waits
+    stats["req_tries"] = tries
     if offer is None:
         return None, 'nohost'
     return offer, sender
@@ -373,74 +380,108 @@ def _offer_ok(offer):
             and offer.get("chunks") == (offer["size"] + chunk - 1) // chunk)
 
 
-def _icon_names(enow, sender, offer, slug, hubtype, verbose):
-    """Every icon name for the game: the offer's, then list_from pages."""
-    names = list(offer.get("icons") or [])
-    total = offer.get("icons_n", len(names))
-    if not isinstance(total, int):
-        return names
-    total = min(total, MAX_ICONS)
+def _icon_names(enow, sender, names, total, slug, hubtype, stats):
+    """Add the icon names the offer had no room for, page by page (list_from).
+    Each page is asked for up to LIST_TRIES times; names may stay short."""
     while len(names) < total:
-        rid = _rid()
-        enow.send_to(sender, {"type": "code_req", "id": rid, "slug": slug,
-                              "hub": hubtype, "list_from": len(names)})
         page = None
-        deadline = time.ticks_add(time.ticks_ms(), OFFER_WAIT_MS)
-        while time.ticks_diff(deadline, time.ticks_ms()) > 0:
-            mt, data, mac = enow.poll()
-            if (mt == "raw" and mac == sender and isinstance(data, dict)
-                    and data.get("type") == "code_icons"
-                    and data.get("id") == rid):
-                page = data
+        rid = _rid()                # the same for every try: a late answer counts
+        for i in range(LIST_TRIES):
+            if i:
+                stats["icon_reasks"] += 1
+                print("[ENX] icon list: asking again from %d/%d" % (len(names), total))
+                _sleep_polling(enow, _jitter(REQ_JITTER_MS))
+            enow.send_to(sender, {"type": "code_req", "id": rid, "slug": slug,
+                                  "hub": hubtype, "list_from": len(names)})
+            deadline = time.ticks_add(time.ticks_ms(), OFFER_WAIT_MS)
+            while time.ticks_diff(deadline, time.ticks_ms()) > 0:
+                mt, data, mac = enow.poll()
+                if (mt == "raw" and mac == sender and isinstance(data, dict)
+                        and data.get("type") == "code_icons"
+                        and data.get("id") == rid):
+                    page = data
+                    break
+                time.sleep_ms(1)
+            if page is not None:
                 break
-            time.sleep_ms(1)
         if page is None or page.get("from") != len(names) or not page.get("icons"):
-            if verbose:
-                print("[ENX] icon list stopped at %d/%d" % (len(names), total))
+            print("[ENX] icon list stopped at %d/%d" % (len(names), total))
             break
-        names.extend(page["icons"])
-    return names[:total]
+        names.extend(page["icons"][:total - len(names)])
 
 
-def _receive_icons(enow, sender, offer, slug, hubtype, icon_dir, verbose):
-    """Pull every icon the game's offer lists into icon_dir. Returns
-    (number promoted, True if a flash write failed); a failed icon is
-    skipped, a write failure stops the leg."""
+def _receive_icons(enow, sender, offer, slug, hubtype, icon_dir, verbose, stats):
+    """Pull every icon the game's offer lists into icon_dir, asking again for a
+    lost list or icon. Returns (number promoted, True if a flash write failed);
+    a write failure stops the leg. stats gets icon_reasks and icons_missing."""
     try:
         os.mkdir(icon_dir)
     except OSError:
         pass
-    names = _icon_names(enow, sender, offer, slug, hubtype, verbose)
+    names = list(offer.get("icons") or [])
+    total = offer.get("icons_n", len(names))
+    total = min(total, MAX_ICONS) if isinstance(total, int) else len(names)
+    names = names[:total]
+    stats["icon_reasks"] = 0        # list pages asked again, and new passes
+    stats["icon_retries"] = 0       # an icon's second and third request in a pass
+    done = []
+    never = []                      # refused, by us or the sender: asking again won't help
+    last = time.ticks_ms()          # when the sender last answered
+    for n_pass in range(ICON_PASSES):
+        if n_pass:
+            if (len(done) + len(never) >= total
+                    or time.ticks_diff(time.ticks_ms(), last) > ICON_QUIET_MS):
+                break
+            stats["icon_reasks"] += 1
+            print("[ENX] icons: %d/%d, asking again" % (len(done), total))
+        _icon_names(enow, sender, names, total, slug, hubtype, stats)
+        if verbose and names and not n_pass:
+            print("[ENX] icon leg: %d file(s)" % len(names))
+        for name in names:
+            if name in done or name in never:
+                continue
+            if time.ticks_diff(time.ticks_ms(), last) > ICON_QUIET_MS:
+                break
+            if not _valid_icon_name(name):
+                print("[ENX] icon: refusing name %r" % (name,))
+                never.append(name)
+                continue
+            st = {}
+            rid = _rid()
+            ioffer, isender = _request(enow, {"type": "code_req", "id": rid,
+                                              "slug": slug, "hub": hubtype,
+                                              "file": name}, st, False, to=sender)
+            stats["icon_retries"] += max(0, st.get("req_tries", 1) - 1)
+            if ioffer is not None:
+                last = time.ticks_ms()
+            if ioffer is None or not ioffer.get("size", 0):
+                print("[ENX] icon %s: not served (%s)"
+                      % (name, isender if ioffer is None else ioffer.get("why")))
+                if ioffer is not None:
+                    never.append(name)
+                continue
+            if ioffer.get("name") != name or not _offer_ok(ioffer):
+                print("[ENX] icon %s: bad offer %r" % (name, ioffer))
+                continue
+            why = _fetch_safe(enow, sender, rid, ioffer, icon_dir + '/' + name,
+                              st, None, False, False)
+            if why.startswith(WRITE_FAILED):
+                return len(done), True
+            if why:
+                print("[ENX] icon FAILED: %s: %s" % (name, why))
+            else:
+                done.append(name)
+                last = time.ticks_ms()
+    stats["icons_missing"] = total - len(done)
+    if len(done) < total:
+        print("[ENX] icons missing: %d of %d: %s%s"
+              % (total - len(done), total,
+                 ", ".join([n for n in names if n not in done]),
+                 "; %d names never came" % (total - len(names)) if len(names) < total else ""))
     if verbose and names:
-        print("[ENX] icon leg: %d file(s)" % len(names))
-    promoted = 0
-    for name in names:
-        if not _valid_icon_name(name):
-            print("[ENX] icon: refusing name %r" % (name,))
-            continue
-        st = {}
-        rid = _rid()
-        ioffer, isender = _request(enow, {"type": "code_req", "id": rid,
-                                          "slug": slug, "hub": hubtype,
-                                          "file": name}, st, False, to=sender)
-        if ioffer is None or not ioffer.get("size", 0):
-            print("[ENX] icon %s: not served (%s)"
-                  % (name, isender if ioffer is None else ioffer.get("why")))
-            continue
-        if ioffer.get("name") != name or not _offer_ok(ioffer):
-            print("[ENX] icon %s: bad offer %r" % (name, ioffer))
-            continue
-        why = _fetch_safe(enow, sender, rid, ioffer, icon_dir + '/' + name,
-                          st, None, False, False)
-        if why.startswith(WRITE_FAILED):
-            return promoted, True
-        if why:
-            print("[ENX] icon FAILED: %s: %s" % (name, why))
-        else:
-            promoted += 1
-    if verbose and names:
-        print("[ENX] %d/%d icon(s) promoted" % (promoted, len(names)))
-    return promoted, False
+        print("[ENX] %d/%d icon(s) promoted, asked again %d time(s), %d icon retries"
+              % (len(done), total, stats["icon_reasks"], stats["icon_retries"]))
+    return len(done), False
 
 
 def receive(enow, slug=None, hubtype=None, on_progress=None, verbose=True,
@@ -497,7 +538,8 @@ def receive(enow, slug=None, hubtype=None, on_progress=None, verbose=True,
     ok = not why
     if ok and icon_dir:
         stats["icons"], full = _receive_icons(enow, sender, offer, name[:-3],
-                                              hubtype or "", icon_dir, verbose)
+                                              hubtype or "", icon_dir, verbose,
+                                              stats)
         if full:
             # Do not keep a game whose icons did not fit: drop it and put
             # back the copy it replaced, if any.
