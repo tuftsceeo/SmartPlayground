@@ -54,4 +54,7 @@ Another agent reported 924 KB free of 2048 KB on a display on 2026-11-17 (`Bag3/
 
 `os.statvfs('/')` on the stand-in icon display gave 0 blocks free of 512 (it reads -1), with 404 files, 323 of them in `icons/`
 (1,292 KB) and 192 KB in `drafts/`. It still took games, because they replaced files of the same name. Before copying a file onto a full display,
-make room first, and copy to a new name, check it, then rename. Nothing was pruned: its files were put back as they were.
+make room first, and copy to a new name, check it, then rename. Its files were put back as they were after the test.
+
+Later that day, with the user's OK: `drafts/` (39 files, all identical to the repo's) and 22 bench files were deleted. 324 KB free.
+The test game `tbiggametestrocx` and its 16 `tbigpicturesno*` icons are still there. `drafts/` is not used by the display's code.

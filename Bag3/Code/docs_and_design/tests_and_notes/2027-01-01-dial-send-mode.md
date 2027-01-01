@@ -186,5 +186,5 @@ Correction: an earlier version of this page said the rows would show "Not connec
 
 ## Left on the devices
 - **Dial:** the files and games from before, checked by hash (61 files). `tiny_one` is active.
-- **Display:** the files and games from before the second test, checked by hash (404 files). It has the **old** code again, without the fix, and full storage.
+- **Display:** the files and games from before the second test, checked by hash (404 files). It has the **old** code again, without the fix. Later that day `drafts/` and this test's leftovers were deleted with the user's OK: 324 KB free.
 - **Wands:** no code changed. Each holds one test game, `t_sm_25146`, in place of `t_sm_21115`. Their own games are untouched.

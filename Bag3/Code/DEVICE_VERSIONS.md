@@ -141,4 +141,4 @@ Files sit at `/` and `/lib`.
 | `8C:BF:EA:CB:BA:98` | `4b05c006` | 2026-12-16 | full deploy (`deploy.py --type icon`) | After an RTS reset: one Guru Meditation (Load access fault), then reboot to "NFC reader ready: pn532 ... sda=22 scl=23", "Boot complete -- all systems OK (2901 ms)" | ESP-NOW MAC = USB MAC. Crash seen once on the reset I sent; not investigated |
 
 2027-01-01, stand-in display (MAC not read): `lib/espnow_code.py` from `claude/dial-send-mode` (`4a263959`) for 20 rounds, then the
-files from before, checked by hash. Its storage is full.
+files from before, checked by hash. Its storage was full; later that day `drafts/` and bench files were deleted (324 KB free).
