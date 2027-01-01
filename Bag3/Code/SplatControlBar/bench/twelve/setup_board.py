@@ -4,7 +4,7 @@ setup_board.py -- 12 Splat Test: make boards into stand-in Splats and check them
 ================================================================================
   python3 setup_board.py --bar BARPORT PORT:KIND:NUMBER [PORT:KIND:NUMBER]
   python3 setup_board.py --bar BARPORT --check PORT:KIND:NUMBER battery:KIND:NUMBER
-KIND: wand, c6, capsule, stick, s3, c5. Replaces the board's main.py and boot.py, then the
+KIND: wand, c6, capsule, stick, s3, stamp, c3, c5. Replaces the board's main.py and boot.py, then the
 bar checks each one over Bluetooth: joins, takes colors, answers, presses, and comes back
 after a restart with its count one higher. --install-only leaves the bar out.
 Adds a line for each board to boards.jsonl.
@@ -26,7 +26,8 @@ from hour import START, Ear  # noqa: E402
 from judge import judge  # noqa: E402
 from stand_in import KINDS  # noqa: E402
 
-CHIP = {"wand": "C6", "c6": "C6", "capsule": "S3", "stick": "S3", "s3": "S3", "c5": "C5"}
+CHIP = {"wand": "C6", "c6": "C6", "capsule": "S3", "stick": "S3", "s3": "S3", "stamp": "S3", "c3": "C3",
+        "c5": "C5"}
 LOOK = ("import os,ubluetooth;b=ubluetooth.BLE();b.active(True);"
         "print('SI|',os.uname().release,'|',os.uname().machine,'|','/flash' if 'flash' in os.listdir('/') else '',"
         "'|',b.config('mac')[1].hex())")
@@ -104,6 +105,8 @@ def check(bar, boards):
             b["joined"] = s is not None
             b["press"] = str(s) in presses
             b["colors"] = r["state"].get(n, [0] * 5)[3]
+            sig = [int(x.split()[3]) for x in ear.lines if x.startswith("S ") and x.split()[2] == str(n)]
+            b["signal_dbm"] = sig[-1] if sig else None
             b["starts"] = r["who"][s]["starts"] if s is not None else None
         up = [b for b in boards if b["joined"] and b["port"]]      # no port: on battery
         threads = [threading.Thread(target=again, args=(b,)) for b in up]

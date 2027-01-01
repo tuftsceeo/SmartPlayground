@@ -29,6 +29,8 @@ KINDS = {
     "capsule": (21, 1, None, 0, (2,)),        # buzzer off
     "stick": (None, 0, None, 0, (38,)),       # screen light off
     "s3": (None, 0, None, 0, ()),
+    "stamp": (21, 1, None, 0, ()),
+    "c3": (None, 0, None, 0, ()),             # Smart Motor board: motor pins left alone
     "c5": (None, 0, 27, 0, ()),
 }
 

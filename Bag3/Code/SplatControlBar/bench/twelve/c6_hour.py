@@ -9,6 +9,7 @@ Lines besides those of ../c6_four.py, t = ms:
   D t spot | s:ms s:ms ...         a loss: how long ago each spot was last heard
   T t spot number starts seconds lost colors cause faults      a stand-in's own state
   X t spot n                       press messages that never arrived (stand-ins count them)
+  S t number dBm                   how strong its advert was; 0 = real Splat. Before each new/back
   R t connected retried failed errors     each second: commands the stack refused or gave up
   K line                           a kept line, after "again"
 Commands besides those of ../c6_four.py: "only 1 2 0" let in stand-ins 1 and 2 and real
@@ -42,6 +43,7 @@ class Known(Watched):
     def __init__(self):
         self.ids = {}                        # address -> (number, starts)
         self.only = ()
+        self.signal = {}                     # address -> dBm of its last advert
         self.lines = []
         n = cfg.SPLAT_LIMIT
         self.heard_at = [None] * n
@@ -51,6 +53,8 @@ class Known(Watched):
     def _irq(self, event, data):
         if event == 5:
             me = who(data[4])
+            if len(self.signal) < 60 or bytes(data[1]) in self.signal:
+                self.signal[bytes(data[1])] = data[3]
             if me:
                 self.ids[bytes(data[1])] = me
             elif bytes(data[1]) in self.ids:
@@ -122,6 +126,7 @@ class HourTester(Tester):
             addr = bar.links[spot].addr
             number, starts = bar.ids.get(addr, (0, 0))
             self._keep(f"B {now} {spot} {''.join(['%02X' % b for b in addr])} {number} {starts}")
+            self.usb.usb.write(f"S {now} {number} {bar.signal.get(addr, 0)}")
             bar.heard_at[spot] = now
             self.was_up[spot] = True
             self.ask_at[spot] = time.ticks_add(now, 1000)
