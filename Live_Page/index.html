@@ -8,241 +8,369 @@
     <link rel="apple-touch-icon" href="icon/cropped-Icon-1-180x180.png"/>
     <meta name="msapplication-TileImage" content="icon/cropped-Icon-1-270x270.png"/>
     <title>Smart Playground</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&amp;family=Nunito:wght@400;700;800&amp;display=swap">
     <style>
+        /* Colors, sizes and motion come from the Smart Playground 2.0 board (LiveIndex, tokens.json). */
+        :root {
+            --page-home: #f3f8fc;
+            --white: #ffffff;
+            --ink: #2b2523;
+            --ink-soft: #5f5753;
+            --outline: #3a3330;
+            --border: #c9dbea;
+            --sky-deep: #004591;
+            --orange: #ff8a3d;
+            --orange-wash: #fff2e6;
+            --orange-deep: #b4510f;
+            --pink: #ff9cc6;
+            --screen: #1d1b20;
+            --font-display: Fredoka, Nunito, system-ui, sans-serif;
+            --font-body: Nunito, system-ui, sans-serif;
+        }
+
         * {
-            margin: 0;
-            padding: 0;
             box-sizing: border-box;
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            margin: 0;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            padding: 20px;
-        }
-
-        .container {
-            text-align: center;
-            max-width: 800px;
-            width: 100%;
-        }
-
-        h1 {
-            color: white;
-            font-size: 3rem;
-            margin-bottom: 1rem;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
-        }
-
-        .subtitle {
-            color: rgba(255, 255, 255, 0.9);
-            font-size: 1.2rem;
-            margin-bottom: 3rem;
-        }
-
-        .buttons-container {
-            display: flex;
-            flex-direction: row;
-            gap: 2rem;
             align-items: center;
             justify-content: center;
-            flex-wrap: wrap;
+            gap: 22px;
+            padding: 36px 60px 28px;
+            background: var(--page-home);
+            color: var(--ink);
+            font-family: var(--font-body);
         }
 
-        .button-card {
-            background: white;
-            border-radius: 16px;
-            padding: 2rem;
-            width: 200px;
-            height: 200px;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        h1, h2, p {
+            margin: 0;
+        }
+
+        /* Every link on the page */
+        .act {
+            color: var(--ink);
             text-decoration: none;
-            color: inherit;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
+            transition: transform .3s cubic-bezier(.3, 1.7, .5, 1), box-shadow .2s, background .2s;
         }
 
-        .button-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+        .act:hover {
+            transform: translateY(-2px);
         }
 
-        .button-card h2 {
-            color: #667eea;
-            font-size: 1.3rem;
-            margin-bottom: 0.5rem;
-        }
-
-        .button-card p {
-            color: #666;
-            font-size: 0.85rem;
-            line-height: 1.4;
-            text-align: center;
-        }
-
-        .icon {
-            font-size: 4rem;
-            margin-bottom: 0.8rem;
+        .act:focus-visible {
+            outline: 3px solid var(--sky-deep);
+            outline-offset: 3px;
         }
 
         .tufts-button {
-            background: rgba(255, 255, 255, 0.2);
-            backdrop-filter: blur(10px);
-            border: 3px solid rgba(255, 255, 255, 0.4);
-            color: white;
-            padding: 1.5rem 3rem;
-            border-radius: 12px;
-            text-decoration: none;
-            font-size: 2rem;
-            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 26px 12px 12px;
+            border-radius: 999px;
+            background: var(--white);
+            border: 2px solid var(--outline);
+            box-shadow: 0 4px 0 var(--outline);
+        }
+
+        .tufts-button h1 {
+            font: 600 30px/36px var(--font-display);
+        }
+
+        .tufts-button svg {
+            flex: none;
+        }
+
+        .face {
+            display: block;
+            padding: 8px;
+            box-sizing: content-box;
+            border-radius: 999px;
+            background: var(--screen);
+        }
+
+        .subtitle {
+            font: 700 26px/30px var(--font-body);
+            color: var(--ink-soft);
+            text-align: center;
+        }
+
+        .cards {
+            width: 100%;
+            max-width: 1280px;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            min-height: 214px;
+            padding: 24px;
+            border-radius: 34px;
+            background: var(--white);
+            border: 1.5px solid var(--border);
+            box-shadow: 0 12px 14px rgba(43, 37, 35, 0.12);
+        }
+
+        .card.test-card {
+            border: 2px dashed var(--orange);
+        }
+
+        .card img {
+            display: block;
+            flex: none;
+            align-self: flex-start;
+            max-width: 100%;
+            object-fit: contain;
+        }
+
+        .card h2 {
+            font: 600 24px/28px var(--font-display);
+        }
+
+        .card p {
+            font: 400 16px/22px var(--font-body);
+            color: var(--ink-soft);
+        }
+
+        .badge {
             display: inline-flex;
             align-items: center;
-            gap: 0.75rem;
-            margin-bottom: 3rem;
-            transition: all 0.3s ease;
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
-        }
-
-        .tufts-button:hover {
-            background: rgba(255, 255, 255, 0.3);
-            transform: scale(1.08);
-            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
-            border-color: rgba(255, 255, 255, 0.6);
-        }
-
-        .button-card.test-card {
-            border: 3px solid #f59e0b;
-            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35);
-            position: relative;
-        }
-
-        .button-card.test-card:hover {
-            box-shadow: 0 12px 30px rgba(245, 158, 11, 0.45);
+            border-radius: 999px;
+            letter-spacing: .06em;
+            text-transform: uppercase;
         }
 
         .test-badge {
             position: absolute;
-            top: 10px;
-            right: 10px;
-            background: #f59e0b;
-            color: #1f2937;
-            font-size: 0.7rem;
-            font-weight: 800;
-            letter-spacing: 0.06em;
-            padding: 0.2rem 0.5rem;
-            border-radius: 6px;
+            top: 18px;
+            right: 18px;
+            height: 26px;
+            padding: 0 12px;
+            background: var(--orange-wash);
+            font: 800 12px/14px var(--font-body);
+            color: var(--orange-deep);
+        }
+
+        .archive {
+            width: 100%;
+            max-width: 1280px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 6px;
+        }
+
+        .archive-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 0 12px;
+            font: 400 14px/18px var(--font-body);
+            color: var(--ink-soft);
+        }
+
+        .archive-head h2 {
+            font: 600 20px/24px var(--font-display);
+        }
+
+        .archive-cards {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .archive-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 18px;
+            border-radius: 24px;
+            background: #eef4f9;
+            border: 1.5px dashed #b7c9d9;
+        }
+
+        .archive-card img {
+            display: block;
+            flex: none;
+            object-fit: contain;
+            opacity: .85;
+        }
+
+        .archive-icon {
+            flex: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 15px;
+            background: var(--pink);
+            opacity: .75;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .archive-text {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+            font: 400 14px/18px var(--font-body);
+            color: var(--ink-soft);
+        }
+
+        .archive-name {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font: 600 18px/22px var(--font-display);
+            color: var(--ink);
+        }
+
+        .archive-badge {
+            height: 20px;
+            padding: 0 8px;
+            background: #dde6ee;
+            font: 800 10px/12px var(--font-body);
+            color: #4f5b66;
         }
 
         .funding {
-            color: white;
-            font-size: 0.85rem;
-            line-height: 1.5;
-            max-width: 640px;
-            margin: 3rem auto 0;
+            max-width: 900px;
+            margin-top: 6px;
+            text-align: center;
+            font: 400 12px/17px var(--font-body);
+            color: var(--ink-soft);
+        }
+
+        @media (max-width: 1100px) {
+            body {
+                padding-left: 32px;
+                padding-right: 32px;
+            }
+
+            .cards {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .archive-cards {
+                grid-template-columns: minmax(0, 1fr);
+            }
         }
 
         @media (max-width: 600px) {
-            h1 {
-                font-size: 2rem;
+            body {
+                padding-left: 16px;
+                padding-right: 16px;
             }
 
-            .subtitle {
-                font-size: 1rem;
+            .cards {
+                grid-template-columns: minmax(0, 1fr);
             }
 
-            .tufts-button {
-                font-size: 1.2rem;
-                padding: 1.2rem 2rem;
+            .tufts-button h1 {
+                font-size: 20px;
+                line-height: 24px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .act {
+                transition: none;
             }
 
-            .button-card {
-                width: 160px;
-                height: 160px;
-                padding: 1.5rem;
-            }
-
-            .button-card h2 {
-                font-size: 1.1rem;
-            }
-
-            .button-card p {
-                font-size: 0.75rem;
-            }
-
-            .icon {
-                font-size: 3rem;
-            }
-
-            .buttons-container {
-                gap: 1.5rem;
+            .act:hover {
+                transform: none;
             }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-       
-        <a href="https://sites.tufts.edu/smartplayground/" target="_blank" class="tufts-button">
-            <h1></h1>SmartPlayground @ Tufts Homepage</h1>
+    <a href="https://sites.tufts.edu/smartplayground/" target="_blank" class="act tufts-button">
+        <svg class="face" aria-hidden="true" width="39" height="39" viewBox="0 0 39 39">
+            <defs>
+                <pattern id="pixels-off" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="4" height="4" rx="1" fill="#2a272f"/></pattern>
+                <rect id="px" width="4" height="4" rx="1" fill="#4fd4ba"/>
+            </defs>
+            <rect width="39" height="39" fill="url(#pixels-off)"/>
+            <use href="#px" x="5" y="5"/><use href="#px" x="10" y="5"/><use href="#px" x="25" y="5"/><use href="#px" x="30" y="5"/>
+            <use href="#px" x="5" y="10"/><use href="#px" x="10" y="10"/><use href="#px" x="25" y="10"/><use href="#px" x="30" y="10"/>
+            <use href="#px" x="0" y="20"/><use href="#px" x="35" y="20"/>
+            <use href="#px" x="5" y="25"/><use href="#px" x="30" y="25"/>
+            <use href="#px" x="10" y="30"/><use href="#px" x="15" y="30"/><use href="#px" x="20" y="30"/><use href="#px" x="25" y="30"/>
+        </svg>
+        <h1>SmartPlayground @ Tufts Homepage</h1>
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#17527f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M10 14L21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+    </a>
+
+    <p class="subtitle">Choose an application</p>
+
+    <div class="cards">
+        <a href="ChatBroadcast/index.html" class="act card test-card">
+            <span class="badge test-badge">TEST</span>
+            <img src="images/teacher-hub-with-two-devices.png" alt="" width="246" height="95">
+            <h2>Playground Coder</h2>
+            <p>Bag3 chat → code → teacher hub (test)</p>
         </a>
-        <p class="subtitle">Choose an application</p>
-        
-        
-        
-        <div class="buttons-container">
-            <a href="ChatBroadcast/index.html" class="button-card test-card">
-                <span class="test-badge">TEST</span>
-                <div class="icon" aria-hidden="true">🧪</div>
-                <h2>Wand &amp; Station Coder</h2>
-                <p>Bag3 chat → code → Box/Dial (test)</p>
+
+        <a href="WebApp2/index.html" class="act card">
+            <img src="images/four-game-cards.png" alt="" width="89" height="96">
+            <h2>WebApp2</h2>
+            <p>Wand games — teacher control for Bag2 wands</p>
+        </a>
+
+        <a href="Flasher/index.html" class="act card">
+            <img src="images/circuit-board-smiling.png" alt="" width="116" height="96">
+            <h2>Flasher</h2>
+            <p>Upload code to Wands, Hubs, M5Paper, Broadcast Box and Dial, and the Icon Display</p>
+        </a>
+
+        <a href="wand_icons.html" class="act card">
+            <img src="images/wand-with-heart-tile.png" alt="" width="83" height="96">
+            <h2>Wand Icon Reference</h2>
+            <p>Look up the meaning of wand icons</p>
+        </a>
+    </div>
+
+    <section class="archive" aria-labelledby="archive-h">
+        <div class="archive-head">
+            <h2 id="archive-h">Archive</h2>
+            <span>Older tools, kept for classes that still use them</span>
+        </div>
+        <div class="archive-cards">
+            <a href="WebApp/index.html" class="act archive-card">
+                <span class="archive-icon"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01M17.3 5H6.7a4 4 0 0 0-4 3.6L2 15a3 3 0 0 0 5.4 2l1.6-2h6l1.6 2A3 3 0 0 0 22 15l-.7-6.4A4 4 0 0 0 17.3 5z"/></svg></span>
+                <span class="archive-text">
+                    <span class="archive-name">WebApp <span class="badge archive-badge">Archive</span></span>
+                    <span>Plushies. Older version of WebApp2</span>
+                </span>
             </a>
 
-            <a href="WebApp2/index.html" class="button-card">
-                <div class="icon">🪄</div>
-                <h2>WebApp2</h2>
-                <p>Wand games — teacher control for Bag2 wands</p>
+            <a href="If_Splats/index.html" class="act archive-card">
+                <span class="archive-icon"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg></span>
+                <span class="archive-text">
+                    <span class="archive-name">If Splats <span class="badge archive-badge">Archive</span></span>
+                    <span>Older splats coder, before the Playground Coder</span>
+                </span>
             </a>
 
-            <a href="WebApp/index.html" class="button-card">
-                <div class="icon">📱</div>
-                <h2>WebApp</h2>
-                <p>Plushies — legacy Smart Playground control</p>
-            </a>
-
-            <a href="Flasher/index.html" class="button-card">
-                <div class="icon">💾</div>
-                <h2>Flasher</h2>
-                <p>Upload code to Wands, Hubs, M5Paper, Broadcast Box and Dial, and the Icon Display</p>
-            </a>
-            
-            <a href="If_Splats/index.html" class="button-card">
-                <div class="icon">🫟</div>
-                <h2>If Splats</h2>
-                <p>If condition programming for Splats</p>
-            </a>
-
-            <a href="Code_Upload/index.html" class="button-card">
-                <div class="icon">💻</div>
-                <h2>Code Upload</h2>
-                <p>Upload code to your ESP32C6 device</p>
-            </a>
-
-            <a href="wand_icons.html" class="button-card">
-                <div class="icon">🪄</div>
-                <h2>Wand Icon Reference</h2>
-                <p>Look up the meaning of wand icons</p>
+            <a href="Code_Upload/index.html" class="act archive-card">
+                <img src="images/circuit-board-smiling.png" alt="" width="58" height="48">
+                <span class="archive-text">
+                    <span class="archive-name">Code Upload <span class="badge archive-badge">Archive</span></span>
+                    <span>Older version of the Flasher, for ESP32C6 boards</span>
+                </span>
             </a>
         </div>
+    </section>
 
-        <p class="funding">This material is based upon work supported by the National Science Foundation under Grant No. 2301249. Any opinions, findings, and conclusions or recommendations expressed in this material are those of the author(s) and do not necessarily reflect the views of the National Science Foundation.</p>
-    </div>
+    <p class="funding">This material is based upon work supported by the National Science Foundation under Grant No. 2301249. Any opinions, findings, and conclusions or recommendations expressed in this material are those of the author(s) and do not necessarily reflect the views of the National Science Foundation.</p>
 </body>
 </html>
