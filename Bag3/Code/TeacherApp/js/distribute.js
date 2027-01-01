@@ -706,6 +706,8 @@ export class DistributeOverlay {
         this.render();
       }),
       d.on("dist_progress", (o) => { this.state.applyProgress(o); this.render(); }),
+      // The Dial restarts in the middle of a send and goes on with it (its send_mode.py).
+      d.on("dist_restart", () => this._setStatus("Still sending…")),
       d.on("dist_done", (o) => {
         this.state.finish(o);
         this._setStatus(isSimple() ? ""

@@ -18,7 +18,7 @@ const FORWARDED_EVENTS = [
   "identity", "heartbeat", "fatal", "bye", "error", "repl",
   "card_present", "card_written", "info", "mode",
   "games", "stats", "ok", "booting",
-  "pull", "status_report", "status_done", "dist_progress", "dist_done",
+  "pull", "status_report", "status_done", "dist_progress", "dist_done", "dist_restart",
   "write_failed", "released", "tag_write",
 ];
 
