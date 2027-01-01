@@ -132,10 +132,11 @@ Same Dial, wands and display, on Jan 1. The Dial had this branch's normal build,
 
 - **The Dial restarted into send mode in all 20,** each time because the radio's block was already used. No refusals. Back to normal 8.6 to 8.9 s after the send (middle), 9.6 at most.
 - **The display lost the list of icon names in 2 of the 10 biggest rounds** (7 and 15). It asked again once, and got all 16 icons. The old display code would have stopped at 3 icons in both.
+- The display's own log agrees with the Dial: 16 of 16 icons in all 10 biggest rounds, 3 of 3 in all 10 normal ones.
 - In 3 normal rounds (4, 10 and 18) one icon needed a second request. The old code did that too.
 - No icon stayed missing, so the later passes and the 10 s stop were not used on the device. Only the off-device tests cover them.
 - With the old code the display missed icons in 3 of 9 biggest rounds, now in 0 of 10. That is a good sign, not a guarantee.
-- **One attempt is not counted.** The laptop's lid was closed for 36 s before round 11 had uploaded anything, and the laptop slept. The Dial kept running.
+- **One attempt is not counted.** The laptop's lid was closed for 36 s before round 11 had uploaded anything, and the laptop slept. The Dial kept running. Its log is in `second_test/not_counted/`.
 - **The display's storage was full before the test** (0 KB free of 2,048). To install safely I removed my own test files from it first (21 files: 16 copies of one test icon, 4 backups of old test games and one test game), which left 8 KB free during the rounds. They are back. This is not the cause of the 3 earlier failures: a full display removes the game, and there it kept it. See `known_issues/2026-11-16-icon-store-full.md`.
 
 | | Game | Wand 1 | Wand 2 | Display | Upload s | Send s | Pass |
