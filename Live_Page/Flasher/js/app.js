@@ -14,6 +14,7 @@ let selectedRef = VERSIONS.find((v) => v.recommended)?.ref ?? VERSIONS[0].ref;
 let useAdvancedRef = false;
 let selectedDeviceId = null;
 let detectedHubType = null;
+let detectedWandId = null; // "wand" or "wand3"; null if not a wand or not known
 let deviceHubName = null;
 let boardType = null;
 let boardInfoRaw = null;
@@ -128,6 +129,12 @@ function updateHubAntennaPanel() {
   }
 }
 
+/** The device card that matches what is plugged in, or null. */
+function getDetectedDevice() {
+  if (detectedHubType === "wand") return getDeviceById(detectedWandId);
+  return getDeviceByHubType(detectedHubType);
+}
+
 function updateDetectionUI() {
   const device = getSelectedDevice();
   const detectWarn = document.getElementById("detect-warn");
@@ -135,10 +142,12 @@ function updateDetectionUI() {
   detectWarn.classList.add("hidden");
   provisionNote.classList.add("hidden");
 
+  const detected = getDetectedDevice();
+
   if (detectedHubType) {
-    const detected = getDeviceByHubType(detectedHubType);
     if (detected && device && detected.id !== device.id && device.hubTypeAlias !== detectedHubType) {
-      paintStatus(detectWarn, `Device reports hubType "${detectedHubType}" but you selected ${device.label}. Upload will use your selection.`, "warn");
+      const reports = detected.id === "wand3" ? `is running ${detected.label} software` : `reports hubType "${detectedHubType}"`;
+      paintStatus(detectWarn, `Device ${reports} but you selected ${device.label}. Upload will use your selection.`, "warn");
       detectWarn.classList.remove("hidden");
     }
   } else if (device?.writeHubType) {
@@ -149,8 +158,7 @@ function updateDetectionUI() {
   document.querySelectorAll("[data-device-id]").forEach((card) => {
     const id = card.dataset.deviceId;
     const badge = card.querySelector(".detected-badge");
-    const isDetected =
-      detectedHubType && getDeviceByHubType(detectedHubType)?.id === id;
+    const isDetected = detected?.id === id;
     if (isDetected) {
       badge?.classList.remove("hidden");
       if (!selectedDeviceId) {
@@ -253,6 +261,7 @@ async function handleConnect() {
     const info = await serial.readDeviceInfo(device.devicePathRoot);
     detectedHubType = info.hubType;
     deviceHubName = info.hubName;
+    detectedWandId = info.hubType === "wand" ? await serial.readWandDeviceId(device.devicePathRoot) : null;
 
     document.getElementById("device-info").classList.remove("hidden");
     document.getElementById("info-type").textContent = info.hubType || "—";
@@ -298,6 +307,7 @@ async function handleConnect() {
 
 function handleDisconnectState() {
   detectedHubType = null;
+  detectedWandId = null;
   deviceHubName = null;
   boardType = null;
   boardInfoRaw = null;

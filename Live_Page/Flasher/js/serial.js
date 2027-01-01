@@ -266,6 +266,27 @@ export class SerialEngine {
     return { hubType, hubName };
   }
 
+  /**
+   * Bag2 and Bag3 wands both report hubType "wand", so look at main.py: Bag3's is either the
+   * one-line "import wand_main" or mentions boot_ok; Bag2's has neither. Other files don't tell
+   * them apart, because installs leave old files behind.
+   * Returns a device id from devices.js, or null if main.py is missing, empty or unreadable.
+   */
+  async readWandDeviceId(devicePathRoot = "/") {
+    const path = JSON.stringify(deviceFilePath(devicePathRoot, "main.py"));
+    await this.enterRawRepl();
+    const [stdout] = await this.execScript(
+      `r=""\ntry:\n with open(${path}) as f:\n  for l in f:\n` +
+        `   r="wand3" if l.startswith("import wand_main") or "boot_ok" in l else "wand"\n` +
+        `   if r=="wand3": break\nexcept OSError:\n r=""\nprint("wand="+r)\n`,
+      4000
+    );
+    await this.exitRawRepl();
+    const id = stdout.match(/^wand=(wand3?)$/m)?.[1] ?? null;
+    this.log(`  wand software: ${id === "wand3" ? "Bag3" : id ? "Bag2" : "unknown"}`, "dim");
+    return id;
+  }
+
   async readBoardInfo() {
     await this.enterRawRepl();
     const [stdout, stderr] = await this.execScript(
