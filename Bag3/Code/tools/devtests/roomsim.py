@@ -608,6 +608,8 @@ class Device:
             micropython=_mod("micropython", const=lambda x: x, mem_info=lambda *a: None,
                              native=lambda f: f, viper=lambda f: f,
                              schedule=lambda f, a: f(a), kbd_intr=lambda *a: None))
+        # The radio's memory block, whole: fleet.room() sends with no restart.
+        self.mods["esp32"] = _mod("esp32", HEAP_DATA=4, idf_heap_info=lambda c: [(0, 0, 25600, 0)])
         self.mods["_thread"] = _mod(
             "_thread", allocate_lock=threading.Lock, stack_size=lambda *a: 0,
             start_new_thread=lambda fn, args: k.spawn(self.name + "+", lambda: fn(*args)))
