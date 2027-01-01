@@ -436,7 +436,14 @@ const WHY_TEXT = {
   radio_off: "The teacher hub's radio went off.",
   cancelled: "The send was canceled.",
   not_seen: "It may not have the game. Send it again.",
+  icons_unknown: "It has the game, but some icons may be missing. Send it again to be sure.",
 };
+
+/** A sent device's label. Nobody saw how a not_seen or icons_unknown send ended, so it is not called Failed. */
+export function statusText(row) {
+  if (row.why === "needs_update") return "Needs update";
+  return row.why === "not_seen" || row.why === "icons_unknown" ? "Not sure" : STATUS_TEXT[row.status];
+}
 
 /** The public Flasher (README.md). It lists the versions and devices a person can pick. */
 export const FLASHER_URL = "https://tuftsceeo.github.io/SmartPlayground/Flasher/";
@@ -637,6 +644,8 @@ export class DistributeOverlay {
 
   /** The hub went away (up = false) or came back. A send in progress fails; an open Devices page looks again. */
   linkChanged(up) {
+    // Back from the restart on some other message: ask, or the send never ends here.
+    if (up && this._restarted && this.state.running) this.device.nudgeIdentify().catch(() => {});
     if (!up && this.state.running) {
       this.state.abort("Not connected. Check the cable.");
       this._setStatus("Not connected.");
@@ -730,7 +739,8 @@ export class DistributeOverlay {
   /**
    * The send ended while this tab was hidden, so ask the devices which games
    * they hold. One that held this game before the send cannot tell the new
-   * copy from the old one.
+   * copy from the old one, and an icon display lists a game even when some
+   * of its icons did not arrive.
    */
   async _checkSent() {
     this._restarted = false;
@@ -750,7 +760,9 @@ export class DistributeOverlay {
       this._checked = null;
       if (!s.running || s !== this.state) return;   // the link went away, or the page was opened again
       for (const r of s.unsettled()) {
-        if (r.heard && !this._had.has(r.mac) && r.games?.some((e) => e[0] === this.slug)) r.status = "done";
+        if (!r.heard || this._had.has(r.mac) || !r.games?.some((e) => e[0] === this.slug)) continue;
+        r.status = r.kind === "icon_display" ? "failed" : "done";
+        if (r.kind === "icon_display") r.why = "icons_unknown";
       }
     }
     s.abort("not_seen");
@@ -1088,7 +1100,7 @@ export class DistributeOverlay {
     if (r.status) {
       tail = `<span class="dstatus dstatus-${r.status}" title="${esc(r.why || "")}">`
         + `${iconSvg(STATUS_GLYPH[r.status], { size: 20 })}`
-        + `${r.why === "needs_update" ? "Needs update" : STATUS_TEXT[r.status]}</span>`;
+        + `${statusText(r)}</span>`;
     } else {
       const batt = r.battery == null ? "" : `<span class="dbatt" title="Battery">${r.battery}%</span>`;
       tail = batt + (other ? "" : `<button type="button" class="dist-find" title="Find Me" aria-label="Find Me ${esc(name)}">`

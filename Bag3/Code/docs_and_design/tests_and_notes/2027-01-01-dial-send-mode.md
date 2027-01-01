@@ -183,7 +183,7 @@ Logs of the display and one wand: [app_test](2027-01-01-dial-send-mode-logs/app_
 **If the app's tab is hidden during the restart** (fixed on `claude/teacher-app-hidden-tab`; from the code and `still_sending_test.mjs`, not tried with a real Dial):
 - A hidden tab keeps "Still sending…" for as long as it is hidden. Before, it said "Failed – Not connected. Check the cable." after 20 s.
 - Shown while the Dial is still in send mode: the Dial repeats the real results.
-- Shown after the Dial is back to normal: the app asks the devices which games they hold. Ready if a device has the game now and did not before. Otherwise Failed, "It may not have the game. Send it again." This includes a device that already held an older copy, because it cannot tell the two apart.
+- Shown after the Dial is back to normal: the app asks the devices which games they hold. Ready if a wand has the game now and did not before. Otherwise "Not sure", "It may not have the game. Send it again." This includes a wand that already held an older copy, because it cannot tell the two apart. An icon display lists a game even with icons missing, so it is "Not sure" too.
 - The cable really out: the cable error, 20 s after the tab is shown.
 
 ## Worth knowing
