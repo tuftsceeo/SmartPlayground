@@ -1,0 +1,30 @@
+== install 23:11:51
+on the Dial: {'bdial_server': '16e0e357c5a6d188', 'json_link': 'a82f9bef8738f27b', 'game_upload': 'cce7fe674f153900', 'fleet': '2a2a7c9185fcd6ae', 'code_sender': 'f0eb18528a50112d'}
+startup: largest block 25600 switches {'cmd': 't.fix', 'loaded': False, 'late_rescan': True, 'pieces_64': True, 'on': True, 'cut': 256, 'early': False, 'id': 101, 'type': 'ok'}
+== A 23:13:46
+Traceback (most recent call last):
+  File "HOME/Library/Python/3.9/lib/python/site-packages/serial/serialposix.py", line 322, in open
+    self.fd = os.open(self.portstr, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
+OSError: [Errno 16] Resource busy: 'DIAL-PORT'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "RUN/scripts/dial_fix9.py", line 111, in <module>
+    if __name__ == "__main__": main()
+  File "RUN/scripts/dial_fix9.py", line 109, in main
+    else: rounds(d, what)
+  File "RUN/scripts/dial_fix9.py", line 80, in rounds
+    if kind == "worst": st = json.load(open(W.STATE)); W.setup(d, st, "worst", 31900); json.dump(st, open(W.STATE, "w"))
+  File "RUN/scripts/dial_worst.py", line 112, in setup
+    d.restart(); d.wait(6); ok(d, {"cmd": "t.fix", "on": True, "cut": 256})
+  File "RUN/scripts/dial_rounds.py", line 61, in restart
+    self.ser.close(); time.sleep(20); self.open()
+  File "RUN/scripts/dial_rounds.py", line 21, in open
+    self.ser = serial.Serial(PORT, 115200, timeout=0.05, write_timeout=5); self.part = b""; return
+  File "HOME/Library/Python/3.9/lib/python/site-packages/serial/serialutil.py", line 244, in __init__
+    self.open()
+  File "HOME/Library/Python/3.9/lib/python/site-packages/serial/serialposix.py", line 325, in open
+    raise SerialException(msg.errno, "could not open port {}: {}".format(self._port, msg))
+serial.serialutil.SerialException: [Errno 16] could not open port DIAL-PORT: [Errno 16] Resource busy: 'DIAL-PORT'
+STOPPED at A, nothing put back

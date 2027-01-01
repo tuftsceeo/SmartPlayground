@@ -1,0 +1,20 @@
+== C 23:48:25
+# scan: {'display': ('icon_display', [['t_fu_67768', 'o'], ['tbiggametestrobw', 'o'], ['t_fu_78060', 'o']], '0.2.0'), 'wand 1': ('wand', [['sun_and_glow', 'o'], ['glow_four', 'o'], ['t_fu_78060', 'o']], '0.2.0'), 'wand 2': ('wand', [['glow_three', 'o'], ['glow_four', 'o'], ['t_fu_78060', 'o']], '0.2.0')}
+Traceback (most recent call last):
+  File "RUN/scripts/dial_fix9.py", line 125, in <module>
+    if __name__ == "__main__": main()
+  File "RUN/scripts/dial_fix9.py", line 123, in main
+    else: rounds(d, what)
+  File "RUN/scripts/dial_fix9.py", line 94, in rounds
+    if kind == "worst": st = json.load(open(W.STATE)); W.setup(d, st, "worst", 31900); json.dump(st, open(W.STATE, "w"))
+  File "RUN/scripts/dial_worst.py", line 119, in setup
+    trip(d, st["deleted"], []); d.wait(15, lambda s: '"heartbeat"' in s); ok(d, {"cmd": "t.fix", "on": True, "cut": 256})
+  File "RUN/scripts/dial_between.py", line 42, in trip
+    if not any(s.startswith("FREE after") for s in out): raise RuntimeError("file check broke: " + (r.stdout + r.stderr)[-300:])
+RuntimeError: file check broke: pl
+    self.transport.enter_raw_repl(soft_reset=soft_reset)
+  File "HOME/Library/Python/3.9/lib/python/site-packages/mpremote/transport_serial.py", line 210, in enter_raw_repl
+    raise TransportError("could not enter raw repl")
+mpremote.transport.TransportError: could not enter raw repl
+
+STOPPED at C, nothing put back

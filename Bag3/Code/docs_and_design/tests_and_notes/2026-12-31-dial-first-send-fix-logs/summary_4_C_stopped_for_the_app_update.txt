@@ -1,0 +1,4 @@
+== C 23:50:10
+# scan: {'display': ('icon_display', [['t_fu_67768', 'o'], ['tbiggametestrobw', 'o'], ['t_fu_78060', 'o']], '0.2.0'), 'wand 1': ('wand', [['sun_and_glow', 'o'], ['glow_four', 'o'], ['t_fu_78060', 'o']], '0.2.0'), 'wand 2': ('wand', [['glow_three', 'o'], ['glow_four', 'o'], ['t_fu_78060', 'o']], '0.2.0')}
+   storage: free 300 KB of 768 KB (300 KB before cleaning); left by deleted games: {'tbiggametestrocc': 1}
+# on the Dial: ['tbiggametestrocd', 'tbiggametestroce', 'tbiggametestrocf'] one game is 136037 bytes

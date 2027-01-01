@@ -1,0 +1,33 @@
+== A 23:16:02
+# scan: {'display': ('icon_display', [['t_fu_67655', 'o'], ['t_fu_67768', 'o'], ['tbiggametestrobs', 'o']], '0.2.0'), 'wand 1': ('wand', [['sun_and_glow', 'o'], ['glow_four', 'o'], ['tbiggametestrobm', 'o']], '0.2.0'), 'wand 2': ('wand', [['glow_three', 'o'], ['glow_four', 'o'], ['tbiggametestrobs', 'o']], '0.2.0')}
+   storage: free 328 KB of 768 KB (300 KB before cleaning); left by deleted games: {'t_fu_60563': 3}
+# on the Dial: ['tbiggametestrobt', 'tbiggametestrobu', 'tbiggametestrobv'] one game is 136037 bytes
+   storage: free 216 KB of 768 KB (136 KB before cleaning); left by deleted games: {'tbiggametestrobv': 20}
+   before the round: {'wand 1': 'idle', 'wand 2': 'idle', 'display': 'idle', 'tries': 1}
+23:21 A1 worst 1024 PASS {'why': [], 'used_at': 'wand', 'rescan': {'before': 'free', 'after': 'free'}, 'block_at_send': 25600, 'line': 275, 'free_before_send': 2848, 'low': 544, 'low_step': 'tags', 'refusals': 0, 'wand1': 'arrived', 'wand2': 'arrived', 'display': True, 'icons': '16 of 16', 'took': 13.8, 'upload_s': 51, 'games_ok': True, 'menu_ok': True, 'load_problem': []}
+   storage: free 216 KB of 768 KB (136 KB before cleaning); left by deleted games: {'tbiggametestrobw': 20}
+   before the round: {'wand 1': 'idle', 'wand 2': 'idle', 'display': 'idle', 'tries': 1}
+23:26 A2 worst 1024 FAIL {'why': ['wand1: FAILED stalled at chunk 0/131', 'wand2: FAILED None', 'display: False, icons 0 of 16', 'refusals: 12'], 'used_at': 'wand', 'rescan': {'before': 'taken', 'after': 'free'}, 'block_at_send': 25600, 'line': 275, 'free_before_send': 1008, 'low': 720, 'low_step': 'tags', 'refusals': 12, 'wand1': 'FAILED stalled at chunk 0/131', 'wand2': 'FAILED None', 'display': False, 'icons': '0 of 16', 'took': 37.8, 'upload_s': 52, 'games_ok': True, 'menu_ok': True, 'load_problem': []}
+   storage: free 216 KB of 768 KB (136 KB before cleaning); left by deleted games: {'tbiggametestrobx': 20}
+   before the round: {'wand 1': 'idle', 'wand 2': 'idle', 'display': 'idle', 'tries': 1}
+23:31 A3 worst 1024 FAIL {'why': ['wand1: FAILED stalled at chunk 0/131', 'wand2: FAILED None', 'display: False, icons 0 of 16', 'refusals: 12'], 'used_at': 'wand', 'rescan': {'before': 'taken', 'after': 'free'}, 'block_at_send': 25600, 'line': 275, 'free_before_send': 1312, 'low': 784, 'low_step': 'begin', 'refusals': 12, 'wand1': 'FAILED stalled at chunk 0/131', 'wand2': 'FAILED None', 'display': False, 'icons': '0 of 16', 'took': 37.7, 'upload_s': 53, 'games_ok': True, 'menu_ok': True, 'load_problem': []}
+== usual games back for B 23:31:05
+   storage: free 328 KB of 768 KB (248 KB before cleaning); left by deleted games: {'tbiggametestroby': 16}
+   storage: free 272 KB of 768 KB (272 KB before cleaning); left by deleted games: nothing
+put back: ['sun_and_glow', 't_fu_60563', 'tiny_one'] all files correct: True
+== B 23:32:52
+   storage: free 272 KB of 768 KB (272 KB before cleaning); left by deleted games: nothing
+23:34 B1 normal 1024 FAIL {'why': ['block taken at the send'], 'used_at': 'chunks', 'rescan': {'before': 'free', 'after': 'free'}, 'block_at_send': 1536, 'line': 1729, 'free_before_send': 5840, 'low': 832, 'low_step': 'display', 'refusals': 0, 'wand1': 'arrived', 'wand2': 'arrived', 'display': 'arrived', 'icons': '3 of 3', 'took': 7.6, 'games_ok': True, 'menu_ok': True, 'load_problem': []}
+   storage: free 272 KB of 768 KB (244 KB before cleaning); left by deleted games: {'t_fu_60563': 3}
+23:38 B2 normal 1024 FAIL {'why': ['block taken at the send', 'wand1: FAILED stalled at chunk 0/16', 'wand2: FAILED None', 'display: FAILED, icons 0 of 3', 'refusals: 12'], 'used_at': 'chunks', 'rescan': {'before': 'free', 'after': 'free'}, 'block_at_send': 128, 'line': 1717, 'free_before_send': 5904, 'low': 80, 'low_step': 'display', 'refusals': 12, 'wand1': 'FAILED stalled at chunk 0/16', 'wand2': 'FAILED None', 'display': 'FAILED', 'icons': '0 of 3', 'took': 37.9, 'games_ok': True, 'menu_ok': True, 'load_problem': []}
+   storage: free 272 KB of 768 KB (244 KB before cleaning); left by deleted games: {'t_fu_78060': 3}
+23:42 B3 normal 1024 FAIL {'why': ['block taken at the send', 'wand1: FAILED stalled at chunk 0/16', 'wand2: FAILED None', 'display: FAILED, icons 0 of 3', 'refusals: 12'], 'used_at': 'chunks', 'rescan': {'before': 'free', 'after': 'free'}, 'block_at_send': 128, 'line': 1717, 'free_before_send': 5920, 'low': 688, 'low_step': 'display', 'refusals': 12, 'wand1': 'FAILED stalled at chunk 0/16', 'wand2': 'FAILED None', 'display': 'FAILED', 'icons': '0 of 3', 'took': 37.8, 'games_ok': True, 'menu_ok': True, 'load_problem': []}
+== C 23:42:32
+# scan: {'display': ('icon_display', [['t_fu_67768', 'o'], ['tbiggametestrobw', 'o'], ['t_fu_78060', 'o']], '0.2.0'), 'wand 1': ('wand', [['sun_and_glow', 'o'], ['glow_four', 'o'], ['t_fu_78060', 'o']], '0.2.0'), 'wand 2': ('wand', [['glow_three', 'o'], ['glow_four', 'o'], ['t_fu_78060', 'o']], '0.2.0')}
+   storage: free 300 KB of 768 KB (272 KB before cleaning); left by deleted games: {'t_fu_78405': 3}
+# on the Dial: ['tbiggametestrobz', 'tbiggametestroca', 'tbiggametestrocb'] one game is 136037 bytes
+   storage: free 188 KB of 768 KB (108 KB before cleaning); left by deleted games: {'tbiggametestrocb': 20}
+   before the round: {'wand 1': 'idle', 'wand 2': 'idle', 'display': 'idle', 'tries': 1}
+23:47 C1 worst 512 FAIL {'why': ['block taken at the send', 'wand1: None', 'wand2: None', 'display: None, icons None', 'refusals: None', "broke: RuntimeError('no answer to file.chunk')"], 'rescan': {}, 'block_at_send': None, 'line': 0, 'free_before_send': None, 'load_problem': [], 'last': []}
+STOPPED: the round broke
+STOPPED at C, nothing put back

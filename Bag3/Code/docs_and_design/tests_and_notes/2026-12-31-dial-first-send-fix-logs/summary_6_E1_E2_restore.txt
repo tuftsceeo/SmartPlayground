@@ -1,0 +1,56 @@
+== original files back 00:32:25
+bdial_server 973b97760d8b6ac8
+json_link e59858ea7d81e5a8
+game_upload cce7fe674f153900
+rc=0
+rc=0
+HASH bdial_server 973b97760d8b6ac8594b93050ea3bc7eb8f3235067af6db529322885a538631a
+HASH json_link e59858ea7d81e5a8128d45173bdb1e9c9a69c5e5d89a02b864a20078319e1146
+HASH game_upload cce7fe674f153900003c1c73ecd6fdd399a3b60548e7f76301dd34564c2a9d8c
+HASH fleet 2a2a7c9185fcd6ae82521d96e4dbffd0283ca11b753733cba1d5c780b8223a8e
+HASH code_sender f0eb18528a50112d666752eaf86c934f6f3922f5d6d3d40f136efbcc25150d0e
+LEFT []
+ 
+beat: {"mem": 45456, "up": 24001, "type": "heartbeat"}
+games: {"id": 901, "type": "games", "active": "t_fu_81470", "list": [{"bytes": 3683, "slug": "t_fu_81470", "tags": ["getcode:t_fu_81470", "t_fu_81470"], "pulls": 0, "name": "T Fu 81470"}, {"bytes": 742, "slug": "sun_and_glow", "tags": ["getcode:sun_and_glow", "sun_and_glow"], "pulls": 0, "name": "Sun And Glow"}, {"bytes": 620, "slug": "tiny_one", "tags": ["getcode:tiny_one", "tiny_one"], "pulls": 0, "name": "Tiny One"}]}
+ALL ORIGINAL
+== E1 00:33:47
+# scan: {'display': ('icon_display', [['t_fu_81174', 'o'], ['t_fu_81327', 'o'], ['t_fu_81470', 'o']], '0.2.0'), 'wand 1': ('wand', [['sun_and_glow', 'o'], ['glow_four', 'o'], ['t_fu_81470', 'o']], '0.2.0'), 'wand 2': ('wand', [['glow_three', 'o'], ['glow_four', 'o'], ['t_fu_81470', 'o']], '0.2.0')}
+   storage: free 300 KB of 768 KB (272 KB before cleaning); left by deleted games: {'tbiggametestrocc': 1, 't_fu_81470': 3}
+# on the Dial: ['tbiggametestrocs', 'tbiggametestroct', 'tbiggametestrocu'] one game is 136037 bytes
+   storage: free 188 KB of 768 KB (108 KB before cleaning); left by deleted games: {'tbiggametestrocc': 1, 'tbiggametestrocu': 20}
+   before the round: {'wand 1': 'idle', 'wand 2': 'idle', 'display': 'idle', 'tries': 1}
+00:39 E1.1 worst 1024 PASS {'why': [], 'rescan': {}, 'block_at_send': None, 'line': 263, 'free_before_send': None, 'refusals': 0, 'wand1': 'arrived', 'wand2': 'arrived', 'display': True, 'icons': '16 of 16', 'took': 12.6, 'upload_s': 45, 'games_ok': True, 'menu_ok': True, 'load_problem': [], 'restart': {'usb_gone': 1.4, 'usb_back': 3.1, 'answered': None, 'up': 23335, 'at': 24.6}}
+   storage: free 188 KB of 768 KB (108 KB before cleaning); left by deleted games: {'tbiggametestrocc': 1, 'tbiggametestrocv': 20}
+   before the round: {'wand 1': 'idle', 'wand 2': 'idle', 'display': 'idle', 'tries': 1}
+00:43 E1.2 worst 1024 PASS {'why': [], 'rescan': {}, 'block_at_send': None, 'line': 275, 'free_before_send': None, 'refusals': 0, 'wand1': 'arrived', 'wand2': 'arrived', 'display': True, 'icons': '16 of 16', 'took': 12.8, 'upload_s': 45, 'games_ok': True, 'menu_ok': True, 'load_problem': [], 'restart': {'usb_gone': 1.4, 'usb_back': 3.1, 'answered': None, 'up': 23368, 'at': 24.6}}
+   storage: free 188 KB of 768 KB (108 KB before cleaning); left by deleted games: {'tbiggametestrocc': 1, 'tbiggametestrocw': 20}
+   before the round: {'wand 1': 'idle', 'wand 2': 'idle', 'display': 'idle', 'tries': 1}
+00:47 E1.3 worst 1024 FAIL {'why': ['display: True, icons 1 of 16'], 'rescan': {}, 'block_at_send': None, 'line': 275, 'free_before_send': None, 'refusals': 0, 'wand1': 'arrived', 'wand2': 'arrived', 'display': True, 'icons': '1 of 16', 'took': 12.5, 'upload_s': 46, 'games_ok': True, 'menu_ok': True, 'load_problem': [], 'restart': {'usb_gone': 1.4, 'usb_back': 3.4, 'answered': None, 'up': 18845, 'at': 20.1}}
+== usual games back 00:47:47
+   storage: free 300 KB of 768 KB (220 KB before cleaning); left by deleted games: {'tbiggametestrocc': 1, 'tbiggametestrocx': 16}
+   storage: free 244 KB of 768 KB (244 KB before cleaning); left by deleted games: nothing
+put back: ['sun_and_glow', 't_fu_60563', 'tiny_one'] all files correct: True
+== E2 00:49:27
+   storage: free 272 KB of 768 KB (244 KB before cleaning); left by deleted games: {'t_fu_81327': 3}
+00:53 E2.1 normal 1024 FAIL {'why': ['wand1: FAILED stalled at chunk 0/16', 'wand2: FAILED None', 'display: FAILED, icons 0 of 3', 'refusals: 12'], 'rescan': {}, 'block_at_send': None, 'line': 1729, 'free_before_send': None, 'refusals': 12, 'wand1': 'FAILED stalled at chunk 0/16', 'wand2': 'FAILED None', 'display': 'FAILED', 'icons': '0 of 3', 'took': 37.9, 'games_ok': True, 'menu_ok': True, 'load_problem': [], 'restart': {'usb_gone': 1.4, 'usb_back': 2.9, 'answered': None, 'up': 23145, 'at': 24.4}}
+   storage: free 272 KB of 768 KB (244 KB before cleaning); left by deleted games: {'t_fu_60563': 3}
+00:56 E2.2 normal 1024 PASS {'why': [], 'rescan': {}, 'block_at_send': None, 'line': 1729, 'free_before_send': None, 'refusals': 0, 'wand1': 'arrived', 'wand2': 'arrived', 'display': 'arrived', 'icons': '3 of 3', 'took': 8.1, 'games_ok': True, 'menu_ok': True, 'load_problem': [], 'restart': {'usb_gone': 1.4, 'usb_back': 3.1, 'answered': None, 'up': 23228, 'at': 24.5}}
+   storage: free 272 KB of 768 KB (244 KB before cleaning); left by deleted games: {'t_fu_82652': 3}
+00:58 E2.3 normal 1024 PASS {'why': [], 'rescan': {}, 'block_at_send': None, 'line': 1717, 'free_before_send': None, 'refusals': 0, 'wand1': 'arrived', 'wand2': 'arrived', 'display': 'arrived', 'icons': '3 of 3', 'took': 8.7, 'games_ok': True, 'menu_ok': True, 'load_problem': [], 'restart': {'usb_gone': 1.4, 'usb_back': 3.3, 'answered': None, 'up': 23488, 'at': 24.8}}
+== usual games back 00:58:32
+   storage: free 284 KB of 768 KB (256 KB before cleaning); left by deleted games: {'sun_and_glow': 3, 'tiny_one': 2, 'tbiggametestrocc': 1, 't_fu_83049': 3}
+   storage: free 244 KB of 768 KB (244 KB before cleaning); left by deleted games: nothing
+put back: ['sun_and_glow', 't_fu_60563', 'tiny_one'] all files correct: True
+== last check of files and games 01:00:20
+HASH bdial_server 973b97760d8b6ac8594b93050ea3bc7eb8f3235067af6db529322885a538631a
+HASH json_link e59858ea7d81e5a8128d45173bdb1e9c9a69c5e5d89a02b864a20078319e1146
+HASH game_upload cce7fe674f153900003c1c73ecd6fdd399a3b60548e7f76301dd34564c2a9d8c
+HASH fleet 2a2a7c9185fcd6ae82521d96e4dbffd0283ca11b753733cba1d5c780b8223a8e
+HASH code_sender f0eb18528a50112d666752eaf86c934f6f3922f5d6d3d40f136efbcc25150d0e
+LEFT []
+ 
+beat: {"mem": 45520, "up": 24125, "type": "heartbeat"}
+games: {"id": 901, "type": "games", "active": "tiny_one", "list": [{"bytes": 3683, "slug": "t_fu_60563", "tags": ["getcode:t_fu_60563", "t_fu_60563"], "pulls": 0, "name": "T Fu 60563"}, {"bytes": 742, "slug": "sun_and_glow", "tags": ["getcode:sun_and_glow", "sun_and_glow"], "pulls": 0, "name": "Sun And Glow"}, {"bytes": 620, "slug": "tiny_one", "tags": ["getcode:tiny_one", "tiny_one"], "pulls": 0, "name": "Tiny One"}]}
+ALL ORIGINAL
+== DONE 01:01:11

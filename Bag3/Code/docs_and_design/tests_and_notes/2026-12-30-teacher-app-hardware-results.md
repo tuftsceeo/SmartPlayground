@@ -4,10 +4,10 @@
 Questions for the planner are in [QUESTIONS.md](QUESTIONS.md).
 
 ## Status now
-- **Running:** nothing. The Dial's original files are back. Next: only a commit that the user names. The release test, the Splat sitting and job 3 wait. Job 4 is done.
+- **Running:** nothing. The first-send fix rounds are done (Jan 1). The Dial's original files (`03220ead`) and its usual 3 games are back, both checked. Next: the user decides what to change. The release test, the Splat sitting and job 3 wait. Job 4 is done.
 - **Visit 3:** waits until the user is back at the desk.
 - **Questions:** none open.
-- **Dial:** test copy with fix 1 behind a switch and readings; the original files go back on before visit 3. It holds test games only.
+- **Dial:** original files, speaker turned down, usual 3 games. One empty leftover file from a stopped upload.
 - **Wand 1, wand 2 and the stand-in display:** on their test programs, volume turned down.
 
 ## Set-up
@@ -16,7 +16,7 @@ Questions for the planner are in [QUESTIONS.md](QUESTIONS.md).
 - Wand 1 (real card reader) and wand 2 (pretend reader): wand program at `415e776e`, quiet buzzer.
 - **Stand-in display:** a wand running the IconDisplay program with two temporary edits. It covers sending, starting and stopping display games. It says nothing about the real display's picture, card reader, button or power.
 - For the app tests, no firmware or app code was changed apart from the volume and the stand-in edits. Job 1 changes `bdial_server.py` in the test copy only. None of it is committed.
-- The raw logs and screenshots are on the test laptop only.
+- The raw logs and screenshots are on the test laptop only, except the logs of the first-send fix rounds, which are in this folder.
 
 ## Results
 | Test | Result | Evidence |
@@ -44,6 +44,128 @@ Questions for the planner are in [QUESTIONS.md](QUESTIONS.md).
 | F5 Make tags | Partly | opens, waits for a card and cancels; no card used |
 | F6 Open Flasher | Pass | the button was revealed by script; nothing installed |
 | G window sizes | Pass with notes | 1280x720, 1440x900, and 1512x948 in place of 1920x1080, which does not fit the screen |
+
+## The first-send fix, and a restart before the send: 21 rounds (Dec 31 to Jan 1, final)
+Test-only build `9ce37cf7` (the fix plus readings), both switches on, for A to D. The original files (`03220ead`) for E. Steps from `TEST_ORDER.md` at `1c776cf5`, with the user's own list of rounds. All file hashes matched before and after each install. Startup block on the test build: 25,600.
+
+**Result: every device got the game, with no refusals, in 3 of 9 rounds without a restart before the send, and in 6 of 6 with one on the test build. On the original files with the restart: 4 of 6.**
+
+| Set | Dial files | Game | Piece size | Restart between upload and send | Every device got it, no refusals | Also block free at the send |
+|---|---|---|---|---|---|---|
+| A | test build | everything big | 1,024 | no | 1 of 3 | 1 of 3 |
+| B | test build | normal, long send command | 1,024 | no | 1 of 3 | 0 of 3 |
+| C | test build | everything big | 512 | no | 1 of 3 | 1 of 3 |
+| D1 | test build | everything big | 1,024 | **yes** | 3 of 3 | 3 of 3 |
+| D2 | test build | normal, long send command | 1,024 | **yes** | 3 of 3 | 0 of 3 |
+| E1 | **original** | everything big | 1,024 | **yes** | 2 of 3 | can't be read |
+| E2 | **original** | normal, long send command | 1,024 | **yes** | 2 of 3 | can't be read |
+
+- "Block free at the send" means 24,576 or more once the command has been read. It was part of the pass rule for A to D. The user's rule for E is delivery with no refusals.
+- **A and C, the 4 failures:** the block was free when the command had been read, and the radio still refused 12 times. So the cause comes after the command is read. Where exactly is not shown: the reading after the send has the block gone in delivered rounds too.
+- **B and D2:** reading the 1,700-character command took the block every time. In D2 it was whole again in the next reading. There is no such reading in B.
+- The largest free piece before the send does not predict A and C by itself: C1 delivered with 1,040 bytes, A3 failed with 1,312.
+- **The later rescan worked in all 15 test-build rounds:** the block was free after it, including the rounds where the upload still had it just before. In B1 it was 23,552, a little under whole.
+- **Piece size made no difference here:** 1,024 and 512 each delivered 1 of 3.
+- D has one extra reading right after the send command is answered, which A, B and C don't have. It could have changed the timing slightly. E has no readings.
+- **Not counted:** the first try at C1. The Teacher App was refreshed in Chrome, connected to the Dial and talked over the upload. The Dial did not crash. Two later starts of C stopped or were stopped before any send.
+- The rounds were typed commands, not clicks in the app. Small numbers: 3 rounds a set.
+- **E1.3 is a different failure:** both wands and the display got the game file, with no refusals. The display then fetched 1 of 16 icons and asked for no more. It counts as a miss here because a game counts as delivered only with all its icons.
+- **E2.1 is the first-send failure:** 12 refusals, and no device got the game, even with the restart just before the send. So on the original files the restart helps but does not prevent it.
+- E sent nothing to the Dial between the restart and the send command.
+- **Restart time:** the Dial's USB came back 2.9 to 3.4 s after the restart command. In D it answered the first message, sent at 20.1 s. The script leaves the port alone for 20 s, so the exact moment it is ready was not measured.
+- **Left on the Dial:** one empty file from a stopped upload, `tbiggametestrocc_icon.py.part` (0 bytes). Restarts did not remove it. Reported, not fixed.
+
+<details><summary>Every round</summary>
+
+| Round | Block used in the upload | Block before / after the rescan | Block just before the send command | Block after the command is read | Block as the send starts | Largest free piece just before the command | Largest free piece as the send starts | Wand 1 / wand 2 / display got it | Icons | Refusals | Command length | Delivered |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A1 | yes, seen after: wand | free / free | 25,600 | 25,600 | - | 2,848 | - | yes / yes / yes | 16 of 16 | 0 | 275 | yes |
+| A2 | yes, seen after: wand | taken / free | 25,600 | 25,600 | - | 1,008 | - | no / no / no | 0 of 16 | 12 | 275 | **no** |
+| A3 | yes, seen after: wand | taken / free | 25,600 | 25,600 | - | 1,312 | - | no / no / no | 0 of 16 | 12 | 275 | **no** |
+| B1 | yes, seen after: chunks | free / free | 23,552 | 1,536 | - | 5,840 | - | yes / yes / yes | 3 of 3 | 0 | 1,729 | yes |
+| B2 | yes, seen after: chunks | free / free | 25,600 | 128 | - | 5,904 | - | no / no / no | 0 of 3 | 12 | 1,717 | **no** |
+| B3 | yes, seen after: chunks | free / free | 25,600 | 128 | - | 5,920 | - | no / no / no | 0 of 3 | 12 | 1,717 | **no** |
+| C1 | yes, seen after: wand | taken / free | 25,600 | 25,600 | - | 1,040 | - | yes / yes / yes | 16 of 16 | 0 | 263 | yes |
+| C2 | yes, seen after: wand | taken / free | 25,600 | 25,600 | - | 976 | - | no / no / no | 0 of 16 | 12 | 276 | **no** |
+| C3 | yes, seen after: wand | free / free | 25,600 | 25,600 | - | 992 | - | no / no / no | 0 of 16 | 12 | 276 | **no** |
+| D1.1 | yes, seen after: wand | free / free | 25,600 | 25,600 | 25,600 | 8,144 | 4,256 | yes / yes / yes | 16 of 16 | 0 | 275 | yes |
+| D1.2 | yes, seen after: wand | taken / free | 25,600 | 25,600 | 25,600 | 8,400 | 4,864 | yes / yes / yes | 16 of 16 | 0 | 275 | yes |
+| D1.3 | yes, seen after: wand | free / free | 25,600 | 25,600 | 25,600 | 8,752 | 6,048 | yes / yes / yes | 16 of 16 | 0 | 275 | yes |
+| D2.1 | yes, seen after: chunks | free / free | 25,600 | 352 | 25,600 | 12,768 | 2,128 | yes / yes / yes | 3 of 3 | 0 | 1,729 | yes |
+| D2.2 | yes, seen after: chunks | free / free | 25,600 | 352 | 25,600 | 13,440 | 2,848 | yes / yes / yes | 3 of 3 | 0 | 1,717 | yes |
+| D2.3 | yes, seen after: chunks | free / free | 25,600 | 352 | 25,600 | 14,192 | 2,768 | yes / yes / yes | 3 of 3 | 0 | 1,723 | yes |
+| E1.1 | no data | - / - | - | - | - | - | - | yes / yes / yes | 16 of 16 | 0 | 263 | yes |
+| E1.2 | no data | - / - | - | - | - | - | - | yes / yes / yes | 16 of 16 | 0 | 275 | yes |
+| E1.3 | no data | - / - | - | - | - | - | - | yes / yes / yes | 1 of 16 | 0 | 275 | **no** |
+| E2.1 | no data | - / - | - | - | - | - | - | no / no / no | 0 of 3 | 12 | 1,729 | **no** |
+| E2.2 | no data | - / - | - | - | - | - | - | yes / yes / yes | 3 of 3 | 0 | 1,729 | yes |
+| E2.3 | no data | - / - | - | - | - | - | - | yes / yes / yes | 3 of 3 | 0 | 1,717 | yes |
+
+"-" means not recorded: A, B and C have no reading as the send starts, and the original files have none at all. The test build can't show the largest free piece right after the command is read.
+</details>
+
+Raw logs: [2026-12-31-dial-first-send-fix-logs](2026-12-31-dial-first-send-fix-logs/), with device addresses replaced by names.
+
+## The first-send fix, and a restart before the send: 21 rounds (Dec 31 to Jan 1, final)
+Test-only build `9ce37cf7` (the fix plus readings), both switches on, for A to D. The original files (`03220ead`) for E. Steps from `TEST_ORDER.md` at `1c776cf5`, with the user's own list of rounds. All file hashes matched before and after each install. Startup block on the test build: 25,600.
+
+**Result: every device got the game, with no refusals, in 3 of 9 rounds without a restart before the send, and in 6 of 6 with one on the test build. On the original files with the restart: 4 of 6.**
+
+| Set | Dial files | Game | Piece size | Restart between upload and send | Every device got it, no refusals | Also block free at the send |
+|---|---|---|---|---|---|---|
+| A | test build | everything big | 1,024 | no | 1 of 3 | 1 of 3 |
+| B | test build | normal, long send command | 1,024 | no | 1 of 3 | 0 of 3 |
+| C | test build | everything big | 512 | no | 1 of 3 | 1 of 3 |
+| D1 | test build | everything big | 1,024 | **yes** | 3 of 3 | 3 of 3 |
+| D2 | test build | normal, long send command | 1,024 | **yes** | 3 of 3 | 0 of 3 |
+| E1 | **original** | everything big | 1,024 | **yes** | 2 of 3 | can't be read |
+| E2 | **original** | normal, long send command | 1,024 | **yes** | 2 of 3 | can't be read |
+
+- "Block free at the send" means 24,576 or more once the command has been read. It was part of the pass rule for A to D. The user's rule for E is delivery with no refusals.
+- **A and C, the 4 failures:** the block was free when the command had been read, and the radio still refused 12 times. So the cause comes after the command is read. Where exactly is not shown: the reading after the send has the block gone in delivered rounds too.
+- **B and D2:** reading the 1,700-character command took the block every time. In D2 it was whole again in the next reading. There is no such reading in B.
+- The largest free piece before the send does not predict A and C by itself: C1 delivered with 1,040 bytes, A3 failed with 1,312.
+- **The later rescan worked in all 15 test-build rounds:** the block was free after it, including the rounds where the upload still had it just before. In B1 it was 23,552, a little under whole.
+- **Piece size made no difference here:** 1,024 and 512 each delivered 1 of 3.
+- D has one extra reading right after the send command is answered, which A, B and C don't have. It could have changed the timing slightly. E has no readings.
+- **Not counted:** the first try at C1. The Teacher App was refreshed in Chrome, connected to the Dial and talked over the upload. The Dial did not crash. Two later starts of C stopped or were stopped before any send.
+- The rounds were typed commands, not clicks in the app. Small numbers: 3 rounds a set.
+- **E1.3 is a different failure:** both wands and the display got the game file, with no refusals. The display then fetched 1 of 16 icons and asked for no more. It counts as a miss here because a game counts as delivered only with all its icons.
+- **E2.1 is the first-send failure:** 12 refusals, and no device got the game, even with the restart just before the send. So on the original files the restart helps but does not prevent it.
+- E sent nothing to the Dial between the restart and the send command.
+- **Restart time:** the Dial's USB came back 2.9 to 3.4 s after the restart command. In D it answered the first message, sent at 20.1 s. The script leaves the port alone for 20 s, so the exact moment it is ready was not measured.
+- **Left on the Dial:** one empty file from a stopped upload, `tbiggametestrocc_icon.py.part` (0 bytes). Restarts did not remove it. Reported, not fixed.
+
+<details><summary>Every round</summary>
+
+| Round | Block used in the upload | Block before / after the rescan | Block just before the send command | Block after the command is read | Block as the send starts | Largest free piece just before the command | Largest free piece as the send starts | Wand 1 / wand 2 / display got it | Icons | Refusals | Command length | Delivered |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A1 | yes, seen after: wand | free / free | 25,600 | 25,600 | - | 2,848 | - | yes / yes / yes | 16 of 16 | 0 | 275 | yes |
+| A2 | yes, seen after: wand | taken / free | 25,600 | 25,600 | - | 1,008 | - | no / no / no | 0 of 16 | 12 | 275 | **no** |
+| A3 | yes, seen after: wand | taken / free | 25,600 | 25,600 | - | 1,312 | - | no / no / no | 0 of 16 | 12 | 275 | **no** |
+| B1 | yes, seen after: chunks | free / free | 23,552 | 1,536 | - | 5,840 | - | yes / yes / yes | 3 of 3 | 0 | 1,729 | yes |
+| B2 | yes, seen after: chunks | free / free | 25,600 | 128 | - | 5,904 | - | no / no / no | 0 of 3 | 12 | 1,717 | **no** |
+| B3 | yes, seen after: chunks | free / free | 25,600 | 128 | - | 5,920 | - | no / no / no | 0 of 3 | 12 | 1,717 | **no** |
+| C1 | yes, seen after: wand | taken / free | 25,600 | 25,600 | - | 1,040 | - | yes / yes / yes | 16 of 16 | 0 | 263 | yes |
+| C2 | yes, seen after: wand | taken / free | 25,600 | 25,600 | - | 976 | - | no / no / no | 0 of 16 | 12 | 276 | **no** |
+| C3 | yes, seen after: wand | free / free | 25,600 | 25,600 | - | 992 | - | no / no / no | 0 of 16 | 12 | 276 | **no** |
+| D1.1 | yes, seen after: wand | free / free | 25,600 | 25,600 | 25,600 | 8,144 | 4,256 | yes / yes / yes | 16 of 16 | 0 | 275 | yes |
+| D1.2 | yes, seen after: wand | taken / free | 25,600 | 25,600 | 25,600 | 8,400 | 4,864 | yes / yes / yes | 16 of 16 | 0 | 275 | yes |
+| D1.3 | yes, seen after: wand | free / free | 25,600 | 25,600 | 25,600 | 8,752 | 6,048 | yes / yes / yes | 16 of 16 | 0 | 275 | yes |
+| D2.1 | yes, seen after: chunks | free / free | 25,600 | 352 | 25,600 | 12,768 | 2,128 | yes / yes / yes | 3 of 3 | 0 | 1,729 | yes |
+| D2.2 | yes, seen after: chunks | free / free | 25,600 | 352 | 25,600 | 13,440 | 2,848 | yes / yes / yes | 3 of 3 | 0 | 1,717 | yes |
+| D2.3 | yes, seen after: chunks | free / free | 25,600 | 352 | 25,600 | 14,192 | 2,768 | yes / yes / yes | 3 of 3 | 0 | 1,723 | yes |
+| E1.1 | no data | - / - | - | - | - | - | - | yes / yes / yes | 16 of 16 | 0 | 263 | yes |
+| E1.2 | no data | - / - | - | - | - | - | - | yes / yes / yes | 16 of 16 | 0 | 275 | yes |
+| E1.3 | no data | - / - | - | - | - | - | - | yes / yes / yes | 1 of 16 | 0 | 275 | **no** |
+| E2.1 | no data | - / - | - | - | - | - | - | no / no / no | 0 of 3 | 12 | 1,729 | **no** |
+| E2.2 | no data | - / - | - | - | - | - | - | yes / yes / yes | 3 of 3 | 0 | 1,729 | yes |
+| E2.3 | no data | - / - | - | - | - | - | - | yes / yes / yes | 3 of 3 | 0 | 1,717 | yes |
+
+"-" means not recorded: A, B and C have no reading as the send starts, and the original files have none at all. The test build can't show the largest free piece right after the command is read.
+</details>
+
+Raw logs: [2026-12-31-dial-first-send-fix-logs](2026-12-31-dial-first-send-fix-logs/), with device addresses replaced by names.
 
 ## Where in the upload the block is lost: 7 rounds with readings (final)
 Test-only commit `244b18a2` (readings only), 512-byte chunks, 256-character change on, old list dropped, upload code loaded at the first upload. Startup check passed: largest block 25,600. The stand-in display was in every send except U0. The user's order: worst, 16 icons, 12 tags.
