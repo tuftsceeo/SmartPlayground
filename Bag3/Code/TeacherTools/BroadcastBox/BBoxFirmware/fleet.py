@@ -13,7 +13,7 @@ Serial events (to the app):
 
 ESP-NOW messages (to devices):
     status_poll, find_device {mac, cls}, set_config {mac, cls, nk/sh/co/gm},
-    start_game {name, cls}, stop {cls}, code_push {mac, slug, host, cls[, replace]}
+    start_game {name, cls}, stop {cls}, code_push {mac, slug, host, cls[, replace]} (replace: str, or {mac: str} per device)
 
 A device answers code_push with the normal getcode pull (code_req ...
 code_done); its code_done is the completion signal, reported by
@@ -47,7 +47,7 @@ class Fleet:
         self._scan_until = None
         self._seen = {}           # norm mac -> True during a scan
         self._slug = None
-        self._replace = None      # slug a full device drops for this game
+        self._replace = None      # game a full device drops: str, or {mac: str}
         self._queue = []          # macs not yet pushed
         self._inflight = {}       # norm mac -> (mac, deadline)
         self._next_at = 0
@@ -192,8 +192,17 @@ class Fleet:
         self._next_at = time.ticks_add(now, STAGGER_MS)
         msg = {"type": "code_push", "mac": mac, "slug": self._slug, "host": HOST_ID,
                "cls": HOST_ID}
-        if self._replace:
-            msg["replace"] = self._replace
+        rep = self._replace
+        if isinstance(rep, dict):
+            rep = rep.get(mac)
+            if rep is None:
+                n = _norm(mac)
+                for k in self._replace:
+                    if _norm(k) == n:
+                        rep = self._replace[k]
+                        break
+        if rep:
+            msg["replace"] = rep
         if not self._send_one(mac, msg):
             self._finish(mac, False, "no_ack")
             return

@@ -182,6 +182,31 @@ def test_prewarm_leaves_radio_off(ctx):
     assert not holder["e"].on
 
 
+def test_failed_send_stops_window(ctx):
+    import code_sender as sender_mod
+    assert "BDialFirmware" in sender_mod.__file__, sender_mod.__file__
+
+    class FailMgr:
+        def __init__(self):
+            self.sent = 0
+
+        def send_raw(self, mac, data):
+            self.sent += 1
+            return False
+
+    mgr = FailMgr()
+    cs = sender_mod.CodeSender(mgr, games_dir=ctx[0], verbose=False)
+    path = os.path.join(ctx[0], "win8.bin")
+    with open(path, "wb") as f:
+        f.write(b"x" * (8 * sender_mod.CHUNK))
+    mac = "A0:F2:62:87:92:EE"
+    s = sender_mod._Session(9, mac, path, 8 * sender_mod.CHUNK)
+    cs.sessions[mac] = s
+    cs._on_get({"id": 9, "from": 0, "n": 8}, mac)
+    s.close()
+    assert mgr.sent == 1 and s.send_fail == 1 and s.frames == 0, (mgr.sent, s.send_fail)
+
+
 if __name__ == "__main__":
     espnow_code.GET_WAIT_MS = 60
     espnow_code.OFFER_WAIT_MS = 150
@@ -193,7 +218,8 @@ if __name__ == "__main__":
              test_serve_transfer_events_and_stats, test_refusal_is_not_a_pull,
              test_idle_session_reports_fail,
              test_pinned_request_for_other_host_ignored, test_abort_disarms_and_radio_off,
-             test_rearm_cycles, test_prewarm_leaves_radio_off]
+             test_rearm_cycles, test_prewarm_leaves_radio_off,
+             test_failed_send_stops_window]
     for fn in tests:
         fn(ctx)
         print("ok  ", fn.__name__)

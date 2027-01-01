@@ -43,6 +43,7 @@ class NativeManager:
         self.sta = None
         self._active = False
         self._peers = {}
+        self.refused = 0             # sends the radio had no memory for
 
     @property
     def is_active(self):
@@ -141,6 +142,8 @@ class NativeManager:
             return bool(self.enow.send(mac, msg))
         except OSError as e:
             print("# code_link send failed: %s" % str(e))
+            if "NO_MEM" in str(e):
+                self.refused += 1
             return False
         except Exception:
             return False

@@ -124,6 +124,8 @@ srv.link = FakeLink()
 srv.fleet = None
 srv._nfc_ok = True
 check("identity says fleet", srv._identity_payload().get("fleet"), 1)
+check("identity lists features", srv._identity_payload().get("features"),
+      ["start_stop", "replace_map", "no_wand_games"])
 
 class FakeFleet:
     def __init__(self): self.why = None; self.steps = 0
@@ -160,6 +162,18 @@ n = len(srv.link.sent)
 check("fleet.* after card.exit: served", srv._fleet_ready(10) is not None and len(srv.link.sent) == n)
 srv.fleet = None
 srv._to_menu()
+
+# fleet.distribute hands the app's replace on: {mac: game}, one name, or nothing.
+class DistFleet(FakeFleet):
+    SLUG_MAX = 16
+    busy = False
+    def distribute(self, mgr, slug, macs, replace=None): self.got = replace
+srv.fleet = DistFleet()
+_mac = "AA:00:00:00:00:01"
+for want, sent in (({_mac: "old"}, {_mac: "old"}), ("old", "old"), (None, {}), (None, 5), (None, None)):
+    srv.do_fleet_distribute({"slug": "my_jump", "macs": [_mac], "replace": sent}, 13)
+    check("fleet.distribute replace %r" % (sent,), srv.fleet.got, want)
+srv.fleet = None
 
 # arm / disarm: accepted no-ops (reply ok, change nothing).
 # (__new__ skips __init__, so check the dispatch table in the source.)

@@ -112,6 +112,9 @@ class BdialServer:
         self.ui = None          # StationUI, built in run()
         self.st = None          # station.Station, built in run()
         self._rescan_pending = False
+        self._rescan_asked = False      # games.rescan came in: run() calls _rescan()
+        self._rescan_id = None
+        self._rescan_want = False
         self.link = JsonLink(self.dispatch, debug=debug)
         self.code = CodeLink()
         self.nfc = None
@@ -133,6 +136,7 @@ class BdialServer:
         self._pulls = {}
         self._share_retry_at = 0
         self.fleet = None       # fleet.Fleet, built on the first fleet.* cmd
+        self._room_due = False  # a distribute came in: look at the memory first
         self._index = {}  # slug -> {name, added}
         self._active = None
 
@@ -265,6 +269,9 @@ class BdialServer:
             "host_id": HOST_ID,
             # file.* and games.rescan: send a game with no reset (S5 step 4).
             "upload": 1,
+            # What this firmware can do that older ones cannot; names are in
+            # docs_and_design/2026-12-24-parallel/hub-firmware.md.
+            "features": ["start_stop", "replace_map", "no_wand_games", "resend_clean"],
         }
 
     def _send_identity(self, rid=None):
@@ -423,15 +430,42 @@ class BdialServer:
     def do_games_rescan(self, cmd, rid):
         if self.code.sender is not None:
             self.code.sender._digest = (None, None, None)
-        self._boot_scan_games(reload=False)
         want = cmd.get("active")
         for suf in STAGING_SUFFIXES:
             if want and want.endswith(suf[:-3]):
                 want = want[:-len(suf) + 3]
+        if self._upload is not None:
+            if want:
+                self._upload.prune(want)
+            if self._upload.f is None:
+                self._upload = None     # a new one is built on the next file.*
+        # The rest waits for _rescan(), when this command's own memory is free
+        # again. The name goes through active.txt: kept here, it could hold
+        # the radio's block.
+        self._rescan_want = False
+        if want:
+            names = os.listdir(GAMES_DIR)
+            if any(want + s in names for s in ('.py',) + STAGING_SUFFIXES):
+                self._write_active(want)
+                self._rescan_want = True
+        self._rescan_id = rid
+        self._rescan_asked = True
+
+    # An upload makes Python take the radio's block. It gives it back only once
+    # nothing is left in it, so run() clears memory just before this, and the
+    # old menus go before the new ones are built.
+    def _rescan(self):
+        self._rescan_asked = False
+        self._index.clear()     # _boot_scan_games reads it back from index.json
+        if self.st is None or self.st.serving():
+            self._groups.clear()
+        gc.collect()
+        want = self._read_active() if self._rescan_want else None
+        self._boot_scan_games(reload=False)
         if want and want in self._index:
             self._set_active(want)
             self.code.set_game(want)
-        self.link.send({"type": "ok", "id": rid, "cmd": "games.rescan",
+        self.link.send({"type": "ok", "id": self._rescan_id, "cmd": "games.rescan",
                         "active": self._active, "games": len(self._index)})
         # Only move the screens (and mode) from a menu screen; a teacher on
         # the keyboard or a held result is left alone until they get back
@@ -439,6 +473,7 @@ class BdialServer:
         self._rescan_pending = True
         if self.st is None or self.st.serving():
             self._apply_rescan()
+        gc.collect()
 
     def _apply_rescan(self):
         self._rescan_pending = False
@@ -779,7 +814,7 @@ class BdialServer:
                 self.code.sender.last_refused = None
                 if self.fleet is not None:
                     self.fleet.on_refused(*ref)
-            if self.fleet is not None:
+            if self.fleet is not None and not self._backup_due():
                 self.fleet.step()
             return
         if (self.st._field
@@ -790,6 +825,46 @@ class BdialServer:
         if not self.code.radio_on():
             print("# share: CodeLink.radio_on() failed")
             self._share_retry_at = time.ticks_add(time.ticks_ms(), SHARE_RETRY_MS)
+
+    def _backup_due(self):
+        """True while a send must not go on here: too little memory just before
+        it, or the radio refused during it. Restarts into send_mode.py. Runs in
+        the main loop, when the command's own memory is free again."""
+        fl = self.fleet
+        if not fl.sending or not fl.backup:
+            return False
+        if self._room_due:
+            if self.code.serving_count:
+                return True     # a wand is pulling a game: let it finish first
+            self._room_due = False
+            return not fl.room() and self._send_mode("memory")
+        if self.code.mgr.refused:
+            self.code.mgr.refused = 0
+            return self._send_mode("refused")
+        return False
+
+    def _send_mode(self, why):
+        if self._upload is not None and self._upload.f is not None:
+            return False
+        fl = self.fleet
+        gc.collect()
+        try:
+            fl.save(self._identity_payload())
+        except Exception as e:
+            print("# send mode: could not save the send: %s" % str(e))
+            try:
+                os.remove("/flash/send.flag")
+            except OSError:
+                pass
+            fl.backup = False   # go on here, as before
+            return False
+        print("# send mode: %s" % why)
+        self.link.send({"type": "dist_restart", "done": fl._done, "total": fl._total,
+                        "why": why})
+        self.link.send({"type": "bye", "id": None, "reboot": "hard"})
+        time.sleep_ms(200)      # let USB send it
+        machine.reset()
+        return True
 
     def _on_share_event(self, event):
         if event in ('ok', 'fail'):
@@ -877,6 +952,9 @@ class BdialServer:
         replace = cmd.get("replace")
         if not (isinstance(replace, (str, dict)) and replace):
             replace = None      # str: one game for all; dict: {mac: game}
+        fl.sender = self.code.sender
+        self.code.mgr.refused = 0
+        self._room_due = fl.backup = True
         fl.distribute(self.code.mgr, slug, macs, replace)
         self.link.send({"type": "ok", "id": rid, "cmd": "fleet.distribute",
                         "slug": slug, "total": len(macs)})
@@ -1001,6 +1079,14 @@ class BdialServer:
         try:
             while self.running:
                 self.link.pump(idle_ms=20, drain_ms=40)
+                if self._rescan_asked:
+                    gc.collect()        # here, not in _rescan(): see there
+                    try:
+                        self._rescan()
+                    except Exception as e:
+                        self.link.send({"type": "error", "code": "cmd_failed",
+                                        "cmd": "games.rescan", "id": self._rescan_id,
+                                        "msg": "%s: %s" % (type(e).__name__, e)})
                 self.st.step()
                 if self._rescan_pending and self.st.serving():
                     self._apply_rescan()

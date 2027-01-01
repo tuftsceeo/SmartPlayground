@@ -44,6 +44,8 @@ class Upload(unittest.TestCase):
         self.n += 1
         c["id"] = self.n
         self.srv.dispatch(c)
+        if self.srv._rescan_asked:      # run() does it once the command is over
+            self.srv._rescan()
         r = self.srv.link.sent[-1] if c["cmd"] != "games.rescan" else [
             m for m in self.srv.link.sent if m.get("id") == self.n][0]
         self.assertEqual(r["id"], self.n)
@@ -61,6 +63,12 @@ class Upload(unittest.TestCase):
 
     def test_identity_says_upload(self):
         self.assertEqual(self.srv._identity_payload()["upload"], 1)
+
+    def test_identify_lists_features(self):
+        r = self.cmd(cmd="identify")
+        self.assertEqual(r["type"], "identity")
+        self.assertEqual(r["features"],
+                         ["start_stop", "replace_map", "no_wand_games", "resend_clean"])
 
     def test_send_and_rescan_makes_it_active(self):
         code = b"def play():\n    pass\n" * 200       # several chunks
@@ -136,10 +144,106 @@ class Upload(unittest.TestCase):
         self.send(GU.ROOT + "t.tags.json", b"[]")
         self.assertTrue(os.path.exists(self.games + "/u_icons/a.py"))
 
+    def _names(self):
+        return sorted(n for n in os.listdir(self.games) if n.startswith("t"))
+
+    def _full_game(self):
+        for p in ("t.py", "t.tags.json", "t_icon.py", "t_icons/a.py", "t_splat.py"):
+            self.send(GU.ROOT + p, b"[]")
+        self.cmd(cmd="games.rescan", active="t")
+
+    def test_full_send_keeps_every_part(self):
+        self._full_game()
+        self.assertEqual(self._names(), ["t.py", "t.tags.json", "t_icon.py", "t_icons", "t_splat.py"])
+        self.assertEqual(os.listdir(self.games + "/t_icons"), ["a.py"])
+
+    def test_resend_drops_parts_left_out(self):
+        self._full_game()
+        self.send(GU.ROOT + "u_icon.py", b"x")          # another game: untouched
+        self.cmd(cmd="games.rescan", active="u_icon")
+        self.send(GU.ROOT + "t.py", b"x = 2\n")
+        self.assertIn("t_splat.py", self._names())      # not before the send is complete
+        r = self.cmd(cmd="games.rescan", active="t")
+        self.assertEqual(r["active"], "t")
+        self.assertEqual(self._names(), ["t.py"])
+        self.assertTrue(os.path.exists(self.games + "/u_icon.py"))
+
+    def test_resend_without_wand_part(self):
+        self._full_game()
+        self.send(GU.ROOT + "t_icon.py", b"x = 2\n")
+        self.send(GU.ROOT + "t_icons/b.py", b"B = 1\n")
+        r = self.cmd(cmd="games.rescan", active="t_icon")
+        self.assertEqual(r["active"], "t")
+        self.assertEqual(self._names(), ["t_icon.py", "t_icons"])
+        self.assertEqual(os.listdir(self.games + "/t_icons"), ["b.py"])
+
+    def test_rescan_without_a_send_removes_nothing(self):
+        self._full_game()
+        before = self._names()
+        self.cmd(cmd="games.rescan", active="t")
+        self.send(GU.ROOT + "u.py", b"x")
+        self.cmd(cmd="games.rescan", active="t")
+        self.assertEqual(self._names(), before)
+
+    def test_failed_send_then_resend(self):
+        # unplugged after the display part: the retry has no display part
+        self._full_game()
+        self.send(GU.ROOT + "t.py", b"x = 2\n")
+        self.send(GU.ROOT + "t_icon.py", b"x = 2\n")
+        self.send(GU.ROOT + "t.py", b"x = 3\n")
+        self.cmd(cmd="games.rescan", active="t")
+        self.assertEqual(self._names(), ["t.py"])
+
     def _loop_once(self):
         # the check run() makes each pass
         if self.srv._rescan_pending and self.srv.st.serving():
             self.srv._apply_rescan()
+
+    def test_rescan_waits_for_the_main_loop(self):
+        self.send(GU.ROOT + "a.py", b"x = 1\n")
+        n = len(self.srv.link.sent)
+        self.srv.dispatch({"cmd": "games.rescan", "active": "a", "id": 99})
+        self.assertEqual(len(self.srv.link.sent), n)        # no answer yet
+        self.assertIsNone(self.srv._upload)                 # its leftovers are gone
+        self.srv._rescan()
+        self.assertEqual([m["active"] for m in self.srv.link.sent if m.get("id") == 99], ["a"])
+        self.assertFalse(self.srv._rescan_asked)
+
+    def test_ok_only_once_the_new_game_can_be_sent(self):
+        srv, at_ok = self.srv, []
+        self.send(GU.ROOT + "a.py", b"x = 1\n")
+        real = srv.link.send
+
+        def send(m):
+            if m.get("id") == 99:
+                at_ok.append((m["type"], "a" in srv._index, srv._active,
+                              any(("Play", "a") in rows for _, rows, _ in srv._groups)))
+            real(m)
+        srv.link.send = send
+        srv.dispatch({"cmd": "games.rescan", "active": "a", "id": 99})
+        self.assertEqual(at_ok, [])
+        srv._rescan()
+        self.assertEqual(at_ok, [("ok", True, "a", True)])
+
+    def test_rescan_for_a_missing_game_keeps_the_active_one(self):
+        for g in "ab":
+            self.send(GU.ROOT + g + ".py", b"x = 1\n")
+            self.cmd(cmd="games.rescan", active=g)
+        self.assertEqual(self.cmd(cmd="games.rescan", active="gone")["active"], "b")
+        self.assertEqual(self.cmd(cmd="games.rescan", active="a_icon")["active"], "a")
+
+    def test_rescan_in_the_middle_of_an_upload_keeps_it(self):
+        self.cmd(cmd="file.begin", path=GU.ROOT + "a.py", size=6)
+        self.cmd(cmd="games.rescan")
+        self.cmd(cmd="file.chunk", seq=0, data=base64.b64encode(b"x = 1\n").decode())
+        self.assertEqual(self.cmd(cmd="file.end")["type"], "ok")
+
+    def test_rescan_on_keyboard_keeps_the_old_menu(self):
+        self.srv.st.go_text()
+        old = list(self.srv.st.groups)
+        self.send(GU.ROOT + "a.py", b"x = 1\n")
+        self.cmd(cmd="games.rescan", active="a")
+        self.assertEqual(self.srv.st.groups, old)
 
     def test_rescan_on_menu_changes_mode(self):
         self.srv.st.go_games()

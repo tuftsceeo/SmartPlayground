@@ -6,6 +6,7 @@
 # file.chunk {seq, data}         base64 data, seq counts from 0
 # file.end   {}                  check size and sha, rename into place
 # file.abort {}                  drop the partial file
+# games.rescan {active} then drops the parts of that game this send left out.
 # Every reply is {"type":"ok"} or {"type":"error"} carrying the command's id.
 
 import os
@@ -89,6 +90,7 @@ class Upload:
         self.seq = 0
         self.sha = None
         self.h = None
+        self.done = []      # files of the current send, until games.rescan
 
     def _drop(self):
         if self.f is not None:
@@ -115,6 +117,8 @@ class Upload:
         if not isinstance(size, int) or size < 0 or size > MAX_BYTES:
             return {"code": "bad_size", "msg": "size 0..%d" % MAX_BYTES}
         self._drop()
+        if path in self.done:       # a new send, after one that never finished
+            self.done = []
         _rm_icons(path)
         _mkdirs(path)
         try:
@@ -173,9 +177,36 @@ class Upload:
         except OSError:
             pass
         os.rename(part, self.path)
+        self.done.append(self.path)
         self.path = None
         return None
 
     def abort(self, cmd):
         self._drop()
+        self.done = []
         return None
+
+    def prune(self, slug):
+        """End of a send: remove the files of this game that were not in it, or
+        a device could still pull a display or Splat part the teacher removed."""
+        done = self.done
+        self.done = []
+        parts = [ROOT + slug + suf + ext for suf in ("",) + STAGED
+                 for ext in (".py", ".tags.json")]
+        if not any(p in done for p in parts):
+            return                  # nothing of this game was sent
+        d = ROOT + slug + "_icons"
+        try:
+            parts += [d + "/" + n for n in os.listdir(d)]
+        except OSError:
+            pass
+        for p in parts:
+            if p not in done:
+                try:
+                    os.remove(p)
+                except OSError:
+                    pass
+        try:
+            os.rmdir(d)             # only if it is empty now
+        except OSError:
+            pass

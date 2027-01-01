@@ -392,6 +392,9 @@ class BboxServer:
             # fleet.scan/find/distribute/cancel (S12); the app shows
             # Distribute for a Box only when this is present.
             "fleet": 1,
+            # What this firmware can do that older ones cannot; names are in
+            # docs_and_design/2026-12-24-parallel/hub-firmware.md.
+            "features": ["start_stop", "replace_map", "no_wand_games"],
         }
 
     def _send_identity(self, rid=None):
@@ -923,8 +926,9 @@ class BboxServer:
                             "msg": "game name over %d letters" % fl.SLUG_MAX})
             return
         replace = cmd.get("replace")
-        fl.distribute(self.code.mgr, slug, macs,
-                      replace if isinstance(replace, str) and replace else None)
+        if not (isinstance(replace, (str, dict)) and replace):
+            replace = None      # str: one game for all; dict: {mac: game}
+        fl.distribute(self.code.mgr, slug, macs, replace)
         self.link.send({"type": "ok", "id": rid, "cmd": "fleet.distribute",
                         "slug": slug, "total": len(macs)})
 
