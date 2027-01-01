@@ -138,7 +138,7 @@ await t("send: each wand shows its own state, a failure says why, then Done", {}
     await page.click(box(FREE));
     await page.click("#btn-dist-send");
     await got(app, "fleet.distribute");
-    await says(page, "#dist-title", "Sending to wands…");
+    await says(page, "#dist-title", "Sending to devices…");
     assert.ok(await page.isDisabled("#btn-dist-send") && await page.isDisabled("#btn-dist-rescan"));
     await app.hub.emit({ type: "dist_progress", mac: PIP, ok: true });
     await app.hub.emit({ type: "dist_progress", mac: MINE, ok: null });

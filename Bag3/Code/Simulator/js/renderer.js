@@ -1,7 +1,7 @@
 /**
- * Wand renderer — builds the wand in CSS/DOM as the design boards draw it: a
- * white face in a mint frame, carrying a mic dot, the small button, a dark 5x5 LED
- * panel and the round button, with a "BUZZ" badge for the vibration motor.
+ * Wand renderer — builds the wand in SVG/DOM as the design boards draw it: a
+ * white face with a sky blue border, carrying the buzzer, a dark 5x5 LED
+ * panel and the green button, with a "BUZZ" badge for the vibration motor.
  *
  * Incoming LED bytes are the wand's actual NeoPixel duty cycle — leds.py
  * has already applied brightness.MULTIPLIER (max 0.5, see brightness.py)
@@ -32,6 +32,22 @@ export function dutyRgbToCss([r, g, b], gain = 1) {
 // An unlit pixel stays visible on the panel.
 const LED_OFF = "#2a272f";
 
+// The wand's front in millimeters: border, flat-shaded face, buzzer, light frame, lights.
+const WAND_ART = `<svg class="wand-art" viewBox="0 0 41 82">
+              <g aria-hidden="true">
+                <rect width="41" height="82" rx="4.6" stroke="#3a3330" stroke-width="1.1" style="fill: var(--wand-frame, #5aaee8)"/>
+                <rect x="2.6" y="2.6" width="35.8" height="76.8" rx="2.8" fill="#c9dbea"/>
+                <path d="M5.4 2.6H33.9A2.8 2.8 0 0 1 36.7 5.4V74.9A2.8 2.8 0 0 1 33.9 77.7H5.4A2.8 2.8 0 0 1 2.6 74.9V5.4A2.8 2.8 0 0 1 5.4 2.6Z" fill="#fff"/>
+                <circle cx="31.2" cy="10.3" r="4.95" fill="#3a3330"/>
+                <circle cx="31.2" cy="10.3" r="1" fill="#8a817c"/>
+              </g>
+              <g class="wand-panel" role="img" aria-label="Wand lights">
+                <rect x="5.2" y="17.07" width="30.6" height="30.6" rx="3.4" fill="#1d1b20"/>
+                ${Array.from({ length: 25 }, (_, i) =>
+    `<rect class="wand-led" x="${8.8 + (i % 5) * 4.875}" y="${20.67 + Math.floor(i / 5) * 4.875}" width="3.9" height="3.9" rx=".6"/>`).join("")}
+              </g>
+            </svg>`;
+
 // Marks thrown off the case while the motor runs ("agitrons", the comic
 // convention for a vibrating object).
 const AGITRON_MARKS = ["≡", "≈", "~", "∴", "·"];
@@ -60,32 +76,22 @@ export const WAND_STYLE = `
 .wand-body { position: relative; pointer-events: auto; }
 
 /* ── Case ─────────────────────────────────────────────────────────────
-   Drawn at 194x388, from the 41x82 mm CAD, and scaled by --u, one drawn
-   pixel, with every size rounded down to whole pixels as the boards are.
-   --art sets the scale, 236px being full size (js/controls.js sets it for
-   each layout); --wand-frame is the frame color. */
+   The 41x82 mm CAD outline as the boards draw it: bold ink lines, flat
+   shading and a solid shadow. --mm is one drawn millimeter. --art sets the
+   scale, 236px being full size (js/controls.js sets it for each layout);
+   --wand-frame is the border color. */
 .wand-case {
-  --u: calc(var(--art, 236px) / 236);
-  position: relative; box-sizing: border-box;
-  --w: round(down, calc(194.05 * var(--u)), 1px);
-  width: var(--w); height: calc(2 * var(--w));
-  padding-top: round(down, calc(75.05 * var(--u)), 1px);
-  border: round(down, calc(10.05 * var(--u)), 1px) solid var(--wand-frame, #4fd4ba);
-  border-radius: round(down, calc(20.05 * var(--u)), 1px);
-  background: #fff; box-shadow: 0 12px 14px rgba(43,37,35,.12);
-  display: flex; flex-direction: column; align-items: center;
-  gap: round(down, calc(26.05 * var(--u)), 1px);
+  --w: round(down, calc(194.05 * var(--art, 236px) / 236), 1px);
+  --mm: calc(var(--w) / 41);
+  position: relative; width: var(--w); height: calc(2 * var(--w));
+  border-radius: calc(4.6 * var(--mm));
+  box-shadow: 0 max(3px, round(down, calc(.95 * var(--mm)), 1px)) 0 calc(.55 * var(--mm)) #3a3330;
 }
-.wand-mic {
-  position: absolute; border-radius: 50%; background: #2b2523;
-  left: round(down, calc(79.05 * var(--u)), 1px); top: round(down, calc(36.05 * var(--u)), 1px);
-  width: max(6px, round(down, calc(10.05 * var(--u)), 1px)); aspect-ratio: 1;
-}
+.wand-art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.wand-led { transition: fill .1s; fill: ${LED_OFF}; }
+/* The buzzer, over its drawing: clear until a note plays. */
 .wand-speaker {
-  position: absolute; border-radius: 50%; background: #2b2523;
-  right: round(down, calc(10.05 * var(--u)), 1px); top: round(down, calc(28.05 * var(--u)), 1px);
-  width: round(down, calc(34.05 * var(--u)), 1px); aspect-ratio: 1;
-  box-shadow: 0 0 0 round(down, calc(4.05 * var(--u)), 1px) #e8f4fd;
+  position: absolute; left: calc(26.25 * var(--mm)); top: calc(5.35 * var(--mm)); width: calc(9.9 * var(--mm)); aspect-ratio: 1;
   display: flex; align-items: center; justify-content: center;
 }
 /* A melody.py note is ~150ms, so the dot fades rather than snapping. The
@@ -95,24 +101,12 @@ export const WAND_STYLE = `
   width: 46%; height: 46%; border-radius: 50%;
   transition: background .4s ease-out, box-shadow .4s ease-out;
 }
-.wand-panel {
-  flex: none; display: grid; background: #1d1b20;
-  grid-template-columns: repeat(5, round(down, calc(20.05 * var(--u)), 1px));
-  gap: round(down, calc(5.05 * var(--u)), 1px);
-  padding: round(down, calc(8.05 * var(--u)), 1px);
-  border-radius: round(down, calc(14.05 * var(--u)), 1px);
-}
-.wand-led {
-  aspect-ratio: 1; border-radius: round(down, calc(3.05 * var(--u)), 1px);
-  transition: background .1s; background: ${LED_OFF};
-}
 .wand-btn {
-  flex: none; width: round(down, calc(84.05 * var(--u)), 1px); aspect-ratio: 1;
-  border-radius: 50%; border: 0; padding: 0; background: #2b2523; cursor: pointer;
-  box-shadow: 0 0 0 round(down, calc(9.05 * var(--u)), 1px) #e8f4fd,
-    0 round(down, calc(6.05 * var(--u)), 1px) 0 round(down, calc(9.05 * var(--u)), 1px) #c9dbea;
-  transition: transform .07s;
+  position: absolute; left: calc(11.75 * var(--mm)); top: calc(52.25 * var(--mm)); width: calc(17.5 * var(--mm)); aspect-ratio: 1;
+  box-sizing: border-box; border-radius: 50%; border: calc(2.31 * var(--mm)) solid #3a3330; padding: 0;
+  background: #3fb070; box-shadow: inset 0 calc(-1.3 * var(--mm)) 0 #25784a; cursor: pointer; transition: transform .07s;
 }
+.wand-btn svg { display: block; pointer-events: none; }
 .wand-btn.is-down { transform: scale(.94); }
 .wand-btn:focus-visible { outline: 3px solid #004591; outline-offset: 3px; }
 
@@ -133,7 +127,7 @@ export const WAND_STYLE = `
 }
 .wand-ping {
   position: absolute; pointer-events: none; border-radius: 50%;
-  right: 4.5%; top: 7%; width: 29%; aspect-ratio: 1;
+  right: 9.4%; top: 5.3%; width: 29%; aspect-ratio: 1;
   animation: ping .55s ease-out forwards;
 }
 
@@ -191,11 +185,11 @@ export function createRenderer(container, opts = {}) {
       <div class="wand-tilt" data-el="tilt">
         <div class="wand-body" data-el="body">
           <div class="wand-case">
-            <div class="wand-mic"></div>
+            ${WAND_ART}
             <div class="wand-speaker"><div class="wand-speaker-dot" data-el="speaker"></div></div>
-            <div class="wand-panel" role="img" aria-label="Wand lights">${'<div class="wand-led"></div>'.repeat(25)}</div>
             <button type="button" class="wand-btn" aria-label="Wand button — tap, or hold for 0.45s"
-                    title="Tap, or hold for 0.45s"></button>
+                    title="Tap, or hold for 0.45s"><svg width="100%" height="100%" viewBox="-8.4 -8.4 16.8 16.8" aria-hidden="true">
+              <path d="M-4.9 -1.4A5.4 5.4 0 0 1 -0.8 -5.2" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg></button>
             <div class="wand-buzz"><span data-el="buzz">≋ BUZZ</span></div>
           </div>
         </div>
@@ -248,7 +242,7 @@ export function createRenderer(container, opts = {}) {
     for (let i = 0; i < 25; i++) {
       const p = list[i] || [0, 0, 0];
       const lit = (p[0] || 0) + (p[1] || 0) + (p[2] || 0) > 0;
-      ledEls[i].style.background = lit ? dutyRgbToCss(p, displayGain) : LED_OFF;
+      ledEls[i].style.fill = lit ? dutyRgbToCss(p, displayGain) : LED_OFF;
     }
   }
 

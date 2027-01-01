@@ -195,6 +195,13 @@ Not tested on hardware.
 - "Click to Add Display" shows the full-color icon display. The Icon Maker's tray label is "My colors".
 - Kept from before: the "teacher hub" wording, where the boards say "Box".
 
+Round 2 (Jan 1, newer simulator boards). Not tested on hardware.
+
+- The wand, icon display and Splats have bold ink outlines, flat shading and solid shadows, as on SimWandDisplay, SimAllWands and SimSplats. The wand has a sky blue border, a green button, and a buzzer that still lights in the note's color. In the all-wands pop-up Wand 1 is sky blue, Wand 2 mint and Wand 3 dark gray.
+- "Click to Add Display" is in grayscale. The "NFC tags" label has three broken rings.
+- While sending, the pop-up says "Sending to devices…" whatever is chosen.
+- Kept from before: light colors come from the running game, and an unlit Splat is gray so that white reads as lit.
+
 ## Baseline (September_2026, e4c994b)
 
 All ChatBroadcast `tools/*.mjs` tests pass except `chat_ui_smoke.mjs`, which is marked out of date in its own header (step 1 fixes it).

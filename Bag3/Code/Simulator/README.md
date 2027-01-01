@@ -286,7 +286,7 @@ the Bag trees, not here, and has been left alone.
   `assets/wand/WandGestures/*.svg` are no longer rendered — an earlier pass
   inlined the SVG and drove its named layers — but are left in place; the
   design system under `docs_and_design/` copies from them.
-- Buzzer and motor state show on the wand itself (the speaker cone takes the
+- Buzzer and motor state show on the wand itself (the buzzer takes the
   note's color and emits a ring per note; the motor raises a "BUZZ" badge and
   a repeating burst of agitrons), not on separate indicator chips. The raw
   Hz / on-off readout lives in the advanced block.

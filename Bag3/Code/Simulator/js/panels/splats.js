@@ -25,7 +25,6 @@ export const SPLAT_STYLE = `
 .splat-toy.lost { opacity: .4; }
 .splat-toy.chirp { animation: splat-chirp .3s ease; }
 @keyframes splat-chirp { 40% { transform: scale(1.12); } }
-.splat-toy .case { fill: #5aaee8; }
 .splat-toy .blob { fill: #d4d7de; }
 @media (prefers-reduced-motion: reduce) {
   .splat-toy { transition: none; }
@@ -172,7 +171,12 @@ export function createSplatToy(splat, { onButton, label = "Splat" }) {
   btn.dataset.splat = splat.mac;
   const clip = `splat-clip-${++toyCount}`;
   btn.innerHTML = `<svg viewBox="0 0 256 254.7" aria-hidden="true">
-      <path class="case" fill-rule="evenodd" d="${CASE}"/>
+      <rect x="-.5" y="5.5" width="257" height="255.7" rx="43.5" fill="#3a3330"/>
+      <rect x="3" y="3" width="250" height="248.7" rx="40" fill="#2f86c4"/>
+      <path d="M43 3H206A36 36 0 0 1 242 39V204A36 36 0 0 1 206 240H43A40 40 0 0 1 3 200V43A40 40 0 0 1 43 3Z" fill="#5aaee8"/>
+      <rect x="3" y="3" width="250" height="248.7" rx="40" fill="none" stroke="#3a3330" stroke-width="7"/>
+      <circle cx="45.6" cy="44.9" r="19.5" stroke="#3a3330" stroke-width="6" style="fill: var(--behind, #eaf2f9)"/>
+      <path d="${BLOB}" transform="translate(5 6)" fill="#2f86c4" stroke="#2f86c4" stroke-width="6" stroke-linejoin="round"/>
       <clipPath id="${clip}"><path d="${BLOB}"/></clipPath>
       <path class="blob" d="${BLOB}"/>
       <defs>
@@ -190,6 +194,7 @@ export function createSplatToy(splat, { onButton, label = "Splat" }) {
         <path class="zone side" d="${BLOB}" fill="url(#${clip}-side)"/>
         <circle class="spin" r="16" style="display:none"/>
       </g>
+      <path d="${BLOB}" fill="none" stroke="#3a3330" stroke-width="6" stroke-linejoin="round"/>
     </svg>`;
   const grad = {
     left: btn.querySelector(`#${clip}-left`),

@@ -1155,7 +1155,7 @@ export class DistributeOverlay {
     this.el("dist-pic").classList.toggle("hidden", !s.running && !finished);
     const noun = deviceNoun(s.running || finished ? this._sentRows() : s.rows);
     this.el("dist-title").textContent = this.view ? "Devices" : s.running
-      ? `Sending to ${noun}…`
+      ? "Sending to devices…"
       : `Send ${this.pretty || "the game"} to ${noun}`;
     this.el("btn-dist-rescan").disabled = s.scanning || s.running;
     const selNoun = deviceNoun(s.rows.filter((r) => r.selected));

@@ -257,10 +257,11 @@ input[type=range] { height: 28px; margin: 0; accent-color: #1b7d6a; }
   padding: 10px 14px; border-radius: 20px; background: #fff; border: 1.5px solid #c9dbea;
 }
 .tray-label {
-  height: 26px; padding: 0 12px; border-radius: 999px; background: #e8f4fd; color: #17527f;
-  display: flex; align-items: center;
+  height: 26px; padding: 0 12px 0 5px; border-radius: 999px; background: #e8f4fd; color: #17527f;
+  display: flex; align-items: center; gap: 7px;
   font: 800 12px/14px 'Nunito', system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase;
 }
+.tray-label svg { flex: none; stroke-linecap: butt; }
 .tray-sep { width: 1.5px; height: 28px; background: #c9dbea; }
 .tag-tile {
   height: 40px; padding: 0 14px; border-radius: 12px; background: #fff; color: #2b2523;
@@ -284,7 +285,7 @@ input[type=range] { height: 28px; margin: 0; accent-color: #1b7d6a; }
 .simple .wand-actions { display: flex; gap: 12px; }
 .simple .sim-foot { display: flex; gap: 10px; }
 .simple .wand-actions:not(:has(> :not([hidden]))) { display: none; }
-.simple .sim-pane-wand { flex: 1 1 100%; align-items: center; gap: 18px; padding: 0; }
+.simple .sim-pane-wand { flex: 1 1 100%; align-items: center; gap: 18px; padding: 3px 0 0; } /* room for the wand's outline */
 .simple .sim-pane-ctrl, .simple .pad-foot { display: none; }
 /* Drawn smaller beside other devices: an icon display, then Splats ("splats"),
    then in the all-wands dialog ("small"). */
@@ -297,15 +298,15 @@ input[type=range] { height: 28px; margin: 0; accent-color: #1b7d6a; }
 
 /* In a card of the all-wands dialog: the boards draw only the wand there, so
    its controls take the wand's width under it. */
-:host([small]:not([advanced])) { --art: 129.8px; }
-:host([small]) .simple .sim-pane-wand { gap: 10px; }
+:host([small]:not([advanced])) { --art: 130.2px; }
+:host([small]) .simple .sim-pane-wand { gap: 10px; padding: 0; }
 :host([small]) .simple .pad-hint, :host([small]) .simple .sim-foot { display: none; }
 :host([small]) .simple :is(.wand-actions, .tag-tray, .zero-state) { width: 0; min-width: 100%; box-sizing: border-box; }
 :host([small]) .simple .wand-actions { gap: 6px; flex-wrap: nowrap; }
 :host([small]) .simple .btn-stack { flex: 1 1 0; width: auto; min-width: 0; height: 40px; border-radius: 12px; gap: 0; font-size: 11px; line-height: 13px; }
 :host([small]) .simple .btn-stack svg { width: 16px; height: 16px; }
 :host([small]) .simple .tag-tray { padding: 8px; gap: 6px; border-radius: 16px; }
-:host([small]) .simple .tray-label { flex: 1 1 100%; justify-content: center; }
+:host([small]) .simple .tray-label { flex: 1 1 100%; justify-content: center; padding: 0 4px; gap: 4px; font-size: 11px; letter-spacing: .02em; white-space: nowrap; }
 :host([small]) .simple .tray-sep { flex: 1 1 100%; width: auto; height: 1.5px; }
 :host([small]) .simple .tag-tile { height: 32px; padding: 0 8px; gap: 5px; font-size: 12px; border-radius: 10px; }
 
@@ -653,7 +654,7 @@ export function createControls(container, handlers = {}) {
     if (!tags.length) return;
     const label = document.createElement("div");
     label.className = "tray-label";
-    label.textContent = "NFC tags";
+    label.innerHTML = `${icon("nfc", 20)}NFC tags`;
     tray.appendChild(label);
     groupTags(tags, groups).forEach((group, i) => {
       if (i > 0) {

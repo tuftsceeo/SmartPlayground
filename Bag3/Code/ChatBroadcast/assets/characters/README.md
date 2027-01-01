@@ -11,7 +11,7 @@ They are decoration: the boards give each one `alt=""`, and the text beside it c
 | `freeze-dance-tags.png` | Four tags in a row: GO, FREEZE, DANCE, RESET | 520 x 188 | Make tags: which tags | 249 x 90 |
 | `game-cards-and-open-box.png` | Four loose game cards beside an open, empty box | 524 x 295 | Unsaved changes | 231 x 130 |
 | `icon-display-gray.png` | Gray icon display showing a pixel animal face | 366 x 571 | not used on a board | - |
-| `icon-display-full-color.png` | White and green icon display with a smiling pixel face | 254 x 382 | Simulator: paused | 102 x 153 |
+| `icon-display-full-color.png` | White and green icon display with a smiling pixel face | 254 x 382 | Simulator: paused, shown in grayscale | 102 x 153 |
 | `icon-display-unlocking-door.png` | Smiling icon display beside a doorway with a glowing padlock | 486 x 344 | Welcome! (magic code) | 226 x 160 |
 | `teacher-hub-broadcasting.png` | Laughing teacher hub with signal rings and pixel icons around it | 680 x 516 | Send: sending | 216 x 164 |
 | `teacher-hub-plugged-into-laptop.png` | Smiling teacher hub with its USB cable plugged into a laptop | 760 x 406 | What did you plug in? | 360 x 192 |

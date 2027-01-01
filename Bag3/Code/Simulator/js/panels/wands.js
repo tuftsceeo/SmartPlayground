@@ -38,7 +38,7 @@ import { attachWand } from "../pyboot.js";
 export const MAX_WANDS = 4;
 
 /** Frame colors of Wand 1, Wand 2, ... in the dialog. */
-const FRAMES = ["#4fd4ba", "#5aaee8", "#5f5753", "#ff9cc6"];
+const FRAMES = ["#5aaee8", "#4fd4ba", "#5f5753", "#ff9cc6"];
 
 /** The other wands' MACs follow the room's wand (…:0a:01), so it leads a tie. */
 function otherMac(i) {
@@ -63,7 +63,7 @@ export const WANDS_STYLE = `
 
 dialog.all-wands { position: fixed; inset: 30px; width: auto; height: auto; max-width: none; max-height: none;
   margin: 0; padding: 28px 32px; box-sizing: border-box; border: 2px solid #3a3330; border-radius: 34px;
-  background: #f3f8fc; color: #2b2523; font-family: 'Nunito', system-ui, sans-serif; box-shadow: 0 8px 0 #3a3330; }
+  background: #f3f8fc; --behind: #f3f8fc; color: #2b2523; font-family: 'Nunito', system-ui, sans-serif; box-shadow: 0 8px 0 #3a3330; }
 dialog.all-wands[open] { display: flex; flex-direction: column; gap: 22px; }
 dialog.all-wands::backdrop { background: rgba(29,27,32,.42); }
 /* The x stays at the top right when the rest wraps. */

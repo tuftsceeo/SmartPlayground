@@ -77,34 +77,25 @@ export const DISPLAY_STYLE = `
 /* The displays stand in the wand's row of devices, wrapping with it. */
 .display-shelf { display: contents; }
 .display-dev { isolation: isolate; display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 100%; }
-.display-body { --u: 1px; position: relative; flex: none; width: calc(242 * var(--u)); height: calc(324 * var(--u)); max-width: 100%;
-  margin-top: calc(20 * var(--u)); padding: calc(23 * var(--u)) calc(18 * var(--u)) 0; box-sizing: border-box;
-  border-radius: calc(68 * var(--u)); background: #fff; border: 3px solid #c9dbea; box-shadow: 0 12px 14px rgba(43,37,35,.12); }
-/* The hanging loops, behind the body. */
-.display-lug { position: absolute; z-index: -1; top: calc(-30 * var(--u)); left: calc(19 * var(--u)); width: calc(48 * var(--u)); height: calc(48 * var(--u));
-  border-radius: 50%; background: #4fd4ba; display: flex; align-items: center; justify-content: center; }
-.display-lug + .display-lug { left: auto; right: calc(19 * var(--u)); }
-.display-lug::before { content: ""; width: calc(11 * var(--u)); height: calc(11 * var(--u)); border-radius: 50%; background: #eaf2f9;
-  border: calc(5 * var(--u)) solid #3bb39c; }
-.display-screen { overflow: hidden; border-radius: 4px; background: #1d1b20; }
-.display-screen canvas { display: block; }
-.display-knob { position: absolute; left: calc(34 * var(--u)); top: calc(248 * var(--u)); width: calc(42 * var(--u)); height: calc(42 * var(--u));
-  border-radius: 50%; background: #4fd4ba; display: flex; align-items: center; justify-content: center; }
-.display-knob::before { content: ""; width: calc(14 * var(--u)); height: calc(14 * var(--u)); border-radius: 50%; background: #3fb070;
-  border: calc(5 * var(--u)) solid #2b2523; }
-.display-speaker { position: absolute; left: calc(130 * var(--u)); top: calc(233 * var(--u)); width: calc(72 * var(--u)); height: calc(72 * var(--u)); }
-.display-dev .rm { position: absolute; z-index: 2; right: -18px; top: -14px; width: 40px; height: 40px;
+/* Drawn at 242x352; everything in it scales with its width. */
+.display-body { position: relative; flex: none; width: 242px; aspect-ratio: 242 / 352; max-width: 100%; }
+.display-art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 4px 0 #3a3330); }
+.display-screen { position: absolute; left: 10.74%; top: 16.76%; width: 78.51%; }
+.display-screen canvas { display: block; width: 100%; }
+.display-dev .rm { position: absolute; z-index: 2; right: -22px; top: 8px; width: 40px; height: 40px;
   border: 2px solid #3a3330; color: #2b2523; }
 .display-status { max-width: 242px; font: 400 16px/20px 'Patrick Hand', 'Nunito', system-ui, sans-serif; color: #5f5753; text-align: center; }
 .display-status:empty { display: none; }
-.display-dev.small .display-body { --u: .7355px; padding-inline: 12px; }
+.display-dev.small .display-body { width: 178px; }
+.aw-grid .display-dev .display-body { width: 150px; }
+:is(.display-dev.small, .aw-grid .display-dev) .rm { right: -12px; }
 .display-dev.min .display-body, .display-dev.min .display-status { display: none; }
 .add-display { flex: none; box-sizing: border-box; width: 236px; height: 236px; padding: 0; border-radius: 34px;
   background: #fff; border: 3px dashed #c9dbea; color: #5aaee8; cursor: pointer;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
   font: 600 52px/1 'Fredoka', 'Nunito', system-ui, sans-serif; transition: transform .3s cubic-bezier(.3,1.7,.5,1); }
 .add-display b { font: 800 15px/18px 'Nunito', system-ui, sans-serif; color: #2b2523; }
-.add-display img { display: none; width: 102px; height: 153px; object-fit: contain; }
+.add-display img { display: none; width: 102px; height: 153px; object-fit: contain; filter: grayscale(1); }
 .add-display:hover { transform: translateY(-2px); }
 .add-display:focus-visible { outline: 3px solid #004591; outline-offset: 3px; }
 .add-display[hidden] { display: none; }
@@ -136,19 +127,36 @@ function ledScreenRgb(duty) {
   });
 }
 
-/** 16x16 flat square cells of `cell` px with gaps on the dark screen, colored
- * as the icon editor shows them; unlit cells stay visible. */
-function drawSquares(canvas, pixels, cell) {
-  const gap = 2, margin = cell > 7 ? 5 : 3, sharp = 2;
-  const size = W * (cell + gap) - gap + 2 * margin;
-  canvas.width = canvas.height = size * sharp;
-  canvas.style.width = canvas.style.height = `${size}px`;
+/** The display's front (the CAD outline, 200 units wide): ears with their
+ * holes, flat-shaded body, screen frame, NFC rings and button. */
+const ear = (x) => `<circle cx="${x}" cy="20" r="18.2" fill="#4fd4ba" stroke="#3a3330" stroke-width="3.6"/>
+      <path d="M${x + 9} 6.5A16.4 16.4 0 0 1 ${x + 9} 33.7A20 20 0 0 0 ${x + 9} 6.5Z" fill="#2fb39a"/>
+      <circle cx="${x}" cy="20" r="6.2" stroke="#3a3330" stroke-width="3.2" style="fill: var(--behind, #eaf2f9)"/>`;
+const DISPLAY_ART = `<svg class="display-art" viewBox="0 0 200 290.9" aria-hidden="true">
+      ${ear(38)}${ear(162)}
+      <rect x="1.8" y="24.4" width="196.4" height="264.4" rx="54.2" fill="#c9dbea"/>
+      <path d="M56 26H144A48 54 0 0 1 190 80V226A50 54 0 0 1 140 281H56A54 54 0 0 1 3 228V80A54 54 0 0 1 56 26Z" fill="#fff"/>
+      <rect x="1.8" y="24.4" width="196.4" height="264.4" rx="54.2" fill="none" stroke="#3a3330" stroke-width="3.6"/>
+      <rect x="14.9" y="42.4" width="170.2" height="170.2" rx="9" fill="#1d1b20"/>
+      <path d="M158.1 267.8A27.5 27.5 0 0 1 121.9 267.8M119.3 265.2A27.5 27.5 0 0 1 119.3 229.0M121.9 226.4A27.5 27.5 0 0 1 158.1 226.4M160.7 229.0A27.5 27.5 0 0 1 160.7 265.2M153.8 263.6A21.5 21.5 0 0 1 126.2 263.6M123.5 260.9A21.5 21.5 0 0 1 123.5 233.3M126.2 230.6A21.5 21.5 0 0 1 153.8 230.6M156.5 233.3A21.5 21.5 0 0 1 156.5 260.9M149.5 259.3A15.5 15.5 0 0 1 130.5 259.3M127.8 256.6A15.5 15.5 0 0 1 127.8 237.6M130.5 234.9A15.5 15.5 0 0 1 149.5 234.9M152.2 237.6A15.5 15.5 0 0 1 152.2 256.6" fill="none" stroke="#3a3330" stroke-width="3.8"/>
+      <circle cx="48" cy="247.1" r="17.5" fill="#4fd4ba" stroke="#3a3330" stroke-width="3.6"/>
+      <circle cx="48" cy="249" r="9.4" fill="#25784a" stroke="#3a3330" stroke-width="3.2"/>
+      <circle cx="48" cy="246.4" r="8.4" fill="#3fb070" stroke="#3a3330" stroke-width="2.4"/>
+      <path d="M43.6 245.2A5 5 0 0 1 47.4 241.8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+    </svg>`;
+
+/** 16x16 flat square cells on the dark screen, colored as the icon editor
+ * shows them; unlit cells stay visible. Drawn 190 wide (10px cells, 2px
+ * gaps) and scaled to `size` px. */
+function drawSquares(canvas, pixels, size) {
+  const sharp = 2;
+  canvas.width = canvas.height = Math.round(size * sharp);
   const ctx = canvas.getContext("2d");
-  ctx.scale(sharp, sharp);
+  ctx.scale(canvas.width / 190, canvas.width / 190);
   pixels.forEach((px, i) => {
     ctx.fillStyle = px.some(Boolean) ? `rgb(${ledScreenRgb(px).join(",")})` : "#2a272f";
     ctx.beginPath();
-    ctx.roundRect(margin + (i % W) * (cell + gap), margin + Math.floor(i / W) * (cell + gap), cell, cell, 2);
+    ctx.roundRect((i % W) * 12, Math.floor(i / W) * 12, 10, 10, 2);
     ctx.fill();
   });
 }
@@ -159,14 +167,8 @@ export function createDisplayDevice({ bus, clock, mac, onLive }) {
   el.dataset.mac = mac;
   const body = document.createElement("div");
   body.className = "display-body";
-  body.innerHTML = `<span class="display-lug"></span><span class="display-lug"></span>
-    <div class="display-screen" role="img" aria-label="Icon display"><canvas data-el="display-canvas"></canvas></div>
-    <span class="display-knob"></span>
-    <svg class="display-speaker" viewBox="0 0 72 72" fill="none" stroke="#ff9a55" stroke-width="3.4" stroke-linecap="round" aria-hidden="true">
-      <path d="M57.0 61.8A33.2 33.2 0 0 1 15.0 61.8M10.2 57.0A33.2 33.2 0 0 1 10.2 15.0M15.0 10.2A33.2 33.2 0 0 1 57.0 10.2M61.8 15.0A33.2 33.2 0 0 1 61.8 57.0"/>
-      <path d="M51.8 56.6A26 26 0 0 1 20.2 56.6M15.4 51.8A26 26 0 0 1 15.4 20.2M20.2 15.4A26 26 0 0 1 51.8 15.4M56.6 20.2A26 26 0 0 1 56.6 51.8"/>
-      <path d="M46.6 51.4A18.7 18.7 0 0 1 25.4 51.4M20.6 46.6A18.7 18.7 0 0 1 20.6 25.4M25.4 20.6A18.7 18.7 0 0 1 46.6 20.6M51.4 25.4A18.7 18.7 0 0 1 51.4 46.6"/>
-    </svg>`;
+  body.innerHTML = `${DISPLAY_ART}
+    <div class="display-screen" role="img" aria-label="Icon display"><canvas data-el="display-canvas"></canvas></div>`;
   const canvas = body.querySelector("canvas");
   const statusEl = document.createElement("div");
   statusEl.className = "display-status";
@@ -188,7 +190,7 @@ export function createDisplayDevice({ bus, clock, mac, onLive }) {
   }
 
   function draw() {
-    drawSquares(canvas, pixels, small ? 7 : 10);
+    drawSquares(canvas, pixels, small ? 140 : 190);
   }
   draw();
 
