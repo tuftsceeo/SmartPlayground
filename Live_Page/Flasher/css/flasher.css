@@ -104,7 +104,7 @@ h2 { font: 600 22px/26px var(--display); }
   height: 48px; padding: 0 22px; border-radius: 999px; display: flex; align-items: center; gap: 8px;
   font: 800 15px/18px var(--body); white-space: nowrap;
 }
-.btn-connect { background: var(--sky); border: 2px solid var(--outline); box-shadow: 0 4px 0 var(--outline); color: #fff; }
+.btn-connect { background: var(--sky); border: 2px solid var(--outline); box-shadow: 0 4px 0 var(--outline); color: var(--ink); }
 .btn-plain { background: #fff; border: 2px solid var(--border); color: var(--ink); }
 .btn-connect:disabled, .btn-plain:disabled {
   padding: 0 20px; background: var(--page-app); border: 1.5px dashed var(--border); box-shadow: none; color: var(--ink-soft);
