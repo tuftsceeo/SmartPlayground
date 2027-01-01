@@ -1,6 +1,6 @@
 /**
  * Wand renderer — builds the wand in CSS/DOM as the design boards draw it: a
- * white face in a mint frame, carrying a mic dot, the speaker, a dark 5x5 LED
+ * white face in a mint frame, carrying a mic dot, the small button, a dark 5x5 LED
  * panel and the round button, with a "BUZZ" badge for the vibration motor.
  *
  * Incoming LED bytes are the wand's actual NeoPixel duty cycle — leds.py
@@ -60,29 +60,30 @@ export const WAND_STYLE = `
 .wand-body { position: relative; pointer-events: auto; }
 
 /* ── Case ─────────────────────────────────────────────────────────────
-   Drawn at 236x388 and scaled by --u, one drawn pixel, with every size
-   rounded down to whole pixels as the boards are. --art is the case's width
-   (js/controls.js sets it for each layout); --wand-frame its frame color. */
+   Drawn at 194x388, from the 41x82 mm CAD, and scaled by --u, one drawn
+   pixel, with every size rounded down to whole pixels as the boards are.
+   --art sets the scale, 236px being full size (js/controls.js sets it for
+   each layout); --wand-frame is the frame color. */
 .wand-case {
   --u: calc(var(--art, 236px) / 236);
   position: relative; box-sizing: border-box;
-  width: round(down, calc(236.05 * var(--u)), 1px);
-  height: round(down, calc(388.05 * var(--u)), 1px);
-  padding-top: round(down, calc(58.05 * var(--u)), 1px);
+  --w: round(down, calc(194.05 * var(--u)), 1px);
+  width: var(--w); height: calc(2 * var(--w));
+  padding-top: round(down, calc(75.05 * var(--u)), 1px);
   border: round(down, calc(10.05 * var(--u)), 1px) solid var(--wand-frame, #4fd4ba);
-  border-radius: round(down, calc(36.05 * var(--u)), 1px);
+  border-radius: round(down, calc(20.05 * var(--u)), 1px);
   background: #fff; box-shadow: 0 12px 14px rgba(43,37,35,.12);
   display: flex; flex-direction: column; align-items: center;
-  gap: round(down, calc(34.05 * var(--u)), 1px);
+  gap: round(down, calc(26.05 * var(--u)), 1px);
 }
 .wand-mic {
   position: absolute; border-radius: 50%; background: #2b2523;
-  left: round(down, calc(20.05 * var(--u)), 1px); top: round(down, calc(20.05 * var(--u)), 1px);
+  left: round(down, calc(79.05 * var(--u)), 1px); top: round(down, calc(36.05 * var(--u)), 1px);
   width: max(6px, round(down, calc(10.05 * var(--u)), 1px)); aspect-ratio: 1;
 }
 .wand-speaker {
   position: absolute; border-radius: 50%; background: #2b2523;
-  right: round(down, calc(16.05 * var(--u)), 1px); top: round(down, calc(14.05 * var(--u)), 1px);
+  right: round(down, calc(10.05 * var(--u)), 1px); top: round(down, calc(28.05 * var(--u)), 1px);
   width: round(down, calc(34.05 * var(--u)), 1px); aspect-ratio: 1;
   box-shadow: 0 0 0 round(down, calc(4.05 * var(--u)), 1px) #e8f4fd;
   display: flex; align-items: center; justify-content: center;
@@ -96,13 +97,13 @@ export const WAND_STYLE = `
 }
 .wand-panel {
   flex: none; display: grid; background: #1d1b20;
-  grid-template-columns: repeat(5, round(down, calc(24.05 * var(--u)), 1px));
-  gap: round(down, calc(6.05 * var(--u)), 1px);
-  padding: round(down, calc(12.05 * var(--u)), 1px);
-  border-radius: round(down, calc(18.05 * var(--u)), 1px);
+  grid-template-columns: repeat(5, round(down, calc(20.05 * var(--u)), 1px));
+  gap: round(down, calc(5.05 * var(--u)), 1px);
+  padding: round(down, calc(8.05 * var(--u)), 1px);
+  border-radius: round(down, calc(14.05 * var(--u)), 1px);
 }
 .wand-led {
-  aspect-ratio: 1; border-radius: round(down, calc(4.05 * var(--u)), 1px);
+  aspect-ratio: 1; border-radius: round(down, calc(3.05 * var(--u)), 1px);
   transition: background .1s; background: ${LED_OFF};
 }
 .wand-btn {
@@ -132,7 +133,7 @@ export const WAND_STYLE = `
 }
 .wand-ping {
   position: absolute; pointer-events: none; border-radius: 50%;
-  right: 2%; top: 3%; width: 29%; aspect-ratio: 1;
+  right: 4.5%; top: 7%; width: 29%; aspect-ratio: 1;
   animation: ping .55s ease-out forwards;
 }
 

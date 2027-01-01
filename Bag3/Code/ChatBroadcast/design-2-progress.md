@@ -186,6 +186,15 @@ Step 12, full check (nothing published):
 - Not fixed: the "All done" screen in Make tags is never reached (question 16). The Icon Maker's own page at 390 px has covered buttons, and in Advanced a tiny grid (question 17).
 - Not checked: real hardware, sending to a hub without JSON upload, Chrome's own replug event, and the starting and failed texts on a simulated display or Splat.
 
+### Board feedback of Dec 31 (branch `claude/board-feedback`)
+
+Not tested on hardware.
+
+- Home shows one picture (`teacher-hub-sending-to-devices.png`) in place of the scene drawn in CSS, and its tagline is Nunito bold. "Send to devices" uses the same picture while sending.
+- The simulated wand is exactly twice as tall as wide, from the 41 x 82 mm CAD. The simulated icon display follows the 200 x 268 mm front. Both are in the shared `Simulator/`, so TeacherApp gets them too.
+- "Click to Add Display" shows the full-color icon display. The Icon Maker's tray label is "My colors".
+- Kept from before: the "teacher hub" wording, where the boards say "Box".
+
 ## Baseline (September_2026, e4c994b)
 
 All ChatBroadcast `tools/*.mjs` tests pass except `chat_ui_smoke.mjs`, which is marked out of date in its own header (step 1 fixes it).

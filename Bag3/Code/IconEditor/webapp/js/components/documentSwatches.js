@@ -107,7 +107,7 @@ function createCrayonTray(state, { onPick, onAddColor }) {
   const el = document.createElement("div");
   el.className = "crayon-tray";
   el.setAttribute("role", "group");
-  el.setAttribute("aria-label", "Palette: box of crayons");
+  el.setAttribute("aria-label", "My colors");
   const own = state.mode ? collectDocumentColors(state.decisions, doc.overlay, state.intensity, state.customPaletteColors) : [];
   const colors = fillCrayonBox(own, state.intensity);
   const labels = crayonLabels(colors, state.intensity);
@@ -127,7 +127,7 @@ function createCrayonTray(state, { onPick, onAddColor }) {
         <i data-lucide="plus" class="w-4 h-4" stroke-width="2.5"></i>
       </button>
     </div>
-    <div class="crayon-tray-front" aria-hidden="true"><span>My crayons</span></div>
+    <div class="crayon-tray-front" aria-hidden="true"><span>My colors</span></div>
   `;
 
   el.querySelectorAll("[data-swatch]").forEach((btn) => {

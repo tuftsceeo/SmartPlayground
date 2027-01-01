@@ -71,39 +71,40 @@ function simUrl(rel) {
   return new URL(`../../${rel}`, import.meta.url).href;
 }
 
-const PAUSED_PICTURE = new URL("../../../ChatBroadcast/assets/characters/icon-display-gray.png", import.meta.url).href;
+const PAUSED_PICTURE = new URL("../../../ChatBroadcast/assets/characters/icon-display-full-color.png", import.meta.url).href;
 
 export const DISPLAY_STYLE = `
 /* The displays stand in the wand's row of devices, wrapping with it. */
 .display-shelf { display: contents; }
 .display-dev { isolation: isolate; display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 100%; }
-.display-body { position: relative; width: 242px; max-width: 100%; box-sizing: border-box; padding: 22px 22px 70px;
-  border-radius: 30px; background: #fff; border: 3px solid #c9dbea; box-shadow: 0 12px 14px rgba(43,37,35,.12); }
-.display-lug { position: absolute; z-index: -1; top: -26px; left: 34px; width: 54px; height: 44px; box-sizing: border-box;
-  border-radius: 27px 27px 8px 8px; background: #4fd4ba; display: flex; justify-content: center; padding-top: 12px; }
-.display-lug + .display-lug { left: auto; right: 34px; }
-.display-lug::before { content: ""; width: 18px; height: 18px; border-radius: 50%; background: #e6f8f4; }
-.display-screen { height: 198px; overflow: hidden; border-radius: 14px; background: #1d1b20; }
+.display-body { --u: 1px; position: relative; flex: none; width: calc(242 * var(--u)); height: calc(324 * var(--u)); max-width: 100%;
+  margin-top: calc(20 * var(--u)); padding: calc(23 * var(--u)) calc(18 * var(--u)) 0; box-sizing: border-box;
+  border-radius: calc(68 * var(--u)); background: #fff; border: 3px solid #c9dbea; box-shadow: 0 12px 14px rgba(43,37,35,.12); }
+/* The hanging loops, behind the body. */
+.display-lug { position: absolute; z-index: -1; top: calc(-30 * var(--u)); left: calc(19 * var(--u)); width: calc(48 * var(--u)); height: calc(48 * var(--u));
+  border-radius: 50%; background: #4fd4ba; display: flex; align-items: center; justify-content: center; }
+.display-lug + .display-lug { left: auto; right: calc(19 * var(--u)); }
+.display-lug::before { content: ""; width: calc(11 * var(--u)); height: calc(11 * var(--u)); border-radius: 50%; background: #eaf2f9;
+  border: calc(5 * var(--u)) solid #3bb39c; }
+.display-screen { overflow: hidden; border-radius: 4px; background: #1d1b20; }
 .display-screen canvas { display: block; }
-.display-ring { position: absolute; left: 28px; bottom: 16px; width: 40px; height: 40px; box-sizing: border-box;
-  border-radius: 50%; border: 5px solid #ff9a55; box-shadow: inset 0 0 0 5px #fff, inset 0 0 0 9px #ff9a55; }
-.display-knob { position: absolute; right: 30px; bottom: 22px; width: 26px; height: 26px; border-radius: 50%;
-  background: #4fd4ba; box-shadow: 0 3px 0 #1b7d6a; }
-.display-dev .rm { position: absolute; right: -14px; top: -14px; width: 40px; height: 40px;
+.display-knob { position: absolute; left: calc(34 * var(--u)); top: calc(248 * var(--u)); width: calc(42 * var(--u)); height: calc(42 * var(--u));
+  border-radius: 50%; background: #4fd4ba; display: flex; align-items: center; justify-content: center; }
+.display-knob::before { content: ""; width: calc(14 * var(--u)); height: calc(14 * var(--u)); border-radius: 50%; background: #3fb070;
+  border: calc(5 * var(--u)) solid #2b2523; }
+.display-speaker { position: absolute; left: calc(130 * var(--u)); top: calc(233 * var(--u)); width: calc(72 * var(--u)); height: calc(72 * var(--u)); }
+.display-dev .rm { position: absolute; z-index: 2; right: -18px; top: -14px; width: 40px; height: 40px;
   border: 2px solid #3a3330; color: #2b2523; }
 .display-status { max-width: 242px; font: 400 16px/20px 'Patrick Hand', 'Nunito', system-ui, sans-serif; color: #5f5753; text-align: center; }
 .display-status:empty { display: none; }
-.display-dev.small .display-body { width: 178px; }
-.display-dev.small .display-screen { height: 134px; }
-.display-dev.small .display-lug { left: 18px; }
-.display-dev.small .display-lug + .display-lug { left: auto; right: 18px; }
+.display-dev.small .display-body { --u: .7355px; padding-inline: 12px; }
 .display-dev.min .display-body, .display-dev.min .display-status { display: none; }
 .add-display { flex: none; box-sizing: border-box; width: 236px; height: 236px; padding: 0; border-radius: 34px;
   background: #fff; border: 3px dashed #c9dbea; color: #5aaee8; cursor: pointer;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
   font: 600 52px/1 'Fredoka', 'Nunito', system-ui, sans-serif; transition: transform .3s cubic-bezier(.3,1.7,.5,1); }
 .add-display b { font: 800 15px/18px 'Nunito', system-ui, sans-serif; color: #2b2523; }
-.add-display img { display: none; width: 96px; height: 150px; object-fit: contain; }
+.add-display img { display: none; width: 102px; height: 153px; object-fit: contain; }
 .add-display:hover { transform: translateY(-2px); }
 .add-display:focus-visible { outline: 3px solid #004591; outline-offset: 3px; }
 .add-display[hidden] { display: none; }
@@ -138,7 +139,7 @@ function ledScreenRgb(duty) {
 /** 16x16 flat square cells of `cell` px with gaps on the dark screen, colored
  * as the icon editor shows them; unlit cells stay visible. */
 function drawSquares(canvas, pixels, cell) {
-  const gap = 2, margin = 12, sharp = 2;
+  const gap = 2, margin = cell > 7 ? 5 : 3, sharp = 2;
   const size = W * (cell + gap) - gap + 2 * margin;
   canvas.width = canvas.height = size * sharp;
   canvas.style.width = canvas.style.height = `${size}px`;
@@ -147,7 +148,7 @@ function drawSquares(canvas, pixels, cell) {
   pixels.forEach((px, i) => {
     ctx.fillStyle = px.some(Boolean) ? `rgb(${ledScreenRgb(px).join(",")})` : "#2a272f";
     ctx.beginPath();
-    ctx.roundRect(margin + (i % W) * (cell + gap), margin + Math.floor(i / W) * (cell + gap), cell, cell, cell > 6 ? 2 : 1);
+    ctx.roundRect(margin + (i % W) * (cell + gap), margin + Math.floor(i / W) * (cell + gap), cell, cell, 2);
     ctx.fill();
   });
 }
@@ -160,7 +161,12 @@ export function createDisplayDevice({ bus, clock, mac, onLive }) {
   body.className = "display-body";
   body.innerHTML = `<span class="display-lug"></span><span class="display-lug"></span>
     <div class="display-screen" role="img" aria-label="Icon display"><canvas data-el="display-canvas"></canvas></div>
-    <span class="display-ring"></span><span class="display-knob"></span>`;
+    <span class="display-knob"></span>
+    <svg class="display-speaker" viewBox="0 0 72 72" fill="none" stroke="#ff9a55" stroke-width="3.4" stroke-linecap="round" aria-hidden="true">
+      <path d="M57.0 61.8A33.2 33.2 0 0 1 15.0 61.8M10.2 57.0A33.2 33.2 0 0 1 10.2 15.0M15.0 10.2A33.2 33.2 0 0 1 57.0 10.2M61.8 15.0A33.2 33.2 0 0 1 61.8 57.0"/>
+      <path d="M51.8 56.6A26 26 0 0 1 20.2 56.6M15.4 51.8A26 26 0 0 1 15.4 20.2M20.2 15.4A26 26 0 0 1 51.8 15.4M56.6 20.2A26 26 0 0 1 56.6 51.8"/>
+      <path d="M46.6 51.4A18.7 18.7 0 0 1 25.4 51.4M20.6 46.6A18.7 18.7 0 0 1 20.6 25.4M25.4 20.6A18.7 18.7 0 0 1 46.6 20.6M51.4 25.4A18.7 18.7 0 0 1 51.4 46.6"/>
+    </svg>`;
   const canvas = body.querySelector("canvas");
   const statusEl = document.createElement("div");
   statusEl.className = "display-status";
@@ -182,7 +188,7 @@ export function createDisplayDevice({ bus, clock, mac, onLive }) {
   }
 
   function draw() {
-    drawSquares(canvas, pixels, small ? 5 : 9);
+    drawSquares(canvas, pixels, small ? 7 : 10);
   }
   draw();
 
