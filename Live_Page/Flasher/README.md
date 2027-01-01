@@ -114,6 +114,13 @@ Edit `js/devices.js` → `VERSIONS`:
    Use `jsManifest` (a firmware `manifest.js`) or `repoManifest` (a JSON list) instead of
    `manifest` when the firmware already keeps a file list. `reset: "rts"` replaces the Ctrl-D
    soft reset with an RTS pulse; `afterUploadNote` is appended to the success message.
+   `icon` is a key in `js/icons.js`; an unknown name shows a plain chip.
+
+## Look
+
+`css/flasher.css` holds all styles (Smart Playground 2.0 boards). Status messages keep their
+leading ✅ ⏳ ⚠ ❌ in the code; `paintStatus` in `js/app.js` draws it as an icon in a mint, blue or
+orange box.
 
 ## Hub board variants
 
