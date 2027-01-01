@@ -37,6 +37,7 @@ export class SerialEngine {
   constructor({ log = () => {} } = {}) {
     this.log = log;
     this.serialPort = null;
+    this.connected = false; // serialPort stays set after an unplug or a failed connect
     this.serialWriter = null;
     this.serialReader = null;
     this.readBuf = "";
@@ -45,7 +46,7 @@ export class SerialEngine {
   }
 
   isConnected() {
-    return !!this.serialPort;
+    return this.connected;
   }
 
   setOnDisconnect(fn) {
@@ -149,6 +150,7 @@ export class SerialEngine {
   }
 
   async connect(baudRate) {
+    this.connected = false;
     if (!("serial" in navigator)) {
       throw new Error("Web Serial not supported. Use Chrome or Edge.");
     }
@@ -206,14 +208,18 @@ export class SerialEngine {
     }
     this.flushBuf();
 
-    this.serialPort.addEventListener("disconnect", () => {
+    const port = this.serialPort;
+    port.addEventListener("disconnect", () => {
+      if (port === this.serialPort) this.connected = false;
       this._onDisconnect?.();
     });
+    this.connected = true;
 
     this.log(`Connected at ${baudRate} baud.`, "dim");
   }
 
   async disconnect() {
+    this.connected = false;
     this.readWaiters.forEach((w) => {
       clearTimeout(w.timer);
       w.resolve("");
