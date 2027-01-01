@@ -2058,6 +2058,7 @@ body:has(#code-drawer:not(.hidden)) #serial-log-panel { max-height: 40vh; }
 @media (max-width: 520px) {
     .splash-title { font: var(--text-display); }
     .splash-actions { grid-template-columns: minmax(0, 1fr); }
+    .dist-head { flex-wrap: wrap; } /* the title goes under the picture */
 }
 
 
