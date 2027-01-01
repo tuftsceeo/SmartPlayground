@@ -2,6 +2,8 @@
 
 **Status: tested on the Dial, 21 rounds, both wands and the stand-in display. Every wand got every game. The display missed icons in 3 of the 9 rounds with the biggest game. The Dial went back to normal by itself every time. Its old files and games are back, and match the saved copy exactly.** Branch `claude/dial-send-mode`, from `1c776cf5`. Raw logs: [2027-01-01-dial-send-mode-logs](2027-01-01-dial-send-mode-logs/), with device addresses replaced by names.
 
+**Second test, with the display fix: 20 of 20 rounds passed** (10 normal, 10 biggest). See "Second test" below.
+
 **Main finding: the restart is not the exception.** The limit triggered in 21 of 21 first sends after an upload, so as built every such send restarts. With the limit off, the radio really refused in 9 of 12.
 
 How it works: "Backup send" in [the Dial's README](../../TeacherTools/BroadcastDial/README.md).
@@ -116,9 +118,48 @@ What the Dial's logs show in all three rounds:
 
 So the lost list explains all three. It is an inference: the Dial does not log list requests and there is no display log, so the logs can't show whether the question or the answer was lost. In round 20 the display had fetched icons 02 to 16 in an earlier fetch, so it may have all 16.
 
-**Fix (`c73f798c`, with the 10 s stop corrected in the next commit to that file; off-device tests only, not run on a display yet):** the display asks up to 3 times for each page of names, then goes over what is still missing up to 2 more times. It stops once 10 s pass with no answer from the Dial (the longest pause it recovered from in these rounds was 5.4 s), and prints `icons missing: ...`. The messages are the same as before, so it works with a Dial on the old files. Test: `Stations/IconDisplay/tests/test_icon_retry.py`, 15 cases, each against the new and the old Dial sender. The wand and the other copies of `espnow_code.py` are unchanged.
+**Fix (`c73f798c`, with the 10 s stop corrected in `4a263959`):** the display asks up to 3 times for each page of names, then goes over what is still missing up to 2 more times. It stops once 10 s pass with no answer from the Dial (the longest pause it recovered from in these rounds was 5.4 s), and prints `icons missing: ...`. The messages are the same as before, so it works with a Dial on the old files. Test: `Stations/IconDisplay/tests/test_icon_retry.py`, 15 cases, each against the new and the old Dial sender. The wand and the other copies of `espnow_code.py` are unchanged.
 
 Twice the Dial's screen library printed `RuntimeError: schedule queue full`. The Dial went on. Not seen in the restarts on the old files.
+
+## Second test: 20 first sends with the display fix
+Same Dial, wands and display, on Jan 1. The Dial had this branch's normal build, without the test readings. The display had the new `lib/espnow_code.py` and nothing else. Each round: restart the Dial, upload, send. Raw logs: [second_test](2027-01-01-dial-send-mode-logs/second_test/) (`usb1` is the display, `usb2` a wand).
+
+| Game | Passed | Send: middle / slowest | Both wands done: middle / slowest | With upload: middle / slowest |
+|---|---|---|---|---|
+| Normal | 10 of 10 | 12.5 / 17.1 | 10.7 / 11.4 | 19.6 / 25.3 |
+| Biggest | 10 of 10 | 40.3 / 41.7 | 13.0 / 15.1 | 71.5 / 74.8 |
+
+- **The Dial restarted into send mode in all 20,** each time because the radio's block was already used. No refusals. Back to normal 8.6 to 8.9 s after the send (middle), 9.6 at most.
+- **The display lost the list of icon names in 2 of the 10 biggest rounds** (7 and 15). It asked again once, and got all 16 icons. The old display code would have stopped at 3 icons in both.
+- In 3 normal rounds (4, 10 and 18) one icon needed a second request. The old code did that too.
+- No icon stayed missing, so the later passes and the 10 s stop were not used on the device. Only the off-device tests cover them.
+- With the old code the display missed icons in 3 of 9 biggest rounds, now in 0 of 10. That is a good sign, not a guarantee.
+- **One attempt is not counted.** The laptop's lid was closed for 36 s before round 11 had uploaded anything, and the laptop slept. The Dial kept running.
+- **The display's storage was full before the test** (0 KB free of 2,048). To install safely I removed my own test files from it first (21 files: 16 copies of one test icon, 4 backups of old test games and one test game), which left 8 KB free during the rounds. They are back. This is not the cause of the 3 earlier failures: a full display removes the game, and there it kept it. See `known_issues/2026-11-16-icon-store-full.md`.
+
+| | Game | Wand 1 | Wand 2 | Display | Upload s | Send s | Pass |
+|---|---|---|---|---|---|---|---|
+| 1 | big | 12.5 | 13.9 | 29.8 | 31.8 | 29.8 | yes |
+| 2 | normal | 8.6 | 10.7 | 15.5 | 8.0 | 15.5 | yes |
+| 3 | big | 7.4 | 12.6 | 38.6 | 31.4 | 38.6 | yes |
+| 4 | normal | 9.1 | 11.4 | 17.1 | 8.2 | 17.1 | yes |
+| 5 | big | 9.5 | 12.6 | 34.7 | 30.9 | 34.7 | yes |
+| 6 | normal | 8.4 | 11.2 | 13.5 | 7.7 | 13.5 | yes |
+| 7 | big | 12.1 | 15.1 | 40.3 | 33.3 | 40.3 | yes |
+| 8 | normal | 7.7 | 10.1 | 10.4 | 8.0 | 10.5 | yes |
+| 9 | big | 10.4 | 12.4 | 40.8 | 30.7 | 40.8 | yes |
+| 10 | normal | 8.9 | 10.6 | 11.8 | 7.4 | 11.8 | yes |
+| 11 | big | 10.2 | 12.4 | 41.0 | 30.4 | 41.0 | yes |
+| 12 | normal | 8.4 | 10.6 | 12.3 | 7.1 | 12.3 | yes |
+| 13 | big | 11.8 | 13.2 | 40.2 | 32.7 | 40.2 | yes |
+| 14 | normal | 8.4 | 10.7 | 12.7 | 7.1 | 12.7 | yes |
+| 15 | big | 10.7 | 13.9 | 41.7 | 33.1 | 41.7 | yes |
+| 16 | normal | 7.9 | 10.6 | 11.6 | 7.1 | 11.6 | yes |
+| 17 | big | 11.0 | 13.0 | 40.8 | 32.0 | 40.8 | yes |
+| 18 | normal | 9.1 | 10.8 | 11.5 | 7.5 | 11.5 | yes |
+| 19 | big | 7.6 | 13.0 | 38.9 | 31.7 | 38.9 | yes |
+| 20 | normal | 8.8 | 10.9 | 15.4 | 7.6 | 15.4 | yes |
 
 ## The Teacher App
 **It reconnects by itself, by reading the code. Not tried.** `bye` sets the link to `rebooting`, and the browser's "port is back" event opens the port again (`hubConnection.js`, `tryAutoReconnect`). Only a visible tab does this; a hidden one waits until it is shown. `reconnect()` sends `identify` at once, and the app's listeners stay attached. The Dial answers and repeats every result. In 16 of 16 backup rounds (the forced ones left out) the Dial answered the first `identify` sent after USB came back. If that one is ever lost, a heartbeat can set the app to live without asking again, and the rows would stay at "Getting it".
@@ -143,6 +184,6 @@ Correction: an earlier version of this page said the rows would show "Not connec
 - `tools/send_mode_bench.py`, the script for the Dial tests, drove all the rounds. Its test build is this code plus a memory reading just before the check and two commands, `t.force` and `t.nolimit`.
 
 ## Left on the devices
-- **Dial:** the files and games from before, checked by hash. `tiny_one` is active.
-- **Wands:** one test game each (the biggest kind), `t_sm_21115`, in place of the older test game `t_fu_83049`. Their own games are untouched.
-- **Display:** test games `t_sm_20938` and `t_sm_21115`, in place of `t_fu_82907` and `t_fu_83049`.
+- **Dial:** the files and games from before, checked by hash (61 files). `tiny_one` is active.
+- **Display:** the files and games from before the second test, checked by hash (404 files). It has the **old** code again, without the fix, and full storage.
+- **Wands:** no code changed. Each holds one test game, `t_sm_25146`, in place of `t_sm_21115`. Their own games are untouched.

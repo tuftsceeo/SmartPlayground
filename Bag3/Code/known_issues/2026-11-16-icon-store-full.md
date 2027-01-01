@@ -49,3 +49,9 @@ not record or launch the game. The wand's `espnow_code.py` is unchanged.
 ## 2026-11-19: free space
 
 Another agent reported 924 KB free of 2048 KB on a display on 2026-11-17 (`Bag3/STRESS_TEST_UNATTENDED_2026-11-17.md`, "Earlier today"). The full-flash path has not been exercised on hardware.
+
+## 2027-01-01: the stand-in display is full
+
+`os.statvfs('/')` on the stand-in icon display gave 0 blocks free of 512 (it reads -1), with 404 files, 323 of them in `icons/`
+(1,292 KB) and 192 KB in `drafts/`. It still took games, because they replaced files of the same name. Before copying a file onto a full display,
+make room first, and copy to a new name, check it, then rename. Nothing was pruned: its files were put back as they were.
