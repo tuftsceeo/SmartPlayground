@@ -180,11 +180,11 @@ Correction: an earlier version of this page said the rows would show "Not connec
 
 Logs of the display and one wand: [app_test](2027-01-01-dial-send-mode-logs/app_test/). The hidden tab was not tried with the real Dial.
 
-**If the app's tab is hidden during the restart** (from the code and the same test):
-- The app does not reconnect until the teacher opens the tab again.
-- Opened within 20 s: "Still sending…", then the results.
-- Opened later: unfinished rows say "Failed", "Not connected. Check the cable.", even if the game arrived. If the Dial is still in send mode (up to 30 s after the send ends) the real results then replace that.
-- If the Dial is already back to normal, the wrong "Failed" stays until the teacher presses Refresh. Refresh shows the list again, not the result of the send. Not fixed.
+**If the app's tab is hidden during the restart** (fixed on `claude/teacher-app-hidden-tab`; from the code and `still_sending_test.mjs`, not tried with a real Dial):
+- A hidden tab keeps "Still sending…" for as long as it is hidden. Before, it said "Failed – Not connected. Check the cable." after 20 s.
+- Shown while the Dial is still in send mode: the Dial repeats the real results.
+- Shown after the Dial is back to normal: the app asks the devices which games they hold. Ready if a device has the game now and did not before. Otherwise Failed, "It may not have the game. Send it again." This includes a device that already held an older copy, because it cannot tell the two apart.
+- The cable really out: the cable error, 20 s after the tab is shown.
 
 ## Worth knowing
 - An icon display now counts as done only with all its icons. If it stops asking for 12 seconds it is reported as `icons missing`. That does not start the backup, which is only for memory and refusals.
@@ -197,5 +197,5 @@ Logs of the display and one wand: [app_test](2027-01-01-dial-send-mode-logs/app_
 
 ## On the devices now
 - **Dial:** send mode is installed (the normal build of `4a263959`). Its own 3 games, `tiny_one` active.
-- **Display:** the icon fix is installed (`lib/espnow_code.py` of `4a263959`), `drafts/` deleted, about 248 KB free. Test games `sm_test_1` and `sm_test_4`.
+- **Display:** the icon fix is installed (`lib/espnow_code.py` of `4a263959`), `drafts/`, `tbiggametestrocx` and its 16 pictures deleted, 344 KB free. Test games `sm_test_1` and `sm_test_4`.
 - **Wands:** no code changed. One test game each, `sm_test_4`. Their own games are untouched.
