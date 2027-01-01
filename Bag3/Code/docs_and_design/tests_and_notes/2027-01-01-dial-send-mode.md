@@ -1,6 +1,6 @@
 # Dial send mode: a backup send after a restart (Jan 1 2027)
 
-**Status: tested on the Dial, 21 rounds, both wands and the stand-in display. Every wand got every game. The display missed icons in 3 of the 9 rounds with the biggest game. The Dial went back to normal by itself every time. Its old files and games are back, and match the saved copy exactly.** Branch `claude/dial-send-mode`, from `1c776cf5`. Raw logs: [2027-01-01-dial-send-mode-logs](2027-01-01-dial-send-mode-logs/), with device addresses replaced by names.
+**Status: tested on the Dial, 21 rounds, both wands and the stand-in display. Every wand got every game. The display missed icons in 3 of the 9 rounds with the biggest game. The Dial went back to normal by itself every time. Its old files and games are back, and match the saved copy exactly.** Branch `claude/dial-send-mode`, from `1c776cf5`. Results of each round and device file lists: [2027-01-01-dial-send-mode-logs](2027-01-01-dial-send-mode-logs/). The raw device logs (`.log`) are not in the repo; they are only on the laptop that ran the tests.
 
 **Second test, with the display fix: 20 of 20 rounds passed** (10 normal, 10 biggest). See "Second test" below.
 
@@ -123,7 +123,7 @@ So the lost list explains all three. It is an inference: the Dial does not log l
 Twice the Dial's screen library printed `RuntimeError: schedule queue full`. The Dial went on. Not seen in the restarts on the old files.
 
 ## Second test: 20 first sends with the display fix
-Same Dial, wands and display, on Jan 1. The Dial had this branch's normal build, without the test readings. The display had the new `lib/espnow_code.py` and nothing else. Each round: restart the Dial, upload, send. Raw logs: [second_test](2027-01-01-dial-send-mode-logs/second_test/) (`usb1` is the display, `usb2` a wand).
+Same Dial, wands and display, on Jan 1. The Dial had this branch's normal build, without the test readings. The display had the new `lib/espnow_code.py` and nothing else. Each round: restart the Dial, upload, send. Results: [second_test](2027-01-01-dial-send-mode-logs/second_test/).
 
 | Game | Passed | Send: middle / slowest | Both wands done: middle / slowest | With upload: middle / slowest |
 |---|---|---|---|---|
@@ -178,7 +178,7 @@ Correction: an earlier version of this page said the rows would show "Not connec
 | 3 | normal | 11.3 | 3 of 3 |
 | 4 | everything big | 29.6 | 16 of 16 |
 
-Logs of the display and one wand: [app_test](2027-01-01-dial-send-mode-logs/app_test/). The hidden tab was tried later, see below.
+The hidden tab was tried later, see below.
 
 **If the app's tab is hidden during the restart** (fixed on `claude/teacher-app-hidden-tab`; from the code, `still_sending_test.mjs` and the real Dial):
 - A hidden tab keeps "Still sending…" for as long as it is hidden. Before, it said "Failed – Not connected. Check the cable." after 20 s.
@@ -194,7 +194,7 @@ Real Dial, real page in Chrome, Jan 1. The tab was hidden before each send start
 | everything big | 6 s | still sending | the Dial's results: 3 Ready |
 | everything big | 8 s | still sending | the Dial's results: 3 Ready |
 
-Both big sends were meant to be hidden for 30 s; the test itself brought the tab back early. So hidden for over 20 s with the Dial still in send mode is only tested in node. Logs: [hidden_tab_test](2027-01-01-dial-send-mode-logs/hidden_tab_test/).
+Both big sends were meant to be hidden for 30 s; the test itself brought the tab back early. So hidden for over 20 s with the Dial still in send mode is only tested in node.
 
 ## Worth knowing
 - An icon display now counts as done only with all its icons. If it stops asking for 12 seconds it is reported as `icons missing`. That does not start the backup, which is only for memory and refusals.
