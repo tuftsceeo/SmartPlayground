@@ -196,7 +196,7 @@ await t("Start and Stop reach the wands that hold the game", {}, async (app, pag
 
 // -- Needs update -----------------------------------------------------------
 
-await t("needs update: what to pick in Flasher, and back to the same list", {}, async (app, page) => {
+await t("needs update: what Flasher will open with, and back to the same list", {}, async (app, page) => {
     await devices(app);
     await page.click(box(FREE));
     const scans = (await sent(app, "fleet.scan")).length;
@@ -205,6 +205,8 @@ await t("needs update: what to pick in Flasher, and back to the same list", {}, 
         await page.keyboard.press("Enter");
         await app.waitFor("firmware-overlay");
         await says(page, "#fw-title", "W-07E2F9 needs a firmware update");
+        await says(page, "#fw-text", "We've already picked the right settings for you.");
+        await says(page, "#fw-picks", "Flasher will open with");
         await says(page, "#fw-version", "Bag3 — September 2026");
         await says(page, "#fw-device", "Bag3 Wand · XIAO ESP32-C6");
         const link = page.locator("#btn-fw-open");
@@ -251,6 +253,7 @@ await t("needs update: without Flasher's lists, no version or device is named", 
     await page.click(`${row(OLD)} button.dist-badge`);
     await says(page, "#fw-text", "Flasher updates it over USB.");
     assert.ok(!await page.isVisible("#fw-picks"));
+    assert.ok(!(await page.innerText("#firmware-overlay")).includes("already picked"));
     assert.equal(await page.getAttribute("#btn-fw-open", "href"), "https://tuftsceeo.github.io/SmartPlayground/Flasher/");
 });
 

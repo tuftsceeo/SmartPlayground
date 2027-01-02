@@ -52,7 +52,6 @@ const SAME_TEXT = {
     "Send to Box →": ["Send to teacher hub →"],
     "Restart the Box": ["Restart the teacher hub"],
     "Choose your Box or Dial…": ["Choose your teacher hub…"],
-    "Flasher will open with": ["In Flasher, pick"],
     "Matches your Box": ["Matches your teacher hub"],
 };
 

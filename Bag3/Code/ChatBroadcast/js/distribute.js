@@ -834,13 +834,13 @@ export class DistributeOverlay {
       this.el("fw-title").textContent = `${displayName(row)} needs a firmware update`;
       this.el("fw-text").textContent = `This ${one} is on older firmware`
         + `${this.state.needsUpdate(row) ? ", so it can't get new games yet" : ""}. Flasher updates it over USB.`
-        + (picks ? " Pick the settings below when it opens." : "");
+        + (picks ? " We've already picked the right settings for you." : "");
       this.el("fw-picks").classList.toggle("hidden", !picks);
       this.el("fw-version").textContent = picks?.version.label || "";
       this.el("fw-device").textContent = picks ? [picks.device.label, picks.device.chip].filter(Boolean).join(" · ") : "";
       this.el("fw-plug").textContent = `Plug the ${one} in with a USB cable, then press Connect in Flasher.`;
       this.el("btn-fw-back").textContent = `Back to ${deviceNoun(this.state.rows)}`;
-      // Flasher does not read these yet; until it does, the person picks them.
+      // Flasher opens with these chosen. It does not connect or upload by itself.
       this.el("btn-fw-open").href = FLASHER_URL
         + (picks ? `?${new URLSearchParams({ version: picks.version.ref, device: picks.device.id })}` : "");
     };

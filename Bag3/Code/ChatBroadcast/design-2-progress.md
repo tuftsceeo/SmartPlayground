@@ -128,7 +128,7 @@ Step 8 choices:
 - The device list keeps the status line and "Start on N / Stop on N", which the board leaves out, so it is 54px taller.
 - "Find Me" stays on wands that need an update; the board leaves it out (see questions).
 - "Needs a firmware update" is new. It opens from the "Needs update" mark on any device.
-- That pop-up tells people what to pick in Flasher instead of saying it is already picked, because Flasher cannot do that until step 12. The link already carries `version` and `device`.
+- That pop-up says what Flasher will open with, as on the board. Flasher reads `version` and `device` from the link (2027-01-02). The pop-up links to the public Flasher, so that Flasher version has to be live before this wording is.
 - Version and device names come from Flasher's own list (`Live_Page/Flasher/js/devices.js`). If it cannot load, that panel is left out. "Matches your Box" is left out because the app cannot know it.
 - Which devices are too old to get games has not changed.
 - Failure codes show as short sentences.
@@ -232,4 +232,3 @@ None of these hold up work. Most are built the recommended way for now. Not buil
 
 - All steps are built and merged into `design-2`. Nothing is published, and nothing was tested on hardware.
 - Jenn: answer the questions above, and try steps 3, 7, 8 and 9 with a real teacher hub and wands before this reaches classrooms.
-- When Flasher reads `version` and `device` from the link, put the board's wording back in the firmware update pop-up.
