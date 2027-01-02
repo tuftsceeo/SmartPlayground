@@ -15,6 +15,7 @@ import sys
 sys.path.insert(0, fakes.HERE + "/../bench")
 import c6_four
 import four_splats
+c6_four.cfg.SPLAT_LIMIT = 4
 
 fake_ble.SLEEP_MS = 40000
 

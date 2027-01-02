@@ -1,8 +1,10 @@
 # Writing a bar game
 
-**DRAFT, not verified on hardware.** Only a test stand-in for `bar` exists (`tests/fake_bar.py`). Start from [games/template_bar.py](games/template_bar.py). [games/popup_bar.py](games/popup_bar.py) is a short game without wands.
+**DRAFT, not verified on hardware.** `bar` is `lib/bar_game.py`; `tests/fake_bar.py` is a stand-in for trying a game on a computer. Start from [games/template_bar.py](games/template_bar.py). [games/popup_bar.py](games/popup_bar.py) is a short game without wands.
 
-A game is one file, `<slug>_bar.py`, with `play(bar)`. It runs all 12 Splats. `bar` is all it gets: no LEDs, radio or serial link.
+A game is one file, `<slug>_bar.py`, with `play(bar)`. It runs every Splat that no wand has when it starts, up to 12. `bar` is all it gets: no LEDs, radio or serial link.
+
+**How many it needs:** put `BAR_SPLATS = 4` in the file. With fewer free, the game doesn't start and the arms pulse red twice. Without the line, 1 is enough.
 
 ## Events
 
@@ -11,7 +13,7 @@ A game is one file, `<slug>_bar.py`, with `play(bar)`. It runs all 12 Splats. `b
 | Kind | `who` | Meaning |
 |---|---|---|
 | `press`, `release` | Spot 0-11 | `release` also comes when a pressed Splat is lost |
-| `joined`, `left` | Spot | A Splat connected (new or back), or was lost |
+| `joined`, `left` | Spot | A Splat is back, or was lost or taken away with the knob. Presses made while the game loaded never arrive |
 | `wand_joined`, `wand_left` | Wand | A wand started this game, or was silent for 6 s |
 | `wand` | Wand | `data` is the dict that wand sent |
 
@@ -35,7 +37,7 @@ A game is one file, `<slug>_bar.py`, with `play(bar)`. It runs all 12 Splats. `b
 
 - **Never stop yourself.** `tick()` and `wait()` end the game when the teacher stops or switches it. The bar then clears every Splat. Don't write a bare `except:`.
 - **Call `tick()` or `wait()` at least once a second.** Never `time.sleep_ms()`. After 8 s without either, the bar restarts.
-- **Work with 0 to 12 Splats.** Handle `joined` and `left`, and read `spots()` each time.
+- **Work with 0 to 12 Splats,** on any spots. Handle `joined` and `left`, and read `spots()` each time.
 - **Stay under 20 commands a second per Splat.** Set colors when they change, not every loop.
 - **The bar decides** scores, turns and winners. Wands send what they did and show what `share()` says.
 - **Stay under 20 KB**, best under 10 KB.

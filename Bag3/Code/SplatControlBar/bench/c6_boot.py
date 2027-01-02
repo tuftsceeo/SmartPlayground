@@ -9,4 +9,5 @@ machine.Pin(14, machine.Pin.OUT).value(ANTENNA)
 import sys
 sys.path.insert(0, "/barbench")
 import c6_four
+c6_four.cfg.SPLAT_LIMIT = 4
 c6_four.Tester().run()

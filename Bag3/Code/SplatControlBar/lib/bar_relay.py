@@ -73,7 +73,7 @@ class Relay:
         self.up = set()          # spots whose Splat is connected
         self.shares = []
         self.members = {}        # address -> Member
-        self.playing = False     # a bar game runs: every request is refused
+        self.game = set()        # spots the running bar game has: not free for anybody
         self.refused = 0         # commands that make no sense
         self._ended = []         # (address, r, why, free count or None), oldest first
         self._again = []         # (ms, message) to be sent once more
@@ -115,10 +115,14 @@ class Relay:
         return [(s.number, [x for x in s.spots if x is not None]) for s in self.shares]
 
     def free(self, spots, why="knob"):
-        """Take Splats from whoever has them. Also before a spot is disconnected."""
+        """Take Splats from whoever has them, the bar game too. Also before a spot is
+        disconnected."""
         for spot in spots:
             s, i = self._share_of(spot)
             if s is None:
+                if spot in self.game:
+                    self.game.discard(spot)
+                    self._clear(spot)
                 continue
             s.spots[i] = None
             s.down &= ~(1 << i)
@@ -152,11 +156,25 @@ class Relay:
         for s in list(self.shares):
             self._end(s, why)
 
-    def game(self, on):
-        """A bar game starts or ends."""
-        if on:
-            self.stop("game")
-        self.playing = on
+    def start_game(self, least):
+        """First come, first served: a bar game gets every spot that no wand holds, or
+        none. False if fewer than `least` of them have a Splat now."""
+        spots = {x for x in range(cfg.SPOTS) if self._share_of(x)[0] is None}
+        if len(spots & self.up) < least:
+            return False
+        self.game = spots
+        for spot in spots:
+            self._looks.pop(spot, None)
+        return True
+
+    def end_game(self):
+        for spot in self.game:
+            self._clear(spot)
+        self.game = set()
+
+    def holds(self, spot):
+        """Does a wand have it?"""
+        return self._share_of(spot)[0] is not None
 
     # ─── From the radio ───────────────────────
 
@@ -189,7 +207,7 @@ class Relay:
             if s.key == key:
                 share = s
         if d.get("b") is None:           # which bars are here?
-            self._send(type="bar_here", to=who, r=r, f=0 if self.playing else len(self._free_spots()),
+            self._send(type="bar_here", to=who, r=r, f=len(self._free_spots()),
                        has=1 if share else 0)
             return
         if d["b"] != self.me or self._told_end(who, r):
@@ -197,9 +215,6 @@ class Relay:
         if m:
             if d.get("a") != m.share.number:
                 self._give(m)            # else it is only a sign of life
-            return
-        if self.playing:
-            self._refuse(who, r, "game", 0)
             return
         old = self.members.get(who)
         if old:                          # it restarted
@@ -260,7 +275,7 @@ class Relay:
     # ─── Shares ───────────────────────────────
 
     def _free_spots(self):
-        return [x for x in sorted(self.up) if self._share_of(x)[0] is None]
+        return [x for x in sorted(self.up - self.game) if self._share_of(x)[0] is None]
 
     def _share_of(self, spot):
         for s in self.shares:

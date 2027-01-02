@@ -11,6 +11,8 @@ of its splat_hub, which stops searching while any Splat is connected.
   filled, lightly while others are connected (bar_config SEARCH_LIGHT).
 - A connect starts only for a Splat heard a moment ago. A sleeping Splat sends
   nothing, so it is never tried and holds nobody up. One connect at a time.
+- A spot is freed only by forget(). Its Splat is then left alone for a while, or it
+  would take a free spot again at once.
 - service() must run every loop, and never sleeps. next_press() hands out every
   press and release, each Splat's in order. changes lists what happened to the
   links, oldest first.
@@ -24,7 +26,7 @@ import time
 
 import bar_config as cfg
 import splat_link
-from splat_api import ANIMAL_SOUNDS, COLOR_RGB, Splat
+from splat_api import ANIMAL_SOUNDS, COLOR_RGB, LED_PARTS, NOTE_VALUES, Splat
 from splat_link import SplatLink, ST_CONNECTING, ST_SETTLING
 
 SEEN_MAX = 8        # adverts waiting for service()
@@ -73,6 +75,10 @@ class BarSplats:
         self.changes = []            # (spot, "new" | "back" | "lost")
         self._was_ready = [False] * limit
         self._worked = [False] * limit   # has been connected on this spot
+        self.leds = [bytearray(42) for _ in range(limit)]    # what each Splat shows, RGB
+        self._leaving = {}           # spot -> (ticks_ms to disconnect at the latest, free it?)
+        self._left_alone = {}        # addr -> ticks_ms when it was disconnected
+        self._away_since = [None] * limit
         self._tried = {}             # addr -> [ticks_ms of the last try, failures]
         self._seen = []              # (addr, addr_type, ticks_ms), from the IRQ
         self._heard = {}             # the same, by addr, for service()
@@ -100,6 +106,12 @@ class BarSplats:
         if (self._pending and not self._pending._connecting
                 and time.ticks_diff(now, self._pending_at) > cfg.CONNECT_MS + 1500):
             self._pending = None         # the end of the connect was never reported
+        for spot in list(self._leaving):
+            until, free = self._leaving[spot]
+            if (not self.links[spot].ready or self.links[spot].idle
+                    or time.ticks_diff(now, until) >= 0):
+                del self._leaving[spot]
+                self._leave(spot, free, now)
         for spot, link in enumerate(self.links):
             if (link.state == ST_CONNECTING and not link.connected
                     and not link._connecting):
@@ -128,15 +140,50 @@ class BarSplats:
 
     def do(self, spot, name, option=None):
         """A command as bar_relay.py gives it: a name of splat_api or "note_off";
-        option: a part of the LEDs, "hold" or None."""
+        option: a part of the LEDs, "hold" or None. Also "disconnect" and "reset".
+        False for a name or spot that makes no sense, or a Splat that is away."""
+        if not 0 <= spot < len(self.links):
+            return False
         splat = self.splats[spot]
+        if name in ("disconnect", "reset"):
+            splat.clear()
+            self._leaving[spot] = (time.ticks_add(time.ticks_ms(), cfg.LEAVE_MS), name == "disconnect")
+            return True
         if name == "note_off":
             return splat.note_off()
         if name in COLOR_RGB:
-            return splat.color(name, option)
+            if not splat.color(name, option):
+                return False
+            for i in range(14) if option is None else LED_PARTS[option]:
+                self.leds[spot][i * 3:i * 3 + 3] = bytes(COLOR_RGB[name])
+            return True
         if name in ANIMAL_SOUNDS:
             return splat.sound(name)
-        return splat.note(name, option == "hold")
+        return name in NOTE_VALUES and splat.note(name, option == "hold")
+
+    def load(self, addrs):
+        """The saved Splats, by spot; None for a free one. Before any was found."""
+        for spot, addr in enumerate(addrs[:len(self.links)]):
+            if addr:
+                self._name(spot, bytes(addr))
+                self._worked[spot] = True
+
+    def addrs(self):
+        return [link.addr for link in self.links]
+
+    def state(self, spot):
+        """One of bar_link.LINK_STATES."""
+        link = self.links[spot]
+        if link.ready:
+            return "ready"
+        if not link.addr:
+            return "free"
+        t, away = self._tried.get(link.addr), self._away_since[spot]
+        if t and t[1] >= cfg.ERROR_TRIES:
+            return "error"
+        if away is not None and time.ticks_diff(time.ticks_ms(), away) >= cfg.ERROR_AWAY_MS:
+            return "error"
+        return "looking"
 
     @property
     def missing(self):
@@ -171,6 +218,28 @@ class BarSplats:
                     return               # no memory for it now: tried again
             self._loose.pop(0)
 
+    def _name(self, spot, addr):
+        link = self.links[spot]
+        link.addr = addr
+        link.mac_address = addr and ":".join(["%02X" % b for b in addr])
+
+    def _leave(self, spot, free, now):
+        link = self.links[spot]
+        if self._pending is link and link._connecting:
+            self._pending_at = now       # its end is still to be reported
+        if link.splat_pressed:
+            link._change(False)          # its release can never arrive
+        link.close()
+        self._note_change(spot, link)
+        self._away_since[spot] = None
+        self._tried.pop(link.addr, None)
+        if free and link.addr:
+            self._left_alone[link.addr] = now
+            self._heard.pop(link.addr, None)
+            self._name(spot, None)
+            self._worked[spot] = False
+            link.last_note = None
+
     def _note_change(self, spot, link):
         if link.ready == self._was_ready[spot]:
             return
@@ -178,6 +247,7 @@ class BarSplats:
         if link.ready:
             self.changes.append((spot, "back" if self._worked[spot] else "new"))
             self._worked[spot] = True
+            self._away_since[spot] = None
             self._tried.pop(link.addr, None)
             if link.last_note is not None:
                 # Its stop may have gone into the dead connection.
@@ -185,6 +255,8 @@ class BarSplats:
                 link.last_note = None
         else:
             self.changes.append((spot, "lost"))
+            self._away_since[spot] = time.ticks_ms()
+        self.leds[spot] = bytearray(42)
 
     def _may_connect(self, link):
         return link is self._go
@@ -203,13 +275,16 @@ class BarSplats:
             t = self._tried.get(link.addr)
             if (t and t[1] >= cfg.NEW_TRIES and not self._worked[spot]
                     and link.state not in (ST_CONNECTING, ST_SETTLING)):
-                link.addr = link.mac_address = None      # never worked: free the spot
+                self._name(spot, None)   # never worked: free the spot
         seen, self._seen = self._seen, []
         for addr, kind, t in seen:
             self._heard[addr] = (kind, t)
         for addr in list(self._heard):
             if time.ticks_diff(now, self._heard[addr][1]) > cfg.HEARD_MS:
                 del self._heard[addr]
+        for addr in list(self._left_alone):
+            if time.ticks_diff(now, self._left_alone[addr]) >= cfg.FORGET_MS:
+                del self._left_alone[addr]
         wanted = self.missing or (self.pairing and self._free_spot() is not None)
         if not wanted:
             self._stop_search()
@@ -240,7 +315,7 @@ class BarSplats:
         for addr in self._heard:
             spot = self._spot_of(addr)
             if spot is None:
-                if not self.pairing or self._free_spot() is None:
+                if not self.pairing or self._free_spot() is None or addr in self._left_alone:
                     continue
             elif self.links[spot].ready:
                 continue
@@ -257,8 +332,8 @@ class BarSplats:
         if spot is None:
             spot = self._free_spot()
         link = self.links[spot]
-        link.addr, link._addr_type = addr, kind
-        link.mac_address = ":".join(["%02X" % b for b in addr])
+        self._name(spot, addr)
+        link._addr_type = kind
         t = self._tried.setdefault(addr, [now, 0])
         t[0] = now
         t[1] += 1

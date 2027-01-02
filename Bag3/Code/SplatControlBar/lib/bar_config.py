@@ -8,9 +8,9 @@ Spots are 0-11 in code and 1-12 on the case.
 SPOTS = 12
 
 # ─── Bluetooth board ──────────────────────────
-# Splats the second board may hold. 4 = stock MicroPython; 12 needs the custom
-# firmware (BUILD_FIRMWARE.md). The board reports it in HELLO.
-SPLAT_LIMIT = 4
+# Splats the second board may hold. 12 needs the custom firmware (BUILD_FIRMWARE.md);
+# 4 is the fallback for stock MicroPython. The board reports it in HELLO.
+SPLAT_LIMIT = 12
 # Search for missing Splats, as (interval, window) in microseconds: how often the
 # radio listens and for how long. LIGHT is used while any Splat is connected.
 SEARCH_FULL = (30_000, 30_000)
@@ -21,8 +21,14 @@ CONNECT_MS = 2000       # the radio gives up a connect after this
 READY_MS = 5000         # connected but not usable after this: try again
 RETRY_MS = 1000         # before the same Splat is tried again; others go first
 NEW_TRIES = 3           # a new Splat that never works loses its spot after this
+ERROR_TRIES = 5         # a Splat of ours: yellow after this many failed tries,
+ERROR_AWAY_MS = 10_000  # or after this long away, if it was here since the start
+FORGET_MS = 60_000      # a disconnected Splat is not paired again this long: switch it off
+LEAVE_MS = 500          # to go dark and quiet before it is disconnected
+STATE_MS = 250          # every spot's STATE at least this often
 
 # ─── Relay (main board; the wand's own times are in wand/splat_bar.py) ───
+RELAY_ON = True         # may wands and icon displays borrow Splats? False: the bar ignores them
 RELAY_HOLD_MS = 60_000  # a silent wand keeps its Splats this long
 RELAY_STATE_MS = 1000   # bar_state goes out at least this often, for each wand or group
 RELAY_AGAIN_MS = (40, 120)   # and twice more after each change
@@ -30,11 +36,25 @@ RELAY_GAP_MS = 20       # never sooner than this after the last one
 RELAY_MEMBERS_MAX = 40  # wands in one group: more do not fit in a message
 RELAY_ENDED_MAX = 64    # ended requests remembered
 
+# ─── Bar games (main board) ───────────────────
+TICK_MS = 20            # bar.tick()
+GAME_STATE_MS = 1000    # bar_game goes out at least this often
+GAME_WAND_MS = 6000     # a wand silent this long has left the game
+SHARE_MAX = 140         # bytes of a game's own dict, inside a 240-byte message
+LOADED_MS = 1000        # wait for the presses made while a game loaded, to drop them
+START_AGAIN_MS = 3000   # the same Start this soon is a copy
+
 # ─── Main board pins ──────────────────────────
 LED_PIN = 0
 I2C_SDA = 22
 I2C_SCL = 23
 I2C_FREQ = 100_000      # PN532 and Twist share the bus
+RESET_PIN = 1           # D1, to the Bluetooth board's EN. Open-drain: never driven high
+RESET_LOW_MS = 10
+RESET_AFTER_MS = 10_000     # link down this long: restart the Bluetooth board
+RESET_AGAIN_MS = 30_000     # before it is tried again
+FAULT_MS = 500          # link down this long: bar fault. At power-up FAULT_START_MS
+FAULT_START_MS = 5000
 
 # ─── Serial link (both boards, crossed) ───────
 LINK_UART = 1           # never UART0: boot text comes out there
@@ -85,6 +105,8 @@ FAILED_PULSES = 2
 
 # ─── Knob ─────────────────────────────────────
 KNOB_POLL_MS = 10
+KNOB_GONE = 20          # this many reads failed in a row: no knob,
+KNOB_RETRY_MS = 1000    # so look this seldom
 KNOB_SETTLE_MS = 30     # after an edge, others this soon are the switch bouncing
 DOUBLE_PRESS_MS = 400   # second press within this of the first: menu
 HOLD_MS = 2000          # stop the game and clear every Splat

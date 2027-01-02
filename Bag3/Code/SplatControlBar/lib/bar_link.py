@@ -235,6 +235,20 @@ def unpack_spots(d):
     return [None if d[i:i + 6] == NO_SPLAT else d[i:i + 6] for i in range(0, len(d), 6)]
 
 
+ALL = 255       # a CMD or EVENT that is about no spot
+
+
+def pack_cmd(spot, name, option=None):
+    """What bar_splats does with a spot: a name of splat_api, "note_off", "disconnect" or
+    "reset". With ALL: "pairing" (option "on" or "off") or "mark" (option a number)."""
+    return bytes([spot]) + (f"{name} {option}" if option is not None else name).encode()
+
+
+def unpack_cmd(d):
+    name, _, option = d[1:].decode().partition(" ")
+    return d[0], name, option or None
+
+
 def pack_event(spot, pressed, count):
     return bytes([spot, 1 if pressed else 0, count & 255])
 

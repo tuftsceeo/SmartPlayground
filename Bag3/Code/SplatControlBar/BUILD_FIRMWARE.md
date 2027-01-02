@@ -1,13 +1,13 @@
 # Custom firmware for the bar's Bluetooth board
 
-**NOT VERIFIED ON HARDWARE. Nothing here has been flashed.** Only the second XIAO ESP32-C6 (Bluetooth to the Splats) needs this, and only for more than 4 Splats. The main board runs stock MicroPython.
+**The built file held 12 devices on one C6 for an hour on 2027-01-01** (branch `claude/splat-12-devices`, `bench/twelve/2027-01-01-report.md`). Not tried in the bar itself. Only the second XIAO ESP32-C6 (Bluetooth to the Splats) needs this, and only for more than 4 Splats. The main board runs stock MicroPython.
 
 ## Which firmware
 
 | Mode | Firmware | `SPLAT_LIMIT` in `lib/bar_config.py`, on both boards |
 |---|---|---|
-| **4 Splats, start here** | Stock MicroPython v1.28.0, board `SEEED_XIAO_ESP32C6` | `4` (the default) |
-| 12 Splats | This build | `12` |
+| **12 Splats** | This build | `12` (the default) |
+| 4 Splats, the fallback | Stock MicroPython v1.28.0, board `SEEED_XIAO_ESP32C6` | `4` |
 
 Don't use `ESP32_GENERIC_C6` on either board: it puts a prompt on the pins of the serial link.
 
@@ -92,4 +92,4 @@ Follow `HARDWARE_PROTOCOL.md` and `docs_and_design/tests_and_notes/2026-12-16-fl
 
 - **Built:** the `make` commands of step 3 ran to the end on Linux on 2026-12-25, step 4 showed all four values, and esptool found the checksum and hash of the image valid.
 - **Built differently there:** ESP-IDF's installer could not reach Espressif's servers, so its Python packages came from PyPI and the `mdns` 1.1.0 component from Espressif's GitHub.
-- **Not tested:** `install.sh` and `export.sh` as written, macOS, every install step, and whether the C6 holds 12 Splats.
+- **Not tested:** `install.sh` and `export.sh` as written, and macOS. A board was flashed for the run of 2027-01-01; whether with these exact steps is not recorded.

@@ -19,8 +19,8 @@ Events: ("ready", None) the Splats are ours, numbered 0, 1, 2...; all start dark
         ("lost", n), ("back", n)     a Splat dropped out, was taken away, or came
         ("away", None), ("here", None)     no contact with the bar, and again
         ("off", why)    no Splats, for good: "none" no bar answered, "full" too few
-                        are free (bar.free), "game" the bar runs its own game, "knob"
-                        or "stop" the teacher took them. To ask again: a new SplatBar,
+                        are free (bar.free; a bar game may have them), "knob" or
+                        "stop" the teacher took them. To ask again: a new SplatBar,
                         and only when a child does something, never by itself.
 
 Colors, sounds and notes have the names of splat_api.py. Everything is repeated until

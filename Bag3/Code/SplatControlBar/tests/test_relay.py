@@ -3,16 +3,15 @@ Another seed makes other random numbers, so other messages get lost."""
 import fakes
 from fakes import Random, check, clock, done
 import fake_air
-from fake_air import WLAN, Air, device
+from fake_air import Air, device
 import json
 import sys
 import bar_config as cfg
 import bar_relay
 from bar_relay import Relay
 from splat_api import COLOR_RGB
-sys.path.insert(0, fakes.HERE + "/../wand")
+from fake_wand import Wand
 import splat_bar
-from splat_bar import SplatBar
 
 SEED = int(sys.argv[1]) if len(sys.argv) > 1 else 1
 
@@ -68,39 +67,6 @@ class Bar:
         """The spots of a wand's Splats, by its numbers."""
         m = self.relay.members.get(wand.me)
         return list(m.share.spots) if m else []
-
-
-class Wand:
-    def __init__(self, air, n, count, game="memory", group=None, cls=None, every=10):
-        self.mgr = device(air, n, cls)
-        self.me = "".join(["%02x" % b for b in self.mgr.enow.mac])
-        self.want = (count, game, group)
-        self.every = every       # ms between two passes of its game
-        self.phase = n % every
-        self.start()
-
-    def start(self, *want):
-        """Its game starts (again), as after a restart: nothing is remembered."""
-        self.want = want or self.want
-        WLAN.mac = self.mgr.enow.mac
-        self.bar = SplatBar(self.mgr, *self.want)
-        self.got = []
-
-    def step(self, now):
-        if self.mgr.enow.on and now % self.every == self.phase:
-            self.got += self.bar.tick(*self.mgr.poll())
-
-    def off(self):
-        return [e[1] for e in self.got if e[0] == "off"]
-
-    def ready(self):
-        return ("ready", None) in self.got
-
-    def presses(self, i=None):
-        return [e for e in self.got if e[0] == "press" and i in (None, e[1])]
-
-    def moves(self, i):
-        return [e[0] for e in self.got if e[0] in ("press", "release") and e[1] == i]
 
 
 class Room:
@@ -381,16 +347,22 @@ check(not R.bar.did, "no command goes to a Splat that is away")
 R.bar.relay.connected(one, True)
 R.run(300)
 check(x.got[-1][0] == "back" and R.bar.color[one] == "turnpink", "but it has its last color when it is back")
-R.bar.relay.game(True)
+had = R.bar.has(x)
+check(not R.bar.relay.start_game(13 - len(had)) and not R.bar.relay.game,
+      "a bar game that needs more Splats than are free gets none")
+check(R.bar.relay.start_game(1) and R.bar.relay.game == set(range(12)) - set(had),
+      "a bar game gets every Splat that no wand holds")
 R.run(500)
-check(x.off() == ["game"] and not R.bar.relay.shares, "a bar game takes every Splat")
-x.start()
+check(not x.off() and R.bar.has(x) == had, "and the wand keeps its own")
+late = R.wand(4)
 R.run(1500)
-check(x.off() == ["game"] and not R.bar.relay.shares, "and nobody gets one while it runs")
-R.bar.relay.game(False)
-x.start()
+check(late.off() == ["full"], "nobody else gets one while it runs")
+R.bar.relay.free([5])
+check(5 not in R.bar.relay.game and R.bar.color[5] == "turnoff", "the knob can take one out of the game")
+R.bar.relay.end_game()
+late.start()
 R.run(1500)
-check(x.ready(), "afterwards they do")
+check(late.ready(), "afterwards they are free again")
 R.bar.relay.stop()
 R.run(500)
 check(x.off() == ["stop"] and len(R.bar.relay._free_spots()) == 12, "holding the knob frees everything")

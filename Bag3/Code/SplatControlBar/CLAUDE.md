@@ -5,6 +5,7 @@
 - How to write a bar game: `GAMES.md`. Bar games follow `games/template_bar.py`.
 - `wand/splat_bar.py` is the wand's end of `lib/bar_relay.py`: change both together. It is a draft for `../Wand Module/lib/`.
 - Shared code used from here, not copied: `../SplatCompanions/lib/`. After a change there, run `tests/test_*.py` here.
+- The programs: `boards/main/main.py` and `boards/bluetooth/main.py` go to `/main.py`. `tests/test_boards.py` (seconds) and `tests/test_hour.py SEED` (minutes) run both together.
 - Every setting: `lib/bar_config.py`. Both boards and the bench scripts load it.
 - Bench scripts and their results: `bench/README.md`, `bench/LINK_LIMIT.md`.
 - Custom firmware: `BUILD_FIRMWARE.md` and `firmware/`.

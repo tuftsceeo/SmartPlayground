@@ -2,6 +2,8 @@
 
 **NOT VERIFIED ON HARDWARE.** All scripts pass in simulation only. Each step's own page says what a pass looks like.
 
+**Done since:** 12 on one C6 held for an hour (2027-01-01, `SPEC.md` section 6), so step 3 is no longer needed. **Next is a new run with two boards:** [TWO_BOARDS.md](TWO_BOARDS.md).
+
 **You packed 2 Splats:** skip step 1, it needs 4. Step 2 runs with `--real 2`. For 12 in step 3 you need **3 boards that act as Splats**, so 4 boards in all.
 
 **Short on time or space? Pack for 12 and do only step 3.** It decides whether the bar can be built as designed.
