@@ -37,6 +37,7 @@ export class SerialEngine {
   constructor({ log = () => {} } = {}) {
     this.log = log;
     this.serialPort = null;
+    this.connected = false; // serialPort stays set after an unplug or a failed connect
     this.serialWriter = null;
     this.serialReader = null;
     this.readBuf = "";
@@ -45,7 +46,7 @@ export class SerialEngine {
   }
 
   isConnected() {
-    return !!this.serialPort;
+    return this.connected;
   }
 
   setOnDisconnect(fn) {
@@ -149,6 +150,7 @@ export class SerialEngine {
   }
 
   async connect(baudRate) {
+    this.connected = false;
     if (!("serial" in navigator)) {
       throw new Error("Web Serial not supported. Use Chrome or Edge.");
     }
@@ -206,14 +208,18 @@ export class SerialEngine {
     }
     this.flushBuf();
 
-    this.serialPort.addEventListener("disconnect", () => {
+    const port = this.serialPort;
+    port.addEventListener("disconnect", () => {
+      if (port === this.serialPort) this.connected = false;
       this._onDisconnect?.();
     });
+    this.connected = true;
 
     this.log(`Connected at ${baudRate} baud.`, "dim");
   }
 
   async disconnect() {
+    this.connected = false;
     this.readWaiters.forEach((w) => {
       clearTimeout(w.timer);
       w.resolve("");
@@ -264,6 +270,27 @@ export class SerialEngine {
     const hubName = lines[1]?.trim() || null;
     this.log(`  hubType: "${hubType}", hubName: "${hubName}"`, "dim");
     return { hubType, hubName };
+  }
+
+  /**
+   * Bag2 and Bag3 wands both report hubType "wand", so look at main.py: Bag3's is either the
+   * one-line "import wand_main" or mentions boot_ok; Bag2's has neither. Other files don't tell
+   * them apart, because installs leave old files behind.
+   * Returns a device id from devices.js, or null if main.py is missing, empty or unreadable.
+   */
+  async readWandDeviceId(devicePathRoot = "/") {
+    const path = JSON.stringify(deviceFilePath(devicePathRoot, "main.py"));
+    await this.enterRawRepl();
+    const [stdout] = await this.execScript(
+      `r=""\ntry:\n with open(${path}) as f:\n  for l in f:\n` +
+        `   r="wand3" if l.startswith("import wand_main") or "boot_ok" in l else "wand"\n` +
+        `   if r=="wand3": break\nexcept OSError:\n r=""\nprint("wand="+r)\n`,
+      4000
+    );
+    await this.exitRawRepl();
+    const id = stdout.match(/^wand=(wand3?)$/m)?.[1] ?? null;
+    this.log(`  wand software: ${id === "wand3" ? "Bag3" : id ? "Bag2" : "unknown"}`, "dim");
+    return id;
   }
 
   async readBoardInfo() {

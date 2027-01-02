@@ -1,4 +1,4 @@
-import { VERSIONS, REPO, DEVICES, getDeviceByHubType } from "./devices.js";
+import { VERSIONS, REPO, DEVICES, getDeviceById, getDeviceByHubType } from "./devices.js";
 import { fetchManifestFiles, fetchListManifestFiles, fetchJsManifestFiles, listBranchesAndTags } from "./github.js";
 import { loadManifest } from "./manifest.js";
 import { SerialEngine } from "./serial.js";
@@ -7,12 +7,14 @@ import {
   applyHubMainPyPatches,
   showAntennaOption,
 } from "./hubConfig.js";
+import { deviceIcon, statusIcon } from "./icons.js";
 
 // ─── State ───────────────────────────────────────────────────────────────────
 let selectedRef = VERSIONS.find((v) => v.recommended)?.ref ?? VERSIONS[0].ref;
 let useAdvancedRef = false;
 let selectedDeviceId = null;
 let detectedHubType = null;
+let detectedWandId = null; // "wand" or "wand3"; null if not a wand or not known
 let deviceHubName = null;
 let boardType = null;
 let boardInfoRaw = null;
@@ -21,31 +23,46 @@ let fetchedFiles = {};
 const serial = new SerialEngine({ log });
 
 // ─── UI helpers ──────────────────────────────────────────────────────────────
-const STATUS_CLASSES = {
-  info: "text-gray-600",
-  success: "text-green-700",
-  error: "text-red-700",
-  warn: "text-amber-700",
-};
+/** Show a message in a status box. A leading ✅ ⏳ ⚠ ❌ is drawn as the box's icon instead. */
+function paintStatus(el, msg, kind = "info") {
+  const working = msg.startsWith("⏳");
+  const icon =
+    kind === "success" ? "success" : kind === "warn" || kind === "error" ? "alert" : working ? "working" : null;
+  const text = document.createElement("span");
+  text.textContent = msg.replace(/^[✅⏳⚠❌]\s*/u, "");
+  el.dataset.kind = kind;
+  el.innerHTML = icon ? statusIcon(icon) : "";
+  el.appendChild(text);
+}
 
 function setStatus(id, msg, kind = "info") {
   const el = document.getElementById(id);
   if (!el) return;
-  el.textContent = msg;
-  el.className = `text-sm ${STATUS_CLASSES[kind] || STATUS_CLASSES.info}`;
+  paintStatus(el, msg, kind);
+  updateSteps();
+}
+
+/** A finished step shows a check mark in place of its number. */
+function updateSteps() {
+  const typedRef = document.getElementById("advanced-version-input").value.trim();
+  const done = [
+    !useAdvancedRef || !!typedRef,
+    !!selectedDeviceId,
+    !document.getElementById("btn-disconnect").disabled,
+    document.getElementById("upload-status").dataset.kind === "success",
+  ];
+  done.forEach((isDone, i) => {
+    const step = document.getElementById(`step-${i + 1}`);
+    step.classList.toggle("done", isDone);
+    step.setAttribute("aria-label", `Step 0${i + 1}${isDone ? ", done" : ""}`);
+  });
 }
 
 function log(msg, cls = "") {
   document.getElementById("log-wrap").classList.remove("hidden");
   const box = document.getElementById("serial-log");
   const line = document.createElement("div");
-  const colors = {
-    err: "text-red-400",
-    dim: "text-gray-500",
-    warn: "text-amber-400",
-    info: "text-blue-300",
-  };
-  line.className = colors[cls] || "text-gray-300";
+  line.className = cls;
   line.textContent = msg;
   box.appendChild(line);
   box.scrollTop = box.scrollHeight;
@@ -57,10 +74,12 @@ function setProgress(pct) {
   if (pct === null) {
     wrap.classList.add("hidden");
     bar.style.width = "0%";
+    wrap.setAttribute("aria-valuenow", 0);
     return;
   }
   wrap.classList.remove("hidden");
   bar.style.width = pct + "%";
+  wrap.setAttribute("aria-valuenow", pct);
 }
 
 function getSelectedDevice() {
@@ -80,6 +99,7 @@ function updateUploadButton() {
   const ref = getActiveRef();
   const ready = serial.isConnected() && device && ref;
   document.getElementById("btn-upload").disabled = !ready;
+  updateSteps();
 }
 
 function refreshFileList() {
@@ -94,7 +114,7 @@ function refreshFileList() {
   container.innerHTML = keys
     .map(
       (f) =>
-        `<div class="flex justify-between gap-2 py-0.5"><span>${f}</span><span class="text-gray-400">${fetchedFiles[f].length.toLocaleString()} B</span></div>`
+        `<div><span>${f}</span><span>${fetchedFiles[f].length.toLocaleString()} B</span></div>`
     )
     .join("");
 }
@@ -109,6 +129,12 @@ function updateHubAntennaPanel() {
   }
 }
 
+/** The device card that matches what is plugged in, or null. */
+function getDetectedDevice() {
+  if (detectedHubType === "wand") return getDeviceById(detectedWandId);
+  return getDeviceByHubType(detectedHubType);
+}
+
 function updateDetectionUI() {
   const device = getSelectedDevice();
   const detectWarn = document.getElementById("detect-warn");
@@ -116,22 +142,23 @@ function updateDetectionUI() {
   detectWarn.classList.add("hidden");
   provisionNote.classList.add("hidden");
 
+  const detected = getDetectedDevice();
+
   if (detectedHubType) {
-    const detected = getDeviceByHubType(detectedHubType);
     if (detected && device && detected.id !== device.id && device.hubTypeAlias !== detectedHubType) {
-      detectWarn.textContent = `Device reports hubType "${detectedHubType}" but you selected ${device.label}. Upload will use your selection.`;
+      const reports = detected.id === "wand3" ? `is running ${detected.label} software` : `reports hubType "${detectedHubType}"`;
+      paintStatus(detectWarn, `Device ${reports} but you selected ${device.label}. Upload will use your selection.`, "warn");
       detectWarn.classList.remove("hidden");
     }
   } else if (device?.writeHubType) {
-    provisionNote.textContent = `No hubType.txt found — "${device.hubTypeValue}" will be written during upload.`;
+    paintStatus(provisionNote, `No hubType.txt found — "${device.hubTypeValue}" will be written during upload.`);
     provisionNote.classList.remove("hidden");
   }
 
   document.querySelectorAll("[data-device-id]").forEach((card) => {
     const id = card.dataset.deviceId;
     const badge = card.querySelector(".detected-badge");
-    const isDetected =
-      detectedHubType && getDeviceByHubType(detectedHubType)?.id === id;
+    const isDetected = detected?.id === id;
     if (isDetected) {
       badge?.classList.remove("hidden");
       if (!selectedDeviceId) {
@@ -149,17 +176,15 @@ function updateDetectionUI() {
 // ─── Version UI ──────────────────────────────────────────────────────────────
 function renderVersions() {
   const container = document.getElementById("version-buttons");
+  // Redrawing replaces the buttons, so keyboard focus is put back afterwards.
+  const focused = [...container.children].indexOf(document.activeElement);
   container.innerHTML = "";
   VERSIONS.forEach((v) => {
     const btn = document.createElement("button");
     btn.type = "button";
     const active = !useAdvancedRef && selectedRef === v.ref;
-    btn.className = [
-      "px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors",
-      active
-        ? "bg-blue-600 text-white border-blue-600"
-        : "bg-white text-gray-700 border-gray-300 hover:border-blue-400",
-    ].join(" ");
+    btn.className = "act version";
+    btn.setAttribute("aria-pressed", active);
     btn.textContent = v.label + (v.recommended ? " ★" : "");
     btn.addEventListener("click", () => {
       useAdvancedRef = false;
@@ -170,6 +195,7 @@ function renderVersions() {
     });
     container.appendChild(btn);
   });
+  container.children[focused]?.focus();
   const v = VERSIONS.find((x) => x.ref === selectedRef);
   if (v && !useAdvancedRef) {
     setStatus("version-status", `Selected: ${v.label} (${v.ref})`, "success");
@@ -179,28 +205,27 @@ function renderVersions() {
 // ─── Device UI ───────────────────────────────────────────────────────────────
 function renderDevices() {
   const grid = document.getElementById("device-grid");
+  const focused = [...grid.children].indexOf(document.activeElement);
   grid.innerHTML = "";
   DEVICES.forEach((d) => {
     const card = document.createElement("button");
     card.type = "button";
     card.dataset.deviceId = d.id;
     const active = selectedDeviceId === d.id;
-    card.className = [
-      "relative text-left rounded-lg border p-4 flex flex-col gap-2 transition-colors",
-      active
-        ? "border-blue-500 bg-blue-50 ring-2 ring-blue-200"
-        : "border-gray-200 bg-white hover:border-blue-300",
-    ].join(" ");
+    card.className = "act device";
+    card.setAttribute("aria-pressed", active);
     card.innerHTML = `
-      <span class="detected-badge hidden absolute top-2 right-2 text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">detected</span>
-      <i data-lucide="${d.icon}" class="w-8 h-8 text-blue-600"></i>
-      <span class="font-semibold text-gray-800">${d.label}</span>
-      <span class="text-xs text-gray-500">${d.blurb}</span>
+      <span class="detected-badge hidden tag">detected</span>
+      <span class="device-icon">${deviceIcon(d.icon)}</span>
+      <span class="device-text">
+        <span class="device-name">${d.label}</span>
+        <span class="device-blurb">${d.blurb}</span>
+      </span>
     `;
     card.addEventListener("click", () => selectDevice(d.id, true));
     grid.appendChild(card);
   });
-  if (window.lucide) window.lucide.createIcons();
+  grid.children[focused]?.focus();
 }
 
 function selectDevice(id, userInitiated) {
@@ -236,6 +261,7 @@ async function handleConnect() {
     const info = await serial.readDeviceInfo(device.devicePathRoot);
     detectedHubType = info.hubType;
     deviceHubName = info.hubName;
+    detectedWandId = info.hubType === "wand" ? await serial.readWandDeviceId(device.devicePathRoot) : null;
 
     document.getElementById("device-info").classList.remove("hidden");
     document.getElementById("info-type").textContent = info.hubType || "—";
@@ -281,6 +307,7 @@ async function handleConnect() {
 
 function handleDisconnectState() {
   detectedHubType = null;
+  detectedWandId = null;
   deviceHubName = null;
   boardType = null;
   boardInfoRaw = null;
@@ -404,8 +431,15 @@ function init() {
     document.getElementById("btn-connect").disabled = true;
   }
 
+  // ?version=<ref>&device=<id> preselects; values not on the page's own lists are ignored.
+  const link = new URLSearchParams(location.search);
+  const linkVersion = VERSIONS.find((v) => v.ref === link.get("version"));
+  const linkDevice = getDeviceById(link.get("device"));
+  if (linkVersion) selectedRef = linkVersion.ref;
+
   renderVersions();
   renderDevices();
+  if (linkDevice) selectDevice(linkDevice.id, true);
 
   document.getElementById("toggle-advanced-version").addEventListener("click", () => {
     const panel = document.getElementById("advanced-version-panel");
@@ -414,9 +448,11 @@ function init() {
     btn.textContent = hidden
       ? "▸ Advanced: type a branch or tag"
       : "▾ Advanced: type a branch or tag";
+    btn.setAttribute("aria-expanded", !hidden);
     if (!hidden) {
       useAdvancedRef = true;
       renderVersions();
+      updateSteps();
     }
   });
 
@@ -461,8 +497,6 @@ function init() {
   document.getElementById("btn-disconnect").addEventListener("click", handleDisconnect);
   document.getElementById("btn-upload").addEventListener("click", handleUpload);
   document.getElementById("external-antenna").addEventListener("change", updateUploadButton);
-
-  if (window.lucide) window.lucide.createIcons();
 }
 
 init();

@@ -24,8 +24,15 @@ Open [http://localhost:8000/Flasher/](http://localhost:8000/Flasher/) in Chrome.
 
 1. Pick a **version** (curated branch names) or type any branch/tag under Advanced.
 2. Pick a **device** — file list comes from `manifests/<device>.yml`.
-3. **Connect** via USB — reads `hubType.txt` when present; hub devices detect board type for antenna/display config.
+3. **Connect** via USB — reads `hubType.txt` when present; hub devices detect board type for antenna/display config. Both wand generations report `wand`, so the page reads `main.py` to mark the right wand card (`readWandDeviceId` in `js/serial.js`). It goes by the software on the wand, not the hardware; a Bag3 wand with an uncompiled `main.py` from before 2026-10-29 shows as Bag2.
 4. **Upload** — fetches manifest files from GitHub, overwrites each file on-device (`open(path,'w')`), reboots.
+
+## Opening with settings chosen
+
+`Flasher/?version=September_2026&device=wand3` opens with that version and device selected.
+`version` is a `ref` from `VERSIONS` and `device` is an `id` from `DEVICES` (`js/devices.js`);
+anything else is ignored, each on its own. The link never connects or uploads, and people can
+change the choices. ChatBroadcast's "needs a firmware update" pop-up sends this link.
 
 ## Device manifests (`manifests/*.yml`)
 
@@ -114,6 +121,13 @@ Edit `js/devices.js` → `VERSIONS`:
    Use `jsManifest` (a firmware `manifest.js`) or `repoManifest` (a JSON list) instead of
    `manifest` when the firmware already keeps a file list. `reset: "rts"` replaces the Ctrl-D
    soft reset with an RTS pulse; `afterUploadNote` is appended to the success message.
+   `icon` is a key in `js/icons.js`; an unknown name shows a plain chip.
+
+## Look
+
+`css/flasher.css` holds all styles (Smart Playground 2.0 boards). Status messages keep their
+leading ✅ ⏳ ⚠ ❌ in the code; `paintStatus` in `js/app.js` draws it as an icon in a mint, blue or
+orange box.
 
 ## Hub board variants
 
