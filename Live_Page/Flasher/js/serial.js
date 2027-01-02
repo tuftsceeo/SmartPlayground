@@ -244,20 +244,25 @@ export class SerialEngine {
     this.log("Disconnected.");
   }
 
+  /**
+   * hubtype.txt and hubname.txt, looked for in the chosen device's folder, then the other one:
+   * what is plugged in may not be the chosen device. root is where the type was found.
+   */
   async readDeviceInfo(devicePathRoot = "/") {
-    const root = normalizeRoot(devicePathRoot);
-    const rootLit = JSON.stringify(root);
+    const roots = normalizeRoot(devicePathRoot) === "/" ? ["/", "/flash"] : ["/flash", "/"];
     await this.enterRawRepl();
     const [stdout, stderr] = await this.execScript(
-      `import os\n` +
-        `root=${rootLit}\n` +
-        `files={f.lower():f for f in os.listdir(root)}\n` +
-        `def fp(k):\n` +
-        `  if k not in files: raise OSError\n` +
-        `  return (root+"/"+files[k]) if root!="/" else files[k]\n` +
-        `try:\n  f=open(fp("hubtype.txt"));t=f.read().strip();f.close()\nexcept:t=""\n` +
-        `try:\n  f=open(fp("hubname.txt"));n=f.read().strip();f.close()\nexcept:n=""\n` +
-        `print(t+"\\n"+n)\n`,
+      `import os\nt=n=r=""\n` +
+        `def rd(k):\n` +
+        `  try:\n` +
+        `    with open(r.rstrip("/")+"/"+files[k]) as f: return f.read().strip()\n` +
+        `  except: return ""\n` +
+        `for r in ${JSON.stringify(roots)}:\n` +
+        `  try: files={f.lower():f for f in os.listdir(r)}\n` +
+        `  except OSError: continue\n` +
+        `  t=rd("hubtype.txt");n=rd("hubname.txt") or n\n` +
+        `  if t: break\n` +
+        `print("type="+t+"\\nname="+n+"\\nroot="+r)\n`,
       3000
     );
     await this.exitRawRepl();
@@ -265,11 +270,11 @@ export class SerialEngine {
       this.log(`  ⚠ ${stderr}`, "err");
       return { hubType: null, hubName: null };
     }
-    const lines = stdout.split("\n");
-    const hubType = lines[0]?.trim() || null;
-    const hubName = lines[1]?.trim() || null;
+    const field = (key) => stdout.match(new RegExp(`^${key}=(.*)$`, "m"))?.[1].trim() || null;
+    const hubType = field("type");
+    const hubName = field("name");
     this.log(`  hubType: "${hubType}", hubName: "${hubName}"`, "dim");
-    return { hubType, hubName };
+    return { hubType, hubName, root: field("root") ?? devicePathRoot };
   }
 
   /**

@@ -15,6 +15,8 @@ let useAdvancedRef = false;
 let selectedDeviceId = null;
 let detectedHubType = null;
 let detectedWandId = null; // "wand" or "wand3"; null if not a wand or not known
+let deviceRead = false; // the connected device has been asked what it is
+let installAnyway = false; // the person accepted the warning for this connection and choice
 let deviceHubName = null;
 let boardType = null;
 let boardInfoRaw = null;
@@ -97,7 +99,7 @@ function getActiveRef() {
 function updateUploadButton() {
   const device = getSelectedDevice();
   const ref = getActiveRef();
-  const ready = serial.isConnected() && device && ref;
+  const ready = serial.isConnected() && deviceRead && device && ref && (installAnyway || !getMismatch());
   document.getElementById("btn-upload").disabled = !ready;
   updateSteps();
 }
@@ -135,22 +137,58 @@ function getDetectedDevice() {
   return getDeviceByHubType(detectedHubType);
 }
 
+/** Why what is plugged in may not be the chosen device, or "" when nothing says so. */
+function getMismatch() {
+  const device = getSelectedDevice();
+  if (!device || !deviceRead) return "";
+  if (!detectedHubType) {
+    return device.hubTypeValue || device.hubTypeAlias
+      ? `Can't tell what is plugged in: it does not report a type. You selected ${device.label}.`
+      : ""; // Box, Dial and CrowPanel never report a type
+  }
+  const sameType = [device.hubTypeValue, device.hubTypeAlias, device.ownHubType].includes(detectedHubType);
+  if (sameType && (!detectedWandId || detectedWandId === device.id)) return "";
+  if (sameType && detectedWandId === "wand") {
+    return `Device looks like it is running Bag2 Wand software but you selected ${device.label}. Only continue if this is a Bag3 wand.`;
+  }
+  const reports =
+    detectedWandId === "wand3"
+      ? `is running ${getDeviceById("wand3").label} software`
+      : `reports hubType "${detectedHubType}"`;
+  return `Device ${reports} but you selected ${device.label}.`;
+}
+
+/** Show the mismatch warning, with "Install anyway" until the person presses it. */
+function paintMismatch(mismatch) {
+  const detectWarn = document.getElementById("detect-warn");
+  detectWarn.classList.toggle("hidden", !mismatch);
+  if (!mismatch) return;
+  paintStatus(detectWarn, `${mismatch} Upload will use your selection.`, "warn");
+  if (installAnyway) return;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.id = "btn-install-anyway";
+  btn.className = "act btn btn-plain";
+  btn.textContent = "Install anyway";
+  btn.addEventListener("click", () => {
+    installAnyway = true;
+    paintMismatch(mismatch);
+    updateUploadButton();
+    // The button is gone. Focus stays here, not on Upload, so a held Enter key can't start it.
+    detectWarn.focus();
+  });
+  detectWarn.appendChild(btn);
+}
+
 function updateDetectionUI() {
   const device = getSelectedDevice();
-  const detectWarn = document.getElementById("detect-warn");
   const provisionNote = document.getElementById("provision-note");
-  detectWarn.classList.add("hidden");
   provisionNote.classList.add("hidden");
+  paintMismatch(getMismatch());
 
   const detected = getDetectedDevice();
 
-  if (detectedHubType) {
-    if (detected && device && detected.id !== device.id && device.hubTypeAlias !== detectedHubType) {
-      const reports = detected.id === "wand3" ? `is running ${detected.label} software` : `reports hubType "${detectedHubType}"`;
-      paintStatus(detectWarn, `Device ${reports} but you selected ${device.label}. Upload will use your selection.`, "warn");
-      detectWarn.classList.remove("hidden");
-    }
-  } else if (device?.writeHubType) {
+  if (!detectedHubType && device?.writeHubType) {
     paintStatus(provisionNote, `No hubType.txt found — "${device.hubTypeValue}" will be written during upload.`);
     provisionNote.classList.remove("hidden");
   }
@@ -230,6 +268,7 @@ function renderDevices() {
 
 function selectDevice(id, userInitiated) {
   selectedDeviceId = id;
+  installAnyway = false;
   const device = getSelectedDevice();
   renderDevices();
   if (userInitiated && device) {
@@ -247,6 +286,8 @@ async function handleConnect() {
   }
 
   document.getElementById("btn-connect").disabled = true;
+  deviceRead = false;
+  installAnyway = false;
   setStatus("connect-status", "⏳ Connecting…", "info");
 
   try {
@@ -261,7 +302,7 @@ async function handleConnect() {
     const info = await serial.readDeviceInfo(device.devicePathRoot);
     detectedHubType = info.hubType;
     deviceHubName = info.hubName;
-    detectedWandId = info.hubType === "wand" ? await serial.readWandDeviceId(device.devicePathRoot) : null;
+    detectedWandId = info.hubType === "wand" ? await serial.readWandDeviceId(info.root) : null;
 
     document.getElementById("device-info").classList.remove("hidden");
     document.getElementById("info-type").textContent = info.hubType || "—";
@@ -298,6 +339,7 @@ async function handleConnect() {
       setStatus("connect-status", "✅ Connected", "success");
     }
 
+    deviceRead = true;
     updateDetectionUI();
   } catch (e) {
     setStatus("connect-status", `❌ ${e.message}`, "error");
@@ -311,11 +353,13 @@ function handleDisconnectState() {
   deviceHubName = null;
   boardType = null;
   boardInfoRaw = null;
+  deviceRead = false;
+  installAnyway = false;
   document.getElementById("device-info").classList.add("hidden");
   document.getElementById("btn-connect").disabled = false;
   document.getElementById("btn-disconnect").disabled = true;
   document.getElementById("hub-antenna-panel").classList.add("hidden");
-  updateUploadButton();
+  updateDetectionUI();
 }
 
 async function handleDisconnect() {

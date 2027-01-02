@@ -46,6 +46,7 @@ export const DEVICES = [
     blurb: "ESP32 USB bridge for Live Page Wands",
     manifest: "hub.yml",
     hubTypeValue: null,
+    ownHubType: "usb_hub", // its hubtype.txt; only used to not warn that it is another device
     devicePathRoot: "/",
     baudRate: 115200,
     writeHubType: false,
@@ -59,6 +60,7 @@ export const DEVICES = [
     blurb: "M5Paper e-ink teacher remote",
     manifest: "m5paper.yml",
     hubTypeValue: null,
+    ownHubType: "paper_remote", // as for the hub
     devicePathRoot: "/flash/",
     baudRate: 115200,
     writeHubType: false,

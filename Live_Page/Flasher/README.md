@@ -24,7 +24,7 @@ Open [http://localhost:8000/Flasher/](http://localhost:8000/Flasher/) in Chrome.
 
 1. Pick a **version** (curated branch names) or type any branch/tag under Advanced.
 2. Pick a **device** — file list comes from `manifests/<device>.yml`.
-3. **Connect** via USB — reads `hubType.txt` when present; hub devices detect board type for antenna/display config. Both wand generations report `wand`, so the page reads `main.py` to mark the right wand card (`readWandDeviceId` in `js/serial.js`). It goes by the software on the wand, not the hardware; a Bag3 wand with an uncompiled `main.py` from before 2026-10-29 shows as Bag2.
+3. **Connect** via USB — reads `hubType.txt` when present; hub devices detect board type for antenna/display config. Both wand generations report `wand`, so the page reads `main.py` to mark the right wand card (`readWandDeviceId` in `js/serial.js`). It goes by the software on the wand, not the hardware; a Bag3 wand with an uncompiled `main.py` from before 2026-10-29 shows as Bag2. If what is plugged in does not match the chosen device, or a device that should report a type reports none, **Upload & Run** stays off until the person presses **Install anyway** (`getMismatch` in `js/app.js`). It asks again after a new connection or device choice. A Box, Dial or CrowPanel never reports a type, so choosing one of those while another untyped device is plugged in gives no warning.
 4. **Upload** — fetches manifest files from GitHub, overwrites each file on-device (`open(path,'w')`), reboots.
 
 ## Opening with settings chosen

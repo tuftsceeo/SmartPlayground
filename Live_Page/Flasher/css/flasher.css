@@ -133,6 +133,9 @@ h2 { font: 600 22px/26px var(--display); }
 .status[data-kind="success"] { background: var(--mint-wash); color: var(--mint-deep); }
 .status[data-kind="warn"], .status[data-kind="error"] { background: var(--orange-wash); color: var(--orange-deep); }
 .status svg { flex: none; }
+/* A warning with a button: the button drops below the message when there is no room beside it. */
+.status:has(.btn) { flex-wrap: wrap; }
+.status:has(.btn) > span { flex: 1 1 220px; }
 /* Stays in the page for screen readers, but takes no room until it has a message. */
 .status:empty { position: absolute; padding: 0; }
 
