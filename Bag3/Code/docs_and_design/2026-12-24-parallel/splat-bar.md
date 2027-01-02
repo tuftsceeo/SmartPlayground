@@ -8,7 +8,7 @@
 - **Both boards have a complete program** (2027-01-02), simulated only: `boards/`, `lib/bar_main.py`, `lib/bar_bluetooth.py` and what they load. 12 Splats, bar games, relay, knob, card reader, serial link, ESP-NOW, watchdogs, reset wire.
 - **Simulated hours pass** (`tests/test_hour.py`): 12 Splats, a game and a wand, about 60 lost Splats, about 7,800 lost serial messages, each board restarted once. No press missing or doubled.
 - **12 on one C6 held for an hour** (2027-01-01, branch `claude/splat-12-devices`): no drops. 12 is now the default.
-- **Decided by the user, 2027-01-02:** the relay is on by default, and wands and bar games get Splats first come, first served; a game card starts the game only on the bar; a press on a Splat nobody has does nothing; the knob menu keeps all five entries; the reset wire will be added (not on the r12 sheet).
+- **Decided by the user, 2027-01-02:** the relay is on by default, and wands and bar games get Splats first come, first served (wands keep theirs when a bar game starts); a bar fault is red; a game card starts the game only on the bar; a press on a Splat nobody has does nothing; the knob menu keeps all five entries; the reset wire will be added (not on the r12 sheet).
 - **Bench script for both programs on two bare boards:** `bench/TWO_BOARDS.md`. Simulated only.
 - Two-mode design approved by the user.
 - Part 1: up to 4 Splats on one C6 with stock firmware (`lib/bar_splats.py`). Simulated only: Splats asleep at the start, dropping out in play, and returning to their own spots.
@@ -27,7 +27,7 @@
 
 ## Next
 
-- **Waiting for the user:** the two-board run (`bench/TWO_BOARDS.md`), the Start-delay run (D1, more important now that the relay is on by default), and whether a bar fault stays red.
+- **Waiting for the user:** the two-board run (`bench/TWO_BOARDS.md`) and the Start-delay run (D1, more important now that the relay is on by default).
 - Then: rings, knob and reader on the main board, and the wand's side of bar games.
 - If 12 doesn't hold in the real bar: a second Bluetooth board.
 

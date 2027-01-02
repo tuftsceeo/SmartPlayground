@@ -22,7 +22,7 @@
 - **Presses:** a pick shows at once and counts after 0.4 s, or on the next turn. A second press or a hold takes it back first.
 - **Clear** stops lights and sound and keeps pairings. Only **disconnect** frees a spot; the bar then ignores that Splat for 60 s, so switch it off. **Reset** reconnects to the same spot, and the Splat stays with whoever has it.
 - **Knob mode ends** after 10 s unused. All timings, colors and pins are in `lib/bar_config.py`.
-- **Colors mean the same as on the icon display** (user, 2026-12-29; this replaces purple for errors): purple = reading a card, yellow = a part is missing, red = failed. **Bar fault in red is not decided by the user:** a device firmware session chose it, because purple now means a card.
+- **Colors mean the same as on the icon display** (user, 2026-12-29; this replaces purple for errors): purple = reading a card, yellow = a part is missing, red = failed. **Bar fault is red** (user, 2027-01-02).
 - **Reading a card:** one soft purple pulse of all 12 dots, once per tap.
 - **Splat error:** its dot double-blinks yellow, 10 s after it was lost or after 5 failed tries. Until then it is blue. A free spot is dark. A low battery is steady yellow.
 - **Didn't work:** a game crashed, could not be fetched or finds too few free Splats, or a card can't be read, isn't known or was taken away too soon (user, 2026-12-29). All arms pulse red twice (1.2 s), after the card's purple pulse. The dots go on as they were.
@@ -44,7 +44,7 @@
 | Wands | None, or any number, with roles | A wand or icon display asks for Splats |
 | Who decides | The bar | The game on the device that asked |
 
-- **First come, first served** (user, 2027-01-02). Wands keep their Splats when a bar game starts. A wand that asks during a bar game gets only Splats the game doesn't have, otherwise `full`. My reading of the user's answer, easy to change.
+- **First come, first served** (user, 2027-01-02). Wands keep their Splats when a bar game starts. A wand that asks during a bar game gets only Splats the game doesn't have, otherwise `full`. Confirmed by the user the same day.
 - **Too few free Splats:** the game doesn't start, and the arms pulse red twice. A game says how many it needs with `BAR_SPLATS` (1 if it doesn't).
 - **The teacher sorts it out with the knob:** move and free work on a bar game's Splats too. The game sees them leave.
 - **"Stop" or a 2 s hold** ends the bar game and frees every relay Splat.
