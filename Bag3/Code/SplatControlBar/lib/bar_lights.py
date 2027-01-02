@@ -45,7 +45,6 @@ class Lights:
         self.error = [False] * n
         self.picked = [False] * n
         self.pointer = None                  # spot, or None
-        self.holder = False                  # the picked ones are a holder's, and blink
         self.fault = False
         self._card_at = None                 # when the card pulse began, or None
         self._failed_at = None
@@ -112,8 +111,7 @@ class Lights:
                 on = (now // cfg.POINTER_BLINK_MS) % 2 == 0
             return cfg.WHITE if on else cfg.OFF
         if self.picked[spot]:
-            on = not self.holder or (now // cfg.POINTER_BLINK_MS) % 2 == 0
-            return cfg.WHITE if on else cfg.OFF
+            return cfg.WHITE
         if self.error[spot]:
             return cfg.YELLOW if double_blink_on(now + spot * cfg.ERROR_STAGGER_MS) else cfg.OFF
         if self.pairing[spot]:

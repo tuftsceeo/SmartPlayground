@@ -21,7 +21,6 @@ from bar_splats import BarSplats
 class BluetoothBoard:
     def __init__(self, uart, dog=None, tick=None):
         self.bar = BarSplats()
-        self.bar.pairing = False
         self.n = len(self.bar.links)
         self.link = L.Link(uart, self.n)
         self.dog = dog
@@ -88,8 +87,6 @@ class BluetoothBoard:
             if spot != L.ALL:
                 if self.bar.do(spot, name, option):
                     self._touch(spot)
-            elif name == "pairing":
-                self.bar.pairing = option == "on"
             elif name == "mark":
                 self._mark = int(option)
             else:
@@ -108,6 +105,10 @@ class BluetoothBoard:
         if self.loaded and addrs != self._told:
             if link.send(L.SPOTS, L.pack_spots(addrs + [None] * (cfg.SPOTS - self.n)), key="spots"):
                 self._told = addrs
+        # STATE overtakes other messages. A new Splat must not pass for the one that had its
+        # spot, so first the main board has to know the address.
+        if addrs != self._told or link.unheard("spots"):
+            return
         # One STATE per pass at most: changed spots first, the others in turn.
         if self._dirty:
             spot = self._dirty.pop(0)

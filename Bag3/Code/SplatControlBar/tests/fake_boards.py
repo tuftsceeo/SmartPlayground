@@ -5,25 +5,34 @@ Import this first. lib/bar_main.py and lib/bar_bluetooth.py run as they are, joi
 a made-up serial wire, with 12 made-up Splats and wands on a made-up radio. Time moves
 only when the main board sleeps; the rest of the world then runs. Each pass of a loop
 costs STEP_MS, a GUESS: it shows that the two programs fit together, not how fast they are.
+Runs on CPython (run()) and on MicroPython's unix port (script()).
 """
 
 import json
 import os
 import sys
-import tempfile
-import threading
+UPY = sys.implementation.name == "micropython"
+if not UPY:                      # before the clock is replaced
+    import tempfile
+    import threading
 from fakes import Bus, FakePN532, FakeTwist, Pixels, Random, Reset, clock, uart_pair
 import fake_air
 from fake_air import Air, device
 from fake_ble import BLE, Splat
 import bar_config as cfg
+import device_cfg
 import game_store
 
-tmp = tempfile.mkdtemp()
+if UPY:
+    tmp = f"/tmp/splat_bar_{int.from_bytes(os.urandom(4), 'little')}"
+    os.mkdir(tmp)
+else:
+    tmp = tempfile.mkdtemp()
+    sys.dont_write_bytecode = True
+device_cfg.PATH = tmp + "/device.json"
 game_store.GAMES_DIR = tmp + "/games"
 os.mkdir(tmp + "/games")
 sys.path.append(tmp + "/games")
-sys.dont_write_bytecode = True
 import game_slots
 import bar_main
 import bar_watchdog
@@ -42,6 +51,10 @@ def game(slug, text):
     with open(f"{tmp}/games/{slug}.py", "w") as f:
         f.write(text)
     sys.modules.pop(slug, None)
+
+
+class Over(BaseException):
+    """The script has ended."""
 
 
 class ResetPin:
@@ -122,7 +135,7 @@ class World:
         self.main_dog.start()
         me = "".join(["%02x" % b for b in self.mgr.enow.mac])
         self.main = bar_main.MainBoard(self.u_main, self.mgr, me, self.np, Bus(self.twist, self.nfc),
-                                       self.pin, self.main_dog, spots_file=self.spots_file)
+                                       self.pin, self.main_dog, conf=device_cfg.load(), spots_file=self.spots_file)
         self.mgr.status_extra = self.main.status
         work, last = self.main.work, [clock.ticks_ms()]
 
@@ -200,21 +213,44 @@ class World:
         if self.error:
             raise self.error
 
+    def script(self, steps):
+        """steps: a generator. It yields ms to wait, or (ms at most, until), and runs
+        between two passes. No threads, so this works in MicroPython too."""
+        wake = [0, None]
+
+        def step(now):
+            if now >= wake[0] or wake[1] and wake[1]():
+                try:
+                    x = next(steps)
+                except StopIteration:
+                    raise Over()
+                wake[:] = (now + x[0], x[1]) if isinstance(x, tuple) else (now + x, None)
+        self.every_ms.append(step)
+        clock.sleep_ms = self.sleep_ms
+        try:
+            self._boards()
+        except Over:
+            pass
+        clock.sleep_ms = plain_sleep
+
     def _program(self):
         self._turn.acquire()
         try:
-            self.boot_main()
-            while True:
-                try:
-                    while True:
-                        self.main.idle()
-                        clock.sleep_ms(1)
-                except Reset:
-                    self.main = None
-                    self.boot_main()
+            self._boards()
         except BaseException as e:
             self.error = e
             self._back.release()
+
+    def _boards(self):
+        self.boot_main()
+        while True:
+            try:
+                while True:
+                    self.main.idle()
+                    clock.sleep_ms(1)
+            except Reset:
+                self.main = None
+                self.boot_main()
 
     # ─── For the test ─────────────────────────
 

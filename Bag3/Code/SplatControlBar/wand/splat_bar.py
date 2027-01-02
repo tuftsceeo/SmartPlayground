@@ -16,7 +16,8 @@ Import it only in a game that uses the bar, so after the radio is up.
 
 Events: ("ready", None) the Splats are ours, numbered 0, 1, 2...; all start dark
         ("press", n), ("release", n)
-        ("lost", n), ("back", n)     a Splat dropped out, was taken away, or came
+        ("lost", n), ("back", n)     a Splat dropped out, was taken away, or came. Both at
+                        once: another Splat has this number now
         ("away", None), ("here", None)     no contact with the bar, and again
         ("off", why)    no Splats, for good: "none" no bar answered, "full" too few
                         are free (bar.free; a bar game may have them), "knob" or
@@ -376,6 +377,11 @@ class SplatBar:
             bit = 1 << i
             was = self._down & bit
             presses = (n[i] - (self._n[i] if i < len(self._n) else 0)) & 255
+            if there & bit and self._there & bit and old[i:i + 1] != self._sp[i]:
+                if was:                          # another Splat took this number
+                    self._events.append(("release", i))
+                    was = 0
+                self._events += [("lost", i), ("back", i)]
             if there & bit and not self._there & bit:
                 self._events.append(("back", i))
             for _ in range(presses):
@@ -387,6 +393,4 @@ class SplatBar:
                 self._events.append(("release", i))
             if self._there & bit and not there & bit:
                 self._events.append(("lost", i))
-            if self._sp[i] != "0" and (i >= len(old) or old[i] != self._sp[i]):
-                self._show_again(i)              # another Splat took this number
         self._n, self._down, self._there = n, down, there

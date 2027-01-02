@@ -99,6 +99,13 @@ class Pin:
     def __init__(self, n, *a, **k): self.n = n; Pin.log.append((n, a, k))
     def value(self, v=None): Pin.log.append((self.n, v))
 machine.Pin = Pin
+machine.PWRON_RESET, machine.reset_cause = 1, lambda: 1
+class RTC:
+    kept = b''
+    def memory(self, d=None):
+        if d is None: return RTC.kept
+        RTC.kept = d
+machine.RTC = RTC
 machine.SoftI2C = lambda **k: Bus()
 machine.UART = lambda *a, **k: uart_pair()[0]
 sys.modules['neopixel'] = types.SimpleNamespace(NeoPixel=lambda pin, n: Pixels(n))
@@ -132,6 +139,59 @@ for board in ("main", "bluetooth"):
                        cwd=fakes.HERE + "/..", capture_output=True, text=True)
     check("RAN True" in p.stdout and "WARN" not in p.stdout, f"boards/{board}/main.py starts the program and its watchdog"
           + ("" if "RAN True" in p.stdout else "\n" + p.stdout[-800:] + p.stderr[-800:]))
+
+print("# The reset wire is quiet while the script works")
+
+
+class Boards:
+    """mpremote's end: when the main board's program runs, and what is done to the other meanwhile."""
+
+    def __init__(self, programs):
+        self.main_py = {"M": programs, "B": programs}
+        self.runs = dict(self.main_py)
+        self.log, self.bad = [], []
+
+    def mpremote(self, port, *args, resume=True, timeout=60):
+        text = " ".join(args)
+        if port == "B" and self.runs["M"]:
+            self.bad.append(text[:60])
+        self.log.append((port, args[0], text))
+        if args[0] == "exec":
+            self.runs[port] = False      # Ctrl-C
+            if "remove('/main.py')" in text or "'/main.py', " in text:
+                self.main_py[port] = False
+            if "uname" in text:
+                name = "Splat bar BT 12-link with ESP32-C6" if port == "B" else "Seeed XIAO ESP32C6 ESP32-C6"
+                return f"SB 1.28.0 | {name} | {two_boards.OURS if self.main_py[port] else ''}\n"
+        elif args[-1] == ":/main.py":
+            self.main_py[port] = True
+        elif args[0] == "reset":
+            self.runs[port] = self.main_py[port]
+        return ""
+
+
+class NoTest:
+    def __init__(self, ports, *a):
+        self.ports, self.parts = ports, []
+        self.run = lambda: None
+        self.save = lambda runs, facts: runs
+
+
+real = two_boards.mpremote, two_boards.Test, sys.argv
+two_boards.Test = NoTest
+for programs in (False, True):
+    for more in ([], ["--keep"], ["--remove"]):
+        b = Boards(programs)
+        two_boards.mpremote = b.mpremote
+        sys.argv = ["two_boards.py", "--main", "M", "--bt", "B"] + more
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = two_boards.main()
+        want = programs if more == ["--keep"] else not more
+        check(code == 0 and not b.bad and b.runs == {"M": want, "B": want},
+              f"{'the program is there' if programs else 'empty boards'} {' '.join(more)}: "
+              f"the main board's program never runs while the Bluetooth board is worked on {b.bad}")
+check("Pin(1, machine.Pin.IN)" in b.log[0][2] and b.log[0][0] == "M", "and the first thing is to let go of the wire")
+two_boards.mpremote, two_boards.Test, sys.argv = real
 
 print("# A good run")
 w, t, ok, text = bench()

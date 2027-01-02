@@ -11,8 +11,7 @@ class Bar:
         self.twist = Twist(Bus(self.hw))
         self.knob = Knob(self.twist)
         self.filled = list(range(spots))
-        self.holders = [(501, [0, 1]), (502, [4])]
-        self.menu = KnobMenu(lambda: self.filled, lambda: self.holders)
+        self.menu = KnobMenu(lambda: self.filled)
         self.lights = Lights(Pixels())
         self.acts = []
         self.run(50)
@@ -76,53 +75,43 @@ for gap in (60, 120, 200, 300):
 else:
     gap = None
 check(gap is None, "two quick presses open the menu and leave the picks alone")
-check(b.menu.item == 3 and b.hw.light() == (0, 0, 255), "the menu starts at move, shown on the knob")
+check(b.menu.item == 0 and b.hw.light() == (0, 0, 255), "the menu starts at switch, shown on the knob")
 check(Bar().double().menu.mode == "menu", "two quick presses work from idle too")
 b = Bar().turn(1).click(after=450).click(after=600)
 check(b.menu.mode == "select" and b.picks() == [], "two slow presses are two presses")
 
 b = Bar().turn(1).click()
-b.turn(4).click().double().turn(-2).click()
+b.turn(4).click().double().turn(2).click()
 check(b.did() == [("reset", [0, 4])] and b.menu.mode == "select", "reset goes to all picks")
-b.double().turn(-3)
-check(b.hw.light() == (255, 0, 0), "disconnect is red")
+b.double().turn(3)
+check(b.hw.light() == (255, 0, 0), "unpair is red")
 b.click(held=80, after=10)
-check(b.did() == [("disconnect", [4])], "with no picks the pointed Splat is meant, and it acts on release")
+check(b.did() == [("unpair", [4])], "with no picks the pointed Splat is meant, and it acts on release")
 b.click(after=600)
 check(b.menu.mode == "select", "a press right after a menu choice does not reopen the menu")
-b = Bar().double().turn(1).click()
+b = Bar().double().turn(-1).click()
 check(b.did() == [] and b.menu.mode == "select", "cancel does nothing")
 
 b = Bar().turn(1).click()
-b.turn(2).click().double().turn(-1).click()
-check(b.did() == [("free", [0, 2])] and b.menu.mode == "select", "free goes to all picks")
+b.turn(2).click().double().turn(1).click()
+check(b.did() == [("release", [0, 2])] and b.menu.mode == "select", "release goes to all picks")
 
-b = Bar().turn(1).turn(3).click().double().click()
-check(b.menu.mode == "move" and b.lights.holder and b.lights.pointer is None
-      and [i for i in range(12) if b.lights.picked[i]] == [0, 1], "move shows the Splats of the first wand or group")
-b.turn(1)
-check([i for i in range(12) if b.lights.picked[i]] == [4] and not b.did(), "turning shows the next one's")
-b.turn(1)
-check(b.menu.holder == 501, "and starts over after the last")
-b.turn(-1).click()
-check(b.did() == [("move", [3], 502)] and b.menu.mode == "idle" and not b.lights.holder, "a press moves the picks there")
-b = Bar().turn(1).click().double().click()
-b.turn(1)
-b.holders.pop()
-b.run(20)
-check(b.menu.mode == "select" and b.picks() == [0], "a wand that leaves meanwhile: back to the picks, nothing moved")
-b.holders = []
-b.double().click()
-check(b.menu.mode == "select" and not b.did(), "nobody has Splats: move does nothing")
+b = Bar().turn(1).click()
+b.turn(3).click().double().click()
+check(b.did() == [("switch", [0, 3])] and b.menu.mode == "select" and not b.picks(), "switch takes the two picks")
+for n in (0, 1, 3):
+    b = Bar().turn(1)
+    for _ in range(n):
+        b.click().turn(1)
+    b.double().click()
+    check(not b.did() and b.menu.mode == "select" and len(b.picks()) == n, f"with {n} picked it does nothing, and the picks stay")
 
-for start in ("idle", "select", "menu", "move"):
+for start in ("idle", "select", "menu"):
     b = Bar()
     if start != "idle":
         b.turn(1).click()
-    if start in ("menu", "move"):
+    if start == "menu":
         b.double()
-    if start == "move":
-        b.click()
     ok = b.menu.mode == start
     b.did()
     b.hw.press()

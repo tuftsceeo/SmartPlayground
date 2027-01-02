@@ -37,6 +37,8 @@
 
 Ctrl-C ends it early and still saves the results.
 
+**The reset wire stays quiet while the script works.** It stops the main board first and takes its `main.py` away, then copies to the Bluetooth board, then to the main board. So a second run is safe too.
+
 ## What a pass looks like
 
 The limits are at the top of `two_boards.py`. They are my choice, not measured needs.
@@ -56,6 +58,7 @@ The limits are at the top of `two_boards.py`. They are my choice, not measured n
 
 ## Afterwards
 
+- **Before you flash or copy to the Bluetooth board by hand,** keep the main board quiet: unplug it, take the D1 wire off, or use `--remove`. Otherwise it resets the other board every 30 s.
 - **The program stays on both boards.** Take it off with the same line plus `--remove`.
 - **Send me** the new folder in `bench/runs/`: `summary.md`, `results.json`, `raw.txt`.
 - **Whoever runs it for you** records both boards and the commit in `DEVICE_VERSIONS.md`.

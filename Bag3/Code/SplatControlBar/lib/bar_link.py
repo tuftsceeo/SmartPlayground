@@ -139,6 +139,10 @@ class Link:
     def waiting(self):
         return len(self._queue)
 
+    def unheard(self, key):
+        """Is a message with this key still waiting, or not acknowledged?"""
+        return any([x[2] == key for x in self._queue])
+
     def _hello(self):
         self._hello_at = time.ticks_ms()
         self._write(HELLO, 0, bytes([
@@ -239,8 +243,8 @@ ALL = 255       # a CMD or EVENT that is about no spot
 
 
 def pack_cmd(spot, name, option=None):
-    """What bar_splats does with a spot: a name of splat_api, "note_off", "disconnect" or
-    "reset". With ALL: "pairing" (option "on" or "off") or "mark" (option a number)."""
+    """What bar_splats does with a spot: a name of splat_api, "note_off", "unpair" or
+    "reset". With ALL: "mark" (option a number)."""
     return bytes([spot]) + (f"{name} {option}" if option is not None else name).encode()
 
 

@@ -61,7 +61,7 @@ class FarSplats:
         return self.link.up and None not in self._at[:self.link.peer_limit]
 
     def order(self, spot, name, option=None):
-        """"disconnect", "reset"; with bar_link.ALL "pairing"."""
+        """"unpair" or "reset"."""
         self._queue((spot, name), spot, name, option)
 
     def mark(self):

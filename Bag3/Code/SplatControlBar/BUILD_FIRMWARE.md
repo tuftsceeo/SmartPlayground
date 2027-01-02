@@ -69,24 +69,30 @@ The result is `build-SPLAT_BAR_BT/firmware.bin`.
 
 Follow `HARDWARE_PROTOCOL.md` and `docs_and_design/tests_and_notes/2026-12-16-flashing-procedure.md` first. **Do this before closing the case:** if a board does not enter its bootloader by itself, you need its BOOT button.
 
-1. Plug in only the second XIAO. Find its port with `ls /dev/cu.usbmodem*`.
-2. In the shell from step 3 above, with `PORT` set to that port. This erases every file on the board:
+1. **Keep the reset wire quiet.** A running main board resets the second one about 12 s after the serial link goes silent, then every 30 s, in the middle of your work too. Any one of these is enough:
+   - unplug the main board, if the two don't share power,
+   - or take the D1 wire off,
+   - or stop the main board's program for good: `python3 bench/two_boards.py --main PORT1 --bt PORT2 --remove` takes it off both boards.
+
+   Ctrl-C alone isn't enough: a reset or a power cut starts the program again.
+2. Plug in the second XIAO. Find its port with `ls /dev/cu.usbmodem*`.
+3. In the shell from step 3 above, with `PORT` set to that port. This erases every file on the board:
 
    ```bash
    esptool.py --chip esp32c6 --port $PORT erase_flash
    esptool.py --chip esp32c6 --port $PORT write_flash 0x0 build-SPLAT_BAR_BT/firmware.bin
    ```
 
-3. If it can't connect: hold BOOT, tap RESET, release BOOT, then repeat step 2.
-4. Tap RESET, then check the name. It must say `Splat bar BT 12-link`:
+4. If it can't connect: hold BOOT, tap RESET, release BOOT, then repeat step 3.
+5. Tap RESET, then check the name. It must say `Splat bar BT 12-link`:
 
    ```bash
    python3 -m mpremote connect $PORT resume exec "import os; print(os.uname().machine)"
    ```
 
-5. Copy the bar's files again and record the board in `DEVICE_VERSIONS.md`.
+6. Copy the bar's files again, the main board's last, and record the board in `DEVICE_VERSIONS.md`.
 
-**Back to stock:** repeat step 2 with the v1.28.0 file for `SEEED_XIAO_ESP32C6` from micropython.org, and set `SPLAT_LIMIT = 4`.
+**Back to stock:** repeat steps 1 to 3 with the v1.28.0 file for `SEEED_XIAO_ESP32C6` from micropython.org, and set `SPLAT_LIMIT = 4`.
 
 ## What was tested
 

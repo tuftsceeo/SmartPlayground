@@ -6,13 +6,14 @@ it is (SplatCompanions/lib: ble_splat, splat_link, splat_api) and takes the plac
 of its splat_hub, which stops searching while any Splat is connected.
 
 - A new Splat gets the lowest free spot, in the order they are found, and keeps
-  it. When it comes back it goes to that spot.
+  it. When it comes back it goes to that spot. With no spot free, it gets the spot of
+  the Splat that is away longest, TAKE_SPOT_MS at least, and that one is forgotten.
 - The radio searches as long as a Splat is missing or a free spot may be
   filled, lightly while others are connected (bar_config SEARCH_LIGHT).
 - A connect starts only for a Splat heard a moment ago. A sleeping Splat sends
   nothing, so it is never tried and holds nobody up. One connect at a time.
-- A spot is freed only by forget(). Its Splat is then left alone for a while, or it
-  would take a free spot again at once.
+- "unpair" frees a spot. Its Splat is then left alone for a while, or it would take a
+  free spot again at once.
 - service() must run every loop, and never sleeps. next_press() hands out every
   press and release, each Splat's in order. changes lists what happened to the
   links, oldest first.
@@ -79,6 +80,8 @@ class BarSplats:
         self._leaving = {}           # spot -> (ticks_ms to disconnect at the latest, free it?)
         self._left_alone = {}        # addr -> ticks_ms when it was disconnected
         self._away_since = [None] * limit
+        self._gone_at = [0] * limit  # the same, also for a saved Splat never here since the start
+        self._before = [None] * limit    # whose spot a new Splat is trying to get
         self._tried = {}             # addr -> [ticks_ms of the last try, failures]
         self._seen = []              # (addr, addr_type, ticks_ms), from the IRQ
         self._heard = {}             # the same, by addr, for service()
@@ -140,14 +143,14 @@ class BarSplats:
 
     def do(self, spot, name, option=None):
         """A command as bar_relay.py gives it: a name of splat_api or "note_off";
-        option: a part of the LEDs, "hold" or None. Also "disconnect" and "reset".
+        option: a part of the LEDs, "hold" or None. Also "unpair" and "reset".
         False for a name or spot that makes no sense, or a Splat that is away."""
         if not 0 <= spot < len(self.links):
             return False
         splat = self.splats[spot]
-        if name in ("disconnect", "reset"):
+        if name in ("unpair", "reset"):
             splat.clear()
-            self._leaving[spot] = (time.ticks_add(time.ticks_ms(), cfg.LEAVE_MS), name == "disconnect")
+            self._leaving[spot] = (time.ticks_add(time.ticks_ms(), cfg.LEAVE_MS), name == "unpair")
             return True
         if name == "note_off":
             return splat.note_off()
@@ -167,9 +170,11 @@ class BarSplats:
             if addr:
                 self._name(spot, bytes(addr))
                 self._worked[spot] = True
+                self._gone_at[spot] = time.ticks_ms()
 
     def addrs(self):
-        return [link.addr for link in self.links]
+        """Whose spot it is. A new Splat on another's spot counts once it has connected."""
+        return [old or link.addr for old, link in zip(self._before, self.links)]
 
     def state(self, spot):
         """One of bar_link.LINK_STATES."""
@@ -232,7 +237,9 @@ class BarSplats:
         link.close()
         self._note_change(spot, link)
         self._away_since[spot] = None
+        self._gone_at[spot] = now
         self._tried.pop(link.addr, None)
+        self._before[spot] = None
         if free and link.addr:
             self._left_alone[link.addr] = now
             self._heard.pop(link.addr, None)
@@ -247,6 +254,7 @@ class BarSplats:
         if link.ready:
             self.changes.append((spot, "back" if self._worked[spot] else "new"))
             self._worked[spot] = True
+            self._before[spot] = None
             self._away_since[spot] = None
             self._tried.pop(link.addr, None)
             if link.last_note is not None:
@@ -255,7 +263,7 @@ class BarSplats:
                 link.last_note = None
         else:
             self.changes.append((spot, "lost"))
-            self._away_since[spot] = time.ticks_ms()
+            self._away_since[spot] = self._gone_at[spot] = time.ticks_ms()
         self.leds[spot] = bytearray(42)
 
     def _may_connect(self, link):
@@ -267,15 +275,32 @@ class BarSplats:
                 return spot
         return None
 
-    def _free_spot(self):
-        return self._spot_of(None)
+    def _free_spot(self, now):
+        """For a new Splat: a free spot, or else that of the Splat away longest."""
+        spot = self._spot_of(None)
+        if spot is not None:
+            return spot
+        most = cfg.TAKE_SPOT_MS
+        for i in self.missing:
+            away = time.ticks_diff(now, self._gone_at[i])
+            if (away >= most and self._before[i] is None and i not in self._leaving
+                    and self.links[i].addr not in self._heard):      # that one is just coming back
+                if spot is None or away > most:
+                    spot, most = i, away
+        return spot
 
     def _search(self, now):
         for spot, link in enumerate(self.links):
             t = self._tried.get(link.addr)
             if (t and t[1] >= cfg.NEW_TRIES and not self._worked[spot]
                     and link.state not in (ST_CONNECTING, ST_SETTLING)):
-                self._name(spot, None)   # never worked: free the spot
+                # Never worked: free the spot, or give it back.
+                old, self._before[spot] = self._before[spot], None
+                if old and self._spot_of(old) is not None:
+                    old = None           # it came back, and got another one
+                self._name(spot, old)
+                self._worked[spot] = old is not None
+                self._away_since[spot] = self._gone_at[spot] if old else None
         seen, self._seen = self._seen, []
         for addr, kind, t in seen:
             self._heard[addr] = (kind, t)
@@ -285,7 +310,7 @@ class BarSplats:
         for addr in list(self._left_alone):
             if time.ticks_diff(now, self._left_alone[addr]) >= cfg.FORGET_MS:
                 del self._left_alone[addr]
-        wanted = self.missing or (self.pairing and self._free_spot() is not None)
+        wanted = self.missing or (self.pairing and self._spot_of(None) is not None)
         if not wanted:
             self._stop_search()
             return
@@ -315,7 +340,7 @@ class BarSplats:
         for addr in self._heard:
             spot = self._spot_of(addr)
             if spot is None:
-                if not self.pairing or self._free_spot() is None or addr in self._left_alone:
+                if not self.pairing or addr in self._left_alone or self._free_spot(now) is None:
                     continue
             elif self.links[spot].ready:
                 continue
@@ -330,7 +355,12 @@ class BarSplats:
         spot = self._spot_of(addr)
         kind = self._heard.pop(addr)[0]
         if spot is None:
-            spot = self._free_spot()
+            spot = self._free_spot(now)
+            if self._worked[spot]:
+                self._before[spot] = self.links[spot].addr
+                self._tried.pop(self.links[spot].addr, None)
+                self._worked[spot] = False
+                self._away_since[spot] = self.links[spot].last_note = None
         link = self.links[spot]
         self._name(spot, addr)
         link._addr_type = kind

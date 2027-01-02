@@ -32,7 +32,7 @@ def run(play, spots, seconds, on_tick):
 
 
 def yellow(bar):
-    return [s for s in bar.spots() if bar.shown.get(s) == "turnyellow"]
+    return [s for s in bar.splats() if bar.shown.get(s) == "turnyellow"]
 
 
 def quacks(bar):
@@ -86,7 +86,7 @@ check(quacks(bar) > 20, "1 Splat keeps playing")
 
 def wrong(bar, t):
     if t > 200:
-        for s in bar.spots():
+        for s in bar.splats():
             if s not in yellow(bar):
                 bar.press(s)
                 bar.release(s)
@@ -133,7 +133,7 @@ def flaky(bar, t):
         else:
             bar.connect(s)
     if t % 100 == 0:
-        if quacks(bar) != last[0] or not bar.spots():
+        if quacks(bar) != last[0] or not bar.splats():
             last[:] = [quacks(bar), t]
         gaps.append(t - last[1])
 

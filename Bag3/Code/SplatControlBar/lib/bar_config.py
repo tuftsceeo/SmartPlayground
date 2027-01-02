@@ -23,7 +23,8 @@ RETRY_MS = 1000         # before the same Splat is tried again; others go first
 NEW_TRIES = 3           # a new Splat that never works loses its spot after this
 ERROR_TRIES = 5         # a Splat of ours: yellow after this many failed tries,
 ERROR_AWAY_MS = 10_000  # or after this long away, if it was here since the start
-FORGET_MS = 60_000      # a disconnected Splat is not paired again this long: switch it off
+TAKE_SPOT_MS = 10_000   # all spots taken: one whose Splat is away this long goes to a new one
+FORGET_MS = 60_000      # an unpaired Splat is not paired again this long: switch it off
 LEAVE_MS = 500          # to go dark and quiet before it is disconnected
 STATE_MS = 250          # every spot's STATE at least this often
 
@@ -35,6 +36,7 @@ RELAY_AGAIN_MS = (40, 120)   # and twice more after each change
 RELAY_GAP_MS = 20       # never sooner than this after the last one
 RELAY_MEMBERS_MAX = 40  # wands in one group: more do not fit in a message
 RELAY_ENDED_MAX = 64    # ended requests remembered
+GAP_MS = 10_000         # a Splat lost this long is replaced, in a bar game too
 
 # ─── Bar games (main board) ───────────────────
 TICK_MS = 20            # bar.tick()
@@ -42,7 +44,8 @@ GAME_STATE_MS = 1000    # bar_game goes out at least this often
 GAME_WAND_MS = 6000     # a wand silent this long has left the game
 SHARE_MAX = 140         # bytes of a game's own dict, inside a 240-byte message
 LOADED_MS = 1000        # wait for the presses made while a game loaded, to drop them
-START_AGAIN_MS = 3000   # the same Start this soon is a copy
+START_AGAIN_MS = 3000   # the same Start this soon is a copy. After one that was refused:
+REFUSED_AGAIN_MS = 300  # the M5Paper Remote sends each Start twice, 100 ms apart
 
 # ─── Main board pins ──────────────────────────
 LED_PIN = 0
@@ -112,9 +115,9 @@ DOUBLE_PRESS_MS = 400   # second press within this of the first: menu
 HOLD_MS = 2000          # stop the game and clear every Splat
 KNOB_TIMEOUT_MS = 10_000
 # Menu entries in turning order, each with the knob's own light color.
-MENU = (("disconnect", (255, 0, 0)), ("reset", (255, 150, 0)),
-        ("free", (160, 0, 255)), ("move", (0, 0, 255)), ("cancel", (255, 255, 255)))
-MENU_START = "move"     # shown first; a stray press here frees nothing
+MENU = (("switch", (0, 0, 255)), ("release", (160, 0, 255)), ("reset", (255, 150, 0)),
+        ("unpair", (255, 0, 0)), ("cancel", (255, 255, 255)))
+MENU_START = "switch"   # shown first: it does nothing unless two Splats are picked
 
 # ─── NFC reader ───────────────────────────────
 CARD_AGAIN_MS = 1500    # the same card counts again after this long away

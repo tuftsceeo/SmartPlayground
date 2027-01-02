@@ -1,7 +1,7 @@
 """
 fake_bar.py -- the `bar` a game gets, without a bar
 ===================================================
-Strict: a bad spot, name or message raises. It is the draft of the real one's
+Strict: a bad number, name or message raises. It is the draft of the real one's
 interface (GAMES.md), so both must behave the same.
 """
 
@@ -19,10 +19,11 @@ class Stop(BaseException):
 
 
 class FakeBar:
-    def __init__(self, on_tick=None):
+    def __init__(self, on_tick=None, size=cfg.SPOTS):
+        self.size = size         # BAR_SPLATS
         self.on_tick = on_tick   # called before each tick: the test's children
-        self.shown = {}          # spot -> color of all its LEDs
-        self.sent = []           # (ms, spot, what) of every command
+        self.shown = {}          # number -> color of all its LEDs
+        self.sent = []           # (ms, number, what) of every command
         self.shared = None
         self.told = []
         self._up = set()
@@ -91,38 +92,38 @@ class FakeBar:
     def ms(self):
         return clock.ticks_ms()
 
-    def spots(self):
+    def splats(self):
         return list(self._now_up)
 
     def pressed(self, spot):
         return spot in self._down
 
-    def _each(self, spots, what):
-        for s in [spots] if isinstance(spots, int) else spots:
-            if not 0 <= s < cfg.SPOTS:
-                raise ValueError(f"no spot {s}")
+    def _each(self, splats, what):
+        for s in [splats] if isinstance(splats, int) else splats:
+            if not 0 <= s < self.size:
+                raise ValueError(f"no Splat {s}")
             if s in self._up:       # a Splat that is away ignores commands
                 self.sent.append((clock.ticks_ms(), s, what))
 
-    def color(self, spots, name, part=None):
+    def color(self, splats, name, part=None):
         COLOR_RGB[name]
         if part is not None:
             LED_PARTS[part]
-        self._each(spots, name)
+        self._each(splats, name)
         if part is None:
-            for s in [spots] if isinstance(spots, int) else spots:
+            for s in [splats] if isinstance(splats, int) else splats:
                 self.shown[s] = name
 
-    def sound(self, spots, name):
+    def sound(self, splats, name):
         ANIMAL_SOUNDS[name]
-        self._each(spots, name)
+        self._each(splats, name)
 
-    def note(self, spots, name, hold=False):
+    def note(self, splats, name, hold=False):
         NOTE_VALUES[name]
-        self._each(spots, name)
+        self._each(splats, name)
 
-    def note_off(self, spots):
-        self._each(spots, "note_off")
+    def note_off(self, splats):
+        self._each(splats, "note_off")
 
     def wands(self):
         return list(self._wands)

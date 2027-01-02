@@ -9,7 +9,7 @@ prints what it does. Lines, t = ms since this board started:
   @J t spot  @D t spot     a Splat is here, is gone
   @P t spot           a press
   @S {..}             each second: loop, memory, messages
-Commands: "rate 4" ESP-NOW messages a second (main), "game" start the bench game (main),
+Commands: "rate 4" ESP-NOW messages a second (main), "game 12" start the bench game with 12 Splats (main),
 "hang" stop for good: the watchdog has to help, "quiet" (Bluetooth board) no word on the
 serial link, but fed: the reset wire has to help.
 """
@@ -136,6 +136,11 @@ class Bench:
         if what == "rate" and self.main:
             self.rate = int(x)
         elif what == "game" and self.main:
+            import game_store
+            with open(game_store.path("barbench")) as f:
+                lines = f.read().split("\n")
+            with open(game_store.path("barbench"), "w") as f:
+                f.write("\n".join([f"BAR_SPLATS = {int(x)}" if s.startswith("BAR_SPLATS") else s for s in lines]))
             self.board._start("barbench")
         elif what == "hang":
             self.say("@H")

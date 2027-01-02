@@ -6,6 +6,7 @@
 
 - **Undecided, for the user:** every wand near a bar, not only those that use it, may need to skip bar messages inside `poll()`. Otherwise the Dial's Start can come late or get lost (`SPEC.md` section 3, `REVIEW.md` D1).
 - **Copy `SplatControlBar/wand/splat_bar.py` into `lib/`** after a hardware test. Loaded only by games that use the bar, after the radio is up. It finds a bar, asks, sends commands, repeats, turns `bar_state` into press and release, and frees the Splats at the end. How a game uses it is at the top of the file. Still missing: the wand side of bar games (`bar_in`, `bar_say` repeated until `bar_ok`, role, state, `bar_tell`; `SPEC.md` section 2).
+- **A Splat can be exchanged during a game:** after 10 s without it, or with the knob. The game hears `lost`, then `back`, for the same number, and its color is there already.
 - **A game must call `close()` when it ends,** also when it is stopped. Without it the Splats stay reserved for 60 s.
 - **The library registers the bar with ESP-NOW directly,** as `lib/narrator_link.py` does. **Not with `ESPNowManager.add_peer()`:** `main.py` sends "stop" to that list at every game switch, which would stop the bar for everyone.
 - **No change** to `main.py` or `espnow_manager.py`. Wands without the library get bar messages as `"raw"` and existing games ignore them.
@@ -32,7 +33,7 @@
 Teacher App plans that its device list accepts unknown device types, and nothing else from here. Knowledge Sync owns `js/roles.js`, `js/upload.js`, `js/prompt/` and `knowledge/`.
 
 - **`js/roles.js`:** a `bar` role: suffix `_bar`, hub type `splat_bar`, `play(bar)`.
-- **`BAR_SPLATS = n`** in a bar game: how many free Splats it needs to start. Check that it is 1 to 12.
+- **`BAR_SPLATS = n`** in every bar game: the exact number of Splats it gets. Without it the game doesn't start. Check that it is a plain number from 1 to 12 on a line of its own. The game's Splat numbers are 0 to n-1 (`bar.splats()`).
 - **`js/upload.js`:** check the new signature, a 20 KB limit, and refuse `time.sleep`, bare `except:`, `soundOff` and `allTasksOff`. Reserve every `bar_` message type.
 - **`js/splat/splatGameCheck.js`:** allow the `splat_bar` library in wand and icon display games. The old companion checks don't apply to the bar.
 - **`js/chat.js`:** the Splat setting goes from 4 to 12, and wands need more than 4.
@@ -51,9 +52,9 @@ Teacher App plans that its device list accepts unknown device types, and nothing
 |---|---|
 | `boards/main/main.py`, `bar_main.py`, `bar_far.py`, `bar_game.py` (new) | Done, simulated: the main board's program |
 | `boards/bluetooth/main.py`, `bar_bluetooth.py` (new) | Done, simulated: the Bluetooth board's program |
-| `bar_splats.py` | Done: 12 spots, saved addresses, disconnect and reset |
-| `bar_relay.py` | Done, simulated. Now beside a bar game: first come, first served. The refusal `game` is gone |
-| `bar_config.py`, `bar_knob.py`, `bar_lights.py` | Done: relay times, "move" by turning and "free" replace "match" by card |
+| `bar_splats.py` | Done: 12 spots, saved addresses, unpair and reset. A new Splat can take the spot of one that is gone |
+| `bar_relay.py` | Done, simulated: exact numbers, gaps filled after 10 s, Switch and Release, class label |
+| `bar_config.py`, `bar_knob.py`, `bar_lights.py` | Done: the menu is Switch, Release, Reset, Unpair, Cancel |
 | `bar_link.py` | Done: packing of `CMD` |
 | `bar_nfc.py`, `bar_watchdog.py` | None. Bug Review's findings B1-B8 are fixed |
 | `SPLAT_BAR_BT` firmware | None. It held 12 devices for an hour on 2027-01-01 |

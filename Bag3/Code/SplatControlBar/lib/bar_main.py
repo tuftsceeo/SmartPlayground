@@ -10,8 +10,9 @@ and done by the idle loop after the game has ended.
 
 Runs without rings, knob and reader: they are looked for now and then.
 
-Splats go to whoever asks first, a wand or a bar game (bar_relay.py). A bar game gets all
-that no wand holds. A game file may say how many it needs: BAR_SPLATS = 4 (default 1).
+Splats go to whoever asks first, a wand or a bar game (bar_relay.py). A game file says how
+many it needs: BAR_SPLATS = 4. It gets exactly that many, or it doesn't start and the
+game before it goes on.
 """
 
 import gc
@@ -33,7 +34,34 @@ from bar_relay import Relay
 VERSION = "1"
 KIND = "splat_bar"
 SPOTS_FILE = "/spots.json"
+AWAKE = b"splatbar"     # in the RTC's memory as long as there was power
 SAY_MAX = 40            # messages to wands waiting for the radio
+
+
+def switched_on():
+    """Was the power off? A watchdog, a crash and machine.reset() give other causes. A short
+    dip in the power gives this one, but then the RTC's memory is normally still there.
+    Not tried on a board. The reset button probably counts as switching on."""
+    import machine
+    rtc = machine.RTC()
+    was = rtc.memory() == AWAKE
+    rtc.memory(AWAKE)
+    return machine.reset_cause() == machine.PWRON_RESET and not was
+
+
+def splats_needed(slug):
+    """BAR_SPLATS of a game file, 1 to 12, or None. Read as text: loading it takes memory,
+    and the running game may have to go on."""
+    try:
+        with open(game_store.path(slug)) as f:
+            for line in f:
+                name, _, n = line.partition("=")
+                if name.rstrip() == "BAR_SPLATS":
+                    n = int(n.partition("#")[0])
+                    return n if 1 <= n <= cfg.SPOTS else None
+    except (OSError, ValueError):
+        pass
+    return None
 
 
 class ResetWire:
@@ -104,16 +132,15 @@ class MainBoard:
         self.knob = Knob(self.twist)
         self._knob_fails = 0
         self._knob_at = None
-        self.menu = KnobMenu(lambda: [i for i, a in enumerate(self.addrs) if a], self.relay.holders)
+        self.menu = KnobMenu(lambda: [i for i, a in enumerate(self.addrs) if a])
         self.commands = {"stop"}
-        self.reader = CardReader(BarPN532(i2c), self.commands, {"getcode"}, on_progress=self.work,
+        self.reader = CardReader(BarPN532(i2c), self.commands, {"getcode", "claim"}, on_progress=self.work,
                                  on_card=self.lights.card, on_bad=self.lights.failed)
-        self._pairing = None             # what the other board was told
         self.bar = None                  # the running game's Bar
         self.running = None              # and its name
         self.ending = False              # it has to stop
-        self.next = None                 # ("game", slug, 0) or ("pull", slug, host, replace, card)
-        self._started = None             # (name, ms) of the last Start
+        self.next = None                 # ("game", slug) or ("pull", slug, host, replace, card)
+        self._started = None             # (name, ms, how long the same is a copy) of the last Start
         self._say = []
         self._note_games()
 
@@ -140,7 +167,7 @@ class MainBoard:
                 self._message(kind, data, mac)
         self._serial()
         self.wire.poll(self.link.up)
-        self.relay.poll()
+        self.relay.poll(self.far.known())
         while self._say and self._send(self._say[0]):
             self._say.pop(0)
         self._knob()
@@ -154,7 +181,6 @@ class MainBoard:
             if kind == "up":
                 self.far.lost_link()     # also after a restart too quick to be noticed
                 self._linked_ever = True
-                self._pairing = None
                 self.link.send(L.SPOTS, L.pack_spots(self.addrs))
             else:
                 self.far.take(kind, d)
@@ -163,17 +189,16 @@ class MainBoard:
             self._link_at = time.ticks_ms()
             if not self._linked:
                 self.far.lost_link()
-        pairing = self.running is None
-        if self.link.up and pairing != self._pairing:
-            self._pairing = pairing
-            self.far.order(L.ALL, "pairing", "on" if pairing else "off")
 
     def _addrs(self, addrs):
         n = self.link.peer_limit         # on stock firmware it knows only the first 4
         addrs = addrs[:n] + self.addrs[n:]
         if addrs == self.addrs:
             return
-        self.addrs = addrs
+        old, self.addrs = self.addrs, addrs
+        for spot in range(cfg.SPOTS):
+            if old[spot] and old[spot] != addrs[spot]:
+                self.relay.replaced(spot)
         try:
             with open(self._spots_file + ".tmp", "w") as f:
                 json.dump(["".join(["%02x" % b for b in a]) if a else None for a in addrs], f)
@@ -193,11 +218,7 @@ class MainBoard:
         return [None] * cfg.SPOTS
 
     def _press(self, spot, down):
-        if self.relay.holds(spot):
-            self.relay.press(spot, down)
-        elif self.bar and spot in self.relay.game:
-            self.bar.press(spot, down)
-        # Nobody has it: nothing happens (user, 2027-01-02).
+        self.relay.press(spot, down)     # nobody has it: nothing happens (user, 2027-01-02)
 
     def _up(self, spot, up):
         self.relay.connected(spot, up)
@@ -241,8 +262,7 @@ class MainBoard:
             if name != "finddevice":
                 self._start(name)
         elif kind == "code_push":
-            self.next = ("pull", d.get("slug") or "", d.get("host") or "", d.get("replace") or "", False)
-            self.ending = True
+            self._fetch(d.get("slug") or "", d.get("host") or "", d.get("replace") or "", False)
         elif kind == "set_config":
             import device_cfg
             try:
@@ -266,11 +286,36 @@ class MainBoard:
 
     def _start(self, name):
         now = time.ticks_ms()
-        old, self._started = self._started, (name, now)
-        if old and old[0] == name and time.ticks_diff(now, old[1]) < cfg.START_AGAIN_MS:
+        old = self._started
+        if old and old[0] == name and time.ticks_diff(now, old[1]) < old[2]:
             return                       # a copy of the last Start
-        self.ending = True               # also for a game only the wands have
-        self.next = ("game", name) if game_store.exists(name) else None
+        ok = True
+        if game_store.exists(name):
+            ok = self._begin(name)
+        else:
+            self._end(None)              # only the wands have it: the class has moved on
+        self._started = (name, now, cfg.START_AGAIN_MS if ok else cfg.REFUSED_AGAIN_MS)
+
+    def _begin(self, name):
+        """Give a game its Splats and let the idle loop run it. If there are too few, the
+        running game goes on."""
+        n = splats_needed(name)
+        if n is None or not self.relay.start_game(n):
+            print(f"  {name}: " + ("no BAR_SPLATS from 1 to 12" if n is None else f"needs {n} Splats"))
+            self.lights.failed()
+            return False
+        self.ending = True
+        self.next = ("game", name)
+        return True
+
+    def _fetch(self, *what):
+        self._end(("pull",) + what)
+
+    def _end(self, next):
+        """The running game, and one that was about to run."""
+        self.ending = True
+        self.next = next
+        self.relay.end_game()
 
     # ─── Cards and knob ───────────────────────
 
@@ -281,15 +326,31 @@ class MainBoard:
         elif text.startswith("getcode"):
             from nfc_reader import split_prefixed
             _, slug, host = split_prefixed(text)
-            self.next = ("pull", slug or "", host or "", "", True)
-            self.ending = True
+            self._fetch(slug or "", host or "", "", True)
+        elif text.startswith("claim"):
+            self._claim(text)
         else:
             self._start(text)            # only here, not on the wands (user, 2027-01-02)
 
+    def _claim(self, text):
+        """"claim@7a3f", as for the wands: the class label, which is a Dial's or Box's id."""
+        import device_cfg
+        from nfc_reader import split_prefixed
+        cls = split_prefixed(text)[2]
+        try:
+            self.conf = device_cfg.set_cls(self.conf, cls)
+        except OSError as e:
+            print(f"  [WARN] class label not saved: {e}")
+            cls = None
+        if not cls:
+            self.lights.failed()
+            return
+        self.radio.cls = cls
+        self.relay.label(cls)
+
     def stop_all(self):
         """"Stop", or the knob held for 2 s: nobody has a Splat, and all are dark."""
-        self.ending = True
-        self.next = None
+        self._end(None)
         self._started = None
         self.relay.stop()
         for spot in range(cfg.SPOTS):
@@ -311,12 +372,12 @@ class MainBoard:
                 self.far.point(act[1])
             elif name == "stop_clear":
                 self.stop_all()
-            elif name == "move":
-                self.relay.move(act[1], act[2])
+            elif name == "switch":
+                self.relay.switch(*act[1])
             else:
                 if name != "reset":      # a reset Splat stays with who has it
-                    self.relay.free(act[1])
-                if name != "free":
+                    self.relay.free(act[1], leaving=name == "unpair")
+                if name != "release":
                     for spot in act[1]:
                         self.far.order(spot, name)
 
@@ -359,19 +420,17 @@ class MainBoard:
         gc.collect()
 
     def play(self, slug):
-        """Load a game and run it until it ends. True if it ran without an error."""
+        """Load a game, which has its Splats already, and run it until it ends. True if it
+        ran without an error."""
+        mine = self.relay.game
+        if mine is None:                 # stopped
+            return False
         self._unload(slug)
         ok = False
         try:
             if self.dog:
                 self.dog.feed()
             mod = __import__(slug)
-            if not self.relay.start_game(getattr(mod, "BAR_SPLATS", 1)):
-                print(f"  {slug}: not enough free Splats")
-                self.lights.failed()
-                return False
-            for spot in self.relay.game:
-                self.far.dark(spot)
             print(f"  game: {slug}")
             self.running = slug
             self.radio.class_only = getattr(mod, "CLASS_ONLY", False) is True
@@ -389,7 +448,8 @@ class MainBoard:
             self.bar = self.running = None
             self.radio.class_only = False
             self._say = []
-            self.relay.end_game()
+            if self.relay.game is mine:  # else the next game's are there already
+                self.relay.end_game()
             self._unload(slug)
         return ok
 
@@ -409,7 +469,7 @@ class MainBoard:
             self._unload(old)
         self._note_games()
         if not self.ending:              # no Stop or other Start came meanwhile
-            self.next = ("game", name)
+            return self._begin(name)
         return True
 
 
@@ -430,6 +490,11 @@ def start():
     if game_store.GAMES_DIR not in sys.path:
         sys.path.append(game_store.GAMES_DIR)
     dog = Watchdog()
+    if switched_on():                    # a new day: no Splat has a light position
+        try:
+            os.remove(SPOTS_FILE)
+        except OSError:
+            pass
     # Own pull-ups too: with no knob and no reader the wires would float, and each try be slow.
     sda, scl = [machine.Pin(n, machine.Pin.IN, machine.Pin.PULL_UP) for n in (cfg.I2C_SDA, cfg.I2C_SCL)]
     i2c = machine.SoftI2C(sda=sda, scl=scl, freq=cfg.I2C_FREQ)

@@ -30,6 +30,8 @@ ENTRY = {"main": os.path.join(BAR, "boards", "main", "main.py"),
 NAME = {"main": "main board", "bt": "Bluetooth board"}
 OURS = "# Splat control bar"     # how our main.py begins
 CUSTOM = "Splat bar BT 12-link"
+with open(os.path.join(BAR, "lib", "bar_config.py"), encoding="utf-8") as f:
+    RESET_PIN = int(re.search(r"(?m)^RESET_PIN = (\d+)", f.read()).group(1))
 OWN_FILES = ("/main.py", "/spots.json", "/crash.txt", "/games/barbench.py")
 
 # What counts as a pass. My choice, not measured needs.
@@ -64,7 +66,9 @@ def files_for(board):
 def look(port, board):
     """(MicroPython version, board name) of a board we may use."""
     out = mpremote(port, "exec", "\n".join([
-        "import os",
+        "import os, machine",
+        # Stopped in the middle of a pulse, it would hold the Bluetooth board in reset.
+        f"machine.Pin({RESET_PIN}, machine.Pin.IN)" if board == "main" else "",
         "try: head = open('/main.py').readline()",
         "except OSError: head = ''",
         "print('SB', os.uname().release, '|', os.uname().machine, '|', head)"]), timeout=120)
@@ -79,6 +83,17 @@ def look(port, board):
         raise BenchError(f"The {NAME[board]} has its own main.py. Use a board with only MicroPython on it. "
                          "Nothing was changed.")
     return release, machine
+
+
+def quiet(port):
+    """Before anything is done to the Bluetooth board: the main board would reset it over the
+    wire, 12 s after the link went silent. look() has stopped its program; without main.py it
+    does not start again, and after a reset the wire hangs free."""
+    mpremote(port, "exec", "\n".join([
+        "import os",
+        "try: os.remove('/main.py')",
+        "except OSError: pass"]), timeout=120)
+    mpremote(port, "reset", resume=False)
 
 
 def install(port, board, limit):
@@ -257,7 +272,7 @@ class Test:
         print(f"\n3. A game for {self.minutes} minutes: blue, green while pressed. Press Splats now and then")
         t, boots = self.s(), dict(self.boots)        # before the start: a game can crash a board
         self.ports["main"].send(f"rate {self.rate}")
-        self.ports["main"].send("game")
+        self.ports["main"].send(f"game {self.want}")
         self.until(lambda: self.last.get("main", {}).get("game") == "barbench", 5)
         n = len(self.seconds)
         self.until(lambda: False, self.minutes * 60)
@@ -336,18 +351,20 @@ def main():
         found = {b: look(p, b) for b, p in ports.items()}
         if a.remove:
             for b, p in ports.items():
-                remove(p, b)
+                remove(p, b)             # the main board first: then the reset wire is quiet
             return 0
         if CUSTOM not in found["bt"][1] and not a.stock:
             raise BenchError("The Bluetooth board doesn't have our firmware. Install it (../BUILD_FIRMWARE.md), swap the "
                              "two ports if you mixed them up, or use --stock for 4 Splats. Nothing was changed.")
         limit = 4 if a.stock else 12
-        for b, p in ports.items():
+        if not a.keep:
+            quiet(a.main)
+        for b in ("bt", "main"):         # the main board last, for the same reason
             if a.keep:
-                mpremote(p, "reset", resume=False)
+                mpremote(ports[b], "reset", resume=False)
             else:
                 print(f"Copying to the {NAME[b]}...")
-                install(p, b, limit)
+                install(ports[b], b, limit)
         t = Test({b: Port(p) for b, p in ports.items()}, min(a.splats, limit), a.minutes, a.rate,
                  not a.no_restarts, not a.no_wire)
         try:

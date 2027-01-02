@@ -1,12 +1,16 @@
 """
-bar_relay.py -- the broker: lends Splats to wands, passes commands and presses
-==============================================================================
+bar_relay.py -- the broker: who has which Splat, and the messages with wands
+===========================================================================
 NOT VERIFIED ON HARDWARE. Runs on the main board. Messages: SPEC.md section 3.
 The other end is wand/splat_bar.py. "Wand" also means an icon display that asks.
 
-A share is the Splats lent to one wand or one group. Its Splats are numbered from
-0 in the wand's game, whatever their spots. A Splat that is taken away leaves a
-hole, so the others keep their numbers.
+A holder has Splats: the running bar game, or a share, lent to one wand or one group.
+Its Splats are numbered from 0, whatever their spots. First come, first served.
+
+- A Splat that is lost leaves a gap. After GAP_MS an available Splat takes its number
+  and its last color, the oldest gap first. If the lost one is back sooner, it goes on.
+- A Splat that is taken away (free()) leaves a hole that nobody fills.
+- The colors belong to the number, not to the Splat.
 
 Every message may be lost, come twice or come late:
 - a request has a random number r. The same request gets the same answer. Requests
@@ -46,14 +50,24 @@ class Member:
         self.heard = time.ticks_ms()
 
 
-class Share:
-    def __init__(self, number, key, spots):
+class Holder:
+    """A bar game's Splats; a wand's or group's are a Share."""
+
+    def __init__(self, n):
+        self.spots = [None] * n  # by the game's number. None: no Splat
+        self.lost = [None] * n   # a gap: when it was lost. None: no gap
+        self.looks = [{} for _ in range(n)]      # {part or None: color}
+        self.down = 0            # bit per Splat
+        self.events = []         # a bar game's: ("press"|"release"|"left"|"joined", number, None)
+
+
+class Share(Holder):
+    def __init__(self, number, key, n):
+        super().__init__(n)
         self.number = number
         self.key = key           # (class label, group or None, wand or None, game)
         self.group_key = key_number(key[0], key[1], key[3]) if key[1] else None
-        self.spots = spots       # by the wand's number; None = taken away
-        self.presses = bytearray(len(spots))
-        self.down = 0            # bit per Splat
+        self.presses = bytearray(n)
         self.members = []        # Member or None, by member number
         self.q = 0
         self.due = []            # when bar_state goes out
@@ -73,108 +87,134 @@ class Relay:
         self.up = set()          # spots whose Splat is connected
         self.shares = []
         self.members = {}        # address -> Member
-        self.game = set()        # spots the running bar game has: not free for anybody
+        self.game = None         # the bar game's Holder
         self.refused = 0         # commands that make no sense
         self._ended = []         # (address, r, why, free count or None), oldest first
         self._again = []         # (ms, message) to be sent once more
-        self._looks = {}         # spot -> {part or None: color}, for a Splat that comes back
+        self._leaving = set()    # spots to be disconnected: not available any more
+        self._blind_at = None    # the Splats have only just reported again
         self._number = int.from_bytes(os.urandom(2), "little")   # not 1 again after a restart
 
     # ─── From the Splats ──────────────────────
 
     def connected(self, spot, up):
-        """A Splat connected, or was lost. It keeps its place in the share."""
+        """A Splat connected, or was lost. Nobody's Splat is dark."""
+        h, i = self._holder(spot)
         if up:
             self.up.add(spot)
-            look = self._looks.get(spot, {})
-            for part in sorted(look, key=lambda p: p or ""):      # the whole Splat first
-                self._do(spot, look[part], part)
-        else:
-            self.up.discard(spot)
-        s, i = self._share_of(spot)
-        if s:
-            if not up:
-                s.down &= ~(1 << i)
-            self._changed(s)
+            self._show(spot, h.looks[i] if h else {})
+            if h:
+                h.lost[i] = None
+                self._tell(h, i, "joined")
+            return
+        if h:
+            self._off(h, i)
+            h.lost[i] = time.ticks_ms()
+        self.up.discard(spot)
+        self._leaving.discard(spot)
+
+    def replaced(self, spot):
+        """Another Splat has this spot now. Whoever had the old one has a gap."""
+        h, i = self._holder(spot)
+        if h:
+            self._off(h, i)
+            h.spots[i] = None
+            if h.lost[i] is None:
+                h.lost[i] = time.ticks_ms()
+            self._dark(spot)
 
     def press(self, spot, down):
-        s, i = self._share_of(spot)
-        if s is None:
-            return
-        if down:
-            s.presses[i] = (s.presses[i] + 1) & 255
-            s.down |= 1 << i
-        else:
-            s.down &= ~(1 << i)
-        self._changed(s)
+        h, i = self._holder(spot)
+        if h and (down or h.down >> i & 1):      # no release without its press
+            self._tell(h, i, "press" if down else "release")
 
     # ─── From the knob and the bar's program ──
 
-    def holders(self):
-        """[(share number, its spots)], for the knob's "move"."""
-        return [(s.number, [x for x in s.spots if x is not None]) for s in self.shares]
-
-    def free(self, spots, why="knob"):
-        """Take Splats from whoever has them, the bar game too. Also before a spot is
-        disconnected."""
+    def free(self, spots, why="knob", leaving=False):
+        """Take Splats from whoever has them, the bar game too. leaving: they will be
+        disconnected, so nobody gets them."""
         for spot in spots:
-            s, i = self._share_of(spot)
-            if s is None:
-                if spot in self.game:
-                    self.game.discard(spot)
-                    self._clear(spot)
+            if leaving and spot in self.up:
+                self._leaving.add(spot)
+            h, i = self._holder(spot)
+            if h is None:
                 continue
-            s.spots[i] = None
-            s.down &= ~(1 << i)
-            self._clear(spot)
-            if any(x is not None for x in s.spots):
-                self._changed(s)
-            else:
-                self._end(s, why)
+            self._off(h, i)
+            h.spots[i] = h.lost[i] = None
+            self._dark(spot)
+            if h is not self.game and not [1 for k, x in enumerate(h.spots) if x is not None or h.lost[k] is not None]:
+                self._end(h, why)
 
-    def move(self, spots, number):
-        """Give Splats to another share. False if that share is gone."""
-        for to in self.shares:
-            if to.number == number:
-                break
-        else:
-            return False
-        for spot in spots:
-            if spot in to.spots:
-                continue
-            self.free([spot])
-            if None in to.spots:
-                to.spots[to.spots.index(None)] = spot
-            else:
-                to.spots.append(spot)
-                to.presses += b"\0"
-            self._changed(to)
-        return True
+    def switch(self, a, b):
+        """Two Splats trade holders, numbers and colors. One may be available or away."""
+        (h, i), (g, k) = self._holder(a), self._holder(b)
+        if a == b or a in self._leaving or b in self._leaving or not (h or g):
+            return
+        a_lost, b_lost = h and h.lost[i], g and g.lost[k]
+        for x, n in ((h, i), (g, k)):
+            if x:
+                self._off(x, n)
+        if h:
+            self._on(h, i, b, b_lost)
+        if g:
+            self._on(g, k, a, a_lost)
+        if not g:
+            self._dark(a)
+        if not h:
+            self._dark(b)
 
     def stop(self, why="stop"):
         """The knob was held, or "stop" came: everybody loses their Splats."""
+        self.end_game()
         for s in list(self.shares):
             self._end(s, why)
 
-    def start_game(self, least):
-        """First come, first served: a bar game gets every spot that no wand holds, or
-        none. False if fewer than `least` of them have a Splat now."""
-        spots = {x for x in range(cfg.SPOTS) if self._share_of(x)[0] is None}
-        if len(spots & self.up) < least:
+    def start_game(self, n):
+        """n Splats for a bar game, from the running one too, which then ends. False, and
+        nothing changes, if there are too few."""
+        self._fill()
+        have = len(self._available())
+        if self.game:
+            have += len([1 for x in self.game.spots if x in self.up])
+        if have - self._gaps() < n:      # gaps come first
             return False
-        self.game = spots
-        for spot in spots:
-            self._looks.pop(spot, None)
+        self.end_game()
+        self._fill()
+        self.game = game = Holder(n)
+        for i, spot in enumerate(self._available()[:n]):
+            self._on(game, i, spot)
         return True
 
     def end_game(self):
-        for spot in self.game:
-            self._clear(spot)
-        self.game = set()
+        game, self.game = self.game, None
+        if game:
+            for spot in game.spots:
+                self._dark(spot)
 
-    def holds(self, spot):
-        """Does a wand have it?"""
-        return self._share_of(spot)[0] is not None
+    def act(self, h, i, name, option=None):
+        """Color, sound or note for a holder's number i. A color is kept for a Splat that
+        is away."""
+        spot = h.spots[i]
+        if name in COLOR_RGB:
+            if option is not None:
+                LED_PARTS[option]
+            if option is None:
+                h.looks[i] = {}
+            h.looks[i][option] = name
+        elif name in NOTE_VALUES:
+            if option not in (None, "hold"):
+                raise ValueError
+        elif name not in ANIMAL_SOUNDS and name != "note_off" or option is not None:
+            raise ValueError
+        if spot in self.up:
+            self._do(spot, name, option)
+
+    def label(self, cls):
+        """A new class label. Wands of another class hear the bar no longer."""
+        self.cls = cls
+        for s in list(self.shares):
+            if cls and s.key[0] and s.key[0] != cls:
+                self._end(s, "old")
 
     # ─── From the radio ───────────────────────
 
@@ -207,7 +247,7 @@ class Relay:
             if s.key == key:
                 share = s
         if d.get("b") is None:           # which bars are here?
-            self._send(type="bar_here", to=who, r=r, f=len(self._free_spots()),
+            self._send(type="bar_here", to=who, r=r, f=len(self._available()),
                        has=1 if share else 0)
             return
         if d["b"] != self.me or self._told_end(who, r):
@@ -222,17 +262,20 @@ class Relay:
             if share not in self.shares:
                 share = None
         if share is None:
-            free = self._free_spots()
+            self._fill()                 # gaps come first
+            free = self._available()
             if len(free) < n:
                 self._refuse(who, r, "full", len(free))
                 return
             self._number = (self._number + 1) & 0xFFFF or 1
-            share = Share(self._number, key, free[:n])
+            share = Share(self._number, key, n)
             self.shares.append(share)
+            for i in range(n):
+                self._on(share, i, free[i])
         elif not group:
-            for spot in share.spots:     # its game starts from the beginning
-                if spot is not None:
-                    self._clear(spot)
+            for i, spot in enumerate(share.spots):   # its game starts from the beginning
+                share.looks[i] = {}
+                self._dark(spot)
         if None not in share.members:
             if len(share.members) >= cfg.RELAY_MEMBERS_MAX:
                 self._refuse(who, r, "full", 0)
@@ -262,7 +305,7 @@ class Relay:
                 name, numbers = act[0], act[1]
                 option = act[2] if len(act) > 2 else None
                 for x in numbers:
-                    self._act(m.share.spots[int(x, 16)], name, option)
+                    self.act(m.share, int(x, 16), name, option)
             except (ValueError, IndexError, TypeError, KeyError):
                 self.refused += 1
         self._changed(m.share)
@@ -274,14 +317,74 @@ class Relay:
 
     # ─── Shares ───────────────────────────────
 
-    def _free_spots(self):
-        return [x for x in sorted(self.up - self.game) if self._share_of(x)[0] is None]
+    def _holders(self):
+        return [self.game] + self.shares if self.game else self.shares
 
-    def _share_of(self, spot):
-        for s in self.shares:
-            if spot in s.spots:
-                return s, s.spots.index(spot)
+    def _holder(self, spot):
+        """(holder, its number for the Splat on this spot) or (None, None)."""
+        for h in self._holders():
+            if spot in h.spots:
+                return h, h.spots.index(spot)
         return None, None
+
+    def _available(self):
+        """Connected, and nobody has it. The lowest spot goes first."""
+        return [x for x in sorted(self.up - self._leaving) if self._holder(x)[0] is None]
+
+    def _gaps(self):
+        """How many gaps of wands wait for a Splat."""
+        now = time.ticks_ms()
+        return len([1 for s in self.shares for t in s.lost
+                    if t is not None and time.ticks_diff(now, t) >= cfg.GAP_MS])
+
+    def _fill(self):
+        """Available Splats take the numbers of lost ones, the oldest gap first."""
+        now = time.ticks_ms()
+        while self._blind_at is None:
+            best = None
+            for h in self._holders():
+                for i, t in enumerate(h.lost):
+                    if t is not None:
+                        away = time.ticks_diff(now, t)
+                        if away >= cfg.GAP_MS and (best is None or away > best[0]):
+                            best = (away, h, i)
+            free = best and self._available()
+            if not free:
+                return
+            self._on(best[1], best[2], free[0])
+
+    def _tell(self, h, i, what):
+        """Something happened to a holder's number i."""
+        if what == "press":
+            h.down |= 1 << i
+        elif what == "release":
+            h.down &= ~(1 << i)
+        if h is self.game:
+            h.events.append((what, i, None))
+            return
+        if what == "press":
+            h.presses[i] = (h.presses[i] + 1) & 255
+        self._changed(h)
+
+    def _off(self, h, i):
+        """Number i loses its Splat."""
+        if h.down >> i & 1:
+            self._tell(h, i, "release")
+        if h.spots[i] in self.up:
+            self._tell(h, i, "left")
+
+    def _on(self, h, i, spot, lost=None):
+        """Number i gets this Splat, which may be away since `lost`."""
+        h.spots[i] = spot
+        if spot in self.up:
+            h.lost[i] = None
+            self._do(spot, "note_off", None)
+            self._show(spot, h.looks[i])
+            self._tell(h, i, "joined")
+        else:
+            h.lost[i] = time.ticks_ms() if lost is None else lost
+            if h is not self.game:
+                self._changed(h)
 
     def _changed(self, s):
         now = time.ticks_ms()
@@ -307,39 +410,24 @@ class Relay:
                 told = True
         self.shares.remove(s)
         for spot in s.spots:
-            if spot is not None:
-                self._clear(spot)
+            self._dark(spot)
         if told:
             now = time.ticks_ms()
             for ms in (0,) + cfg.RELAY_AGAIN_MS:
-                self._again.append((time.ticks_add(now, ms), dict(type="bar_free", a=s.number, why=why)))
+                self._again.append((time.ticks_add(now, ms), dict(type="bar_free", a=s.number, why=why, cls=s.key[0])))
 
     # ─── Splats ───────────────────────────────
 
-    def _act(self, spot, name, option):
-        if spot is None:
-            return
-        if name in COLOR_RGB:
-            if option is None:
-                self._looks[spot] = {}
-            else:
-                LED_PARTS[option]
-            self._looks.setdefault(spot, {})[option] = name
-        elif name in NOTE_VALUES:
-            if option not in (None, "hold"):
-                raise ValueError
-        elif name not in ANIMAL_SOUNDS and name != "note_off" or option is not None:
-            raise ValueError
-        if spot in self.up:
-            self._do(spot, name, option)
+    def _show(self, spot, look):
+        """These colors and no other."""
+        self._do(spot, look.get(None, "turnoff"), None)
+        for part in sorted([p for p in look if p]):
+            self._do(spot, look[part], part)
 
-    def _clear(self, spot):
-        self._looks.pop(spot, None)
+    def _dark(self, spot):
         if spot in self.up:
             self._do(spot, "note_off", None)
             self._do(spot, "turnoff", None)
-        else:
-            self._looks[spot] = {None: "turnoff"}    # when it is back
 
     # ─── Answers ──────────────────────────────
 
@@ -374,14 +462,22 @@ class Relay:
         self._send(type="bar_give", to=m.who, r=m.r, m=m.share.members.index(m), **self._state(m.share))
 
     def _send(self, **d):
-        if self.cls:
-            d["cls"] = self.cls
+        cls = d.pop("cls", None) or self.cls
+        if cls:
+            d["cls"] = cls
         return self._radio(json.dumps(d, separators=(",", ":")))
 
     # ─── Every loop ───────────────────────────
 
-    def poll(self):
+    def poll(self, known=True):
+        """known: False while the Splats have not reported. What is away then may only be
+        coming back, so gaps are filled GAP_MS after that at the earliest."""
         now = time.ticks_ms()
+        if not known:
+            self._blind_at = now
+        elif self._blind_at is not None and time.ticks_diff(now, self._blind_at) >= cfg.GAP_MS:
+            self._blind_at = None
+        self._fill()
         for m in list(self.members.values()):
             if time.ticks_diff(now, m.heard) >= cfg.RELAY_HOLD_MS:
                 self._leave(m, "quiet")
