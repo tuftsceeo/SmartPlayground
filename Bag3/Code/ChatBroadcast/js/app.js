@@ -1170,8 +1170,11 @@ class App {
         // per-device) each time.
         if (navigator.serial && !this._globalSerialWired) {
             this._globalSerialWired = true;
-            navigator.serial.addEventListener('disconnect', () => {
+            navigator.serial.addEventListener('disconnect', (e) => {
                 dbgWarn('device', 'navigator.serial disconnect event fired');
+                // Only our own port: another device's unplug (a wand on
+                // another port) must not drop the hub.
+                if (!e.target || e.target !== this.device.adapter?.port) return;
                 if (this.link.state !== 'idle' && this.link.state !== 'lost') {
                     this.onSerialDrop();
                 }

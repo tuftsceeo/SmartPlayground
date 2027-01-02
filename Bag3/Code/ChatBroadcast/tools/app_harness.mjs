@@ -252,7 +252,8 @@ export const NEARBY_WANDS = [
  * (the port picker never returns) or "hub" (a teacher hub answers).
  * __hub.stall names a command that gets no answer; __hub.log has every one.
  * __hub.pickFails makes the port picker
- * return nothing, __hub.unplug() pulls the cable.
+ * return nothing, __hub.unplug() pulls the cable, __hub.unplugOther() pulls
+ * another USB device's cable, which Chrome reports to the page as well.
  * __hub.opens counts port openings since the page loaded. A picked hub stays
  * granted after a reload, as in Chrome.
  */
@@ -285,7 +286,12 @@ function installFakes({ serial, games, wands, hostId, storage }) {
         const pulled = out;
         out = null;
         pulled?.error(new DOMException("The device has been lost.", "NetworkError"));
+        setTimeout(() => hub.usbGone(port), 0);   // after the app has seen the read fail
     };
+    // Chrome's event starts at the port that went away and reaches navigator.serial.
+    const onGone = new Set();
+    hub.usbGone = (target) => { for (const fn of onGone) fn({ type: "disconnect", target }); };
+    hub.unplugOther = () => hub.usbGone({ getInfo: () => ({ usbVendorId: 0x303a, usbProductId: 0x1001 }) });
     const answers = {
         identify: () => ({ type: "identity", device: "broadcast_dial", version: "1.4.2", fleet: 1, upload: 1,
             nfc: true, host_id: hostId }),
@@ -341,7 +347,8 @@ function installFakes({ serial, games, wands, hostId, storage }) {
             sessionStorage.setItem("test.portGranted", "1");
             return Promise.resolve(port);
         },
-        addEventListener() {}, removeEventListener() {},
+        addEventListener(type, fn) { if (type === "disconnect") onGone.add(fn); },
+        removeEventListener(type, fn) { onGone.delete(fn); },
     } });
 }
 

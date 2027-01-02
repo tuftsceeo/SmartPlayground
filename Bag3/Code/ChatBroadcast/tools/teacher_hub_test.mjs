@@ -122,6 +122,26 @@ await t("menu: three tiles by keyboard, close X, and each opens its page", {}, a
     }
 });
 
+await t("another USB device unplugged: the hub stays connected; the hub's own cable disconnects it", {}, async (app, page) => {
+    await menu(app);
+    const state = () => page.evaluate(() => window.__app.link.state);
+    const hellos = (await sent(app, "identify")).length;
+    await page.evaluate(() => window.__hub.unplugOther());
+    await page.waitForTimeout(300);
+    assert.equal(await state(), "live");
+    await page.click("#btn-ctl-games");                                    // it still answers
+    await page.waitForSelector("#box-library-list li");
+    assert.equal((await sent(app, "identify")).length, hellos, "no new connection");
+    await unplug(page);
+    await page.waitForFunction(() => window.__app.link.state === "lost");
+});
+
+await t("the hub's own unplug event is enough to disconnect it", {}, async (app, page) => {
+    await menu(app);
+    await page.evaluate(() => window.__hub.usbGone(window.__app.device.adapter.port));
+    await page.waitForFunction(() => window.__app.link.state !== "live");
+});
+
 await t("menu: an old hub that cannot look for devices has no Devices tile or Distribute", {}, async (app, page) => {
     await app.openSaved(0);
     await app.connectHub();
